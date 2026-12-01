@@ -17,6 +17,8 @@ export const OAI_PIXEL_SRC = 'https://bzrcdn.openai.com/sdk/oaiq.min.js'
 export const CONSENT_KEY = 'q:consent:v1'
 /** Window event that opens the consent bar again (footer link „Nastavení cookies“). */
 export const CONSENT_OPEN_EVENT = 'q:consent:open'
+/** Window event fired after the visitor answered the consent bar (the audit panel waits for it). */
+export const CONSENT_CHANGED_EVENT = 'q:consent:changed'
 
 export type Consent = { marketing: boolean; at: string }
 

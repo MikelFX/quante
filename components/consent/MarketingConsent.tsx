@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import Script from 'next/script'
 import { usePathname } from 'next/navigation'
 import {
+  CONSENT_CHANGED_EVENT,
   CONSENT_KEY,
   CONSENT_OPEN_EVENT,
   consentCopy,
@@ -20,7 +21,7 @@ import {
  * after „Allow marketing“. Withdrawing consent tells the SDK at once and it is not loaded again.
  */
 
-const CHANGED = 'q:consent:changed'
+const CHANGED = CONSENT_CHANGED_EVENT
 const noop = () => () => {}
 const useHost = () => useSyncExternalStore(noop, () => location.hostname, () => '')
 

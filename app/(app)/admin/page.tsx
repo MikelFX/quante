@@ -6,6 +6,7 @@ import { ChangelogAdmin, type ChangelogEntry } from './ChangelogAdmin'
 import { StoreUpdatesAdmin } from './StoreUpdatesAdmin'
 import { QboxAdmin } from './QboxAdmin'
 import { SuppliersAdmin } from './SuppliersAdmin'
+import { AuditAdmin } from './AuditAdmin'
 
 function formatDate(iso: string | null): string {
   if (!iso) return '—'
@@ -69,6 +70,8 @@ export default async function AdminPage() {
 
   return (
     <div style={{ padding: '1.5rem 1rem 3rem', maxWidth: 900, margin: '0 auto' }}>
+      <AuditAdmin />
+
       <SuppliersAdmin />
 
       <QboxAdmin />

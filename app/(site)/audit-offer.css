@@ -1,0 +1,137 @@
+/* ── „Audit zdarma + ukázka“ (AuditOffer.tsx, owner 2026-12-01) ─────────────────────────────────
+   A glass card at the bottom-left (Qgent's button owns the bottom-right), folded into a slim pill
+   on phones until tapped, then a bottom sheet. Every selector under .ad, keyframes ad-au-*.
+   Only transform / opacity move; nothing loops; motion off / reduced motion = no movement.
+   data-view: hidden | teaser | open · data-fab: the Qgent button is on this page (website pages). */
+
+.ad .au{--au-side:calc(20px + env(safe-area-inset-left));--au-bottom:calc(20px + env(safe-area-inset-bottom));--au-spring:cubic-bezier(.16,1,.3,1);--au-out:cubic-bezier(.4,0,.6,1);position:relative;z-index:71}
+.ad .au [inert]{pointer-events:none}
+
+/* small shared bits */
+.ad .au-px{flex:none;width:8px;height:8px;background:var(--acc)}
+.ad .au-x{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:50%;background:none;color:var(--fg3);cursor:pointer;transition:color .2s,background .2s}
+.ad .au-x:hover{color:var(--fg);background:var(--line)}
+.ad .au-x svg,.ad .au-pill-ar{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ad .au :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ad .au .au-in input:focus-visible{outline:none}
+
+/* ── the pill (folded) ─────────────────────────────────────────────────────── */
+.ad .au-pill{position:fixed;left:var(--au-side);bottom:var(--au-bottom);display:flex;align-items:center;gap:2px;max-width:min(420px,calc(100vw - 40px));padding:4px 4px 4px 6px;border-radius:999px;border:1px solid var(--glb);background:linear-gradient(180deg,var(--gl1),var(--gl2)),color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.25);backdrop-filter:blur(18px) saturate(1.25);box-shadow:inset 0 1px 0 var(--glh),0 18px 44px -22px var(--shadow);opacity:0;transform:translateY(calc(100% + 28px));transition:opacity .35s var(--au-out),transform .45s var(--au-out)}
+.ad .au[data-view="teaser"] .au-pill{opacity:1;transform:none;transition:opacity .5s var(--ease),transform .9s var(--au-spring)}
+.ad .au-pill-go{display:flex;align-items:center;gap:12px;min-width:0;min-height:44px;margin:0;padding:0 8px 0 12px;border:0;border-radius:999px;background:none;color:var(--fg);text-align:left;cursor:pointer}
+.ad .au-pill-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ad .au-pill-t b{font:600 13.5px/1.15 var(--sans);color:var(--fg)}
+.ad .au-pill-t span{font:500 11.5px/1.2 var(--sans);color:var(--fg3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad .au-pill-ar{flex:none;color:var(--accText);transition:transform .35s var(--ease)}
+.ad .au-pill-go:hover .au-pill-ar{transform:translateY(-2px)}
+.ad .au[data-view="teaser"] .au-pill .au-px{animation:ad-au-blink 2.4s steps(1) .8s 3}
+.ad .au-pill-x{width:36px;height:36px}
+
+/* ── the card ──────────────────────────────────────────────────────────────── */
+.ad .au-card{position:fixed;left:var(--au-side);bottom:var(--au-bottom);width:min(392px,calc(100vw - 40px));max-height:calc(100dvh - 40px);overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;border-radius:26px;border:1px solid var(--glb);background:linear-gradient(180deg,var(--gl1),var(--gl2)),color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);box-shadow:inset 0 1px 0 var(--glh),0 34px 90px -34px var(--shadow),0 0 0 1px color-mix(in srgb,var(--acc) 6%,transparent);transform-origin:20% 100%;opacity:0;transform:translateY(26px) scale(.965);transition:opacity .28s var(--au-out),transform .38s var(--au-out)}
+.ad .au[data-view="open"] .au-card{opacity:1;transform:none;transition:opacity .55s var(--ease),transform .95s var(--au-spring)}
+
+/* sprayed accent glow in the corner (through the pixel mask, like every glow on the site) */
+.ad .au-glow{position:absolute;top:-120px;right:-110px;width:320px;height:300px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 60%,transparent),color-mix(in srgb,var(--acc2) 22%,transparent) 55%,transparent);opacity:.42;-webkit-mask:var(--q-px-mask) 0 0/192px 192px;mask:var(--q-px-mask) 0 0/192px 192px;pointer-events:none}
+[data-theme="light"] .ad .au-glow{opacity:.3}
+
+.ad .au-grab{display:none}
+.ad .au-head{position:relative;display:flex;align-items:center;gap:10px;padding:14px 10px 0 22px}
+.ad .au-k{flex:1;font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accText)}
+.ad .au-min{margin-right:-6px}
+.ad .au[data-done="true"] .au-min{display:none}
+
+.ad .au-body{position:relative;padding:6px 22px 20px}
+.ad .au-h{margin:6px 0 10px;font-family:var(--disp);font-stretch:72%;font-weight:850;font-size:30px;line-height:.98;letter-spacing:-.005em;text-transform:uppercase;color:var(--fg);text-wrap:balance}
+.ad .au-lead{margin:0 0 16px;font:500 14px/1.5 var(--sans);color:var(--fg2);text-wrap:pretty}
+
+/* three steps with a hairline that fills once when the card arrives */
+.ad .au-steps{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 18px;padding:12px 0 0;list-style:none}
+.ad .au-steps::before,.ad .au-steps::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--line2)}
+.ad .au-steps::after{background:var(--acc);transform-origin:0 50%;transform:scaleX(0)}
+.ad .au[data-view="open"] .au-steps::after{transform:scaleX(1);transition:transform 1.4s var(--au-spring) .35s}
+.ad .au-steps li{display:flex;flex-direction:column;gap:5px;min-width:0}
+.ad .au-steps b{font:600 10.5px/1 var(--mono);letter-spacing:.1em;color:var(--fg3);transition:color .4s}
+.ad .au[data-view="open"] .au-steps b{color:var(--accText);transition-delay:calc(.45s + var(--i) * .32s)}
+.ad .au-steps span{font:500 12px/1.3 var(--sans);color:var(--fg2)}
+
+/* entrance stagger of the card's content */
+.ad .au-card .au-body>*,.ad .au-head{opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.ad .au[data-view="open"] .au-card .au-body>*,.ad .au[data-view="open"] .au-head{opacity:1;transform:none;transition:opacity .55s var(--ease),transform .8s var(--au-spring)}
+.ad .au[data-view="open"] .au-head{transition-delay:.08s}
+.ad .au[data-view="open"] .au-body>:nth-child(1){transition-delay:.12s}
+.ad .au[data-view="open"] .au-body>:nth-child(2){transition-delay:.17s}
+.ad .au[data-view="open"] .au-body>:nth-child(3){transition-delay:.22s}
+.ad .au[data-view="open"] .au-body>:nth-child(4){transition-delay:.27s}
+.ad .au[data-view="open"] .au-body>:nth-child(5){transition-delay:.32s}
+
+/* ── form ──────────────────────────────────────────────────────────────────── */
+.ad .au-form{display:flex;flex-direction:column;gap:12px;margin:0}
+.ad .au-f{display:flex;flex-direction:column;gap:7px}
+.ad .au-f>span:first-child{font:500 10.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--fg3)}
+.ad .au-in{display:flex;align-items:center;min-height:48px;padding:0 14px;border-radius:14px;border:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 72%,transparent);transition:border-color .25s,box-shadow .25s,background .25s}
+.ad .au-in:focus-within{border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 20%,transparent);background:color-mix(in srgb,var(--bg) 88%,transparent)}
+.ad .au-f[data-bad="true"] .au-in{border-color:#f0a73a;box-shadow:0 0 0 4px color-mix(in srgb,#f0a73a 16%,transparent)}
+.ad .au-in i{flex:none;margin-right:1px;font:500 14px/1 var(--mono);font-style:normal;color:var(--fg3)}
+.ad .au-in input{flex:1;min-width:0;height:46px;margin:0;padding:0;border:0;background:none;outline:none;font:500 16px/1.2 var(--sans);color:var(--fg)}
+.ad .au-in input::placeholder{color:var(--fg3);opacity:.85}
+
+.ad .au-c{position:relative;display:flex;gap:11px;align-items:flex-start;margin:2px 0 2px;cursor:pointer}
+.ad .au-c input{position:absolute;opacity:0;width:20px;height:20px;margin:0}
+.ad .au-box{flex:none;display:grid;place-items:center;width:20px;height:20px;margin-top:1px;border-radius:6px;border:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 72%,transparent);transition:background .2s,border-color .2s}
+.ad .au-box svg{width:13px;height:13px;fill:none;stroke:var(--accInk);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:16;stroke-dashoffset:16;transition:stroke-dashoffset .3s var(--ease)}
+.ad .au-c input:checked+.au-box{background:var(--acc);border-color:var(--acc)}
+.ad .au-c input:checked+.au-box svg{stroke-dashoffset:0}
+.ad .au-c input:focus-visible+.au-box{outline:2px solid var(--acc);outline-offset:2px}
+.ad .au-c[data-bad="true"] .au-box{border-color:#f0a73a}
+.ad .au-ct{font:500 11.5px/1.5 var(--sans);color:var(--fg3)}
+.ad .au-ct a{color:var(--fg2);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.ad .au-ct a:hover{color:var(--accText)}
+
+.ad .au .au-go{width:100%;min-height:50px;margin-top:2px}
+.ad .au .au-go[disabled]{cursor:default;opacity:.85}
+.ad .au-live{min-height:18px}
+.ad .au-free{margin:0;text-align:center;font:500 11px/1.4 var(--mono);letter-spacing:.04em;color:var(--fg3)}
+.ad .au-err{margin:0;padding:10px 12px;border-radius:12px;font:500 12.5px/1.45 var(--sans);color:var(--fg);border:1px solid #f0a73a;background:color-mix(in srgb,#f0a73a 10%,transparent);animation:ad-au-in .35s var(--ease) both}
+
+/* ── sent ──────────────────────────────────────────────────────────────────── */
+.ad .au-done{padding-top:10px}
+.ad .au-check{position:relative;display:block;width:56px;height:56px;margin:4px 0 14px}
+.ad .au-check i{position:absolute;left:calc(var(--x) * 8px);top:calc(var(--y) * 8px);width:8px;height:8px;background:var(--acc);opacity:0;transform:scale(.4);animation:ad-au-pop .4s var(--au-spring) forwards;animation-delay:calc(.1s + var(--i) * .06s)}
+.ad .au-done .au-lead{word-break:break-word}
+
+/* ── phones: pill first, then a bottom sheet ───────────────────────────────── */
+.ad .au-scrim{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 55%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .3s var(--au-out);display:none}
+@media (max-width:720px){
+  .ad .au{--au-side:calc(10px + env(safe-area-inset-left));--au-bottom:calc(12px + env(safe-area-inset-bottom))}
+  .ad .au-pill{max-width:calc(100vw - 20px)}
+  /* the Qgent button sits at the bottom-right: the pill rides just above it */
+  .ad .au[data-fab="true"] .au-pill{bottom:calc(80px + env(safe-area-inset-bottom))}
+  .ad .au-scrim{display:block}
+  .ad .au[data-view="open"] .au-scrim{opacity:1;pointer-events:auto;transition:opacity .45s var(--ease)}
+  .ad .au-card{left:0;right:0;bottom:0;width:auto;max-height:min(88dvh,680px);border-radius:26px 26px 0 0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom);transform:translateY(100%);opacity:1;transition:transform .4s var(--au-out)}
+  .ad .au[data-view="open"] .au-card{transform:none;transition:transform .7s var(--au-spring)}
+  .ad .au-grab{display:block;width:38px;height:4px;margin:10px auto 0;border-radius:4px;background:var(--line2)}
+  .ad .au-head{padding-top:4px}
+  .ad .au-h{font-size:28px}
+  .ad .au-steps span{font-size:11.5px}
+  .ad .au-min{display:none}
+}
+@media (max-width:380px){.ad .au-pill-t span{display:none}}
+@media (max-height:640px) and (min-width:721px){.ad .au-steps{display:none}}
+
+/* hidden while a mobile menu is open */
+.ad:has([data-menu="open"]) .au{display:none}
+
+@keyframes ad-au-blink{0%{opacity:1}50%{opacity:.15}}
+@keyframes ad-au-pop{to{opacity:1;transform:none}}
+@keyframes ad-au-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+@media (prefers-reduced-motion:reduce){
+  .ad .au *,.ad .au-card,.ad .au-pill{transition-duration:.01s!important;transition-delay:0s!important;animation:none!important}
+  .ad .au-check i{opacity:1;transform:none}
+  .ad .au-steps::after{transform:scaleX(1)}
+}
+[data-motion="off"] .ad .au *,[data-motion="off"] .ad .au-card,[data-motion="off"] .ad .au-pill{transition:none!important;animation:none!important}
+[data-motion="off"] .ad .au-check i{opacity:1;transform:none}
+[data-motion="off"] .ad .au-steps::after{transform:scaleX(1)}
