@@ -6,5 +6,6 @@ initBotId({
   protect: [
     { path: '/api/qgent/public', method: 'POST' },
     { path: '/api/leads', method: 'POST' },
+    { path: '/api/audit', method: 'POST' },
   ],
 })

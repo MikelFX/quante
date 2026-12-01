@@ -200,6 +200,15 @@ export const privacy: LegalDocument = {
       ],
     },
     {
+      h: 'Audit webu zdarma',
+      ul: [
+        'Údaje: adresa vašeho webu nebo e-shopu, e-mail, jazyk a stránka, ze které žádost posíláte, čas souhlasu. Technicky ukládáme typ prohlížeče a otisk IP adresy (zašifrovaný jednosměrnou funkcí, samotnou IP adresu neukládáme).',
+        'Účel: projít váš web, připravit audit a ukázku, jak by mohl vypadat, a poslat vám ji e-mailem. Veřejný obsah webu (texty, fotky, barvy) použijeme jen pro tuto ukázku; posíláte nám ho s potvrzením, že web je váš nebo za něj můžete jednat.',
+        'Právní základ: provedení opatření před uzavřením smlouvy na vaši žádost (čl. 6 odst. 1 písm. b GDPR); ochrana proti zneužití je náš oprávněný zájem (čl. 6 odst. 1 písm. f GDPR). Na e-mail vám pošleme jen ukázku a odpovědi k ní, žádné hromadné nabídky.',
+        'Doba uložení: stejně jako u poptávkového formuláře. Žádost můžete kdykoli odvolat e-mailem na {{email}}, údaje pak smažeme.',
+      ],
+    },
+    {
       h: 'Asistent Qgent na webu',
       ul: [
         'Údaje: text konverzace, stránka, ze které píšete, a otisk IP adresy. E-mailové adresy a telefonní čísla z uložené konverzace automaticky odstraňujeme. Do asistenta prosím nepište citlivé údaje.',
@@ -223,8 +232,8 @@ export const privacy: LegalDocument = {
       ul: [
         'Web nepoužívá reklamní ani sledovací cookies a nesdílí údaje s reklamními sítěmi, proto se vás na souhlas s cookies neptá.',
         'Návštěvnost a rychlost webu měříme službami Vercel Web Analytics a Speed Insights. Ty nepoužívají cookies a pracují jen se souhrnnými údaji, ze kterých nelze určit konkrétního návštěvníka. Právním základem je náš oprávněný zájem na fungování a zlepšování webu.',
-        'V úložišti vašeho prohlížeče ukládáme jen to, co je potřeba pro funkce, které sami používáte: zvolený vzhled (světlý / tmavý) a vypnuté animace trvale, rozepsanou konverzaci s asistentem a předvyplnění formuláře jen do zavření okna. Tyto údaje k nám neodcházejí a můžete je kdykoli smazat v nastavení prohlížeče.',
-        'Formulář a asistent jsou chráněny službou Vercel BotID, která v prohlížeči neviditelně ověřuje, že je neodesílá robot.',
+        'V úložišti vašeho prohlížeče ukládáme jen to, co je potřeba pro funkce, které sami používáte: zvolený vzhled (světlý / tmavý), vypnuté animace a zavřenou nabídku auditu trvale, rozepsanou konverzaci s asistentem a předvyplnění formuláře jen do zavření okna. Tyto údaje k nám neodcházejí a můžete je kdykoli smazat v nastavení prohlížeče.',
+        'Formuláře a asistent jsou chráněny službou Vercel BotID, která v prohlížeči neviditelně ověřuje, že je neodesílá robot.',
       ],
     },
     {
@@ -232,8 +241,8 @@ export const privacy: LegalDocument = {
       p: ['Osobní údaje neprodáváme. Pracují s nimi jen naši zpracovatelé, kteří nám poskytují techniku pro provoz webu, a to jen v nezbytném rozsahu:'],
       ul: [
         'Vercel Inc. (USA): hosting webu, měření návštěvnosti, ochrana proti robotům.',
-        'Supabase Inc. (USA): databáze, ve které ukládáme poptávky a konverzace s asistentem.',
-        'Resend (Plus Five Five, Inc., USA): doručení upozornění na novou poptávku e-mailem.',
+        'Supabase Inc. (USA): databáze, ve které ukládáme poptávky, žádosti o audit a konverzace s asistentem.',
+        'Resend (Plus Five Five, Inc., USA): doručení upozornění na novou poptávku nebo žádost o audit e-mailem.',
         'Anthropic, PBC (USA): jazykový model, který odpovídá v asistentovi Qgent.',
         'Klientské údaje dále účetní a daňový poradce a poskytovatel fakturačního systému.',
         'Orgány veřejné moci, pokud nám to ukládá zákon.',
