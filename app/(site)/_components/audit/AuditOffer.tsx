@@ -63,6 +63,10 @@ export function AuditOffer() {
   const [send, setSend] = useState<Send>('')
   const [error, setError] = useState('')
   const [bad, setBad] = useState<'' | 'url' | 'email' | 'consent'>('')
+  // Phones: while a field has focus the sheet goes compact (title only) and rides on the keyboard.
+  const [typing, setTyping] = useState(false)
+  const [kb, setKb] = useState({ bottom: 0, height: 0 })
+  const cardRef = useRef<HTMLElement>(null)
   const openedAt = useRef(0)
   const urlRef = useRef<HTMLInputElement>(null)
   const pillRef = useRef<HTMLButtonElement>(null)
@@ -80,7 +84,8 @@ export function AuditOffer() {
   const openNow = useCallback((focus: boolean) => {
     if (!openedAt.current) openedAt.current = Date.now()
     setView('open')
-    if (focus) {
+    // On phones the keyboard would cover the sheet before it is even read: the visitor taps a field.
+    if (focus && !window.matchMedia(PHONE).matches) {
       // After the card has started moving, so the caret does not jump while it slides.
       window.setTimeout(() => urlRef.current?.focus({ preventScroll: true }), 260)
     }
@@ -165,6 +170,40 @@ export function AuditOffer() {
     return () => { html.style.overflow = prev }
   }, [phone, view])
 
+  // The on-screen keyboard shrinks only the visual viewport (Android Chrome, iOS Safari): keep the
+  // sheet's bottom on the keyboard's top edge and its height inside what is still visible.
+  useEffect(() => {
+    if (!(phone && view === 'open')) return
+    const vv = window.visualViewport
+    if (!vv) return
+    let raf = 0
+    const on = () => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => {
+        const bottom = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))
+        setKb({ bottom, height: Math.round(vv.height) })
+      })
+    }
+    on()
+    vv.addEventListener('resize', on)
+    vv.addEventListener('scroll', on)
+    return () => { cancelAnimationFrame(raf); vv.removeEventListener('resize', on); vv.removeEventListener('scroll', on) }
+  }, [phone, view])
+
+  const onFormFocus = (e: React.FocusEvent<HTMLFormElement>) => {
+    if (!phone) return
+    const el = e.target as HTMLElement
+    if (el.tagName !== 'INPUT' || (el as HTMLInputElement).type === 'checkbox') return
+    setTyping(true)
+    // Once the keyboard is up and the sheet has gone compact, bring the field into view.
+    window.setTimeout(() => el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 320)
+  }
+  const onFormBlur = (e: React.FocusEvent<HTMLFormElement>) => {
+    const next = e.relatedTarget as HTMLElement | null
+    if (next && next.tagName === 'INPUT' && (next as HTMLInputElement).type !== 'checkbox' && e.currentTarget.contains(next)) return
+    setTyping(false)
+  }
+
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (send === 'sending' || send === 'done') return
@@ -208,6 +247,7 @@ export function AuditOffer() {
       data-view={view}
       data-fab={withFab ? 'true' : 'false'}
       data-done={done ? 'true' : 'false'}
+      data-typing={phone && typing && view === 'open' ? 'true' : 'false'}
     >
       {/* Folded state: one slim pill. On phones this is all that appears by itself. */}
       <div className="au-pill" inert={view !== 'teaser'}>
@@ -228,6 +268,8 @@ export function AuditOffer() {
       <div className="au-scrim" aria-hidden="true" onClick={fold} />
 
       <section
+        ref={cardRef}
+        style={phone && view === 'open' && kb.height ? ({ ['--au-kb' as string]: `${kb.bottom}px`, ['--au-vvh' as string]: `${kb.height}px` } as React.CSSProperties) : undefined}
         className="au-card"
         role="dialog"
         aria-modal={phone && view === 'open' ? true : undefined}
@@ -260,7 +302,7 @@ export function AuditOffer() {
               ))}
             </ol>
 
-            <form className="au-form" onSubmit={submit} noValidate>
+            <form className="au-form" onSubmit={submit} onFocus={onFormFocus} onBlur={onFormBlur} noValidate>
               <label className="au-f" data-bad={bad === 'url' ? 'true' : undefined}>
                 <span>{t.url}</span>
                 <span className="au-in">

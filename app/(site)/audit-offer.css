@@ -109,13 +109,20 @@
   .ad .au[data-fab="true"] .au-pill{bottom:calc(80px + env(safe-area-inset-bottom))}
   .ad .au-scrim{display:block}
   .ad .au[data-view="open"] .au-scrim{opacity:1;pointer-events:auto;transition:opacity .45s var(--ease)}
-  .ad .au-card{left:0;right:0;bottom:0;width:auto;max-height:min(88dvh,680px);border-radius:26px 26px 0 0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom);transform:translateY(100%);opacity:1;transition:transform .4s var(--au-out)}
+  .ad .au-card{left:0;right:0;bottom:var(--au-kb,0px);width:auto;max-height:min(calc(var(--au-vvh,100dvh) - 56px),680px);border-radius:26px 26px 0 0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom);transform:translateY(100%);opacity:1;transition:transform .4s var(--au-out)}
   .ad .au[data-view="open"] .au-card{transform:none;transition:transform .7s var(--au-spring)}
   .ad .au-grab{display:block;width:38px;height:4px;margin:10px auto 0;border-radius:4px;background:var(--line2)}
   .ad .au-head{padding-top:4px}
   .ad .au-h{font-size:28px}
   .ad .au-steps span{font-size:11.5px}
   .ad .au-min{display:none}
+  /* typing: the keyboard is up — keep only the title and the form, so the field stays in view */
+  .ad .au[data-typing="true"] .au-card{border-radius:20px 20px 0 0;max-height:calc(var(--au-vvh,100dvh) - 8px);transition:none}
+  .ad .au[data-typing="true"] .au-lead,.ad .au[data-typing="true"] .au-steps,.ad .au[data-typing="true"] .au-grab,.ad .au[data-typing="true"] .au-glow{display:none}
+  .ad .au[data-typing="true"] .au-head{padding-top:10px}
+  .ad .au[data-typing="true"] .au-body{padding-top:0;padding-bottom:12px}
+  .ad .au[data-typing="true"] .au-h{margin:0 0 10px;font-size:20px}
+  .ad .au[data-typing="true"] .au-form{gap:10px}
 }
 @media (max-width:380px){.ad .au-pill-t span{display:none}}
 @media (max-height:640px) and (min-width:721px){.ad .au-steps{display:none}}
