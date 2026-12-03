@@ -7,6 +7,7 @@ import {
 import { cta } from '@/content/assetra/site'
 import { aiAudience, aiBranka, aiBuilt, aiHero, aiIdeas, aiServices, aiSteps, aiWebShop, productScreens } from '@/content/assetra/ai'
 import { kapsa, kapsaStatusLabel } from '@/content/assetra/kapsa'
+import { elSklad, elSkladScreen } from '@/content/assetra/el-sklad'
 import { LoopVideo } from './LoopVideo'
 import { Object3D } from './Object3D'
 
@@ -133,7 +134,7 @@ export function AiBuilt() {
           <SectionTitle>{aiBuilt.title}</SectionTitle>
           <Sub>{aiBuilt.sub}</Sub>
           <nav className="pr-jump rv" aria-label="Naše produkty">
-            {[...aiBuilt.items, { id: 'kapsa', title: kapsa.name }, { id: 'branka', title: aiBranka.title }].map((p) => (
+            {[...aiBuilt.items, { id: 'kapsa', title: kapsa.name }, { id: 'el-sklad', title: elSklad.name }, { id: 'branka', title: aiBranka.title }].map((p) => (
               <a key={p.id} href={'#' + p.id}>{p.title}</a>
             ))}
           </nav>
@@ -200,6 +201,7 @@ export function AiBuilt() {
         </div>
       </Product>
       <AiKapsa />
+      <AiElSklad />
     </>
   )
 }
@@ -240,6 +242,51 @@ function AiKapsa() {
           ))}
         </ul>
         <p className="fine br-note rv">{sc.example}. {kapsa.install}</p>
+      </div>
+    </InView>
+  )
+}
+
+/** El. Sklad (content/assetra/el-sklad.ts): three phones like Kapsa with screens of the app (light and dark,
+ *  following the website's theme), four smaller screens below; „Více o El. Skladu“ leads to /el-sklad. */
+function AiElSklad() {
+  const sc = elSklad.showcase
+  return (
+    <InView className="sec pr" id="el-sklad">
+      <div className="w">
+        <div className="br-grid">
+          <div className="br-txt">
+            <p className="br-kick rv">{elSklad.hero.tag}</p>
+            <h2 className="br-h rv" style={delay(0.08)}>{elSklad.name}</h2>
+            <p className="br-lead rv" style={delay(0.14)}>{elSklad.hero.lead}</p>
+            <ul className="feat rv" style={delay(0.2)}>{sc.features.map((f) => <li key={f}>{f}</li>)}</ul>
+            <div className="ctas rv" style={delay(0.26)}>
+              <Button href={elSklad.path} variant="pri" arrow>{sc.more}</Button>
+              <Button href={elSklad.path + '#' + elSklad.hero.secondaryCta.target}>{elSklad.hero.secondaryCta.label}</Button>
+            </div>
+          </div>
+          <div className="br-stage rv" style={delay(0.15)}>
+            <div className="glow" aria-hidden="true" />
+            {sc.stage.map((id, i) => {
+              const p = elSkladScreen(id)
+              return <Phone key={id} src={p.src} dark={p.dark} alt={`El. Sklad: ${p.title}. ${p.text}`} className={['l', 'c', 'r'][i]} />
+            })}
+            <span className="pr-badge glass" aria-hidden="true"><i />{elSklad.statusLabel}</span>
+          </div>
+        </div>
+        <ul className="br-shots">
+          {sc.screens.map((id, i) => {
+            const shot = elSkladScreen(id)
+            return (
+              <li key={id} className="rv" style={delay(0.06 * i)}>
+                <Phone src={shot.src} dark={shot.dark} alt={`El. Sklad: ${shot.title}`} />
+                <b>{shot.title}</b>
+                <span>{shot.text}</span>
+              </li>
+            )
+          })}
+        </ul>
+        <p className="fine br-note rv">{sc.example}. {elSklad.install}</p>
       </div>
     </InView>
   )

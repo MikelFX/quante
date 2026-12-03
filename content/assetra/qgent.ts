@@ -1,5 +1,5 @@
 // Qgent's knowledge base for the public website assistant, built ONLY from the website content
-// (content/assetra/ai.ts, site.ts, modules.ts, quante-pricing.ts, kapsa.ts). Written to content/qgent-knowledge.json
+// (content/assetra/ai.ts, site.ts, modules.ts, quante-pricing.ts, kapsa.ts, el-sklad.ts). Written to content/qgent-knowledge.json
 // by `npm run qgent:knowledge`; a test fails when the JSON is out of date. Unknown facts stay null —
 // the assistant must say they are clarified at the consultation, never guess.
 
@@ -7,6 +7,7 @@ import { aiAudience, aiBranka, aiBuilt, aiHero, aiIdeas, aiServices, aiSteps } f
 import { company, contact, contract, legalPages, pricing, services, steps, work } from './site'
 import { modules, quanteFlow, quanteIntro } from './modules'
 import { kapsa } from './kapsa'
+import { elSklad } from './el-sklad'
 import { moduleCosts, quantePricing } from './quante-pricing'
 import { LEAD_NEEDS } from '../../lib/assetra/lead'
 
@@ -35,6 +36,7 @@ export const QGENT_PAGES = {
   home: { path: '/', title: 'Hlavní stránka AssetraDigital: AI řešení a software na míru' },
   'web-eshop': { path: '/web-eshop', title: 'Web & Eshop: weby a e-shopy na míru' },
   kapsa: { path: kapsa.path, title: `Kapsa: AI kouč osobních financí${kapsa.status === 'dev' ? ' (ve vývoji)' : ''}` },
+  'el-sklad': { path: elSklad.path, title: `${elSklad.name}: skladový systém se čtečkou čárových kódů` },
   quante: { path: '/quante', title: 'Quante: přehled modulů' },
   ...Object.fromEntries(modules.map((m) => [`quante/${m.slug}`, { path: `/quante/${m.slug}`, title: `${m.name}${m.status === 'dev' ? ' (ve vývoji)' : ''}` }])),
   ...Object.fromEntries(legalPages.map((p) => [p.slug, { path: '/' + p.slug, title: p.title }])),
@@ -102,6 +104,18 @@ export function buildQgentKnowledge() {
         price: kapsa.price,
         page: kapsa.path,
         note: 'Adresa aplikace a cena Kapsy zatím nejsou zveřejněné: asistent je neuvádí ani neodhaduje. Kapsa neradí s konkrétními finančními produkty, bankami, úvěry, akciemi ani kryptoměnami.',
+      },
+      elSklad: {
+        what: `${elSklad.name}: ${elSklad.hero.tag}. ${elSklad.hero.promise} ${elSklad.hero.lead}`,
+        relation: `${elSklad.name} je produkt ${company.name}: skladová aplikace, kterou nastavíme pro konkrétní sklad. Není součástí Quante ani modul Quante.`,
+        status: `${elSklad.statusLabel.toLowerCase()} (běží ve skutečném skladu; pro další sklady ji nastavujeme na míru)`,
+        features: elSklad.features.items.map((f) => `${f.title}: ${f.text}`),
+        tour: elSklad.tour.steps.map((s, i) => ({ step: i + 1, title: s.title, text: s.text })),
+        howWeSetItUp: elSklad.steps.steps.map((s, i) => ({ step: i + 1, title: s.title, text: s.text })),
+        install: elSklad.install,
+        price: null,
+        page: elSklad.path,
+        note: 'El. Sklad nemá veřejnou adresu ani ceník: nastavuje se pro každý sklad a cena se domluví po konzultaci. Asistent cenu ani termín neuvádí a nabídne kontaktní formulář. Pro koho byl El. Sklad původně postaven, asistent neví a neuvádí.',
       },
       automateAnything: aiBranka.automate.text,
       process: aiSteps.steps.map((s, i) => ({ step: i + 1, title: s.title, text: s.text })),
@@ -175,6 +189,7 @@ export function buildQgentKnowledge() {
       'jestli jsou ceny s DPH, nebo bez',
       'obchodní podmínky, ochrana osobních údajů a vzorová smlouva (texty se připravují)',
       'adresa aplikace Kapsa, její cena a termín spuštění',
+      'cena El. Skladu (domlouvá se po konzultaci) a pro koho byl původně postaven',
       `termíny modulů ve vývoji (${modules.filter((m) => m.status === 'dev').map((m) => m.name).join(', ')})`,
     ],
   }

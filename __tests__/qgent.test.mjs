@@ -52,6 +52,11 @@ test('the knowledge base holds nothing that must not be on the website', () => {
   assert.equal(k.ai.kapsa.appUrl, 'https://kapsa.assetradigital.agency')
   assert.equal(k.ai.kapsa.price, null)
   assert.equal(k.ai.kapsa.page, '/kapsa')
+  // El. Sklad: our own warehouse app, never a Quante module, no price; the customer it was built for is never named.
+  assert.ok(![...k.quante.modulesAvailable, ...k.quante.modulesInDevelopment].some((m) => /sklad/i.test(m.slug + m.name)))
+  assert.equal(k.ai.elSklad.price, null)
+  assert.equal(k.ai.elSklad.page, '/el-sklad')
+  assert.doesNotMatch(JSON.stringify(k), /imco/i)
 })
 
 test('every section the assistant can scroll to exists on its page', () => {
