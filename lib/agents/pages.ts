@@ -72,6 +72,7 @@ ${k.contact.howToReachUs} Formulář: ${SITE_ORIGIN}/#kontakt. Telefon: ${nul(k.
 
 - [Web & Eshop na míru](${SITE_ORIGIN}/web-eshop.md)
 - [Kapsa: AI kouč osobních financí](${SITE_ORIGIN}/kapsa.md)
+- [El. Sklad: skladový systém se čtečkou čárových kódů](${SITE_ORIGIN}/el-sklad.md)
 - [Quante: e-shop s AI, který si uděláte sami](${APP_ORIGIN}/index.md)
 - [Pro AI agenty](${SITE_ORIGIN}/agents.md)
 ${footer(rt)}`
@@ -143,6 +144,32 @@ ${k.howItWorks.map((s) => `${s.step}. **${s.title}**: ${s.text}`).join('\n')}
 ${list(k.limits)}
 ${footer(rt)}`
   return { id: 'kapsa', title: 'Kapsa: AI kouč osobních financí', url: `${SITE_ORIGIN}${k.page}`, md: `${SITE_ORIGIN}${k.page}.md`, markdown: md }
+}
+
+function elSkladPage(rt: AgentRuntime): AgentPage {
+  const k = buildQgentKnowledge().ai.elSklad
+  const title = 'El. Sklad: skladový systém se čtečkou čárových kódů'
+  const md = `# ${title}
+
+> ${k.what}
+
+${k.relation} Stav: ${k.status}. Cena: po konzultaci. Poptávka: ${SITE_ORIGIN}/#kontakt.
+
+## Co umí
+
+${list(k.features)}
+
+${k.install}
+
+## Prohlídka: jeden den ve skladu
+
+${k.tour.map((s) => `${s.step}. **${s.title}**: ${s.text}`).join('\n')}
+
+## Jak El. Sklad nasadíme
+
+${k.howWeSetItUp.map((s) => `${s.step}. **${s.title}**: ${s.text}`).join('\n')}
+${footer(rt)}`
+  return { id: 'el-sklad', title, url: `${SITE_ORIGIN}${k.page}`, md: `${SITE_ORIGIN}${k.page}.md`, markdown: md }
 }
 
 function quantePage(rt: AgentRuntime): AgentPage {
@@ -238,6 +265,7 @@ export function agentPage(id: string, rt: AgentRuntime = RUNTIME_OFF, qboxLlms =
   if (id === 'ai') return aiPage(rt)
   if (id === 'web-eshop') return webPage(rt)
   if (id === 'kapsa') return kapsaPage(rt)
+  if (id === 'el-sklad') return elSkladPage(rt)
   if (id === 'quante') return quantePage(rt)
   if (id === 'agents') return agentsPage(rt)
   if (id === 'qbox') return qboxPage(rt, qboxLlms)
@@ -248,7 +276,7 @@ export function agentPage(id: string, rt: AgentRuntime = RUNTIME_OFF, qboxLlms =
 
 /** Every page, in reading order. */
 export function agentPages(rt: AgentRuntime = RUNTIME_OFF, qboxLlms = ''): AgentPage[] {
-  const ids = ['agents', 'ai', 'web-eshop', 'kapsa', 'quante', ...MODULE_SLUGS.map((s) => `module:${s}`), 'qbox', 'agent-shops']
+  const ids = ['agents', 'ai', 'web-eshop', 'kapsa', 'el-sklad', 'quante', ...MODULE_SLUGS.map((s) => `module:${s}`), 'qbox', 'agent-shops']
   return ids.map((id) => agentPage(id, rt, qboxLlms)).filter((p): p is AgentPage => !!p)
 }
 

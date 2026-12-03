@@ -161,6 +161,93 @@
       "page": "/kapsa",
       "note": "Adresa aplikace a cena Kapsy zatím nejsou zveřejněné: asistent je neuvádí ani neodhaduje. Kapsa neradí s konkrétními finančními produkty, bankami, úvěry, akciemi ani kryptoměnami."
     },
+    "elSklad": {
+      "what": "El. Sklad: Skladový systém se čtečkou čárových kódů. Sklad v telefonu: objednávky, příjem, vychystání i inventura skenem čárového kódu. El. Sklad je aplikace pro sklady, kde kancelář a skladníci pracují spolu. Kancelář zadá objednávku na počítači, skladník ji v mobilu vychystá skenem čárových kódů a aplikace sama připraví dodací list, fakturu i místo pro paletu.",
+      "relation": "El. Sklad je produkt AssetraDigital: skladová aplikace, kterou nastavíme pro konkrétní sklad. Není součástí Quante ani modul Quante.",
+      "status": "v provozu (běží ve skutečném skladu; pro další sklady ji nastavujeme na míru)",
+      "features": [
+        "Objednávky: Kancelář zadá objednávku na počítači, i vložením textu z e-mailu. Skladník ji vychystá skenem v mobilu a vidí, kterou trvanlivost vzít.",
+        "Dodací list a faktura: Po vychystání vznikne štítek na paletu, číslovaný dodací list se šaržemi a faktura s DPH a QR platbou.",
+        "Sklad 3D: 3D model skladu pro kancelář. Hotová objednávka dostane volné místo a ve 3D se na něm objeví paleta. Po vydání zmizí.",
+        "Slepý příjem palet: Kancelář zadá, co přijelo. Skladník kartony přepočítá skenem, aniž by znal očekávaný počet. Rozdíly vidí kancelář.",
+        "Kartony a etikety GS1: Produkt může mít kód kartonu s počtem kusů. Z etikety GS1-128 se samy doplní trvanlivost, šarže, datum výroby i váha.",
+        "Trvanlivost a šarže: Každý příjem si pamatuje šarži a trvanlivost. Při výdeji jde nejdřív zboží s nejkratší trvanlivostí.",
+        "Škody: Rozbité, zkažené nebo prošlé zboží se zapíše skenem s fotkou a odepíše dokladem. Kancelář vidí přehled škod a jejich hodnotu.",
+        "Inventura: Skenování v regálech, porovnání s evidencí a uzavření, které srovná stavy jen ve vybraném skladu.",
+        "Více skladů: Každý sklad má vlastní stavy, šarže, inventuru i číselnou řadu dokladů. Přesun mezi sklady se zapíše do historie.",
+        "Externí čtečka: Vedle kamery funguje i USB nebo Bluetooth čtečka čárových kódů, kdekoliv v aplikaci.",
+        "Role a účty: Sklad, Kancelář a Admin. Každý vidí jen to, co potřebuje, a nová objednávka se ve skladu objeví hned.",
+        "Historie a export: Všechny doklady se stavem před a po. Produkty, stavy, škody i pohyby jdou stáhnout do CSV."
+      ],
+      "tour": [
+        {
+          "step": 1,
+          "title": "Přehled",
+          "text": "Skladník hned vidí, co čeká: objednávky k vyřízení, palety k přepočítání a co je pod minimem."
+        },
+        {
+          "step": 2,
+          "title": "Objednávka z kanceláře",
+          "text": "Kancelář zadá objednávku na počítači a ta se skladníkovi objeví v mobilu."
+        },
+        {
+          "step": 3,
+          "title": "Sken kamerou",
+          "text": "Telefon funguje jako čtečka. Přečte EAN i dlouhé etikety GS1 na kartonech a paletách."
+        },
+        {
+          "step": 4,
+          "title": "Potvrdit množství",
+          "text": "Aplikace řekne, kolik vydat a ze které trvanlivosti. Nejdřív jde zboží, které dřív projde."
+        },
+        {
+          "step": 5,
+          "title": "Vychystání",
+          "text": "U každé položky je regál, stav skladem a průběh. Splete-li se skladník, položku vrátí jedním ťuknutím."
+        },
+        {
+          "step": 6,
+          "title": "Připraveno k vydání",
+          "text": "Paleta dostane místo ve skladu. Štítek, dodací list i faktura jsou hned k tisku."
+        },
+        {
+          "step": 7,
+          "title": "Slepý příjem palet",
+          "text": "Skladník skenuje kartony a nevidí, kolik jich má být. Až po „To je vše“ zjistí, jestli počet sedí."
+        },
+        {
+          "step": 8,
+          "title": "Škody",
+          "text": "Rozbitý nebo prošlý kus naskenuje, vybere důvod a přidá fotku. Zboží se hned odepíše."
+        },
+        {
+          "step": 9,
+          "title": "Inventura",
+          "text": "Skenování v regálech, porovnání s evidencí a srovnání stavů jedním tlačítkem."
+        }
+      ],
+      "howWeSetItUp": [
+        {
+          "step": 1,
+          "title": "Projdeme váš sklad",
+          "text": "Jaké máte zboží, kódy, etikety a doklady, kdo pracuje v kanceláři a kdo ve skladu."
+        },
+        {
+          "step": 2,
+          "title": "Upravíme aplikaci",
+          "text": "Sklady, role, doklady a štítky nastavíme podle vás. Co chybí, doprogramujeme."
+        },
+        {
+          "step": 3,
+          "title": "Spustíme a zaučíme",
+          "text": "Naimportujeme produkty, nastavíme telefony a čtečky a dostanete návod pro kancelář i sklad."
+        }
+      ],
+      "install": "El. Sklad si skladník přidá na plochu telefonu a otevírá ho jako aplikaci (PWA). Na počítači běží v prohlížeči.",
+      "price": null,
+      "page": "/el-sklad",
+      "note": "El. Sklad nemá veřejnou adresu ani ceník: nastavuje se pro každý sklad a cena se domluví po konzultaci. Asistent cenu ani termín neuvádí a nabídne kontaktní formulář. Pro koho byl El. Sklad původně postaven, asistent neví a neuvádí."
+    },
     "automateAnything": "Branka je jeden příklad provozu, který jde automatizovat. Pošlete nám, co vás ve firmě zdržuje, a zkusíme zautomatizovat jakékoliv zadání, které nám dáte: rezervace, objednávky, dokumenty, provoz, cokoliv.",
     "process": [
       {
@@ -590,6 +677,11 @@
         "title": "Kapsa: AI kouč osobních financí (ve vývoji)"
       },
       {
+        "key": "el-sklad",
+        "path": "/el-sklad",
+        "title": "El. Sklad: skladový systém se čtečkou čárových kódů"
+      },
+      {
         "key": "quante",
         "path": "/quante",
         "title": "Quante: přehled modulů"
@@ -650,6 +742,7 @@
     "jestli jsou ceny s DPH, nebo bez",
     "obchodní podmínky, ochrana osobních údajů a vzorová smlouva (texty se připravují)",
     "adresa aplikace Kapsa, její cena a termín spuštění",
+    "cena El. Skladu (domlouvá se po konzultaci) a pro koho byl původně postaven",
     "termíny modulů ve vývoji (Qails)"
   ]
 }
