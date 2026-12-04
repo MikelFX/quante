@@ -3,9 +3,13 @@
 // and every qads_ad_copy row. Called on load and polled every few seconds
 // by the /qads results grid while items are still generating.
 
-import { NextResponse } from 'next/server'
+import { after, NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
+import { kickVoiceovers, loadVoiceovers } from '@/lib/qads/voice/queue'
+
+// A waiting voice-over may run after the response (see kickVoiceovers).
+export const maxDuration = 120
 
 export async function GET(_request: Request, ctx: { params: Promise<{ id: string }> }) {
   const { userId } = await auth()
@@ -28,7 +32,8 @@ export async function GET(_request: Request, ctx: { params: Promise<{ id: string
       .eq('generation_id', id),
     supabaseAdmin
       .from('qads_ad_copy')
-      .select('format, variant_idx, language, hook, primary_text, headline, cta, video_script, subtitles')
+      // '*' so the newer voiceover column is read when present and never breaks the query when not.
+      .select('*')
       .eq('generation_id', id),
   ])
 
@@ -63,6 +68,10 @@ export async function GET(_request: Request, ctx: { params: Promise<{ id: string
     }
   }))
 
+  const voiceovers = await loadVoiceovers(id, userId)
+  // Backstop for the webhook: a waiting voice-over whose video is done runs after this response.
+  if (voiceovers.some(v => v.status === 'pending' || v.status === 'working')) after(() => kickVoiceovers(id, 2))
+
   return NextResponse.json({
     generation: {
       id: generation.id,
@@ -90,6 +99,8 @@ export async function GET(_request: Request, ctx: { params: Promise<{ id: string
       cta: c.cta,
       videoScript: c.video_script,
       subtitles: c.subtitles,
+      voiceover: (c as { voiceover?: string | null }).voiceover ?? null,
     })),
+    voiceovers,
   })
 }

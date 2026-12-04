@@ -50,9 +50,12 @@ import { getQadsStyle, isValidStyleId, type QadsStyleId } from '@/lib/qads/style
 import {
   GENERATOR_SYSTEM_PROMPT,
   GeneratorPromptOutputSchema,
-  buildGeneratorUserMessage,
+  buildGeneratorUserContent,
   type GeneratorPromptOutput,
 } from '@/lib/qads/claude/generator-prompts'
+import { checkVoiceText, MUSIC_BEDS, QADS_VOICE_CREDITS, wordBudget, type VoiceLanguage } from '@/lib/qads/voice/model'
+import { listQadsVoices, voiceConfigured } from '@/lib/qads/voice/provider'
+import { insertVoiceovers } from '@/lib/qads/voice/queue'
 import type { MediaGenerationInput } from '@/lib/qads/media/types'
 
 // Claude call is capped at CLAUDE_TIMEOUT_MS so we always reach the refund
@@ -81,6 +84,12 @@ const REQUEST_SCHEMA = z.object({
   language: z.enum(['cs', 'en', 'sk', 'de']),
   // Asked on every Generate: may the finished outputs appear on the public community wall?
   shareCommunity: z.boolean().optional().default(false),
+  // Narrator + music on every video (lib/qads/voice). The text is Claude's voiceover line; the
+  // voice-over runs by itself once each video lands (webhook / results poll → kickVoiceovers).
+  voice: z.object({
+    voiceId: z.string().regex(/^[A-Za-z0-9]{8,40}$/),
+    music: z.enum(MUSIC_BEDS).default('drive'),
+  }).nullable().optional(),
 })
 
 type ValidatedRequest = z.infer<typeof REQUEST_SCHEMA>
@@ -130,6 +139,14 @@ export async function POST(request: Request) {
   if (!creds) {
     return NextResponse.json({ error: 'Media provider not configured', code: 'provider_missing' }, { status: 500 })
   }
+  // Voice: only with videos, only a voice from the current shortlist.
+  const wantVoice = wantVideos && !!parsed.voice
+  let voiceName: string | null = null
+  if (wantVoice) {
+    const v = voiceConfigured() ? (await listQadsVoices()).find(x => x.id === parsed.voice!.voiceId) : undefined
+    if (!v) return NextResponse.json({ error: 'Voice-over is not available right now — try without a voice.', code: 'voice_unavailable' }, { status: 400 })
+    voiceName = v.name
+  }
 
   // Sign the (validated) input photos server-side; fails cleanly if any
   // object doesn't exist. Free — nothing charged yet.
@@ -144,6 +161,7 @@ export async function POST(request: Request) {
     formats,
     variantsPerFormat: parsed.variantsPerFormat,
     videoDurationSeconds: videoDurationSeconds ?? 0,
+    voice: wantVoice,
   })
   const generationId = randomUUID()
   const since = new Date(Date.now() - 3_600_000).toISOString()
@@ -233,13 +251,14 @@ export async function POST(request: Request) {
       await refundGeneratorCredits({ userId, generationId, reason: refundReason, amount })
     }
   }
+  // Everything except the Claude call — refunded when Claude's output is unusable.
   const mediaCredits = cost.totalCredits - cost.strategyCredits
 
   // ── 4b. Claude — one bulk call for every prompt + all ad copy ──
   const style = getQadsStyle(parsed.style as QadsStyleId)
   let responseText: string
   try {
-    const userMessage = buildGeneratorUserMessage({
+    const userContent = buildGeneratorUserContent({
       productName: parsed.productName,
       productDescription: parsed.productDescription,
       productPhotoUrls: signedUrls,
@@ -251,13 +270,14 @@ export async function POST(request: Request) {
       videoDurationSeconds: videoDurationSeconds ?? 0,
       language: parsed.language,
       brandNotes: parsed.projectId ? kitPromptBlock((await getBrandKit(parsed.projectId, userId)).kit) : '',
+      voiceWordBudget: wantVideos ? wordBudget(videoDurationSeconds ?? 0, parsed.language as VoiceLanguage) : undefined,
     })
     const response = await anthropic.messages.create(
       {
         model: MODELS.generation,
         max_tokens: 16000,
         system: GENERATOR_SYSTEM_PROMPT,
-        messages: [{ role: 'user', content: userMessage }],
+        messages: [{ role: 'user', content: userContent }],
       },
       { timeout: CLAUDE_TIMEOUT_MS, maxRetries: 0 },
     )
@@ -334,8 +354,9 @@ export async function POST(request: Request) {
   // Invariant: what we reserved == Σ per-item charges + strategy fee, so
   // per-item refunds can never exceed the reservation.
   const itemsTotal = slotItems.reduce((acc, it) => acc + it.credits, 0)
-  if (itemsTotal + cost.strategyCredits !== cost.totalCredits) {
-    console.error(`[qads/generate] cost mismatch: items ${itemsTotal} + strategy ${cost.strategyCredits} != reserved ${cost.totalCredits}`)
+  const voiceTotal = wantVoice ? slotItems.filter(it => it.kind === 'video').length * QADS_VOICE_CREDITS : 0
+  if (itemsTotal + cost.strategyCredits + voiceTotal !== cost.totalCredits) {
+    console.error(`[qads/generate] cost mismatch: items ${itemsTotal} + strategy ${cost.strategyCredits} + voice ${voiceTotal} != reserved ${cost.totalCredits}`)
     await failGeneration('qads_generation_hard_failure')
     return NextResponse.json({ error: 'Pricing error', code: 'db_error' }, { status: 500 })
   }
@@ -353,8 +374,17 @@ export async function POST(request: Request) {
     cta: c.cta,
     video_script: c.videoScript ?? null,
     subtitles: c.subtitles ?? null,
+    voiceover: c.voiceover ?? null,
   }))
-  const { error: copyError } = await supabaseAdmin.from('qads_ad_copy').insert(copyRows)
+  let { error: copyError } = await supabaseAdmin.from('qads_ad_copy').insert(copyRows)
+  if (copyError && (copyError.code === '42703' || copyError.code === 'PGRST204')) {
+    // supabase/migration-qads-voice.sql not run yet: keep the copy without the narrator line.
+    ;({ error: copyError } = await supabaseAdmin.from('qads_ad_copy').insert(copyRows.map(row => {
+      const rest: Partial<typeof row> = { ...row }
+      delete rest.voiceover
+      return rest
+    })))
+  }
   if (copyError) {
     console.error('[qads/generate] qads_ad_copy insert failed:', copyError.message)
     // Ad copy failure is non-fatal — user still gets media, they just don't
@@ -380,6 +410,30 @@ export async function POST(request: Request) {
     console.error('[qads/generate] qads_items insert failed:', itemsError?.message)
     await failGeneration('qads_generation_hard_failure')
     return NextResponse.json({ error: 'Failed to persist items', code: 'db_error' }, { status: 500 })
+  }
+
+  // Voice-overs wait for their video; each carries its own price so a failure refunds exactly it.
+  if (wantVoice) {
+    const voiceRows = items
+      .filter(row => row.kind === 'video')
+      .map(row => {
+        const copy = copyBySlot.get(`${row.format}:${row.variant_idx}`)
+        const fallback = copy ? `${copy.hook} ${copy.headline}. ${copy.cta}` : parsed.productName
+        const check = checkVoiceText(copy?.voiceover || fallback, videoDurationSeconds ?? 0, parsed.language as VoiceLanguage)
+        return {
+          userId, generationId, itemId: row.id as string,
+          language: parsed.language as VoiceLanguage,
+          text: check.ok ? check.text : parsed.productName,
+          voiceId: parsed.voice!.voiceId, voiceName, music: parsed.voice!.music,
+          credits: agency ? 0 : QADS_VOICE_CREDITS,
+        }
+      })
+    const { error: voiceErr } = await insertVoiceovers(voiceRows)
+    if (voiceErr) {
+      // Non-fatal: the videos still render; the voice part is refunded and can be added later.
+      console.error('[qads/generate] voice-over rows failed:', voiceErr.message)
+      if (!agency && voiceTotal > 0) await refundGeneratorCredits({ userId, generationId, amount: voiceTotal, reason: 'qads_voice_failed' })
+    }
   }
 
   interface PendingItem { itemId: string; kind: HiggsfieldOutputKind; format: Format; prompt: string; credits: number }
@@ -435,6 +489,7 @@ export async function POST(request: Request) {
     status: 'generating',
     totalCredits: agency ? 0 : cost.totalCredits,
     itemCount: pendingItems.length,
+    voice: wantVoice,
   })
 }
 

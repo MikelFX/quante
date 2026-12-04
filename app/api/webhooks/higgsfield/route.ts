@@ -20,15 +20,18 @@
 // lib/qads/items.ts), so a retried delivery racing the sweep cron can't
 // double-refund.
 
-import { NextResponse } from 'next/server'
+import { after, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { parseHiggsfieldWebhook } from '@/lib/qads/media/providers/higgsfield/mapper'
 import { getHiggsfieldCredentialsFromEnv, createHiggsfieldProvider } from '@/lib/qads/media/providers/higgsfield'
 import { verifyQadsWebhookToken } from '@/lib/qads/webhook-token'
 import { applyProviderResult, maybeCompleteGeneration, TERMINAL_ITEM_STATUSES } from '@/lib/qads/items'
+import { kickVoiceovers } from '@/lib/qads/voice/queue'
 
-export const maxDuration = 30
+// The reply goes out within Higgsfield's 10 s; the extra time is for a waiting voice-over
+// (speech + ffmpeg mix) that runs after the response.
+export const maxDuration = 120
 
 export async function POST(request: Request) {
   const url = new URL(request.url)
@@ -111,6 +114,8 @@ export async function POST(request: Request) {
 
   // Roll the parent generation's aggregate status forward if all items reached a terminal state.
   await maybeCompleteGeneration(item.generation_id as string)
+  // A voice-over asked for at Generate runs as soon as its video is in (or fails + refunds).
+  after(() => kickVoiceovers(item.generation_id as string))
 
   return NextResponse.json({ ok: true })
 }
