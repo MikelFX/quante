@@ -11,7 +11,11 @@ import { uiCopy } from './quante/ui-copy'
  * Desktop: a disclosure panel under the nav pill (click, Escape and a click outside close it).
  * Phone: ProductsMenuList at the top of the full-screen menu.
  */
-export function ProductsMenu({ locale = 'cs' }: { locale?: Locale }) {
+/** Our products outside Quante with a page on the website (Kapsa, El. Sklad, DocThink): only the website
+ *  header passes them; quantecode.com stays Quante only (owner, 2026-11-04). */
+export type OwnProduct = { name: string; href: string; short: string; badge?: string; dev?: boolean }
+
+export function ProductsMenu({ locale = 'cs', own }: { locale?: Locale; own?: { label: string; items: OwnProduct[] } }) {
   const t = uiCopy(locale)
   const [open, setOpen] = useState(false)
   const id = useId()
@@ -60,6 +64,24 @@ export function ProductsMenu({ locale = 'cs' }: { locale?: Locale }) {
             </li>
           ))}
         </ul>
+        {own && (
+          <>
+            <p className="pm-k pm-k2">{own.label}</p>
+            <ul className="pm-g">
+              {own.items.map((p) => (
+                <li key={p.href}>
+                  <Link className={'pm-i' + (p.dev ? ' pm-dev' : '')} href={p.href} onClick={close}>
+                    <span className="pm-n">
+                      {p.name}
+                      {p.badge && <span className="pm-t">{p.badge}</span>}
+                    </span>
+                    <span className="pm-s">{p.short}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
         <div className="pm-f">
           <Link href={quanteHome('', locale)} onClick={close}>{t.menuOverview}</Link>
           <a href={quanteApp.start} onClick={close}>{t.startFree} →</a>
@@ -70,7 +92,7 @@ export function ProductsMenu({ locale = 'cs' }: { locale?: Locale }) {
 }
 
 /** The products at the top of the phone menu: compact, two columns, Qgent's highlight included. */
-export function ProductsMenuList({ close, locale = 'cs' }: { close: () => void; locale?: Locale }) {
+export function ProductsMenuList({ close, locale = 'cs', own }: { close: () => void; locale?: Locale; own?: { label: string; items: OwnProduct[] } }) {
   const t = uiCopy(locale)
   return (
     <nav className="pm-m" aria-label={t.products}>
@@ -88,6 +110,21 @@ export function ProductsMenuList({ close, locale = 'cs' }: { close: () => void; 
           </li>
         ))}
       </ul>
+      {own && (
+        <>
+          <p className="pm-k pm-k2">{own.label}</p>
+          <ul>
+            {own.items.map((p) => (
+              <li key={p.href}>
+                <Link href={p.href} onClick={close} className={p.dev ? 'pm-dev' : undefined}>
+                  <b>{p.name}</b>
+                  {p.badge && <span className="pm-t">{p.badge}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </nav>
   )
 }

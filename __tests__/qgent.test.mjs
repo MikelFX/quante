@@ -32,7 +32,8 @@ test('content/qgent-knowledge.json is up to date (run: npm run qgent:knowledge)'
 
 test('the knowledge base holds nothing that must not be on the website', () => {
   const text = read('content/qgent-knowledge.json')
-  assert.doesNotMatch(text, /docthink|kontor/i)
+  // DocThink is our product since 2026-12-04 (owner); Kontor stays out.
+  assert.doesNotMatch(text, /kontor/i)
   assert.doesNotMatch(text, /s3run|@gmail\./i)
   assert.doesNotMatch(text, /\b(19|20)\d\d-\d\d-\d\d\b/, 'no dates')
   const k = JSON.parse(text)
@@ -57,6 +58,10 @@ test('the knowledge base holds nothing that must not be on the website', () => {
   assert.equal(k.ai.elSklad.price, null)
   assert.equal(k.ai.elSklad.page, '/el-sklad')
   assert.doesNotMatch(JSON.stringify(k), /imco/i)
+  // DocThink: its own app on docthink.app, never a Quante module, no price typed here.
+  assert.ok(![...k.quante.modulesAvailable, ...k.quante.modulesInDevelopment].some((m) => /docthink/i.test(m.slug + m.name)))
+  assert.equal(k.ai.docThink.price, null)
+  assert.equal(k.ai.docThink.appUrl, 'https://docthink.app')
 })
 
 test('every section the assistant can scroll to exists on its page', () => {

@@ -106,7 +106,8 @@ export function llmsTxt(kind: Kind, rt: AgentRuntime = RUNTIME_OFF): string {
 - [AI řešení a software na míru](${by('ai').md}): AI integrace, systémy kolem AI jádra, CRM, asistenti, automatizace. Cena po konzultaci.
 - [Web & Eshop na míru](${by('web-eshop').md}): weby a e-shopy bez vstupní investice, měsíční paušál (ceník v CZK).
 - [Kapsa](${by('kapsa').md}): AI kouč osobních financí pro lidi v Česku (denní limit do výplaty, rozpočty, plán splácení dluhů). Samostatná aplikace, ve vývoji.
-- [El. Sklad](${by('el-sklad').md}): skladový systém se čtečkou čárových kódů (objednávky a vychystání skenem v mobilu, slepý příjem palet, škody, inventura, 3D přehled palet). Nastavujeme pro konkrétní sklad, cena po konzultaci.`
+- [El. Sklad](${by('el-sklad').md}): skladový systém se čtečkou čárových kódů (objednávky a vychystání skenem v mobilu, slepý příjem palet, škody, inventura, 3D přehled palet). Nastavujeme pro konkrétní sklad, cena po konzultaci.
+- [DocThink](${by('docthink').md}): AI kontrola smluv (verdikt podepsat / upravit / odmítnout, rizikové podmínky, co chybí, doporučení). Samostatná aplikace na docthink.app, vyzkoušení zdarma, další rozbory za kredity.`
   const quante = `## Quante (${APP_ORIGIN})
 
 - [Quante: přehled a ceník](${by('quante').md}): AI e-shop builder. E-shop z textového zadání, úpravy na stránce, reklamy, kontrola 20 agenty. Kredity v USD.

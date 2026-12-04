@@ -107,7 +107,7 @@ export const elSklad = {
 
   end: {
     similar: { label: 'Na míru', title: 'Chcete El. Sklad u sebe?', text: 'Napište nám, jak váš sklad funguje. Ukážeme vám aplikaci a nastavíme ji pro vás.', cta: 'Domluvit konzultaci' },
-    more: { label: 'AssetraDigital', title: 'Další naše produkty', text: 'Quante, Qgent, Qads, Kapsa a Branka najdete na hlavní stránce.', cta: 'Naše produkty' },
+    more: { label: 'AssetraDigital', title: 'Další naše produkty', text: 'Quante, Qgent, Qads, Kapsa, DocThink a Branka najdete na hlavní stránce.', cta: 'Naše produkty' },
   },
 }
 

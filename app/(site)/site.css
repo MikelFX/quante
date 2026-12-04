@@ -506,6 +506,7 @@
 .ad .nw-instrument{font-family:var(--nw-instrument),Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(46px,5.8vw,92px);letter-spacing:-.01em}
 .ad .nw-bricolage{font-family:var(--nw-bricolage),var(--sans);font-weight:800;font-size:clamp(36px,4.6vw,72px);letter-spacing:-.05em}
 .ad .nw-shoulders{font-family:var(--nw-shoulders),var(--disp);font-weight:800;font-size:clamp(38px,4.8vw,76px);letter-spacing:.03em;text-transform:uppercase}
+.ad .nw-cormorant{font-family:var(--nw-cormorant),Georgia,serif;font-weight:700;font-size:clamp(44px,5.4vw,86px);letter-spacing:-.005em}
 .ad .nw-unbounded{font-family:var(--nw-unbounded),var(--sans);font-weight:700;font-size:clamp(23px,2.8vw,44px);letter-spacing:.04em}
 /* Hover scenes, one per product (owner 2026-12-04). Only where a real pointer can hover; the band
    stops and its lit copy steps aside so the scene is seen in its own colours. */
@@ -537,6 +538,15 @@
 /* Qails: little envelopes leave the name to the upper right, one after another. */
 .ad .nw-mail{right:-.12em;top:30%;width:18px;height:13px;background:var(--accText);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 13'%3E%3Crect x='1' y='1' width='16' height='11' rx='2' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3Cpath d='M1.8 2.2 9 7.6l7.2-5.4' fill='none' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 13'%3E%3Crect x='1' y='1' width='16' height='11' rx='2' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3Cpath d='M1.8 2.2 9 7.6l7.2-5.4' fill='none' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--acc) 50%,transparent))}
 .ad .nw{--nw-green:var(--q-acc)}
+/* DocThink: a magnifier glides over the name and stops on a risky spot, which gets a warm highlight
+   under the letters; then the name is signed underneath (the stroke is revealed by clip-path). */
+.ad .nw-risk{left:52%;width:29%;bottom:.1em;height:.24em;border-radius:.12em .04em .14em .05em;background:linear-gradient(90deg,color-mix(in srgb,var(--acc3) 34%,transparent),color-mix(in srgb,var(--acc3) 62%,transparent) 30%,color-mix(in srgb,var(--acc3) 55%,transparent));z-index:-1;transform:scaleX(0);transform-origin:0 50%}
+.ad .nw-fx>.nw-scan{inset:0;transform:translateX(-4%)}
+.ad .nw-lens{position:absolute;display:block;left:-.36em;top:50%;width:.72em;height:.72em;margin-top:-.42em;border:.04em solid var(--fg);border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--fg) 16%,transparent),color-mix(in srgb,var(--fg) 4%,transparent) 60%);box-shadow:0 0 0 .02em color-mix(in srgb,var(--bg) 60%,transparent),0 .08em .3em -.05em var(--shadow);opacity:0}
+.ad .nw-lens::after{content:"";position:absolute;left:86%;top:86%;width:.06em;height:.26em;border-radius:.04em;background:var(--fg);transform:rotate(-45deg);transform-origin:50% 0}
+.ad .nw-sign{position:absolute;left:4%;top:86%;width:92%;height:.34em;overflow:visible;fill:none;stroke:var(--accText);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;clip-path:inset(-30% 100% -30% -3%)}
+.ad .nw-sign path{vector-effect:non-scaling-stroke}
+[data-theme="light"] .ad .nw-risk{background:linear-gradient(90deg,color-mix(in srgb,var(--acc3) 22%,transparent),color-mix(in srgb,var(--acc3) 38%,transparent) 30%,color-mix(in srgb,var(--acc3) 34%,transparent))}
 [data-theme="light"] .ad .nw{--nw-green:color-mix(in srgb,var(--q-acc) 55%,var(--q-acc-text))}
 @media (hover:hover){
   .ad .nw-band:hover .nw-lit{opacity:0}
@@ -555,6 +565,11 @@
   .ad .nw-shoulders:hover .nw-box .b-b{transform:none;transition-delay:.1s}
   .ad .nw-shoulders:hover .nw-box :is(.f-l,.f-r){transform:none;transition-delay:.4s}
   .ad .nw-shoulders:hover .nw-box .b-t{transform:none;transition-delay:.78s}
+  /* DocThink: read, mark the risk, sign (once; leaving clears it) */
+  .ad .nw-cormorant:hover .nw-scan{animation:ad-nw-scan 2.6s both}
+  .ad .nw-cormorant:hover .nw-lens{animation:ad-nw-lens 2.6s both}
+  .ad .nw-cormorant:hover .nw-risk{animation:ad-nw-risk 2.6s both}
+  .ad .nw-cormorant:hover .nw-sign{animation:ad-nw-sign 2.6s both}
   /* QuanteCode */
   .ad .nw-mono:hover .nw-code{animation:ad-nw-type 2.8s calc(var(--k) * .55s) steps(var(--n)) infinite}
   .ad .nw-mono:hover .nw-caret{animation:ad-nw-caret 1s steps(1) infinite}
@@ -564,6 +579,10 @@
 @keyframes ad-nw-tail{0%{transform:none}44%{transform:translateX(1.72em) scaleX(1.12)}56%{transform:translateX(1.72em) scaleX(1)}100%{transform:none}}
 @keyframes ad-nw-coin{0%{opacity:0;transform:translateY(-.15em) rotateY(0) scale(.7)}12%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translateY(1.05em) rotateY(calc(var(--r) * 540deg)) scale(1)}}
 @keyframes ad-nw-type{0%{opacity:1;clip-path:inset(0 100% 0 0)}45%,80%{opacity:1;clip-path:inset(0 0 0 0)}100%{opacity:0;clip-path:inset(0 0 0 0)}}
+@keyframes ad-nw-scan{0%{transform:translateX(-4%);animation-timing-function:cubic-bezier(.6,0,.3,1)}50%,100%{transform:translateX(66%)}}
+@keyframes ad-nw-lens{0%{opacity:0;transform:scale(.6)}12%,66%{opacity:1;transform:none}80%,100%{opacity:0;transform:scale(1.18)}}
+@keyframes ad-nw-risk{0%,44%{transform:scaleX(0);animation-timing-function:cubic-bezier(.3,.7,.3,1)}58%,100%{transform:scaleX(1)}}
+@keyframes ad-nw-sign{0%,64%{clip-path:inset(-30% 100% -30% -3%);animation-timing-function:cubic-bezier(.45,0,.4,1)}100%{clip-path:inset(-30% -3% -30% -3%)}}
 @keyframes ad-nw-caret{0%{opacity:1}50%{opacity:0}}
 @keyframes ad-nw-mail{0%{opacity:0;transform:translate(0,0) scale(.6) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(1.3em,-.62em) scale(1) rotate(-12deg)}}
 @media (max-width:700px){.ad .nw-track{animation-duration:54s}}
@@ -575,3 +594,8 @@
 [data-motion="off"] .ad :is(.nw-lit,.nw-track>.nw-dup){display:none}
 [data-motion="off"] .ad .nw-track{width:auto;flex-wrap:wrap;justify-content:center;transform:none}
 [data-motion="off"] .ad .nw-band{-webkit-mask-image:none;mask-image:none}
+/* DocThink (/docthink): the five real app screens under the steps, one row on desktop. */
+.ad .dt-shots{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:900px){.ad .dt-shots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Produkty menu on the website: our products outside Quante, under the Quante ones. */
+.ad .pm-k2{margin-top:16px}

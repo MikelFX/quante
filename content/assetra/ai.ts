@@ -190,10 +190,11 @@ export const aiProductNames = {
     { name: 'Qails', kind: 'E-maily obchodů', href: quanteHref('/quante/qails'), font: 'instrument' },
     { name: 'Qads', kind: 'AI reklamy', href: quanteHref('/quante/qads'), font: 'bricolage' },
     { name: 'El. Sklad', kind: 'Sklad v mobilu', href: '/el-sklad', font: 'shoulders' },
+    { name: 'DocThink', kind: 'Kontrola smluv', href: '/docthink', font: 'cormorant' },
     { name: 'BRANKA', kind: 'Fitka a kurty', href: 'https://branka-site.vercel.app', font: 'unbounded' },
   ] satisfies {
     name: string; kind: string; href: string
-    font: 'mono' | 'fraunces' | 'instrument' | 'bricolage' | 'shoulders' | 'unbounded'
+    font: 'mono' | 'fraunces' | 'instrument' | 'bricolage' | 'shoulders' | 'cormorant' | 'unbounded'
   }[],
 }
 
