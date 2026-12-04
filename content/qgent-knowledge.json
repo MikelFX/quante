@@ -248,6 +248,45 @@
       "page": "/el-sklad",
       "note": "El. Sklad nemá veřejnou adresu ani ceník: nastavuje se pro každý sklad a cena se domluví po konzultaci. Asistent cenu ani termín neuvádí a nabídne kontaktní formulář. Pro koho byl El. Sklad původně postaven, asistent neví a neuvádí."
     },
+    "docThink": {
+      "what": "DocThink: AI kontrola smluv. Nahrajte smlouvu a za pár vteřin víte, jestli ji podepsat, upravit, nebo odmítnout. DocThink přečte smlouvu za vás. Najde rizikové podmínky, ukáže, co ve smlouvě chybí, a navrhne, co si před podpisem vyjednat. Stačí soubor nebo fotka z telefonu.",
+      "relation": "DocThink je produkt AssetraDigital: samostatná aplikace s vlastní adresou, účtem a platbami. Není součástí Quante ani modul Quante.",
+      "status": "v provozu (běží na https://docthink.app)",
+      "features": [
+        "Verdikt: Podepsat, upravit před podpisem, nebo odmítnout. Hned nahoře a jednou větou proč.",
+        "Rizikové podmínky: Automatické prodloužení, vysoké pokuty, dlouhé lhůty. Každé riziko zvlášť a s vysvětlením.",
+        "Co ve smlouvě chybí: DocThink upozorní i na podmínky, které ve smlouvě nejsou, a přitom by tam měly být.",
+        "Doporučení: Co si před podpisem vyjednat, napsané tak, abyste to mohli rovnou poslat druhé straně.",
+        "Otázky ke smlouvě: Ke každé smlouvě se můžete doptat vlastními slovy a DocThink odpoví z jejího textu.",
+        "Fotka i soubor: PDF, Word, text, nebo fotka papírové smlouvy z telefonu.",
+        "Sdílení a PDF: Výsledek stáhnete jako PDF, nebo ho pošlete odkazem, e-mailem či přes WhatsApp a Telegram.",
+        "Historie: Předchozí rozbory máte po ruce a můžete se k nim kdykoliv vrátit.",
+        "24 jazyků: Rozhraní i rozbor v češtině, angličtině, slovenštině, němčině a dalších jazycích."
+      ],
+      "howItWorks": [
+        {
+          "step": 1,
+          "title": "Nahrajte smlouvu",
+          "text": "Soubor z počítače, nebo fotka z telefonu. Nájemní, pracovní, dodavatelská, jakákoliv."
+        },
+        {
+          "step": 2,
+          "title": "AI ji přečte",
+          "text": "Projde každou podmínku, porovná ji s tím, co je obvyklé, a najde, co vás může stát peníze."
+        },
+        {
+          "step": 3,
+          "title": "Rozhodnete se",
+          "text": "Verdikt, rizika, co chybí a doporučení. Pak se ptáte dál, nebo výsledek pošlete dál."
+        }
+      ],
+      "limits": "DocThink není advokát a nenahrazuje právní poradu. Pomůže vám smlouvě rozumět a připravit se. U velkých částek nebo sporů se poraďte s právníkem.",
+      "appUrl": "https://docthink.app",
+      "price": null,
+      "pricing": "Vyzkoušení zdarma, další rozbory za kredity",
+      "page": "/docthink",
+      "note": "Přesné ceny kreditů DocThinku jsou jen v aplikaci na docthink.app: asistent je neuvádí ani neodhaduje. DocThink není advokát a nenahrazuje právní poradu."
+    },
     "automateAnything": "Branka je jeden příklad provozu, který jde automatizovat. Pošlete nám, co vás ve firmě zdržuje, a zkusíme zautomatizovat jakékoliv zadání, které nám dáte: rezervace, objednávky, dokumenty, provoz, cokoliv.",
     "process": [
       {
@@ -682,6 +721,11 @@
         "title": "El. Sklad: skladový systém se čtečkou čárových kódů"
       },
       {
+        "key": "docthink",
+        "path": "/docthink",
+        "title": "DocThink: AI kontrola smluv"
+      },
+      {
         "key": "quante",
         "path": "/quante",
         "title": "Quante: přehled modulů"
@@ -743,6 +787,7 @@
     "obchodní podmínky, ochrana osobních údajů a vzorová smlouva (texty se připravují)",
     "adresa aplikace Kapsa, její cena a termín spuštění",
     "cena El. Skladu (domlouvá se po konzultaci) a pro koho byl původně postaven",
+    "přesné ceny kreditů DocThinku (jsou v aplikaci na docthink.app)",
     "termíny modulů ve vývoji (Qails)"
   ]
 }

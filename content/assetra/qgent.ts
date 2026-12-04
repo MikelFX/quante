@@ -1,5 +1,5 @@
 // Qgent's knowledge base for the public website assistant, built ONLY from the website content
-// (content/assetra/ai.ts, site.ts, modules.ts, quante-pricing.ts, kapsa.ts, el-sklad.ts). Written to content/qgent-knowledge.json
+// (content/assetra/ai.ts, site.ts, modules.ts, quante-pricing.ts, kapsa.ts, el-sklad.ts, docthink.ts). Written to content/qgent-knowledge.json
 // by `npm run qgent:knowledge`; a test fails when the JSON is out of date. Unknown facts stay null —
 // the assistant must say they are clarified at the consultation, never guess.
 
@@ -8,6 +8,7 @@ import { company, contact, contract, legalPages, pricing, services, steps, work 
 import { modules, quanteFlow, quanteIntro } from './modules'
 import { kapsa } from './kapsa'
 import { elSklad } from './el-sklad'
+import { docThink } from './docthink'
 import { moduleCosts, quantePricing } from './quante-pricing'
 import { LEAD_NEEDS } from '../../lib/assetra/lead'
 
@@ -37,6 +38,7 @@ export const QGENT_PAGES = {
   'web-eshop': { path: '/web-eshop', title: 'Web & Eshop: weby a e-shopy na míru' },
   kapsa: { path: kapsa.path, title: `Kapsa: AI kouč osobních financí${kapsa.status === 'dev' ? ' (ve vývoji)' : ''}` },
   'el-sklad': { path: elSklad.path, title: `${elSklad.name}: skladový systém se čtečkou čárových kódů` },
+  docthink: { path: docThink.path, title: `${docThink.name}: AI kontrola smluv` },
   quante: { path: '/quante', title: 'Quante: přehled modulů' },
   ...Object.fromEntries(modules.map((m) => [`quante/${m.slug}`, { path: `/quante/${m.slug}`, title: `${m.name}${m.status === 'dev' ? ' (ve vývoji)' : ''}` }])),
   ...Object.fromEntries(legalPages.map((p) => [p.slug, { path: '/' + p.slug, title: p.title }])),
@@ -117,6 +119,19 @@ export function buildQgentKnowledge() {
         page: elSklad.path,
         note: 'El. Sklad nemá veřejnou adresu ani ceník: nastavuje se pro každý sklad a cena se domluví po konzultaci. Asistent cenu ani termín neuvádí a nabídne kontaktní formulář. Pro koho byl El. Sklad původně postaven, asistent neví a neuvádí.',
       },
+      docThink: {
+        what: `${docThink.name}: ${docThink.hero.tag}. ${docThink.hero.promise} ${docThink.hero.lead}`,
+        relation: `${docThink.name} je produkt ${company.name}: samostatná aplikace s vlastní adresou, účtem a platbami. Není součástí Quante ani modul Quante.`,
+        status: `${docThink.statusLabel.toLowerCase()} (běží na ${docThink.appUrl})`,
+        features: docThink.features.items.map((f) => `${f.title}: ${f.text}`),
+        howItWorks: docThink.steps.steps.map((s, i) => ({ step: i + 1, title: s.title, text: s.text })),
+        limits: docThink.honest,
+        appUrl: docThink.appUrl,
+        price: null,
+        pricing: docThink.facts.price,
+        page: docThink.path,
+        note: 'Přesné ceny kreditů DocThinku jsou jen v aplikaci na docthink.app: asistent je neuvádí ani neodhaduje. DocThink není advokát a nenahrazuje právní poradu.',
+      },
       automateAnything: aiBranka.automate.text,
       process: aiSteps.steps.map((s, i) => ({ step: i + 1, title: s.title, text: s.text })),
       pricing: null,
@@ -190,6 +205,7 @@ export function buildQgentKnowledge() {
       'obchodní podmínky, ochrana osobních údajů a vzorová smlouva (texty se připravují)',
       'adresa aplikace Kapsa, její cena a termín spuštění',
       'cena El. Skladu (domlouvá se po konzultaci) a pro koho byl původně postaven',
+      'přesné ceny kreditů DocThinku (jsou v aplikaci na docthink.app)',
       `termíny modulů ve vývoji (${modules.filter((m) => m.status === 'dev').map((m) => m.name).join(', ')})`,
     ],
   }

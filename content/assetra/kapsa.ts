@@ -149,7 +149,7 @@ export const kapsa = {
 
   end: {
     similar: { label: 'Na míru', title: 'Chcete podobnou aplikaci?', text: 'Kapsu jsme postavili sami. Stejně tak postavíme aplikaci s AI pro vás nebo vaši firmu.', cta: 'Domluvit konzultaci' },
-    more: { label: 'AssetraDigital', title: 'Další naše produkty', text: 'Quante, Qgent, Qads, El. Sklad a Branka najdete na hlavní stránce.', cta: 'Naše produkty' },
+    more: { label: 'AssetraDigital', title: 'Další naše produkty', text: 'Quante, Qgent, Qads, El. Sklad, DocThink a Branka najdete na hlavní stránce.', cta: 'Naše produkty' },
   },
 }
 

@@ -8,6 +8,7 @@ import { cta } from '@/content/assetra/site'
 import { aiAudience, aiBranka, aiBuilt, aiHero, aiIdeas, aiServices, aiSteps, aiWebShop, productScreens } from '@/content/assetra/ai'
 import { kapsa, kapsaStatusLabel } from '@/content/assetra/kapsa'
 import { elSklad, elSkladScreen } from '@/content/assetra/el-sklad'
+import { docThink, docThinkScreen } from '@/content/assetra/docthink'
 import { LoopVideo } from './LoopVideo'
 import { Object3D } from './Object3D'
 
@@ -134,7 +135,7 @@ export function AiBuilt() {
           <SectionTitle>{aiBuilt.title}</SectionTitle>
           <Sub>{aiBuilt.sub}</Sub>
           <nav className="pr-jump rv" aria-label="Naše produkty">
-            {[...aiBuilt.items, { id: 'kapsa', title: kapsa.name }, { id: 'el-sklad', title: elSklad.name }, { id: 'branka', title: aiBranka.title }].map((p) => (
+            {[...aiBuilt.items, { id: 'kapsa', title: kapsa.name }, { id: 'el-sklad', title: elSklad.name }, { id: 'docthink', title: docThink.name }, { id: 'branka', title: aiBranka.title }].map((p) => (
               <a key={p.id} href={'#' + p.id}>{p.title}</a>
             ))}
           </nav>
@@ -202,6 +203,7 @@ export function AiBuilt() {
       </Product>
       <AiKapsa />
       <AiElSklad />
+      <AiDocThink />
     </>
   )
 }
@@ -292,6 +294,39 @@ function AiElSklad() {
   )
 }
 
+/** DocThink (content/assetra/docthink.ts): three phones like Kapsa with the real app (dark theme, a sample
+ *  lease). „Více o DocThinku“ leads to /docthink, the second button straight into the app on docthink.app. */
+function AiDocThink() {
+  const sc = docThink.showcase
+  return (
+    <InView className="sec pr" id="docthink">
+      <div className="w">
+        <div className="br-grid">
+          <div className="br-txt">
+            <p className="br-kick rv">{docThink.hero.tag}</p>
+            <h2 className="br-h rv" style={delay(0.08)}>{docThink.name}</h2>
+            <p className="br-lead rv" style={delay(0.14)}>{docThink.hero.promise} {docThink.hero.lead}</p>
+            <ul className="feat rv" style={delay(0.2)}>{sc.features.map((f) => <li key={f}>{f}</li>)}</ul>
+            <div className="ctas rv" style={delay(0.26)}>
+              <Button href={docThink.path} variant="pri" arrow>{sc.more}</Button>
+              <Button href={docThink.appUrl}>{docThink.hero.cta}</Button>
+            </div>
+          </div>
+          <div className="br-stage rv" style={delay(0.15)}>
+            <div className="glow" aria-hidden="true" />
+            {sc.stage.map((id, i) => {
+              const p = docThinkScreen(id)
+              return <Phone key={id} src={p.src} alt={`DocThink: ${p.title}. ${p.text}`} className={['l', 'c', 'r'][i]} />
+            })}
+            <span className="pr-badge glass" aria-hidden="true"><i />{docThink.statusLabel}</span>
+          </div>
+        </div>
+        <p className="fine br-note rv">{sc.example}. {docThink.honest}</p>
+      </div>
+    </InView>
+  )
+}
+
 /** One product showcase: text on one side, its screens on the other; extra rows below. */
 function Product({ item, reverse, className, children }: {
   item: (typeof aiBuilt.items)[number]; reverse?: boolean; className?: string; children: ReactNode
@@ -333,7 +368,7 @@ function Browser({ url, className, children }: { url?: string; className?: strin
 
 /** A phone with a screenshot of our own product (Branka, Kapsa). With `dark`, the dark screenshot shows
  *  in the website's dark theme and `src` in the light one (site.css .br-dk / .br-lt). */
-function Phone({ src, dark, alt, className }: { src: string; dark?: string; alt: string; className?: string }) {
+export function Phone({ src, dark, alt, className }: { src: string; dark?: string; alt: string; className?: string }) {
   if (dark) {
     return (
       <span className={cx('br-ph', className)}>

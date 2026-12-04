@@ -9,7 +9,8 @@ import { productNameFontVars } from './product-name-fonts'
  * as they pass the middle. Pointing at a name stops the band and plays that product's own little
  * scene (owner, 2026-12-04): BRANKA turns Quante green letter by letter, the tail of the Q in Qads
  * runs under the word and back, Kapsa drops tiny gold coins, El. Sklad gets packed into a box (and
- * unpacked on leaving), QuanteCode types lines of code, Qails sends little e-mails. All of it is
+ * unpacked on leaving), QuanteCode types lines of code, Qails sends little e-mails, a magnifier
+ * glides over DocThink, finds a risky spot (a warm highlight) and the name is signed underneath. All of it is
  * transform / opacity / clip-path on a few decorative elements; nothing plays on touch screens, with
  * reduced motion or with animations off. The first run of names is the real list (links, read by
  * screen readers); the copies that make the loop seamless are hidden from assistive tech and the tab
@@ -53,6 +54,14 @@ function art(font: Font, name: string): ReactNode {
     case 'shoulders': // El. Sklad
       return <>{name}<span className="nw-box" aria-hidden="true">
         <i className="b-l" /><i className="b-r" /><i className="b-b" /><i className="f-l" /><i className="f-r" /><i className="b-t" />
+      </span></>
+    case 'cormorant': // DocThink: a magnifier reads the name, marks a risk, then a signature is drawn
+      return <>{name}<span className="nw-fx" aria-hidden="true">
+        <i className="nw-risk" />
+        <i className="nw-scan"><i className="nw-lens" /></i>
+        <svg className="nw-sign" viewBox="0 0 120 20" preserveAspectRatio="none">
+          <path d="M3 15C9 6 15 2 17 5s-5 12-3 12 6-9 9-9-1 7 2 7 5-5 8-5 1 4 4 4 8-3 14-4 16 0 26-2 18-3 37-4" pathLength="1" />
+        </svg>
       </span></>
     case 'mono': // QuanteCode
       return <>{name}<i className="nw-caret" aria-hidden="true" /><span className="nw-fx" aria-hidden="true">{CODE.map((c, k) => (

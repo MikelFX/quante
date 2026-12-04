@@ -10,6 +10,7 @@ import { buildQgentKnowledge } from '@/content/assetra/qgent'
 import { modules } from '@/content/assetra/modules'
 import { kapsa } from '@/content/assetra/kapsa'
 import { elSklad } from '@/content/assetra/el-sklad'
+import { docThink } from '@/content/assetra/docthink'
 import { company, contact, pricing as webPricing } from '@/content/assetra/site'
 import { moduleCosts } from '@/content/assetra/quante-pricing'
 import { AGENCY_BATCH_SIZE, AGENCY_FAIR_USE, AGENCY_MONTHLY_USD, CREDIT_COSTS, HOSTING_ANNUAL_USD, QSCAN_DAILY_SCANS } from '@/lib/config'
@@ -114,7 +115,7 @@ export function agentCatalog(rt: AgentRuntime = RUNTIME_OFF) {
     schemaVersion: 1,
     about:
       'Machine-readable offer of AssetraDigital (AI solutions, websites and e-shops, Czech Republic) and its products '
-      + 'Quante (AI e-commerce builder, quantecode.com), Qbox (sandboxes for AI agents), Kapsa (AI personal-finance coach, in development) and El. Sklad (warehouse app with a barcode scanner, set up per warehouse). Built from the code that charges the prices; '
+      + 'Quante (AI e-commerce builder, quantecode.com), Qbox (sandboxes for AI agents), Kapsa (AI personal-finance coach, in development) El. Sklad (warehouse app with a barcode scanner, set up per warehouse) and DocThink (AI contract check, docthink.app). Built from the code that charges the prices; '
       + 'free text is Czech, keys are English. A null value means "not published yet, ask" — never guess it.',
     organization: {
       name: company.name,
@@ -202,6 +203,20 @@ export function agentCatalog(rt: AgentRuntime = RUNTIME_OFF) {
         app: null,
         price: { model: 'quote', amount: null, currency: null, note: 'Set up per warehouse; priced after a consultation.' },
         howToBuy: { human: `${SITE_ORIGIN}/#kontakt`, agent: { inquiry: `POST ${APP_ORIGIN}/api/agent/v1/inquiry`, mcpTool: 'request_quote', consentRequired: true } },
+      },
+      {
+        id: 'docthink',
+        kind: 'software' as const,
+        product: 'DocThink',
+        name: `${docThink.name}: AI kontrola smluv`,
+        status: 'available',
+        summary: k.ai.docThink.what,
+        features: k.ai.docThink.features,
+        url: `${SITE_ORIGIN}${docThink.path}`,
+        markdown: `${SITE_ORIGIN}${docThink.path}.md`,
+        app: docThink.appUrl,
+        price: { model: 'credits', amount: null, currency: null, note: 'Free to try; further analyses for credits bought in the app. Prices only in the app.' },
+        howToBuy: { human: docThink.appUrl, agent: null },
       },
       ...modules.map((m) => ({
         id: `quante-${m.slug}`,
