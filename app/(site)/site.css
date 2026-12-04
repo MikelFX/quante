@@ -480,49 +480,39 @@
 [data-motion="off"] .ad .et-scr{transition:none}
 [data-motion="off"] .ad .et-bar{display:none}
 
-/* Product names under the homepage hero (ProductNames.tsx, owner 2026-12-04): names only, each in
-   its own face. A light walks across them (opacity of a lit copy + a scaleX bar, 9.6 s for six);
-   hover / focus lights one. Global reduced-motion / data-motion rules stop the loop. */
-.ad .nw{position:relative;padding:clamp(30px,4vw,60px) 0 clamp(40px,5.5vw,84px)}
-.ad .nw-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:clamp(14px,1.6vw,22px)}
+/* Product names under the homepage hero (ProductNames.tsx, owner 2026-12-04: "a band where the
+   names slowly ride in from the side and take turns"). A full-width glass band; two identical
+   tracks move together by transform only: the base one and a lit copy masked to the band's centre,
+   so each name lights up as it passes the middle. Hover / focus stops the band. Animations off or
+   reduced motion: the copies hide and the six names stand centred, wrapped. */
+.ad .nw{position:relative;padding:clamp(30px,4vw,60px) 0 clamp(44px,6vw,96px)}
+.ad .nw-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:clamp(16px,1.8vw,26px)}
 .ad .nw-c{font:500 12px/1 var(--mono);letter-spacing:.14em;color:var(--fg3)}
-.ad .nw-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:0;padding:0;list-style:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.ad .nw-row>li+li{border-left:1px solid var(--line)}
-.ad .nw-a{position:relative;display:grid;place-items:center;min-height:clamp(118px,10.5vw,164px);padding:30px 12px;color:var(--fg);overflow:hidden;isolation:isolate;outline:none}
-.ad .nw-a::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,var(--gl1),var(--gl2));box-shadow:inset 0 1px 0 var(--glb);opacity:0;transition:opacity .45s var(--ease)}
-.ad .nw-a:is(:hover,:focus-visible)::before{opacity:1}
-.ad .nw-a:focus-visible{box-shadow:inset 0 0 0 2px var(--acc)}
-.ad .nw-i{position:absolute;top:12px;left:14px;font:500 10px/1 var(--mono);letter-spacing:.12em;color:var(--fg3)}
-.ad .nw-name{display:grid;line-height:1;white-space:nowrap;transition:transform .5s var(--ease)}
-.ad .nw-name>span{grid-area:1/1;text-align:center}
-.ad .nw-l{color:var(--acc);text-shadow:0 0 18px color-mix(in srgb,var(--acc) 55%,transparent),0 0 46px color-mix(in srgb,var(--acc) 28%,transparent);opacity:0;animation:ad-nw-lit 9.6s calc(var(--i,0) * 1.6s) var(--ease) infinite}
-.ad .nw-bar{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--acc);transform:scaleX(0);transform-origin:0 50%;animation:ad-nw-bar 9.6s calc(var(--i,0) * 1.6s) var(--ease) infinite}
-.ad .nw-k{position:absolute;left:0;right:0;bottom:13px;display:flex;justify-content:center;gap:6px;font:500 11px/1 var(--mono);letter-spacing:.06em;color:var(--fg3);opacity:0;transform:translateY(5px);transition:opacity .4s var(--ease),transform .4s var(--ease)}
-.ad .nw-k b{font-weight:500;color:var(--accText)}
-.ad .nw-a:is(:hover,:focus-visible) .nw-name{transform:translateY(-6px)}
-.ad .nw-a:is(:hover,:focus-visible) .nw-l{animation:none;opacity:1}
-.ad .nw-a:is(:hover,:focus-visible) .nw-bar{animation:none;transform:scaleX(1);transition:transform .5s var(--ease)}
-.ad .nw-a:is(:hover,:focus-visible) .nw-k{opacity:1;transform:none}
-@keyframes ad-nw-lit{0%{opacity:0}5%{opacity:1}15%{opacity:1}24%,100%{opacity:0}}
-@keyframes ad-nw-bar{0%{transform:scaleX(0);transform-origin:0 50%}12%{transform:scaleX(1);transform-origin:0 50%}12.01%{transform-origin:100% 50%}24%,100%{transform:scaleX(0);transform-origin:100% 50%}}
-/* The six faces. Sizes are tuned per face so the names carry the same visual weight. */
-.ad .nw-mono .nw-name{font-family:var(--mono);font-weight:700;font-size:clamp(19px,2vw,31px);letter-spacing:-.04em}
-.ad .nw-fraunces .nw-name{font-family:var(--nw-fraunces),Georgia,serif;font-style:italic;font-weight:600;font-size:clamp(30px,3.3vw,52px);letter-spacing:-.02em}
-.ad .nw-instrument .nw-name{font-family:var(--nw-instrument),Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(36px,4vw,64px);letter-spacing:-.01em}
-.ad .nw-bricolage .nw-name{font-family:var(--nw-bricolage),var(--sans);font-weight:800;font-size:clamp(29px,3.1vw,48px);letter-spacing:-.05em}
-.ad .nw-shoulders .nw-name{font-family:var(--nw-shoulders),var(--disp);font-weight:800;font-size:clamp(30px,3.2vw,50px);letter-spacing:.03em;text-transform:uppercase}
-.ad .nw-unbounded .nw-name{font-family:var(--nw-unbounded),var(--sans);font-weight:700;font-size:clamp(18px,1.85vw,29px);letter-spacing:.04em}
-@media (max-width:900px){
-  .ad .nw-row{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .ad .nw-row>li+li{border-left:0}
-  .ad .nw-row>li:nth-child(2n){border-left:1px solid var(--line)}
-  .ad .nw-row>li:nth-child(n+3){border-top:1px solid var(--line)}
-  .ad .nw-a{min-height:clamp(104px,26vw,140px);padding:26px 10px}
-  .ad .nw-mono .nw-name{font-size:clamp(18px,5.2vw,28px)}
-  .ad .nw-fraunces .nw-name{font-size:clamp(30px,8.6vw,46px)}
-  .ad .nw-instrument .nw-name{font-size:clamp(36px,10.4vw,56px)}
-  .ad .nw-bricolage .nw-name{font-size:clamp(28px,8.2vw,44px)}
-  .ad .nw-shoulders .nw-name{font-size:clamp(30px,8.6vw,46px)}
-  .ad .nw-unbounded .nw-name{font-size:clamp(17px,4.9vw,26px)}
-  .ad .nw-k{bottom:10px;font-size:10px}
+.ad .nw-band{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--gl1),var(--gl2));border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);box-shadow:inset 0 1px 0 var(--glb),0 30px 80px -40px var(--shadow);-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.ad .nw-band::before{content:"";position:absolute;inset:-40% 30%;background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 16%,transparent),transparent);pointer-events:none}
+.ad .nw-lane{position:relative}
+.ad .nw-lit{position:absolute;inset:0;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 33%,#000 46%,#000 54%,transparent 67%);mask-image:linear-gradient(90deg,transparent 33%,#000 46%,#000 54%,transparent 67%)}
+.ad .nw-track{display:flex;width:max-content;margin:0;padding:0;list-style:none;animation:ad-mq 76s linear infinite;will-change:transform}
+.ad .nw-band:is(:hover,:focus-within) .nw-track{animation-play-state:paused}
+.ad .nw-track>li{display:flex;align-items:center}
+.ad .nw-track>li::after{content:"";width:7px;height:7px;margin:0 clamp(26px,3.6vw,60px);background:var(--acc);box-shadow:0 0 12px var(--acc);opacity:.85}
+.ad .nw-a{display:block;padding:clamp(26px,2.8vw,44px) 4px;color:var(--fg);line-height:1;white-space:nowrap;outline:none;transition:color .35s var(--ease)}
+.ad .nw-a:is(:hover,:focus-visible){color:var(--accText)}
+.ad .nw-a:focus-visible{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.18em}
+.ad .nw-lit .nw-a{color:var(--acc);text-shadow:0 0 18px color-mix(in srgb,var(--acc) 60%,transparent),0 0 48px color-mix(in srgb,var(--acc) 30%,transparent)}
+/* The six faces; sizes tuned per face so the names carry the same visual weight. */
+.ad .nw-mono{font-family:var(--mono);font-weight:700;font-size:clamp(24px,3vw,46px);letter-spacing:-.04em}
+.ad .nw-fraunces{font-family:var(--nw-fraunces),Georgia,serif;font-style:italic;font-weight:600;font-size:clamp(38px,4.8vw,76px);letter-spacing:-.02em}
+.ad .nw-instrument{font-family:var(--nw-instrument),Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(46px,5.8vw,92px);letter-spacing:-.01em}
+.ad .nw-bricolage{font-family:var(--nw-bricolage),var(--sans);font-weight:800;font-size:clamp(36px,4.6vw,72px);letter-spacing:-.05em}
+.ad .nw-shoulders{font-family:var(--nw-shoulders),var(--disp);font-weight:800;font-size:clamp(38px,4.8vw,76px);letter-spacing:.03em;text-transform:uppercase}
+.ad .nw-unbounded{font-family:var(--nw-unbounded),var(--sans);font-weight:700;font-size:clamp(23px,2.8vw,44px);letter-spacing:.04em}
+@media (max-width:700px){.ad .nw-track{animation-duration:54s}}
+@media (prefers-reduced-motion:reduce){
+  .ad .nw-lit,.ad .nw-track>.nw-dup{display:none}
+  .ad .nw-track{width:auto;flex-wrap:wrap;justify-content:center;transform:none}
+  .ad .nw-band{-webkit-mask-image:none;mask-image:none}
 }
+[data-motion="off"] .ad :is(.nw-lit,.nw-track>.nw-dup){display:none}
+[data-motion="off"] .ad .nw-track{width:auto;flex-wrap:wrap;justify-content:center;transform:none}
+[data-motion="off"] .ad .nw-band{-webkit-mask-image:none;mask-image:none}
