@@ -28,7 +28,8 @@ export function PointerFx() {
       const c = cur.current
       if (c && fine) {
         c.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)'
-        c.classList.toggle('big', !!tg.closest('a,button'))
+        // The product names under the hero play their own scenes: a big inverting disc would hide them.
+        c.classList.toggle('big', !!tg.closest('a,button') && !tg.closest('.nw-a'))
       }
       const sp = tg.closest<HTMLElement>('.spot')
       if (sp) {

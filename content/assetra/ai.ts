@@ -178,6 +178,26 @@ export const productScreens = {
 }
 
 /**
+ * Names of the products we have built, right under the homepage hero (owner, 2026-12-04: "no icons,
+ * just the names, each in a different font"). Every name links to its product page. `font` picks
+ * the face in `ProductNames.tsx`; `kind` is the short word read out with the name.
+ */
+export const aiProductNames = {
+  label: 'Naše produkty',
+  items: [
+    { name: 'QuanteCode', kind: 'AI e-shopy', href: quanteHref('/quante'), font: 'mono' },
+    { name: 'Kapsa', kind: 'Osobní finance', href: '/kapsa', font: 'fraunces' },
+    { name: 'Qails', kind: 'E-maily obchodů', href: quanteHref('/quante/qails'), font: 'instrument' },
+    { name: 'Qads', kind: 'AI reklamy', href: quanteHref('/quante/qads'), font: 'bricolage' },
+    { name: 'El. Sklad', kind: 'Sklad v mobilu', href: '/el-sklad', font: 'shoulders' },
+    { name: 'BRANKA', kind: 'Fitka a kurty', href: 'https://branka-site.vercel.app', font: 'unbounded' },
+  ] satisfies {
+    name: string; kind: string; href: string
+    font: 'mono' | 'fraunces' | 'instrument' | 'bricolage' | 'shoulders' | 'unbounded'
+  }[],
+}
+
+/**
  * BRANKA — our software for gyms, courts and classes (owner, 2026-10-27). Screens are the
  * product's own app screenshots from branka-site.vercel.app (public/branka/). Product facts only
  * as that site states them; its price stays on its own site.
