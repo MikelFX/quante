@@ -39,6 +39,9 @@ export const AdCopyItemSchema = z.object({
   headline: z.string().min(2).max(60),
   cta: z.string().min(1).max(30),
   videoScript: z.string().max(600).optional(),
+  // Video slots only: the narrator's spoken line for the voice-over, plain sentences in the ad
+  // language, sized to the clip (the route checks it again; too long → trimmed by the user).
+  voiceover: z.string().max(900).optional(),
   subtitles: z.array(z.object({
     startMs: z.number().int().min(0),
     endMs: z.number().int().min(0),
@@ -70,6 +73,9 @@ Your job:
 1. For each requested (format, variantIdx) slot in the IMAGE output, write ONE image-generation prompt describing the scene, lighting, composition and mood to build around the product photo. NEVER instruct the model to change the product itself (its colour, shape, label, materials) — the model receives the actual product photo as a reference and keeps it faithful; your job is only the surrounding scene.
 2. For each (format, variantIdx) slot in the VIDEO output, write ONE video-generation prompt describing camera movement, motion and scene for a short clip built around the product photo. Same product-fidelity rule as images.
 3. For each (format, variantIdx) slot, write ad copy in the requested language: a hook (attention grabber), primary text (~1-3 sentences), a short headline, and a call-to-action. For video slots, ALSO write a short shot-by-shot videoScript (Czech/English/etc as requested) and OPTIONAL subtitles (startMs/endMs in the clip's duration; only include if the video's duration is >= 5 seconds).
+4. For each VIDEO slot, also write "voiceover": the exact words a narrator speaks over that clip, in the ad-copy language. Plain spoken sentences only — no stage directions, no brackets, no emoji, no hashtags, no URLs; write numbers and units the way they are said. It must fit the clip: stay at or under the word budget given in the request. Open with the hook, name the product once, end with the call-to-action. It must match what the clip shows, scene by scene.
+
+Look at the product photos closely before writing anything: what the product is, its material, colour, shape, packaging, label text, the setting it would be used in and who would buy it. Use only what you can see or what the description says.
 
 Style + language rules:
 - Every image/video prompt must respect the style directive (studio packshot / lifestyle / UGC / cinematic / minimal) — this is not a suggestion, it's the visual through-line for the whole bundle.
@@ -103,13 +109,15 @@ export interface BuildUserMessageInput {
   language: 'cs' | 'en' | 'sk' | 'de'
   /** The store's brand kit texts (lib/brand-kit kitPromptBlock) when the ad is for a store. */
   brandNotes?: string
+  /** Max spoken words per clip for the voice-over (lib/qads/voice/model.ts wordBudget). */
+  voiceWordBudget?: number
 }
 
 export function buildGeneratorUserMessage(input: BuildUserMessageInput): string {
   const {
     productName, productDescription, productPhotoUrls,
     style, formats, variantsPerFormat, wantImages, wantVideos,
-    videoDurationSeconds, language, brandNotes,
+    videoDurationSeconds, language, brandNotes, voiceWordBudget,
   } = input
 
   const slots: string[] = []
@@ -128,6 +136,9 @@ export function buildGeneratorUserMessage(input: BuildUserMessageInput): string 
   const kinds: string[] = []
   if (wantImages) kinds.push('imagePrompts')
   if (wantVideos) kinds.push(`videoPrompts (each clip is ${videoDurationSeconds} seconds long)`)
+  const voiceLine = wantVideos && voiceWordBudget
+    ? `\nVoice-over: every video slot's adCopy entry needs "voiceover", at most ${voiceWordBudget} words (the clip is ${videoDurationSeconds} s).`
+    : ''
 
   // Name/description are user-typed: fenced and labelled as data so they can't
   // pose as instructions (the route also never trusts the output's slot count).
@@ -147,7 +158,7 @@ Language for ad copy: ${LANGUAGE_LABEL[language]}
 Formats requested: ${formats.join(', ')}
 Variants per format: ${variantsPerFormat}
 Kinds requested: ${kinds.join(' AND ')}
-adCopy is ALWAYS required — one entry per (format, variantIdx) slot.
+adCopy is ALWAYS required — one entry per (format, variantIdx) slot.${voiceLine}
 
 SLOTS (one entry per slot in imagePrompts / videoPrompts / adCopy):
 [
@@ -155,4 +166,14 @@ ${slotsBlock}
 ]
 
 Produce the full bundle now as a single JSON object matching the schema. Remember: if the user did NOT request images, imagePrompts must be an empty array; same for videoPrompts. adCopy is always populated for every slot.`
+}
+
+/** The user message with the product photos attached as images, so Claude actually looks at them. */
+export function buildGeneratorUserContent(input: BuildUserMessageInput): Array<
+  { type: 'text'; text: string } | { type: 'image'; source: { type: 'url'; url: string } }
+> {
+  return [
+    ...input.productPhotoUrls.slice(0, 4).map(url => ({ type: 'image' as const, source: { type: 'url' as const, url } })),
+    { type: 'text' as const, text: buildGeneratorUserMessage(input) },
+  ]
 }

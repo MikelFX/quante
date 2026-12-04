@@ -33,6 +33,8 @@ import { QadsTiktoker } from './QadsTiktoker'
 import { QadsPlan } from './QadsPlan'
 import { traitsFromParam, traitsToParam, type CharacterTraits } from '@/lib/qads/tiktoker'
 import { adDraft, characterDraft, type PlanAd, type PlanInput } from '@/lib/qads/plan/model'
+import type { MusicBed, VoiceLanguage } from '@/lib/qads/voice/model'
+import { useQadsVoices, VoiceOptions, VoicePanel, type VoiceoverView } from './QadsVoice'
 import './qads.css'
 
 // ─── Types ──────────────────────────────────────────────────────────
@@ -61,6 +63,9 @@ interface FormState {
   videoDurationSeconds: number
   language: Language
   projectId: string | null
+  /** Narrator on every video: a voice id, null = no voice, 'auto' = the first voice once loaded. */
+  voiceId: string | null
+  music: MusicBed
 }
 
 interface StoreProduct { id: string; name: string; description: string; images: string[] }
@@ -104,6 +109,8 @@ interface AdCopy {
   cta: string
   videoScript: string | null
   subtitles: Array<{ startMs: number; endMs: number; text: string }> | null
+  /** The narrator line written for this clip. */
+  voiceover?: string | null
 }
 
 interface GenerationDetail {
@@ -113,9 +120,13 @@ interface GenerationDetail {
     status: string
     totalCredits: number
     createdAt: string
+    style?: string
+    language?: Language
+    videoDurationSeconds?: number | null
   }
   items: GenerationItem[]
   adCopy: AdCopy[]
+  voiceovers?: VoiceoverView[]
 }
 
 // ─── Options ────────────────────────────────────────────────────────
@@ -132,6 +143,8 @@ const DEFAULT_FORM: FormState = {
   videoDurationSeconds: 5,
   language: 'cs',
   projectId: null,
+  voiceId: 'auto',
+  music: 'drive',
 }
 
 const DRAFT_KEY = 'qads:draft:v1'
@@ -364,6 +377,7 @@ export function QadsGeneratorClient() {
         // A regenerated item can be in flight while the generation row is already terminal —
         // keep polling for it, but bounded (~12 min) so a stuck item can't poll forever.
         const itemsPending = data.items.some(i => i.status === 'queued' || i.status === 'generating')
+          || (data.voiceovers ?? []).some(v => v.status === 'pending' || v.status === 'working')
         const done = ['completed', 'partial', 'failed'].includes(data.generation.status) && (!itemsPending || ticks > 200)
         if (done) {
           // Refresh history so the row shows as done
@@ -394,13 +408,19 @@ export function QadsGeneratorClient() {
     }
   }, [menu])
 
+  // Voices: the narrator is on by default (the first voice) once the list is in.
+  const voices = useQadsVoices(!!isSignedIn)
+  const voiceId = form.voiceId === 'auto' ? (voices?.configured ? (voices.voices[0]?.id ?? null) : null) : form.voiceId
+  const voiceOn = !!voiceId && form.outputTypes.includes('video')
+
   // ── Derived ──
   const cost = useMemo(() => computeGeneratorCost({
     outputTypes: form.outputTypes,
     formats: form.formats,
     variantsPerFormat: form.variantsPerFormat,
     videoDurationSeconds: form.videoDurationSeconds,
-  }), [form.outputTypes, form.formats, form.variantsPerFormat, form.videoDurationSeconds])
+    voice: voiceOn,
+  }), [form.outputTypes, form.formats, form.variantsPerFormat, form.videoDurationSeconds, voiceOn])
   // "Your first N credits are free — enough for a video and a photo" only while that is true.
   const starterCovers = useMemo(() => computeGeneratorCost({ outputTypes: ['video', 'image'], formats: ['9:16'], variantsPerFormat: 1, videoDurationSeconds: 5 }).totalCredits <= CREDIT_COSTS.welcome_grant, [])
   const wantsVideo = form.outputTypes.includes('video')
@@ -506,6 +526,7 @@ export function QadsGeneratorClient() {
           variantsPerFormat: form.variantsPerFormat,
           videoDurationSeconds: wantsVideo ? form.videoDurationSeconds : null,
           language: form.language,
+          voice: voiceOn ? { voiceId, music: form.music } : null,
           shareCommunity,
         }),
       })
@@ -577,7 +598,7 @@ export function QadsGeneratorClient() {
   }
 
   const formatLabel = form.formats.length > 1 ? `${form.formats[0]} +${form.formats.length - 1}` : form.formats[0]
-  const optionsSummary = `${formatLabel} · ${styleLabel(form.style)}`
+  const optionsSummary = `${formatLabel} · ${styleLabel(form.style)}${voiceOn ? ' · Voice' : ''}`
 
   // ─── Render ──
   return (
@@ -772,11 +793,22 @@ export function QadsGeneratorClient() {
                   ))}
                 </OptionRow>
               )}
-              <OptionRow label="Copy language">
+              <OptionRow label={wantsVideo ? 'Language' : 'Copy language'}>
                 {LANGS.map(l => (
                   <Chip key={l.id} on={form.language === l.id} title={l.label} onClick={() => setForm(prev => ({ ...prev, language: l.id }))}>{l.id.toUpperCase()}</Chip>
                 ))}
               </OptionRow>
+              {wantsVideo && isSignedIn && (
+                <OptionRow label="Voice">
+                  <VoiceOptions
+                    info={voices}
+                    language={form.language as VoiceLanguage}
+                    voiceId={voiceId}
+                    music={form.music}
+                    onChange={n => setForm(prev => ({ ...prev, voiceId: n.voiceId, music: n.music }))}
+                  />
+                </OptionRow>
+              )}
             </div>
           )}
         </section>
@@ -796,7 +828,16 @@ export function QadsGeneratorClient() {
         {/* ── Results ── */}
         <section ref={resultsRef} className="qz-results" aria-live="polite">
           {detail
-            ? <ResultsPanel detail={detail} activeGenerationId={activeGenerationId} onItemRegenerated={() => setPollNonce(n => n + 1)} />
+            ? <ResultsPanel
+                detail={detail}
+                activeGenerationId={activeGenerationId}
+                agency={agency}
+                onItemRegenerated={() => setPollNonce(n => n + 1)}
+                onVoiced={(credits) => {
+                  if (credits) setBalance(b => (b === null ? b : Math.max(0, b - credits)))
+                  setPollNonce(n => n + 1)
+                }}
+              />
             : activeGenerationId
               ? <div style={pendingCard}>Writing the prompts and ad copy, then generating. Results appear here as they finish.</div>
               : null}
@@ -878,7 +919,9 @@ function ProductMenu({ projects, signedIn, onPick, onSignIn }: { projects: Store
   )
 }
 
-function ResultsPanel({ detail, activeGenerationId, onItemRegenerated }: { detail: GenerationDetail; activeGenerationId: string | null; onItemRegenerated: () => void }) {
+function ResultsPanel({ detail, activeGenerationId, agency, onItemRegenerated, onVoiced }: { detail: GenerationDetail; activeGenerationId: string | null; agency: boolean; onItemRegenerated: () => void; onVoiced: (credits: number) => void }) {
+  // Talking Character videos already speak; only Ad videos get a narrator.
+  const voiceable = detail.generation.style !== 'tiktoker' && detail.generation.style !== 'character'
   const completedCount = detail.items.filter(i => i.status === 'completed').length
   const canZip = completedCount > 0
   const zipHref = activeGenerationId ? `/api/qads/generations/${activeGenerationId}/zip` : '#'
@@ -912,14 +955,42 @@ function ResultsPanel({ detail, activeGenerationId, onItemRegenerated }: { detai
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 12 }}>
         {detail.items.map(item => {
           const copy = detail.adCopy.find(c => c.format === item.format && c.variantIdx === item.variantIdx)
-          return <ItemCard key={item.id} item={item} copy={copy} generationId={activeGenerationId} onRegenerated={onItemRegenerated} />
+          const voiceovers = (detail.voiceovers ?? []).filter(v => v.itemId === item.id)
+          return (
+            <ItemCard
+              key={item.id}
+              item={item}
+              copy={copy}
+              generationId={activeGenerationId}
+              onRegenerated={onItemRegenerated}
+              voice={voiceable && item.kind === 'video' ? {
+                voiceovers,
+                seconds: Number(detail.generation.videoDurationSeconds ?? 0),
+                language: (detail.generation.language ?? 'cs') as VoiceLanguage,
+                agency,
+                onDone: onVoiced,
+              } : null}
+            />
+          )
         })}
       </div>
     </div>
   )
 }
 
-function ItemCard({ item, copy, generationId, onRegenerated }: { item: GenerationItem; copy?: AdCopy; generationId: string | null; onRegenerated: () => void }) {
+interface ItemVoice {
+  voiceovers: VoiceoverView[]
+  seconds: number
+  language: VoiceLanguage
+  agency: boolean
+  onDone: (credits: number) => void
+}
+
+function ItemCard({ item, copy, generationId, onRegenerated, voice }: { item: GenerationItem; copy?: AdCopy; generationId: string | null; onRegenerated: () => void; voice: ItemVoice | null }) {
+  // The newest finished voice-over is "the" video; the silent original stays one click away.
+  const voiced = voice?.voiceovers.find(v => v.status === 'completed' && v.downloadUrl) ?? null
+  const [showSilent, setShowSilent] = useState(false)
+  const mediaUrl = voiced && !showSilent ? voiced.downloadUrl : item.downloadUrl
   const [regenerating, setRegenerating] = useState(false)
   const [regenError, setRegenError] = useState<string | null>(null)
   const [copiedText, setCopiedText] = useState<string | null>(null)
@@ -970,11 +1041,11 @@ function ItemCard({ item, copy, generationId, onRegenerated }: { item: Generatio
       display: 'flex', flexDirection: 'column', gap: 8,
     }}>
       <div style={{ position: 'relative', aspectRatio: item.format.replace(':', '/'), background: 'var(--qp-bg-alt)', borderRadius: 6, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        {item.status === 'completed' && item.downloadUrl ? (
+        {item.status === 'completed' && mediaUrl ? (
           item.kind === 'video'
-            ? <video src={item.downloadUrl} controls muted playsInline style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            ? <video key={mediaUrl} src={mediaUrl} controls muted={!voiced || showSilent} playsInline style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             /* eslint-disable-next-line @next/next/no-img-element */
-            : <img src={item.downloadUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            : <img src={mediaUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
         ) : (
           <StatusPill status={item.status} />
         )}
@@ -985,9 +1056,29 @@ function ItemCard({ item, copy, generationId, onRegenerated }: { item: Generatio
       </div>
       {item.status === 'completed' && item.downloadUrl && (
         <div style={{ display: 'flex', gap: 6 }}>
-          <a href={item.downloadUrl} download style={btnSmallPrimary()}>Download</a>
+          <a href={mediaUrl ?? item.downloadUrl} download style={btnSmallPrimary()}>Download</a>
           <button type="button" onClick={regenerate} disabled={regenerating} style={btnSmallGhost()}>{regenerating ? '…' : 'Regenerate'}</button>
+          {voiced && (
+            <button type="button" onClick={() => setShowSilent(v => !v)} style={btnSmallGhost()} aria-pressed={!showSilent}>
+              {showSilent ? 'With voice' : 'Without voice'}
+            </button>
+          )}
         </div>
+      )}
+      {voice && generationId && item.status === 'completed' && (
+        <VoicePanel
+          generationId={generationId}
+          itemId={item.id}
+          seconds={voice.seconds}
+          language={voice.language}
+          suggested={copy?.voiceover ?? null}
+          voiceovers={voice.voiceovers}
+          agency={voice.agency}
+          onDone={voice.onDone}
+        />
+      )}
+      {voice && item.status !== 'completed' && voice.voiceovers[0]?.status === 'pending' && (
+        <div className="qv-state work" style={{ alignSelf: 'flex-start' }}>Voice-over follows when the video is ready</div>
       )}
       {(item.status === 'failed' || item.status === 'nsfw') && (
         <div style={{ fontSize: 11, color: 'var(--q-danger-text)' }}>{item.errorMessage ?? 'Failed'}</div>

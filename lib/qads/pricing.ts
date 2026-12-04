@@ -1,3 +1,5 @@
+import { QADS_VOICE_CREDITS } from './voice/model.ts'
+
 // Qads generator pricing — single source of truth for model IDs, USD costs, and
 // the credit price a user sees before hitting "Vygenerovat". Every USD number
 // below has a docs URL as evidence — never hardcode a price without one, and
@@ -69,12 +71,14 @@ export interface GeneratorCostInput {
   formats: string[]                     // 1–4 of '9:16'|'4:5'|'1:1'|'16:9'
   variantsPerFormat: number             // 1–4
   videoDurationSeconds: number          // meaningful only when 'video' in outputTypes
+  voice?: boolean                       // narrator + music on every video (lib/qads/voice)
 }
 
 export interface GeneratorCostBreakdown {
   imageCredits: number
   videoCredits: number
   strategyCredits: number
+  voiceCredits: number
   totalCredits: number
   // USD estimate (compute-only, no Claude/infra) — mirrored in the UI as a
   // small "cost to us" annotation when running as an admin, hidden for
@@ -103,6 +107,8 @@ export function computeGeneratorCost(input: GeneratorCostInput): GeneratorCostBr
     ? variantsTotal * creditsPerItem('video', videoDurationSeconds)
     : 0
   const strategyCredits = QADS_GENERATOR_CREDIT_COSTS.strategyPerGeneration
+  // One voice-over per video clip, flat (lib/qads/voice/model.ts QADS_VOICE_CREDITS).
+  const voiceCredits = wantVideos && input.voice ? variantsTotal * QADS_VOICE_CREDITS : 0
 
   const imageUsd = wantImages
     ? variantsTotal * HIGGSFIELD_MODELS.image.usdPerUnit
@@ -115,7 +121,8 @@ export function computeGeneratorCost(input: GeneratorCostInput): GeneratorCostBr
     imageCredits,
     videoCredits,
     strategyCredits,
-    totalCredits: imageCredits + videoCredits + strategyCredits,
+    voiceCredits,
+    totalCredits: imageCredits + videoCredits + strategyCredits + voiceCredits,
     usdEstimate: Number((imageUsd + videoUsd).toFixed(3)),
   }
 }

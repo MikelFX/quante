@@ -41,6 +41,11 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ['ffmpeg-static'],
   outputFileTracingIncludes: {
     '/api/qads/community': ['./node_modules/ffmpeg-static/ffmpeg'],
+    // Qads voice-overs (lib/qads/voice/run.ts): ffmpeg + our music beds, in every route that may
+    // run one (the voice route, the results poll and the Higgsfield webhook run waiting ones).
+    '/api/qads/generations/[id]/voice': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/music/*.m4a'],
+    '/api/qads/generations/[id]': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/music/*.m4a'],
+    '/api/webhooks/higgsfield': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/music/*.m4a'],
   },
   async headers() {
     return [
