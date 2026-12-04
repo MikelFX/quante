@@ -496,8 +496,8 @@
 .ad .nw-band:is(:hover,:focus-within) .nw-track{animation-play-state:paused}
 .ad .nw-track>li{display:flex;align-items:center}
 .ad .nw-track>li::after{content:"";width:7px;height:7px;margin:0 clamp(26px,3.6vw,60px);background:var(--acc);box-shadow:0 0 12px var(--acc);opacity:.85}
-.ad .nw-a{display:block;padding:clamp(26px,2.8vw,44px) 4px;color:var(--fg);line-height:1;white-space:nowrap;outline:none;transition:color .35s var(--ease)}
-.ad .nw-a:is(:hover,:focus-visible){color:var(--accText)}
+.ad .nw-a{display:block;padding:clamp(34px,3.4vw,58px) 4px;color:var(--fg);line-height:1;white-space:nowrap;outline:none;transition:color .35s var(--ease)}
+
 .ad .nw-a:focus-visible{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.18em}
 .ad .nw-lit .nw-a{color:var(--acc);text-shadow:0 0 18px color-mix(in srgb,var(--acc) 60%,transparent),0 0 48px color-mix(in srgb,var(--acc) 30%,transparent)}
 /* The six faces; sizes tuned per face so the names carry the same visual weight. */
@@ -507,6 +507,65 @@
 .ad .nw-bricolage{font-family:var(--nw-bricolage),var(--sans);font-weight:800;font-size:clamp(36px,4.6vw,72px);letter-spacing:-.05em}
 .ad .nw-shoulders{font-family:var(--nw-shoulders),var(--disp);font-weight:800;font-size:clamp(38px,4.8vw,76px);letter-spacing:.03em;text-transform:uppercase}
 .ad .nw-unbounded{font-family:var(--nw-unbounded),var(--sans);font-weight:700;font-size:clamp(23px,2.8vw,44px);letter-spacing:.04em}
+/* Hover scenes, one per product (owner 2026-12-04). Only where a real pointer can hover; the band
+   stops and its lit copy steps aside so the scene is seen in its own colours. */
+.ad .nw-w{position:relative;display:inline-block}
+.ad .nw-fx{position:absolute;inset:0;pointer-events:none}
+.ad .nw-fx>i,.ad .nw-box>i,.ad .nw-tail,.ad .nw-caret{position:absolute;display:block;font-style:normal}
+.ad .nw-lit{transition:opacity .45s var(--ease)}
+.ad .nw-q{position:relative;display:inline-block}
+/* Qads: an O plus a tail drawn like Bricolage's (a short stroke on the baseline, out to the right). */
+.ad .nw-tail{left:.02em;bottom:.025em;width:.66em;height:.16em;border-radius:.01em .05em .05em .01em;background:currentColor;transform-origin:0 50%}
+.ad .nw-coin,.ad .nw-mail,.ad .nw-code,.ad .nw-caret,.ad .nw-box{opacity:0}
+/* Kapsa: tiny gold coins (a lit face, a darker rim, a glint) that flip as they fall. */
+.ad .nw-coin{left:var(--x);top:58%;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff6c8 0 14%,#f6cf58 24%,#d79a1e 62%,#a8700c 100%);box-shadow:0 0 0 .6px #8a5a08,0 1px 3px rgba(0,0,0,.35)}
+/* El. Sklad: a line-drawn kraft box: sides rise, the bottom closes, both flaps fold down, tape last.
+   Leaving plays it backwards (the delays below are the unpacking order). */
+.ad .nw-box{position:absolute;inset:-.2em -.16em -.12em;--bx:color-mix(in srgb,var(--acc3) 85%,var(--fg));transition:opacity .3s .55s}
+.ad .nw-box>i{background:var(--bx);border-radius:2px}
+.ad .nw-box .b-l,.ad .nw-box .b-r{top:0;bottom:0;width:2px;transform:scaleY(0);transform-origin:50% 100%;transition:transform .4s .3s var(--ease)}
+.ad .nw-box .b-l{left:0}.ad .nw-box .b-r{right:0}
+.ad .nw-box .b-b{left:0;right:0;bottom:0;height:2px;transform:scaleX(0);transition:transform .4s .3s var(--ease)}
+.ad .nw-box .f-l,.ad .nw-box .f-r{top:0;width:50%;height:2px;transition:transform .45s .1s var(--ease)}
+.ad .nw-box .f-l{left:0;transform-origin:0 50%;transform:rotate(-115deg)}
+.ad .nw-box .f-r{right:0;transform-origin:100% 50%;transform:rotate(115deg)}
+.ad .nw-box .b-t{left:50%;top:-.07em;width:.5em;height:.16em;margin-left:-.25em;background:color-mix(in srgb,var(--acc3) 55%,transparent);border-radius:1px;transform:scaleX(0);transition:transform .3s 0s var(--ease)}
+.ad .nw-shoulders .nw-w{transition:transform .5s .3s var(--ease)}
+/* QuanteCode: three lines of code type themselves around the name, in Quante green; a caret blinks. */
+.ad .nw-code{white-space:nowrap;font:500 11px/1 var(--mono);letter-spacing:0;color:var(--nw-green);clip-path:inset(0 100% 0 0)}
+.ad .nw-caret{right:-.34em;top:.1em;bottom:.06em;width:.09em;background:var(--nw-green)}
+/* Qails: little envelopes leave the name to the upper right, one after another. */
+.ad .nw-mail{right:-.12em;top:30%;width:18px;height:13px;background:var(--accText);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 13'%3E%3Crect x='1' y='1' width='16' height='11' rx='2' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3Cpath d='M1.8 2.2 9 7.6l7.2-5.4' fill='none' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 13'%3E%3Crect x='1' y='1' width='16' height='11' rx='2' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3Cpath d='M1.8 2.2 9 7.6l7.2-5.4' fill='none' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--acc) 50%,transparent))}
+.ad .nw{--nw-green:var(--q-acc)}
+[data-theme="light"] .ad .nw{--nw-green:color-mix(in srgb,var(--q-acc) 55%,var(--q-acc-text))}
+@media (hover:hover){
+  .ad .nw-band:hover .nw-lit{opacity:0}
+  /* BRANKA: letter by letter into Quante's light green */
+  .ad .nw-ch{display:inline-block;transition:color .5s calc(var(--k) * 60ms) var(--ease),text-shadow .5s calc(var(--k) * 60ms) var(--ease),transform .5s calc(var(--k) * 60ms) var(--ease)}
+  .ad .nw-unbounded:hover .nw-ch{color:var(--nw-green);text-shadow:0 0 22px color-mix(in srgb,var(--nw-green) 45%,transparent);transform:translateY(-.06em)}
+  /* Qads: the tail runs under a, d, s and comes back */
+  .ad .nw-bricolage:hover .nw-tail{animation:ad-nw-tail 1.5s cubic-bezier(.65,0,.35,1) both}
+
+  /* Kapsa */
+  .ad .nw-fraunces:hover .nw-coin{animation:ad-nw-coin 1.7s var(--d) cubic-bezier(.45,0,.75,.6) infinite}
+  /* El. Sklad: pack (enter) — reverse delays of the unpacking above */
+  .ad .nw-shoulders:hover .nw-box{opacity:1;transition-delay:0s}
+  .ad .nw-shoulders:hover .nw-w{transform:scale(.9);transition-delay:0s}
+  .ad .nw-shoulders:hover .nw-box :is(.b-l,.b-r){transform:none;transition-delay:0s}
+  .ad .nw-shoulders:hover .nw-box .b-b{transform:none;transition-delay:.1s}
+  .ad .nw-shoulders:hover .nw-box :is(.f-l,.f-r){transform:none;transition-delay:.4s}
+  .ad .nw-shoulders:hover .nw-box .b-t{transform:none;transition-delay:.78s}
+  /* QuanteCode */
+  .ad .nw-mono:hover .nw-code{animation:ad-nw-type 2.8s calc(var(--k) * .55s) steps(var(--n)) infinite}
+  .ad .nw-mono:hover .nw-caret{animation:ad-nw-caret 1s steps(1) infinite}
+  /* Qails */
+  .ad .nw-instrument:hover .nw-mail{animation:ad-nw-mail 1.9s calc(var(--k) * .45s) cubic-bezier(.3,.6,.4,1) infinite}
+}
+@keyframes ad-nw-tail{0%{transform:none}44%{transform:translateX(1.72em) scaleX(1.12)}56%{transform:translateX(1.72em) scaleX(1)}100%{transform:none}}
+@keyframes ad-nw-coin{0%{opacity:0;transform:translateY(-.15em) rotateY(0) scale(.7)}12%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translateY(1.05em) rotateY(calc(var(--r) * 540deg)) scale(1)}}
+@keyframes ad-nw-type{0%{opacity:1;clip-path:inset(0 100% 0 0)}45%,80%{opacity:1;clip-path:inset(0 0 0 0)}100%{opacity:0;clip-path:inset(0 0 0 0)}}
+@keyframes ad-nw-caret{0%{opacity:1}50%{opacity:0}}
+@keyframes ad-nw-mail{0%{opacity:0;transform:translate(0,0) scale(.6) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(1.3em,-.62em) scale(1) rotate(-12deg)}}
 @media (max-width:700px){.ad .nw-track{animation-duration:54s}}
 @media (prefers-reduced-motion:reduce){
   .ad .nw-lit,.ad .nw-track>.nw-dup{display:none}
