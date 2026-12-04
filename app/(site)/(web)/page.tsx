@@ -3,6 +3,7 @@ import { aiHero } from '@/content/assetra/ai'
 import { siteShare } from '../_components/seo'
 import { AiAudience, AiBranka, AiBuilt, AiHero, AiIdeas, AiProcess, AiServices, AiWebShop } from '../_components/ai/sections'
 import { Contact } from '../_components/home/sections'
+import { ProductNames } from '../_components/ai/ProductNames'
 
 export const metadata: Metadata = {
   title: { absolute: 'Assetra Digital — AI řešení a software na míru' },
@@ -14,6 +15,7 @@ export default function HomePage() {
   return (
     <>
       <AiHero />
+      <ProductNames />
       <AiServices />
       <AiAudience />
       <AiIdeas />
