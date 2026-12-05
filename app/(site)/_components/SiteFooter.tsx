@@ -5,22 +5,32 @@ import { productLinks, quanteHome } from '@/content/assetra/modules'
 import { kapsa, kapsaStatusLabel } from '@/content/assetra/kapsa'
 import { elSklad } from '@/content/assetra/el-sklad'
 import { docThink } from '@/content/assetra/docthink'
+import { uiCopy } from './quante/ui-copy'
 
-// Every Quante product with its highlight (content/assetra/modules.ts; the pages are on quantecode.com),
-// then our own apps outside Quante with a page on this website (Kapsa, El. Sklad, DocThink: content/assetra/kapsa.ts, el-sklad.ts, docthink.ts).
-const products = [
-  { label: 'Quante', href: quanteHome() } as { label: string; href: string; badge?: string; dev?: boolean },
+type FooterProduct = { label: string; href: string; badge?: string; dev?: boolean }
+
+// Two groups, the same headings as the „Produkty“ menu (owner 2026-12-05: Quante's Q products apart from the rest).
+// Quante: the overview + every module with its highlight (content/assetra/modules.ts; the pages are on quantecode.com).
+const quanteProducts: FooterProduct[] = [
+  { label: 'Quante', href: quanteHome() },
   ...productLinks().map((p) => ({ label: p.name, href: p.href, badge: p.badge, dev: p.dev })),
+]
+// Our own apps outside Quante with a page on this website (content/assetra/kapsa.ts, el-sklad.ts, docthink.ts).
+const otherProducts: FooterProduct[] = [
   { label: kapsa.name, href: kapsa.path, badge: kapsa.status === 'dev' ? kapsaStatusLabel() : undefined, dev: kapsa.status === 'dev' },
   { label: elSklad.name, href: elSklad.path },
   { label: docThink.name, href: docThink.path },
+]
+const productGroups = [
+  { id: 'ft-quante', title: uiCopy('cs').productsOfQuante, items: quanteProducts },
+  { id: 'ft-dalsi', title: 'Další naše produkty', items: otherProducts },
 ]
 
 export function SiteFooter() {
   return (
     <InView as="footer" className="ft" id="paticka">
       <div className="w">
-        <div className="ftg">
+        <div className="ftg ftg-5">
           <div>
             <Logo href="#top" label="Assetra Digital, nahoru" />
             <p>{company.name}</p>
@@ -30,15 +40,17 @@ export function SiteFooter() {
             <div><dt>Adresa</dt><dd>{company.seat ?? <Todo>[adresa]</Todo>}</dd></div>
             <div><dt>E-mail</dt><dd>{contact.email ? <a href={'mailto:' + contact.email}>{contact.email}</a> : <Todo>[e-mail]</Todo>}</dd></div>
           </dl>
-          <nav className="ftl ftp" aria-labelledby="ft-produkty">
-            <p className="ftk" id="ft-produkty">Produkty</p>
-            {products.map((p) => (
-              <Link key={p.href} href={p.href}>
-                {p.label}
-                {p.badge && <span className={'ftn' + (p.dev ? ' ftn-dev' : '')}>{p.badge}</span>}
-              </Link>
-            ))}
-          </nav>
+          {productGroups.map((g) => (
+            <nav key={g.id} className="ftl ftp" aria-labelledby={g.id}>
+              <p className="ftk" id={g.id}>{g.title}</p>
+              {g.items.map((p) => (
+                <Link key={p.href} href={p.href}>
+                  {p.label}
+                  {p.badge && <span className={'ftn' + (p.dev ? ' ftn-dev' : '')}>{p.badge}</span>}
+                </Link>
+              ))}
+            </nav>
+          ))}
           <nav className="ftl" aria-labelledby="ft-dokumenty">
             <p className="ftk" id="ft-dokumenty">Dokumenty</p>
             {legalPages.map((p) => <Link key={p.slug} href={'/' + p.slug}>{p.title}</Link>)}
