@@ -26,3 +26,6 @@ export { HOSTING_ANNUAL_USD, HOSTING_MONTHLY_USD } from './config'
 // Agency subscription — create a recurring Price ($699/month, USD, monthly)
 // and paste the Price ID into STRIPE_AGENCY_PRICE_ID
 export const AGENCY_PRICE_ID = process.env.STRIPE_AGENCY_PRICE_ID ?? ''
+// Optional yearly Agency price (AGENCY_ANNUAL_USD / year). Without it the checkout sends the
+// yearly price inline (price_data), so annual Agency works before anyone touches Stripe.
+export const AGENCY_ANNUAL_PRICE_ID = process.env.STRIPE_AGENCY_ANNUAL_PRICE_ID ?? ''

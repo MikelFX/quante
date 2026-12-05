@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import type { CreditPack } from '@/lib/stripe'
-import { getGenerationsCaption, getPerCreditDisplay } from '@/lib/pricing'
+import { getGenerationsCaption, getPerCreditDisplay, packTotalCredits, promoBonusCredits } from '@/lib/pricing'
 
 interface Props {
   packs: CreditPack[]
@@ -10,6 +10,8 @@ interface Props {
 }
 
 export function PurchaseButtons({ packs, stripeReady }: Props) {
+  // One clock for the whole list, read once per render (the offer bonus depends on it).
+  const now = new Date()
   const [loading, setLoading] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -60,8 +62,15 @@ export function PurchaseButtons({ packs, stripeReady }: Props) {
             )}
 
             <div>
-              <p style={{ fontSize: 28, fontWeight: 700, fontFamily: 'var(--q-mono)', letterSpacing: '-.04em', color: 'var(--q-fg)', margin: '0 0 2px' }}>{pack.credits}</p>
+              <p style={{ fontSize: 28, fontWeight: 700, fontFamily: 'var(--q-mono)', letterSpacing: '-.04em', color: 'var(--q-fg)', margin: '0 0 2px' }} suppressHydrationWarning>{packTotalCredits(pack, now)}</p>
               <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: 0 }}>credits</p>
+              {(pack.bonusCredits || promoBonusCredits(pack, now) > 0) ? (
+                <p className="q-bonus" suppressHydrationWarning>
+                  {pack.credits}
+                  {pack.bonusCredits ? <> + <b>{pack.bonusCredits} bonus</b></> : null}
+                  {promoBonusCredits(pack, now) > 0 ? <> + <b>{promoBonusCredits(pack, now)} holiday</b></> : null}
+                </p>
+              ) : null}
             </div>
 
             <p style={{ fontSize: 12, color: 'var(--q-fg3)', flex: 1, lineHeight: 1.45, margin: 0 }}>{getGenerationsCaption(pack)} · {getPerCreditDisplay(pack)}</p>

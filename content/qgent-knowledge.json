@@ -597,9 +597,10 @@
       "welcomeCredits": 12,
       "creditPacks": [
         "50 kreditů za 9,99 USD",
-        "150 kreditů za 24,99 USD",
-        "500 kreditů za 69,99 USD"
+        "160 kreditů za 24,99 USD (150 + 10 kreditů navíc zdarma)",
+        "550 kreditů za 69,99 USD (500 + 50 kreditů navíc zdarma)"
       ],
+      "offer": "Vánoční akce od 5. 12. 2026 do 31. 12. 2026 včetně: ke každému balíčku +20 % kreditů navíc, cena stejná. Agency ročně 6990 USD (2 měsíce zdarma, úspora 16 %). Hosting ročně ušetří 17 % proti měsíční platbě.",
       "costs": [
         "Vygenerování e-shopu: 10 kreditů",
         "Úprava v chatu: 1 kredit",

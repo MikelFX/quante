@@ -9,6 +9,14 @@
 // fair-use caps below, which protect the real API cost behind "unlimited".
 export const AGENCY_PRICE_ID = process.env.STRIPE_AGENCY_PRICE_ID ?? ''
 export const AGENCY_MONTHLY_USD = 699
+// Paid yearly (owner 2026-12-05): two months free against twelve monthly payments. Its Stripe
+// Price ID goes into STRIPE_AGENCY_ANNUAL_PRICE_ID; without it the checkout prices it inline.
+export const AGENCY_ANNUAL_USD = AGENCY_MONTHLY_USD * 10
+
+/** Whole percent saved by paying `annual` once instead of `monthly` twelve times (rounded down, never overstated). */
+export function annualSavingsPercent(monthly: number, annual: number): number {
+  return Math.floor((1 - annual / (monthly * 12)) * 100 + 1e-9)
+}
 
 // ─── Hosting subscription (kept here so client components can import
 //     without dragging in the server-only Stripe SDK from lib/stripe) ─────────

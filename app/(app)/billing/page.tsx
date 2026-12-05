@@ -2,8 +2,10 @@ import { auth } from '@clerk/nextjs/server'
 import { createClient } from '@/lib/supabase/server'
 import { getUserRecord, hasAgencyPlan } from '@/lib/tier'
 import { AGENCY_FEATURES, AGENCY_SUMMARY } from '@/lib/agency-plan'
-import { CREDIT_PACKS, isStripeConfigured } from '@/lib/stripe'
-import { AGENCY_MONTHLY_USD, CREDIT_COSTS } from '@/lib/config'
+import { CREDIT_PACKS, isStripeConfigured, stripe } from '@/lib/stripe'
+import { AGENCY_ANNUAL_USD, AGENCY_MONTHLY_USD, CREDIT_COSTS, annualSavingsPercent } from '@/lib/config'
+import { CREDIT_PROMO, isCreditPromoActive } from '@/lib/credit-packs'
+import { PromoCountdown } from '@/components/promo/PromoCountdown'
 import { PurchaseButtons } from './PurchaseButtons'
 import { AgencyPortalButton } from './AgencyPortalButton'
 import { AgencyUpgradeButton } from './AgencyUpgradeButton'
@@ -88,6 +90,14 @@ export default async function BillingPage({ searchParams }: Props) {
       trialing: 'var(--q-acc)',
     }
     const statusColor = statusColors[record.subscription_status ?? ''] ?? 'var(--q-fg3)'
+    // Yearly or monthly: read from the subscription itself (best effort; monthly when unknown).
+    let yearly = false
+    if (stripeReady && record.stripe_subscription_id) {
+      try {
+        const sub = await stripe.subscriptions.retrieve(record.stripe_subscription_id)
+        yearly = sub.items.data[0]?.price?.recurring?.interval === 'year'
+      } catch { /* show monthly */ }
+    }
 
     return (
       <div className="q-billing-wrap">
@@ -127,8 +137,8 @@ export default async function BillingPage({ searchParams }: Props) {
                 </span>
               </div>
               <p style={{ fontSize: 28, fontWeight: 700, fontFamily: 'var(--q-mono)', letterSpacing: '-.03em', color: 'var(--q-fg)', margin: 0 }}>
-                ${AGENCY_MONTHLY_USD}
-                <span style={{ fontSize: 14, fontWeight: 400, color: 'var(--q-fg3)', marginLeft: 4 }}>/month</span>
+                ${(yearly ? AGENCY_ANNUAL_USD : AGENCY_MONTHLY_USD).toLocaleString('en-US')}
+                <span style={{ fontSize: 14, fontWeight: 400, color: 'var(--q-fg3)', marginLeft: 4 }}>{yearly ? '/year' : '/month'}</span>
               </p>
             </div>
             <AgencyPortalButton stripeReady={stripeReady} />
@@ -277,7 +287,10 @@ export default async function BillingPage({ searchParams }: Props) {
       {/* Agency upsell */}
       <div id="agency" style={{ scrollMarginTop: 80, borderRadius: 12, border: '1px solid rgb(var(--q-ok-rgb) / .15)', background: 'rgb(var(--q-ok-rgb) / .04)', padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
         <div>
-          <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg)', margin: '0 0 3px' }}>Agency plan — ${AGENCY_MONTHLY_USD}/month</p>
+          <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg)', margin: '0 0 3px' }}>
+            Agency plan — ${AGENCY_MONTHLY_USD}/month, or ${AGENCY_ANNUAL_USD.toLocaleString('en-US')}/year
+            <span className="q-save">2 months free · save {annualSavingsPercent(AGENCY_MONTHLY_USD, AGENCY_ANNUAL_USD)} %</span>
+          </p>
           <p style={{ fontSize: 12, color: 'var(--q-fg3)', margin: 0 }}>{AGENCY_SUMMARY}</p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
@@ -291,6 +304,12 @@ export default async function BillingPage({ searchParams }: Props) {
       {/* Credit packs */}
       <section style={{ paddingTop: 4 }}>
         <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.07em', color: 'var(--q-fg4)', marginBottom: 16 }}>Buy credits</p>
+        {isCreditPromoActive() && (
+          <div className="q-promo-note">
+            <b>Holiday offer: +{CREDIT_PROMO.percent} % credits on every pack.</b>
+            <span>Same price, more credits. <PromoCountdown endsAt={CREDIT_PROMO.endsAt} locale="en" /></span>
+          </div>
+        )}
         {!stripeReady && (
           <div style={{ marginBottom: 12, padding: '9px 12px', borderRadius: 7, border: '1px solid rgb(var(--q-warn-rgb) / .2)', background: 'rgb(var(--q-warn-rgb) / .05)', fontSize: 12, color: 'var(--q-warn-text)' }}>
             Stripe not configured — add <code style={{ fontFamily: 'var(--q-mono)', background: 'rgb(var(--q-ink-rgb) / .07)', padding: '1px 5px', borderRadius: 3 }}>STRIPE_SECRET_KEY</code> to enable purchases.
