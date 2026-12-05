@@ -5,6 +5,19 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import http from 'node:http'
+import { registerHooks } from 'node:module'
+
+const ROOT = new URL('../', import.meta.url)
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (specifier.startsWith('@/')) {
+      const base = specifier.slice(2)
+      return nextResolve(new URL(base.endsWith('.ts') ? base : `${base}.ts`, ROOT).href, context)
+    }
+    if (specifier === 'next/cache') return nextResolve('next/cache.js', context)
+    return nextResolve(specifier, context)
+  },
+})
 
 const NS = await import('../lib/namecheap-setup.ts')
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
@@ -87,4 +100,51 @@ test('wiring: every call uses the proxy, purchase checks the balance before Stri
   assert.match(read('components/AnnouncementBanner.tsx'), /href="\/dashboard\/domains"/)
   assert.match(read('next.config.ts'), /source: '\/domains', destination: '\/dashboard\/domains'/)
   assert.match(read('app/(app)/dashboard/domains/page.tsx'), /\?tab=publish/)
+})
+
+test('quota: a search makes one check call and prices only TLDs that are for sale, once a week', async () => {
+  Object.assign(process.env, { NAMECHEAP_API_USER: 'u', NAMECHEAP_API_KEY: 'k', NAMECHEAP_CLIENT_IP: '54.1.2.3' })
+  delete process.env.FIXIE_URL; delete process.env.NAMECHEAP_PROXY_URL; delete process.env.QUOTAGUARDSTATIC_URL
+  const calls = []
+  const realFetch = globalThis.fetch
+  globalThis.fetch = async (url) => {
+    const cmd = new URL(url).searchParams.get('Command')
+    calls.push(cmd)
+    let body = ''
+    if (cmd === 'namecheap.domains.check') {
+      const list = new URL(url).searchParams.get('DomainList').split(',')
+      body = `<ApiResponse Status="OK"><CommandResponse>${list.map((d) => `<DomainCheckResult Domain="${d}" Available="${/\.(com|shop)$/.test(d) ? 'true' : 'false'}" ErrorNo="0" IsPremiumName="false" />`).join('')}</CommandResponse></ApiResponse>`
+    } else if (cmd === 'namecheap.users.getPricing') {
+      const tld = new URL(url).searchParams.get('ProductName')
+      body = `<ApiResponse Status="OK"><CommandResponse><Product Name="${tld}"><Price Duration="1" DurationType="YEAR" YourPrice="10.28" YourAdditonalCost="0.20" Currency="USD" /></Product></CommandResponse></ApiResponse>`
+    }
+    return new Response(body, { status: 200 })
+  }
+  try {
+    const NC = await import('../lib/namecheap.ts')
+    const names = NC.SUPPORTED_TLDS.map((t) => `brankashop.${t}`)
+    const first = await NC.checkDomainsAvailability(names)
+    assert.equal(calls.filter((c) => c === 'namecheap.domains.check').length, 1)
+    assert.equal(calls.filter((c) => c === 'namecheap.users.getPricing').length, 2) // .com + .shop only
+    const forSale = first.filter((r) => r.status === 'fulfilled' && r.value.available).map((r) => r.value.domain)
+    assert.deepEqual(forSale.sort(), ['brankashop.com', 'brankashop.shop'])
+    const taken = first.find((r) => r.value?.domain === 'brankashop.cz')
+    assert.equal(taken.status, 'fulfilled')
+    assert.equal(taken.value.available, false)
+    assert.ok(first.find((r) => r.value?.domain === 'brankashop.com').value.price >= 10.48)
+    calls.length = 0
+    await NC.checkDomainsAvailability(names)
+    assert.deepEqual(calls, ['namecheap.domains.check']) // prices from the cache
+    calls.length = 0
+    await NC.checkDomainAvailability('brankashop.com', { freshPricing: true })
+    assert.deepEqual(calls, ['namecheap.domains.check', 'namecheap.users.getPricing']) // a purchase re-reads it
+  } finally {
+    globalThis.fetch = realFetch
+  }
+})
+
+test('admin: the live Namecheap call runs only when asked', () => {
+  assert.match(read('app/api/admin/domains/route.ts'), /searchParams\.get\('live'\) === '1'/)
+  assert.match(read('lib/namecheap.ts'), /if \(!live\) return \{ ok: null/)
+  assert.match(read('app/(app)/admin/DomainsAdmin.tsx'), /load\(false\)/)
 })

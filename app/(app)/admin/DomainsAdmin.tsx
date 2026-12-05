@@ -9,7 +9,7 @@ import { useCallback, useEffect, useState } from 'react'
 const mono = 'var(--q-mono)'
 
 interface Health {
-  ok: boolean
+  ok: boolean | null
   sandbox: boolean
   proxy: string | null
   missing: string[]
@@ -26,10 +26,10 @@ export function DomainsAdmin() {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (live: boolean) => {
     setBusy(true); setError(null)
     try {
-      const res = await fetch('/api/admin/domains', { cache: 'no-store' })
+      const res = await fetch(`/api/admin/domains${live ? '?live=1' : ''}`, { cache: 'no-store' })
       const body = await res.json().catch(() => null)
       if (!res.ok || !body) setError(body?.error ?? `Could not load (${res.status}).`)
       else setHealth(body as Health)
@@ -40,12 +40,15 @@ export function DomainsAdmin() {
   }, [])
 
   useEffect(() => {
-    const t = setTimeout(() => { void load() }, 0)
+    const t = setTimeout(() => { void load(false) }, 0)
     return () => clearTimeout(t)
   }, [load])
 
-  const state = !health ? null : health.ok ? 'Working' : health.missing.length ? 'Not set up' : 'Not working'
-  const color = !health ? 'var(--q-fg4)' : health.ok ? 'var(--q-ok)' : 'var(--q-danger)'
+  const state = !health ? null
+    : health.missing.length ? 'Not set up'
+    : health.ok === null ? (health.problems.length ? 'Setup problem' : 'Set up — press Test connection')
+    : health.ok ? 'Working' : 'Not working'
+  const color = !health || health.ok === null ? (health?.problems.length ? 'var(--q-danger)' : 'var(--q-fg4)') : health.ok ? 'var(--q-ok)' : 'var(--q-danger)'
   const low = health?.balance && health.balance.available < 20
 
   return (
@@ -53,16 +56,16 @@ export function DomainsAdmin() {
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 10, gap: 12 }}>
         <h1 style={{ fontSize: 17, fontWeight: 600, letterSpacing: '-.02em', margin: 0 }}>Domains (Namecheap)</h1>
         <button
-          onClick={() => { void load() }}
+          onClick={() => { void load(true) }}
           disabled={busy}
           className="q-btn"
           style={{ fontSize: 12, padding: '6px 12px', opacity: busy ? 0.6 : 1 }}
         >
-          {busy ? 'Checking…' : 'Check again'}
+          {busy ? 'Checking…' : 'Test connection'}
         </button>
       </div>
       <p style={{ fontSize: 12.5, color: 'var(--q-fg3)', margin: '0 0 12px' }}>
-        Customers search and buy domains in Studio → Publish. Registrations are paid from the Namecheap balance after the customer pays; with too little balance the checkout does not open.
+        Customers search and buy domains in Studio → Publish. Registrations are paid from the Namecheap balance after the customer pays; with too little balance the checkout does not open. Test connection makes one Namecheap call (counts against the proxy’s monthly requests).
       </p>
       {error && <p role="alert" style={{ fontSize: 12.5, color: 'var(--q-danger-text)', margin: '0 0 10px' }}>{error}</p>}
       {health && (
