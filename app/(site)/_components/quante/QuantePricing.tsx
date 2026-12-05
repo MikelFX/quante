@@ -10,7 +10,7 @@ import { PromoGate } from '@/components/promo/PromoGate'
 import { AgencyCta } from './AgencyCta'
 import { uiCopy } from './ui-copy'
 
-const thousands = (n: number, locale: Locale) => n.toLocaleString(locale === 'en' ? 'en-US' : 'cs-CZ').replace(/ /g, ' ')
+const thousands = (n: number, locale: Locale) => n.toLocaleString(locale === 'en' ? 'en-US' : 'cs-CZ').replace(/[\s\u00a0\u202f]/g, '\u00a0')
 
 /** Quante pricing: credit packs, what things cost, hosting and Agency — all read from the code.
  *  Discounts (2026-12-05) are real only: the permanent pack bonus, the holiday offer with its
@@ -75,7 +75,7 @@ export function QuantePricing({ num = '03', locale = 'cs' }: { num?: string; loc
           <span className="pz-save">−{o.agencySavePct} %</span>
           <h3>{t.agencyYearTitle}</h3>
           <p className="pz-agency-price">{t.agencyYear(thousands(o.agencyAnnualUsd, locale), o.agencyMonthsFree)}</p>
-          <p className="pz-agency-vs">{t.agencyVsMonthly(p.agency.monthlyUsd)} · <strong>{t.agencySave(thousands(o.agencySaveUsd, locale))}</strong></p>
+          <p className="pz-agency-vs">{t.agencyVsMonthly(p.agency.monthlyUsd)} · <strong style={{ whiteSpace: 'nowrap' }}>{t.agencySave(thousands(o.agencySaveUsd, locale))}</strong></p>
         </div>
         <AgencyCta locale={locale} />
       </article>
