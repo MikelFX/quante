@@ -599,3 +599,7 @@
 @media (max-width:900px){.ad .dt-shots{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Produkty menu on the website: our products outside Quante, under the Quante ones. */
 .ad .pm-k2{margin-top:16px}
+
+/* Website footer: logo, contact, Quante products, our other products, documents — five narrower columns (2026-12-05). */
+.ad .ftg.ftg-5{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+@media (min-width:1100px){.ad .ftg.ftg-5{grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}}
