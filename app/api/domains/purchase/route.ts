@@ -3,11 +3,13 @@ import { stripe, isStripeConfigured } from '@/lib/stripe'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import {
   checkDomainAvailability,
+  getAccountBalance,
   parseRegistrableDomain,
   validateRegistrant,
   SUPPORTED_TLDS,
   type DomainRegistrant,
 } from '@/lib/namecheap'
+import { balanceCovers } from '@/lib/namecheap-setup'
 import { getOwnedProject } from '@/lib/auth/project'
 import { rateLimit } from '@/lib/rate-limit'
 import {
@@ -223,6 +225,27 @@ export async function POST(request: Request) {
   if (!Number.isFinite(serverPrice) || serverPrice <= 0 || serverPrice > MAX_DOMAIN_PRICE_USD || serverPrice < quote.rawCost) {
     console.error('[domains/purchase] refusing suspicious price', { domain, serverPrice, rawCost: quote.rawCost })
     return Response.json({ error: 'Could not confirm the domain price. Please try again later.' }, { status: 502 })
+  }
+  // Registrations are paid from Quante's Namecheap balance by the webhook, AFTER the
+  // customer paid. An empty balance used to mean: charge, fail at the registrar,
+  // refund. Check it first so nobody pays for a domain we can't register.
+  try {
+    const balance = await getAccountBalance()
+    if (!balanceCovers(balance, quote.rawCost)) {
+      console.error('[domains/purchase] Namecheap balance too low — top up the account', {
+        domain, rawCost: quote.rawCost, available: balance.available, currency: balance.currency,
+      })
+      return Response.json(
+        { error: 'Domain purchases are paused for a moment. Please try again later or connect a domain you already own.' },
+        { status: 503 },
+      )
+    }
+  } catch (err) {
+    console.error('[domains/purchase] Namecheap balance check failed', err)
+    return Response.json(
+      { error: 'Could not confirm the domain right now. Please try again in a moment.' },
+      { status: 502 },
+    )
   }
   const amountCents = Math.round(serverPrice * 100)
   // body.price (the price shown by an earlier search) is deliberately unused:

@@ -476,6 +476,13 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 - Price `QADS_VOICE_CREDITS` (2 per voice-over, re-voicing too), part of the Generate total when "Voice" is on (`computeGeneratorCost({ voice })`); Agency included. A voice-over asked for at Generate waits as a `pending` row and runs when its video lands (Higgsfield webhook `after()` + results poll). One open voice-over per video (unique index). Migration `supabase/migration-qads-voice.sql`; without it voice answers "not set up" and charges nothing.
 - **White-label + licence:** nothing users see names the voice provider (test). Its OEM terms allow this only on a Scale/Business plan or with written consent — check before selling. Talking Character videos keep their own lip-synced speech (no narrator). Tested in `__tests__/qads-voice.test.mjs`.
 
+## 13v. Domains through Namecheap (2026-12-05)
+
+- Owner: users buy a domain for their store from us (Studio → Publish → „Your Domain“: search → registrant form → Stripe → the webhook registers at Namecheap, points DNS at Vercel, attaches apex + www). The „Connect your own domain“ banner leads to `/dashboard/domains` (→ newest store `?tab=publish`).
+- Namecheap answers only **whitelisted IPv4** addresses and Vercel has no fixed outbound IP, so every call in `lib/namecheap.ts` goes through a static-IP HTTP proxy: `NAMECHEAP_PROXY_URL`, else `FIXIE_URL` / `QUOTAGUARDSTATIC_URL` (set by those Vercel integrations), via undici's own `fetch` + `ProxyAgent`, 20 s timeout. `NAMECHEAP_CLIENT_IP` = the proxy's fixed IP, whitelisted in Namecheap. Pure rules `lib/namecheap-setup.ts` (proxy parsing, setup check, error hints, balance), tested in `__tests__/namecheap-setup.test.mjs`.
+- Registrations are paid from the Namecheap account balance: `/api/domains/purchase` checks `getAccountBalance()` covers the cost (+10 % + $0.50) **before** opening Stripe Checkout — never charge a customer for a domain we can't register.
+- Admin → Domains (Namecheap) (`DomainsAdmin.tsx`, `GET /api/admin/domains`): missing env, proxy, balance, Namecheap's error number + what to do. Never returns a key, URL or IP.
+
 ## 14. Security & guardrails
 
 - All Claude calls server-side; API key never reaches the client.

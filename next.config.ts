@@ -102,7 +102,8 @@ const nextConfig: NextConfig = {
       { source: '/pricing', destination: '/quante#cenik', permanent: true },
       { source: '/showcase', destination: '/quante/generate', permanent: true },
       { source: '/about', destination: '/', permanent: true },
-      { source: '/domains', destination: '/quante', permanent: true },
+      // The old /domains page: buying a domain lives in the Studio now (Publish tab).
+      { source: '/domains', destination: '/dashboard/domains', permanent: true },
       { source: '/contact', destination: '/#kontakt', permanent: true },
       { source: '/api', destination: '/quante', permanent: true },
     ]
