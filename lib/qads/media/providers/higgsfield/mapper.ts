@@ -26,7 +26,7 @@ import {
 } from './client'
 import type { MediaGenerationInput, MediaGenerationHandle, MediaGenerationResult, MediaRequestStatus } from '../../types'
 import { parseCharacterRequest } from '../../../tiktoker'
-import { TIKTOKER_MODELS } from '../../../pricing'
+import { HIGGSFIELD_MODELS, TIKTOKER_MODELS } from '../../../pricing'
 
 // Higgsfield's documented aspect_ratio enum has no native 4:5 (Instagram-portrait) value
 // — confirmed against the model's Input Schema, not assumed missing. 3:4 (0.75) is the
@@ -86,6 +86,29 @@ export function buildSeedanceVideoRequest(input: MediaGenerationInput) {
   }
 }
 
+// Cheap preview of an ad video: Wan 3.0 Reference to Video at 720p, silent, the product photo
+// as the reference — same prompt, length and format as the final Seedance render, so "Make the
+// final" only changes the quality. Wan has no 4:5 either: 3:4, like the other mappers.
+const FORMAT_TO_WAN_ASPECT_RATIO: Record<MediaGenerationInput['format'], '1:1' | '3:4' | '9:16' | '16:9'> = {
+  '1:1': '1:1',
+  '4:5': '3:4',
+  '9:16': '9:16',
+  '16:9': '16:9',
+}
+
+export function buildAdPreviewVideoRequest(input: MediaGenerationInput) {
+  return {
+    prompt: input.prompt,
+    image_urls: [input.referenceImageUrl, ...(input.modelImageUrl ? [input.modelImageUrl] : [])],
+    resolution: HIGGSFIELD_MODELS.videoPreview.resolution, // priced at 720p in lib/qads/pricing.ts
+    aspect_ratio: FORMAT_TO_WAN_ASPECT_RATIO[input.format],
+    generate_audio: false, // silent like the final; the voice-over adds sound
+    duration: Number.isFinite(input.durationSeconds)
+      ? Math.min(30, Math.max(4, Math.round(input.durationSeconds as number)))
+      : 5,
+  }
+}
+
 // Tiktoker character: the stored request (traits + brief) with the product photo as the item
 // the character holds, and a fresh seed so "Regenerate" gives a new face.
 export function buildCharacterRequest(input: MediaGenerationInput, seed = 1 + Math.floor(Math.random() * 999_999)) {
@@ -123,6 +146,8 @@ export async function submitViaMapper(
     ? await submitAiInfluencer(creds, buildCharacterRequest(input), input.webhookUrl)
     : input.mode === 'tiktoker'
       ? await submitWanReferenceToVideo(creds, buildTiktokerVideoRequest(input), input.webhookUrl)
+      : input.kind === 'video' && input.quality === 'preview'
+        ? await submitWanReferenceToVideo(creds, buildAdPreviewVideoRequest(input), input.webhookUrl)
       : input.kind === 'video'
         ? await submitSeedanceReferenceToVideo(creds, buildSeedanceVideoRequest(input), input.webhookUrl)
         : await submitMarketingStudioImage(creds, buildMarketingStudioRequest(input, presetId), input.webhookUrl)

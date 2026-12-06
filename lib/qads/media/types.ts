@@ -42,6 +42,8 @@ export interface MediaGenerationInput {
   // Video only: clip length the user paid for (see lib/qads/pricing.ts). Mappers must
   // render exactly this length — charging for N seconds and rendering fewer is a bug.
   durationSeconds?: number
+  // Ad video only: 'preview' = the cheap 720p render, 'final' (default) = the 1080p one.
+  quality?: 'preview' | 'final'
   webhookUrl?: string
 }
 

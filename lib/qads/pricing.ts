@@ -41,7 +41,26 @@ export const HIGGSFIELD_MODELS = {
     usdPerUnit: 1.05,
     unit: 'video_second' as const,
   },
+  // Cheap preview of an ad video (owner 2026-12-06: "levný náhled, drahý finál"): Wan 3.0
+  // Reference to Video at 720p, silent — the same model the Character clips use. Priced at its
+  // LIST price ($0.10/s at 720p, console 2026-10-28), not the current 60 % discount, so the
+  // preview never turns into a loss when the discount ends. The final is the Seedance render above.
+  videoPreview: {
+    slug: 'higgsfield/wan-3.0-reference-to-video',
+    resolution: '720p' as const,
+    usdPerUnit: 0.10,
+    unit: 'video_second' as const,
+  },
 } as const
+
+/** Quality of an ad video: a cheap 720p preview, or the 1080p final. */
+export type VideoQuality = 'preview' | 'final'
+export const VIDEO_QUALITIES: readonly VideoQuality[] = ['preview', 'final']
+
+/** The quality of a stored ad video item, read from the model it was rendered with. */
+export function videoQualityOfModel(slug: string | null | undefined): VideoQuality {
+  return slug === HIGGSFIELD_MODELS.videoPreview.slug ? 'preview' : 'final'
+}
 
 export type HiggsfieldOutputKind = 'image' | 'video'
 
@@ -60,6 +79,9 @@ export const QADS_GENERATOR_CREDIT_COSTS = {
   // choice, never below cost (__tests__/qads-pricing.test.mjs). Was 1.2 credits/s
   // on the $0.09 placeholder at 720p.
   videoPerSecond: 9,
+  // Preview (Wan 3.0 720p): 1.4 credits/s = $0.19/s at the cheapest net credit vs $0.10/s list
+  // — about 2×, like the Character clips. A 10 s preview = 14 credits instead of 90.
+  videoPreviewPerSecond: 1.4,
   // Fixed per-generation charge for the Claude-driven prompt + ad-copy build
   // (one bulk call for all formats/variants in one submit). Same shape as
   // QADS_CREDIT_COSTS.strategy_generation in the old lib/qads/credits.ts.
@@ -71,6 +93,7 @@ export interface GeneratorCostInput {
   formats: string[]                     // 1–4 of '9:16'|'4:5'|'1:1'|'16:9'
   variantsPerFormat: number             // 1–4
   videoDurationSeconds: number          // meaningful only when 'video' in outputTypes
+  videoQuality?: VideoQuality           // default 'final' (what every older caller meant)
   voice?: boolean                       // narrator + music on every video (lib/qads/voice)
 }
 
@@ -103,8 +126,9 @@ export function computeGeneratorCost(input: GeneratorCostInput): GeneratorCostBr
   const imageCredits = wantImages
     ? variantsTotal * creditsPerItem('image', 0)
     : 0
+  const quality = input.videoQuality ?? 'final'
   const videoCredits = wantVideos
-    ? variantsTotal * creditsPerItem('video', videoDurationSeconds)
+    ? variantsTotal * creditsPerItem('video', videoDurationSeconds, quality)
     : 0
   const strategyCredits = QADS_GENERATOR_CREDIT_COSTS.strategyPerGeneration
   // One voice-over per video clip, flat (lib/qads/voice/model.ts QADS_VOICE_CREDITS).
@@ -114,7 +138,7 @@ export function computeGeneratorCost(input: GeneratorCostInput): GeneratorCostBr
     ? variantsTotal * HIGGSFIELD_MODELS.image.usdPerUnit
     : 0
   const videoUsd = wantVideos
-    ? variantsTotal * HIGGSFIELD_MODELS.video.usdPerUnit * videoDurationSeconds
+    ? variantsTotal * videoModel(quality).usdPerUnit * videoDurationSeconds
     : 0
 
   return {
@@ -131,11 +155,19 @@ export function computeGeneratorCost(input: GeneratorCostInput): GeneratorCostBr
 // failed item can refund its own cost without the caller needing to re-do the
 // arithmetic. Same math as computeGeneratorCost but on a single (kind, format,
 // variant) slot.
-export function creditsPerItem(kind: HiggsfieldOutputKind, videoDurationSeconds: number): number {
+export function creditsPerItem(kind: HiggsfieldOutputKind, videoDurationSeconds: number, quality: VideoQuality = 'final'): number {
   if (kind === 'image') return QADS_GENERATOR_CREDIT_COSTS.imagePerVariant
   // Never 0: a missing/invalid duration must not make a video free.
   const seconds = Number.isFinite(videoDurationSeconds) ? Math.max(0, videoDurationSeconds) : 0
-  return Math.max(1, Math.ceil(QADS_GENERATOR_CREDIT_COSTS.videoPerSecond * seconds))
+  const perSecond = quality === 'preview'
+    ? QADS_GENERATOR_CREDIT_COSTS.videoPreviewPerSecond
+    : QADS_GENERATOR_CREDIT_COSTS.videoPerSecond
+  return Math.max(1, Math.ceil(perSecond * seconds - 1e-9))
+}
+
+/** The model (slug + USD price) an ad video of this quality renders with. */
+export function videoModel(quality: VideoQuality) {
+  return quality === 'preview' ? HIGGSFIELD_MODELS.videoPreview : HIGGSFIELD_MODELS.video
 }
 
 // ─── Character + Tiktoker (AI creator talks about the product) ─────────

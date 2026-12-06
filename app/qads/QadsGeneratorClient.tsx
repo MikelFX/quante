@@ -25,7 +25,7 @@ import { ArrowRight, AtSign, ChevronDown, Image as ImageIcon, ImagePlus, Plus, S
 import { PublicNav } from '@/components/public/PublicNav'
 import { SiteFooter } from '@/components/SiteFooter'
 import { QADS_STYLES, type QadsStyleId } from '@/lib/qads/styles'
-import { computeGeneratorCost, type HiggsfieldOutputKind } from '@/lib/qads/pricing'
+import { computeGeneratorCost, creditsPerItem, videoQualityOfModel, type HiggsfieldOutputKind, type VideoQuality } from '@/lib/qads/pricing'
 import { AGENCY_FAIR_USE, CREDIT_COSTS } from '@/lib/config'
 import { ParticleMode } from '@ad/ui/particles'
 import { QadsCommunityWall } from './QadsCommunityWall'
@@ -62,6 +62,8 @@ interface FormState {
   style: QadsStyleId
   variantsPerFormat: number
   videoDurationSeconds: number
+  /** Ad video quality: a cheap 720p preview first, the 1080p final for the one you keep. */
+  videoQuality: VideoQuality
   language: Language
   projectId: string | null
   /** Narrator on every video: a voice id, null = no voice, 'auto' = the first voice once loaded. */
@@ -98,6 +100,8 @@ interface GenerationItem {
   errorMessage: string | null
   creditsCharged: number
   downloadUrl: string | null
+  /** The model it was rendered with — tells a 720p preview from the 1080p final. */
+  higgsfieldModel?: string | null
 }
 
 interface AdCopy {
@@ -142,6 +146,7 @@ const DEFAULT_FORM: FormState = {
   style: 'lifestyle',
   variantsPerFormat: 1,
   videoDurationSeconds: 5,
+  videoQuality: 'preview',
   language: 'cs',
   projectId: null,
   voiceId: 'auto',
@@ -430,8 +435,9 @@ export function QadsGeneratorClient() {
     formats: form.formats,
     variantsPerFormat: form.variantsPerFormat,
     videoDurationSeconds: form.videoDurationSeconds,
+    videoQuality: form.videoQuality,
     voice: voiceOn,
-  }), [form.outputTypes, form.formats, form.variantsPerFormat, form.videoDurationSeconds, voiceOn])
+  }), [form.outputTypes, form.formats, form.variantsPerFormat, form.videoDurationSeconds, form.videoQuality, voiceOn])
   // "Your first N credits are free — enough for a video and a photo" only while that is true.
   const starterCovers = useMemo(() => computeGeneratorCost({ outputTypes: ['video', 'image'], formats: ['9:16'], variantsPerFormat: 1, videoDurationSeconds: 5 }).totalCredits <= CREDIT_COSTS.welcome_grant, [])
   const wantsVideo = form.outputTypes.includes('video')
@@ -536,6 +542,7 @@ export function QadsGeneratorClient() {
           style: form.style,
           variantsPerFormat: form.variantsPerFormat,
           videoDurationSeconds: wantsVideo ? form.videoDurationSeconds : null,
+          videoQuality: form.videoQuality,
           language: form.language,
           voice: voiceOn ? { voiceId, music: form.music } : null,
           shareCommunity,
@@ -609,7 +616,7 @@ export function QadsGeneratorClient() {
   }
 
   const formatLabel = form.formats.length > 1 ? `${form.formats[0]} +${form.formats.length - 1}` : form.formats[0]
-  const optionsSummary = `${formatLabel} · ${styleLabel(form.style)}${voiceOn ? ' · Voice' : ''}`
+  const optionsSummary = `${formatLabel} · ${styleLabel(form.style)}${wantsVideo ? (form.videoQuality === 'preview' ? ' · Preview' : ' · 1080p') : ''}${voiceOn ? ' · Voice' : ''}`
 
   // ─── Render ──
   return (
@@ -803,6 +810,12 @@ export function QadsGeneratorClient() {
                 ))}
               </OptionRow>
               {wantsVideo && (
+                <OptionRow label="Quality">
+                  <Chip on={form.videoQuality === 'preview'} title="A cheap 720p preview. Make the 1080p final of the one you like." onClick={() => setForm(prev => ({ ...prev, videoQuality: 'preview' }))}>Preview 720p</Chip>
+                  <Chip on={form.videoQuality === 'final'} title="Straight to the 1080p final." onClick={() => setForm(prev => ({ ...prev, videoQuality: 'final' }))}>Final 1080p</Chip>
+                </OptionRow>
+              )}
+              {wantsVideo && (
                 <OptionRow label="Length">
                   {DURATIONS.map(s => (
                     <Chip key={s} on={form.videoDurationSeconds === s} onClick={() => setForm(prev => ({ ...prev, videoDurationSeconds: s }))}>{s} s</Chip>
@@ -849,6 +862,10 @@ export function QadsGeneratorClient() {
                 activeGenerationId={activeGenerationId}
                 agency={agency}
                 onItemRegenerated={() => setPollNonce(n => n + 1)}
+                onFinalStarted={(credits) => {
+                  if (credits) setBalance(b => (b === null ? b : Math.max(0, b - credits)))
+                  setPollNonce(n => n + 1)
+                }}
                 onVoiced={(credits) => {
                   if (credits) setBalance(b => (b === null ? b : Math.max(0, b - credits)))
                   setPollNonce(n => n + 1)
@@ -942,7 +959,19 @@ function ProductMenu({ projects, signedIn, onPick, onSignIn }: { projects: Store
   )
 }
 
-function ResultsPanel({ detail, activeGenerationId, agency, onItemRegenerated, onVoiced }: { detail: GenerationDetail; activeGenerationId: string | null; agency: boolean; onItemRegenerated: () => void; onVoiced: (credits: number) => void }) {
+/** Items grouped by slot (kind + format + variant, in first-seen order), each preview before its final. */
+function bySlot(items: GenerationItem[]): GenerationItem[] {
+  const slot = (i: GenerationItem) => `${i.kind}|${i.format}|${i.variantIdx}`
+  const first = new Map<string, number>()
+  items.forEach((i, n) => { if (!first.has(slot(i))) first.set(slot(i), n) })
+  const rank = (i: GenerationItem) => (i.kind === 'video' && videoQualityOfModel(i.higgsfieldModel) === 'final' ? 1 : 0)
+  return items
+    .map((i, n) => ({ i, n }))
+    .sort((a, b) => (first.get(slot(a.i))! - first.get(slot(b.i))!) || (rank(a.i) - rank(b.i)) || (a.n - b.n))
+    .map(x => x.i)
+}
+
+function ResultsPanel({ detail, activeGenerationId, agency, onItemRegenerated, onVoiced, onFinalStarted }: { detail: GenerationDetail; activeGenerationId: string | null; agency: boolean; onItemRegenerated: () => void; onVoiced: (credits: number) => void; onFinalStarted: (credits: number) => void }) {
   // Talking Character videos already speak; only Ad videos get a narrator.
   const voiceable = detail.generation.style !== 'tiktoker' && detail.generation.style !== 'character'
   const completedCount = detail.items.filter(i => i.status === 'completed').length
@@ -976,7 +1005,12 @@ function ResultsPanel({ detail, activeGenerationId, agency, onItemRegenerated, o
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 12 }}>
-        {detail.items.map(item => {
+        {bySlot(detail.items).map(item => {
+          const quality = item.kind === 'video' ? videoQualityOfModel(item.higgsfieldModel) : null
+          // A finished preview offers its 1080p final — unless that final already exists or runs.
+          const finalExists = detail.items.some(o => o.kind === 'video' && o.format === item.format && o.variantIdx === item.variantIdx
+            && videoQualityOfModel(o.higgsfieldModel) === 'final' && !['failed', 'nsfw', 'canceled'].includes(o.status))
+          const seconds = Number(detail.generation.videoDurationSeconds ?? 0)
           const copy = detail.adCopy.find(c => c.format === item.format && c.variantIdx === item.variantIdx)
           const voiceovers = (detail.voiceovers ?? []).filter(v => v.itemId === item.id)
           return (
@@ -986,6 +1020,10 @@ function ResultsPanel({ detail, activeGenerationId, agency, onItemRegenerated, o
               copy={copy}
               generationId={activeGenerationId}
               onRegenerated={onItemRegenerated}
+              quality={voiceable ? quality : null}
+              finalOffer={voiceable && quality === 'preview' && item.status === 'completed' && !finalExists
+                ? { credits: creditsPerItem('video', seconds, 'final'), agency, onStarted: onFinalStarted }
+                : null}
               voice={voiceable && item.kind === 'video' ? {
                 voiceovers,
                 seconds: Number(detail.generation.videoDurationSeconds ?? 0),
@@ -1009,7 +1047,13 @@ interface ItemVoice {
   onDone: (credits: number) => void
 }
 
-function ItemCard({ item, copy, generationId, onRegenerated, voice }: { item: GenerationItem; copy?: AdCopy; generationId: string | null; onRegenerated: () => void; voice: ItemVoice | null }) {
+interface FinalOffer {
+  credits: number
+  agency: boolean
+  onStarted: (credits: number) => void
+}
+
+function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, finalOffer }: { item: GenerationItem; copy?: AdCopy; generationId: string | null; onRegenerated: () => void; voice: ItemVoice | null; quality: VideoQuality | null; finalOffer: FinalOffer | null }) {
   // The newest finished voice-over is "the" video; the silent original stays one click away.
   const voiced = voice?.voiceovers.find(v => v.status === 'completed' && v.downloadUrl) ?? null
   const [showSilent, setShowSilent] = useState(false)
@@ -1051,6 +1095,32 @@ function ItemCard({ item, copy, generationId, onRegenerated, voice }: { item: Ge
       setRegenerating(false)
     }
   }
+  const [finalizing, setFinalizing] = useState(false)
+  const makeFinal = async () => {
+    if (!generationId || !finalOffer) return
+    if (!finalOffer.agency && !confirm(`Render this ad in 1080p? ${finalOffer.credits} credits will be charged. The preview stays.`)) return
+    setFinalizing(true)
+    setRegenError(null)
+    try {
+      const res = await fetch(`/api/qads/generations/${generationId}/finalize-item`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ itemId: item.id }),
+      })
+      const data = await res.json().catch(() => ({})) as { error?: string; code?: string; balance?: number; needed?: number; credits?: number }
+      if (!res.ok) {
+        if (data.error === 'billing_hold' || data.code === 'billing_hold') setRegenError('Your account is on a billing hold — contact support.')
+        else if (res.status === 402 || data.error === 'insufficient_credits') setRegenError(`Not enough credits (${data.balance ?? '?'} / need ${data.needed ?? '?'}). Top up in Billing.`)
+        else setRegenError(data.error ?? 'Could not start the final. Please try again.')
+        if (res.status === 409) onRegenerated()
+        return
+      }
+      finalOffer.onStarted(data.credits ?? 0)
+    } catch {
+      setRegenError('Could not reach the server. Please try again.')
+    } finally {
+      setFinalizing(false)
+    }
+  }
   const copyText = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text)
@@ -1074,7 +1144,10 @@ function ItemCard({ item, copy, generationId, onRegenerated, voice }: { item: Ge
         )}
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11, color: 'var(--qp-mut)', fontFamily: 'var(--qp-mono)' }}>
-        <span>{item.kind === 'image' ? 'PHOTO' : 'VIDEO'} · {item.format} · v{item.variantIdx + 1}</span>
+        <span>
+          {item.kind === 'image' ? 'PHOTO' : 'VIDEO'} · {item.format} · v{item.variantIdx + 1}
+          {quality && <span className={'qz-q ' + quality}>{quality === 'preview' ? 'Preview 720p' : 'Final 1080p'}</span>}
+        </span>
         <span>{item.creditsCharged} cr.</span>
       </div>
       {item.status === 'completed' && item.downloadUrl && (
@@ -1087,6 +1160,15 @@ function ItemCard({ item, copy, generationId, onRegenerated, voice }: { item: Ge
             </button>
           )}
         </div>
+      )}
+      {finalOffer && (
+        <button type="button" className="qz-final" onClick={() => void makeFinal()} disabled={finalizing}>
+          {finalizing ? 'Starting…' : 'Make the 1080p final'}
+          <span className="cr">{finalOffer.agency ? 'Included' : `${finalOffer.credits} cr`}</span>
+        </button>
+      )}
+      {finalOffer && (
+        <p className="qz-final-note">Same prompt and photo, rendered again in 1080p. The motion can differ a little from the preview.</p>
       )}
       {voice && generationId && item.status === 'completed' && (
         <VoicePanel

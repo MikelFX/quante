@@ -476,6 +476,12 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 - Price `QADS_VOICE_CREDITS` (2 per voice-over, re-voicing too), part of the Generate total when "Voice" is on (`computeGeneratorCost({ voice })`); Agency included. A voice-over asked for at Generate waits as a `pending` row and runs when its video lands (Higgsfield webhook `after()` + results poll). One open voice-over per video (unique index). Migration `supabase/migration-qads-voice.sql`; without it voice answers "not set up" and charges nothing.
 - **White-label + licence:** nothing users see names the voice provider (test). Its OEM terms allow this only on a Scale/Business plan or with written consent — check before selling. Talking Character videos keep their own lip-synced speech (no narrator). Tested in `__tests__/qads-voice.test.mjs`.
 
+## 13v. Qads cheap preview, paid final (2026-12-06)
+
+- Owner: „levný náhled ale drahý finál“. Composer → Quality: **Preview 720p** (default; Wan 3.0 reference-to-video, silent, `HIGGSFIELD_MODELS.videoPreview`, `QADS_GENERATOR_CREDIT_COSTS.videoPreviewPerSecond` 1.4 cr/s) or **Final 1080p** (Seedance, 9 cr/s). Never below list cost at `USD_PER_CREDIT_FLOOR`; a preview is at most a quarter of the final (tested in `__tests__/qads-pricing.test.mjs`).
+- Quality lives in `qads_items.higgsfield_model` (`videoQualityOfModel`), no migration. Regenerate keeps the item's quality.
+- A finished preview shows „Make the 1080p final“ → `POST /api/qads/generations/[id]/finalize-item`: same prompt + photo, new item next to the preview (one open/finished final per format × variant, 409 otherwise), Agency fair use, credits reserved first, `failItemAndRefund` on a failed submit. Character videos are not finalized here. Seedance has no seed, so the final's motion can differ from the preview — say so honestly in copy.
+
 ## 14. Security & guardrails
 
 - All Claude calls server-side; API key never reaches the client.
