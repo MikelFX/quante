@@ -46,6 +46,8 @@ const nextConfig: NextConfig = {
     '/api/qads/generations/[id]/voice': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/music/*.m4a'],
     '/api/qads/generations/[id]': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/music/*.m4a'],
     '/api/webhooks/higgsfield': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/music/*.m4a'],
+    // Qads Editor (lib/qads/edit): ffmpeg (with libass) + the bundled Inter fonts it draws text with.
+    '/api/qads/generations/[id]/edit': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/fonts/*'],
   },
   async headers() {
     return [

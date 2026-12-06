@@ -51,7 +51,31 @@ export const HIGGSFIELD_MODELS = {
     usdPerUnit: 0.10,
     unit: 'video_second' as const,
   },
+  imageEdit: {
+    // Qads Editor (owner 2026-12-06): AI changes inside a photo — Qwen Image 3 Edit via Higgsfield,
+    // POST /alibaba/qwen-image-3/edit (docs.higgsfield.ai/docs/models/qwen-image-3/edit, checked
+    // 2026-12-06). The docs and the public pricing page give no price; Alibaba lists comparable
+    // edits at ~$0.03–0.05, so $0.06 is a ceiling estimate. Re-check against the first invoice.
+    slug: 'alibaba/qwen-image-3-edit',
+    usdPerUnit: 0.06,
+    unit: 'image' as const,
+  },
 } as const
+
+// ─── Qads Editor (lib/qads/edit) ──────────────────────────────────────
+// Items made by the editor carry one of these in qads_items.higgsfield_model.
+export const QADS_EDIT_MODEL = 'qads/edit' // our own steps (ffmpeg + libass), finished at once
+export const isEditModel = (slug: string | null | undefined) =>
+  slug === QADS_EDIT_MODEL || slug === HIGGSFIELD_MODELS.imageEdit.slug
+export const QADS_EDIT_CREDITS = {
+  // Our own steps: one short Claude call to plan + a few seconds of ffmpeg — 1 credit, never free.
+  basic: 1,
+  // AI photo edit: $0.06 ceiling vs 1 credit = $0.135 at the cheapest net credit.
+  aiImage: 1,
+} as const
+export function editCredits(ai: boolean): number {
+  return ai ? QADS_EDIT_CREDITS.aiImage : QADS_EDIT_CREDITS.basic
+}
 
 /** Quality of an ad video: a cheap 720p preview, or the 1080p final. */
 export type VideoQuality = 'preview' | 'final'

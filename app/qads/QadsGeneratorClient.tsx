@@ -18,14 +18,14 @@
 // prefilled). /qads?mode=character[&c=<traits>] opens Character (the website's launch panel links
 // there), /qads?mode=plan[&project=<id>] opens Plan (the Dashboard's store cards link there).
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useUser } from '@clerk/nextjs'
 import { ArrowRight, AtSign, ChevronDown, Image as ImageIcon, ImagePlus, Plus, SlidersHorizontal, Video, X } from 'lucide-react'
 import { PublicNav } from '@/components/public/PublicNav'
 import { SiteFooter } from '@/components/SiteFooter'
 import { QADS_STYLES, type QadsStyleId } from '@/lib/qads/styles'
-import { computeGeneratorCost, creditsPerItem, videoQualityOfModel, type HiggsfieldOutputKind, type VideoQuality } from '@/lib/qads/pricing'
+import { computeGeneratorCost, creditsPerItem, videoQualityOfModel, isEditModel, type HiggsfieldOutputKind, type VideoQuality } from '@/lib/qads/pricing'
 import { AGENCY_FAIR_USE, CREDIT_COSTS } from '@/lib/config'
 import { ParticleMode } from '@ad/ui/particles'
 import { QadsCommunityWall } from './QadsCommunityWall'
@@ -36,6 +36,7 @@ import { traitsFromParam, traitsToParam, type CharacterTraits } from '@/lib/qads
 import { adDraft, characterDraft, type PlanAd, type PlanInput } from '@/lib/qads/plan/model'
 import type { MusicBed, VoiceLanguage } from '@/lib/qads/voice/model'
 import { useQadsVoices, VoiceOptions, VoicePanel, type VoiceoverView } from './QadsVoice'
+import { EditPanel, type EditPoint } from './QadsEditor'
 import './qads.css'
 
 // ─── Types ──────────────────────────────────────────────────────────
@@ -964,7 +965,8 @@ function bySlot(items: GenerationItem[]): GenerationItem[] {
   const slot = (i: GenerationItem) => `${i.kind}|${i.format}|${i.variantIdx}`
   const first = new Map<string, number>()
   items.forEach((i, n) => { if (!first.has(slot(i))) first.set(slot(i), n) })
-  const rank = (i: GenerationItem) => (i.kind === 'video' && videoQualityOfModel(i.higgsfieldModel) === 'final' ? 1 : 0)
+  // Original first, then its 1080p final, then edited versions.
+  const rank = (i: GenerationItem) => (isEditModel(i.higgsfieldModel) ? 2 : i.kind === 'video' && videoQualityOfModel(i.higgsfieldModel) === 'final' ? 1 : 0)
   return items
     .map((i, n) => ({ i, n }))
     .sort((a, b) => (first.get(slot(a.i))! - first.get(slot(b.i))!) || (rank(a.i) - rank(b.i)) || (a.n - b.n))
@@ -974,6 +976,8 @@ function bySlot(items: GenerationItem[]): GenerationItem[] {
 function ResultsPanel({ detail, activeGenerationId, agency, onItemRegenerated, onVoiced, onFinalStarted }: { detail: GenerationDetail; activeGenerationId: string | null; agency: boolean; onItemRegenerated: () => void; onVoiced: (credits: number) => void; onFinalStarted: (credits: number) => void }) {
   // Talking Character videos already speak; only Ad videos get a narrator.
   const voiceable = detail.generation.style !== 'tiktoker' && detail.generation.style !== 'character'
+  // Everything but a Character sheet can be edited (lib/qads/edit).
+  const editable = detail.generation.style !== 'character'
   const completedCount = detail.items.filter(i => i.status === 'completed').length
   const canZip = completedCount > 0
   const zipHref = activeGenerationId ? `/api/qads/generations/${activeGenerationId}/zip` : '#'
@@ -1006,10 +1010,11 @@ function ResultsPanel({ detail, activeGenerationId, agency, onItemRegenerated, o
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 12 }}>
         {bySlot(detail.items).map(item => {
-          const quality = item.kind === 'video' ? videoQualityOfModel(item.higgsfieldModel) : null
+          const edited = isEditModel(item.higgsfieldModel)
+          const quality = item.kind === 'video' && !edited ? videoQualityOfModel(item.higgsfieldModel) : null
           // A finished preview offers its 1080p final — unless that final already exists or runs.
           const finalExists = detail.items.some(o => o.kind === 'video' && o.format === item.format && o.variantIdx === item.variantIdx
-            && videoQualityOfModel(o.higgsfieldModel) === 'final' && !['failed', 'nsfw', 'canceled'].includes(o.status))
+            && !isEditModel(o.higgsfieldModel) && videoQualityOfModel(o.higgsfieldModel) === 'final' && !['failed', 'nsfw', 'canceled'].includes(o.status))
           const seconds = Number(detail.generation.videoDurationSeconds ?? 0)
           const copy = detail.adCopy.find(c => c.format === item.format && c.variantIdx === item.variantIdx)
           const voiceovers = (detail.voiceovers ?? []).filter(v => v.itemId === item.id)
@@ -1024,7 +1029,9 @@ function ResultsPanel({ detail, activeGenerationId, agency, onItemRegenerated, o
               finalOffer={voiceable && quality === 'preview' && item.status === 'completed' && !finalExists
                 ? { credits: creditsPerItem('video', seconds, 'final'), agency, onStarted: onFinalStarted }
                 : null}
-              voice={voiceable && item.kind === 'video' ? {
+              edited={edited}
+              editOffer={editable && activeGenerationId ? { agency, onApplied: onFinalStarted } : null}
+              voice={voiceable && !edited && item.kind === 'video' ? {
                 voiceovers,
                 seconds: Number(detail.generation.videoDurationSeconds ?? 0),
                 language: (detail.generation.language ?? 'cs') as VoiceLanguage,
@@ -1047,17 +1054,32 @@ interface ItemVoice {
   onDone: (credits: number) => void
 }
 
+interface EditOffer {
+  agency: boolean
+  onApplied: (credits: number) => void
+}
+
 interface FinalOffer {
   credits: number
   agency: boolean
   onStarted: (credits: number) => void
 }
 
-function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, finalOffer }: { item: GenerationItem; copy?: AdCopy; generationId: string | null; onRegenerated: () => void; voice: ItemVoice | null; quality: VideoQuality | null; finalOffer: FinalOffer | null }) {
+function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, finalOffer, edited, editOffer }: { item: GenerationItem; copy?: AdCopy; generationId: string | null; onRegenerated: () => void; voice: ItemVoice | null; quality: VideoQuality | null; finalOffer: FinalOffer | null; edited: boolean; editOffer: EditOffer | null }) {
   // The newest finished voice-over is "the" video; the silent original stays one click away.
   const voiced = voice?.voiceovers.find(v => v.status === 'completed' && v.downloadUrl) ?? null
   const [showSilent, setShowSilent] = useState(false)
   const mediaUrl = voiced && !showSilent ? voiced.downloadUrl : item.downloadUrl
+  // Editor: open panel, the spot the user marked on the picture, and the video's current time.
+  const [editing, setEditing] = useState(false)
+  const [picking, setPicking] = useState(false)
+  const [point, setPoint] = useState<EditPoint | null>(null)
+  const videoRef = useRef<HTMLVideoElement | null>(null)
+  const pickAt = (e: ReactMouseEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    setPoint({ x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) })
+    setPicking(false)
+  }
   const [regenerating, setRegenerating] = useState(false)
   const [regenError, setRegenError] = useState<string | null>(null)
   const [copiedText, setCopiedText] = useState<string | null>(null)
@@ -1136,24 +1158,30 @@ function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, fin
       <div style={{ position: 'relative', aspectRatio: item.format.replace(':', '/'), background: 'var(--qp-bg-alt)', borderRadius: 6, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         {item.status === 'completed' && mediaUrl ? (
           item.kind === 'video'
-            ? <video key={mediaUrl} src={mediaUrl} controls muted={!voiced || showSilent} playsInline style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            ? <video key={mediaUrl} ref={videoRef} src={mediaUrl} controls muted={!voiced || showSilent} playsInline style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             /* eslint-disable-next-line @next/next/no-img-element */
             : <img src={mediaUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
         ) : (
           <StatusPill status={item.status} />
         )}
+        {editing && picking && <div className="qz-ed-pick" onClick={pickAt} role="button" aria-label="Tap the spot to change" />}
+        {editing && point && <span className="qz-ed-dot" style={{ left: `${point.x * 100}%`, top: `${point.y * 100}%` }} aria-hidden="true" />}
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11, color: 'var(--qp-mut)', fontFamily: 'var(--qp-mono)' }}>
         <span>
           {item.kind === 'image' ? 'PHOTO' : 'VIDEO'} · {item.format} · v{item.variantIdx + 1}
           {quality && <span className={'qz-q ' + quality}>{quality === 'preview' ? 'Preview 720p' : 'Final 1080p'}</span>}
+          {edited && <span className="qz-q final">Edited</span>}
         </span>
         <span>{item.creditsCharged} cr.</span>
       </div>
       {item.status === 'completed' && item.downloadUrl && (
         <div style={{ display: 'flex', gap: 6 }}>
           <a href={mediaUrl ?? item.downloadUrl} download style={btnSmallPrimary()}>Download</a>
-          <button type="button" onClick={regenerate} disabled={regenerating} style={btnSmallGhost()}>{regenerating ? '…' : 'Regenerate'}</button>
+          {!edited && <button type="button" onClick={regenerate} disabled={regenerating} style={btnSmallGhost()}>{regenerating ? '…' : 'Regenerate'}</button>}
+          {editOffer && generationId && (
+            <button type="button" onClick={() => setEditing(v => !v)} style={btnSmallGhost()} aria-expanded={editing}>Edit</button>
+          )}
           {voiced && (
             <button type="button" onClick={() => setShowSilent(v => !v)} style={btnSmallGhost()} aria-pressed={!showSilent}>
               {showSilent ? 'With voice' : 'Without voice'}
@@ -1166,6 +1194,22 @@ function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, fin
           {finalizing ? 'Starting…' : 'Make the 1080p final'}
           <span className="cr">{finalOffer.agency ? 'Included' : `${finalOffer.credits} cr`}</span>
         </button>
+      )}
+      {editing && editOffer && generationId && item.status === 'completed' && (
+        <EditPanel
+          generationId={generationId}
+          itemId={item.id}
+          voiceoverId={voiced && !showSilent ? voiced.id : null}
+          kind={item.kind === 'video' ? 'video' : 'image'}
+          agency={editOffer.agency}
+          point={point}
+          picking={picking}
+          onPick={() => setPicking(true)}
+          onClearPoint={() => { setPoint(null); setPicking(false) }}
+          currentTime={() => (videoRef.current ? Math.round(videoRef.current.currentTime * 10) / 10 : null)}
+          onApplied={(credits) => { editOffer.onApplied(credits); setEditing(false) }}
+          onClose={() => { setEditing(false); setPicking(false); setPoint(null) }}
+        />
       )}
       {finalOffer && (
         <p className="qz-final-note">Same prompt and photo, rendered again in 1080p. The motion can differ a little from the preview.</p>

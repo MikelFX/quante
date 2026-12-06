@@ -23,8 +23,9 @@ export interface MediaGenerationInput {
   kind: 'image' | 'video'
   // Which Qads feature this render belongs to; picks the model in the provider's mapper.
   // 'ad' (default) = ad photo/video, 'character' = a Tiktoker character sheet (prompt is the
-  // JSON request from lib/qads/tiktoker.ts), 'tiktoker' = a talking video with generated speech.
-  mode?: 'ad' | 'character' | 'tiktoker'
+  // JSON request from lib/qads/tiktoker.ts), 'tiktoker' = a talking video with generated speech,
+  // 'edit' = the Qads Editor's AI photo edit (prompt = the instruction, reference = the stored photo).
+  mode?: 'ad' | 'character' | 'tiktoker' | 'edit'
   prompt: string
   // Qads' own small ad-format vocabulary (matches qads_creatives.format) — each
   // provider's mapper.ts translates this into that provider's own aspect-ratio enum.

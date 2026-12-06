@@ -17,6 +17,7 @@
 import {
   submitAiInfluencer,
   submitWanReferenceToVideo,
+  submitQwenImageEdit,
   submitMarketingStudioImage,
   submitSeedanceReferenceToVideo,
   getRequestStatus,
@@ -137,12 +138,26 @@ export function buildTiktokerVideoRequest(input: MediaGenerationInput) {
   }
 }
 
+// Qads Editor AI photo edit: the stored ad photo is the only reference; 4:5 has no exact match in
+// the model's ratios, 7:9 (0.78) is the nearest.
+const FORMAT_TO_QWEN_ASPECT_RATIO = { '1:1': '1:1', '4:5': '7:9', '9:16': '9:16', '16:9': '16:9' } as const
+export function buildImageEditRequest(input: MediaGenerationInput) {
+  return {
+    prompt: input.prompt,
+    image_urls: [input.referenceImageUrl],
+    resolution: '2k' as const,
+    aspect_ratio: FORMAT_TO_QWEN_ASPECT_RATIO[input.format],
+  }
+}
+
 export async function submitViaMapper(
   creds: HiggsfieldCredentials,
   input: MediaGenerationInput,
   presetId: string | undefined,
 ): Promise<MediaGenerationHandle> {
-  const response = input.mode === 'character'
+  const response = input.mode === 'edit'
+    ? await submitQwenImageEdit(creds, buildImageEditRequest(input), input.webhookUrl)
+    : input.mode === 'character'
     ? await submitAiInfluencer(creds, buildCharacterRequest(input), input.webhookUrl)
     : input.mode === 'tiktoker'
       ? await submitWanReferenceToVideo(creds, buildTiktokerVideoRequest(input), input.webhookUrl)
