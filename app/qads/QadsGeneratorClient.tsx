@@ -70,6 +70,8 @@ interface FormState {
   /** Narrator on every video: a voice id, null = no voice, 'auto' = the first voice once loaded. */
   voiceId: string | null
   music: MusicBed
+  /** With a voice: captions that follow it + the ad's call to action at the end (free). */
+  captions: boolean
 }
 
 interface StoreProduct { id: string; name: string; description: string; images: string[] }
@@ -152,6 +154,7 @@ const DEFAULT_FORM: FormState = {
   projectId: null,
   voiceId: 'auto',
   music: 'drive',
+  captions: true,
 }
 
 const DRAFT_KEY = 'qads:draft:v1'
@@ -545,7 +548,7 @@ export function QadsGeneratorClient() {
           videoDurationSeconds: wantsVideo ? form.videoDurationSeconds : null,
           videoQuality: form.videoQuality,
           language: form.language,
-          voice: voiceOn ? { voiceId, music: form.music } : null,
+          voice: voiceOn ? { voiceId, music: form.music, captions: form.captions } : null,
           shareCommunity,
         }),
       })
@@ -617,7 +620,7 @@ export function QadsGeneratorClient() {
   }
 
   const formatLabel = form.formats.length > 1 ? `${form.formats[0]} +${form.formats.length - 1}` : form.formats[0]
-  const optionsSummary = `${formatLabel} · ${styleLabel(form.style)}${wantsVideo ? (form.videoQuality === 'preview' ? ' · Preview' : ' · 1080p') : ''}${voiceOn ? ' · Voice' : ''}`
+  const optionsSummary = `${formatLabel} · ${styleLabel(form.style)}${wantsVideo ? (form.videoQuality === 'preview' ? ' · Preview' : ' · 1080p') : ''}${voiceOn ? (form.captions ? ' · Voice + captions' : ' · Voice') : ''}`
 
   // ─── Render ──
   return (
@@ -836,6 +839,8 @@ export function QadsGeneratorClient() {
                     voiceId={voiceId}
                     music={form.music}
                     onChange={n => setForm(prev => ({ ...prev, voiceId: n.voiceId, music: n.music }))}
+                    captions={form.captions}
+                    onCaptions={on => setForm(prev => ({ ...prev, captions: on }))}
                   />
                 </OptionRow>
               )}
@@ -1035,6 +1040,7 @@ function ResultsPanel({ detail, activeGenerationId, agency, onItemRegenerated, o
                 voiceovers,
                 seconds: Number(detail.generation.videoDurationSeconds ?? 0),
                 language: (detail.generation.language ?? 'cs') as VoiceLanguage,
+                productName: detail.generation.productName ?? '',
                 agency,
                 onDone: onVoiced,
               } : null}
@@ -1050,6 +1056,7 @@ interface ItemVoice {
   voiceovers: VoiceoverView[]
   seconds: number
   language: VoiceLanguage
+  productName: string
   agency: boolean
   onDone: (credits: number) => void
 }
@@ -1176,8 +1183,11 @@ function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, fin
         <span>{item.creditsCharged} cr.</span>
       </div>
       {item.status === 'completed' && item.downloadUrl && (
-        <div style={{ display: 'flex', gap: 6 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
           <a href={mediaUrl ?? item.downloadUrl} download style={btnSmallPrimary()}>Download</a>
+          {voiced?.plainUrl && !showSilent && (
+            <a href={voiced.plainUrl} download style={btnSmallGhost()} title="The same video with the voice, without captions and the end card">No captions</a>
+          )}
           {!edited && <button type="button" onClick={regenerate} disabled={regenerating} style={btnSmallGhost()}>{regenerating ? '…' : 'Regenerate'}</button>}
           {editOffer && generationId && (
             <button type="button" onClick={() => setEditing(v => !v)} style={btnSmallGhost()} aria-expanded={editing}>Edit</button>
@@ -1221,6 +1231,8 @@ function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, fin
           seconds={voice.seconds}
           language={voice.language}
           suggested={copy?.voiceover ?? null}
+          suggestedCta={copy?.cta ?? null}
+          productName={voice.productName}
           voiceovers={voice.voiceovers}
           agency={voice.agency}
           onDone={voice.onDone}

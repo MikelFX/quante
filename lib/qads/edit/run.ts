@@ -8,7 +8,7 @@ import { tmpdir } from 'os'
 import { join } from 'path'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { anthropic, MODELS, messageText } from '@/lib/claude'
-import { ffmpegBin } from '@/lib/qads/voice/run'
+import { ffmpegBin, QADS_FONTS_DIR } from '@/lib/qads/voice/run'
 import {
   EDIT_SCHEMA, EDIT_SYSTEM, buildAss, buildEditArgs, cropFor, editUserText, frameTimes, normalizeEditPlan, parseProbe,
   planDuration, type EditContext, type EditPlan, type Probe,
@@ -16,7 +16,7 @@ import {
 
 const FFMPEG_TIMEOUT_MS = 50_000
 const PLAN_TIMEOUT_MS = 45_000
-export const FONTS_DIR = join(process.cwd(), 'public', 'qads', 'fonts')
+export const FONTS_DIR = QADS_FONTS_DIR
 
 function ffmpeg(bin: string, args: string[]): Promise<{ stderr: string; failed: boolean }> {
   return new Promise((done) => {

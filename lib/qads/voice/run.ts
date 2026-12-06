@@ -9,6 +9,11 @@
 // Any failure after the claim → 'failed' + the row's credits refunded against the generation's
 // reservation (the ledger caps refunds at what was reserved; only the call that flips the row
 // refunds). The original silent video is never touched.
+//
+// Captions + call to action (lib/qads/captions, 2026-12-06): when the row asks for them, the speech
+// comes with per-character timings, and one more ffmpeg pass burns word-by-word captions and the
+// end card into the mixed video → storage_path; the clean mix is kept as plain_path. A failed burn
+// never fails the voice-over: it completes without captions.
 
 import { execFile } from 'child_process'
 import { mkdtemp, readFile, rm, writeFile } from 'fs/promises'
@@ -16,10 +21,16 @@ import { tmpdir } from 'os'
 import { join } from 'path'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { refundGeneratorCredits } from '@/lib/qads/credits'
-import { fitTempo, isMusicBed, mixArgs, musicFile, parseDuration, type VoiceLanguage } from './model'
-import { synthesize, VoiceProviderError } from './provider'
+import { buildCaptionAss, captionBurnArgs, estimateWords, toClipTimeline, wordsFromAlignment } from '@/lib/qads/captions/model'
+import { parseProbe } from '@/lib/qads/edit/model'
+import { fitTempo, isMusicBed, mixArgs, musicFile, parseDuration, VOICE_LEAD_IN_S, type VoiceLanguage } from './model'
+import { synthesize, synthesizeTimed, VoiceProviderError } from './provider'
 
 const FFMPEG_TIMEOUT_MS = 60_000
+// Re-encoding a 30 s 1080p clip with the captions (veryfast) takes ~20 s on one vCPU.
+const BURN_TIMEOUT_MS = 75_000
+/** The bundled Inter fonts (OFL) every Qads text overlay is drawn with — traced into each route. */
+export const QADS_FONTS_DIR = join(process.cwd(), 'public', 'qads', 'fonts')
 // A voice-over left in 'working' longer than this died with its function; GET /generations/[id]
 // fails + refunds it so the user can try again.
 export const VOICE_STALE_MS = 4 * 60 * 1000
@@ -34,9 +45,9 @@ export async function ffmpegBin(): Promise<string | null> {
   }
 }
 
-function ffmpeg(bin: string, args: string[]): Promise<{ stderr: string; failed: boolean }> {
+function ffmpeg(bin: string, args: string[], timeout = FFMPEG_TIMEOUT_MS): Promise<{ stderr: string; failed: boolean }> {
   return new Promise(done => {
-    execFile(bin, args, { timeout: FFMPEG_TIMEOUT_MS, maxBuffer: 4 << 20 }, (err, _out, stderr) => {
+    execFile(bin, args, { timeout, maxBuffer: 4 << 20 }, (err, _out, stderr) => {
       done({ stderr: String(stderr ?? ''), failed: !!err })
     })
   })
@@ -60,6 +71,11 @@ interface VoiceRow {
   voice_id: string
   music: string
   credits_charged: number
+  // supabase/migration-qads-captions.sql — absent until it has run (then: no captions).
+  captions?: boolean | null
+  cta?: string | null
+  end_title?: string | null
+  plain_path?: string | null
 }
 
 /** User-facing reason (English; the UI translates by code). */
@@ -90,10 +106,12 @@ export async function runVoiceover(voiceoverId: string): Promise<VoiceRunOutcome
     .update({ status: 'working', started_at: new Date().toISOString() })
     .eq('id', voiceoverId)
     .eq('status', 'pending')
-    .select('id, user_id, generation_id, item_id, language, text, voice_id, music, credits_charged')
+    // '*' so the caption columns are read when the migration has run and never break the claim when not.
+    .select('*')
     .maybeSingle()
   if (!claimed) return 'skipped'
   const row = claimed as unknown as VoiceRow
+  const wantCaptions = row.captions === true
 
   const { data: item } = await supabaseAdmin
     .from('qads_items')
@@ -114,10 +132,11 @@ export async function runVoiceover(voiceoverId: string): Promise<VoiceRunOutcome
     const voicePath = join(dir, 'voice.mp3')
     const outPath = join(dir, 'out.mp4')
 
+    const say = { text: row.text, voiceId: row.voice_id, language: row.language }
     const [video, speech] = await Promise.all([
       supabaseAdmin.storage.from(item.storage_bucket as string).download(item.storage_path as string),
-      synthesize({ text: row.text, voiceId: row.voice_id, language: row.language }).then(
-        b => ({ ok: true as const, b }),
+      speak(say, wantCaptions).then(
+        r => ({ ok: true as const, ...r }),
         (e: unknown) => ({ ok: false as const, e }),
       ),
     ])
@@ -128,7 +147,7 @@ export async function runVoiceover(voiceoverId: string): Promise<VoiceRunOutcome
     if (video.error || !video.data) return fail(row, 'video_missing', video.error?.message ?? 'download failed')
     await Promise.all([
       writeFile(videoPath, Buffer.from(await video.data.arrayBuffer())),
-      writeFile(voicePath, speech.b),
+      writeFile(voicePath, speech.audio),
     ])
 
     const [clipSeconds, speechSeconds] = await Promise.all([mediaSeconds(bin, videoPath), mediaSeconds(bin, voicePath)])
@@ -141,11 +160,28 @@ export async function runVoiceover(voiceoverId: string): Promise<VoiceRunOutcome
     const mixed = await ffmpeg(bin, mixArgs({ video: videoPath, voice: voicePath, music, out: outPath, clipSeconds, tempo }))
     if (mixed.failed) return fail(row, 'mix', mixed.stderr.slice(-200) || 'ffmpeg failed')
 
-    const path = `${row.user_id}/${row.generation_id}/${row.item_id}-voice-${row.id}.mp4`
+    // Captions + end card over the mix; the clean mix stays as the "without captions" file.
+    const captioned = wantCaptions
+      ? await burnCaptions(bin, dir, outPath, {
+          alignment: speech.alignment, text: row.text, speechSeconds, tempo, clipSeconds,
+          cta: row.cta ?? null, title: row.end_title ?? null,
+        })
+      : null
+
+    const base = `${row.user_id}/${row.generation_id}/${row.item_id}-voice-${row.id}`
+    const path = `${base}.mp4`
+    const bucket = item.storage_bucket as string
     const { error: upErr } = await supabaseAdmin.storage
-      .from(item.storage_bucket as string)
-      .upload(path, await readFile(outPath), { contentType: 'video/mp4', upsert: true })
+      .from(bucket)
+      .upload(path, await readFile(captioned ?? outPath), { contentType: 'video/mp4', upsert: true })
     if (upErr) return fail(row, 'storage', upErr.message)
+    let plainPath: string | null = null
+    if (captioned) {
+      const { error: plainErr } = await supabaseAdmin.storage
+        .from(bucket)
+        .upload(`${base}-plain.mp4`, await readFile(outPath), { contentType: 'video/mp4', upsert: true })
+      if (!plainErr) plainPath = `${base}-plain.mp4`
+    }
 
     const { data: done } = await supabaseAdmin
       .from('qads_voiceovers')
@@ -153,6 +189,7 @@ export async function runVoiceover(voiceoverId: string): Promise<VoiceRunOutcome
         status: 'completed',
         storage_bucket: item.storage_bucket,
         storage_path: path,
+        ...('plain_path' in row ? { plain_path: plainPath } : {}),
         speech_seconds: Math.round(speechSeconds * 100) / 100,
         tempo,
         error_code: null,
@@ -168,5 +205,62 @@ export async function runVoiceover(voiceoverId: string): Promise<VoiceRunOutcome
     return fail(row, 'mix', err instanceof Error ? err.message : 'unexpected error')
   } finally {
     await rm(dir, { recursive: true, force: true }).catch(() => {})
+  }
+}
+
+/** The narrator's speech; with captions also its per-character timing (plain speech if that fails). */
+async function speak(
+  say: { text: string; voiceId: string; language: VoiceLanguage },
+  timed: boolean,
+): Promise<{ audio: Buffer; alignment: unknown | null }> {
+  if (timed) {
+    try {
+      return await synthesizeTimed(say)
+    } catch (err) {
+      console.error('[qads/voice] timed speech failed, using plain speech:', err instanceof Error ? err.message : err)
+    }
+  }
+  return { audio: await synthesize(say), alignment: null }
+}
+
+/**
+ * Burns captions (word timings from the provider, else an even estimate) and the call-to-action
+ * end card into the mixed video. Returns the new file, or null when there is nothing to draw or
+ * the burn failed — the voice-over then completes without captions.
+ */
+async function burnCaptions(bin: string, dir: string, mixedPath: string, p: {
+  alignment: unknown | null
+  text: string
+  speechSeconds: number
+  tempo: number
+  clipSeconds: number
+  cta: string | null
+  title: string | null
+}): Promise<string | null> {
+  try {
+    const probe = parseProbe((await ffmpeg(bin, ['-hide_banner', '-i', mixedPath])).stderr)
+    if (!probe) return null
+    const spoken = wordsFromAlignment(p.alignment) ?? estimateWords(p.text, p.speechSeconds)
+    const words = toClipTimeline(spoken, { leadIn: VOICE_LEAD_IN_S, tempo: p.tempo, clipSeconds: p.clipSeconds })
+    const ass = buildCaptionAss({
+      width: probe.width,
+      height: probe.height,
+      duration: p.clipSeconds,
+      words,
+      endCard: p.cta ? { cta: p.cta, title: p.title } : null,
+    })
+    if (!ass) return null
+    const assPath = join(dir, 'captions.ass')
+    const out = join(dir, 'captioned.mp4')
+    await writeFile(assPath, ass)
+    const burned = await ffmpeg(bin, captionBurnArgs({ input: mixedPath, output: out, ass: assPath, fontsDir: QADS_FONTS_DIR }), BURN_TIMEOUT_MS)
+    if (burned.failed) {
+      console.error('[qads/voice] captions failed:', burned.stderr.slice(-200) || 'ffmpeg failed')
+      return null
+    }
+    return out
+  } catch (err) {
+    console.error('[qads/voice] captions failed:', err instanceof Error ? err.message : err)
+    return null
   }
 }

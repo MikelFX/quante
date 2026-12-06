@@ -5,7 +5,7 @@
 // music beds ducking under it. White-label: nothing here names the voice provider.
 
 import { useEffect, useState } from 'react'
-import { Mic, MicOff, Pause, Play } from 'lucide-react'
+import { Captions, Mic, MicOff, Pause, Play } from 'lucide-react'
 import {
   checkVoiceText,
   countWords,
@@ -14,6 +14,7 @@ import {
   type QadsVoice,
   type VoiceLanguage,
 } from '@/lib/qads/voice/model'
+import { CTA_MAX, TITLE_MAX } from '@/lib/qads/captions/model'
 
 export interface VoiceoverView {
   id: string
@@ -27,6 +28,10 @@ export interface VoiceoverView {
   errorCode: string | null
   createdAt: string
   downloadUrl: string | null
+  captions: boolean
+  cta: string | null
+  endTitle: string | null
+  plainUrl: string | null
 }
 
 interface VoicesInfo { configured: boolean; voices: QadsVoice[]; credits: number }
@@ -112,15 +117,32 @@ function PlayButton({ on, busy, label, onClick }: { on: boolean; busy: boolean; 
   )
 }
 
+/** Captions + call to action: on by default, free, part of the voice-over. */
+export function CaptionsSwitch({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} className={'qv-cc' + (on ? ' on' : '')} onClick={() => onChange(!on)}>
+      <Captions aria-hidden="true" />
+      <span className="qv-cc-t">
+        <span className="qv-vn">Captions + call to action</span>
+        <span className="qv-cc-n">Words light up as they are spoken; the call to action closes the video.</span>
+      </span>
+      <span className="qv-cc-k" aria-hidden="true" />
+    </button>
+  )
+}
+
 // ─── Composer: pick a voice + music for every video ─────────────────────
 
-export function VoiceOptions({ info, language, voiceId, music, onChange, allowNone = true }: {
+export function VoiceOptions({ info, language, voiceId, music, onChange, allowNone = true, captions, onCaptions }: {
   info: VoicesInfo | null
   allowNone?: boolean
   language: VoiceLanguage
   voiceId: string | null
   music: MusicBed
   onChange: (next: { voiceId: string | null; music: MusicBed }) => void
+  /** Shown with a voice when given (the composer); the panel under a video has its own. */
+  captions?: boolean
+  onCaptions?: (on: boolean) => void
 }) {
   const { playing, loading, toggle } = usePreview()
   if (!info) return <p className="qv-note">Loading voices…</p>
@@ -165,6 +187,7 @@ export function VoiceOptions({ info, language, voiceId, music, onChange, allowNo
           })}
         </div>
       )}
+      {voiceId && onCaptions && <CaptionsSwitch on={captions !== false} onChange={onCaptions} />}
       {voiceId && allowNone && <p className="qv-note">The narrator reads a line written for each clip. You can change the words afterwards.</p>}
     </div>
   )
@@ -172,13 +195,16 @@ export function VoiceOptions({ info, language, voiceId, music, onChange, allowNo
 
 // ─── Under a finished video: hear it, edit the words, voice again ───────
 
-export function VoicePanel({ generationId, itemId, seconds, language, suggested, voiceovers, agency, onDone }: {
+export function VoicePanel({ generationId, itemId, seconds, language, suggested, suggestedCta, productName, voiceovers, agency, onDone }: {
   generationId: string
   itemId: string
   seconds: number
   language: VoiceLanguage
   /** Claude's narrator line for this clip (ad copy), used when there is no voice-over yet. */
   suggested: string | null
+  /** The ad copy's call to action and the product's name: the end card's defaults. */
+  suggestedCta: string | null
+  productName: string | null
   voiceovers: VoiceoverView[]
   agency: boolean
   onDone: (credits: number) => void
@@ -192,6 +218,13 @@ export function VoicePanel({ generationId, itemId, seconds, language, suggested,
   const [picked, setPicked] = useState<string | null>(null)
   const voiceId = picked ?? latest?.voiceId ?? info?.voices[0]?.id ?? null
   const [music, setMusic] = useState<MusicBed>((latest?.music as MusicBed) ?? 'drive')
+  // Captions + end card: like the newest voice-over, on for a first one. null = not touched yet.
+  const [captionsPick, setCaptionsPick] = useState<boolean | null>(null)
+  const captions = captionsPick ?? (latest ? latest.captions : true)
+  const [ctaEdited, setCtaEdited] = useState<string | null>(null)
+  const cta = ctaEdited ?? latest?.cta ?? suggestedCta ?? ''
+  const [titleEdited, setTitleEdited] = useState<string | null>(null)
+  const endTitle = titleEdited ?? latest?.endTitle ?? ((productName ?? '').length <= TITLE_MAX ? (productName ?? '') : '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -211,7 +244,7 @@ export function VoicePanel({ generationId, itemId, seconds, language, suggested,
       const res = await fetch(`/api/qads/generations/${generationId}/voice`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ itemId, text, voiceId, music, language }),
+        body: JSON.stringify({ itemId, text, voiceId, music, language, captions, cta, endTitle }),
       })
       const data = await res.json().catch(() => ({})) as { code?: string; error?: string; balance?: number; needed?: number; credits?: number }
       if (!res.ok) {
@@ -238,7 +271,7 @@ export function VoicePanel({ generationId, itemId, seconds, language, suggested,
         {running
           ? <span className="qv-state work">Adding the voice…</span>
           : latest?.status === 'completed'
-            ? <span className="qv-state ok">{latest.voiceName ?? 'Voice'} · on the video</span>
+            ? <span className="qv-state ok">{latest.voiceName ?? 'Voice'} · on the video{latest.plainUrl ? ' · captions' : ''}</span>
             : null}
         {!running && (
           <button type="button" className="qv-link" aria-expanded={open} onClick={() => setOpen(o => !o)}>
@@ -272,6 +305,20 @@ export function VoicePanel({ generationId, itemId, seconds, language, suggested,
               onChange={n => { if (n.voiceId) setPicked(n.voiceId); setMusic(n.music) }}
             />
           ) : null}
+          <CaptionsSwitch on={captions} onChange={setCaptionsPick} />
+          {captions && (
+            <div className="qv-card">
+              <label className="qv-field">
+                <span>Line above the button</span>
+                <input type="text" value={endTitle} maxLength={TITLE_MAX} placeholder="Your product" onChange={e => setTitleEdited(e.currentTarget.value)} />
+              </label>
+              <label className="qv-field">
+                <span>Call to action at the end</span>
+                <input type="text" value={cta} maxLength={CTA_MAX} placeholder="Shop now" onChange={e => setCtaEdited(e.currentTarget.value)} />
+              </label>
+              {!cta.trim() && <p className="qv-note">Without a call to action the video ends with captions only.</p>}
+            </div>
+          )}
           <button type="button" className="qv-go" disabled={!voiceId || !check.ok || running} onClick={() => void submit()}>
             {running ? 'Adding the voice…' : 'Voice this video'}
             <span className="cr">{agency ? 'Included' : `${info?.credits ?? 2} cr`}</span>
