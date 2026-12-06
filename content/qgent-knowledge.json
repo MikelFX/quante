@@ -556,7 +556,7 @@
         ],
         "costs": [
           "Fotka: 1 kredit za kus",
-          "Video (1080p, 4–30 s): 9 kreditů za sekundu (5 s = 45 kreditů, 30 s = 270 kreditů)",
+          "Video (1080p, 4–30 s): 6 kreditů za sekundu (5 s = 30 kreditů, 30 s = 180 kreditů)",
           "Příprava reklam a textů: 3 kredity za generování",
           "AI postava pro Qads Character: 1 kredit",
           "Video s mluvící AI postavou: do 27. 11. 2026 bez marže: 6 kreditů za 15 s, 4 kredity za 10 s; potom 23 kreditů za 15 s, 16 kreditů za 10 s"
@@ -610,7 +610,7 @@
         "Kontrola obchodu v Qgent ve Studiu: 2 kredity",
         "Změna od Qgent: 1 kredit, vrácení zdarma",
         "Reklamní fotka v Qads: 1 kredit",
-        "Reklamní video v Qads: 45 kreditů za 5 s",
+        "Reklamní video v Qads: 30 kreditů za 5 s",
         "Příprava reklam v Qads: 3 kredity za generování",
         "AI postava pro Qads Character: 1 kredit",
         "Video s mluvící AI postavou: do 27. 11. 2026 bez marže: 6 kreditů za 15 s, 4 kredity za 10 s; potom 23 kreditů za 15 s, 16 kreditů za 10 s",

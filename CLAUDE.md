@@ -478,7 +478,7 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 
 ## 13v. Qads cheap preview, paid final (2026-12-06)
 
-- Owner: „levný náhled ale drahý finál“. Composer → Quality: **Preview 720p** (default; Wan 3.0 reference-to-video, silent, `HIGGSFIELD_MODELS.videoPreview`, `QADS_GENERATOR_CREDIT_COSTS.videoPreviewPerSecond` 1.4 cr/s) or **Final 1080p** (Seedance, 9 cr/s). Never below list cost at `USD_PER_CREDIT_FLOOR`; a preview is at most a quarter of the final (tested in `__tests__/qads-pricing.test.mjs`).
+- Owner: „levný náhled ale drahý finál“. Composer → Quality: **Preview 720p** (default; Wan 3.0 reference-to-video, silent, `HIGGSFIELD_MODELS.videoPreview`, `QADS_GENERATOR_CREDIT_COSTS.videoPreviewPerSecond` 1.4 cr/s) or **Final 1080p** (Seedance, 6 cr/s since 2026-12-06 — the API's own rate is $0.6518/s, the old 9 cr/s sat on a $1.05/s estimate). Never below list cost at `USD_PER_CREDIT_FLOOR`; a preview is at most a quarter of the final (tested in `__tests__/qads-pricing.test.mjs`).
 - Quality lives in `qads_items.higgsfield_model` (`videoQualityOfModel`), no migration. Regenerate keeps the item's quality.
 - A finished preview shows „Make the 1080p final“ → `POST /api/qads/generations/[id]/finalize-item`: same prompt + photo, new item next to the preview (one open/finished final per format × variant, 409 otherwise), Agency fair use, credits reserved first, `failItemAndRefund` on a failed submit. Character videos are not finalized here. Seedance has no seed, so the final's motion can differ from the preview — say so honestly in copy.
 

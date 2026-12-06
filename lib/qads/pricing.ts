@@ -33,12 +33,12 @@ export const HIGGSFIELD_MODELS = {
     // ad video shape.
     slug: 'higgsfield/seedance-2.5-reference-to-video',
     // Rendered at 1080p, 4–30 s (owner 2026-10-29: "1080p up to 30 s, expensive is fine,
-    // keep a small margin"). USD ~$1.05/second at 1080p, silent: the console showed
-    // $0.32–0.46/s at 720p (checked 2026-10-28) and Higgsfield prices 1080p at 128 vs 56
-    // credits per 8 s clip (higgsfield.ai/blog/seedance-2-5-pricing-2026) = 2.29× 720p, so
-    // 0.46 × 2.29 ≈ $1.05. Re-check against the first real invoice. The old $0.09/s was a
-    // placeholder and made every video a loss.
-    usdPerUnit: 1.05,
+    // keep a small margin"). USD $0.6518 per output second at 1080p — the self-serve rate
+    // "without video input" (image references alone use it; sound on or off is the same rate):
+    // dash.higgsfield.ai/models/bytedance/seedance-2.5/reference-to-video/llms.txt, checked
+    // 2026-12-06. The earlier $1.05/s was an estimate from the console's 720p range × the blog's
+    // 1080p/720p ratio, before the API published its rates.
+    usdPerUnit: 0.6518,
     unit: 'video_second' as const,
   },
   // Cheap preview of an ad video (owner 2026-12-06: "levný náhled, drahý finál"): Wan 3.0
@@ -151,14 +151,14 @@ export const QADS_GENERATOR_CREDIT_COSTS = {
   // this operation includes a per-variant Claude prompt-crafting call too
   // (the Claude call is priced in via `strategy_per_generation` below).
   imagePerVariant: 1,
-  // Video price scales with the requested duration. Seedance 1080p costs ~$1.05/s;
-  // 9 credits/s = $1.215/s at the cheapest net credit (USD_PER_CREDIT_FLOOR, +16 %)
-  // and $1.35/s at the blended $0.15/credit (+29 %) — a small margin by the owner's
-  // choice, never below cost (__tests__/qads-pricing.test.mjs). Was 1.2 credits/s
-  // on the $0.09 placeholder at 720p.
-  videoPerSecond: 9,
+  // Video price scales with the requested duration. Seedance 1080p costs $0.6518/s;
+  // 6 credits/s = $0.81/s at the cheapest net credit (USD_PER_CREDIT_FLOOR, +24 %)
+  // and $0.90/s at the blended $0.15/credit (+38 %) — a small margin by the owner's
+  // choice, never below cost (__tests__/qads-pricing.test.mjs). Owner 2026-12-06 („okey“):
+  // down from 9 credits/s, which was priced on the $1.05/s estimate.
+  videoPerSecond: 6,
   // Preview (Wan 3.0 720p): 1.4 credits/s = $0.19/s at the cheapest net credit vs $0.10/s list
-  // — about 2×, like the Character clips. A 10 s preview = 14 credits instead of 90.
+  // — about 2×, like the Character clips. A 10 s preview = 14 credits instead of 60.
   videoPreviewPerSecond: 1.4,
   // Fixed per-generation charge for the Claude-driven prompt + ad-copy build
   // (one bulk call for all formats/variants in one submit). Same shape as
