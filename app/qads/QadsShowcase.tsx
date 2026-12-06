@@ -33,6 +33,10 @@ const STYLE_MEDIA: Record<QadsStyleId, Media> = {
   cinematic: { kind: 'video', src: C + 'video-keyboard.mp4', poster: C + 'video-keyboard.webp', ratio: '4 / 5' },
   minimal: { kind: 'image', src: K + 'vaza.jpg', ratio: '4 / 5' },
 }
+/** A still per style for the composer's style picker (the video's poster, or the photo). */
+export const STYLE_THUMB = Object.fromEntries(
+  Object.entries(STYLE_MEDIA).map(([id, m]) => [id, m.poster ?? m.src]),
+) as Record<QadsStyleId, string>
 const CHARACTER_MEDIA: Media = { kind: 'video', src: D + 'branka-zamek.mp4', poster: D + 'branka-zamek.webp', ratio: '4 / 5' }
 
 type Filter = 'all' | 'video' | 'image' | 'character'
@@ -48,7 +52,7 @@ function subscribeMotion(cb: () => void) {
 const noSubscribe = () => () => {}
 
 /** True when the site setting or the OS asks for no motion. */
-function useStill(): boolean {
+export function useStill(): boolean {
   return useSyncExternalStore(
     subscribeMotion,
     () => document.documentElement.dataset.motion === 'off' || window.matchMedia(REDUCE).matches,

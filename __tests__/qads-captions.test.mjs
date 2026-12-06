@@ -188,3 +188,90 @@ test('wired into the voice-over: timed speech, burn after the mix, clean copy ke
   for (const col of ['captions boolean', 'cta text', 'end_title text', 'plain_path text']) assert.ok(migration.includes(col), col)
   assert.doesNotMatch(ui, /elevenlabs/i)
 })
+
+// ─── The live preview in the studio (lib/qads/captions/preview.ts, owner 2026-12-06: the user must
+// SEE what the setting does) — it has to look and move like the burn, or it would lie.
+
+const P = await import('../lib/qads/captions/preview.ts')
+const PREVIEW = { text: 'Branka otevře bránu z mobilu. Bez klíčů, odkudkoli a hned.', language: 'cs', clipSeconds: 10, width: 1080, height: 1920, captions: true, cta: 'Objednejte si Branku ještě dnes se slevou', title: 'Branka' }
+
+test('preview = burn: same lines, same end card window and size, captions off shows nothing', () => {
+  const p = P.captionPreview(PREVIEW)
+  const rules = M.captionLayout(1080, 1920).rules
+  assert.ok(p.chunks.length >= 3)
+  for (const c of p.chunks) {
+    assert.ok(c.words.length <= rules.maxWords, 'never more words on a line than the burn allows')
+    assert.ok(c.end > c.start)
+  }
+  for (let i = 1; i < p.chunks.length; i++) assert.ok(p.chunks[i].start >= p.chunks[i - 1].start, 'lines in order')
+  assert.ok(p.speech.start >= 0.4 - 1e-9, 'the narrator starts after the lead-in')
+  assert.ok(p.speech.end <= PREVIEW.clipSeconds)
+  assert.equal(p.fits, true)
+  assert.equal(p.card.cta, M.cleanCta(PREVIEW.cta), 'the same cut at a word as the burn')
+  assert.deepEqual({ start: p.card.start, end: p.card.end }, M.ctaWindow(PREVIEW.clipSeconds))
+  assert.ok(p.card.pillW <= 0.84 + 1e-9, 'the pill fits 84 % of the width, as burned')
+  assert.ok(p.cap.bottom >= 0.25, 'captions clear of the TikTok / Reels strip')
+  // Sizes are fractions of the frame: the same at 720p and 1080p.
+  const small = P.captionPreview({ ...PREVIEW, width: 720, height: 1280 })
+  assert.ok(Math.abs(small.cap.font - p.cap.font) < 0.01)
+  const off = P.captionPreview({ ...PREVIEW, captions: false })
+  assert.equal(off.chunks.length, 0)
+  assert.equal(off.card, null)
+  assert.equal(P.captionPreview({ ...PREVIEW, cta: '  ' }).card, null)
+  // Text the voice could not say in the clip, even sped up, is flagged (the voice-over refuses it).
+  assert.equal(P.captionPreview({ ...PREVIEW, text: 'slovo '.repeat(80), clipSeconds: 5 }).fits, false)
+})
+
+test('preview timing: the spoken word is found, the end card follows the ASS curves', () => {
+  const chunks = [
+    { start: 0.4, end: 1.3, words: [{ text: 'Kupte', start: 0.4, end: 0.8 }, { text: 'Branku', start: 0.8, end: 1.3 }] },
+    { start: 1.3, end: 2.0, words: [{ text: 'dnes', start: 1.3, end: 2.0 }] },
+  ]
+  assert.deepEqual(P.captionAt(chunks, 0.1), { chunk: -1, word: -1 })
+  assert.deepEqual(P.captionAt(chunks, 0.5), { chunk: 0, word: 0 })
+  assert.deepEqual(P.captionAt(chunks, 1.0), { chunk: 0, word: 1 })
+  assert.deepEqual(P.captionAt(chunks, 1.5), { chunk: 1, word: 0 })
+  assert.deepEqual(P.captionAt(chunks, 2.5), { chunk: -1, word: -1 })
+  const f0 = P.endCardFrame(0)
+  assert.deepEqual(f0, { dim: 0, pill: 0, scale: 0.84, title: 0, lift: 1 })
+  assert.equal(P.endCardFrame(0.26).scale, 1)
+  assert.equal(P.endCardFrame(1.35).scale, 1.05, 'one pulse to 105 %')
+  assert.equal(P.endCardFrame(2).scale, 1)
+  assert.equal(P.endCardFrame(0.5).dim, 1)
+  assert.equal(P.endCardFrame(0.5).lift, 0)
+})
+
+test('one look: CAPTION_LOOK is exactly what the ASS file burns', () => {
+  assert.equal(M.assColor(M.CAPTION_LOOK.highlight), '&H4DD8FF&')
+  assert.equal(M.assColor(M.CAPTION_LOOK.text), '&HFFFFFF&')
+  assert.equal(M.assColor('#101010'), '&H101010&')
+  assert.throws(() => M.assColor('yellow'))
+  const words = M.toClipTimeline(M.estimateWords('Kupte Branku', 1), { leadIn: 0.4, tempo: 1, clipSeconds: 6 })
+  const ass = M.buildCaptionAss({ width: 1080, height: 1920, duration: 6, words, endCard: { cta: 'Objednat' } })
+  assert.ok(ass.includes(`\\1c${M.assColor(M.CAPTION_LOOK.highlight)}`))
+})
+
+test('redesigned panels: tokens only, scoped under .qz, the voice provider never named', () => {
+  const css = read('../app/qads/qads-panels.css')
+  assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /#[0-9a-f]{3,8}\b/i, 'no hex colours in the panel CSS')
+  // Every rule sits under .qz (global CSS is never unloaded on client navigation); keyframes ad-*.
+  const body = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@font-face\s*\{[^}]*\}/g, '')
+  const stripped = body.replace(/@keyframes\s+([\w-]+)\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, (m, name) => {
+    assert.match(name, /^ad-/, `keyframes ${name} must be prefixed ad-`)
+    return ''
+  })
+  for (const m of stripped.matchAll(/(^|[{}])\s*([^{}@;]+)\{/g)) {
+    for (const sel of m[2].split(',').map((s) => s.trim()).filter(Boolean)) {
+      assert.match(sel, /^(\[data-motion="off"\] )?\.qz[\s.]/, `selector outside .qz: ${sel}`)
+    }
+  }
+  const files = ['QadsResults.tsx', 'QadsStage.tsx', 'QadsKit.tsx', 'QadsEditor.tsx', 'QadsVoice.tsx', 'QadsTiktoker.tsx', 'QadsPlan.tsx', 'qads-panels.css', 'qads.css']
+  for (const f of files) {
+    const src = read(`../app/qads/${f}`)
+    assert.doesNotMatch(src, /eleven/i, `${f} names the voice provider`)
+    if (f.endsWith('.tsx')) assert.doesNotMatch(src, /['"`]#[0-9a-f]{3,8}['"`]/i, `${f}: colours come from tokens or lib, never a hex in the UI`)
+  }
+  // Test-relied strings survived the rewrite.
+  assert.match(read('../app/qads/QadsTiktoker.tsx'), /'qads:tiktoker:v1'/)
+  assert.match(read('../app/qads/QadsPlan.tsx'), /calendarIcs\(plan, start/)
+})

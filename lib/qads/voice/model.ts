@@ -38,6 +38,11 @@ export function wordBudget(seconds: number, language: VoiceLanguage): number {
   return Math.max(3, Math.floor(s * (WORDS_PER_SECOND[language] ?? 2.3)))
 }
 
+/** How long the narrator takes to say `text` at the calm ad pace above (the browser's preview). */
+export function speechSecondsEstimate(text: string, language: VoiceLanguage): number {
+  return countWords(text) / (WORDS_PER_SECOND[language] ?? 2.3)
+}
+
 export function countWords(text: string): number {
   const t = text.trim()
   return t ? t.split(/\s+/u).length : 0

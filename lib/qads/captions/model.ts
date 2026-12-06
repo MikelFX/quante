@@ -14,9 +14,34 @@ export interface CaptionChunk { words: TimedWord[]; start: number; end: number }
 export const CTA_MAX = 32
 export const TITLE_MAX = 44
 export const CAPTION_FONT = 'Inter Display ExtraBold'
-/** The word being spoken: warm yellow (#FFD84D) — ASS colours are &HAABBGGRR. */
-const HIGHLIGHT = '&H4DD8FF&'
-const WHITE = '&HFFFFFF&'
+
+/**
+ * The burned look as CSS colours — the one source for the ASS file below and for the browser's
+ * WYSIWYG preview (lib/qads/captions/preview.ts, app/qads/QadsStage.tsx). These are video content,
+ * not app chrome: the spoken word in warm yellow, white text with a near-black outline, the white
+ * call-to-action pill with dark text, the frame dimmed to `dim` opacity under the end card.
+ */
+export const CAPTION_LOOK = {
+  text: '#FFFFFF',
+  highlight: '#FFD84D',
+  outline: '#101010',
+  pill: '#FFFFFF',
+  pillText: '#141414',
+  /** ASS alpha &H78 (0 = opaque): the black dim layer of the end card. */
+  dim: 1 - 0x78 / 255,
+  /** ASS BackColour alpha &H8C: the captions' drop shadow. */
+  shadow: 1 - 0x8c / 255,
+} as const
+
+/** #RRGGBB → the ASS colour &HBBGGRR&. */
+export function assColor(hex: string): string {
+  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex)
+  if (!m) throw new Error('bad colour')
+  return `&H${(m[3] + m[2] + m[1]).toUpperCase()}&`
+}
+
+const HIGHLIGHT = assColor(CAPTION_LOOK.highlight)
+const WHITE = assColor(CAPTION_LOOK.text)
 
 const round2 = (n: number) => Math.round(n * 100) / 100
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
