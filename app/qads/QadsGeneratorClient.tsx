@@ -29,6 +29,7 @@ import { computeGeneratorCost, type HiggsfieldOutputKind } from '@/lib/qads/pric
 import { AGENCY_FAIR_USE, CREDIT_COSTS } from '@/lib/config'
 import { ParticleMode } from '@ad/ui/particles'
 import { QadsCommunityWall } from './QadsCommunityWall'
+import { QadsHeroFan, QadsStyleGallery } from './QadsShowcase'
 import { QadsTiktoker } from './QadsTiktoker'
 import { QadsPlan } from './QadsPlan'
 import { traitsFromParam, traitsToParam, type CharacterTraits } from '@/lib/qads/tiktoker'
@@ -276,6 +277,16 @@ export function QadsGeneratorClient() {
     else if (next === 'plan') url.searchParams.set('mode', 'plan')
     else url.searchParams.delete('mode')
     window.history.replaceState(null, '', url.pathname + url.search)
+  }
+
+  // A style picked in the gallery: set it, bring the composer back into view and flash it.
+  const pickStyle = (id: QadsStyleId) => {
+    setForm(prev => ({ ...prev, style: id }))
+    const box = boxRef.current
+    if (!box) return
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    box.classList.remove('flash')
+    requestAnimationFrame(() => box.classList.add('flash'))
   }
 
   // ─── Plan → composers ──
@@ -608,7 +619,8 @@ export function QadsGeneratorClient() {
       <PublicNav />
 
       <main style={{ flex: 1, padding: '0 1.25rem', width: '100%' }}>
-        <header className="qz-hero">
+        <header className={'qz-hero' + (mode === 'ads' ? ' with-fan' : '')}>
+          {mode === 'ads' && <QadsHeroFan />}
           {mode === 'ads'
             ? <h1 className="qz-h1">An ad from <em>one photo.</em></h1>
             : mode === 'plan'
@@ -747,6 +759,10 @@ export function QadsGeneratorClient() {
                 <AtSign aria-hidden="true" />
               </button>
             </div>
+            <div className="qz-seg" role="group" aria-label="Output">
+              <button type="button" aria-pressed={wantsVideo} onClick={() => toggleOutput('video')}><Video aria-hidden="true" />Video</button>
+              <button type="button" aria-pressed={form.outputTypes.includes('image')} onClick={() => toggleOutput('image')}><ImageIcon aria-hidden="true" />Photo</button>
+            </div>
             <button type="button" className="qz-b qz-set" aria-expanded={showOptions} aria-controls="qz-opts" onClick={() => setShowOptions(v => !v)}>
               <SlidersHorizontal aria-hidden="true" />
               <span className="vh">Options: </span>
@@ -843,6 +859,13 @@ export function QadsGeneratorClient() {
               : null}
         </section>
 
+        {mode === 'ads' && (
+          <QadsStyleGallery
+            current={form.style}
+            onUseStyle={pickStyle}
+            onCharacter={() => { switchMode('tiktoker'); window.scrollTo({ top: 0, behavior: 'smooth' }) }}
+          />
+        )}
       </main>
 
       <QadsCommunityWall />
