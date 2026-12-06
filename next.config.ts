@@ -41,11 +41,12 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ['ffmpeg-static'],
   outputFileTracingIncludes: {
     '/api/qads/community': ['./node_modules/ffmpeg-static/ffmpeg'],
-    // Qads voice-overs (lib/qads/voice/run.ts): ffmpeg + our music beds, in every route that may
-    // run one (the voice route, the results poll and the Higgsfield webhook run waiting ones).
-    '/api/qads/generations/[id]/voice': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/music/*.m4a'],
-    '/api/qads/generations/[id]': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/music/*.m4a'],
-    '/api/webhooks/higgsfield': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/music/*.m4a'],
+    // Qads voice-overs (lib/qads/voice/run.ts): ffmpeg + our music beds + the Inter fonts the
+    // captions are drawn with, in every route that may run one (the voice route, the results poll
+    // and the Higgsfield webhook run waiting ones).
+    '/api/qads/generations/[id]/voice': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/music/*.m4a', './public/qads/fonts/*'],
+    '/api/qads/generations/[id]': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/music/*.m4a', './public/qads/fonts/*'],
+    '/api/webhooks/higgsfield': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/music/*.m4a', './public/qads/fonts/*'],
     // Qads Editor (lib/qads/edit): ffmpeg (with libass) + the bundled Inter fonts it draws text with.
     '/api/qads/generations/[id]/edit': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/fonts/*'],
   },

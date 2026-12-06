@@ -18,31 +18,30 @@
 // prefilled). /qads?mode=character[&c=<traits>] opens Character (the website's launch panel links
 // there), /qads?mode=plan[&project=<id>] opens Plan (the Dashboard's store cards link there).
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useUser } from '@clerk/nextjs'
 import { ArrowRight, AtSign, ChevronDown, Image as ImageIcon, ImagePlus, Plus, SlidersHorizontal, Video, X } from 'lucide-react'
 import { PublicNav } from '@/components/public/PublicNav'
 import { SiteFooter } from '@/components/SiteFooter'
 import { QADS_STYLES, type QadsStyleId } from '@/lib/qads/styles'
-import { computeGeneratorCost, creditsPerItem, videoQualityOfModel, isEditModel, type HiggsfieldOutputKind, type VideoQuality } from '@/lib/qads/pricing'
+import { computeGeneratorCost, type HiggsfieldOutputKind, type VideoQuality } from '@/lib/qads/pricing'
 import { AGENCY_FAIR_USE, CREDIT_COSTS } from '@/lib/config'
 import { ParticleMode } from '@ad/ui/particles'
 import { QadsCommunityWall } from './QadsCommunityWall'
-import { QadsHeroFan, QadsStyleGallery } from './QadsShowcase'
+import { QadsHeroFan, QadsStyleGallery, STYLE_THUMB } from './QadsShowcase'
 import { QadsTiktoker } from './QadsTiktoker'
 import { QadsPlan } from './QadsPlan'
 import { traitsFromParam, traitsToParam, type CharacterTraits } from '@/lib/qads/tiktoker'
 import { adDraft, characterDraft, type PlanAd, type PlanInput } from '@/lib/qads/plan/model'
 import type { MusicBed, VoiceLanguage } from '@/lib/qads/voice/model'
-import { useQadsVoices, VoiceOptions, VoicePanel, type VoiceoverView } from './QadsVoice'
-import { EditPanel, type EditPoint } from './QadsEditor'
+import { useQadsVoices, VoiceOptions } from './QadsVoice'
+import { HistoryPanel, ResultsPanel, ResultsPending, type Format, type GenerationDetail, type GenerationSummary, type Language } from './QadsResults'
+import { Field, Seg } from './QadsKit'
 import './qads.css'
+import './qads-panels.css'
 
 // ─── Types ──────────────────────────────────────────────────────────
-
-type Format = '9:16' | '4:5' | '1:1' | '16:9'
-type Language = 'cs' | 'en' | 'sk' | 'de'
 
 interface UploadedPhoto {
   storagePath: string
@@ -70,70 +69,12 @@ interface FormState {
   /** Narrator on every video: a voice id, null = no voice, 'auto' = the first voice once loaded. */
   voiceId: string | null
   music: MusicBed
+  /** With a voice: captions that follow it + the ad's call to action at the end (free). */
+  captions: boolean
 }
 
 interface StoreProduct { id: string; name: string; description: string; images: string[] }
 interface StoreProject { projectId: string; projectName: string; products: StoreProduct[]; brandPhotos?: string[] }
-
-interface GenerationSummary {
-  id: string
-  productName: string
-  outputTypes: string[]
-  formats: string[]
-  style: string
-  variantsPerFormat: number
-  totalCredits: number
-  status: string
-  createdAt: string
-  completedAt: string | null
-  itemCounts: { total: number; completed: number; failed: number }
-  /** Finished outputs are on the public community wall. */
-  shareCommunity?: boolean
-}
-
-interface GenerationItem {
-  id: string
-  kind: 'image' | 'video'
-  format: Format
-  variantIdx: number
-  status: 'queued' | 'generating' | 'completed' | 'failed' | 'nsfw' | 'canceled'
-  mimeType: string | null
-  errorMessage: string | null
-  creditsCharged: number
-  downloadUrl: string | null
-  /** The model it was rendered with — tells a 720p preview from the 1080p final. */
-  higgsfieldModel?: string | null
-}
-
-interface AdCopy {
-  format: Format
-  variantIdx: number
-  language: Language
-  hook: string
-  primaryText: string
-  headline: string
-  cta: string
-  videoScript: string | null
-  subtitles: Array<{ startMs: number; endMs: number; text: string }> | null
-  /** The narrator line written for this clip. */
-  voiceover?: string | null
-}
-
-interface GenerationDetail {
-  generation: {
-    id: string
-    productName: string
-    status: string
-    totalCredits: number
-    createdAt: string
-    style?: string
-    language?: Language
-    videoDurationSeconds?: number | null
-  }
-  items: GenerationItem[]
-  adCopy: AdCopy[]
-  voiceovers?: VoiceoverView[]
-}
 
 // ─── Options ────────────────────────────────────────────────────────
 
@@ -152,6 +93,7 @@ const DEFAULT_FORM: FormState = {
   projectId: null,
   voiceId: 'auto',
   music: 'drive',
+  captions: true,
 }
 
 const DRAFT_KEY = 'qads:draft:v1'
@@ -171,15 +113,6 @@ const LANGS: Array<{ id: Language; label: string }> = [
 ]
 const DURATIONS = [5, 8, 10, 15, 20, 30] // Seedance 2.5 renders 4–30 s at 1080p
 const VARIANTS = [1, 2, 3, 4]
-
-/** Small swatch per style on the Style button — the design palette, not product imagery. */
-const SWATCH: Record<QadsStyleId, string> = {
-  lifestyle: 'radial-gradient(circle at 75% 20%, rgb(var(--q-acc-rgb) / .7), transparent 70%), var(--q-s2)',
-  packshot: 'radial-gradient(circle, rgb(var(--q-ink-rgb) / .28), var(--q-s2) 72%)',
-  cinematic: 'linear-gradient(180deg, rgb(var(--q-acc2-rgb) / .65), var(--q-bg))',
-  ugc: 'repeating-linear-gradient(0deg, var(--q-line2) 0 1px, transparent 1px 5px), var(--q-s2)',
-  minimal: 'radial-gradient(circle at 68% 32%, rgb(var(--q-acc2-rgb) / .75) 0 28%, var(--q-s1) 30%)',
-}
 
 const styleLabel = (id: QadsStyleId) => QADS_STYLES.find((s) => s.id === id)?.label ?? id
 
@@ -545,7 +478,7 @@ export function QadsGeneratorClient() {
           videoDurationSeconds: wantsVideo ? form.videoDurationSeconds : null,
           videoQuality: form.videoQuality,
           language: form.language,
-          voice: voiceOn ? { voiceId, music: form.music } : null,
+          voice: voiceOn ? { voiceId, music: form.music, captions: form.captions } : null,
           shareCommunity,
         }),
       })
@@ -617,7 +550,7 @@ export function QadsGeneratorClient() {
   }
 
   const formatLabel = form.formats.length > 1 ? `${form.formats[0]} +${form.formats.length - 1}` : form.formats[0]
-  const optionsSummary = `${formatLabel} · ${styleLabel(form.style)}${wantsVideo ? (form.videoQuality === 'preview' ? ' · Preview' : ' · 1080p') : ''}${voiceOn ? ' · Voice' : ''}`
+  const optionsSummary = `${formatLabel} · ${styleLabel(form.style)}${wantsVideo ? (form.videoQuality === 'preview' ? ' · Preview' : ' · 1080p') : ''}${voiceOn ? (form.captions ? ' · Voice + captions' : ' · Voice') : ''}`
 
   // ─── Render ──
   return (
@@ -774,7 +707,7 @@ export function QadsGeneratorClient() {
             <button type="button" className="qz-b qz-set" aria-expanded={showOptions} aria-controls="qz-opts" onClick={() => setShowOptions(v => !v)}>
               <SlidersHorizontal aria-hidden="true" />
               <span className="vh">Options: </span>
-              {optionsSummary}
+              <span className="qz-set-t">{optionsSummary}</span>
               <ChevronDown className="dn" aria-hidden="true" />
             </button>
 
@@ -786,58 +719,70 @@ export function QadsGeneratorClient() {
             </button>
           </div>
 
-          {/* Secondary options stay folded away; the defaults (video + photo, 9:16, Lifestyle) just work. */}
+          {/* Secondary options stay folded away; the defaults (video + photo, 9:16, Lifestyle) just work.
+              Every choice shows what it does: format shapes, style stills, voices you can hear. */}
           {showOptions && (
-            <div id="qz-opts" className="qz-opts">
-              <OptionRow label="Output">
-                <Chip on={wantsVideo} onClick={() => toggleOutput('video')}><Video aria-hidden="true" />Video</Chip>
-                <Chip on={form.outputTypes.includes('image')} onClick={() => toggleOutput('image')}><ImageIcon aria-hidden="true" />Photo</Chip>
-              </OptionRow>
-              <OptionRow label="Format">
-                {FORMATS.map(f => (
-                  <Chip key={f.id} on={form.formats.includes(f.id)} title={f.note} onClick={() => toggleFormat(f.id)}>{f.id}</Chip>
-                ))}
-              </OptionRow>
-              <OptionRow label="Style">
-                {QADS_STYLES.map(s => (
-                  <Chip key={s.id} on={form.style === s.id} title={s.description} onClick={() => setForm(prev => ({ ...prev, style: s.id }))}>
-                    <span className="qz-sw" style={{ background: SWATCH[s.id] }} aria-hidden="true" />{s.label}
-                  </Chip>
-                ))}
-              </OptionRow>
-              <OptionRow label="Variants">
-                {VARIANTS.map(n => (
-                  <Chip key={n} on={form.variantsPerFormat === n} onClick={() => setForm(prev => ({ ...prev, variantsPerFormat: n }))}>×{n}</Chip>
-                ))}
-              </OptionRow>
-              {wantsVideo && (
-                <OptionRow label="Quality">
-                  <Chip on={form.videoQuality === 'preview'} title="A cheap 720p preview. Make the 1080p final of the one you like." onClick={() => setForm(prev => ({ ...prev, videoQuality: 'preview' }))}>Preview 720p</Chip>
-                  <Chip on={form.videoQuality === 'final'} title="Straight to the 1080p final." onClick={() => setForm(prev => ({ ...prev, videoQuality: 'final' }))}>Final 1080p</Chip>
-                </OptionRow>
-              )}
-              {wantsVideo && (
-                <OptionRow label="Length">
-                  {DURATIONS.map(s => (
-                    <Chip key={s} on={form.videoDurationSeconds === s} onClick={() => setForm(prev => ({ ...prev, videoDurationSeconds: s }))}>{s} s</Chip>
+            <div id="qz-opts" className="qz-opts qk-opts">
+              <Field label="Formats" hint="one or more">
+                <div className="qk-tiles fmt">
+                  {FORMATS.map(f => (
+                    <button key={f.id} type="button" className="qk-tile" aria-pressed={form.formats.includes(f.id)} onClick={() => toggleFormat(f.id)}>
+                      <span className="qk-shape" aria-hidden="true"><i style={{ aspectRatio: f.id.replace(':', ' / ') }} /></span>
+                      <b>{f.id}</b>
+                      <small>{f.note}</small>
+                    </button>
                   ))}
-                </OptionRow>
+                </div>
+              </Field>
+              <Field label="Style">
+                <div className="qk-tiles sty" role="radiogroup" aria-label="Style">
+                  {QADS_STYLES.map(st => (
+                    <button key={st.id} type="button" role="radio" className="qk-tile pic" aria-checked={form.style === st.id} title={st.description} onClick={() => setForm(prev => ({ ...prev, style: st.id }))}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <span className="qk-pic"><img src={STYLE_THUMB[st.id]} alt="" loading="lazy" decoding="async" /></span>
+                      <b>{st.label.split(' / ')[0]}</b>
+                    </button>
+                  ))}
+                </div>
+              </Field>
+              {wantsVideo && (
+                <div className="qk-two">
+                  <Field label="Video quality">
+                    <div className="qk-tiles q2" role="radiogroup" aria-label="Video quality">
+                      <button type="button" role="radio" className="qk-tile row" aria-checked={form.videoQuality === 'preview'} onClick={() => setForm(prev => ({ ...prev, videoQuality: 'preview' }))}>
+                        <b>Preview 720p</b><small>Cheap draft first — make the 1080p final of the one you like</small>
+                      </button>
+                      <button type="button" role="radio" className="qk-tile row" aria-checked={form.videoQuality === 'final'} onClick={() => setForm(prev => ({ ...prev, videoQuality: 'final' }))}>
+                        <b>Final 1080p</b><small>Straight to the sharp version</small>
+                      </button>
+                    </div>
+                  </Field>
+                  <Field label="Length">
+                    <Seg label="Video length" value={form.videoDurationSeconds} onChange={v => setForm(prev => ({ ...prev, videoDurationSeconds: v }))} options={DURATIONS.map(d => ({ id: d, label: `${d} s` }))} wide />
+                  </Field>
+                </div>
               )}
-              <OptionRow label={wantsVideo ? 'Language' : 'Copy language'}>
-                {LANGS.map(l => (
-                  <Chip key={l.id} on={form.language === l.id} title={l.label} onClick={() => setForm(prev => ({ ...prev, language: l.id }))}>{l.id.toUpperCase()}</Chip>
-                ))}
-              </OptionRow>
+              <div className="qk-two">
+                <Field label="Versions of each format">
+                  <Seg label="Versions of each format" value={form.variantsPerFormat} onChange={v => setForm(prev => ({ ...prev, variantsPerFormat: v }))} options={VARIANTS.map(n => ({ id: n, label: `×${n}` }))} wide />
+                </Field>
+                <Field label={wantsVideo ? 'Language' : 'Copy language'}>
+                  <Seg label="Language" value={form.language} onChange={v => setForm(prev => ({ ...prev, language: v }))} options={LANGS.map(l => ({ id: l.id, label: l.id.toUpperCase(), title: l.label }))} wide />
+                </Field>
+              </div>
               {wantsVideo && isSignedIn && (
-                <OptionRow label="Voice">
+                <Field label="Voice-over" hint="tap ▶ to hear">
                   <VoiceOptions
                     info={voices}
                     language={form.language as VoiceLanguage}
                     voiceId={voiceId}
                     music={form.music}
                     onChange={n => setForm(prev => ({ ...prev, voiceId: n.voiceId, music: n.music }))}
+                    captions={form.captions}
+                    onCaptions={on => setForm(prev => ({ ...prev, captions: on }))}
+                    photo={form.photos[0]?.signedUrl ?? null}
                   />
-                </OptionRow>
+                </Field>
               )}
             </div>
           )}
@@ -873,7 +818,7 @@ export function QadsGeneratorClient() {
                 }}
               />
             : activeGenerationId
-              ? <div style={pendingCard}>Writing the prompts and ad copy, then generating. Results appear here as they finish.</div>
+              ? <ResultsPending />
               : null}
         </section>
 
@@ -911,26 +856,7 @@ export function QadsGeneratorClient() {
   )
 }
 
-const pendingCard: CSSProperties = {
-  padding: 18, borderRadius: 18, border: '1px solid var(--q-glass-border)',
-  background: 'linear-gradient(180deg, var(--q-glass1), var(--q-glass2))', color: 'var(--q-fg2)', fontSize: 14,
-}
-
 // ─── Sub-components ─────────────────────────────────────────────────
-
-/** One labelled row of choices in the folded options panel. */
-function OptionRow({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="qz-row" role="group" aria-label={label}>
-      <span className="qz-row-l" aria-hidden="true">{label}</span>
-      <div className="qz-row-c">{children}</div>
-    </div>
-  )
-}
-
-function Chip({ on, onClick, title, children }: { on: boolean; onClick: () => void; title?: string; children: ReactNode }) {
-  return <button type="button" className="qz-b" aria-pressed={on} title={title} onClick={onClick}>{children}</button>
-}
 
 function ProductMenu({ projects, signedIn, onPick, onSignIn }: { projects: StoreProject[]; signedIn: boolean; onPick: (p: StoreProduct, projectId: string) => void; onSignIn: () => void }) {
   return (
@@ -958,422 +884,6 @@ function ProductMenu({ projects, signedIn, onPick, onSignIn }: { projects: Store
       )}
     </div>
   )
-}
-
-/** Items grouped by slot (kind + format + variant, in first-seen order), each preview before its final. */
-function bySlot(items: GenerationItem[]): GenerationItem[] {
-  const slot = (i: GenerationItem) => `${i.kind}|${i.format}|${i.variantIdx}`
-  const first = new Map<string, number>()
-  items.forEach((i, n) => { if (!first.has(slot(i))) first.set(slot(i), n) })
-  // Original first, then its 1080p final, then edited versions.
-  const rank = (i: GenerationItem) => (isEditModel(i.higgsfieldModel) ? 2 : i.kind === 'video' && videoQualityOfModel(i.higgsfieldModel) === 'final' ? 1 : 0)
-  return items
-    .map((i, n) => ({ i, n }))
-    .sort((a, b) => (first.get(slot(a.i))! - first.get(slot(b.i))!) || (rank(a.i) - rank(b.i)) || (a.n - b.n))
-    .map(x => x.i)
-}
-
-function ResultsPanel({ detail, activeGenerationId, agency, onItemRegenerated, onVoiced, onFinalStarted }: { detail: GenerationDetail; activeGenerationId: string | null; agency: boolean; onItemRegenerated: () => void; onVoiced: (credits: number) => void; onFinalStarted: (credits: number) => void }) {
-  // Talking Character videos already speak; only Ad videos get a narrator.
-  const voiceable = detail.generation.style !== 'tiktoker' && detail.generation.style !== 'character'
-  // Everything but a Character sheet can be edited (lib/qads/edit).
-  const editable = detail.generation.style !== 'character'
-  const completedCount = detail.items.filter(i => i.status === 'completed').length
-  const canZip = completedCount > 0
-  const zipHref = activeGenerationId ? `/api/qads/generations/${activeGenerationId}/zip` : '#'
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div style={{
-        padding: 18, borderRadius: 12, border: '1px solid var(--qp-line)',
-        background: 'var(--qp-surface)',
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap',
-      }}>
-        <div>
-          <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--qp-ink)' }}>{detail.generation.productName}</div>
-          <div style={{ fontSize: 12, color: 'var(--qp-sub)', marginTop: 4 }}>
-            {completedCount} / {detail.items.length} done · {detail.generation.status}
-          </div>
-        </div>
-        <a
-          href={canZip ? zipHref : undefined}
-          onClick={e => { if (!canZip) e.preventDefault() }}
-          style={{
-            padding: '9px 14px', borderRadius: 8, fontSize: 12, fontWeight: 700,
-            background: canZip ? 'var(--qp-accent)' : 'var(--qp-line)',
-            color: canZip ? 'var(--q-acc-ink)' : 'var(--qp-mut)',
-            textDecoration: 'none', cursor: canZip ? 'pointer' : 'not-allowed',
-          }}
-        >
-          Download all (ZIP)
-        </a>
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 12 }}>
-        {bySlot(detail.items).map(item => {
-          const edited = isEditModel(item.higgsfieldModel)
-          const quality = item.kind === 'video' && !edited ? videoQualityOfModel(item.higgsfieldModel) : null
-          // A finished preview offers its 1080p final — unless that final already exists or runs.
-          const finalExists = detail.items.some(o => o.kind === 'video' && o.format === item.format && o.variantIdx === item.variantIdx
-            && !isEditModel(o.higgsfieldModel) && videoQualityOfModel(o.higgsfieldModel) === 'final' && !['failed', 'nsfw', 'canceled'].includes(o.status))
-          const seconds = Number(detail.generation.videoDurationSeconds ?? 0)
-          const copy = detail.adCopy.find(c => c.format === item.format && c.variantIdx === item.variantIdx)
-          const voiceovers = (detail.voiceovers ?? []).filter(v => v.itemId === item.id)
-          return (
-            <ItemCard
-              key={item.id}
-              item={item}
-              copy={copy}
-              generationId={activeGenerationId}
-              onRegenerated={onItemRegenerated}
-              quality={voiceable ? quality : null}
-              finalOffer={voiceable && quality === 'preview' && item.status === 'completed' && !finalExists
-                ? { credits: creditsPerItem('video', seconds, 'final'), agency, onStarted: onFinalStarted }
-                : null}
-              edited={edited}
-              editOffer={editable && activeGenerationId ? { agency, onApplied: onFinalStarted } : null}
-              voice={voiceable && !edited && item.kind === 'video' ? {
-                voiceovers,
-                seconds: Number(detail.generation.videoDurationSeconds ?? 0),
-                language: (detail.generation.language ?? 'cs') as VoiceLanguage,
-                agency,
-                onDone: onVoiced,
-              } : null}
-            />
-          )
-        })}
-      </div>
-    </div>
-  )
-}
-
-interface ItemVoice {
-  voiceovers: VoiceoverView[]
-  seconds: number
-  language: VoiceLanguage
-  agency: boolean
-  onDone: (credits: number) => void
-}
-
-interface EditOffer {
-  agency: boolean
-  onApplied: (credits: number) => void
-}
-
-interface FinalOffer {
-  credits: number
-  agency: boolean
-  onStarted: (credits: number) => void
-}
-
-function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, finalOffer, edited, editOffer }: { item: GenerationItem; copy?: AdCopy; generationId: string | null; onRegenerated: () => void; voice: ItemVoice | null; quality: VideoQuality | null; finalOffer: FinalOffer | null; edited: boolean; editOffer: EditOffer | null }) {
-  // The newest finished voice-over is "the" video; the silent original stays one click away.
-  const voiced = voice?.voiceovers.find(v => v.status === 'completed' && v.downloadUrl) ?? null
-  const [showSilent, setShowSilent] = useState(false)
-  const mediaUrl = voiced && !showSilent ? voiced.downloadUrl : item.downloadUrl
-  // Editor: open panel, the spot the user marked on the picture, and the video's current time.
-  const [editing, setEditing] = useState(false)
-  const [picking, setPicking] = useState(false)
-  const [point, setPoint] = useState<EditPoint | null>(null)
-  const videoRef = useRef<HTMLVideoElement | null>(null)
-  const pickAt = (e: ReactMouseEvent<HTMLDivElement>) => {
-    const r = e.currentTarget.getBoundingClientRect()
-    setPoint({ x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) })
-    setPicking(false)
-  }
-  const [regenerating, setRegenerating] = useState(false)
-  const [regenError, setRegenError] = useState<string | null>(null)
-  const [copiedText, setCopiedText] = useState<string | null>(null)
-  const regenerate = async () => {
-    if (!generationId) return
-    if (!confirm(`Regenerate this variant? ${item.creditsCharged} credits will be charged.`)) return
-    setRegenerating(true)
-    setRegenError(null)
-    try {
-      const res = await fetch(`/api/qads/generations/${generationId}/regenerate-item`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ itemId: item.id }),
-      })
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({})) as { error?: string; code?: string; balance?: number; needed?: number }
-        if (data.error === 'billing_hold' || data.code === 'billing_hold') {
-          setRegenError('Your account is on a billing hold — contact support.')
-        } else if (res.status === 402 || data.error === 'insufficient_credits') {
-          setRegenError(`Not enough credits (${data.balance ?? '?'} / need ${data.needed ?? '?'}). Top up in Billing.`)
-        } else if (res.status === 409) {
-          setRegenError(data.error ?? 'This variant is already generating.')
-        } else if (res.status === 429) {
-          setRegenError(data.error ?? 'Rate limit reached — please try again later.')
-        } else if (data.error === 'reserve_failed') {
-          setRegenError('Could not reserve credits. Please try again.')
-        } else {
-          setRegenError(data.error ?? 'Regenerate failed. Please try again.')
-        }
-        return
-      }
-      onRegenerated()
-    } catch {
-      setRegenError('Could not reach the server. Please try again.')
-    } finally {
-      setRegenerating(false)
-    }
-  }
-  const [finalizing, setFinalizing] = useState(false)
-  const makeFinal = async () => {
-    if (!generationId || !finalOffer) return
-    if (!finalOffer.agency && !confirm(`Render this ad in 1080p? ${finalOffer.credits} credits will be charged. The preview stays.`)) return
-    setFinalizing(true)
-    setRegenError(null)
-    try {
-      const res = await fetch(`/api/qads/generations/${generationId}/finalize-item`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ itemId: item.id }),
-      })
-      const data = await res.json().catch(() => ({})) as { error?: string; code?: string; balance?: number; needed?: number; credits?: number }
-      if (!res.ok) {
-        if (data.error === 'billing_hold' || data.code === 'billing_hold') setRegenError('Your account is on a billing hold — contact support.')
-        else if (res.status === 402 || data.error === 'insufficient_credits') setRegenError(`Not enough credits (${data.balance ?? '?'} / need ${data.needed ?? '?'}). Top up in Billing.`)
-        else setRegenError(data.error ?? 'Could not start the final. Please try again.')
-        if (res.status === 409) onRegenerated()
-        return
-      }
-      finalOffer.onStarted(data.credits ?? 0)
-    } catch {
-      setRegenError('Could not reach the server. Please try again.')
-    } finally {
-      setFinalizing(false)
-    }
-  }
-  const copyText = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text)
-      setCopiedText(text)
-      setTimeout(() => setCopiedText(null), 1500)
-    } catch {}
-  }
-  return (
-    <div style={{
-      padding: 12, borderRadius: 10, border: '1px solid var(--qp-line)', background: 'var(--qp-surface)',
-      display: 'flex', flexDirection: 'column', gap: 8,
-    }}>
-      <div style={{ position: 'relative', aspectRatio: item.format.replace(':', '/'), background: 'var(--qp-bg-alt)', borderRadius: 6, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        {item.status === 'completed' && mediaUrl ? (
-          item.kind === 'video'
-            ? <video key={mediaUrl} ref={videoRef} src={mediaUrl} controls muted={!voiced || showSilent} playsInline style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-            /* eslint-disable-next-line @next/next/no-img-element */
-            : <img src={mediaUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-        ) : (
-          <StatusPill status={item.status} />
-        )}
-        {editing && picking && <div className="qz-ed-pick" onClick={pickAt} role="button" aria-label="Tap the spot to change" />}
-        {editing && point && <span className="qz-ed-dot" style={{ left: `${point.x * 100}%`, top: `${point.y * 100}%` }} aria-hidden="true" />}
-      </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11, color: 'var(--qp-mut)', fontFamily: 'var(--qp-mono)' }}>
-        <span>
-          {item.kind === 'image' ? 'PHOTO' : 'VIDEO'} · {item.format} · v{item.variantIdx + 1}
-          {quality && <span className={'qz-q ' + quality}>{quality === 'preview' ? 'Preview 720p' : 'Final 1080p'}</span>}
-          {edited && <span className="qz-q final">Edited</span>}
-        </span>
-        <span>{item.creditsCharged} cr.</span>
-      </div>
-      {item.status === 'completed' && item.downloadUrl && (
-        <div style={{ display: 'flex', gap: 6 }}>
-          <a href={mediaUrl ?? item.downloadUrl} download style={btnSmallPrimary()}>Download</a>
-          {!edited && <button type="button" onClick={regenerate} disabled={regenerating} style={btnSmallGhost()}>{regenerating ? '…' : 'Regenerate'}</button>}
-          {editOffer && generationId && (
-            <button type="button" onClick={() => setEditing(v => !v)} style={btnSmallGhost()} aria-expanded={editing}>Edit</button>
-          )}
-          {voiced && (
-            <button type="button" onClick={() => setShowSilent(v => !v)} style={btnSmallGhost()} aria-pressed={!showSilent}>
-              {showSilent ? 'With voice' : 'Without voice'}
-            </button>
-          )}
-        </div>
-      )}
-      {finalOffer && (
-        <button type="button" className="qz-final" onClick={() => void makeFinal()} disabled={finalizing}>
-          {finalizing ? 'Starting…' : 'Make the 1080p final'}
-          <span className="cr">{finalOffer.agency ? 'Included' : `${finalOffer.credits} cr`}</span>
-        </button>
-      )}
-      {editing && editOffer && generationId && item.status === 'completed' && (
-        <EditPanel
-          generationId={generationId}
-          itemId={item.id}
-          voiceoverId={voiced && !showSilent ? voiced.id : null}
-          kind={item.kind === 'video' ? 'video' : 'image'}
-          agency={editOffer.agency}
-          point={point}
-          picking={picking}
-          onPick={() => setPicking(true)}
-          onClearPoint={() => { setPoint(null); setPicking(false) }}
-          currentTime={() => (videoRef.current ? Math.round(videoRef.current.currentTime * 10) / 10 : null)}
-          onApplied={(credits) => { editOffer.onApplied(credits); setEditing(false) }}
-          onClose={() => { setEditing(false); setPicking(false); setPoint(null) }}
-        />
-      )}
-      {finalOffer && (
-        <p className="qz-final-note">Same prompt and photo, rendered again in 1080p. The motion can differ a little from the preview.</p>
-      )}
-      {voice && generationId && item.status === 'completed' && (
-        <VoicePanel
-          generationId={generationId}
-          itemId={item.id}
-          seconds={voice.seconds}
-          language={voice.language}
-          suggested={copy?.voiceover ?? null}
-          voiceovers={voice.voiceovers}
-          agency={voice.agency}
-          onDone={voice.onDone}
-        />
-      )}
-      {voice && item.status !== 'completed' && voice.voiceovers[0]?.status === 'pending' && (
-        <div className="qv-state work" style={{ alignSelf: 'flex-start' }}>Voice-over follows when the video is ready</div>
-      )}
-      {(item.status === 'failed' || item.status === 'nsfw') && (
-        <div style={{ fontSize: 11, color: 'var(--q-danger-text)' }}>{item.errorMessage ?? 'Failed'}</div>
-      )}
-      {(item.status === 'failed' || item.status === 'nsfw') && (
-        <button type="button" onClick={regenerate} disabled={regenerating} style={btnSmallPrimary()}>{regenerating ? '…' : 'Try again'}</button>
-      )}
-      {regenError && (
-        <div role="alert" style={{ fontSize: 11, color: 'var(--q-danger-text)' }}>{regenError}</div>
-      )}
-      {copy && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 4, borderTop: '1px solid var(--qp-line-soft)', paddingTop: 8 }}>
-          <CopyRow label="Hook" text={copy.hook} copiedText={copiedText} onCopy={copyText} />
-          <CopyRow label="Headline" text={copy.headline} copiedText={copiedText} onCopy={copyText} />
-          <CopyRow label="Body" text={copy.primaryText} copiedText={copiedText} onCopy={copyText} />
-          <CopyRow label="CTA" text={copy.cta} copiedText={copiedText} onCopy={copyText} />
-        </div>
-      )}
-    </div>
-  )
-}
-
-function CopyRow({ label, text, copiedText, onCopy }: { label: string; text: string; copiedText: string | null; onCopy: (t: string) => void }) {
-  const copied = copiedText === text
-  return (
-    <button
-      type="button"
-      onClick={() => onCopy(text)}
-      style={{
-        display: 'flex', alignItems: 'flex-start', gap: 6, textAlign: 'left',
-        padding: '4px 6px', borderRadius: 4, border: '1px solid transparent',
-        background: copied ? 'rgb(var(--q-ok-rgb) / 0.10)' : 'transparent',
-        color: 'var(--qp-ink)', cursor: 'pointer', fontSize: 11,
-      }}
-    >
-      <span style={{ fontFamily: 'var(--qp-mono)', fontSize: 9.5, color: 'var(--qp-mut)', textTransform: 'uppercase', letterSpacing: '.06em', minWidth: 48 }}>{label}</span>
-      <span style={{ flex: 1 }}>{text}</span>
-      <span style={{ fontSize: 10, color: copied ? 'var(--q-ok-text)' : 'var(--qp-mut)' }}>{copied ? '✓' : '⧉'}</span>
-    </button>
-  )
-}
-
-function StatusPill({ status }: { status: GenerationItem['status'] }) {
-  const label: Record<GenerationItem['status'], string> = {
-    queued: 'Queued',
-    generating: 'Generating',
-    completed: 'Done',
-    failed: 'Failed',
-    nsfw: 'Rejected',
-    canceled: 'Canceled',
-  }
-  const color: Record<GenerationItem['status'], string> = {
-    queued: 'var(--qp-mut)',
-    generating: 'var(--q-warn)',
-    completed: 'var(--q-ok)',
-    failed: 'var(--q-danger)',
-    nsfw: 'var(--q-danger)',
-    canceled: 'var(--qp-mut)',
-  }
-  return (
-    <div style={{ fontSize: 11, color: color[status], fontFamily: 'var(--qp-mono)', letterSpacing: '.06em' }}>{label[status]}</div>
-  )
-}
-
-function HistoryPanel({ history, activeGenerationId, onSelect, onShared }: { history: GenerationSummary[]; activeGenerationId: string | null; onSelect: (id: string) => void; onShared: (id: string, share: boolean) => void }) {
-  const [busy, setBusy] = useState<string | null>(null)
-  const toggleShare = async (g: GenerationSummary) => {
-    if (busy) return
-    setBusy(g.id)
-    const share = !g.shareCommunity
-    const res = await fetch(`/api/qads/generations/${g.id}/share`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ share }),
-    }).catch(() => null)
-    if (res?.ok) onShared(g.id, share)
-    setBusy(null)
-  }
-  return (
-    <div style={{ padding: 16, borderRadius: 12, border: '1px solid var(--qp-line)', background: 'var(--qp-surface)' }}>
-      <div style={{ fontFamily: 'var(--qp-mono)', fontSize: 11, color: 'var(--qp-mut)', textTransform: 'uppercase', letterSpacing: '.10em', marginBottom: 12 }}>
-        History
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        {history.map(g => {
-          const active = g.id === activeGenerationId
-          return (
-            <div
-              key={g.id}
-              style={{
-                borderRadius: 8,
-                border: `1px solid ${active ? 'var(--qp-accent)' : 'var(--qp-line)'}`,
-                background: active ? 'rgb(var(--q-acc-rgb) / 0.06)' : 'var(--qp-bg-alt)',
-                display: 'flex', alignItems: 'center', gap: 8, paddingRight: 8,
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => onSelect(g.id)}
-                style={{
-                  flex: 1, minWidth: 0, padding: '10px 12px', cursor: 'pointer', textAlign: 'left',
-                  border: 0, background: 'transparent', color: 'var(--qp-ink)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8,
-                }}
-              >
-                <div>
-                  <div style={{ fontSize: 13, fontWeight: 600 }}>{g.productName}</div>
-                  <div style={{ fontSize: 11, color: 'var(--qp-mut)', marginTop: 3 }}>
-                    {new Date(g.createdAt).toLocaleDateString('en-US')} · {g.itemCounts.completed}/{g.itemCounts.total} · {g.status}
-                  </div>
-                </div>
-                <span style={{ fontSize: 11, color: 'var(--qp-mut)', fontFamily: 'var(--qp-mono)' }}>{g.totalCredits} cr.</span>
-              </button>
-              <button
-                type="button"
-                className="qz-share-toggle"
-                aria-pressed={!!g.shareCommunity}
-                disabled={busy === g.id}
-                onClick={() => void toggleShare(g)}
-                title={g.shareCommunity ? 'On the community wall — click to take it down' : 'Private — click to share on the community wall'}
-              >
-                {g.shareCommunity ? 'Shared' : 'Private'}
-              </button>
-            </div>
-          )
-        })}
-      </div>
-      <p style={{ fontSize: 11, color: 'var(--qp-mut)', margin: '12px 0 0' }}>
-        Older campaigns from the Studio (before the new generator) live in the <Link href="/dashboard" style={{ color: 'var(--qp-accent-deep)' }}>Dashboard</Link>.
-      </p>
-    </div>
-  )
-}
-
-function btnSmallPrimary(): React.CSSProperties {
-  return {
-    padding: '6px 10px', borderRadius: 6, fontSize: 11, fontWeight: 700,
-    background: 'var(--qp-accent)', color: 'var(--q-acc-ink)', border: 'none', cursor: 'pointer',
-    textDecoration: 'none',
-  }
-}
-function btnSmallGhost(): React.CSSProperties {
-  return {
-    padding: '6px 10px', borderRadius: 6, fontSize: 11, fontWeight: 500,
-    background: 'transparent', color: 'var(--qp-sub)', border: '1px solid var(--qp-line)', cursor: 'pointer',
-  }
 }
 
 /** Asked on every Generate: may the finished photos and videos go on the community wall? */

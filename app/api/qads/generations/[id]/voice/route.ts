@@ -1,5 +1,6 @@
 // POST /api/qads/generations/[id]/voice — lay a narrator + music bed over one finished video of
-// the caller's generation. { itemId, text, voiceId, music, language? }
+// the caller's generation. { itemId, text, voiceId, music, language?, captions?, cta?, endTitle? }
+// captions (default on) burns word-by-word captions + the cta end card in (lib/qads/captions).
 //
 // Charged QADS_VOICE_CREDITS up front against the generation's reservation (Agency: included, no
 // ledger row), refunded when anything after the charge fails (lib/qads/voice/run.ts). Runs inline
@@ -21,6 +22,7 @@ import { listQadsVoices, voiceConfigured } from '@/lib/qads/voice/provider'
 import { checkVoiceText, isMusicBed, MUSIC_BEDS, QADS_VOICE_CREDITS, VOICE_LANGUAGES, VOICE_PER_HOUR, type VoiceLanguage } from '@/lib/qads/voice/model'
 import { insertVoiceovers, isMissingVoiceTable, loadVoiceovers, VOICE_TABLE } from '@/lib/qads/voice/queue'
 import { runVoiceover } from '@/lib/qads/voice/run'
+import { cleanCta, cleanTitle } from '@/lib/qads/captions/model'
 
 export const maxDuration = 120
 
@@ -30,6 +32,9 @@ const BODY = z.object({
   voiceId: z.string().regex(/^[A-Za-z0-9]{8,40}$/),
   music: z.enum(MUSIC_BEDS).default('none'),
   language: z.enum(VOICE_LANGUAGES).optional(),
+  captions: z.boolean().optional().default(true),
+  cta: z.string().max(200).optional(),
+  endTitle: z.string().max(200).optional(),
 })
 
 export async function POST(request: Request, ctx: { params: Promise<{ id: string }> }) {
@@ -103,6 +108,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
   const { data: rows, error: insErr } = await insertVoiceovers([{
     userId, generationId, itemId: item.id as string, language, text: check.text,
     voiceId: voice.id, voiceName: voice.name, music: body.music, credits,
+    captions: body.captions, cta: cleanCta(body.cta), endTitle: cleanTitle(body.endTitle),
   }])
   if (insErr || !rows[0]) {
     if (credits > 0) await refundGeneratorCredits({ userId, generationId, amount: credits, reason: 'qads_voice_failed' })

@@ -352,7 +352,8 @@ export function buildEditArgs(plan: EditPlan, probe: Probe, files: EditFiles, vi
   args.push('-filter_complex', parts.join(';'), '-map', '[v]')
   if (audio) args.push('-map', '[a]')
   if (video) {
-    args.push('-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-movflags', '+faststart')
+    // veryfast: a 30 s 1080p clip must finish well inside the route's 60 s on one vCPU (medium took ~55 s).
+    args.push('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-movflags', '+faststart')
     if (audio) args.push('-c:a', 'aac', '-b:a', '192k')
   } else {
     args.push('-frames:v', '1', '-q:v', '2')

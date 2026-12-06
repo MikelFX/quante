@@ -56,6 +56,7 @@ import {
 import { checkVoiceText, MUSIC_BEDS, QADS_VOICE_CREDITS, wordBudget, type VoiceLanguage } from '@/lib/qads/voice/model'
 import { listQadsVoices, voiceConfigured } from '@/lib/qads/voice/provider'
 import { insertVoiceovers } from '@/lib/qads/voice/queue'
+import { cleanCta, cleanTitle } from '@/lib/qads/captions/model'
 import type { MediaGenerationInput } from '@/lib/qads/media/types'
 
 // Claude call is capped at CLAUDE_TIMEOUT_MS so we always reach the refund
@@ -91,6 +92,8 @@ const REQUEST_SCHEMA = z.object({
   voice: z.object({
     voiceId: z.string().regex(/^[A-Za-z0-9]{8,40}$/),
     music: z.enum(MUSIC_BEDS).default('drive'),
+    // Captions that follow the narrator + the ad's CTA as an end card (lib/qads/captions). Free.
+    captions: z.boolean().optional().default(true),
   }).nullable().optional(),
 })
 
@@ -429,6 +432,9 @@ export async function POST(request: Request) {
           text: check.ok ? check.text : parsed.productName,
           voiceId: parsed.voice!.voiceId, voiceName, music: parsed.voice!.music,
           credits: agency ? 0 : QADS_VOICE_CREDITS,
+          captions: parsed.voice!.captions,
+          cta: cleanCta(copy?.cta),
+          endTitle: cleanTitle(parsed.productName),
         }
       })
     const { error: voiceErr } = await insertVoiceovers(voiceRows)
