@@ -239,3 +239,25 @@ export async function submitWanReferenceToVideo(
     : `${BASE_URL}/alibaba/wan-3.0/reference-to-video`
   return higgsfieldFetch<HiggsfieldSubmitResponse>(url, creds, { method: 'POST', body })
 }
+
+// Qwen Image 3 Edit — the Qads Editor's AI photo edit (lib/qads/edit): one instruction + the photo
+// to change. Endpoint 'alibaba/qwen-image-3/edit' per docs.higgsfield.ai/docs/models/qwen-image-3/edit
+// (fetched 2026-12-06): no mask parameter; aspect_ratio from its own enum (no 4:5); PNG output.
+export interface QwenImageEditRequest {
+  prompt: string
+  image_urls: string[] // 1–3, the photo to edit first
+  resolution?: '1k' | '2k'
+  aspect_ratio?: '1:1' | '2:3' | '3:2' | '3:4' | '4:3' | '7:9' | '9:7' | '9:16' | '16:9' | '21:9'
+  seed?: number
+}
+
+export async function submitQwenImageEdit(
+  creds: HiggsfieldCredentials,
+  body: QwenImageEditRequest,
+  webhookUrl?: string,
+): Promise<HiggsfieldSubmitResponse> {
+  const url = webhookUrl
+    ? `${BASE_URL}/alibaba/qwen-image-3/edit?hf_webhook=${encodeURIComponent(webhookUrl)}`
+    : `${BASE_URL}/alibaba/qwen-image-3/edit`
+  return higgsfieldFetch<HiggsfieldSubmitResponse>(url, creds, { method: 'POST', body })
+}

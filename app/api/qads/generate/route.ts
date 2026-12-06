@@ -31,7 +31,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin'
 import { kitPromptBlock } from '@/lib/brand-kit/model'
 import { getBrandKit } from '@/lib/brand-kit/store'
 import { getHiggsfieldCredentialsFromEnv, createHiggsfieldProvider } from '@/lib/qads/media/providers/higgsfield'
-import { HIGGSFIELD_MODELS, computeGeneratorCost, creditsPerItem, type HiggsfieldOutputKind } from '@/lib/qads/pricing'
+import { HIGGSFIELD_MODELS, computeGeneratorCost, creditsPerItem, videoModel, type HiggsfieldOutputKind } from '@/lib/qads/pricing'
 import {
   reserveGeneratorCredits,
   refundGeneratorCredits,
@@ -81,6 +81,8 @@ const REQUEST_SCHEMA = z.object({
   // Same bounds as the /qads form's stepper; the full duration is rendered
   // (see buildSeedanceVideoRequest) and charged per second.
   videoDurationSeconds: z.number().int().min(4).max(30).nullable().optional(),
+  // 'preview' = cheap 720p (Wan 3.0), 'final' = 1080p Seedance. Older clients send nothing = final.
+  videoQuality: z.enum(['preview', 'final']).default('final'),
   language: z.enum(['cs', 'en', 'sk', 'de']),
   // Asked on every Generate: may the finished outputs appear on the public community wall?
   shareCommunity: z.boolean().optional().default(false),
@@ -161,6 +163,7 @@ export async function POST(request: Request) {
     formats,
     variantsPerFormat: parsed.variantsPerFormat,
     videoDurationSeconds: videoDurationSeconds ?? 0,
+    videoQuality: parsed.videoQuality,
     voice: wantVoice,
   })
   const generationId = randomUUID()
@@ -340,7 +343,7 @@ export async function POST(request: Request) {
       if (wantVideos) {
         const p = videoBySlot.get(key)
         if (!p) { missingSlot = true; continue }
-        slotItems.push({ kind: 'video', format, variantIdx: v, prompt: p.prompt, credits: creditsPerItem('video', videoDurationSeconds ?? 0) })
+        slotItems.push({ kind: 'video', format, variantIdx: v, prompt: p.prompt, credits: creditsPerItem('video', videoDurationSeconds ?? 0, parsed.videoQuality) })
       }
     }
   }
@@ -398,7 +401,7 @@ export async function POST(request: Request) {
     format: it.format,
     variant_idx: it.variantIdx,
     prompt_used: it.prompt,
-    higgsfield_model: it.kind === 'image' ? HIGGSFIELD_MODELS.image.slug : HIGGSFIELD_MODELS.video.slug,
+    higgsfield_model: it.kind === 'image' ? HIGGSFIELD_MODELS.image.slug : videoModel(parsed.videoQuality).slug,
     status: 'queued',
     credits_charged: agency ? 0 : it.credits,
   }))
@@ -460,6 +463,7 @@ export async function POST(request: Request) {
       referenceImageUrl,
       modelImageUrl,
       durationSeconds: item.kind === 'video' ? (videoDurationSeconds ?? undefined) : undefined,
+      quality: item.kind === 'video' ? parsed.videoQuality : undefined,
       webhookUrl: buildQadsWebhookUrl(item.itemId),
     }
     const itemRef = { id: item.itemId, generation_id: generationId, user_id: userId, credits_charged: item.credits }
