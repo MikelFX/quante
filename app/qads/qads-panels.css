@@ -307,6 +307,18 @@
 .qz .qe-ic { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: rgb(var(--q-acc-rgb) / .15); color: var(--q-acc-text); }
 .qz .qe-ic svg { width: 14px; height: 14px; }
 .qz .qe-note { margin: 0; padding: 10px 12px; border-radius: 12px; background: rgb(var(--q-warn-rgb) / .09); color: var(--q-warn-text); font: 400 12.5px/1.45 var(--q-sans); }
+.qz .qe-note.info { background: rgb(var(--q-acc-rgb) / .08); color: var(--q-fg2); }
+/* An AI change of a video = two steps, each with its price (draft now → 1080p final later). */
+.qz .qe-flow { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 8px; }
+.qz .qe-flow-s { display: grid; gap: 4px; align-content: start; padding: 12px; border-radius: 14px; border: 1px solid var(--q-line2); background: rgb(var(--q-ink-rgb) / .03); min-width: 0; }
+.qz .qe-flow-s.on { border-color: rgb(var(--q-acc-rgb) / .55); background: rgb(var(--q-acc-rgb) / .07); }
+.qz .qe-flow-k { font: 600 10px/1 var(--q-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--q-fg3); }
+.qz .qe-flow-s.on .qe-flow-k { color: var(--q-acc-text); }
+.qz .qe-flow-s b { font: 600 14px/1.25 var(--q-sans); color: var(--q-fg); }
+.qz .qe-flow-s small { font: 400 12px/1.4 var(--q-sans); color: var(--q-fg2); }
+.qz .qe-flow-cr { margin-top: 4px; justify-self: start; padding: 3px 8px; border-radius: 999px; background: rgb(var(--q-ink-rgb) / .07); font: 600 11.5px/1.2 var(--q-mono); color: var(--q-fg); }
+.qz .qe-flow-s.on .qe-flow-cr { background: rgb(var(--q-acc-rgb) / .18); color: var(--q-acc-text); }
+.qz .qe-flow-a { align-self: center; width: 16px; height: 16px; color: var(--q-fg3); }
 
 /* ── results (QadsResults.tsx) ──────────────────────────────────────── */
 .qz .qr { display: grid; gap: 20px; }

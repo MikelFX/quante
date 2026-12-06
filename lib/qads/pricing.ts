@@ -60,21 +60,75 @@ export const HIGGSFIELD_MODELS = {
     usdPerUnit: 0.06,
     unit: 'image' as const,
   },
+  // Qads Editor phase 2 (owner 2026-12-06: „dej pozadí do kuchyně“ inside the video): Seedance 2.5
+  // Video edit, POST /bytedance/seedance-2.5/video-edit, ALWAYS as a draft (draft: true = 480p MP4)
+  // — a cheap look at the change first. Self-serve rate with video input, per output second, the
+  // output as long as the source rounded up to a whole second (min 4, max 30):
+  // dash.higgsfield.ai/models/bytedance/seedance-2.5/video-edit/llms.txt, checked 2026-12-06.
+  videoEdit: {
+    slug: 'bytedance/seedance-2.5/video-edit',
+    usdPerUnit: 0.1387,
+    unit: 'video_second' as const,
+  },
+  // …and its 1080p final: POST /bytedance/seedance-2.5/finalize-draft { draft_id } renders the SAME
+  // draft (prompt, media, motion, length) in 1080p at the video-input finalization rate $0.7858/s
+  // (same llms.txt, "Draft previews and finalization"). Only within 7 days of the draft.
+  videoEditFinal: {
+    slug: 'bytedance/seedance-2.5/finalize-draft',
+    usdPerUnit: 0.7858,
+    unit: 'video_second' as const,
+  },
 } as const
 
 // ─── Qads Editor (lib/qads/edit) ──────────────────────────────────────
 // Items made by the editor carry one of these in qads_items.higgsfield_model.
 export const QADS_EDIT_MODEL = 'qads/edit' // our own steps (ffmpeg + libass), finished at once
 export const isEditModel = (slug: string | null | undefined) =>
-  slug === QADS_EDIT_MODEL || slug === HIGGSFIELD_MODELS.imageEdit.slug
+  slug === QADS_EDIT_MODEL || slug === HIGGSFIELD_MODELS.imageEdit.slug || isAiVideoEditModel(slug)
+/** An AI change inside a video: the 480p draft or its 1080p final. Clean, silent videos — they can
+ *  get a voice-over and be changed again (an own edit with burned-in text cannot). */
+export const isAiVideoEditModel = (slug: string | null | undefined) =>
+  slug === HIGGSFIELD_MODELS.videoEdit.slug || slug === HIGGSFIELD_MODELS.videoEditFinal.slug
+/** May an AI change go inside this video? Only a clean ad video: an original (preview or final) or
+ *  an earlier AI change — never an own edit (our text is burned in) and never a talking Character
+ *  clip (its speech would be lost: the video model re-renders silently). */
+export function aiVideoEditable(item: { kind: string; model: string | null | undefined }, style: string | null | undefined): boolean {
+  return item.kind === 'video' && style !== 'tiktoker' && style !== 'character' && item.model !== QADS_EDIT_MODEL
+}
 export const QADS_EDIT_CREDITS = {
   // Our own steps: one short Claude call to plan + a few seconds of ffmpeg — 1 credit, never free.
   basic: 1,
   // AI photo edit: $0.06 ceiling vs 1 credit = $0.135 at the cheapest net credit.
   aiImage: 1,
+  // AI video draft (480p): 2 credits/s = $0.27/s at the cheapest net credit vs $0.1387/s — about
+  // 2×, like the other previews. A 10 s draft = 20 credits.
+  aiVideoDraftPerSecond: 2,
+  // Its 1080p final: 7 credits/s = $0.945/s vs $0.7858/s (+20 %), a small margin like every final.
+  aiVideoFinalPerSecond: 7,
 } as const
-export function editCredits(ai: boolean): number {
-  return ai ? QADS_EDIT_CREDITS.aiImage : QADS_EDIT_CREDITS.basic
+
+/** Seconds the provider bills for a video edit: the source rounded up to a whole second, 4–30. */
+export function videoEditSeconds(sourceSeconds: number): number {
+  const s = Number.isFinite(sourceSeconds) ? Math.max(0, sourceSeconds) : 0
+  return Math.min(30, Math.max(4, Math.ceil(s - 1e-6)))
+}
+
+export type EditKind = 'own' | 'aiImage' | 'aiVideo'
+/** Credits for an applied edit. A video's AI change is priced by its length (the 480p draft). */
+export function editCredits(kind: EditKind, videoSeconds = 0): number {
+  if (kind === 'aiVideo') return Math.ceil(QADS_EDIT_CREDITS.aiVideoDraftPerSecond * videoEditSeconds(videoSeconds) - 1e-9)
+  return kind === 'aiImage' ? QADS_EDIT_CREDITS.aiImage : QADS_EDIT_CREDITS.basic
+}
+/** Credits for the 1080p final of an AI video draft. */
+export function videoEditFinalCredits(videoSeconds: number): number {
+  return Math.ceil(QADS_EDIT_CREDITS.aiVideoFinalPerSecond * videoEditSeconds(videoSeconds) - 1e-9)
+}
+// A draft can be finalized within 7 days of its creation (provider rule + its 7-day retention);
+// we stop offering it a little earlier so a click never lands after the provider's deadline.
+export const VIDEO_EDIT_DRAFT_DAYS = 6.5
+export function draftStillFinalizable(createdAt: string | null | undefined, now = Date.now()): boolean {
+  const t = createdAt ? Date.parse(createdAt) : NaN
+  return Number.isFinite(t) && now - t < VIDEO_EDIT_DRAFT_DAYS * 86_400_000
 }
 
 /** Quality of an ad video: a cheap 720p preview, or the 1080p final. */
