@@ -591,6 +591,14 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 - The webhook grants `packTotalCredits(pack, session.created)` and stores the whole grant in `purchases.credits` (refunds claw back that). Offer UI (strip above the Quante header `PromoBar`, pricing ribbons, app announcement bar, Billing note) is wrapped in `PromoGate` / `isCreditPromoActive()` and vanishes at `endsAt`; the countdown counts to `endsAt` only.
 - Czech consumer law: never an invented "was" price or a fake countdown; strike only real standard values (`__tests__/credit-offers.test.mjs`). Don't move `endsAt` once live or restart the same offer right after. During the offer a Studio credit nets ~$0.104, below Qads video cost — owner informed.
 
+## 13zg. Domains through Namecheap (2026-12-05)
+
+- Owner: users buy a domain for their store from us (Studio → Publish → „Your Domain“: search → registrant form → Stripe → the webhook registers at Namecheap, points DNS at Vercel, attaches apex + www). The „Connect your own domain“ banner leads to `/dashboard/domains` (→ newest store `?tab=publish`).
+- Namecheap answers only **whitelisted IPv4** addresses and Vercel has no fixed outbound IP, so every call in `lib/namecheap.ts` goes through a static-IP HTTP proxy: `NAMECHEAP_PROXY_URL`, else `FIXIE_URL` / `QUOTAGUARDSTATIC_URL` (set by those Vercel integrations), via undici's own `fetch` + `ProxyAgent`, 20 s timeout. `NAMECHEAP_CLIENT_IP` = the proxy's fixed IP, whitelisted in Namecheap. Pure rules `lib/namecheap-setup.ts` (proxy parsing, setup check, error hints, balance), tested in `__tests__/namecheap-setup.test.mjs`.
+- **Quota (owner started on Fixie's free plan, 500 requests/month):** a search is one `domains.check`; only TLDs with a name for sale are priced, and display prices are cached 7 days (memory + `unstable_cache`, shared across instances). A purchase ≈ 5 calls (check, fresh price, balance, create, DNS). Admin's live test is one call, only on click.
+- Registrations are paid from the Namecheap account balance: `/api/domains/purchase` checks `getAccountBalance()` covers the cost (+10 % + $0.50) **before** opening Stripe Checkout — never charge a customer for a domain we can't register.
+- Admin → Domains (Namecheap) (`DomainsAdmin.tsx`, `GET /api/admin/domains`): missing env, proxy, balance, Namecheap's error number + what to do. Never returns a key, URL or IP.
+
 ## 14. Security & guardrails
 
 - All Claude calls server-side; API key never reaches the client.

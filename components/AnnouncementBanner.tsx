@@ -72,7 +72,8 @@ export function AnnouncementBanner() {
       {/* The bar has a fixed height (--banner-h): on phones only the short version fits one line. */}
       Connect your own domain<span className="ann-long"> to your store, powered by {domainProvider.name}</span>{' '}
       <Link
-        href="/domains"
+        href="/dashboard/domains"
+        prefetch={false}
         style={{ color: 'var(--q-fg)', textDecoration: 'underline', textUnderlineOffset: 3, whiteSpace: 'nowrap' }}
       >
         Learn more →

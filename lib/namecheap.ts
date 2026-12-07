@@ -1,14 +1,29 @@
 // Server-only. Never import this module in client code.
 
+import { unstable_cache } from 'next/cache'
+import { fetch as undiciFetch, ProxyAgent } from 'undici'
+import {
+  namecheapError,
+  namecheapErrorHint,
+  namecheapProxy,
+  namecheapSetup,
+  parseBalance,
+  type Balance,
+} from '@/lib/namecheap-setup'
+
 const BASE =
   process.env.NAMECHEAP_SANDBOX === 'true'
     ? 'https://api.sandbox.namecheap.com/xml.response'
     : 'https://api.namecheap.com/xml.response'
 
+// Namecheap answers slowly at times, but a hung call must never hold a request
+// (or the Stripe webhook) for the whole function lifetime.
+const CALL_TIMEOUT_MS = 20_000
+
 function commonParams(): Record<string, string> {
-  const apiUser = process.env.NAMECHEAP_API_USER ?? ''
-  const apiKey = process.env.NAMECHEAP_API_KEY ?? ''
-  const clientIp = process.env.NAMECHEAP_CLIENT_IP ?? ''
+  const apiUser = process.env.NAMECHEAP_API_USER?.trim() ?? ''
+  const apiKey = process.env.NAMECHEAP_API_KEY?.trim() ?? ''
+  const clientIp = process.env.NAMECHEAP_CLIENT_IP?.trim() ?? ''
   // Fail closed — never send a half-configured request to the registrar.
   if (!apiUser || !apiKey || !clientIp) {
     console.error('[namecheap] NAMECHEAP_API_USER / NAMECHEAP_API_KEY / NAMECHEAP_CLIENT_IP not configured')
@@ -22,36 +37,99 @@ function commonParams(): Record<string, string> {
   }
 }
 
+// Namecheap only accepts calls from whitelisted IPv4 addresses and Vercel has no
+// fixed outbound IP, so in production every call goes through a static-IP proxy
+// (lib/namecheap-setup.ts). One agent per proxy URL, reused across calls.
+let proxyAgent: { key: string; agent: ProxyAgent } | null = null
+
+function dispatcherFor(): ProxyAgent | undefined {
+  const proxy = namecheapProxy(process.env)
+  if (!proxy) return undefined
+  const key = `${proxy.uri}|${proxy.auth ?? ''}`
+  if (proxyAgent?.key !== key) {
+    proxyAgent = { key, agent: new ProxyAgent({ uri: proxy.uri, ...(proxy.auth ? { token: proxy.auth } : {}) }) }
+  }
+  return proxyAgent.agent
+}
+
 async function callApi(command: string, extra: Record<string, string>): Promise<string> {
   const params = new URLSearchParams({ ...commonParams(), Command: command, ...extra })
-  const res = await fetch(`${BASE}?${params}`, { method: 'GET' })
+  const dispatcher = dispatcherFor()
+  const url = `${BASE}?${params}`
+  const signal = AbortSignal.timeout(CALL_TIMEOUT_MS)
+  // undici's own fetch with its ProxyAgent (Node's built-in fetch bundles a
+  // different undici, whose dispatcher interface may not match).
+  const res = dispatcher
+    ? await undiciFetch(url, { method: 'GET', dispatcher, signal })
+    : await fetch(url, { method: 'GET', signal, cache: 'no-store' })
   if (!res.ok) throw new Error(`Namecheap HTTP ${res.status}`)
   return res.text()
 }
 
 /** Namecheap answered (HTTP 200) but the XML payload says Status="ERROR". */
 export class NamecheapApiError extends Error {
-  constructor(message: string, readonly errNumber: string) {
+  readonly errNumber: string
+  constructor(message: string, errNumber: string) {
     super(message)
     this.name = 'NamecheapApiError'
+    this.errNumber = errNumber
   }
 }
 
-// Parse <ApiResponse Status="ERROR"> and extract ErrCount/Errors
+// Parse <ApiResponse Status="ERROR"> and extract the first error.
 function checkError(xml: string): void {
-  if (xml.includes('Status="ERROR"') || xml.includes("Status='ERROR'")) {
-    const msgMatch = xml.match(/<Error Number="(\d+)">(.*?)<\/Error>/)
-    const errNumber = msgMatch?.[1] ?? 'unknown'
-    const errMessage = msgMatch?.[2] ?? 'Namecheap API error'
-    // Logged deliberately (not swallowed) — the caller in app/api/domains/search/route.ts
-    // uses Promise.allSettled and treats every rejection here as "just unavailable", so
-    // without this log line a real auth/whitelist/config problem on Namecheap's side is
-    // invisible end-to-end: the HTTP call to api.namecheap.com still returns 200, only the
-    // XML payload inside says ERROR. Common causes for Number 1011102 / 1010900 series:
-    // API access not enabled on the account, or the calling IP is not on the account's
-    // Namecheap whitelist (Profile > Tools > Business & Dev Tools > API Access).
-    console.error(`[namecheap] API error ${errNumber}: ${errMessage}`)
-    throw new NamecheapApiError(errMessage, errNumber)
+  const err = namecheapError(xml)
+  if (!err) return
+  // Logged deliberately (not swallowed): the HTTP call still returns 200, only the
+  // XML says ERROR, so without this a whitelist / key / balance problem is invisible.
+  console.error(`[namecheap] API error ${err.number}: ${err.message} — ${namecheapErrorHint(err.number, err.message)}`)
+  throw new NamecheapApiError(err.message, err.number)
+}
+
+// ─── Account ──────────────────────────────────────────────────────────────
+
+/** Available balance on Quante's Namecheap account (registrations are paid from it). */
+export async function getAccountBalance(): Promise<Balance> {
+  const xml = await callApi('namecheap.users.getBalances', {})
+  checkError(xml)
+  return parseBalance(xml)
+}
+
+export interface NamecheapHealth {
+  ok: boolean | null
+  sandbox: boolean
+  proxy: string | null
+  missing: string[]
+  problems: string[]
+  balance: Balance | null
+  error: { number: string; message: string; hint: string } | null
+}
+
+/**
+ * Admin diagnostic: env checks, and with `live` one real call (getBalances —
+ * it counts against the proxy's monthly quota, so only on request). Never throws.
+ * `ok` is null when nothing was called.
+ */
+export async function namecheapHealth(live: boolean): Promise<NamecheapHealth> {
+  const setup = namecheapSetup(process.env)
+  const base = { sandbox: setup.sandbox, proxy: setup.proxy, missing: setup.missing, problems: setup.problems }
+  if (setup.missing.length > 0) {
+    return { ok: false, ...base, balance: null, error: null }
+  }
+  if (!live) return { ok: null, ...base, balance: null, error: null }
+  try {
+    const balance = await getAccountBalance()
+    return { ok: true, ...base, balance, error: null }
+  } catch (err) {
+    const number = err instanceof NamecheapApiError ? err.errNumber : 'network'
+    const message = err instanceof Error ? err.message : String(err)
+    const hint =
+      number === 'network'
+        ? setup.proxy
+          ? 'Could not reach Namecheap through the proxy. Check the proxy URL / plan.'
+          : 'Could not reach Namecheap.'
+        : namecheapErrorHint(number, message)
+    return { ok: false, ...base, balance: null, error: { number, message, hint } }
   }
 }
 
@@ -140,7 +218,11 @@ function parseAttrs(tag: string): Record<string, string> {
 // Pricing changes rarely; cache per TLD so a search costs one domains.check
 // call instead of 1 + N getPricing calls. Only successful lookups are cached.
 // (Purchases always re-fetch with freshPricing, so the cache only affects display.)
-const PRICE_CACHE_TTL_MS = 6 * 3600 * 1000
+// Prices change rarely and every Namecheap call counts against the static-IP
+// proxy's monthly quota (Fixie's free plan: 500), so display prices are kept for a
+// week — in memory and in Next's shared Data Cache (survives cold starts). A
+// purchase always re-reads the price fresh before Stripe.
+const PRICE_CACHE_TTL_MS = 7 * 24 * 3600 * 1000
 const priceCache = new Map<string, { raw: number; at: number }>()
 
 // Namecheap's 1-year registration cost for a TLD, in USD. THROWS when the
@@ -149,6 +231,25 @@ const priceCache = new Map<string, { raw: number; at: number }>()
 async function getRawRegistrationPrice(tld: string, fresh = false): Promise<number> {
   const cached = priceCache.get(tld)
   if (!fresh && cached && Date.now() - cached.at < PRICE_CACHE_TTL_MS) return cached.raw
+  if (fresh) return fetchRawRegistrationPrice(tld)
+  let raw: number
+  try {
+    raw = await sharedPrice(tld)
+  } catch (err) {
+    // Outside a Next request (no incremental cache) — read it directly.
+    if (err instanceof NamecheapApiError || !/incrementalCache|static generation store/i.test(String(err))) throw err
+    raw = await fetchRawRegistrationPrice(tld)
+  }
+  priceCache.set(tld, { raw, at: Date.now() })
+  return raw
+}
+
+// unstable_cache never stores a thrown error, so a Namecheap failure is retried next time.
+const sharedPrice = unstable_cache((tld: string) => fetchRawRegistrationPrice(tld), ['namecheap-price-v1'], {
+  revalidate: PRICE_CACHE_TTL_MS / 1000,
+})
+
+async function fetchRawRegistrationPrice(tld: string): Promise<number> {
 
   const xml = await callApi('namecheap.users.getPricing', {
     ProductType: 'DOMAIN',
@@ -275,7 +376,13 @@ export async function checkDomainsAvailability(
 
   const checks = await checkDomainsRaw(domains)
 
-  const tlds = [...new Set(domains.map((d) => d.split('.').slice(1).join('.')))]
+  // Price only TLDs with at least one name that's actually for sale: a taken name
+  // needs no price, and each pricing call spends proxy quota.
+  const isForSale = (attrs: Record<string, string> | Error | undefined) =>
+    !!attrs && !(attrs instanceof Error) && attrs.Available?.toLowerCase() === 'true'
+  const tlds = [...new Set(
+    domains.filter((d) => isForSale(checks.get(d.toLowerCase()))).map((d) => d.split('.').slice(1).join('.')),
+  )]
   const priceResults = await Promise.allSettled(
     tlds.map((t) => getRawRegistrationPrice(t, opts.freshPricing)),
   )
@@ -290,17 +397,20 @@ export async function checkDomainsAvailability(
     if (attrs.ErrorNo && attrs.ErrorNo !== '0') {
       return { status: 'rejected', reason: new Error(`Namecheap check error ${attrs.ErrorNo} for ${domain}`) }
     }
-    const tld = domain.split('.').slice(1).join('.')
-    const priced = priceByTld.get(tld)
-    if (!priced || priced.status === 'rejected') {
-      return { status: 'rejected', reason: priced?.reason ?? new Error(`No price for ${domain}`) }
-    }
-
     const premium =
       attrs.IsPremiumName?.toLowerCase() === 'true' ||
       Number(attrs.PremiumRegistrationPrice ?? '0') > 0 ||
       Number(attrs.EapFee ?? '0') > 0
     const available = attrs.Available?.toLowerCase() === 'true' && !premium
+    if (attrs.Available?.toLowerCase() !== 'true') {
+      // Taken: no price needed (price 0 = not for sale).
+      return { status: 'fulfilled', value: { domain, available: false, price: 0, currency: 'USD', rawCost: 0 } }
+    }
+    const tld = domain.split('.').slice(1).join('.')
+    const priced = priceByTld.get(tld)
+    if (!priced || priced.status === 'rejected') {
+      return { status: 'rejected', reason: priced?.reason ?? new Error(`No price for ${domain}`) }
+    }
     const rawCost = priced.value
 
     return {
