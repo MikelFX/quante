@@ -1,6 +1,6 @@
 import { auth } from '@clerk/nextjs/server'
-import { stripe, isStripeConfigured, AGENCY_PRICE_ID } from '@/lib/stripe'
-import { AGENCY_TRIAL_DAYS } from '@/lib/config'
+import { stripe, isStripeConfigured, AGENCY_PRICE_ID, AGENCY_ANNUAL_PRICE_ID } from '@/lib/stripe'
+import { AGENCY_ANNUAL_USD, AGENCY_TRIAL_DAYS } from '@/lib/config'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { NextResponse } from 'next/server'
 
@@ -22,6 +22,10 @@ export async function POST(request: Request) {
 
   const { userId } = await auth()
   if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+  // { interval: 'year' } = paid yearly (two months free); anything else = monthly.
+  const body = (await request.json().catch(() => ({}))) as { interval?: unknown }
+  const yearly = body?.interval === 'year'
 
   // Read the billing row directly (not getUserRecord, which turns a DB error into an
   // empty "new user" record): during an outage a returning Agency user must not be
@@ -50,16 +54,25 @@ export async function POST(request: Request) {
 
   const sessionParams: Parameters<typeof stripe.checkout.sessions.create>[0] = {
     payment_method_types: ['card'],
-    line_items: [{
-      price: AGENCY_PRICE_ID,
-      quantity: 1,
-    }],
+    line_items: [yearly
+      ? (AGENCY_ANNUAL_PRICE_ID
+        ? { price: AGENCY_ANNUAL_PRICE_ID, quantity: 1 }
+        : {
+          price_data: {
+            currency: 'usd',
+            unit_amount: AGENCY_ANNUAL_USD * 100,
+            recurring: { interval: 'year' },
+            product_data: { name: 'Quante Agency (yearly)' },
+          },
+          quantity: 1,
+        })
+      : { price: AGENCY_PRICE_ID, quantity: 1 }],
     mode: 'subscription',
     success_url: `${origin}/billing?agency_success=1`,
     cancel_url: `${origin}/billing?cancelled=1#agency`,
-    metadata: { userId, type: 'agency' },
+    metadata: { userId, type: 'agency', interval: yearly ? 'year' : 'month' },
     subscription_data: {
-      metadata: { userId, type: 'agency' },
+      metadata: { userId, type: 'agency', interval: yearly ? 'year' : 'month' },
     },
     // Reuse the known Stripe customer so prior subscriptions (and trials) stay visible.
     ...(record.stripe_customer_id ? { customer: record.stripe_customer_id } : {}),
@@ -83,7 +96,7 @@ async function isTrialEligible(record: BillingRow): Promise<boolean> {
   if (!record.stripe_customer_id) return true
   try {
     const subs = await stripe.subscriptions.list({ customer: record.stripe_customer_id, status: 'all', limit: 100 })
-    return !subs.data.some((s) => s.metadata?.type === 'agency' || s.items.data.some((i) => i.price.id === AGENCY_PRICE_ID))
+    return !subs.data.some((s) => s.metadata?.type === 'agency' || s.items.data.some((i) => i.price.id === AGENCY_PRICE_ID || (!!AGENCY_ANNUAL_PRICE_ID && i.price.id === AGENCY_ANNUAL_PRICE_ID)))
   } catch (err) {
     // Fail closed: no trial if we can't prove eligibility.
     console.error('[agency-checkout] subscription history lookup failed:', err)

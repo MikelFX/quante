@@ -9,7 +9,7 @@ import { modules, quanteFlow, quanteIntro } from './modules'
 import { kapsa } from './kapsa'
 import { elSklad } from './el-sklad'
 import { docThink } from './docthink'
-import { moduleCosts, quantePricing } from './quante-pricing'
+import { moduleCosts, promoFirstDayCs, promoLastDayCs, quanteOffers, quantePricing } from './quante-pricing'
 import { LEAD_NEEDS } from '../../lib/assetra/lead'
 
 /** Places the assistant may scroll to (navigate tool) — section id on a page. */
@@ -184,7 +184,8 @@ export function buildQgentKnowledge() {
       pricing: {
         currency: 'USD, platba kartou přes Stripe',
         welcomeCredits: quantePricing.welcomeCredits,
-        creditPacks: quantePricing.packs.map((p) => `${p.credits} kreditů za ${p.price} USD`),
+        creditPacks: quantePricing.packs.map((p) => `${p.credits} kreditů za ${p.price} USD${p.bonus ? ` (${p.baseCredits} + ${p.bonus} kreditů navíc zdarma)` : ''}`),
+        offer: `Vánoční akce od ${promoFirstDayCs()} do ${promoLastDayCs()} včetně: ke každému balíčku +${quanteOffers.promo.percent} % kreditů navíc, cena stejná. Agency ročně ${quanteOffers.agencyAnnualUsd} USD (${quanteOffers.agencyMonthsFree} měsíce zdarma, úspora ${quanteOffers.agencySavePct} %). Hosting ročně ušetří ${quanteOffers.hostingSavePct} % proti měsíční platbě.`,
         costs: quantePricing.costs.map((c) => `${c.label}: ${c.value}`),
         hosting: `${quantePricing.hosting.annualUsd} USD ročně, první měsíc zdarma`,
         agency: `${quantePricing.agency.monthlyUsd} USD měsíčně: ${quantePricing.agency.summary.replaceAll(' · ', ', ')}. Fair use: ${quantePricing.agency.fairUse}. Hromadný export až ${quantePricing.agency.bulkExport} obchodů naráz. Objednává se v aplikaci v Billing.`,
