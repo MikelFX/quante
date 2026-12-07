@@ -491,14 +491,17 @@ test('the headings stay real text, with a chrome fallback and a way out for ever
   // no WebGL2: chrome as a gradient clipped to the letters; forced colours: plain system text
   assert.match(css, /\.qz \.qlq \[data-liquid\] \{[^}]*background-clip: text;/)
   assert.match(css, /@media \(forced-colors: active\) \{[^@]*CanvasText/)
-  // the fallback is hidden only while liquid is really there or promised
-  assert.match(css, /\.qz \.qlq\[data-liquid-on\] \[data-liquid\][^{]*html\[data-qlq\] \.qz \.qlq \[data-liquid\][^{]*\{ background-image: none; \}/)
+  // the fallback is hidden only while liquid is really there, or promised — and only the wordmark
+  // is promised: every other heading keeps its CSS text until its metal is drawn
+  assert.match(css, /\.qz \.qlq\[data-liquid-on\] \[data-liquid\][^{]*html\[data-qlq\] \.qz \.qlq\[data-scene="hero"\] \[data-liquid\][^{]*\{ background-image: none; \}/)
+  assert.doesNotMatch(css, /html\[data-qlq\] \.qz \.qlq \[data-liquid\]/)
+  assert.match(read('../app/qads/liquid/LiquidStage.tsx'), /data-scene=\{scene\}/)
   // the promise is made before first paint, only where it can be kept, and withdraws itself
   assert.match(read('../app/qads/page.tsx'), /dangerouslySetInnerHTML=\{\{ __html: LIQUID_PROMISE_SCRIPT \}\}/)
   assert.match(LIQUID_PROMISE_SCRIPT, /WebGL2RenderingContext/)
   assert.match(LIQUID_PROMISE_SCRIPT, /prefers-reduced-motion: reduce/)
   assert.match(LIQUID_PROMISE_SCRIPT, /dataset\.motion!=='off'/)
-  assert.match(LIQUID_PROMISE_SCRIPT, /setTimeout\(function\(\)\{if\(!document\.querySelector\('\[data-liquid-on\]'\)\)delete d\.dataset\.qlq\},4000\)/)
+  assert.match(LIQUID_PROMISE_SCRIPT, /setTimeout\(function\(\)\{if\(!document\.querySelector\('\[data-scene=hero\]\[data-liquid-on\]'\)\)delete d\.dataset\.qlq\},4000\)/)
   assert.doesNotThrow(() => new Function(LIQUID_PROMISE_SCRIPT))
   // less see-through where the system asks, solid where a browser cannot blur
   assert.match(css, /@media \(prefers-reduced-transparency: reduce\)/)
@@ -510,8 +513,12 @@ test('changing the mode glides: the heading never blinks, the page never jumps',
   const engine = liquidFiles.find(([n]) => n === 'engine.ts')[1]
   assert.match(engine, /requestAnimationFrame\(\(now\) => \{ this\.pending = 0; this\.build\(now\) \}\)/)
   const build = engine.slice(engine.indexOf('private build(now: number)'), engine.indexOf('/** A click or a tap on the liquid'))
-  assert.ok(build.indexOf('this.frame(g, now)') > build.indexOf('c.height ='), 'drawn after the canvas was sized')
-  assert.ok(build.indexOf('this.frame(g, now)') < build.lastIndexOf('kick()'))
+  const call = 'this.frame(g, now, scrollingAt(now), true)'
+  assert.ok(build.indexOf(call) > build.indexOf('this.ch ='), 'drawn (forced) once the new size is known')
+  assert.ok(build.indexOf(call) < build.lastIndexOf('kick()'))
+  // …and the frame sizes the canvas (which empties it) right before it draws into it
+  const frame = engine.slice(engine.indexOf('  frame(g: GLState'), engine.indexOf('  dispose() {'))
+  assert.ok(frame.indexOf('c.height = this.ch') > 0 && frame.indexOf('c.height = this.ch') < frame.indexOf('drawImage('))
   // the page plays the move back with transforms only, and not at all when motion is off
   assert.match(client, /if \(next !== mode && !still\) \{\s+glideFrom\.current = switchRef\.current\?\.getBoundingClientRect\(\)\.top \?\? null/)
   const moves = client.match(/\.animate\(\[[^\]]+\]/g) ?? []
@@ -528,7 +535,77 @@ test('changing the mode glides: the heading never blinks, the page never jumps',
   assert.equal(Number(leaving.match(/animation: ad-qlq-fan-out \.(\d+)s/)[1]) * 10, ms)
   assert.match(css, /\.qz\.qzl \.qz-hero\.with-fan \.qz-word \{ margin-top: var\(--lq-fan-lap\); \}/)
   assert.match(css, /\.qz\.qzl \.qx-fan \{ width: 100%; height: var\(--lq-fan-h\);/)
-  assert.match(read('../app/qads/QadsShowcase.tsx'), /on=\{!still && !leaving && c\.media\.kind === 'video'\}/)
+  assert.match(read('../app/qads/QadsShowcase.tsx'), /on=\{!still && !leaving && shown && c\.media\.kind === 'video'\}/)
+})
+
+test('scrolling stays smooth: nothing redraws because the page scrolls', async () => {
+  // owner 2026-12-07: „když scrolluju tak se to seká… nějaké vizualy nejsou načetle“
+  const engine = liquidFiles.find(([n]) => n === 'engine.ts')[1]
+  const studio = liquidFiles.find(([n]) => n === 'studio.ts')[1]
+  const frame = engine.slice(engine.indexOf('  frame(g: GLState'), engine.indexOf('  dispose() {'))
+  // a title is still metal: the settled surface, no lean with the scroll or the mouse, and it asks
+  // for frames only while something moves on it (the hero, the mouse's bead, rings, new words)
+  assert.match(engine, /const SETTLED_T = 40/)
+  assert.match(frame, /const t = live \? this\.clock : SETTLED_T/)
+  assert.match(frame, /gl\.uniform2f\(u\.uTilt, live \? pointer\.tx : 0, live \? pointer\.ty : 0\)/)
+  assert.doesNotMatch(engine, /innerHeight\)? - 0\.5\) \* 0\.16|const lean = /)
+  assert.match(frame, /const busy = \(\) => moving \|\| inside \|\| this\.pw > 0\.01 \|\| this\.made\.length > 0 \|\| !!this\.prev/)
+  assert.match(frame, /if \(!busy\(\)\) return false/)
+  assert.match(frame, /return busy\(\)\s*\}\s*$/)
+  // the hero holds still while the page scrolls, on its own clock (no jump afterwards), ~30 fps on touch
+  assert.match(frame, /if \(scrolling\) return true/)
+  assert.match(frame, /if \(moving && !scrolling\) this\.clock \+= dt/)
+  assert.match(frame, /if \(coarse && moving && now - this\.drewAt < TOUCH_GAP_MS\) return true/)
+  // never blank: drawn ahead of the view, the CSS text gives way only once the metal is on the canvas,
+  // and no heading waits for a share of itself (or an ancestor) before it shows
+  assert.match(engine, /\{ rootMargin: AHEAD \}/)
+  assert.ok(frame.indexOf('this.el.dataset.liquidOn = \'\'') > frame.indexOf('drawImage('))
+  assert.doesNotMatch(engine, /intersectionRatio|liquid-hold|liquidOn = ''\s*\n\s*this\.dirty = true/)
+  for (const f of ['../app/qads/QadsCommunityWall.tsx', '../app/qads/QadsShowcase.tsx', '../app/qads/QadsResults.tsx']) assert.doesNotMatch(read(f), /data-liquid-hold/, f)
+  // far from the view a stage gives its canvas memory back (long pages hold many headings)
+  assert.match(engine, /else this\.release\(\)/)
+  // the studio: no scroll parallax, still while scrolling, ~30 fps at rest, one picture on touch
+  assert.doesNotMatch(studio, /window\.scrollY \/ vh/)
+  assert.match(studio, /const scroll = 0/)
+  assert.match(studio, /if \(dirty \|\| \(!calm && !scrolling && now - drewAt >= gap\)\) draw\(now, scrolling\)/)
+  assert.match(studio, /const FRAME_MS = 30/)
+  assert.match(studio, /const still = \(\) => coarse \|\| /)
+  // the light stands where the wordmark is at the top of the page: the same at any scroll
+  assert.match(studio, /const y = r\.top \+ window\.scrollY \+ r\.height \/ 2/)
+  // a phone's toolbar sliding away resizes nothing
+  assert.match(css, /\.qz\.qzl \.qz-studio \{\s*position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh;/)
+  assert.doesNotMatch(css, /\.qz-studio \{\s*position: fixed; inset: 0/)
+  // both loops share one notion of "the page is scrolling"
+  for (const text of [engine, studio]) assert.match(text, /scrollingAt\(now\)/)
+  const S = await import('../app/qads/liquid/scroll.ts')
+  assert.equal(S.scrollingAt(performance.now()), false)
+  const real = globalThis.window
+  globalThis.window = new EventTarget()
+  try {
+    S.watchScroll()
+    window.dispatchEvent(new Event('scroll'))
+    const at = performance.now()
+    assert.equal(S.scrollingAt(at), true)
+    assert.equal(S.scrollingAt(at + S.SCROLL_IDLE_MS + 1), false)
+  } finally {
+    globalThis.window = real
+  }
+})
+
+test('on a phone the page never slides sideways and the glass stays light', () => {
+  // nothing widens the page, a double tap never zooms it
+  assert.match(css, /\.qz\.qzl \{ overflow-x: clip; touch-action: manipulation; \}/)
+  // iOS zooms into a text field under 16 px on focus, and a zoomed page slides from side to side
+  assert.match(read('../app/qads/qads.css'), /@media \(pointer: coarse\) \{ \.qz \.qt-input \{ font-size: 16px; \} \}/)
+  assert.match(read('../app/qads/qads-panels.css'), /@media \(pointer: coarse\) \{ \.qz \.qk-input, \.qz \.qv-text, \.qz \.qn-terms input \{ font-size: 16px; \} \}/)
+  // only the big panes blur on touch; the many small ones are denser glass, after the rules they override
+  const at = css.indexOf('@media (pointer: coarse) {\n  .qz.qzl .qx-body')
+  assert.ok(at > css.indexOf('.qz.qzl .qx-filters button { background'), 'overrides come after the rules they override')
+  assert.match(css.slice(at), /^@media \(pointer: coarse\) \{\n  \.qz\.qzl \.qx-body, \.qz\.qzl \.qr-body, \.qz\.qzl \.qx-filters button, \.qz\.qzl \.qx-kind \{ -webkit-backdrop-filter: none; backdrop-filter: none; \}/)
+  // a style card fades in from its first pixel on screen, never a blank space while scrolling
+  assert.match(read('../app/qads/QadsShowcase.tsx'), /if \(e\.isIntersecting\) e\.target\.classList\.add\('in'\)[\s\S]*\{ threshold: \[0, 0\.35\] \}/)
+  // the fan's videos stop once it is scrolled away
+  assert.match(read('../app/qads/QadsShowcase.tsx'), /new IntersectionObserver\(\(\[e\]\) => setShown\(e\.isIntersecting\)\)/)
 })
 
 test('WebGL is asked for in one place, which refuses software renderers', () => {

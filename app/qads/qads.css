@@ -356,3 +356,6 @@
 @media (prefers-reduced-motion: reduce) { .qz .qx-fan-c, .qz .qz-box.flash { animation: none; } .qz .qx-card:hover { transform: none; } }
 
 @media (max-width: 720px) { .qx-fan { clip-path: inset(-80px 0 -80px 0); } }
+/* Touch screens: a text field under 16 px makes iOS zoom the page in on focus, and the zoomed page
+   then slides from side to side. */
+@media (pointer: coarse) { .qz .qt-input { font-size: 16px; } }

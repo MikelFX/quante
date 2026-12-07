@@ -23,17 +23,21 @@
 }
 /* the letters get a rim and a soft shadow, or the bright top of the gradient is lost on a light wall */
 .qz .qlq [data-liquid] { -webkit-text-stroke: .018em rgb(var(--q-merc-rim) / .55); filter: drop-shadow(0 .03em .05em rgb(var(--q-merc-shade))); }
-/* the liquid draws them (or is about to pour in: html[data-qlq], set before first paint) */
+/* the liquid draws them: data-liquid-on is set only once the metal is on the canvas, so a heading is
+   never blank. Only the wordmark is promised before first paint (html[data-qlq]): it pours in where
+   the page opens; every other heading is drawn ahead, before it scrolls into view. */
 .qz .qlq[data-liquid-on] [data-liquid], .qz .qlq[data-liquid-on] [data-liquid] em,
-html[data-qlq] .qz .qlq [data-liquid], html[data-qlq] .qz .qlq [data-liquid] em { background-image: none; }
-.qz .qlq[data-liquid-on] [data-liquid], html[data-qlq] .qz .qlq [data-liquid] { -webkit-text-stroke: 0; filter: none; }
+html[data-qlq] .qz .qlq[data-scene="hero"] [data-liquid], html[data-qlq] .qz .qlq[data-scene="hero"] [data-liquid] em { background-image: none; }
+.qz .qlq[data-liquid-on] [data-liquid], html[data-qlq] .qz .qlq[data-scene="hero"] [data-liquid] { -webkit-text-stroke: 0; filter: none; }
 @media (forced-colors: active) {
   .qz .qlq > .qlq-c { display: none !important; }
   .qz .qlq [data-liquid], .qz .qlq [data-liquid] em { color: CanvasText; -webkit-text-fill-color: CanvasText; background-image: none; -webkit-text-stroke: 0; filter: none; }
 }
 
 /* ── hero: the wordmark over the fan, the claim under it ───────────────── */
-.qz.qzl { overflow-x: clip; }
+/* Nothing may widen the page (the liquid's canvases reach past their headings), and a double tap
+   never zooms it — on a phone a zoomed page slides from side to side. Pinch zoom stays. */
+.qz.qzl { overflow-x: clip; touch-action: manipulation; }
 .qz.qzl { --lq-fan-h: 260px; --lq-fan-lap: clamp(-84px, -9vw, -40px); }   /* the fan's height, and how far the wordmark climbs onto it */
 .qz.qzl .qz-hero { padding-top: clamp(14px, 2.4vw, 30px); }
 .qz.qzl .qz-stage { display: grid; justify-items: center; }
@@ -70,8 +74,10 @@ html[data-qlq] .qz .qlq [data-liquid], html[data-qlq] .qz .qlq [data-liquid] em 
    before the script runs) the wrapper's own gradient is the studio: light behind the wordmark,
    darker towards the edges and the floor. The canvas draws the same wall, with rays and cubes. */
 .qnt-public.qp-dark.qz.qzl::before { background: rgb(var(--q-studio-b)); }
+/* As tall as the largest view (100lvh): a phone's toolbar sliding in and out must not resize the
+   canvas, which would redraw the studio and every pane over it in the middle of a scroll. */
 .qz.qzl .qz-studio {
-  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none;
   background:
     radial-gradient(60vh 60vh at 50% 42vh, rgb(var(--q-studio-a)), transparent),
     linear-gradient(180deg, rgb(var(--q-studio-b)) 30%, rgb(var(--q-studio-c)));
@@ -197,6 +203,15 @@ html[data-qlq] .qz .qlq [data-liquid], html[data-qlq] .qz .qlq [data-liquid] em 
 }
 /* results and history */
 .qz.qzl .qr-card, .qz.qzl .qr-hist { box-shadow: var(--lq-pane-shadow); }
+
+/* Touch screens: every blurred pane is one more picture to blur on every frame of a scroll, so only
+   the big panes keep the blur (smaller); the many small ones (style cards and their labels, results,
+   filter chips) are denser glass instead — the studio behind them is a still picture there anyway. */
+@media (pointer: coarse) {
+  .qz.qzl .qx-body, .qz.qzl .qr-body, .qz.qzl .qx-filters button, .qz.qzl .qx-kind { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .qz.qzl .qx-body, .qz.qzl .qr-body { background: rgb(var(--q-lq-bar)); }
+  .qz.qzl .qx-filters button:not([aria-pressed="true"]) { background: rgb(var(--q-lq-bar)); }
+}
 
 @keyframes ad-qlq-rise { from { opacity: 0; transform: translateY(26px); } }
 @keyframes ad-qlq-sheen { to { left: 130%; } }

@@ -4,8 +4,9 @@
 // <LiquidStage> and mark the text with data-liquid: it stays real text for search engines, screen
 // readers and browsers without WebGL2 (there it is CSS chrome), and the engine pours liquid metal
 // over exactly where the browser set it. `<em>` inside is tinted with the accent;
-// data-liquid-shear leans the glyphs. scene "hero": the first line is the wordmark — beads keep it
-// company and it drips onto the line below; "title": a heading that pours in when it scrolls into view.
+// data-liquid-shear leans the glyphs. scene "hero": the first line is the wordmark — it pours in,
+// beads keep it company and it drips onto the line below; "title": still metal, drawn before it
+// scrolls into view (a hover or a tap still ripples it).
 
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { mountLiquid, promiseLiquid, type LiquidScene } from './engine'
@@ -23,7 +24,7 @@ export function LiquidStage({ scene = 'title', className, children }: { scene?: 
     return () => handle.dispose()
   }, [scene])
   return (
-    <div ref={ref} className={'qlq' + (className ? ` ${className}` : '')}>
+    <div ref={ref} className={'qlq' + (className ? ` ${className}` : '')} data-scene={scene}>
       {children}
       <canvas ref={canvas} className="qlq-c" aria-hidden="true" />
     </div>

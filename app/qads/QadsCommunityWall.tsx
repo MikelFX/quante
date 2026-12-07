@@ -161,7 +161,6 @@ export function QadsCommunityWall() {
         const h = Math.min(1, Math.max(0, (q - 1.55) / 0.3))
         put(head, 'opacity', h.toFixed(3))
         put(head, 'transform', `translate3d(0, ${((1 - h) * 14).toFixed(1)}px, 0)`)
-        head.toggleAttribute('data-liquid-hold', h < 0.3)
       }
 
       const want: number[] = []
@@ -237,8 +236,8 @@ export function QadsCommunityWall() {
   return (
     <section ref={sectionRef} className={'qz-wall' + (still ? ' still' : '')} aria-labelledby="qz-wall-h" style={style}>
       <div ref={stageRef} className="qz-wall-stage">
-        {/* data-liquid-hold: the liquid heading waits until the script below has brought the heading in */}
-        <header ref={headRef} className="qz-wall-head" data-liquid-hold="">
+        {/* (its liquid heading is drawn ahead of time and simply fades in with the header) */}
+        <header ref={headRef} className="qz-wall-head">
           <p className="qz-wall-kicker">Community library</p>
           <LiquidStage><h2 id="qz-wall-h" data-liquid>Made with Qads</h2></LiquidStage>
           <p className="qz-wall-sub">Ads people made from a single product photo{shared.length ? ` — ${shared.length} shared so far` : ''}.</p>

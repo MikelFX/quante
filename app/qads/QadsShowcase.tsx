@@ -79,11 +79,21 @@ function Clip({ media, on, eager }: { media: Media; on: boolean; eager?: boolean
 
 export function QadsHeroFan({ leaving = false }: { leaving?: boolean }) {
   const still = useStill()
+  // its videos play only while the fan is on screen: scrolled away, three decoders would keep running
+  const ref = useRef<HTMLDivElement | null>(null)
+  const [shown, setShown] = useState(true)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => setShown(e.isIntersecting))
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
   return (
-    <div className={'qx-fan' + (still ? ' still' : '') + (leaving ? ' leaving' : '')} aria-hidden="true">
+    <div ref={ref} className={'qx-fan' + (still ? ' still' : '') + (leaving ? ' leaving' : '')} aria-hidden="true">
       {FAN.map((c, i) => (
         <figure key={c.tag} className={'qx-fan-c' + (i === 2 ? ' mid' : '')} style={{ ['--i' as string]: i - 2, ['--a' as string]: Math.abs(i - 2) }}>
-          <Clip media={c.media} on={!still && !leaving && c.media.kind === 'video'} eager={i === 2} />
+          <Clip media={c.media} on={!still && !leaving && shown && c.media.kind === 'video'} eager={i === 2} />
           <figcaption>{c.media.kind === 'video' ? <Play /> : <ImageIcon />}{c.tag}</figcaption>
         </figure>
       ))}
@@ -106,7 +116,9 @@ export function QadsStyleGallery({ current, onUseStyle, onCharacter }: {
   const armed = useSyncExternalStore(noSubscribe, () => true, () => false)
   const gridRef = useRef<HTMLDivElement | null>(null)
 
-  // Cards fade in as they arrive; on touch the visible videos (max 3) play.
+  // Cards fade in as they arrive — from their first pixel on screen, so a card scrolled into view is
+  // never a blank space (owner 2026-12-07: „vizuály nejsou načtené, když scrolluju“); on touch the
+  // videos well in view (max 3) play.
   useEffect(() => {
     const grid = gridRef.current
     if (!grid) return
@@ -114,10 +126,12 @@ export function QadsStyleGallery({ current, onUseStyle, onCharacter }: {
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) {
         const id = (e.target as HTMLElement).dataset.id!
-        if (e.isIntersecting) { e.target.classList.add('in'); seen.add(id) } else seen.delete(id)
+        if (e.isIntersecting) e.target.classList.add('in')
+        if (e.intersectionRatio >= 0.35) seen.add(id)
+        else seen.delete(id)
       }
       setInView([...seen].slice(0, 3))
-    }, { threshold: 0.35 })
+    }, { threshold: [0, 0.35] })
     grid.querySelectorAll<HTMLElement>('.qx-card').forEach(el => io.observe(el))
     return () => io.disconnect()
   }, [filter])
