@@ -109,8 +109,8 @@ test('deploy costs 0 credits (hosting-gated per audit brief 1.3)', () => {
   assert.equal(CREDIT_COSTS.deploy, 0, 'Production deploy is included in the hosting plan; no per-deploy credit charge.')
 })
 
-test('preview_deploy still costs credits (kept as short-lived validation)', () => {
-  assert.ok(CREDIT_COSTS.preview_deploy > 0, 'Preview deploy is a paid convenience action, not free.')
+test('there is no paid preview deploy any more (removed 2026-12-07)', () => {
+  assert.equal('preview_deploy' in CREDIT_COSTS, false, 'Preview deploys were removed — every not-live build is a free draft, Q-LIVE is hosting-gated.')
 })
 
 test('welcome_grant is 12 credits (marketing "12 free credits" claim)', () => {

@@ -26,8 +26,10 @@ export default async function StudioPage({ params }: Props) {
     getBalance(userId),
     supabase.from('hosting_subscriptions').select('status, current_period_end, cancel_at_period_end')
       .eq('project_id', id).in('status', ['active', 'trialing']).maybeSingle(),
+    // Legacy true previews (before 2026-12-07) are skipped — see /api/projects/[id]/deployments.
     supabase.from('deployments').select('id, vercel_deployment_id, status, url, target')
-      .eq('project_id', id).order('created_at', { ascending: false }).limit(1).maybeSingle(),
+      .eq('project_id', id).or('target.is.null,target.neq.preview')
+      .order('created_at', { ascending: false }).limit(1).maybeSingle(),
     supabase.from('code_versions').select('id')
       .eq('project_id', id).limit(1).maybeSingle(),
     isAgencyUser(userId),
@@ -42,8 +44,8 @@ export default async function StudioPage({ params }: Props) {
   const project = projectResult.data
 
   // Paused = the store has been live but may not be on production now; the server then
-  // deploys edits as true *.vercel.app previews, which the Studio must show as-is. On a
-  // gate lookup failure pass nothing and let StudioClient fall back to its estimate.
+  // builds edits as drafts (*.vercel.app), which the Studio must show as-is. On a gate
+  // lookup failure pass nothing and let StudioClient fall back to its estimate.
   const hostingPaused = gate.reason === 'lookup_failed'
     ? undefined
     : gate.everLive && !gate.canDeployProduction
@@ -105,6 +107,7 @@ export default async function StudioPage({ params }: Props) {
         isAgency={isAgency}
         hostingPaused={hostingPaused}
         draftMode={draftMode}
+        everLive={!!project.hosting_trial_ends_at}
       />
     </Suspense>
   )

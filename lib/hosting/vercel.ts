@@ -231,24 +231,23 @@ async function hardenProjectSettings(project: VercelProjectInfo): Promise<void> 
   }
 }
 
-// Store previews (*.vercel.app deployment URLs) are shown in the Studio iframe —
-// notably while hosting is paused, when chat edits deploy as true previews and the raw
-// deployment URL is the only place the new version runs. Vercel's default deployment
-// protection (Vercel Authentication) would put a Vercel login wall there, so it is
-// switched off on store projects (ssoProtection: null). This is safe because:
+// Draft builds (*.vercel.app deployment URLs of staged builds) are shown in the Studio
+// iframe — a store that is not on Q-LIVE yet, a paused store and the unpublished draft
+// of a live store only run at their own deployment URL. Those are production-target
+// builds, which Vercel's standard protection already leaves open; switching protection
+// off (ssoProtection: null) also covers teams set to protect every deployment, so the
+// iframe never shows a Vercel login wall. This is safe because:
 //   - a store deployment contains only the public storefront (the same content the
 //     live subdomain serves); secrets live in encrypted env vars / Quante's API, never
 //     in the bundle;
-//   - deployment URLs are unguessable, and a paused store's preview cannot take
-//     orders: /api/store/checkout refuses unless getHostingGate allows production, so
-//     sharing a preview URL is not a way around the hosting paywall.
+//   - deployment URLs are unguessable, and a draft cannot take orders:
+//     /api/store/checkout refuses unless the store is live and getHostingGate allows
+//     production, so sharing a draft URL is not a way around the hosting paywall.
 // Applied via PATCH (documented for /v9/projects/{id}), not on POST /v11/projects, so an
-// API that rejects the field can never break project creation. Best-effort: a failure
-// only means the Studio iframe may show Vercel's login page for previews. The PATCH is
+// API that rejects the field can never break project creation. Best-effort. The PATCH is
 // skipped only when a fetched project explicitly reports ssoProtection: null; when the
 // state is unknown (just created, 409 lookup, field omitted) it is sent — it is
-// idempotent. NOT yet verified against the live Vercel API: confirm once that a store
-// preview URL opens without a Vercel login.
+// idempotent.
 async function disableDeploymentProtection(project: { id: string; ssoProtection?: unknown }): Promise<void> {
   if ('ssoProtection' in project && project.ssoProtection === null) return
   try {
@@ -593,10 +592,13 @@ export async function createDeployment(
   }
 }
 
-// Auto-deploy (used by generate/iterate/fix/redeploy): production target so the store
-// is always up to date. Returns the subdomain URL if DNS is verified, otherwise the
-// raw Vercel deployment URL so the iframe always works.
-export async function createPreviewDeployment(
+// Production build that goes straight to the store's domains (Q-LIVE): used by the
+// scaffold rollout, the hosting cron's maintenance page, the restore after a resumed
+// subscription and — only before migration-draft-publish.sql — chat edits of a live
+// store. Returns the subdomain URL once it is attached to THIS project, otherwise the
+// raw Vercel deployment URL. (Was misnamed createPreviewDeployment; Quante has no
+// preview deployments since 2026-12-07 — every build is production-target.)
+export async function createLiveDeployment(
   vercelProjectId: string,
   files: Array<{ path: string; data: string; encoding?: string }>,
   storeSlug?: string,
@@ -619,13 +621,13 @@ export async function createPreviewDeployment(
       },
     })
   } catch (err) {
-    logDeploymentFailure('createPreviewDeployment', err, { project: vercelProjectId, name: deploymentName, files: files.length })
+    logDeploymentFailure('createLiveDeployment', err, { project: vercelProjectId, name: deploymentName, files: files.length })
     throw err
   }
 
-  const { id, url } = assertDeploymentResult(result, 'createPreviewDeployment')
+  const { id, url } = assertDeploymentResult(result, 'createLiveDeployment')
   const rawUrl = url.startsWith('https://') ? url : `https://${url}`
-  console.log('[vercel] createPreviewDeployment ok:', { id, url: rawUrl, project: vercelProjectId, name: deploymentName, storeSlug })
+  console.log('[vercel] createLiveDeployment ok:', { id, url: rawUrl, project: vercelProjectId, name: deploymentName, storeSlug })
 
   // Attach subdomain and use it as the canonical URL once the domain is on THIS project.
   // verified=false just means DNS isn't confirmed yet — Vercel will start routing as soon as it propagates.
@@ -635,7 +637,7 @@ export async function createPreviewDeployment(
   // show the merchant someone else's site. Fall back to the raw deployment URL.
   if (storeSlug && HOSTING_ROOT_DOMAIN) {
     if (!STORE_SLUG_RE.test(storeSlug)) {
-      console.error('[vercel] createPreviewDeployment: refusing invalid store slug', { storeSlug })
+      console.error('[vercel] createLiveDeployment: refusing invalid store slug', { storeSlug })
       return { deploymentId: id, url: rawUrl }
     }
     const storeDomain = `${storeSlug}.${HOSTING_ROOT_DOMAIN}`
@@ -657,8 +659,13 @@ export async function createPreviewDeployment(
 
 // Staged production build (draft): target 'production' so it runs with the store's
 // production env vars (managed checkout, legal pages), but autoAssignCustomDomains=false
-// so the store's domains keep serving the published build. The Studio previews its raw
+// so the store's domains keep serving the published build. The Studio shows its raw
 // *.vercel.app URL; "Publish" promotes it (promoteDeployment) without a rebuild.
+// Since 2026-12-07 this is the ONLY kind of build that is not live: chat edits, fixes
+// and rebuilds of a store that is not on Q-LIVE yet (or whose hosting is paused) are
+// staged builds too (lib/hosting/draft-build.ts). Production deployment URLs are not
+// behind Vercel's standard deployment protection, so the Studio iframe can show them —
+// the old true previews (no target) could not, and had no store env vars either.
 // Verified 2026-09-26 on a throwaway project: the domain stays on the previous build
 // while this one is READY, promote switches it within ~3–10 s, and later ordinary
 // production builds (Push to Live, rollout, maintenance) still auto-assign afterwards.
@@ -706,41 +713,6 @@ export async function promoteDeployment(vercelProjectId: string, deploymentId: s
     `/v10/projects/${encodeURIComponent(vercelProjectId)}/promote/${encodeURIComponent(deploymentId)}`,
     { method: 'POST' },
   )
-}
-
-// True Vercel preview (no target): unique URL per deploy, no subdomain.
-// Used for manual "Preview deploy" (2 credits) from the Studio and for
-// the free auto-validation deploy after generate/iterate/fix.
-export async function createVercelPreviewDeploy(
-  vercelProjectId: string,
-  files: Array<{ path: string; data: string; encoding?: string }>,
-  projectSlug?: string,
-): Promise<{ deploymentId: string; url: string }> {
-  const deploymentName = toDeploymentName(projectSlug, vercelProjectId)
-  let result: unknown
-  try {
-    result = await vercelApiFetch<unknown>('/v13/deployments', {
-      method: 'POST',
-      body: {
-        name: deploymentName,
-        project: vercelProjectId,
-        projectSettings: STORE_DEPLOYMENT_SETTINGS,
-        files: files.map((f) => ({
-          file: f.path,
-          data: f.data,
-          encoding: f.encoding ?? 'utf-8',
-        })),
-      },
-    })
-  } catch (err) {
-    logDeploymentFailure('createVercelPreviewDeploy', err, { project: vercelProjectId, name: deploymentName, files: files.length })
-    throw err
-  }
-
-  const { id, url } = assertDeploymentResult(result, 'createVercelPreviewDeploy')
-  const rawUrl = url.startsWith('https://') ? url : `https://${url}`
-  console.log('[vercel] createVercelPreviewDeploy ok:', { id, url: rawUrl, project: vercelProjectId, name: deploymentName })
-  return { deploymentId: id, url: rawUrl }
 }
 
 export async function streamDeploymentLogs(

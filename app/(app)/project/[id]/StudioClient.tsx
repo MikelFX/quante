@@ -23,6 +23,7 @@ import {
   GripVertical, Eye, EyeOff, Trash2, Plus, X,
   LayoutDashboard, ShoppingBag, ClipboardList, Settings2, ArrowLeft, TrendingUp, Share2, Users,
   Terminal, Wrench, CheckCircle, AlertCircle, Sparkles, RefreshCw, ScanSearch,
+  MoreHorizontal, PenLine, Download,
 } from 'lucide-react'
 import { RevenueChart } from '@/components/admin/RevenueChart'
 import DomainRegistrantForm from '@/components/public/DomainRegistrantForm'
@@ -98,6 +99,10 @@ interface Props {
   // Server-computed (page.tsx): the store is live, may deploy to production and the
   // draft/publish migration has run — chat edits are staged drafts until Publish.
   draftMode?: boolean
+  // Server-computed (page.tsx, hosting_trial_ends_at set = it went on Q-LIVE once). A
+  // store that never did has no domain yet: the Studio shows its draft by the draft's
+  // own URL (lib/hosting/draft-build.ts), never the not-yet-attached subdomain.
+  everLive?: boolean
 }
 
 // GET /api/projects/[id]/publish
@@ -364,7 +369,7 @@ const QUICK_CHIPS = [
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
-export function StudioClient({ projectId, projectName, storeUrl, initialBalance, hostingInfo, latestDeployment, hasCodeVersion, isAgency = false, hostingPaused: hostingPausedProp, draftMode = false }: Props) {
+export function StudioClient({ projectId, projectName, storeUrl, initialBalance, hostingInfo, latestDeployment, hasCodeVersion, isAgency = false, hostingPaused: hostingPausedProp, draftMode = false, everLive = true }: Props) {
   const searchParams = useSearchParams()
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState('')
@@ -373,10 +378,10 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
   const [hasGeneratedOnce, setHasGeneratedOnce] = useState(hasCodeVersion || !!latestDeployment)
   const [activeTab, setActiveTab] = useState<StudioTab>('chat')
   // Hosting paused (suspended, or trial over without a subscription; Agency is never
-  // gated): the server then deploys chat edits / fixes / rebuilds as a true *.vercel.app
-  // preview only (see app/api/quante/iterate/deploy.ts + lib/hosting/gate.ts), while the
-  // store subdomain keeps serving the maintenance page. In that state the returned
-  // preview URL must be shown as-is instead of being mapped to the subdomain.
+  // gated): the server then builds chat edits / fixes / rebuilds as drafts (*.vercel.app,
+  // see app/api/quante/iterate/deploy.ts + lib/hosting/draft-build.ts), while the store
+  // subdomain keeps serving the maintenance page. In that state the returned draft URL
+  // must be shown as-is instead of being mapped to the subdomain.
   // Client-side estimate (used when the page doesn't pass the server-computed flag): an
   // active/trialing subscription only counts until its period end + 48h grace, as in the gate.
   const subscriptionCountsNow = hostingInfo.subscribed && (
@@ -388,18 +393,23 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
     hostingInfo.suspendedAt !== null
     || (hostingInfo.trialEndsAt !== null && new Date(hostingInfo.trialEndsAt).getTime() <= Date.now())
   ))
-  // Draft/publish: chat edits of a live store are staged drafts that only exist at their
-  // own *.vercel.app URL (the store domain keeps serving the published build) — like a
-  // paused store, the preview must show that URL as-is instead of the store domain.
-  const keepRawPreview = hostingPaused || draftMode
+  // Every build that is not on Q-LIVE is a draft that only exists at its own *.vercel.app
+  // URL: a live store's unpublished edits (the store domain keeps serving the published
+  // build), a paused store's edits (the domain shows the paused page) and every build of
+  // a store that is not on Q-LIVE yet (it has no domain at all). The Studio must show
+  // that URL as-is instead of the store domain.
+  const keepRawPreview = hostingPaused || draftMode || !everLive
+  // The store's own address, only once it has one (Q-LIVE attaches it).
+  const liveStoreUrl = everLive ? storeUrl : null
   // Preview + logs state (new code-gen approach)
   const [previewUrl, setPreviewUrl] = useState<string | null>(
     (() => {
       const u = latestDeployment?.url ?? null
       const safe = (u && !u.includes('://null') && u !== 'null') ? u : null
-      // Prefer canonical store domain URL over raw Vercel deployment URLs (which block in iframes)
-      if (safe?.includes('vercel.app') && storeUrl && !hostingPaused && !(draftMode && latestDeployment?.target === 'staged')) return storeUrl
-      return safe ?? storeUrl ?? null
+      // A live store's published build: show it on the store domain. Drafts (a live
+      // store's staged build, a paused store, a store not on Q-LIVE yet) keep their own URL.
+      if (safe?.includes('vercel.app') && liveStoreUrl && !hostingPaused && latestDeployment?.target !== 'staged') return liveStoreUrl
+      return safe ?? liveStoreUrl ?? null
     })()
   )
   const [rightPanel, setRightPanel] = useState<RightPanelTab>('preview')
@@ -418,9 +428,9 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
   // Returns the best available preview URL — prefers canonical domain URL over raw vercel.app URLs,
   // except while hosting is paused: then the vercel.app URL IS the only place the new version runs.
   const resolveUrl = (url: string | null | undefined) =>
-    (url && url.includes('vercel.app') && storeUrl && !keepRawPreview) ? storeUrl : (url ?? storeUrl ?? null)
-  // One-line chat notice after a paused store gets a preview-only deploy.
-  const hostingPausedNotice = 'Hosting for this store is paused, so this change was deployed as a private preview only — your public store address keeps showing the paused page until you subscribe.'
+    (url && url.includes('vercel.app') && liveStoreUrl && !keepRawPreview) ? liveStoreUrl : (url ?? liveStoreUrl ?? null)
+  // One-line chat notice after a paused store gets a draft build.
+  const hostingPausedNotice = 'Hosting for this store is paused, so this change was built as a draft only — you see it here, while your public store address keeps showing the paused page until you subscribe.'
   // Auto-fix stops for good (until the user sends a new message) once the server refuses
   // with 402/403/413/429 or a "describe it in chat" 409 — retrying can't succeed and only
   // burns attempt budget. (A "not failed yet" 409 is transient and does not block.)
@@ -474,19 +484,20 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
   const [isPublishing, setIsPublishing] = useState(false)
   // Visual editor v1 (sandboxed live preview with click-to-edit, VisualEditor.tsx)
   const [visualEdit, setVisualEdit] = useState(false)
+  // Phone: the top bar's actions (Export, Logs, Publish, Q-LIVE …) live in a "More" menu.
+  const [showMobileMenu, setShowMobileMenu] = useState(false)
   // ?tab=edit: open the editor as soon as the desktop layout and a built store are known.
   const [wantVisualEdit, setWantVisualEdit] = useState(false)
   useEffect(() => {
-    if (!wantVisualEdit || !isDesktop || !hasGeneratedOnce) return
+    if (!wantVisualEdit || !hasGeneratedOnce) return
     const t = setTimeout(() => { setWantVisualEdit(false); setVisualEdit(true) }, 0)
     return () => clearTimeout(t)
-  }, [wantVisualEdit, isDesktop, hasGeneratedOnce])
+  }, [wantVisualEdit, hasGeneratedOnce])
   const previewFrameRef = useRef<HTMLIFrameElement | null>(null)
   // Last theme sent to the preview — re-sent when the store page (re)loads, dropped when
   // a new build replaces the preview (that build already contains the saved theme).
   const themePreviewRef = useRef<ReturnType<typeof themePreviewPayload> | null>(null)
   const [isDeploying, setIsDeploying] = useState(false)
-  const [isPreviewDeploying, setIsPreviewDeploying] = useState(false)
   const [deployStatus, setDeployStatus] = useState<'idle' | 'building' | 'ready' | 'error'>('idle')
   const [deployUrl, setDeployUrl] = useState<string | null>(null)
   const [deployDomain, setDeployDomain] = useState<string | null>(null)
@@ -855,7 +866,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
     const t = window.setInterval(() => {
       if (Date.now() - started > 10 * 60 * 1000) {
         setPendingPublish(false)
-        setMessages((prev) => [...prev, { role: 'assistant', content: 'The draft is taking unusually long — click **Publish** once the preview is ready.', type: 'status' }])
+        setMessages((prev) => [...prev, { role: 'assistant', content: 'The draft is taking unusually long — click **Publish** once the build is ready.', type: 'status' }])
         return
       }
       fetch(`/api/projects/${projectId}/publish`)
@@ -995,7 +1006,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             // Auto-deploy ready — always use canonical domain URL, not raw Vercel URL
             // (hosting paused → the preview deployment's own URL; the subdomain shows the paused page)
             const pausedUrl = keepRawPreview && d.url && !d.url.includes('://null') ? d.url : null
-            const readyUrl = pausedUrl ?? storeUrl ?? ((d.url && !d.url.includes('://null') && !d.url.includes('vercel.app')) ? d.url : null)
+            const readyUrl = pausedUrl ?? liveStoreUrl ?? ((d.url && !d.url.includes('://null') && !d.url.includes('vercel.app')) ? d.url : null)
             if (readyUrl) setPreviewUrl(readyUrl)
             setPreviewReady(true)
           }
@@ -1003,8 +1014,8 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           // Show canonical URL immediately (iframe will load when build finishes)
           if (keepRawPreview && !isLiveDeploy && d.url && !d.url.includes('://null')) {
             setPreviewUrl(d.url)
-          } else if (storeUrl) {
-            setPreviewUrl(storeUrl)
+          } else if (liveStoreUrl) {
+            setPreviewUrl(liveStoreUrl)
           } else if (d.url && !d.url.includes('://null') && !d.url.includes('vercel.app')) {
             setPreviewUrl(d.url)
           }
@@ -1132,7 +1143,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       setBuildError({
         filePath: 'store',
         line: 0,
-        message: 'Preview build has not returned in 6 minutes. Vercel may have never registered this deployment. Regenerate or push to live to retry.',
+        message: 'The build has not returned in 6 minutes. Vercel may have never registered this deployment. Rebuild or regenerate to retry.',
       })
     }, 6 * 60 * 1000)
 
@@ -1167,8 +1178,8 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             // preview URL already set from the iterate/fix/redeploy response is the right one.
             if (keepRawPreview) {
               // keep the current preview URL (paused store / unpublished draft)
-            } else if (storeUrl) {
-              setPreviewUrl(storeUrl)
+            } else if (liveStoreUrl) {
+              setPreviewUrl(liveStoreUrl)
             } else {
               fetch(`/api/projects/${projectId}/deployments`)
                 .then(r => r.json())
@@ -1182,7 +1193,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             setRightPanel('preview')
             setMessages((prev) => [...prev, {
               role: 'assistant',
-              content: draftMode ? 'Draft preview ready — your live store stays unchanged until you click **Publish**.' : 'Preview ready.',
+              content: draftMode ? 'Draft ready — your live store stays unchanged until you click **Publish**.' : everLive ? 'Build ready.' : 'Draft ready — click **Q-LIVE** to put your store live.',
               type: 'done',
             }])
             fetchPublishState()
@@ -1225,12 +1236,12 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             if (previewBuildPollRef.current) { clearInterval(previewBuildPollRef.current); previewBuildPollRef.current = null }
             if (logStreamWatchdogRef.current) { clearTimeout(logStreamWatchdogRef.current); logStreamWatchdogRef.current = null }
             setLogStreamStage('ready')
-            const safeUrl = d.url && !d.url.includes('://null') ? resolveUrl(d.url) : (storeUrl ?? null)
+            const safeUrl = d.url && !d.url.includes('://null') ? resolveUrl(d.url) : (liveStoreUrl ?? null)
             if (safeUrl) setPreviewUrl(safeUrl)
             setPreviewReady(true)
             setRightPanel('preview')
             if (!receivedAnyLog) {
-              setMessages(prev => [...prev, { role: 'assistant', content: 'Preview ready.', type: 'done' as const }])
+              setMessages(prev => [...prev, { role: 'assistant', content: everLive ? 'Build ready.' : 'Draft ready — click **Q-LIVE** to put your store live.', type: 'done' as const }])
             }
           } else if (d.status === 'error' || d.status === 'canceled') {
             if (previewBuildPollRef.current) { clearInterval(previewBuildPollRef.current); previewBuildPollRef.current = null }
@@ -1245,7 +1256,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             })
             setMessages(prev => [...prev, {
               role: 'assistant',
-              content: `Preview build failed:\n\`\`\`\n${msg.slice(0, 600)}\n\`\`\`\nAttempting auto-fix…`,
+              content: `Build failed:\n\`\`\`\n${msg.slice(0, 600)}\n\`\`\`\nAttempting auto-fix…`,
               type: 'error' as const,
             }])
           }
@@ -1423,7 +1434,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       setBuildError({
         filePath: 'deploy',
         line: 0,
-        message: `Preview deploy failed: ${decodeURIComponent(de)}`,
+        message: `Build failed to start: ${decodeURIComponent(de)}`,
       })
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -1682,7 +1693,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       refreshBalance()
       replaceStatus({
         role: 'assistant',
-        content: data.explanation ?? 'Fix applied — redeploying preview…',
+        content: data.explanation ?? 'Fix applied — rebuilding…',
         type: 'done',
       })
       const fixDroppedNote = droppedFilesNotice(data.droppedFileDetails ?? data.droppedFiles)
@@ -1744,7 +1755,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             const updated = [...prev]
             updated[updated.length - 1] = {
               role: 'assistant',
-              content: reply ?? 'Store generated — deploying preview…',
+              content: reply ?? 'Store generated — building a draft…',
               type: 'done',
             }
             return updated
@@ -1755,8 +1766,8 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           fetchVersions()
           const genUrl = resolveUrl(newPreviewUrl)
           if (genUrl) setPreviewUrl(genUrl)
-          // Show Push to Live button instead of loading spinner —
-          // first-time deploy needs a production push to activate the domain
+          // The draft builds and shows below the Q-LIVE bar; Q-LIVE (Push to Live) is what
+          // puts it on the store's address.
           setPreviewReady(false)
           setShowPushToLive(true)
           // Stream build logs so failures surface and the auto-fix loop can engage
@@ -1810,8 +1821,8 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             setMessages(prev => [...prev, {
               role: 'assistant',
               content: draftMode
-                ? 'Building a draft preview — your live store stays unchanged until you click Publish. Watch the Logs tab on the right (~1–2 min).'
-                : 'Building preview in the background — watch the Logs tab on the right (~2 min).',
+                ? 'Building a draft — your live store stays unchanged until you click Publish. Watch the Logs tab on the right (~1–2 min).'
+                : 'Building a draft in the background — watch the Logs tab on the right (~2 min).',
               type: 'status',
             }])
             startLogStreaming(deploymentId)
@@ -1916,7 +1927,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       })
       if (res.ok) {
         fetchVersions()
-        setMessages((prev) => [...prev, { role: 'assistant', content: 'Version restored — rebuilding preview…', type: 'done' }])
+        setMessages((prev) => [...prev, { role: 'assistant', content: 'Version restored — rebuilding…', type: 'done' }])
         await triggerRedeploy()
       } else {
         // 429 too many restores, 503 temporarily unavailable, 404 version gone …
@@ -1992,7 +2003,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           ...prev,
           wasStoreUpdate
             ? { role: 'assistant', content: `Store updated — **${data.domain ?? data.url}** now runs the latest platform version.`, type: 'done' }
-            : { role: 'assistant', content: `Store is live at **${data.domain ?? data.url}** — open the Hosting tab to manage your domain.`, type: 'done' },
+            : { role: 'assistant', content: `Your store is on Q-LIVE at **${data.domain ?? data.url}** — open the Hosting tab to manage your domain.`, type: 'done' },
         ])
       } else if (data.status === 'error' || data.status === 'canceled') {
         stopDeployPoll()
@@ -2075,7 +2086,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           ? 'Building your visual edits (~1 min) — they go live automatically as soon as the build is ready.'
           : draftMode
             ? 'Building a draft of your visual edits (~1 min) — your live store stays unchanged until you click **Publish**.'
-            : 'Building a preview of your visual edits (~1 min).',
+            : 'Building a draft of your visual edits (~1 min).',
         type: 'status',
       }])
       startLogStreaming(build.deploymentId)
@@ -2092,7 +2103,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
     setDeployStatus('building')
     setMessages((prev) => [
       ...prev,
-      { role: 'assistant', content: 'Starting deployment to Quante hosting…', type: 'status' },
+      { role: 'assistant', content: 'Putting your store on Q-LIVE…', type: 'status' },
     ])
 
     try {
@@ -2180,48 +2191,6 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       setMessages((prev) => [...prev, { role: 'assistant', content: msg, type: 'error' }])
     } finally {
       setIsUpdatingStore(false)
-    }
-  }
-
-  async function handlePreviewDeploy() {
-    if (!hasGeneratedOnce || isPreviewDeploying) return
-    setIsPreviewDeploying(true)
-    setMessages((prev) => [...prev, { role: 'assistant', content: 'Creating preview deployment… (2 credits)', type: 'status' }])
-    try {
-      const res = await fetch('/api/deploy', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ projectId, type: 'preview' }),
-      })
-      const data = await res.json().catch(() => ({} as { error?: string }))
-      if (!res.ok) {
-        setMessages((prev) => {
-          const updated = [...prev]
-          updated[updated.length - 1] = { role: 'assistant', content: serverErrorText(data, 'Preview deploy failed.'), type: 'error' }
-          return updated
-        })
-        return
-      }
-      refreshBalance()
-      const url = data.previewUrl as string
-      if (data.deploymentId) startLogStreaming(data.deploymentId)
-      setMessages((prev) => {
-        const updated = [...prev]
-        updated[updated.length - 1] = {
-          role: 'assistant',
-          content: `Preview deployment started. Once built, it'll be available at:\n\n[${url}](${url})\n\nThis is a unique preview URL — it doesn't affect your live store.`,
-          type: 'done',
-        }
-        return updated
-      })
-    } catch {
-      setMessages((prev) => {
-        const updated = [...prev]
-        updated[updated.length - 1] = { role: 'assistant', content: 'Preview deploy request failed.', type: 'error' }
-        return updated
-      })
-    } finally {
-      setIsPreviewDeploying(false)
     }
   }
 
@@ -3662,8 +3631,10 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
   ) : null
 
   const TopBar = (
+    // Own stacking layer above the tabs and the store frame: its menus (versions, phone
+    // "More") open downwards over them (backdrop-filter alone makes a layer at level 0).
     <header style={{
-      flexShrink: 0, height: '3rem',
+      flexShrink: 0, height: '3rem', position: 'relative', zIndex: 20,
       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
       padding: '0 0.875rem', gap: 8,
       borderBottom: '1px solid rgb(var(--q-ink-rgb) / .07)',
@@ -3681,7 +3652,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           onMouseEnter={e => (e.currentTarget as HTMLAnchorElement).style.color = 'var(--q-fg)'}
           onMouseLeave={e => (e.currentTarget as HTMLAnchorElement).style.color = 'var(--q-fg3)'}
         >
-          ◀ Projects
+          {isDesktop ? '◀ Projects' : '◀'}
         </Link>
         <span style={{ fontSize: 12, color: 'var(--q-fg4)', padding: '0 6px' }}>/</span>
         <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -3787,7 +3758,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             is now a standalone generator at /qads that doesn't tie to a project. Link
             preserved as an external link so a merchant already deep in the Studio
             still has a one-click path to the generator. */}
-        <a
+        {isDesktop && <a
           href="/qads"
           target="_blank"
           rel="noopener noreferrer"
@@ -3798,7 +3769,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           }}
         >
           Ads ↗
-        </a>
+        </a>}
 
         {/* Credit balance / Agency indicator */}
         {isAgency ? (
@@ -3816,6 +3787,98 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             {balance} cr
           </span>
         )}
+
+        {/* Phone: every top-bar action the desktop shows, in one menu */}
+        {!isDesktop && (() => {
+          const liveHref = (deployStatus === 'ready' || draftMode) ? (liveUrl ?? (draftMode ? storeUrl : null)) : null
+          const pendingChanges = !!(draftMode && publishState && !publishState.upToDate)
+          const busyLive = isDeploying || deployStatus === 'building'
+          const item: React.CSSProperties = {
+            width: '100%', display: 'flex', alignItems: 'center', gap: 10, minHeight: 44,
+            padding: '0 14px', fontSize: 13, color: 'var(--q-fg)', background: 'none', border: 'none',
+            borderBottom: '1px solid rgb(var(--q-ink-rgb) / .05)', cursor: 'pointer', textAlign: 'left',
+            textDecoration: 'none',
+          }
+          const off = (dis: boolean): React.CSSProperties => (dis ? { opacity: 0.4, cursor: 'not-allowed' } : {})
+          const close = () => setShowMobileMenu(false)
+          return (
+            <div style={{ position: 'relative' }}>
+              <button
+                data-mobile-more
+                onClick={() => setShowMobileMenu(v => !v)}
+                aria-label="More actions"
+                aria-expanded={showMobileMenu}
+                style={{
+                  width: 32, height: 28, borderRadius: 7, cursor: 'pointer', position: 'relative',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  border: `1px solid ${pendingChanges ? 'rgb(var(--q-acc-rgb) / .45)' : 'rgb(var(--q-ink-rgb) / .12)'}`,
+                  background: showMobileMenu ? 'rgb(var(--q-ink-rgb) / .1)' : 'rgb(var(--q-ink-rgb) / .04)',
+                  color: 'var(--q-fg)',
+                }}
+              >
+                <MoreHorizontal size={15} />
+                {(pendingChanges || buildError) && (
+                  <span style={{ position: 'absolute', top: -3, right: -3, width: 7, height: 7, borderRadius: '50%', background: buildError ? 'var(--q-danger)' : 'var(--q-acc)' }} />
+                )}
+              </button>
+              {showMobileMenu && (
+                <>
+                  <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={close} />
+                  <div data-mobile-menu style={{
+                    position: 'absolute', right: 0, top: '100%', marginTop: 6, width: 236, zIndex: 50,
+                    background: 'var(--q-s1)', border: '1px solid rgb(var(--q-ink-rgb) / .1)', borderRadius: 12,
+                    boxShadow: '0 12px 40px rgba(0,0,0,.55)', overflow: 'hidden',
+                  }}>
+                    <button
+                      style={{ ...item, ...off(!hasGeneratedOnce) }} disabled={!hasGeneratedOnce}
+                      onClick={() => { close(); setAdminMode(false); setVisualEdit(true) }}
+                    >
+                      <PenLine size={14} style={{ color: 'var(--q-acc-text)' }} /> Edit visually
+                    </button>
+                    {pendingChanges && (
+                      <button
+                        style={{ ...item, color: 'var(--q-acc-text)', fontWeight: 600, ...off(isPublishing || busyLive || pendingPublish) }}
+                        disabled={isPublishing || busyLive || pendingPublish}
+                        onClick={() => { close(); void handlePublish() }}
+                      >
+                        <Rocket size={14} /> {pendingPublish ? 'Publishing when ready' : isPublishing || busyLive ? 'Publishing…' : 'Publish changes'}
+                      </button>
+                    )}
+                    {liveHref ? (
+                      <a href={liveHref} target="_blank" rel="noopener noreferrer" onClick={close} style={{ ...item, color: 'var(--q-ok-text)', fontWeight: 600 }}>
+                        <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--q-ok)', margin: '0 3px' }} /> Open Q-LIVE store ↗
+                      </a>
+                    ) : (
+                      <button
+                        style={{ ...item, color: 'var(--q-ok-text)', fontWeight: 600, ...off(!hasGeneratedOnce || busyLive) }}
+                        disabled={!hasGeneratedOnce || busyLive}
+                        onClick={() => { close(); setAdminMode(false); setActiveTab('logs'); void handleDeploy() }}
+                      >
+                        <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--q-ok)', margin: '0 3px' }} /> {busyLive ? 'Q-LIVE…' : 'Put on Q-LIVE'}
+                      </button>
+                    )}
+                    <button
+                      style={{ ...item, ...off(!hasGeneratedOnce) }} disabled={!hasGeneratedOnce}
+                      onClick={() => { close(); setAdminMode(false); setActiveTab('logs') }}
+                    >
+                      <Terminal size={14} style={{ color: 'var(--q-fg3)' }} /> Build logs
+                      {buildError && <span style={{ marginLeft: 'auto', width: 7, height: 7, borderRadius: '50%', background: 'var(--q-danger)' }} />}
+                    </button>
+                    <button
+                      style={{ ...item, ...off(!hasGeneratedOnce || isExporting) }} disabled={!hasGeneratedOnce || isExporting}
+                      onClick={() => { close(); void handleExport(false) }}
+                    >
+                      <Download size={14} style={{ color: 'var(--q-fg3)' }} /> {isExporting ? 'Exporting…' : 'Export code (ZIP)'}
+                    </button>
+                    <a href="/qads" target="_blank" rel="noopener noreferrer" onClick={close} style={{ ...item, borderBottom: 'none' }}>
+                      <Sparkles size={14} style={{ color: 'var(--q-fg3)' }} /> Ads ↗
+                    </a>
+                  </div>
+                </>
+              )}
+            </div>
+          )
+        })()}
 
         {/* Preview / Logs toggle (desktop only) */}
         {isDesktop && hasGeneratedOnce && (
@@ -3835,7 +3898,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                 display: 'flex', alignItems: 'center', gap: 4,
               }}
             >
-              <Monitor size={11} /> Preview
+              <Monitor size={11} /> Store
             </button>
             <button
               onClick={() => setRightPanel('logs')}
@@ -3908,7 +3971,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                 }}
               >
                 <span style={{ width: 5, height: 5, borderRadius: '50%', background: 'var(--q-ok)', boxShadow: '0 0 6px rgb(var(--q-ok-rgb) / .7)' }} />
-                Live ↗
+                Q-LIVE ↗
               </a>
             ) : (
               <button
@@ -3923,7 +3986,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                   opacity: hasGeneratedOnce ? 1 : 0.4,
                 }}
               >
-                {isDeploying || deployStatus === 'building' ? '⟳ Deploying' : 'Deploy live'}
+                {isDeploying || deployStatus === 'building' ? '⟳ Q-LIVE…' : 'Q-LIVE'}
               </button>
             )}
           </>
@@ -4375,8 +4438,8 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       onPreview={postThemePreview}
       onSaved={() => { fetchVersions(); fetchPublishState() }}
       publishHint={draftMode
-        ? 'Changes show instantly in the preview and are saved as a draft. Click Publish to make them live.'
-        : 'Changes show instantly in the preview and are saved to your store. They go live with your next deploy.'}
+        ? 'Changes show instantly in the Studio and are saved as a draft. Click Publish to make them live.'
+        : 'Changes show instantly in the Studio and are saved to your store. They go live with Q-LIVE.'}
     />
   ) : null
 
@@ -4392,7 +4455,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
     if (url) { setPreviewUrl(url); setPreviewReady(false) }
     setMessages(prev => [...prev, {
       role: 'assistant',
-      content: `Qgent ${r.undo ? 'undid' : 'applied'} “${r.title}” — saved as draft v${r.versionNo}.${r.deploymentId ? (draftMode ? ' Building a draft preview; your live store stays unchanged until you click Publish.' : ' Building a preview (~1–2 min).') : ''}`,
+      content: `Qgent ${r.undo ? 'undid' : 'applied'} “${r.title}” — saved as draft v${r.versionNo}.${r.deploymentId ? (draftMode ? ' Building a draft; your live store stays unchanged until you click Publish.' : ' Building a draft (~1–2 min).') : ''}`,
       type: 'status',
     }])
     if (r.deploymentId) startLogStreaming(r.deploymentId)
@@ -4834,7 +4897,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           <div style={{ borderRadius: 10, border: '1px solid rgb(var(--q-ok-rgb) / .25)', background: 'rgb(var(--q-ok-rgb) / .05)', padding: '14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
               <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--live)', boxShadow: '0 0 8px rgb(var(--q-ok-rgb) / .6)', flexShrink: 0 }} />
-              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--q-ok-text)' }}>Live</span>
+              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--q-ok-text)' }}>Q-LIVE</span>
             </div>
             <p style={{ fontSize: 13, fontFamily: 'var(--q-mono)', color: 'var(--q-fg)', wordBreak: 'break-all', marginBottom: 12 }}>
               {liveDomain ?? liveUrl}
@@ -4855,20 +4918,12 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                 Copy
               </button>
               <button
-                onClick={handlePreviewDeploy}
-                disabled={isPreviewDeploying || isDeploying}
-                title="Preview deploy — 2 credits, unique URL"
-                style={{ fontSize: 12, padding: '8px 10px', borderRadius: 7, border: '1px solid rgb(var(--q-ink-rgb) / .09)', background: 'transparent', color: 'var(--q-fg3)', cursor: isPreviewDeploying ? 'not-allowed' : 'pointer', opacity: isPreviewDeploying ? 0.5 : 1 }}
-              >
-                {isPreviewDeploying ? '…' : 'Preview'}
-              </button>
-              <button
                 onClick={handleDeploy}
-                disabled={isDeploying || isPreviewDeploying}
-                title="Production redeploy — included in your hosting plan"
+                disabled={isDeploying}
+                title="Rebuild your store on Q-LIVE — included in your hosting plan"
                 style={{ fontSize: 12, padding: '8px 10px', borderRadius: 7, border: '1px solid rgb(var(--q-ink-rgb) / .09)', background: 'transparent', color: 'var(--q-fg3)', cursor: isDeploying ? 'not-allowed' : 'pointer', opacity: isDeploying ? 0.5 : 1 }}
               >
-                {isDeploying ? '…' : '⟳ Prod'}
+                {isDeploying ? '…' : '⟳ Q-LIVE'}
               </button>
             </div>
           </div>
@@ -4888,13 +4943,12 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
         ) : (
           /* Not deployed yet */
           <div style={{ borderRadius: 10, border: '1px solid rgb(var(--q-ink-rgb) / .07)', padding: '16px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>Deploy your store</p>
+            <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>Put your store on Q-LIVE</p>
             <p style={{ fontSize: 12, color: 'var(--q-fg3)', lineHeight: 1.5, margin: 0 }}>
-              <strong style={{ color: 'var(--q-fg)' }}>Production</strong> — goes live on your <span style={{ fontFamily: 'var(--q-mono)' }}>.stores.quantecode.com</span> subdomain (no credits — included with hosting).<br />
-              <strong style={{ color: 'var(--q-fg)' }}>Preview</strong> — unique URL for testing, doesn&apos;t affect live store (2 cr).
+              <strong style={{ color: 'var(--q-fg)' }}>Q-LIVE</strong> puts your store live on your <span style={{ fontFamily: 'var(--q-mono)' }}>.stores.quantecode.com</span> address (no credits — included with hosting). Until then you see your store here in the Studio.
             </p>
             {!hostingInfo.subscribed && !hostingInfo.trialEndsAt && !trialUsedElsewhere && (
-              <p style={{ fontSize: 11, color: 'var(--q-warn-text)', margin: 0 }}>First production deploy starts your 30-day free trial.</p>
+              <p style={{ fontSize: 11, color: 'var(--q-warn-text)', margin: 0 }}>Your first Q-LIVE starts your 30-day free hosting trial.</p>
             )}
             {trialUsedElsewhere && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '10px 12px', borderRadius: 8, border: '1px solid rgb(var(--q-warn-rgb) / .25)', background: 'rgb(var(--q-warn-rgb) / .06)' }}>
@@ -4914,29 +4968,17 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             ) : (
               <div style={{ display: 'flex', gap: 8 }}>
                 <button
-                  onClick={handlePreviewDeploy}
-                  disabled={isPreviewDeploying || isDeploying}
-                  style={{
-                    flex: 1, padding: '9px', fontSize: 12, fontWeight: 600, borderRadius: 7,
-                    border: '1px solid rgb(var(--q-ink-rgb) / .12)', background: 'rgb(var(--q-ink-rgb) / .05)',
-                    color: isPreviewDeploying || isDeploying ? 'var(--q-fg4)' : 'var(--q-fg)',
-                    cursor: isPreviewDeploying || isDeploying ? 'not-allowed' : 'pointer',
-                  }}
-                >
-                  {isPreviewDeploying ? '⟳ …' : 'Preview — 2 cr'}
-                </button>
-                <button
                   onClick={handleDeploy}
-                  disabled={isDeploying || isPreviewDeploying || !checklistAllOk}
+                  disabled={isDeploying || !checklistAllOk}
                   style={{
-                    flex: 1, padding: '9px', fontSize: 12, fontWeight: 600, borderRadius: 7, border: 'none',
-                    cursor: isDeploying || isPreviewDeploying || !checklistAllOk ? 'not-allowed' : 'pointer',
+                    flex: 1, padding: '9px', fontSize: 12, fontWeight: 700, letterSpacing: '.02em', borderRadius: 7, border: 'none',
+                    cursor: isDeploying || !checklistAllOk ? 'not-allowed' : 'pointer',
                     background: checklistAllOk ? 'var(--live)' : 'rgb(var(--q-ink-rgb) / .06)',
                     color: checklistAllOk ? 'var(--q-acc-ink)' : 'var(--q-fg4)',
                     transition: 'background 0.15s, color 0.15s',
                   }}
                 >
-                  {isDeploying ? '⟳ …' : !checklistAllOk ? 'Complete checklist' : 'Production'}
+                  {isDeploying ? '⟳ …' : !checklistAllOk ? 'Complete checklist' : 'Q-LIVE'}
                 </button>
               </div>
             )}
@@ -5159,21 +5201,22 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
 
         {/* URL + controls */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {isDesktop && hasGeneratedOnce && (
+          {hasGeneratedOnce && (
             <button
+              data-edit-visually
               onClick={() => setVisualEdit(true)}
               title="Click elements in your store to edit text, classes and order"
               style={{
-                fontSize: 11, fontWeight: 600, padding: '3px 9px', borderRadius: 6, cursor: 'pointer',
+                fontSize: isDesktop ? 11 : 12, fontWeight: 600, padding: isDesktop ? '3px 9px' : '5px 11px', borderRadius: 6, cursor: 'pointer',
                 border: '1px solid rgb(var(--q-acc-rgb) / .35)', background: 'rgb(var(--q-acc-rgb) / .08)', color: 'var(--q-acc-text)',
               }}
             >
-              ✎ Edit visually
+              {isDesktop ? '✎ Edit visually' : '✎ Edit'}
             </button>
           )}
           {draftMode && publishState && previewUrl && (
             <span
-              title={publishState.upToDate ? 'The preview shows what shoppers see.' : 'Unpublished changes — shoppers still see the published version.'}
+              title={publishState.upToDate ? 'The Studio shows what shoppers see.' : 'Unpublished changes — shoppers still see the published version.'}
               style={{
                 fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.05em',
                 padding: '2px 7px', borderRadius: 99,
@@ -5182,10 +5225,10 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                 border: `1px solid ${publishState.upToDate ? 'rgb(var(--q-ok-rgb) / .25)' : 'rgb(var(--q-acc-rgb) / .25)'}`,
               }}
             >
-              {publishState.upToDate ? 'Live' : 'Draft'}
+              {publishState.upToDate ? 'Q-LIVE' : 'Draft'}
             </span>
           )}
-          {previewUrl && (
+          {previewUrl && isDesktop && (
             <span style={{ fontSize: 10, fontFamily: 'var(--q-mono)', color: 'var(--q-fg4)', maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {previewUrl.replace('https://', '')}
             </span>
@@ -5196,60 +5239,52 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             </span>
           )}
           {previewUrl && (
-            <a href={previewUrl} target="_blank" rel="noopener noreferrer" title="Open preview in new tab" style={{ width: 24, height: 24, borderRadius: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--q-fg4)', textDecoration: 'none' }}>
+            <a href={previewUrl} target="_blank" rel="noopener noreferrer" title="Open in a new tab" style={{ width: 24, height: 24, borderRadius: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--q-fg4)', textDecoration: 'none' }}>
               <ExternalLink size={11} />
             </a>
           )}
         </div>
       </div>
 
-      {/* Preview area */}
+      {/* Q-LIVE bar — a store that is not live yet: its draft shows below, one click puts it live */}
+      {hasGeneratedOnce && !isDeploying && deployStatus !== 'ready' && deployStatus !== 'building' && (showPushToLive || !everLive) && (
+        <div data-qlive-bar style={{
+          flexShrink: 0, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap',
+          padding: '8px 12px', borderBottom: '1px solid rgb(var(--q-ok-rgb) / .2)',
+          background: 'rgb(var(--q-ok-rgb) / .06)',
+        }}>
+          <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'rgb(var(--q-ok-rgb) / .5)', flexShrink: 0 }} />
+          <p style={{ flex: '1 1 180px', minWidth: 0, fontSize: 12, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.45 }}>
+            <strong style={{ color: 'var(--q-fg)' }}>Draft</strong> — only you see it. Q-LIVE puts it on{' '}
+            <span style={{ color: 'var(--q-fg)', fontFamily: 'var(--q-mono)', fontSize: 11 }}>
+              {storeUrl?.replace('https://', '') ?? 'your address'}
+            </span>
+          </p>
+          <button
+            onClick={handleDeploy}
+            disabled={isDeploying}
+            title="Put your store live — about 2 minutes"
+            style={{
+              flexShrink: 0, fontSize: 12, fontWeight: 700, letterSpacing: '.02em', padding: '7px 18px',
+              borderRadius: 8, border: 'none', cursor: 'pointer',
+              background: 'rgb(var(--q-ok-rgb) / 1)', color: 'var(--q-acc-ink)',
+              boxShadow: '0 0 18px rgb(var(--q-ok-rgb) / .3)',
+            }}
+          >
+            Q-LIVE
+          </button>
+        </div>
+      )}
+
+      {/* Store area */}
       <div style={{
         flex: 1, position: 'relative', overflow: 'hidden',
         display: 'flex', alignItems: 'flex-start', justifyContent: 'center',
       }}>
-        {showPushToLive && !isDeploying ? (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: 18, textAlign: 'center', padding: '0 32px' }}>
-            <div style={{
-              width: 52, height: 52, borderRadius: 14,
-              background: 'rgb(var(--q-ok-rgb) / .1)', border: '1px solid rgb(var(--q-ok-rgb) / .2)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: 22,
-            }}>
-              🚀
-            </div>
-            <div>
-              <p style={{ fontSize: 15, fontWeight: 700, color: 'var(--q-fg)', margin: '0 0 6px', letterSpacing: '-.01em' }}>
-                Store ready to publish
-              </p>
-              <p style={{ fontSize: 12, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.6 }}>
-                Push to Live to deploy your store to{' '}
-                <span style={{ color: 'var(--q-fg)', fontFamily: 'var(--q-mono)', fontSize: 11 }}>
-                  {storeUrl?.replace('https://', '') ?? 'your domain'}
-                </span>
-              </p>
-            </div>
-            <button
-              onClick={handleDeploy}
-              disabled={isDeploying}
-              style={{
-                fontSize: 13, fontWeight: 700, padding: '10px 28px',
-                borderRadius: 9, border: 'none', cursor: 'pointer',
-                background: 'rgb(var(--q-ok-rgb) / 1)', color: 'var(--q-acc-ink)',
-                boxShadow: '0 0 24px rgb(var(--q-ok-rgb) / .35)',
-                transition: 'opacity 0.15s',
-              }}
-            >
-              Push to Live
-            </button>
-            <p style={{ fontSize: 11, color: 'var(--q-fg4)', margin: 0 }}>
-              Takes ~2 min on Vercel
-            </p>
-          </div>
-        ) : !previewUrl ? (
+        {!previewUrl ? (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', textAlign: 'center' }}>
             <div>
-              <p style={{ color: 'rgb(var(--q-ink-rgb) / .18)', fontSize: 13, fontFamily: 'var(--q-mono)', marginBottom: 6 }}>no preview yet</p>
+              <p style={{ color: 'rgb(var(--q-ink-rgb) / .18)', fontSize: 13, fontFamily: 'var(--q-mono)', marginBottom: 6 }}>no build yet</p>
               {hasGeneratedOnce ? (
                 <button
                   onClick={() => triggerRedeploy()}
@@ -5259,10 +5294,10 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                     background: 'rgb(var(--q-acc-rgb) / .08)', color: 'var(--q-acc-text)', cursor: 'pointer',
                   }}
                 >
-                  ⟳ Rebuild preview
+                  ⟳ Rebuild
                 </button>
               ) : (
-                <p style={{ color: 'rgb(var(--q-ink-rgb) / .1)', fontSize: 11 }}>Describe a store to generate and deploy a preview</p>
+                <p style={{ color: 'rgb(var(--q-ink-rgb) / .1)', fontSize: 11 }}>Describe a store to generate it</p>
               )}
             </div>
           </div>
@@ -5300,8 +5335,8 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                   <>
                     <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: 0, maxWidth: 320, lineHeight: 1.5 }}>
                       {stage === 'timeout'
-                        ? 'The preview build never returned. This usually means Vercel didn’t register the deployment.'
-                        : 'The preview build failed. Chat with Quante to fix, or try again.'}
+                        ? 'The build never returned. This usually means Vercel didn’t register the deployment.'
+                        : 'The build failed. Chat with Quante to fix, or try again.'}
                     </p>
                     <button
                       onClick={() => triggerRedeploy()}
@@ -5311,7 +5346,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                         background: 'rgb(var(--q-acc-rgb) / .08)', color: 'var(--q-acc-text)', cursor: 'pointer',
                       }}
                     >
-                      ⟳ Rebuild preview
+                      ⟳ Rebuild
                     </button>
                   </>
                 ) : (
@@ -5325,7 +5360,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             ref={previewFrameRef}
             src={previewUrl}
             style={{ width: '100%', height: '100%', border: 'none' }}
-            title="Store preview"
+            title="Your store"
           />
         ) : (
           <div style={{
@@ -5344,7 +5379,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
               ref={previewFrameRef}
               src={previewUrl}
               style={{ width: '100%', height: '100%', border: 'none' }}
-              title="Store preview"
+              title="Your store"
             />
           </div>
         )}
@@ -6835,29 +6870,32 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       {HostingBanner}
       {StoreUpdateBanner}
 
-      {/* Mobile mode tabs */}
-      <div style={{ flexShrink: 0, display: 'flex', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .07)', overflowX: 'auto', scrollbarWidth: 'none', background: 'var(--q-s1)' }}>
+      {/* Mobile mode tabs — all of them fit on a 320 px screen (icon over label), none hidden past the edge */}
+      <div data-mobile-tabs style={{ flexShrink: 0, display: visualEdit ? 'none' : 'flex', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .07)', overflowX: 'auto', scrollbarWidth: 'none', background: 'var(--q-s1)' }}>
         {([
-          { id: 'chat',     label: 'Chat'     },
-          { id: 'preview',  label: 'Preview'  },
-          { id: 'sections', label: 'Sections' },
-          { id: 'products', label: 'Products' },
-          { id: 'theme',    label: 'Theme'    },
-          ...(hasGeneratedOnce ? [{ id: 'qgent', label: 'Qgent' }] : []),
-          { id: 'publish',  label: 'Publish'  },
-        ] as { id: StudioTab; label: string }[]).map(({ id: tab, label }) => (
+          { id: 'chat',     label: 'Chat',     icon: MessageCircle },
+          { id: 'preview',  label: 'Store',    icon: Monitor       },
+          { id: 'sections', label: 'Sections', icon: Layers        },
+          { id: 'products', label: 'Products', icon: Package       },
+          { id: 'theme',    label: 'Theme',    icon: Paintbrush    },
+          ...(hasGeneratedOnce ? [{ id: 'qgent', label: 'Qgent', icon: ScanSearch }] : []),
+          { id: 'publish',  label: 'Publish',  icon: Rocket        },
+          ...(activeTab === 'logs' ? [{ id: 'logs', label: 'Logs', icon: Terminal }] : []),
+        ] as { id: StudioTab; label: string; icon: React.ElementType }[]).map(({ id: tab, label, icon: Icon }) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
             style={{
-              flexShrink: 0, padding: '0.55rem 0.8rem', fontSize: 11,
-              fontWeight: activeTab === tab ? 600 : 400,
+              flex: '1 1 0', minWidth: 44, padding: '6px 2px 5px', fontSize: 10,
+              display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3,
+              fontWeight: activeTab === tab ? 600 : 450,
               background: 'none', border: 'none', cursor: 'pointer',
               color: activeTab === tab ? 'var(--q-fg)' : 'var(--q-fg3)',
               borderBottom: activeTab === tab ? '2px solid var(--q-acc)' : '2px solid transparent',
               transition: 'color 0.12s', position: 'relative', whiteSpace: 'nowrap',
             }}
           >
+            <Icon size={15} strokeWidth={activeTab === tab ? 2.2 : 1.8} />
             {label}
             {tab === 'preview' && isGenerating && (
               <span style={{ marginLeft: 3, fontSize: 8, color: 'var(--q-acc-text)' }}>●</span>
@@ -6872,6 +6910,16 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
         ))}
       </div>
 
+      {visualEdit ? (
+        <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+          <VisualEditor
+            projectId={projectId}
+            canPublish={draftMode}
+            onExit={handleEditorExit}
+            onSaved={() => { fetchVersions(); fetchPublishState(); refreshBalance() }}
+          />
+        </div>
+      ) : (
       <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         {activeTab === 'chat'     && ChatPanel}
         {activeTab === 'preview'  && PreviewPane}
@@ -6886,6 +6934,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           </div>
         )}
       </div>
+      )}
       {showCommandPalette && (
         <CommandPalette
           onClose={() => setShowCommandPalette(false)}

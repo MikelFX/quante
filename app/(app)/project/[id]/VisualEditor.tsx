@@ -68,12 +68,20 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
   const [blocks, setBlocks] = useState<SavedBlock[]>([])
   const [blocksAvailable, setBlocksAvailable] = useState(false)
   const [brandPhotos, setBrandPhotos] = useState<string[]>([])
-  const [device, setDevice] = useState<Device>('desktop')
+  const [device, setDevice] = useState<Device>(() => (typeof window !== 'undefined' && window.innerWidth < 900 ? 'phone' : 'desktop'))
   const [tab, setTab] = useState<Tab>('design')
   const [styles, setStyles] = useState<Styles | null>(null)
   const [theme, setTheme] = useState<Styles>({})
   const [stamp, setStamp] = useState(0)
   const [area, setArea] = useState({ w: 0, h: 0 })
+  // Phone / narrow window: preview on top, inspector below, toolbar wraps; starts on the Phone frame.
+  // (The editor only ever mounts in the browser, after a click — window is there.)
+  const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.innerWidth < 900)
+  useEffect(() => {
+    const check = () => setNarrow(window.innerWidth < 900)
+    window.addEventListener('resize', check)
+    return () => window.removeEventListener('resize', check)
+  }, [])
   const [selRect, setSelRect] = useState<{ left: number; top: number; width: number; height: number } | null>(null)
   const [askBusySince, setAskBusySince] = useState<number | null>(null)
   const [askResult, setAskResult] = useState<{ ok: boolean; text: string } | null>(null)
@@ -420,8 +428,8 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, background: 'var(--q-bg)' }}>
       {/* Toolbar */}
-      <div style={{ flexShrink: 0, height: 40, display: 'flex', alignItems: 'center', gap: 8, padding: '0 10px', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .06)', background: 'var(--q-s1)' }}>
-        <span style={{ fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 700, letterSpacing: '.05em', color: 'var(--q-acc-text)', textTransform: 'uppercase' }}>Visual edit</span>
+      <div data-editor-toolbar style={{ flexShrink: 0, minHeight: 40, display: 'flex', flexWrap: narrow ? 'wrap' : 'nowrap', alignItems: 'center', gap: narrow ? 6 : 8, padding: narrow ? '6px 8px' : '0 10px', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .06)', background: 'var(--q-s1)' }}>
+        <span style={{ display: narrow ? 'none' : undefined, fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 700, letterSpacing: '.05em', color: 'var(--q-acc-text)', textTransform: 'uppercase' }}>Visual edit</span>
         <div style={{ display: 'flex', borderRadius: 7, border: '1px solid rgb(var(--q-ink-rgb) / .1)', overflow: 'hidden' }}>
           <button onClick={() => setSelectMode(true)} title="Click elements to select them, double-click text to edit it" style={{ ...btn, border: 'none', borderRadius: 0, background: selectMode ? 'rgb(var(--q-acc-rgb) / .16)' : 'transparent' }}><MousePointer2 size={11} /> Select</button>
           <button onClick={() => setSelectMode(false)} title="Use the store normally (links, menus) — nothing is selectable" style={{ ...btn, border: 'none', borderRadius: 0, borderLeft: '1px solid rgb(var(--q-ink-rgb) / .08)', background: !selectMode ? 'rgb(var(--q-acc-rgb) / .16)' : 'transparent' }}><Hand size={11} /> Browse</button>
@@ -447,9 +455,9 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
         )}
       </div>
 
-      <div style={{ flex: 1, display: 'flex', minHeight: 0 }}>
+      <div style={{ flex: 1, display: 'flex', flexDirection: narrow ? 'column' : 'row', minHeight: 0 }}>
         {/* Preview */}
-        <div ref={areaRef} style={{ flex: 1, position: 'relative', minWidth: 0, overflow: 'hidden', background: device === 'desktop' ? 'var(--q-bg)' : 'var(--q-s2)' }}>
+        <div ref={areaRef} style={{ flex: narrow ? '0 0 52%' : 1, position: 'relative', minWidth: 0, overflow: 'hidden', background: device === 'desktop' ? 'var(--q-bg)' : 'var(--q-s2)' }}>
           {phase === 'ready' && url ? (
             <div style={{ position: 'absolute', top: pad, left: '50%', width: frameW * scale, height: frameH * scale, transform: 'translateX(-50%)', borderRadius: device === 'desktop' ? 0 : 14, overflow: 'hidden', boxShadow: device === 'desktop' ? 'none' : '0 0 0 1px rgb(var(--q-ink-rgb) / .1), 0 20px 50px rgba(0,0,0,.5)' }}>
               <iframe key={frameKey} ref={frameRef} src={url} title="Visual editor preview" style={{ width: frameW, height: frameH, border: 'none', background: '#fff', transform: `scale(${scale})`, transformOrigin: '0 0' }} />
@@ -488,13 +496,15 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
         </div>
 
         {/* Inspector */}
-        <div style={{ ...panel, width: 300, flexShrink: 0, overflowY: 'auto', padding: 14, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div data-editor-inspector style={{ ...panel, ...(narrow ? { width: '100%', flex: 1, minHeight: 0, borderLeft: 'none', borderTop: '1px solid rgb(var(--q-ink-rgb) / .07)' } : { width: 300, flexShrink: 0 }), overflowY: 'auto', padding: 14, display: 'flex', flexDirection: 'column', gap: 14 }}>
           {!node ? (
             <div>
-              <p style={{ fontSize: 12, color: 'var(--q-fg)', margin: '0 0 8px', fontWeight: 600 }}>{phase === 'ready' ? (selectMode ? 'Click any element in the preview' : 'Browse mode') : ''}</p>
+              <p style={{ fontSize: 12, color: 'var(--q-fg)', margin: '0 0 8px', fontWeight: 600 }}>{phase === 'ready' ? (selectMode ? (narrow ? 'Tap any element in the preview' : 'Click any element in the preview') : 'Browse mode') : ''}</p>
               {phase === 'ready' && (
                 <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.6 }}>
-                  {selectMode
+                  {selectMode && narrow
+                    ? <>Tap an element to select it — its text, design, order and AI changes appear here. Changes are saved as a <b style={{ color: 'var(--q-acc-text)' }}>draft</b> — Publish makes them live.</>
+                    : selectMode
                     ? <>Click to select · double-click a text to rewrite it · switch Desktop / Tablet / Phone above to style each screen size. Changes are saved as a <b style={{ color: 'var(--q-acc-text)' }}>draft</b> — Publish makes them live.</>
                     : <>The store works normally (links, menus). Switch to <b style={{ color: 'var(--q-acc-text)' }}>Select</b> to edit elements.</>}
                 </p>

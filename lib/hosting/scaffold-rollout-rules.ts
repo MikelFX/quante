@@ -16,8 +16,9 @@ export interface RolloutDeploymentRow {
   domain: string | null
   url: string | null
   /**
-   * 'production' | 'preview' | 'maintenance' | 'staged' (draft build, domains not
-   * assigned — counts as a preview until promoted); null/undefined on pre-migration rows.
+   * 'production' | 'maintenance' | 'staged' (draft build, domains not assigned — not
+   * live until promoted); 'preview' on rows from before 2026-12-07 (the removed true
+   * Vercel previews, never live); null/undefined on pre-migration rows.
    */
   target?: string | null
   /** When a staged build was promoted to production (migration-draft-publish.sql). */
@@ -56,12 +57,13 @@ function isVercelAppHost(host: string): boolean {
   return host === 'vercel.app' || host.endsWith('.vercel.app')
 }
 
-export type DeploymentKind = 'production' | 'preview' | 'maintenance' | 'ambiguous'
+/** 'draft' = a build that never served the store's domains (staged, legacy preview, unknown). */
+export type DeploymentKind = 'production' | 'draft' | 'maintenance' | 'ambiguous'
 
 /**
  * What a deployments row is.
  *   - `target` set (rows written since migration-scaffold-version.sql) → exactly that
- *     (an unknown value counts as a preview).
+ *     (any other value — 'staged', a legacy 'preview', anything unknown — is a draft).
  *   - legacy rows without `target`:
  *       domain recorded (Push to Live, production auto-deploys, restore) → production;
  *       URL on a public store host (not *.vercel.app — the only non-vercel.app URLs the
@@ -77,7 +79,7 @@ export type DeploymentKind = 'production' | 'preview' | 'maintenance' | 'ambiguo
 export function classifyDeploymentRow(row: RolloutDeploymentRow): DeploymentKind {
   if (row.target === 'production') return 'production'
   if (row.target === 'maintenance') return 'maintenance'
-  if (row.target) return 'preview'
+  if (row.target) return 'draft'
   if (row.domain) return 'production'
   const host = hostOf(row.url)
   if (!host || isVercelAppHost(host)) return 'ambiguous'

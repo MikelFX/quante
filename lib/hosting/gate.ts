@@ -36,8 +36,9 @@
 //
 // Callers that auto-deploy (iterate / fix / redeploy / restore) must additionally
 // require `everLive` before deploying to production — only an explicit Push to Live
-// (/api/deploy) may take a store live for the first time. Everything else uses a
-// true preview deploy (createVercelPreviewDeploy).
+// (/api/deploy, "Q-LIVE") may take a store live for the first time. Everything else is
+// a draft build (lib/hosting/draft-build.ts: staged, domains not assigned) — there are
+// no Vercel preview deployments since 2026-12-07.
 //
 // Fails closed: if the lookup errors, production deploys are refused.
 

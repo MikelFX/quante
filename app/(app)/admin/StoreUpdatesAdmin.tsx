@@ -1,7 +1,7 @@
 'use client'
 
 // Admin → Store updates: the automatic store scaffold rollout
-// (/api/admin/scaffold-rollout, lib/hosting/scaffold-rollout.ts). Preview (dry run)
+// (/api/admin/scaffold-rollout, lib/hosting/scaffold-rollout.ts). Check (dry run)
 // first, then update. The daily cron (/api/cron/scaffold-rollout) does the same in
 // batches of 15.
 
@@ -50,8 +50,8 @@ export function StoreUpdatesAdmin() {
   const [partial, setPartial] = useState(false)
   const [migrationPending, setMigrationPending] = useState(false)
   const [loadingSummary, setLoadingSummary] = useState(false)
-  const [busy, setBusy] = useState<null | 'preview' | 'update'>(null)
-  const [preview, setPreview] = useState<{ stores: StoreRow[]; skipped: StoreRow[]; more: boolean } | null>(null)
+  const [busy, setBusy] = useState<null | 'check' | 'update'>(null)
+  const [dryRunResult, setDryRunResult] = useState<{ stores: StoreRow[]; skipped: StoreRow[]; more: boolean } | null>(null)
   const [results, setResults] = useState<ResultRow[] | null>(null)
   // Stores the update run did not reach (its time budget ran out) — run again for them.
   const [notStarted, setNotStarted] = useState<string[]>([])
@@ -78,12 +78,12 @@ export function StoreUpdatesAdmin() {
   useEffect(() => { void loadSummary() }, [loadSummary])
 
   async function run(dryRun: boolean) {
-    setBusy(dryRun ? 'preview' : 'update')
+    setBusy(dryRun ? 'check' : 'update')
     setError(null)
     if (!dryRun) { setResults(null); setNotStarted([]) }
     try {
       // Update exactly the stores the dry run listed (what you saw is what gets deployed).
-      const projectIds = !dryRun && preview ? preview.stores.slice(0, limit).map((s) => s.projectId) : undefined
+      const projectIds = !dryRun && dryRunResult ? dryRunResult.stores.slice(0, limit).map((s) => s.projectId) : undefined
       const res = await fetch('/api/admin/scaffold-rollout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -93,11 +93,11 @@ export function StoreUpdatesAdmin() {
       if (!res.ok) { setError(data.error ?? `Request failed (${res.status})`); return }
       if (data.migrationPending) setMigrationPending(true)
       if (dryRun) {
-        setPreview({ stores: data.stores ?? [], skipped: data.skipped ?? [], more: !!data.more })
+        setDryRunResult({ stores: data.stores ?? [], skipped: data.skipped ?? [], more: !!data.more })
       } else {
         setResults(data.results ?? [])
         setNotStarted(Array.isArray(data.notStarted) ? data.notStarted : [])
-        setPreview(null)
+        setDryRunResult(null)
         void loadSummary()
       }
     } catch {
@@ -185,30 +185,30 @@ export function StoreUpdatesAdmin() {
             />
           </label>
           <button onClick={() => void run(true)} disabled={busy !== null || migrationPending} style={btn(false, busy !== null || migrationPending)}>
-            {busy === 'preview' ? 'Checking…' : 'Preview (dry run)'}
+            {busy === 'check' ? 'Checking…' : 'Check (dry run)'}
           </button>
           <button
             onClick={() => void run(false)}
-            disabled={busy !== null || migrationPending || !preview || preview.stores.length === 0}
-            style={btn(true, busy !== null || migrationPending || !preview || preview.stores.length === 0)}
-            title={!preview ? 'Run a dry run first' : undefined}
+            disabled={busy !== null || migrationPending || !dryRunResult || dryRunResult.stores.length === 0}
+            style={btn(true, busy !== null || migrationPending || !dryRunResult || dryRunResult.stores.length === 0)}
+            title={!dryRunResult ? 'Run a dry run first' : undefined}
           >
-            {busy === 'update' ? 'Updating…' : `Update ${preview ? Math.min(preview.stores.length, limit) : 0} stores`}
+            {busy === 'update' ? 'Updating…' : `Update ${dryRunResult ? Math.min(dryRunResult.stores.length, limit) : 0} stores`}
           </button>
         </div>
 
         {error && <p style={{ fontSize: 12, color: 'var(--q-danger-text)', margin: 0 }}>{error}</p>}
 
-        {preview && (
+        {dryRunResult && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <p style={{ fontSize: 12, color: 'var(--q-fg3)', margin: 0 }}>
-              {preview.stores.length === 0 ? 'No outdated stores to update.' : `${preview.stores.length} store${preview.stores.length !== 1 ? 's' : ''} would be updated${preview.more ? ' (more after this batch)' : ''}:`}
+              {dryRunResult.stores.length === 0 ? 'No outdated stores to update.' : `${dryRunResult.stores.length} store${dryRunResult.stores.length !== 1 ? 's' : ''} would be updated${dryRunResult.more ? ' (more after this batch)' : ''}:`}
             </p>
-            {preview.stores.length > 0 && storeTable(preview.stores, false)}
-            {preview.skipped.length > 0 && (
+            {dryRunResult.stores.length > 0 && storeTable(dryRunResult.stores, false)}
+            {dryRunResult.skipped.length > 0 && (
               <>
                 <p style={{ fontSize: 12, color: 'var(--q-fg3)', margin: '6px 0 0' }}>Skipped:</p>
-                {storeTable(preview.skipped, true)}
+                {storeTable(dryRunResult.skipped, true)}
               </>
             )}
           </div>

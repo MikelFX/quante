@@ -1,15 +1,15 @@
 // One store generation, end to end: Claude streams the store code into generation_jobs
 // (checkpointed), the files are filtered and saved as a project + code version, and a
-// validation preview deploy starts. Server-only. Runs inside next/server after() — started
+// draft build starts. Server-only. Runs inside next/server after() — started
 // by POST /api/quante/generate (one store) and by the Agency batch runner (lib/generation/batch.ts).
 // Moved here unchanged from app/api/quante/generate/route.ts (route files may only export
 // handlers), so both callers share exactly the same pipeline.
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { anthropic, MODELS, SYSTEM_PROMPT_CODE_GENERATION } from '@/lib/claude'
-import { createVercelPreviewDeploy, ensureProjectVercel, summarizeDeploymentFailure } from '@/lib/hosting/vercel'
-import { buildStoreFiles, filterAiStoreFiles, SCAFFOLD_VERSION } from '@/lib/store-template/build'
+import { ensureProjectVercel, summarizeDeploymentFailure } from '@/lib/hosting/vercel'
+import { createDraftBuild } from '@/lib/hosting/draft-build'
+import { buildStoreFiles, filterAiStoreFiles } from '@/lib/store-template/build'
 import { withTokenClasses } from '@/lib/store-template/style-codemod'
-import { insertDeploymentRow } from '@/lib/hosting/deployments'
 import { activeProjectLimit, getUserRecord } from '@/lib/tier'
 import {
   AI_FILTER_PROMPT_NOTE,
@@ -41,7 +41,7 @@ const REFUND_REASON = 'generation_failed'
 // ceiling) or whatever the target primary actually supports.
 const MAX_TOKENS = 128000
 // Abort Claude at 270s — leaves 30s for the after()-scheduled save/cleanup (parseCodeOutput,
-// code_versions insert, preview deploy kickoff; credits are debited up front in POST) to finish before Vercel's hard
+// code_versions insert, draft build kickoff; credits are debited up front in POST) to finish before Vercel's hard
 // 300s maxDuration cap kills the function instance mid-write. This is deliberately pushed to
 // the safe ceiling on Pro (300s cap) rather than the previous 240s — the extra 30s inside
 // Claude's stream is a meaningful buffer for the primary 128k-output opus 4.7 run.
@@ -477,7 +477,7 @@ export async function runGeneration(params: RunParams): Promise<void> {
     codeSaved = true
 
     // Work is durably saved as of this point (code_versions row exists). Record that on
-    // the job immediately — the preview deploy below can still fail
+    // the job immediately — the draft build below can still fail
     // independently without losing the generated code, and status only flips to
     // 'completed' once this whole function returns (see the outer try/catch), but
     // code_version_id/files/summary being populated here means a client that times out
@@ -507,26 +507,21 @@ export async function runGeneration(params: RunParams): Promise<void> {
     // up on this version, /api/credits/refund maps the version back to this job's debit.
     await supabaseAdmin.from('projects').update({ updated_at: new Date().toISOString() }).eq('id', projectId)
 
-    // Validation-only deploy (free, no credit debit, NOT the real "go live" deploy).
+    // Draft build (free, no credit debit, NOT the real "go live" deploy).
     //
-    // Fix (2026-08-07): this used to call createPreviewDeployment(), which despite its
-    // name deploys with target: 'production' AND attaches the store's public subdomain
-    // (see lib/hosting/vercel.ts). That meant every first-time generation silently did a
-    // full *production* Vercel build and made the subdomain publicly reachable — before
-    // the merchant ever clicked "Push to Live". StudioClient then always hides that
-    // deployment's result behind the "Push to Live" screen (see showPushToLive in
-    // StudioClient.tsx) and, when the user actually clicks it, /api/deploy runs a SECOND,
-    // completely redundant production build of the identical files — the only one that's
-    // properly wired up with QUANTE_API_KEY, the hosting trial timer, and the real credit
-    // debit. Net effect: two full production builds back-to-back for one generation.
+    // History: until 2026-08-07 this went to production AND attached the store's public
+    // subdomain before the merchant ever clicked "Push to Live"; until 2026-12-07 it was a
+    // true Vercel preview, which ran without the store's env vars behind Vercel's
+    // deployment protection — the Studio could not show it, so the owner only saw the
+    // store after "Production". Now it is a draft (lib/hosting/draft-build.ts: staged,
+    // production target, domains not assigned): it runs exactly like the store will on
+    // Q-LIVE, the Studio shows it, and nothing reaches the store's domains until Push to
+    // Live (/api/deploy — still the one and only first production deploy, domain attach
+    // and hosting-trial start).
     //
-    // This step still needs to exist — its deploymentId feeds startLogStreaming() in
-    // StudioClient, which is how build errors are caught and the self-healing auto-fix
-    // loop (autoFixAttempts) gets triggered *before* the user ever sees a failure. So
-    // instead of removing it, it now uses createVercelPreviewDeploy() — a true Vercel
-    // preview build: no target: 'production', no domain attach, no public subdomain
-    // exposure. /api/deploy (Push to Live) is unchanged and remains the one and only
-    // production deployment + domain attach + credit debit.
+    // Its deploymentId feeds startLogStreaming() in StudioClient, which is how build
+    // errors are caught and the self-healing auto-fix loop (autoFixAttempts) gets
+    // triggered *before* the user ever sees a failure.
     await setPhase('validating_build')
 
     let deploymentId: string | null = null
@@ -539,7 +534,7 @@ export async function runGeneration(params: RunParams): Promise<void> {
 
     try {
       const { data: projectRow } = await supabaseAdmin
-        .from('projects').select('name').eq('id', projectId).single()
+        .from('projects').select('name, hosting_trial_ends_at').eq('id', projectId).single()
 
       // Deployment name only — the Vercel project is resolved by our project id, never by
       // name (name lookups used to resolve to another tenant's Vercel project).
@@ -548,35 +543,28 @@ export async function runGeneration(params: RunParams): Promise<void> {
 
       const allFiles = buildStoreFiles(output.files)
 
-      const result = await createVercelPreviewDeploy(
+      const result = await createDraftBuild({
+        projectId: projectId as string,
+        userId,
         vercelProjectId,
-        allFiles.map((f) => ({ path: f.path, data: f.content, encoding: f.encoding ?? 'utf-8' })),
-        slug,
-      )
+        name: slug,
+        files: allFiles.map((f) => ({ path: f.path, data: f.content, encoding: f.encoding ?? 'utf-8' })),
+        // everLive = hosting_trial_ends_at is set (lib/hosting/gate.ts). A brand-new
+        // project never is; a lookup failure only means the env is written again.
+        everLive: !!(projectRow as { hosting_trial_ends_at?: string | null } | null)?.hosting_trial_ends_at,
+        version: { id: version.id, version_no: nextVersionNo },
+        versionId: version.id,
+        logTag: 'generate:bg',
+      })
       deploymentId = result.deploymentId
       previewUrl = result.url
-
-      await insertDeploymentRow({
-        project_id: projectId as string,
-        user_id: userId,
-        vercel_project_id: vercelProjectId,
-        vercel_deployment_id: deploymentId,
-        status: 'building',
-        url: previewUrl.startsWith('https://') ? previewUrl : `https://${previewUrl}`,
-        domain: null,
-        version: nextVersionNo,
-        version_id: version.id,
-        code_version_id: version.id,
-        target: 'preview',
-        scaffold_version: SCAFFOLD_VERSION,
-      })
     } catch (err) {
       // Log FULL detail (status, response body, SDK message) — not just err.message — so a
       // silent Vercel 4xx/5xx that used to just say "(non-fatal)" is diagnosable from the
       // server logs alone. summarizeDeploymentFailure() pulls the useful fields off Vercel
       // SDK errors, fetch failures, and our own assertDeploymentResult throw.
       const summary = summarizeDeploymentFailure(err)
-      console.error('[generate:bg] preview deployment failed:', {
+      console.error('[generate:bg] draft build failed:', {
         ...summary,
         stack: err instanceof Error ? err.stack : undefined,
       })

@@ -1,17 +1,13 @@
 import { auth } from '@clerk/nextjs/server'
 import { NextResponse } from 'next/server'
-import { randomUUID } from 'crypto'
 import { supabaseAdmin } from '@/lib/supabase/admin'
-import { buildStoreFiles, toStoreSlug, SCAFFOLD_VERSION } from '@/lib/store-template/build'
-import { CREDIT_COSTS } from '@/lib/config'
-import { debitUnlessAgency, refundDebit } from '@/lib/credits'
+import { buildStoreFiles, SCAFFOLD_VERSION } from '@/lib/store-template/build'
 import { getOwnedProject } from '@/lib/auth/project'
 import { getHostingGate, hasUsedHostingTrial, claimHostingTrial, releaseHostingTrial } from '@/lib/hosting/gate'
 import {
   ensureProjectVercel,
   getOrClaimStoreSlug,
   createDeployment,
-  createVercelPreviewDeploy,
   getDeploymentStatus,
   getBuildError,
   attachDomain,
@@ -23,15 +19,16 @@ import { platformApiUrl, ensureStoreApiKey, setStoreConnectionEnv } from '@/lib/
 
 export const maxDuration = 60
 
-// Deploy is gated on an active hosting plan (a 30-day trial on the user's first
-// live store only — once per user, audit R7 — then a hosting_subscriptions row with status
-// 'active' or 'trialing'), not on a credit balance — see getHostingGate
-// below. Users without a plan hit the existing 402 SUBSCRIPTION_REQUIRED
-// upsell path; users with a plan pay 0 credits per deploy. Preview deploy
-// stays at 2 credits (short-lived preview URL, no subdomain, used for
-// validation without touching the live store).
-const PREVIEW_DEPLOY_COST = CREDIT_COSTS.preview_deploy
-const BILLING_HOLD_MESSAGE = 'Your account is on hold after a payment dispute — contact support.'
+// Q-LIVE (Push to Live) is gated on an active hosting plan (a 30-day trial on the user's
+// first live store only — once per user, audit R7 — then a hosting_subscriptions row with
+// status 'active' or 'trialing'), not on a credit balance — see getHostingGate below.
+// Users without a plan hit the existing 402 SUBSCRIPTION_REQUIRED upsell path; users
+// with a plan pay 0 credits per deploy.
+//
+// There is no preview deploy any more (removed 2026-12-07, owner: the paid "Preview"
+// never showed the store — Vercel previews ran without the store's env vars behind
+// Vercel's login). Every not-live build is a draft (lib/hosting/draft-build.ts) that the
+// Studio shows; this route only puts a store on Q-LIVE.
 
 const TRIAL_MS = 30 * 24 * 60 * 60 * 1000
 
@@ -93,7 +90,7 @@ async function releaseTrialIfFirstLiveDeployFailed(
   deploymentId: string,
 ): Promise<void> {
   try {
-    if (!row.domain || !row.created_at) return // preview rows carry no domain
+    if (!row.domain || !row.created_at) return // draft (staged) rows carry no domain
     const project = await getOwnedProject<{
       id: string
       hosting_trial_ends_at: string | null
@@ -139,9 +136,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 })
   }
   const projectId = body.projectId
-  const type = body.type ?? 'production'
   if (!projectId) return NextResponse.json({ error: 'projectId required' }, { status: 400 })
-  if (type !== 'preview' && type !== 'production') {
+  // `type` is optional and may only say 'production' (older clients send it).
+  if (body.type !== undefined && body.type !== 'production') {
     return NextResponse.json({ error: 'Invalid deploy type' }, { status: 400 })
   }
 
@@ -149,80 +146,7 @@ export async function POST(request: Request) {
   const project = await getOwnedProject<{ id: string; name: string | null }>(projectId, userId, 'id, name')
   if (!project) return NextResponse.json({ error: 'Project not found' }, { status: 404 })
 
-  // ── Preview deploy path (2 credits, unique Vercel URL, no subdomain) ──────────
-  if (type === 'preview') {
-    const { data: version } = await supabaseAdmin
-      .from('code_versions').select('id, files, version_no').eq('project_id', project.id).eq('user_id', userId)
-      .order('created_at', { ascending: false }).limit(1).maybeSingle()
-    if (!version) return NextResponse.json({ error: 'No generated store found.' }, { status: 404 })
-
-    // Deployment *name* only (no subdomain is attached to a preview). Never derived
-    // from AI-written data/config.ts.
-    const deploymentName = toStoreSlug(project.name ?? '') || 'store'
-
-    // SECURITY (audit #35): debit atomically BEFORE the Vercel build so concurrent
-    // requests can't each pass a stale balance check; refund if the build never starts.
-    const debitRef = randomUUID()
-    const debit = await debitUnlessAgency(userId, PREVIEW_DEPLOY_COST, 'preview_deploy', debitRef)
-    if (!debit.ok) {
-      if (debit.error === 'insufficient_credits') {
-        return NextResponse.json(
-          { error: `Insufficient credits. Need ${PREVIEW_DEPLOY_COST}, have ${debit.balance ?? 0}.` },
-          { status: 402 },
-        )
-      }
-      if (debit.error === 'billing_hold') {
-        return NextResponse.json({ error: BILLING_HOLD_MESSAGE, code: 'billing_hold' }, { status: 402 })
-      }
-      return NextResponse.json({ error: 'Could not reserve credits. Please try again.' }, { status: 503 })
-    }
-    const refund = () => refundDebit(userId, debitRef, 'preview_deploy', 'preview_deploy_failed')
-
-    let vercelProjectId: string
-    try {
-      vercelProjectId = await ensureProjectVercel(project.id)
-    } catch (err) {
-      console.error('[deploy/preview] ensureProjectVercel failed:', err)
-      await refund()
-      return NextResponse.json({ error: 'Failed to provision hosting project.' }, { status: 500 })
-    }
-
-    let files
-    try { files = buildStoreFiles(version.files as Record<string, string>) }
-    catch (err) {
-      console.error('[deploy/preview] buildStoreFiles failed:', err)
-      await refund()
-      return NextResponse.json({ error: 'Failed to build store files.' }, { status: 500 })
-    }
-
-    let deploymentId: string, previewUrl: string
-    try {
-      const r = await createVercelPreviewDeploy(
-        vercelProjectId,
-        files.map((f) => ({ path: f.path, data: f.content, encoding: f.encoding ?? 'utf-8' })),
-        deploymentName,
-      )
-      deploymentId = r.deploymentId
-      previewUrl = r.url
-    } catch (err) {
-      console.error('[deploy/preview] createVercelPreviewDeploy failed:', err)
-      await refund()
-      return NextResponse.json({ error: 'Failed to start preview deployment.' }, { status: 500 })
-    }
-
-    const { error: previewInsertErr } = await insertDeploymentRow({
-      project_id: project.id, user_id: userId,
-      vercel_project_id: vercelProjectId, vercel_deployment_id: deploymentId,
-      status: 'building', url: previewUrl, domain: null,
-      version: version.version_no, code_version_id: version.id,
-      target: 'preview', scaffold_version: SCAFFOLD_VERSION,
-    })
-    if (previewInsertErr) console.error('[deploy/preview] failed to insert deployment row:', previewInsertErr)
-
-    return NextResponse.json({ deploymentId, previewUrl, type: 'preview' })
-  }
-
-  // ── Production (Push to Live) ────────────────────────────────────────────────
+  // ── Q-LIVE (Push to Live) ────────────────────────────────────────────────────
   // SECURITY (audit #7/#16): one shared gate — trial, subscription, Agency plan and
   // suspension. Fails closed on lookup errors.
   const gate = await getHostingGate(project.id)
@@ -505,7 +429,7 @@ export async function GET(request: Request) {
     const domain = row.domain as string | null
     let finalUrl = vercelStatus.url ?? row.url
 
-    // Only attach domain for production deploys (preview deploys have domain = null)
+    // Only attach domain for Q-LIVE deploys (drafts have domain = null)
     // Always use subdomain URL once domain is added — verified=false just means DNS
     // isn't confirmed yet, Vercel starts routing once propagation completes.
     // SECURITY (audit #38): attachDomain already treats "already on THIS project" as

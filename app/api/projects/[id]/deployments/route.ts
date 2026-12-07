@@ -20,6 +20,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     .select('id, vercel_deployment_id, status, url, domain, custom_domain, custom_domain_verified, version, created_at')
     .eq('project_id', projectId)
     .eq('user_id', userId)
+    // Legacy true previews (target 'preview', before 2026-12-07) never rendered in the
+    // Studio — skip them, so a store without a draft yet offers "Rebuild" instead.
+    .or('target.is.null,target.neq.preview')
     .order('created_at', { ascending: false })
     .limit(5)
 

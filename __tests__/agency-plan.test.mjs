@@ -30,7 +30,6 @@ test('every other store-work charge skips Agency', () => {
     'app/api/quante/vision/route.ts',
     'app/api/quante/image-suggest/route.ts',
     'app/api/projects/[id]/insights/route.ts',
-    'app/api/deploy/route.ts',
     'app/api/quante/section/route.ts',
     'app/api/quante/custom-component/route.ts',
   ]) {
@@ -38,6 +37,11 @@ test('every other store-work charge skips Agency', () => {
     assert.match(s, /debitUnlessAgency\(/, `${f} uses debitUnlessAgency`)
     assert.doesNotMatch(s, /await debitCredits\(/, `${f} still debits Agency`)
   }
+})
+
+test('Q-LIVE (/api/deploy) charges no credits at all — the paid preview deploy is gone', () => {
+  const s = src('app/api/deploy/route.ts')
+  assert.doesNotMatch(s, /debitUnlessAgency\(|debitCredits\(/)
 })
 
 test('Qads is included for Agency with a daily cap on renders', () => {

@@ -31,7 +31,7 @@ import { getHostingGate } from '@/lib/hosting/gate'
 import {
   HOSTING_ROOT_DOMAIN,
   attachDomain,
-  createPreviewDeployment,
+  createLiveDeployment,
   ensureProjectVercel,
   getBuildError,
   getDeploymentStatus,
@@ -151,7 +151,7 @@ async function loadProject(projectId: string): Promise<RolloutProject | null> {
 
 async function loadDeploymentRows(projectId: string): Promise<RolloutDeploymentRow[]> {
   // Only rows that can be (or become) the live build: production + legacy rows of
-  // unknown target. Draft ('staged') and preview builds are excluded so a run of
+  // unknown target. Drafts ('staged', legacy 'preview') are excluded so a run of
   // unpublished chat edits can't push the live row out of the lookback window.
   const query = (columns: string) => supabaseAdmin
     .from('deployments')
@@ -233,6 +233,13 @@ async function applySettledState(
   }
 }
 
+// Legacy rows only: a pre-target-migration row that Vercel reports as not
+// production-target was one of the true previews Quante made until 2026-12-07 (no
+// build is created that way any more). Its row is marked with that historical value,
+// which every reader treats as "never live" (classifyDeploymentRow → 'draft'). Never
+// 'staged': Publish promotes staged rows.
+const LEGACY_PREVIEW_TARGET = 'preview'
+
 /**
  * Legacy rows (no `target`) with domain null and a raw *.vercel.app URL are either true
  * previews or production builds whose subdomain attach failed. When one is newer than
@@ -250,11 +257,11 @@ async function resolveAmbiguousRows(projectId: string, rows: RolloutDeploymentRo
     let target: string
     try {
       const status = await getDeploymentStatus(r.vercel_deployment_id as string)
-      target = status.target === 'production' ? 'production' : 'preview'
+      target = status.target === 'production' ? 'production' : LEGACY_PREVIEW_TARGET
     } catch (err) {
       if (vercelStatusCode(err) === 404) {
         // Gone from Vercel — can't be what the store serves. In memory only.
-        resolved.set(r.id, 'preview')
+        resolved.set(r.id, LEGACY_PREVIEW_TARGET)
         continue
       }
       throw new LookupError(`Vercel target of ${r.vercel_deployment_id}: ${(err as Error)?.message ?? err}`)
@@ -725,7 +732,7 @@ export async function updateStoreScaffold(
     const quanteApiKey = await ensureStoreApiKey(projectId, project.user_id)
     await setStoreConnectionEnv(vercelProjectId, projectId, appUrl, quanteApiKey)
 
-    const result = await createPreviewDeployment(
+    const result = await createLiveDeployment(
       vercelProjectId,
       files.map((f) => ({ path: f.path, data: f.content, encoding: f.encoding ?? 'utf-8' })),
       slug,
