@@ -224,7 +224,7 @@ test('the cubes are dealt the same on every visit and keep out of the text\'s wa
     assert.ok([0, 1, 2].includes(c.kind))
     assert.ok(near(Math.hypot(...c.axis), 1, 1e-9))
     assert.ok(c.y >= 0 && c.y <= C.LAYERS[c.layer].loop)
-    assert.ok(Math.abs(c.spin) >= 0.04 && Math.abs(c.spin) <= 0.2, 'slow')
+    assert.ok(Math.abs(c.spin) >= 0.06 && Math.abs(c.spin) <= 0.26, 'slow')
     if (c.layer === 1) assert.ok(Math.abs(c.x) >= 0.3, 'sharp cubes stay off the middle column')
     if (c.layer === 2) {
       assert.ok(Math.abs(c.x) >= 0.72, 'big blurred ones stay at the sides')
@@ -273,8 +273,12 @@ test('scrolling passes the cubes by, the near ones faster, and every layer loops
   // the pointer leans the view a little; near cubes answer more
   const lean = (layer) => { const c = cubes.find((q) => q.layer === layer); return Math.abs(C.cubePose(c, 0, 0, 1, 0).x - C.cubePose(c, 0, 0, 0, 0).x) }
   assert.ok(lean(2) > lean(0) && lean(2) < 0.1)
-  // they turn with time
+  // they turn with time, rise by themselves and tumble with the scroll
   assert.notEqual(C.cubePose(cubes[0], 1, 0).angle, C.cubePose(cubes[0], 2, 0).angle)
+  const mid = cubes.find((q) => q.layer === 1 && q.y > 0.5 && q.y < C.LAYERS[1].loop - 0.5)
+  const rose = C.cubePose(mid, 1 + 2 * Math.PI / mid.bobSpeed, 0).y - C.cubePose(mid, 1, 0).y
+  assert.ok(near(rose, 2 * C.LAYERS[1].rise * 2 * Math.PI / mid.bobSpeed, 0.02))
+  assert.notEqual(C.cubePose(cubes[0], 1, 0, 0, 0, 0.3).angle, C.cubePose(cubes[0], 1, 0).angle)
 })
 
 test('the cube mesh is closed, rounded and faces outwards', () => {
@@ -564,12 +568,16 @@ test('scrolling stays smooth: nothing redraws because the page scrolls', async (
   for (const f of ['../app/qads/QadsCommunityWall.tsx', '../app/qads/QadsShowcase.tsx', '../app/qads/QadsResults.tsx']) assert.doesNotMatch(read(f), /data-liquid-hold/, f)
   // far from the view a stage gives its canvas memory back (long pages hold many headings)
   assert.match(engine, /else this\.release\(\)/)
-  // the studio: no scroll parallax, still while scrolling, ~30 fps at rest, one picture on touch
-  assert.doesNotMatch(studio, /window\.scrollY \/ vh/)
-  assert.match(studio, /const scroll = 0/)
-  assert.match(studio, /if \(dirty \|\| \(!calm && !scrolling && now - drewAt >= gap\)\) draw\(now, scrolling\)/)
+  // the studio is always alive (owner 2026-12-07: „pozadí je nehybné“) but cheap: ~30 fps on a
+  // desktop, ~25 at pixel ratio 1 on touch, the scroll eased (never read from the layout), the
+  // wordmark measured a few times a second, still only with animations off / reduced motion
+  assert.match(studio, /if \(dirty \|\| \(!calm && now - drewAt >= gap\)\) draw\(now\)/)
   assert.match(studio, /const FRAME_MS = 30/)
-  assert.match(studio, /const still = \(\) => coarse \|\| /)
+  assert.match(studio, /const FRAME_MS_TOUCH = 40/)
+  assert.match(studio, /coarse \? 1 : 2, window\.devicePixelRatio/)
+  assert.match(studio, /sc \+ \(goal - sc\) \* ease\(/)
+  assert.match(studio, /now - aimAt > AIM_MS/)
+  assert.match(studio, /const still = \(\) => document\.documentElement\.dataset\.motion === 'off'/)
   // the light stands where the wordmark is at the top of the page: the same at any scroll
   assert.match(studio, /const y = r\.top \+ window\.scrollY \+ r\.height \/ 2/)
   // a phone's toolbar sliding away resizes nothing
