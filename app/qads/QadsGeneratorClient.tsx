@@ -18,7 +18,7 @@
 // prefilled). /qads?mode=character[&c=<traits>] opens Character (the website's launch panel links
 // there), /qads?mode=plan[&project=<id>] opens Plan (the Dashboard's store cards link there).
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useUser } from '@clerk/nextjs'
 import { ArrowRight, AtSign, ChevronDown, Image as ImageIcon, ImagePlus, Plus, SlidersHorizontal, Video, X } from 'lucide-react'
@@ -27,9 +27,8 @@ import { SiteFooter } from '@/components/SiteFooter'
 import { QADS_STYLES, type QadsStyleId } from '@/lib/qads/styles'
 import { computeGeneratorCost, type HiggsfieldOutputKind, type VideoQuality } from '@/lib/qads/pricing'
 import { AGENCY_FAIR_USE, CREDIT_COSTS } from '@/lib/config'
-import { ParticleMode } from '@ad/ui/particles'
 import { QadsCommunityWall } from './QadsCommunityWall'
-import { QadsHeroFan, QadsStyleGallery, STYLE_THUMB } from './QadsShowcase'
+import { QadsHeroFan, QadsStyleGallery, STYLE_THUMB, useStill } from './QadsShowcase'
 import { QadsTiktoker } from './QadsTiktoker'
 import { QadsPlan } from './QadsPlan'
 import { traitsFromParam, traitsToParam, type CharacterTraits } from '@/lib/qads/tiktoker'
@@ -38,8 +37,12 @@ import type { MusicBed, VoiceLanguage } from '@/lib/qads/voice/model'
 import { useQadsVoices, VoiceOptions } from './QadsVoice'
 import { HistoryPanel, ResultsPanel, ResultsPending, type Format, type GenerationDetail, type GenerationSummary, type Language } from './QadsResults'
 import { Field, Seg } from './QadsKit'
+import { LiquidStage } from './liquid/LiquidStage'
+import { QadsBackdrop } from './QadsBackdrop'
+import { QadsGlassLight } from './QadsGlassLight'
 import './qads.css'
 import './qads-panels.css'
+import './qads-liquid.css'
 
 // ─── Types ──────────────────────────────────────────────────────────
 
@@ -126,6 +129,11 @@ function nameFromBrief(brief: string): string {
 
 type MenuId = 'product'
 type Mode = 'ads' | 'tiktoker' | 'plan'
+// The glide of the page when the mode changes, and how long the fan takes to fade out of Ad
+// (qads-liquid.css: .qx-fan.leaving).
+const GLIDE_MS = 520
+const FAN_LEAVE_MS = 280
+const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 const TIKTOKER_DRAFT_KEY = 'qads:tiktoker:v1'
 
@@ -163,6 +171,13 @@ export function QadsGeneratorClient() {
   const textRef = useRef<HTMLTextAreaElement | null>(null)
   const boxRef = useRef<HTMLElement | null>(null)
   const resultsRef = useRef<HTMLElement | null>(null)
+  // Only Ad has the fan, so changing the mode moves the wordmark and everything under it. The page
+  // glides there instead of jumping (transform only), and the fan fades on its way out.
+  const still = useStill()
+  const mainRef = useRef<HTMLElement | null>(null)
+  const switchRef = useRef<HTMLDivElement | null>(null)
+  const glideFrom = useRef<number | null>(null)
+  const [fanLeaving, setFanLeaving] = useState(false)
 
   // Restore a draft: the form saved before login, or a partial one handed over by Qgent in the
   // Studio (product name, description, store, language) — merged over the defaults.
@@ -208,6 +223,13 @@ export function QadsGeneratorClient() {
   }, [])
 
   const switchMode = (next: Mode) => {
+    if (next !== mode && !still) {
+      glideFrom.current = switchRef.current?.getBoundingClientRect().top ?? null
+      if (mode === 'ads') {
+        setFanLeaving(true)
+        window.setTimeout(() => setFanLeaving(false), FAN_LEAVE_MS)
+      }
+    }
     setMode(next)
     const url = new URL(window.location.href)
     url.searchParams.delete('c')
@@ -217,6 +239,20 @@ export function QadsGeneratorClient() {
     else url.searchParams.delete('mode')
     window.history.replaceState(null, '', url.pathname + url.search)
   }
+
+  // Before paint: where the switch stood → where it stands now, played back as one glide of the
+  // page. Coming into Ad the fan itself stays where it belongs and the wordmark comes down onto it.
+  useBeforePaint(() => {
+    const from = glideFrom.current
+    glideFrom.current = null
+    const main = mainRef.current, sw = switchRef.current
+    if (from === null || !main || !sw || typeof main.animate !== 'function') return
+    const d = from - sw.getBoundingClientRect().top
+    if (Math.abs(d) < 2) return
+    const timing = { duration: GLIDE_MS, easing: 'cubic-bezier(.2, .85, .25, 1)' }
+    main.animate([{ transform: `translate3d(0, ${d}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }], timing)
+    main.querySelector('.qx-fan:not(.leaving)')?.animate([{ transform: `translate3d(0, ${-d}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }], timing)
+  }, [mode])
 
   // A style picked in the gallery: set it, bring the composer back into view and flash it.
   const pickStyle = (id: QadsStyleId) => {
@@ -554,22 +590,28 @@ export function QadsGeneratorClient() {
 
   // ─── Render ──
   return (
-    <div className="qnt-public qp-dark qz" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      {/* The website's dot grid (root ParticleField) behind the page, as on every AssetraDigital page. */}
-      <ParticleMode mode="site" />
+    <div className="qnt-public qp-dark qz qzl" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      {/* Qads' own studio behind the page: light, rays, glass cubes (owner 2026-12-07). */}
+      <QadsBackdrop />
+      <QadsGlassLight />
       <PublicNav />
 
-      <main style={{ flex: 1, padding: '0 1.25rem', width: '100%' }}>
+      <main ref={mainRef} style={{ flex: 1, padding: '0 1.25rem', width: '100%' }}>
         <header className={'qz-hero' + (mode === 'ads' ? ' with-fan' : '')}>
-          {mode === 'ads' && <QadsHeroFan />}
-          {mode === 'ads'
-            ? <h1 className="qz-h1">An ad from <em>one photo.</em></h1>
-            : mode === 'plan'
-              ? <h1 className="qz-h1">Your next ads, <em>planned.</em></h1>
-              : <h1 className="qz-h1">Your product, <em>told by a creator.</em></h1>}
+          {/* Liquid metal (app/qads/liquid): the wordmark lies over the fan, the claim under it. Both
+              are real text; the wordmark is decoration, the claim is the page's heading. */}
+          <LiquidStage scene="hero" className="qz-stage">
+            {(mode === 'ads' || fanLeaving) && <QadsHeroFan leaving={mode !== 'ads'} />}
+            <p className="qz-word" data-liquid data-liquid-shear="0.2" aria-hidden="true">Qads</p>
+            {mode === 'ads'
+              ? <h1 className="qz-h1" data-liquid>An ad from <em>one photo.</em></h1>
+              : mode === 'plan'
+                ? <h1 className="qz-h1" data-liquid>Your next ads, <em>planned.</em></h1>
+                : <h1 className="qz-h1" data-liquid>Your product, <em>told by a creator.</em></h1>}
+          </LiquidStage>
         </header>
 
-        <div className="qt-switch three" role="tablist" aria-label="What to make">
+        <div ref={switchRef} className="qt-switch three" role="tablist" aria-label="What to make">
           <span className="qt-switch-glide" data-mode={mode} aria-hidden="true" />
           <button type="button" role="tab" aria-selected={mode === 'ads'} onClick={() => switchMode('ads')}>Ad</button>
           <button type="button" role="tab" aria-selected={mode === 'tiktoker'} onClick={() => switchMode('tiktoker')}>

@@ -12,6 +12,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { COMMUNITY_SEED, type WallMedia } from '@/content/qads/community-seed'
+import { LiquidStage } from './liquid/LiquidStage'
 import { fillWall, followQ, grainCells, groupPose, inFlight, landedAt, tilePose, wallLayout, ROWS, type WallLayout } from './wall-math'
 
 const GRAIN = 130 // height of the dissolving band, px
@@ -160,6 +161,7 @@ export function QadsCommunityWall() {
         const h = Math.min(1, Math.max(0, (q - 1.55) / 0.3))
         put(head, 'opacity', h.toFixed(3))
         put(head, 'transform', `translate3d(0, ${((1 - h) * 14).toFixed(1)}px, 0)`)
+        head.toggleAttribute('data-liquid-hold', h < 0.3)
       }
 
       const want: number[] = []
@@ -235,9 +237,10 @@ export function QadsCommunityWall() {
   return (
     <section ref={sectionRef} className={'qz-wall' + (still ? ' still' : '')} aria-labelledby="qz-wall-h" style={style}>
       <div ref={stageRef} className="qz-wall-stage">
-        <header ref={headRef} className="qz-wall-head">
+        {/* data-liquid-hold: the liquid heading waits until the script below has brought the heading in */}
+        <header ref={headRef} className="qz-wall-head" data-liquid-hold="">
           <p className="qz-wall-kicker">Community library</p>
-          <h2 id="qz-wall-h">Made with Qads</h2>
+          <LiquidStage><h2 id="qz-wall-h" data-liquid>Made with Qads</h2></LiquidStage>
           <p className="qz-wall-sub">Ads people made from a single product photo{shared.length ? ` — ${shared.length} shared so far` : ''}.</p>
         </header>
         <div ref={maskRef} className="qz-wall-mask">
