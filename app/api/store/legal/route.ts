@@ -10,6 +10,7 @@ import { generateTermsEn, generatePrivacyEn, generateCookiesEn, generateContactE
 import type { BusinessInfo, PaymentsInfo, ShippingInfo } from '@/types/business'
 import { EMPTY_BUSINESS_INFO } from '@/types/business'
 import { isUuid } from '@/lib/auth/project'
+import { toolsInUse, type MarketingSettings } from '@/lib/marketing/model'
 
 const PAGES = ['terms', 'privacy', 'cookies', 'contact'] as const
 type LegalPageId = (typeof PAGES)[number]
@@ -28,14 +29,27 @@ export async function GET(request: Request) {
     .eq('project_id', projectId)
     .maybeSingle()
 
+  // The ad networks the store has switched on are named in its privacy and cookie policies
+  // (CLAUDE.md §13zf). Read separately: before supabase/migration-store-marketing.sql the column is
+  // missing and the pages simply name none.
+  let tools: ReturnType<typeof toolsInUse> = []
+  if (page === 'privacy' || page === 'cookies') {
+    const { data: m, error } = await supabaseAdmin
+      .from('project_secrets')
+      .select('marketing_json')
+      .eq('project_id', projectId)
+      .maybeSingle()
+    if (!error) tools = toolsInUse(((m as { marketing_json?: unknown } | null)?.marketing_json ?? {}) as MarketingSettings)
+  }
+
   const merchant = (data?.merchant_json as BusinessInfo | null) ?? EMPTY_BUSINESS_INFO
   const payments = (data?.payments_json as PaymentsInfo | null) ?? null
   const shipping = (data?.shipping_json as ShippingInfo | null) ?? null
 
   const result =
     page === 'terms' ? generateTermsEn(merchant, payments, shipping)
-    : page === 'privacy' ? generatePrivacyEn(merchant)
-    : page === 'cookies' ? generateCookiesEn(merchant)
+    : page === 'privacy' ? generatePrivacyEn(merchant, tools)
+    : page === 'cookies' ? generateCookiesEn(merchant, tools)
     : generateContactEn(merchant)
 
   return NextResponse.json(result, { headers: { 'Cache-Control': 'no-store' } })

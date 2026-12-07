@@ -12,6 +12,7 @@
 // generated pages say as much and recommend a legal review.
 
 import type { BusinessInfo, PaymentsInfo, ShippingInfo } from '@/types/business'
+import type { MarketingTool } from '@/lib/marketing/model'
 
 export const LEGAL_TEMPLATE_VERSION_EN = '1.0'
 
@@ -102,7 +103,17 @@ export function generateTermsEn(b: BusinessInfo, p: PaymentsInfo | null, s: Ship
   }
 }
 
-export function generatePrivacyEn(b: BusinessInfo): LegalPage {
+// The ad networks a store has switched on (lib/marketing/model.ts toolsInUse), named in its
+// privacy and cookie policies (CLAUDE.md §13zf). Empty = none, and the texts say nothing of them.
+function adNetworkSharing(tools: MarketingTool[]): string[] {
+  if (!tools.length) return []
+  const names = tools.map((t) => `${t.name} (${t.provider})`).join(', ')
+  return [
+    `Only if you allow it in the cookie banner, the analytics and advertising tools named in our Cookie Policy — ${names} — receive data about your visit: the pages you view, the products you look at or add to the cart, your orders and their value, together with your IP address, browser data and the identifiers in their cookies. They use it to measure our ads and our store, and the ad networks also to show you relevant ads. For collecting and passing on this data we and the provider are jointly responsible; what a provider does with it afterwards is governed by its own privacy policy, and some of them may transfer it outside the EU under the safeguards those policies describe. You can withdraw your consent at any time in the Cookie settings on the Cookie Policy page.`,
+  ]
+}
+
+export function generatePrivacyEn(b: BusinessInfo, tools: MarketingTool[] = []): LegalPage {
   return {
     title: 'Privacy Policy',
     sections: [
@@ -128,6 +139,7 @@ export function generatePrivacyEn(b: BusinessInfo): LegalPage {
         heading: '4. Who we share it with',
         body: [
           'We share data only with service providers necessary to run the store: payment processors, shipping carriers, and email/infrastructure providers, each acting under their own data protection obligations. We do not sell your personal data.',
+          ...adNetworkSharing(tools),
         ],
       },
       {
@@ -149,28 +161,38 @@ export function generatePrivacyEn(b: BusinessInfo): LegalPage {
   }
 }
 
-export function generateCookiesEn(b: BusinessInfo): LegalPage {
+export function generateCookiesEn(b: BusinessInfo, tools: MarketingTool[] = []): LegalPage {
+  const analytics = tools.filter((t) => t.category === 'analytics')
+  const marketing = tools.filter((t) => t.category === 'marketing')
+  const line = (t: MarketingTool) => `${t.name} (${t.provider}): ${t.purpose}. Cookies: ${t.cookies}.`
   return {
     title: 'Cookie Policy',
     sections: [
       {
         heading: '1. What are cookies',
         body: [
-          'Cookies are small text files stored on your device when you visit a website. This site uses cookies to make the store work correctly and, where you consent, to understand how it is used.',
+          'Cookies are small text files stored on your device when you visit a website. This site uses cookies to make the store work correctly and, where you consent, to understand how it is used and to measure our ads.',
         ],
       },
       {
         heading: '2. Cookies we use',
         body: [
-          'Essential cookies: required for core functionality such as the shopping cart and checkout. These cannot be disabled without breaking the site.',
-          'Analytics cookies (optional): help us understand site usage in aggregate. Only set with your consent.',
-          'Ad measurement (optional): the store_attribution cookie remembers for 30 days which ad link brought you, so an order is credited to the right ad. It is not shared with ad networks. Only set with your consent.',
+          'Necessary (always on): the shopping cart, checkout and your cookie choice (stored in your browser\'s local storage). These cannot be switched off without breaking the store.',
+          analytics.length
+            ? 'Analytics (optional, only with your consent):'
+            : 'Analytics (optional): this store currently uses no analytics tool. If it starts to, it will be listed here and used only with your consent.',
+          ...analytics.map(line),
+          'Marketing (optional, only with your consent): the store_attribution cookie remembers for 30 days which ad link brought you, so an order is credited to the right ad; it stays in this store and is not shared with ad networks.',
+          ...marketing.map(line),
+          ...(marketing.length
+            ? ['These ad networks receive the pages you view, the products you look at or add to the cart, and your orders with their value, linked to the identifiers in their cookies; they may combine it with what they know from your account with them. See our Privacy Policy.']
+            : []),
         ],
       },
       {
         heading: '3. Managing cookies',
         body: [
-          'You can manage or withdraw your cookie consent at any time using the cookie banner shown on your first visit, or through your browser settings.',
+          'Nothing optional runs before you answer the cookie banner: you can accept all, keep only the necessary cookies, or choose in Settings. You can change or withdraw your choice at any time with the Cookie settings button on this page; the cookies of anything you switch off are deleted from this store\'s domain. You can also delete cookies in your browser settings.',
         ],
       },
       {

@@ -15,6 +15,7 @@ import { CodeThemePanel } from './CodeThemePanel'
 import { QgentPanel, type QgentApplied } from './QgentPanel'
 import { VisualEditor } from './VisualEditor'
 import { CatalogPanel } from './CatalogPanel'
+import { MarketingPanel } from './MarketingPanel'
 import { THEME_MESSAGE_SOURCE, type themePreviewPayload } from '@/lib/store-theme-shared'
 import {
   MessageCircle, Layers, Package, Paintbrush, Rocket,
@@ -512,7 +513,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
   // scroll (carrier keys + domain) is now one pill-tabbed section that also
   // absorbs MerchantPanel's content and the Earnings/Payout + Hosting blocks
   // that used to live stacked under Builder -> Publish.
-  const [settingsTab, setSettingsTab] = useState<'business' | 'payments' | 'shipping' | 'domain' | 'market' | 'emails' | 'payout'>('business')
+  const [settingsTab, setSettingsTab] = useState<'business' | 'payments' | 'shipping' | 'domain' | 'market' | 'emails' | 'tracking' | 'payout'>('business')
   const [orders, setOrders] = useState<StripeOrder[]>([])
   const [orderRevenue, setOrderRevenue] = useState(0)
   const [isLoadingOrders, setIsLoadingOrders] = useState(false)
@@ -942,11 +943,16 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       .catch(() => {})
   }, [])
 
-  // Grideet links straight to a panel: /project/<id>?tab=qgent | publish | theme | orders.
+  // Grideet links straight to a panel: /project/<id>?tab=qgent | publish | theme | orders | tracking.
   useEffect(() => {
     const tab = searchParams.get('tab')
     if (tab === 'orders') {
       const t = setTimeout(() => { setAdminMode(true); setAdminTab('orders'); void handleLoadOrders() }, 0)
+      return () => clearTimeout(t)
+    }
+    // Ad pixels (Qads ad links, Dashboard): Admin → Settings → Ads & tracking.
+    if (tab === 'tracking') {
+      const t = setTimeout(() => { setAdminMode(true); setAdminTab('settings'); setSettingsTab('tracking') }, 0)
       return () => clearTimeout(t)
     }
     // Onboarding's "Change how my store looks" (Qdit): open the visual editor once the Studio knows it can.
@@ -6091,6 +6097,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
     { id: 'domain', label: 'Domain & hosting' },
     { id: 'market', label: 'Market & language' },
     { id: 'emails', label: 'Emails' },
+    { id: 'tracking', label: 'Ads & tracking' },
     { id: 'payout', label: 'Payout' },
   ]
 
@@ -6130,6 +6137,14 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       {settingsTab === 'emails' && <MerchantPanel projectId={projectId} onBalanceRefresh={refreshBalance} section="emails" />}
 
       {settingsTab === 'payments' && <MerchantPanel projectId={projectId} onBalanceRefresh={refreshBalance} section="payments" />}
+
+      {settingsTab === 'tracking' && (
+        <MarketingPanel
+          projectId={projectId}
+          onUpdateStore={storeUpdateAvailable ? () => void handleStoreUpdate() : undefined}
+          updating={isUpdatingStore || isDeploying}
+        />
+      )}
 
       {settingsTab === 'shipping' && (
         <>
