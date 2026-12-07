@@ -601,7 +601,9 @@ test('on a phone the page never slides sideways and the glass stays light', () =
   // only the big panes blur on touch; the many small ones are denser glass, after the rules they override
   const at = css.indexOf('@media (pointer: coarse) {\n  .qz.qzl .qx-body')
   assert.ok(at > css.indexOf('.qz.qzl .qx-filters button { background'), 'overrides come after the rules they override')
-  assert.match(css.slice(at), /^@media \(pointer: coarse\) \{\n  \.qz\.qzl \.qx-body, \.qz\.qzl \.qr-body, \.qz\.qzl \.qx-filters button \{ -webkit-backdrop-filter: none; backdrop-filter: none; \}/)
+  assert.match(css.slice(at), /^@media \(pointer: coarse\) \{\n  \.qz\.qzl \.qx-body, \.qz\.qzl \.qr-body, \.qz\.qzl \.qx-filters button, \.qz\.qzl \.qx-kind \{ -webkit-backdrop-filter: none; backdrop-filter: none; \}/)
+  // a style card fades in from its first pixel on screen, never a blank space while scrolling
+  assert.match(read('../app/qads/QadsShowcase.tsx'), /if \(e\.isIntersecting\) e\.target\.classList\.add\('in'\)[\s\S]*\{ threshold: \[0, 0\.35\] \}/)
   // the fan's videos stop once it is scrolled away
   assert.match(read('../app/qads/QadsShowcase.tsx'), /new IntersectionObserver\(\(\[e\]\) => setShown\(e\.isIntersecting\)\)/)
 })

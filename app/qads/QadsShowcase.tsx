@@ -116,7 +116,9 @@ export function QadsStyleGallery({ current, onUseStyle, onCharacter }: {
   const armed = useSyncExternalStore(noSubscribe, () => true, () => false)
   const gridRef = useRef<HTMLDivElement | null>(null)
 
-  // Cards fade in as they arrive; on touch the visible videos (max 3) play.
+  // Cards fade in as they arrive — from their first pixel on screen, so a card scrolled into view is
+  // never a blank space (owner 2026-12-07: „vizuály nejsou načtené, když scrolluju“); on touch the
+  // videos well in view (max 3) play.
   useEffect(() => {
     const grid = gridRef.current
     if (!grid) return
@@ -124,10 +126,12 @@ export function QadsStyleGallery({ current, onUseStyle, onCharacter }: {
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) {
         const id = (e.target as HTMLElement).dataset.id!
-        if (e.isIntersecting) { e.target.classList.add('in'); seen.add(id) } else seen.delete(id)
+        if (e.isIntersecting) e.target.classList.add('in')
+        if (e.intersectionRatio >= 0.35) seen.add(id)
+        else seen.delete(id)
       }
       setInView([...seen].slice(0, 3))
-    }, { threshold: 0.35 })
+    }, { threshold: [0, 0.35] })
     grid.querySelectorAll<HTMLElement>('.qx-card').forEach(el => io.observe(el))
     return () => io.disconnect()
   }, [filter])

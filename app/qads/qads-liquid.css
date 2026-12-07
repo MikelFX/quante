@@ -205,10 +205,10 @@ html[data-qlq] .qz .qlq[data-scene="hero"] [data-liquid], html[data-qlq] .qz .ql
 .qz.qzl .qr-card, .qz.qzl .qr-hist { box-shadow: var(--lq-pane-shadow); }
 
 /* Touch screens: every blurred pane is one more picture to blur on every frame of a scroll, so only
-   the big panes keep the blur (smaller); the many small ones (style cards, results, filter chips)
-   are denser glass instead — the studio behind them is a still picture there anyway. */
+   the big panes keep the blur (smaller); the many small ones (style cards and their labels, results,
+   filter chips) are denser glass instead — the studio behind them is a still picture there anyway. */
 @media (pointer: coarse) {
-  .qz.qzl .qx-body, .qz.qzl .qr-body, .qz.qzl .qx-filters button { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .qz.qzl .qx-body, .qz.qzl .qr-body, .qz.qzl .qx-filters button, .qz.qzl .qx-kind { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .qz.qzl .qx-body, .qz.qzl .qr-body { background: rgb(var(--q-lq-bar)); }
   .qz.qzl .qx-filters button:not([aria-pressed="true"]) { background: rgb(var(--q-lq-bar)); }
 }
