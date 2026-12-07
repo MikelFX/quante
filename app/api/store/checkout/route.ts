@@ -64,6 +64,7 @@ import { rateLimit, getClientIp } from '@/lib/rate-limit'
 import { loadStorePricing, findOutOfStock, type ShippingOption } from '../_lib/pricing'
 import { getStoreOrigins, originOf } from '../_lib/store-origin'
 import { resolveStoreKeyProject, sha256Hex } from '../_lib/store-auth'
+import { cleanAttribution } from '@/lib/attribution/model'
 
 const PAYMENT_METHODS = ['stripe', 'comgate', 'gopay', 'paypal', 'dobirka', 'prevod'] as const
 type PaymentMethod = typeof PAYMENT_METHODS[number]
@@ -94,6 +95,8 @@ interface CheckoutBody {
   customerName?: unknown
   customerPhone?: unknown
   shippingAddress?: unknown
+  /** Which ad link brought the shopper — the store's first-party cookie, sent by its checkout proxy. */
+  attribution?: unknown
 }
 
 interface OrderLine {
@@ -185,6 +188,8 @@ export async function POST(request: Request) {
     ? body.zasilkovnaBranchCountry.toLowerCase() : null
   const shippingCountry = typeof body.shippingCountry === 'string' && /^[A-Za-z]{2}$/.test(body.shippingCountry)
     ? body.shippingCountry.toUpperCase() : null
+  // Allowlisted utm_* + click ids only, each a short clean string (lib/attribution/model.ts).
+  const attribution = cleanAttribution(body.attribution)
 
   // ── 2. Which project? (store key first — see PROJECT IDENTITY above) ──────
   const connIp = getClientIp(request)
@@ -401,6 +406,7 @@ export async function POST(request: Request) {
     dobirka_cents: dobirkaCents,
     total_cents: totalCents,
     currency: currency.toLowerCase(),
+    ...(attribution ? { attribution } : {}),
   })
   if (!inserted) return bad('Failed to create order', 500)
   const { id: orderId, orderNumber } = inserted
@@ -542,10 +548,22 @@ async function markFailed(orderId: string) {
     .eq('payment_status', 'pending')
 }
 
+// store_orders.attribution comes from supabase/migration-order-attribution.sql. Until it has run,
+// an order is stored without it (the order matters more than knowing which ad brought it).
+let attributionColumn = true
+
+function missingAttributionColumn(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false
+  return (error.code === '42703' || error.code === 'PGRST204') && /attribution/.test(error.message ?? '')
+}
+
+const withoutAttribution = (row: Record<string, unknown>) => Object.fromEntries(Object.entries(row).filter(([k]) => k !== 'attribution'))
+
 // Sequential per-project order number (YYYY-NNNN). The count-based guess can collide
 // under concurrency; the UNIQUE (project_id, order_number) index from
 // migration-credits-v2.sql rejects the duplicate and we retry with the next number.
 async function insertOrderWithNumber(projectId: string, row: Record<string, unknown>): Promise<{ id: string; orderNumber: string } | null> {
+  if (!attributionColumn && 'attribution' in row) row = withoutAttribution(row)
   const year = new Date().getFullYear()
   const { count } = await supabaseAdmin
     .from('store_orders')
@@ -562,6 +580,13 @@ async function insertOrderWithNumber(projectId: string, row: Record<string, unkn
       .select('id')
       .single()
     if (!error && data) return { id: data.id as string, orderNumber }
+    if ('attribution' in row && missingAttributionColumn(error as { code?: string; message?: string } | null)) {
+      console.warn('[store/checkout] store_orders.attribution is missing — run supabase/migration-order-attribution.sql')
+      attributionColumn = false
+      row = withoutAttribution(row)
+      attempt--
+      continue
+    }
     if ((error as { code?: string } | null)?.code !== '23505') {
       console.error('[store/checkout] order insert failed:', error?.message)
       return null

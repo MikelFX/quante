@@ -443,8 +443,8 @@ RULES:
   Footer.tsx must keep links to /terms, /privacy, /cookies and /contact;
   app/cart/page.tsx must keep submitting the order with fetch('/api/checkout') (and loading shipping from '/api/shipping') — restyle and reword freely;
   app/success/page.tsx must call clearCart();
-  CookieConsent.tsx must keep exporting function CookieConsent.
-- Platform-managed (never write these — they are rejected): app/terms, app/privacy, app/cookies, app/contact pages and components/legal/LegalPageView.tsx (legal texts come from the merchant's business info in Studio), components/layout/ThemeStyle.tsx and ThemeBridge.tsx, lib/i18n.ts, app/api/**, lib/platform.ts, package.json and build config. For a custom contact/info page use another route, e.g. app/support/page.tsx. To change UI text that comes from t('…'), replace the t() call in the component with your own text.
+  CookieConsent.tsx must keep exporting function CookieConsent and keep saving the visitor's answer in localStorage under 'cookie-consent' ('accepted' when they agree — the store measures which ad brought an order only after that).
+- Platform-managed (never write these — they are rejected): app/terms, app/privacy, app/cookies, app/contact pages and components/legal/LegalPageView.tsx (legal texts come from the merchant's business info in Studio), components/layout/ThemeStyle.tsx and ThemeBridge.tsx, lib/i18n.ts, lib/attribution.ts, app/api/**, lib/platform.ts, package.json and build config. For a custom contact/info page use another route, e.g. app/support/page.tsx. To change UI text that comes from t('…'), replace the t() call in the component with your own text.
 - To add a nav link: update config.nav in data/config.ts. To add a footer link: update config.footer.columns.
 - To add a new page (e.g. About Us): generate components/store/AboutPage.tsx + app/about/page.tsx (the page file just imports and renders the component). Then add the link to config.nav and config.footer.
 

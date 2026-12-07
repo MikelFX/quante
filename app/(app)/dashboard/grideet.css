@@ -132,6 +132,8 @@
 .ad-app .gd-item-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
 .ad-app .gd-item-title { margin: 0; font: 600 13px/1.3 var(--q-sans); color: var(--q-fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ad-app .gd-item-sub { margin: 0; font-size: 12px; color: var(--q-fg3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad-app .gd-item-sales { margin: 0; font-size: 12px; font-weight: 600; color: var(--q-acc-text); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad-app .gd-item-sales span { font-weight: 400; color: var(--q-fg3); }
 .ad-app .gd-item-status { margin: 0; font-size: 12px; color: var(--q-fg2); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .ad-app .gd-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--q-fg3); flex: none; }
 .ad-app .gd-s-done { background: var(--q-ok); }

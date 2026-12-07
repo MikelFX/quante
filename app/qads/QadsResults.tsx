@@ -19,6 +19,7 @@ import { Seg, Sheet } from './QadsKit'
 import { Stage, type StageFormat } from './QadsStage'
 import { useQadsVoices, useVoiceDraft, VoiceStatus, VoiceStudio, type VoiceoverView } from './QadsVoice'
 import { EditStudio, type EditPoint } from './QadsEditor'
+import { AdLinkRow, AdLinkStudio, salesLine, useAdSales, type SalesView } from './QadsAdLink'
 import { LiquidStage } from './liquid/LiquidStage'
 
 export type Format = '9:16' | '4:5' | '1:1' | '16:9'
@@ -153,6 +154,10 @@ export function ResultsPanel({ detail, activeGenerationId, agency, onItemRegener
   const zipHref = activeGenerationId ? `/api/qads/generations/${activeGenerationId}/zip` : '#'
   const pct = detail.items.length ? Math.round((completedCount / detail.items.length) * 100) : 0
   const style = STYLE_LABEL[detail.generation.style ?? ''] ?? 'Ad'
+  // A Character sheet is not an ad; everything else gets a link that counts its orders (§13zd).
+  const linkable = detail.generation.style !== 'character'
+  const sales = useAdSales(activeGenerationId, linkable && completedCount > 0)
+  const sold = sales?.ready && sales.total.orders > 0 ? sales.total : null
   return (
     <div className="qr">
       <header className="qr-head">
@@ -160,7 +165,10 @@ export function ResultsPanel({ detail, activeGenerationId, agency, onItemRegener
           <p className="qr-k">{style}{detail.generation.videoDurationSeconds ? ` · ${detail.generation.videoDurationSeconds} s` : ''}</p>
           <LiquidStage><h2 data-liquid>{detail.generation.productName}</h2></LiquidStage>
           <div className={'qr-prog' + (running ? ' run' : '')}><span style={{ width: `${Math.max(running ? 6 : 0, pct)}%` }} /></div>
-          <p className="qr-sub">{completedCount} of {detail.items.length} ready{running ? ' · still generating' : ''}</p>
+          <p className="qr-sub">
+            {completedCount} of {detail.items.length} ready{running ? ' · still generating' : ''}
+            {sold && <span className="qr-sold"> · {salesLine(sold)} from its ad links</span>}
+          </p>
         </div>
         <a
           className={'qz-b qr-zip' + (canZip ? '' : ' off')}
@@ -210,6 +218,7 @@ export function ResultsPanel({ detail, activeGenerationId, agency, onItemRegener
                 aiVideo: aiVideoEditable({ kind: item.kind, model: item.higgsfieldModel }, detail.generation.style),
                 onApplied: onFinalStarted,
               } : null}
+              adLink={linkable && activeGenerationId ? { sales, productName: detail.generation.productName ?? '' } : null}
               voice={voiceable && (!edited || aiVideoEdit) && item.kind === 'video' ? {
                 voiceovers,
                 seconds,
@@ -254,11 +263,13 @@ interface FinalOffer {
 
 type StudioTab = 'voice' | 'edit'
 
-function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, editQuality, finalOffer, edited, editOffer }: {
+function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, editQuality, finalOffer, edited, editOffer, adLink }: {
   item: GenerationItem
   copy?: AdCopy
   generationId: string | null
   onRegenerated: () => void
+  /** The ad link and the orders it brought (lib/qads/ad-link.ts); null for a Character sheet. */
+  adLink: { sales: SalesView | null; productName: string } | null
   voice: ItemVoice | null
   quality: VideoQuality | null
   editQuality: 'draft' | 'final' | null
@@ -271,6 +282,7 @@ function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, edi
   const [showSilent, setShowSilent] = useState(false)
   const mediaUrl = voiced && !showSilent ? voiced.downloadUrl : item.downloadUrl
   const [studio, setStudio] = useState<StudioTab | null>(null)
+  const [linkOpen, setLinkOpen] = useState(false)
   const [menu, setMenu] = useState(false)
   const [regenerating, setRegenerating] = useState(false)
   const [regenError, setRegenError] = useState<string | null>(null)
@@ -445,8 +457,24 @@ function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, edi
         )}
         {regenError && <p className="qr-err" role="alert">{regenError}</p>}
 
+        {done && adLink && generationId && (
+          <AdLinkRow tally={adLink.sales?.ready ? adLink.sales.items[item.id] ?? null : null} onOpen={() => setLinkOpen(true)} />
+        )}
+
         {copy && <CopyList copy={copy} />}
       </div>
+
+      {linkOpen && adLink && generationId && (
+        <Sheet label="Ad link" onClose={() => setLinkOpen(false)}>
+          <AdLinkStudio
+            generationId={generationId}
+            productName={adLink.productName}
+            version={{ id: item.id, kind: item.kind, format: item.format, variantIdx: item.variantIdx }}
+            mediaUrl={mediaUrl}
+            sales={adLink.sales}
+          />
+        </Sheet>
+      )}
 
       {studio && generationId && tabs.length > 0 && (
         <Sheet label={studio === 'voice' ? 'Voice and captions' : 'Edit the ad'} onClose={() => setStudio(null)}>

@@ -211,7 +211,7 @@ Kontaktní e-mail: ${email}
 
 ### 2. Jaké osobní údaje zpracováváme
 
-V rámci objednávky zpracováváme: jméno a příjmení, doručovací a fakturační adresu, e-mailovou adresu, telefonní číslo a informace o objednávce (zboží, cena, platba). Při návštěvě webu automaticky zpracováváme technické údaje (IP adresa, typ prohlížeče) nezbytné pro provoz stránky.
+V rámci objednávky zpracováváme: jméno a příjmení, doručovací a fakturační adresu, e-mailovou adresu, telefonní číslo a informace o objednávce (zboží, cena, platba). Při návštěvě webu automaticky zpracováváme technické údaje (IP adresa, typ prohlížeče) nezbytné pro provoz stránky. Pokud jste přijali cookies a přišli jste z reklamy, uložíme k objednávce i označení reklamy z odkazu (parametry utm_* a identifikátor kliknutí reklamní sítě).
 
 ---
 
@@ -223,6 +223,7 @@ V rámci objednávky zpracováváme: jméno a příjmení, doručovací a faktur
 | Vystavení daňového dokladu | Plnění právní povinnosti (čl. 6/1/c GDPR) | 10 let dle zákona o účetnictví |
 | Zasílání newsletteru | Souhlas (čl. 6/1/a GDPR) | Do odvolání souhlasu |
 | Analytika a zlepšování webu | Oprávněný zájem (čl. 6/1/f GDPR) | 26 měsíců |
+| Měření, ze které reklamy objednávka přišla | Souhlas s cookies (čl. 6/1/a GDPR) | Po dobu uchování objednávky |
 
 ---
 
@@ -283,6 +284,7 @@ Cookies jsou malé textové soubory ukládané do vašeho prohlížeče při ná
 | **Nezbytné** | Zajišťují základní funkce webu (košík, přihlášení, bezpečnost) | session, cart | Není vyžadován |
 | **Analytické** | Pomáhají nám porozumět, jak návštěvníci web používají | _ga, _gid | Vyžadován |
 | **Marketingové** | Slouží k cílenému zobrazování reklam | _fbp, _ttp | Vyžadován |
+| **Měření reklam** | Pamatuje si, ze které reklamy jste přišli, aby se objednávka připsala správné reklamě. Nesdílí se s reklamními sítěmi. | store_attribution (30 dní) | Vyžadován |
 
 ---
 

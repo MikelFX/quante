@@ -8,6 +8,7 @@
 
 import type { BrandKit } from '@/lib/brand-kit/model'
 import type { LiveStats, Tip } from '@/lib/grideet/live'
+import type { OrderTally } from '@/lib/attribution/model'
 
 export type ModuleId = 'store' | 'qads' | 'qscan' | 'qgent'
 export type KindId = 'product' | 'video' | 'photo' | 'scan' | 'edit' | 'export' | 'build'
@@ -45,6 +46,8 @@ export interface GridItem {
   href: string
   primaryAction: GridAction
   actions: GridAction[]
+  /** Qads: the orders this version's ad link brought (§13zd), when there are any. */
+  sales?: OrderTally
 }
 
 export interface BrandTheme { bg?: string; surface?: string; text?: string; accent?: string; accentText?: string; image?: string }
@@ -69,6 +72,8 @@ export interface BrandMeta {
   live?: LiveStats
   /** Recommendations (phase 4, brandTips), current page only. */
   tips?: Tip[]
+  /** Orders that came through the user's Qads ad links, all time (§13zd), current page only. */
+  adSales?: OrderTally
 }
 
 export interface BrandGroup {
@@ -149,7 +154,7 @@ const QADS_ITEM_STATUS: Record<string, { status: ItemStatus; label: string }> = 
  * Qads outputs: one item per photo / video. `urls` holds short-lived signed URLs of finished
  * outputs (private bucket) — an item without one has no thumbnail and no download.
  */
-export function qadsItems(gens: QadsGenerationRow[], rows: QadsItemRow[], urls: Map<string, { view: string; download: string }> = new Map()): GridItem[] {
+export function qadsItems(gens: QadsGenerationRow[], rows: QadsItemRow[], urls: Map<string, { view: string; download: string }> = new Map(), sales: Map<string, OrderTally> = new Map()): GridItem[] {
   const byId = new Map(gens.map((g) => [g.id, g]))
   const out: GridItem[] = []
   for (const r of rows) {
@@ -180,6 +185,7 @@ export function qadsItems(gens: QadsGenerationRow[], rows: QadsItemRow[], urls: 
       href: history.href!,
       primaryAction: url ? { label: 'Download', type: 'download', href: url.download } : history,
       actions: url ? actions : actions.slice(1),
+      ...((sales.get(r.id)?.orders ?? 0) > 0 ? { sales: sales.get(r.id) } : {}),
     })
   }
   return out
