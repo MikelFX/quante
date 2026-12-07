@@ -23,6 +23,7 @@ import {
   GripVertical, Eye, EyeOff, Trash2, Plus, X,
   LayoutDashboard, ShoppingBag, ClipboardList, Settings2, ArrowLeft, TrendingUp, Share2, Users,
   Terminal, Wrench, CheckCircle, AlertCircle, Sparkles, RefreshCw, ScanSearch,
+  MoreHorizontal, PenLine, Download,
 } from 'lucide-react'
 import { RevenueChart } from '@/components/admin/RevenueChart'
 import DomainRegistrantForm from '@/components/public/DomainRegistrantForm'
@@ -483,13 +484,15 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
   const [isPublishing, setIsPublishing] = useState(false)
   // Visual editor v1 (sandboxed live preview with click-to-edit, VisualEditor.tsx)
   const [visualEdit, setVisualEdit] = useState(false)
+  // Phone: the top bar's actions (Export, Logs, Publish, Q-LIVE …) live in a "More" menu.
+  const [showMobileMenu, setShowMobileMenu] = useState(false)
   // ?tab=edit: open the editor as soon as the desktop layout and a built store are known.
   const [wantVisualEdit, setWantVisualEdit] = useState(false)
   useEffect(() => {
-    if (!wantVisualEdit || !isDesktop || !hasGeneratedOnce) return
+    if (!wantVisualEdit || !hasGeneratedOnce) return
     const t = setTimeout(() => { setWantVisualEdit(false); setVisualEdit(true) }, 0)
     return () => clearTimeout(t)
-  }, [wantVisualEdit, isDesktop, hasGeneratedOnce])
+  }, [wantVisualEdit, hasGeneratedOnce])
   const previewFrameRef = useRef<HTMLIFrameElement | null>(null)
   // Last theme sent to the preview — re-sent when the store page (re)loads, dropped when
   // a new build replaces the preview (that build already contains the saved theme).
@@ -3628,8 +3631,10 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
   ) : null
 
   const TopBar = (
+    // Own stacking layer above the tabs and the store frame: its menus (versions, phone
+    // "More") open downwards over them (backdrop-filter alone makes a layer at level 0).
     <header style={{
-      flexShrink: 0, height: '3rem',
+      flexShrink: 0, height: '3rem', position: 'relative', zIndex: 20,
       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
       padding: '0 0.875rem', gap: 8,
       borderBottom: '1px solid rgb(var(--q-ink-rgb) / .07)',
@@ -3647,7 +3652,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           onMouseEnter={e => (e.currentTarget as HTMLAnchorElement).style.color = 'var(--q-fg)'}
           onMouseLeave={e => (e.currentTarget as HTMLAnchorElement).style.color = 'var(--q-fg3)'}
         >
-          ◀ Projects
+          {isDesktop ? '◀ Projects' : '◀'}
         </Link>
         <span style={{ fontSize: 12, color: 'var(--q-fg4)', padding: '0 6px' }}>/</span>
         <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -3753,7 +3758,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             is now a standalone generator at /qads that doesn't tie to a project. Link
             preserved as an external link so a merchant already deep in the Studio
             still has a one-click path to the generator. */}
-        <a
+        {isDesktop && <a
           href="/qads"
           target="_blank"
           rel="noopener noreferrer"
@@ -3764,7 +3769,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           }}
         >
           Ads ↗
-        </a>
+        </a>}
 
         {/* Credit balance / Agency indicator */}
         {isAgency ? (
@@ -3782,6 +3787,98 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             {balance} cr
           </span>
         )}
+
+        {/* Phone: every top-bar action the desktop shows, in one menu */}
+        {!isDesktop && (() => {
+          const liveHref = (deployStatus === 'ready' || draftMode) ? (liveUrl ?? (draftMode ? storeUrl : null)) : null
+          const pendingChanges = !!(draftMode && publishState && !publishState.upToDate)
+          const busyLive = isDeploying || deployStatus === 'building'
+          const item: React.CSSProperties = {
+            width: '100%', display: 'flex', alignItems: 'center', gap: 10, minHeight: 44,
+            padding: '0 14px', fontSize: 13, color: 'var(--q-fg)', background: 'none', border: 'none',
+            borderBottom: '1px solid rgb(var(--q-ink-rgb) / .05)', cursor: 'pointer', textAlign: 'left',
+            textDecoration: 'none',
+          }
+          const off = (dis: boolean): React.CSSProperties => (dis ? { opacity: 0.4, cursor: 'not-allowed' } : {})
+          const close = () => setShowMobileMenu(false)
+          return (
+            <div style={{ position: 'relative' }}>
+              <button
+                data-mobile-more
+                onClick={() => setShowMobileMenu(v => !v)}
+                aria-label="More actions"
+                aria-expanded={showMobileMenu}
+                style={{
+                  width: 32, height: 28, borderRadius: 7, cursor: 'pointer', position: 'relative',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  border: `1px solid ${pendingChanges ? 'rgb(var(--q-acc-rgb) / .45)' : 'rgb(var(--q-ink-rgb) / .12)'}`,
+                  background: showMobileMenu ? 'rgb(var(--q-ink-rgb) / .1)' : 'rgb(var(--q-ink-rgb) / .04)',
+                  color: 'var(--q-fg)',
+                }}
+              >
+                <MoreHorizontal size={15} />
+                {(pendingChanges || buildError) && (
+                  <span style={{ position: 'absolute', top: -3, right: -3, width: 7, height: 7, borderRadius: '50%', background: buildError ? 'var(--q-danger)' : 'var(--q-acc)' }} />
+                )}
+              </button>
+              {showMobileMenu && (
+                <>
+                  <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={close} />
+                  <div data-mobile-menu style={{
+                    position: 'absolute', right: 0, top: '100%', marginTop: 6, width: 236, zIndex: 50,
+                    background: 'var(--q-s1)', border: '1px solid rgb(var(--q-ink-rgb) / .1)', borderRadius: 12,
+                    boxShadow: '0 12px 40px rgba(0,0,0,.55)', overflow: 'hidden',
+                  }}>
+                    <button
+                      style={{ ...item, ...off(!hasGeneratedOnce) }} disabled={!hasGeneratedOnce}
+                      onClick={() => { close(); setAdminMode(false); setVisualEdit(true) }}
+                    >
+                      <PenLine size={14} style={{ color: 'var(--q-acc-text)' }} /> Edit visually
+                    </button>
+                    {pendingChanges && (
+                      <button
+                        style={{ ...item, color: 'var(--q-acc-text)', fontWeight: 600, ...off(isPublishing || busyLive || pendingPublish) }}
+                        disabled={isPublishing || busyLive || pendingPublish}
+                        onClick={() => { close(); void handlePublish() }}
+                      >
+                        <Rocket size={14} /> {pendingPublish ? 'Publishing when ready' : isPublishing || busyLive ? 'Publishing…' : 'Publish changes'}
+                      </button>
+                    )}
+                    {liveHref ? (
+                      <a href={liveHref} target="_blank" rel="noopener noreferrer" onClick={close} style={{ ...item, color: 'var(--q-ok-text)', fontWeight: 600 }}>
+                        <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--q-ok)', margin: '0 3px' }} /> Open Q-LIVE store ↗
+                      </a>
+                    ) : (
+                      <button
+                        style={{ ...item, color: 'var(--q-ok-text)', fontWeight: 600, ...off(!hasGeneratedOnce || busyLive) }}
+                        disabled={!hasGeneratedOnce || busyLive}
+                        onClick={() => { close(); setAdminMode(false); setActiveTab('logs'); void handleDeploy() }}
+                      >
+                        <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--q-ok)', margin: '0 3px' }} /> {busyLive ? 'Q-LIVE…' : 'Put on Q-LIVE'}
+                      </button>
+                    )}
+                    <button
+                      style={{ ...item, ...off(!hasGeneratedOnce) }} disabled={!hasGeneratedOnce}
+                      onClick={() => { close(); setAdminMode(false); setActiveTab('logs') }}
+                    >
+                      <Terminal size={14} style={{ color: 'var(--q-fg3)' }} /> Build logs
+                      {buildError && <span style={{ marginLeft: 'auto', width: 7, height: 7, borderRadius: '50%', background: 'var(--q-danger)' }} />}
+                    </button>
+                    <button
+                      style={{ ...item, ...off(!hasGeneratedOnce || isExporting) }} disabled={!hasGeneratedOnce || isExporting}
+                      onClick={() => { close(); void handleExport(false) }}
+                    >
+                      <Download size={14} style={{ color: 'var(--q-fg3)' }} /> {isExporting ? 'Exporting…' : 'Export code (ZIP)'}
+                    </button>
+                    <a href="/qads" target="_blank" rel="noopener noreferrer" onClick={close} style={{ ...item, borderBottom: 'none' }}>
+                      <Sparkles size={14} style={{ color: 'var(--q-fg3)' }} /> Ads ↗
+                    </a>
+                  </div>
+                </>
+              )}
+            </div>
+          )
+        })()}
 
         {/* Preview / Logs toggle (desktop only) */}
         {isDesktop && hasGeneratedOnce && (
@@ -5104,16 +5201,17 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
 
         {/* URL + controls */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {isDesktop && hasGeneratedOnce && (
+          {hasGeneratedOnce && (
             <button
+              data-edit-visually
               onClick={() => setVisualEdit(true)}
               title="Click elements in your store to edit text, classes and order"
               style={{
-                fontSize: 11, fontWeight: 600, padding: '3px 9px', borderRadius: 6, cursor: 'pointer',
+                fontSize: isDesktop ? 11 : 12, fontWeight: 600, padding: isDesktop ? '3px 9px' : '5px 11px', borderRadius: 6, cursor: 'pointer',
                 border: '1px solid rgb(var(--q-acc-rgb) / .35)', background: 'rgb(var(--q-acc-rgb) / .08)', color: 'var(--q-acc-text)',
               }}
             >
-              ✎ Edit visually
+              {isDesktop ? '✎ Edit visually' : '✎ Edit'}
             </button>
           )}
           {draftMode && publishState && previewUrl && (
@@ -5130,7 +5228,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
               {publishState.upToDate ? 'Q-LIVE' : 'Draft'}
             </span>
           )}
-          {previewUrl && (
+          {previewUrl && isDesktop && (
             <span style={{ fontSize: 10, fontFamily: 'var(--q-mono)', color: 'var(--q-fg4)', maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {previewUrl.replace('https://', '')}
             </span>
@@ -6772,29 +6870,32 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       {HostingBanner}
       {StoreUpdateBanner}
 
-      {/* Mobile mode tabs */}
-      <div style={{ flexShrink: 0, display: 'flex', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .07)', overflowX: 'auto', scrollbarWidth: 'none', background: 'var(--q-s1)' }}>
+      {/* Mobile mode tabs — all of them fit on a 320 px screen (icon over label), none hidden past the edge */}
+      <div data-mobile-tabs style={{ flexShrink: 0, display: visualEdit ? 'none' : 'flex', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .07)', overflowX: 'auto', scrollbarWidth: 'none', background: 'var(--q-s1)' }}>
         {([
-          { id: 'chat',     label: 'Chat'     },
-          { id: 'preview',  label: 'Store'    },
-          { id: 'sections', label: 'Sections' },
-          { id: 'products', label: 'Products' },
-          { id: 'theme',    label: 'Theme'    },
-          ...(hasGeneratedOnce ? [{ id: 'qgent', label: 'Qgent' }] : []),
-          { id: 'publish',  label: 'Publish'  },
-        ] as { id: StudioTab; label: string }[]).map(({ id: tab, label }) => (
+          { id: 'chat',     label: 'Chat',     icon: MessageCircle },
+          { id: 'preview',  label: 'Store',    icon: Monitor       },
+          { id: 'sections', label: 'Sections', icon: Layers        },
+          { id: 'products', label: 'Products', icon: Package       },
+          { id: 'theme',    label: 'Theme',    icon: Paintbrush    },
+          ...(hasGeneratedOnce ? [{ id: 'qgent', label: 'Qgent', icon: ScanSearch }] : []),
+          { id: 'publish',  label: 'Publish',  icon: Rocket        },
+          ...(activeTab === 'logs' ? [{ id: 'logs', label: 'Logs', icon: Terminal }] : []),
+        ] as { id: StudioTab; label: string; icon: React.ElementType }[]).map(({ id: tab, label, icon: Icon }) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
             style={{
-              flexShrink: 0, padding: '0.55rem 0.8rem', fontSize: 11,
-              fontWeight: activeTab === tab ? 600 : 400,
+              flex: '1 1 0', minWidth: 44, padding: '6px 2px 5px', fontSize: 10,
+              display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3,
+              fontWeight: activeTab === tab ? 600 : 450,
               background: 'none', border: 'none', cursor: 'pointer',
               color: activeTab === tab ? 'var(--q-fg)' : 'var(--q-fg3)',
               borderBottom: activeTab === tab ? '2px solid var(--q-acc)' : '2px solid transparent',
               transition: 'color 0.12s', position: 'relative', whiteSpace: 'nowrap',
             }}
           >
+            <Icon size={15} strokeWidth={activeTab === tab ? 2.2 : 1.8} />
             {label}
             {tab === 'preview' && isGenerating && (
               <span style={{ marginLeft: 3, fontSize: 8, color: 'var(--q-acc-text)' }}>●</span>
@@ -6809,6 +6910,16 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
         ))}
       </div>
 
+      {visualEdit ? (
+        <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+          <VisualEditor
+            projectId={projectId}
+            canPublish={draftMode}
+            onExit={handleEditorExit}
+            onSaved={() => { fetchVersions(); fetchPublishState(); refreshBalance() }}
+          />
+        </div>
+      ) : (
       <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         {activeTab === 'chat'     && ChatPanel}
         {activeTab === 'preview'  && PreviewPane}
@@ -6823,6 +6934,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           </div>
         )}
       </div>
+      )}
       {showCommandPalette && (
         <CommandPalette
           onClose={() => setShowCommandPalette(false)}
