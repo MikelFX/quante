@@ -12,6 +12,11 @@ const P = await import('../lib/qads/pricing.ts')
 const route = readFileSync(new URL('../app/api/qads/generations/[id]/edit/route.ts', import.meta.url), 'utf8')
 const sweep = readFileSync(new URL('../app/api/qads/cron/sweep-stuck/route.ts', import.meta.url), 'utf8')
 const regen = readFileSync(new URL('../app/api/qads/generations/[id]/regenerate-item/route.ts', import.meta.url), 'utf8')
+const finalize = readFileSync(new URL('../app/api/qads/generations/[id]/finalize-item/route.ts', import.meta.url), 'utf8')
+const mapper = readFileSync(new URL('../lib/qads/media/providers/higgsfield/mapper.ts', import.meta.url), 'utf8')
+const client = readFileSync(new URL('../lib/qads/media/providers/higgsfield/client.ts', import.meta.url), 'utf8')
+const editorUi = readFileSync(new URL('../app/qads/QadsEditor.tsx', import.meta.url), 'utf8')
+const resultsUi = readFileSync(new URL('../app/qads/QadsResults.tsx', import.meta.url), 'utf8')
 const nextConfig = readFileSync(new URL('../next.config.ts', import.meta.url), 'utf8')
 
 const photo = { kind: 'image', format: '4:5', durationSeconds: 0, hasLogo: false }
@@ -31,13 +36,45 @@ test('unknown steps are dropped and text cannot carry ASS override codes', () =>
   assert.ok(p.dropped.includes('invalid'))
 })
 
-test('photos have no timeline; videos have no AI edit in phase 1', () => {
+test('photos have no timeline; an AI change of a video only where the route allows it', () => {
   const p = M.normalizeEditPlan({ steps: [{ op: 'trim', start: 1, end: 2 }, { op: 'captions', lines: [{ text: 'a', start: 0, end: 1 }] }, { op: 'speed', factor: 2 }] }, photo)
   assert.equal(p.steps.length, 0)
   assert.ok(p.dropped.includes('photo_timing'))
+  // Not allowed for this video (an own edit, a Character clip): dropped with a reason.
   const v = M.normalizeEditPlan({ steps: [{ op: 'aiEdit', prompt: 'make it snow' }] }, video)
   assert.equal(v.steps.length, 0)
   assert.ok(v.dropped.includes('video_ai'))
+  // Allowed: kept, and alone — text comes as the next edit.
+  const ok = M.normalizeEditPlan({ steps: [{ op: 'text', text: 'Sale' }, { op: 'aiEdit', prompt: 'put the background in a bright kitchen' }] }, { ...video, aiVideo: true })
+  assert.deepEqual(ok.steps.map((s) => s.op), ['aiEdit'])
+  assert.ok(ok.dropped.includes('ai_alone'))
+  assert.equal(M.planKind(ok, 'video'), 'aiVideo')
+  assert.equal(M.planKind(ok, 'image'), 'aiImage')
+  assert.equal(M.planKind(M.normalizeEditPlan({ steps: [{ op: 'text', text: 'Hi' }] }, video), 'video'), 'own')
+  // The model hears whether it may plan one.
+  assert.match(M.editUserText({ instruction: 'x', ctx: { ...video, aiVideo: true } }), /AI change inside this video available: yes/)
+  assert.match(M.editUserText({ instruction: 'x', ctx: video }), /AI change inside this video available: no/)
+})
+
+test('which videos can take an AI change: clean ad videos only', () => {
+  const ok = (model, style = 'lifestyle', kind = 'video') => P.aiVideoEditable({ kind, model }, style)
+  assert.ok(ok(P.HIGGSFIELD_MODELS.videoPreview.slug))
+  assert.ok(ok(P.HIGGSFIELD_MODELS.video.slug))
+  assert.ok(ok(P.HIGGSFIELD_MODELS.videoEdit.slug), 'a draft can be changed again')
+  assert.ok(ok(P.HIGGSFIELD_MODELS.videoEditFinal.slug))
+  assert.ok(!ok(P.QADS_EDIT_MODEL), 'our burned-in text would be re-rendered into the picture')
+  assert.ok(!ok(P.HIGGSFIELD_MODELS.videoPreview.slug, 'tiktoker'), 'a talking Character would lose its speech')
+  assert.ok(!ok(P.HIGGSFIELD_MODELS.image.slug, 'lifestyle', 'image'))
+})
+
+test('the video model gets our fixed guards, and the prompt stays capped', () => {
+  const t = M.videoEditPrompt('Put the background in a bright kitchen.', true)
+  assert.match(t, /^Put the background in a bright kitchen\./)
+  assert.match(t, /Keep the camera movement, timing and framing/)
+  assert.match(t, /reference image/)
+  assert.doesNotMatch(M.videoEditPrompt('x', false), /reference image/)
+  assert.ok(M.videoEditPrompt('a'.repeat(5000), true).length <= M.MAX_VIDEO_EDIT_PROMPT)
+  assert.doesNotMatch(M.videoEditPrompt('{\\fs99}snow', false), /[{}\\]/)
 })
 
 test('an AI photo edit always goes alone', () => {
@@ -98,10 +135,88 @@ test('the wish reaches the model as quoted data', () => {
 })
 
 test('an edit never costs less than the model behind it', () => {
-  assert.ok(P.editCredits(true) * P.USD_PER_CREDIT_FLOOR >= P.HIGGSFIELD_MODELS.imageEdit.usdPerUnit)
-  assert.ok(P.editCredits(false) >= 1)
+  assert.ok(P.editCredits('aiImage') * P.USD_PER_CREDIT_FLOOR >= P.HIGGSFIELD_MODELS.imageEdit.usdPerUnit)
+  assert.ok(P.editCredits('own') >= 1)
   assert.ok(P.isEditModel(P.QADS_EDIT_MODEL) && P.isEditModel(P.HIGGSFIELD_MODELS.imageEdit.slug))
+  assert.ok(P.isEditModel(P.HIGGSFIELD_MODELS.videoEdit.slug) && P.isEditModel(P.HIGGSFIELD_MODELS.videoEditFinal.slug))
   assert.ok(!P.isEditModel(P.HIGGSFIELD_MODELS.video.slug))
+  assert.ok(P.isAiVideoEditModel(P.HIGGSFIELD_MODELS.videoEdit.slug) && !P.isAiVideoEditModel(P.QADS_EDIT_MODEL))
+})
+
+test('an AI change of a video: billed like the provider bills, never below cost, the draft far cheaper than the final', () => {
+  // The provider bills the source rounded up to a whole second, at least 4, at most 30.
+  assert.equal(P.videoEditSeconds(10), 10)
+  assert.equal(P.videoEditSeconds(10.04), 11)
+  assert.equal(P.videoEditSeconds(2), 4)
+  assert.equal(P.videoEditSeconds(45), 30)
+  assert.equal(P.videoEditSeconds(NaN), 4)
+  for (const s of [3, 4, 5, 7.5, 10, 10.2, 15, 20, 29.4, 30, 60]) {
+    const billed = P.videoEditSeconds(s)
+    const draft = P.editCredits('aiVideo', s)
+    const final = P.videoEditFinalCredits(s)
+    assert.ok(draft * P.USD_PER_CREDIT_FLOOR >= P.HIGGSFIELD_MODELS.videoEdit.usdPerUnit * billed, `draft ${s} s`)
+    assert.ok(final * P.USD_PER_CREDIT_FLOOR >= P.HIGGSFIELD_MODELS.videoEditFinal.usdPerUnit * billed, `final ${s} s`)
+    assert.ok(draft * 3 <= final, `draft ${s} s is a cheap look`)
+  }
+  // The final keeps a small margin, like every Qads final (owner).
+  const margin = P.QADS_EDIT_CREDITS.aiVideoFinalPerSecond * P.USD_PER_CREDIT_FLOOR / P.HIGGSFIELD_MODELS.videoEditFinal.usdPerUnit
+  assert.ok(margin >= 1 && margin < 1.35, `final margin ${margin}`)
+})
+
+test('a draft is finalized only inside the provider\'s 7-day window', () => {
+  const now = Date.parse('2026-12-10T12:00:00Z')
+  assert.ok(P.draftStillFinalizable('2026-12-06T12:00:00Z', now))
+  assert.ok(!P.draftStillFinalizable('2026-12-03T00:00:00Z', now))
+  assert.ok(!P.draftStillFinalizable(null, now))
+  assert.ok(!P.draftStillFinalizable('nonsense', now))
+  assert.ok(P.VIDEO_EDIT_DRAFT_DAYS < 7)
+})
+
+test('the video edit goes out as a silent draft of our stored video; the final is the provider\'s finalize', () => {
+  const edit = mapper.slice(mapper.indexOf('export function buildVideoEditRequest'), mapper.indexOf('export function buildFinalizeDraftRequest'))
+  assert.match(edit, /draft: true/)
+  assert.match(edit, /generate_audio: false/)
+  assert.match(edit, /video_url: input\.sourceVideoUrl/)
+  assert.doesNotMatch(edit, /duration/, 'the length follows the source')
+  const fin = mapper.slice(mapper.indexOf('export function buildFinalizeDraftRequest'), mapper.indexOf('export async function submitViaMapper'))
+  assert.match(fin, /draft_id: input\.draftRequestId/)
+  assert.match(fin, /'1080p'/)
+  assert.match(mapper, /input\.mode === 'videoEdit'[\s\S]*submitSeedanceVideoEdit/)
+  assert.match(mapper, /input\.mode === 'finalizeDraft'[\s\S]*submitSeedanceFinalizeDraft/)
+  assert.match(client, /\/bytedance\/seedance-2\.5\/video-edit/)
+  assert.match(client, /\/bytedance\/seedance-2\.5\/finalize-draft/)
+})
+
+test('the route sends the silent original, prices by length, and carries the voice-over', () => {
+  const ai = route.slice(route.indexOf("if (pk === 'aiVideo') {"), route.indexOf('if (ai) {'))
+  assert.match(ai, /createSignedUrl\(item\.storage_path/, 'never the voiced cut')
+  assert.match(ai, /mode: 'videoEdit'/)
+  assert.match(ai, /videoEditPrompt\(/)
+  assert.match(ai, /carryVoiceover\(/)
+  assert.match(ai, /dropCarriedVoiceover\(voiceRow\)/, 'a failed submit refunds the carried voice too')
+  assert.match(route, /editCredits\(pk, videoSeconds\)/)
+  assert.match(route, /Math\.max\(nominalSeconds, durationSeconds\)/, 'the browser can only raise the length')
+  assert.match(route, /aiVideoEditable\(/)
+})
+
+test('a draft\'s final: inside the window, one per draft, voice along, refunded on failure', () => {
+  assert.ok(finalize.indexOf('draftStillFinalizable(item') < finalize.indexOf('await reserveGeneratorCredits'))
+  assert.match(finalize, /HIGGSFIELD_MODELS\.videoEditFinal\.slug/)
+  assert.match(finalize, /finalOf\(f\.prompt_used\) === item\.id/)
+  assert.match(finalize, /mode: 'finalizeDraft'/)
+  assert.match(finalize, /draftRequestId: item\.higgsfield_request_id/)
+  assert.match(finalize, /carryVoiceover\(/)
+  assert.match(finalize, /dropCarriedVoiceover\(voiceRow\)/)
+  assert.match(sweep, /HIGGSFIELD_MODELS\.videoEdit\.slug/)
+})
+
+test('the panels show the two steps and both prices before anything is charged', () => {
+  assert.match(editorUi, /function DraftFlow/)
+  assert.match(editorUi, /Quick draft/)
+  assert.match(editorUi, /1080p final/)
+  assert.match(resultsUi, /Draft 480p/)
+  assert.match(resultsUi, /draftStillFinalizable\(item\.createdAt\)/)
+  for (const src of [editorUi, resultsUi]) assert.doesNotMatch(src, /Seedance|Higgsfield|ElevenLabs/)
 })
 
 test('the route plans for free, re-checks the plan before charging, refunds failures', () => {

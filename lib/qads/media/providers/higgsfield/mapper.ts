@@ -18,6 +18,8 @@ import {
   submitAiInfluencer,
   submitWanReferenceToVideo,
   submitQwenImageEdit,
+  submitSeedanceVideoEdit,
+  submitSeedanceFinalizeDraft,
   submitMarketingStudioImage,
   submitSeedanceReferenceToVideo,
   getRequestStatus,
@@ -150,12 +152,36 @@ export function buildImageEditRequest(input: MediaGenerationInput) {
   }
 }
 
+// Qads Editor AI change inside a video: always a draft (480p, cheap) — "Make the 1080p final" then
+// finalizes exactly this draft. Silent: the narrator and music are ours (lib/qads/voice), and a
+// generated soundtrack would fight them. The product photo, when there is one, goes along so the
+// re-rendered product keeps its label (the prompt says so, lib/qads/edit/model.ts videoEditPrompt).
+export function buildVideoEditRequest(input: MediaGenerationInput) {
+  if (!input.sourceVideoUrl) throw new Error('No source video')
+  return {
+    prompt: input.prompt,
+    video_url: input.sourceVideoUrl,
+    ...(input.referenceImageUrl ? { image_urls: [input.referenceImageUrl] } : {}),
+    draft: true,
+    generate_audio: false,
+  }
+}
+
+export function buildFinalizeDraftRequest(input: MediaGenerationInput) {
+  if (!input.draftRequestId) throw new Error('No draft to finalize')
+  return { draft_id: input.draftRequestId, resolution: '1080p' as const }
+}
+
 export async function submitViaMapper(
   creds: HiggsfieldCredentials,
   input: MediaGenerationInput,
   presetId: string | undefined,
 ): Promise<MediaGenerationHandle> {
-  const response = input.mode === 'edit'
+  const response = input.mode === 'videoEdit'
+    ? await submitSeedanceVideoEdit(creds, buildVideoEditRequest(input), input.webhookUrl)
+    : input.mode === 'finalizeDraft'
+    ? await submitSeedanceFinalizeDraft(creds, buildFinalizeDraftRequest(input), input.webhookUrl)
+    : input.mode === 'edit'
     ? await submitQwenImageEdit(creds, buildImageEditRequest(input), input.webhookUrl)
     : input.mode === 'character'
     ? await submitAiInfluencer(creds, buildCharacterRequest(input), input.webhookUrl)

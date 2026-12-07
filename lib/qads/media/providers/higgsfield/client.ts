@@ -261,3 +261,48 @@ export async function submitQwenImageEdit(
     : `${BASE_URL}/alibaba/qwen-image-3/edit`
   return higgsfieldFetch<HiggsfieldSubmitResponse>(url, creds, { method: 'POST', body })
 }
+
+// Seedance 2.5 Video edit — the Qads Editor's AI change inside a video (lib/qads/edit, phase 2).
+// Endpoint 'bytedance/seedance-2.5/video-edit' per dash.higgsfield.ai/models/bytedance/seedance-2.5/
+// video-edit/llms.txt (fetched 2026-12-06): no duration (it follows the source, ≥ 4 s, ≤ 30 s), output
+// framing follows the source; draft: true forces a 480p MP4 that finalize-draft can render in 1080p.
+export interface SeedanceVideoEditRequest {
+  prompt: string
+  video_url: string
+  image_urls?: string[] // ≤ 30 references, e.g. the product photo
+  draft?: boolean
+  resolution?: '480p' | '720p' | '1080p'
+  bitrate_mode?: 'standard' | 'high'
+  generate_audio?: boolean // default true — Qads sends false (the voice-over is ours)
+}
+
+export async function submitSeedanceVideoEdit(
+  creds: HiggsfieldCredentials,
+  body: SeedanceVideoEditRequest,
+  webhookUrl?: string,
+): Promise<HiggsfieldSubmitResponse> {
+  const url = webhookUrl
+    ? `${BASE_URL}/bytedance/seedance-2.5/video-edit?hf_webhook=${encodeURIComponent(webhookUrl)}`
+    : `${BASE_URL}/bytedance/seedance-2.5/video-edit`
+  return higgsfieldFetch<HiggsfieldSubmitResponse>(url, creds, { method: 'POST', body })
+}
+
+// Seedance 2.5 Finalize draft — the 1080p render of a finished draft (same prompt, media, motion and
+// length; only draft_id + resolution are accepted). Endpoint 'bytedance/seedance-2.5/finalize-draft'
+// per dash.higgsfield.ai/models/bytedance/seedance-2.5/finalize-draft/llms.txt (fetched 2026-12-06):
+// within 7 days of the draft, by the same account.
+export interface SeedanceFinalizeDraftRequest {
+  draft_id: string // the draft's request_id
+  resolution?: '1080p'
+}
+
+export async function submitSeedanceFinalizeDraft(
+  creds: HiggsfieldCredentials,
+  body: SeedanceFinalizeDraftRequest,
+  webhookUrl?: string,
+): Promise<HiggsfieldSubmitResponse> {
+  const url = webhookUrl
+    ? `${BASE_URL}/bytedance/seedance-2.5/finalize-draft?hf_webhook=${encodeURIComponent(webhookUrl)}`
+    : `${BASE_URL}/bytedance/seedance-2.5/finalize-draft`
+  return higgsfieldFetch<HiggsfieldSubmitResponse>(url, creds, { method: 'POST', body })
+}

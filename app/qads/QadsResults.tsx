@@ -9,9 +9,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Check, Copy, Download, Film, ImageIcon, Mic, MoreHorizontal, RotateCcw, Wand2 } from 'lucide-react'
-import { videoQualityOfModel, isEditModel, creditsPerItem, type VideoQuality } from '@/lib/qads/pricing'
+import {
+  videoQualityOfModel, isEditModel, isAiVideoEditModel, aiVideoEditable, creditsPerItem, draftStillFinalizable,
+  videoEditFinalCredits, HIGGSFIELD_MODELS, type VideoQuality,
+} from '@/lib/qads/pricing'
 import type { CaptionPreview } from '@/lib/qads/captions/preview'
-import type { VoiceLanguage } from '@/lib/qads/voice/model'
+import { QADS_VOICE_CREDITS, type VoiceLanguage } from '@/lib/qads/voice/model'
 import { Seg, Sheet } from './QadsKit'
 import { Stage, type StageFormat } from './QadsStage'
 import { useQadsVoices, useVoiceDraft, VoiceStatus, VoiceStudio, type VoiceoverView } from './QadsVoice'
@@ -48,6 +51,20 @@ export interface GenerationItem {
   downloadUrl: string | null
   /** The model it was rendered with — tells a 720p preview from the 1080p final. */
   higgsfieldModel?: string | null
+  createdAt?: string
+  /** For edits: the plan JSON (an AI change's 1080p final names its draft in `finalOf`). */
+  promptUsed?: string | null
+}
+
+/** The draft an AI-change final was made from (its prompt_used JSON), or null. */
+function finalOfDraft(i: GenerationItem): string | null {
+  if (i.higgsfieldModel !== HIGGSFIELD_MODELS.videoEditFinal.slug || !i.promptUsed?.startsWith('{')) return null
+  try {
+    const v = (JSON.parse(i.promptUsed) as { finalOf?: unknown }).finalOf
+    return typeof v === 'string' ? v : null
+  } catch {
+    return null
+  }
 }
 
 export interface AdCopy {
@@ -157,13 +174,25 @@ export function ResultsPanel({ detail, activeGenerationId, agency, onItemRegener
       <div className="qr-grid">
         {bySlot(detail.items).map(item => {
           const edited = isEditModel(item.higgsfieldModel)
+          // An AI change inside a video: a 480p draft, or its 1080p final — clean videos that take a voice.
+          const aiVideoEdit = isAiVideoEditModel(item.higgsfieldModel)
+          const draft = item.higgsfieldModel === HIGGSFIELD_MODELS.videoEdit.slug
           const quality = item.kind === 'video' && !edited ? videoQualityOfModel(item.higgsfieldModel) : null
+          const live = (o: GenerationItem) => !['failed', 'nsfw', 'canceled'].includes(o.status)
           // A finished preview offers its 1080p final — unless that final already exists or runs.
           const finalExists = detail.items.some(o => o.kind === 'video' && o.format === item.format && o.variantIdx === item.variantIdx
-            && !isEditModel(o.higgsfieldModel) && videoQualityOfModel(o.higgsfieldModel) === 'final' && !['failed', 'nsfw', 'canceled'].includes(o.status))
+            && !isEditModel(o.higgsfieldModel) && videoQualityOfModel(o.higgsfieldModel) === 'final' && live(o))
+          // A finished draft offers its 1080p final within its window — one per draft.
+          const draftFinalExists = draft && detail.items.some(o => finalOfDraft(o) === item.id && live(o))
           const seconds = Number(detail.generation.videoDurationSeconds ?? 0)
           const copy = detail.adCopy.find(c => c.format === item.format && c.variantIdx === item.variantIdx)
           const voiceovers = (detail.voiceovers ?? []).filter(v => v.itemId === item.id)
+          const finalOffer: FinalOffer | null = !voiceable || item.status !== 'completed' ? null
+            : quality === 'preview' && !finalExists
+              ? { kind: 'preview', credits: creditsPerItem('video', seconds, 'final'), agency, onStarted: onFinalStarted }
+              : draft && !draftFinalExists && draftStillFinalizable(item.createdAt)
+                ? { kind: 'draft', credits: videoEditFinalCredits(seconds), agency, onStarted: onFinalStarted }
+                : null
           return (
             <ItemCard
               key={item.id}
@@ -172,12 +201,15 @@ export function ResultsPanel({ detail, activeGenerationId, agency, onItemRegener
               generationId={activeGenerationId}
               onRegenerated={onItemRegenerated}
               quality={voiceable ? quality : null}
-              finalOffer={voiceable && quality === 'preview' && item.status === 'completed' && !finalExists
-                ? { credits: creditsPerItem('video', seconds, 'final'), agency, onStarted: onFinalStarted }
-                : null}
+              editQuality={aiVideoEdit ? (draft ? 'draft' : 'final') : null}
+              finalOffer={finalOffer}
               edited={edited}
-              editOffer={editable && activeGenerationId ? { agency, onApplied: onFinalStarted } : null}
-              voice={voiceable && !edited && item.kind === 'video' ? {
+              editOffer={editable && activeGenerationId ? {
+                agency,
+                aiVideo: aiVideoEditable({ kind: item.kind, model: item.higgsfieldModel }, detail.generation.style),
+                onApplied: onFinalStarted,
+              } : null}
+              voice={voiceable && (!edited || aiVideoEdit) && item.kind === 'video' ? {
                 voiceovers,
                 seconds,
                 language: (detail.generation.language ?? 'cs') as VoiceLanguage,
@@ -204,10 +236,14 @@ interface ItemVoice {
 
 interface EditOffer {
   agency: boolean
+  /** An AI change inside this video is possible (a clean ad video, not a Character clip). */
+  aiVideo: boolean
   onApplied: (credits: number) => void
 }
 
 interface FinalOffer {
+  /** 'preview' = rendered again from the photo (motion can differ); 'draft' = the same AI change in 1080p. */
+  kind: 'preview' | 'draft'
   credits: number
   agency: boolean
   onStarted: (credits: number) => void
@@ -215,13 +251,14 @@ interface FinalOffer {
 
 type StudioTab = 'voice' | 'edit'
 
-function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, finalOffer, edited, editOffer }: {
+function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, editQuality, finalOffer, edited, editOffer }: {
   item: GenerationItem
   copy?: AdCopy
   generationId: string | null
   onRegenerated: () => void
   voice: ItemVoice | null
   quality: VideoQuality | null
+  editQuality: 'draft' | 'final' | null
   finalOffer: FinalOffer | null
   edited: boolean
   editOffer: EditOffer | null
@@ -272,15 +309,19 @@ function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, fin
     }
   }
   const [finalizing, setFinalizing] = useState(false)
+  // The voice-over the card shows comes along to the final (+ its price; included for Agency).
+  const carryVoice = voiced && !showSilent ? voiced : null
+  const finalCredits = finalOffer ? finalOffer.credits + (carryVoice ? QADS_VOICE_CREDITS : 0) : 0
   const makeFinal = async () => {
     if (!generationId || !finalOffer) return
-    if (!finalOffer.agency && !confirm(`Render this ad in 1080p? ${finalOffer.credits} credits will be charged. The preview stays.`)) return
+    const was = finalOffer.kind === 'draft' ? 'The draft stays.' : 'The preview stays.'
+    if (!finalOffer.agency && !confirm(`Render this ad in 1080p? ${finalCredits} credits will be charged${carryVoice ? ' (with the voice-over)' : ''}. ${was}`)) return
     setFinalizing(true)
     setRegenError(null)
     try {
       const res = await fetch(`/api/qads/generations/${generationId}/finalize-item`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ itemId: item.id }),
+        body: JSON.stringify({ itemId: item.id, ...(carryVoice ? { voiceoverId: carryVoice.id } : {}) }),
       })
       const data = await res.json().catch(() => ({})) as { error?: string; code?: string; balance?: number; needed?: number; credits?: number }
       if (!res.ok) {
@@ -324,7 +365,9 @@ function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, fin
           <span className="qr-badge">{item.kind === 'image' ? <ImageIcon aria-hidden="true" /> : <Film aria-hidden="true" />}{item.format} · v{item.variantIdx + 1}</span>
           {quality === 'preview' && <span className="qr-badge q">Preview 720p</span>}
           {quality === 'final' && <span className="qr-badge q final">1080p</span>}
-          {edited && <span className="qr-badge q final">Edited</span>}
+          {edited && <span className="qr-badge q final">{editQuality ? 'AI change' : 'Edited'}</span>}
+          {editQuality === 'draft' && <span className="qr-badge q">Draft 480p</span>}
+          {editQuality === 'final' && <span className="qr-badge q final">1080p</span>}
           {voiced && !showSilent && <span className="qr-badge q final"><Mic aria-hidden="true" />Voice</span>}
         </span>
       </div>
@@ -371,13 +414,27 @@ function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, fin
         )}
 
         {finalOffer && (
-          <button type="button" className="qr-final" onClick={() => void makeFinal()} disabled={finalizing} title="Same prompt and photo, rendered again in 1080p. The motion can differ a little from the preview.">
-            <span><b>{finalizing ? 'Starting…' : 'Make the 1080p final'}</b><small>Same prompt and photo, sharper. Motion can differ a little.</small></span>
-            <span className="cr">{finalOffer.agency ? 'Included' : `${finalOffer.credits} cr`}</span>
+          <button
+            type="button"
+            className="qr-final"
+            onClick={() => void makeFinal()}
+            disabled={finalizing}
+            title={finalOffer.kind === 'draft'
+              ? 'This exact change, with the same motion, rendered in 1080p.'
+              : 'Same prompt and photo, rendered again in 1080p. The motion can differ a little from the preview.'}
+          >
+            <span>
+              <b>{finalizing ? 'Starting…' : 'Make the 1080p final'}</b>
+              <small>
+                {finalOffer.kind === 'draft' ? 'The same change and motion, sharp.' : 'Same prompt and photo, sharper. Motion can differ a little.'}
+                {carryVoice ? ' Voice and captions come along.' : ''}
+              </small>
+            </span>
+            <span className="cr">{finalOffer.agency ? 'Included' : `${finalCredits} cr`}</span>
           </button>
         )}
 
-        {failed && (
+        {failed && !edited && (
           <button type="button" className="qr-final ghost" onClick={() => void regenerate()} disabled={regenerating}>
             <span><b>{regenerating ? 'Starting…' : 'Try again'}</b><small>A new attempt with the same settings.</small></span>
             <span className="cr">{item.creditsCharged} cr</span>
@@ -540,6 +597,7 @@ function ItemStudio({ item, copy, generationId, voice, editOffer, voicedUrl, voi
             itemId={item.id}
             voiceoverId={voicedId}
             kind={item.kind === 'video' ? 'video' : 'image'}
+            aiVideo={editOffer.aiVideo}
             agency={editOffer.agency}
             point={point}
             picking={picking}
