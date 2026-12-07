@@ -624,13 +624,16 @@ test('WebGL is asked for in one place, which refuses software renderers', () => 
   }
 })
 
-test('only /qads wears the look, and nothing in it names a supplier', () => {
+test('/qads and its sister pages wear the look, and nothing in it names a supplier', () => {
   assert.match(client, /className="qnt-public qp-dark qz qzl"/)
   assert.match(read('../app/qads/QadsKit.tsx'), /className="qz qzl qy-layer"/)
-  for (const other of ['../app/qscan', '../app/qgent', '../app/start']) {
-    for (const n of readdirSync(new URL(other + '/', import.meta.url)).filter((f) => /\.(tsx|css)$/.test(f))) {
-      assert.doesNotMatch(read(`${other}/${n}`), /\bqzl\b|qads-liquid\.css/, `${other}/${n}`)
-    }
+  // since 2026-12-07 (owner: „předělat celý quante a assetra“) /qscan, /qgent and /start too
+  for (const [file, cls] of [['../app/qscan/QscanClient.tsx', 'qs'], ['../app/qgent/QgentSwarmClient.tsx', 'qs qg'], ['../app/start/StartClient.tsx', 'qo']]) {
+    const text = read(file)
+    assert.match(text, new RegExp('qnt-public qp-dark qz qzl ' + cls), file)
+    assert.match(text, /qads-liquid\.css/, file)
+    assert.match(text, /<QadsBackdrop \/>/, file)
+    assert.match(text, /data-liquid=""/, file)
   }
   for (const [name, text] of [...liquidFiles, ['qads-liquid.css', css], ['QadsBackdrop.tsx', read('../app/qads/QadsBackdrop.tsx')], ['QadsGlassLight.tsx', read('../app/qads/QadsGlassLight.tsx')]]) {
     assert.doesNotMatch(text, /eleven|seedance|\bwan\b|kling|runway/i, `${name}`)

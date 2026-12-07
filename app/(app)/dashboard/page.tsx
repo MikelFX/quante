@@ -2,6 +2,7 @@
 // grouped by brand (store), each card leading on into a module. Shown to users as "Dashboard"
 // (owner 2026-10-28). Everything the old project list had stays: batch banner, project limit, Agency bulk
 // export, delete, archived notice, welcome-credit notice.
+import { LiquidHeading } from '@ad/ui/liquid'
 import { auth } from '@clerk/nextjs/server'
 import Link from 'next/link'
 import { cookies } from 'next/headers'
@@ -65,7 +66,7 @@ export default async function GrideetPage({ searchParams }: Props) {
         <div>
           <p className="ad-app-label" style={{ padding: '0 0 12px' }}>workspace</p>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <h1 className="q-h1">Dashboard</h1>
+            <LiquidHeading as="h1" className="q-h1">Dashboard</LiquidHeading>
             <span className={`gd-limit${atLimit ? ' gd-limit-warn' : ''}`}>{limitLabel}</span>
           </div>
           <p className="gd-sub">Your stores and everything made for them, in one place.</p>

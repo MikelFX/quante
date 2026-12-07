@@ -2,6 +2,7 @@ import { auth, currentUser } from '@clerk/nextjs/server'
 import { SignOutButton } from '@clerk/nextjs'
 import { getBalance } from '@/lib/credits'
 import Link from 'next/link'
+import { LiquidHeading } from '@ad/ui/liquid'
 
 export const metadata = { title: 'Settings — Quante' }
 
@@ -41,7 +42,7 @@ export default async function SettingsPage() {
 
       <div style={{ marginBottom: 16 }}>
         <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.07em', color: 'var(--q-fg4)', margin: '0 0 8px' }}>account</p>
-        <h1 style={{ fontSize: 24, fontWeight: 700, letterSpacing: '-.02em', color: 'var(--q-fg)', margin: '0 0 4px' }}>Settings</h1>
+        <LiquidHeading as="h1" className="q-h1" stageClassName="q-h1-stage">Settings</LiquidHeading>
         <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: 0 }}>Manage your account and preferences.</p>
       </div>
 
