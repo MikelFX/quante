@@ -3,7 +3,7 @@ import { stripe } from '@/lib/stripe'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { upsertUser, getUserRecord } from '@/lib/tier'
 import { FREE_PROJECT_LIMIT, AGENCY_PROJECT_LIMIT } from '@/lib/config'
-import { CREDIT_PACKS, type CreditPack } from '@/lib/credit-packs'
+import { CREDIT_PACKS, packTotalCredits, type CreditPack } from '@/lib/credit-packs'
 import { grantCredits, debitCredits, refundDebit, getBalance } from '@/lib/credits'
 import { isUuid } from '@/lib/auth/project'
 import { clerkClient } from '@clerk/nextjs/server'
@@ -253,6 +253,11 @@ async function handleCreditPurchase(session: Stripe.Checkout.Session): Promise<R
     return ok()
   }
 
+  // Permanent bonus + the time-limited offer, judged by when the checkout was OPENED
+  // (session.created, set by Stripe) — a buyer who started inside the offer gets it even if
+  // the payment lands later; one who started after it ended does not.
+  const credits = packTotalCredits(pack, new Date((session.created ?? Date.now() / 1000) * 1000))
+
   // purchases.stripe_session_id is UNIQUE: insert first, and on a retry reuse the row.
   // The grant below is idempotent per (user, 'purchase', purchase.id), so a retry after
   // a failed grant completes it instead of being stuck at "already processed".
@@ -261,7 +266,7 @@ async function handleCreditPurchase(session: Stripe.Checkout.Session): Promise<R
     {
       user_id: userId,
       stripe_session_id: session.id,
-      credits: pack.credits,
+      credits, // everything granted — refunds and chargebacks claw back this number
       amount_cents: pack.priceCents, // USD cents actually priced (see pricedAmount)
       stripe_payment_intent_id: idOf(session.payment_intent),
       stripe_customer_id: idOf(session.customer),
@@ -289,7 +294,7 @@ async function handleCreditPurchase(session: Stripe.Checkout.Session): Promise<R
     return new Response('Purchase record inconsistent.', { status: 500 })
   }
 
-  const grant = await grantCredits(userId, pack.credits, 'purchase', purchase.id)
+  const grant = await grantCredits(userId, credits, 'purchase', purchase.id)
   if (!grant.ok) {
     console.error('Failed to update ledger:', grant.error)
     return new Response('Failed to update credit ledger.', { status: 500 })

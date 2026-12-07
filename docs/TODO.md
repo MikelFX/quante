@@ -106,6 +106,7 @@ Ukládání klíčů teď funguje (viz výše), ale i tak to není "hotové" v p
 ## 🔑 Potřebuje konkrétní API klíč / účet od tebe
 
 ### 1. Namecheap — IP whitelist nebo Static IP
+**2026-12-05:** kód umí volat Namecheap přes proxy s pevnou IP (`FIXIE_URL` / `NAMECHEAP_PROXY_URL`). Stačí nainstalovat Fixie (Vercel integrace), jeho 2 IP dát na whitelist, `NAMECHEAP_CLIENT_IP` = první z nich, Redeploy a zkontrolovat Admin → Domains.
 Popsáno výše v sekci o doménovém vyhledávání. Návod: namecheap.com → přihlásit se → ikona profilu vpravo nahoře → **Tools** → **Business & Dev Tools** → **API Access**. Tam zkontroluj: (a) jestli je API access vůbec "Enabled", (b) sekci **Whitelisted IPs**.
 
 ### 2. Clerk — produkce běží v TEST módu
@@ -129,7 +130,7 @@ Tohle není chybějící klíč, ale starý obchod. `maison-s-ve.stores.quanteco
 | Stripe Connect platby (checkout flow) | ✅ funguje (na nových store) |
 | byrd — uložení klíčů | ✅ funguje (po dnešní migraci) |
 | byrd — auto-shipping, admin UI, vratky, rychlost cronů | 🟠 funguje částečně / manuálně |
-| Vlastní doména koupená přes Namecheap | 🔴 nefunguje (pravděpodobně IP whitelist) |
+| Vlastní doména koupená přes Namecheap | 🟡 kód hotový (2026-12-05: volání přes proxy s pevnou IP, kontrola zůstatku, Admin → Domains); čeká na Fixie + whitelist + zůstatek na Namecheapu |
 | Maison Sève checkout (na landing page!) | 🔴 404, potřebuje redeploy |
 | Clerk auth | 🔴 test mód, ne produkční |
 | Firemní údaje platformy (IČO, DIČ, kontaktní e-mail) | 🔴 prázdné |

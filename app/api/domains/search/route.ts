@@ -70,9 +70,10 @@ export async function GET(request: Request) {
         // whitelisted, API access disabled) is visible in Vercel logs instead of
         // silently rendering as "No results — try a different name" to the user.
         console.error(`[domains/search] ${domains[i]} failed:`, r.reason?.message ?? r.reason)
-        return { domain: domains[i]!, available: false, price: 0, currency: 'USD' as const }
+        return null
       })
-      .filter((r) => r.price > 0)
+      // Taken names come back with price 0 and are shown as "taken"; failed checks are dropped.
+      .filter((r) => r !== null)
     return Response.json({ results: available })
   } catch (err) {
     // The batched domains.check call itself failed (config / outage).

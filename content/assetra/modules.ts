@@ -58,6 +58,8 @@ export const quanteApp = {
   qscan: appHref('/qscan'),
   qgent: appHref('/qgent'),
   agency: appHref('/billing#agency'),
+  /** Billing → credit packs (and the holiday offer while it runs). */
+  billing: appHref('/billing'),
   /** The onboarding wizard (app/start): who you are → what first → straight into the module. */
   start: appHref('/start'),
 } as const
