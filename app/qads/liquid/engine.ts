@@ -1,13 +1,18 @@
 // Qads liquid look — the engine behind <LiquidStage>. One WebGL2 context for every stage on the
 // page (browsers allow only a handful): each stage is drawn into it and copied into the stage's own
-// 2D canvas, which scrolls with the page like any other element. Stages off screen, a hidden tab
-// and "no motion" cost nothing. Without WebGL2 the stages simply stay CSS chrome text.
+// 2D canvas, which scrolls with the page like any other element. A title is still metal: drawn
+// once, ahead of time (before it scrolls into view, never a blank heading), and again only for a
+// hover, a tap, new words or a new theme. The hero (the wordmark) is alive: it pours in, beads keep
+// it company, it drips. It holds still while the page scrolls and moves at ~30 frames a second on
+// touch screens (owner 2026-12-07: „když scrolluju tak se to seká“). Off screen, a hidden tab and
+// "no motion" cost nothing. Without WebGL2 the stages simply stay CSS chrome text.
 
 import { surfaceSigma } from './field'
 import { liquidContext, liquidForced } from './gl'
 import { measure, rasterize, type Layout, type Pad } from './glyphs'
 import { fillAt, follow, heroScene, MAX_DROPS, MAX_RIPPLES, type Drop, type Ripple } from './motion'
 import { PACE_LEVELS, pagePace, paceStep } from './pace'
+import { scrollingAt, watchScroll } from './scroll'
 import { LIQUID_FRAG, LIQUID_VERT, MAX_BANDS } from './shader'
 
 export type LiquidScene = 'hero' | 'title'
@@ -21,6 +26,14 @@ const MORPH_MS = 950
 const SWELL = 0.03
 const HORIZON = 0.25
 const REDUCE = '(prefers-reduced-motion: reduce)'
+/** A title's surface: the settled one the hero reaches once it has poured in (also the "no motion" frame). */
+const SETTLED_T = 40
+/** Rings from the mouse, a click or a tap fade within this (ms). */
+const RIPPLE_MS = 2200
+/** Touch screens: the hero's frames at least this far apart (ms), ~30 a second. */
+const TOUCH_GAP_MS = 30
+/** How far beyond the view a stage is already drawn (IntersectionObserver rootMargin). */
+const AHEAD = '75% 0px'
 
 const TOKENS = ['sky', 'low', 'glow', 'ground', 'deep', 'rim', 'tint', 'cool', 'shade', 'halo'] as const
 type Palette = Record<(typeof TOKENS)[number], [number, number, number, number]>
@@ -39,7 +52,7 @@ const stages = new Set<Stage>()
 let raf = 0
 let palette: Palette | null = null
 let wired = false
-let born = 0, paced = 0, forced = false
+let born = 0, paced = 0, forced = false, coarse = false
 const pointer = { x: -1e4, y: -1e4, mouse: false, nx: 0.5, ny: 0.5, tx: 0, ty: 0 }
 
 /** True when the visitor (site setting or system) asked for no motion. */
@@ -136,21 +149,26 @@ function tick(now: number) {
   raf = 0
   const g = glState()
   if (!g || g.lost) return
-  // a device that keeps missing frames gets lighter headings (pace.ts); a busy page start is not counted
   if (!born) { born = now; forced = liquidForced() }
-  if (!forced && now - born > 2500 && !liquidStill()) paceStep(pagePace, now)
+  const scrolling = scrollingAt(now)
   if (pagePace.level !== paced) { paced = pagePace.level; for (const s of stages) s.schedule() }
-  // the reflections lean a little with the pointer, eased
+  // the hero's reflections lean a little with the pointer, eased
   pointer.tx += ((pointer.nx - 0.5) * 0.16 - pointer.tx) * 0.08
   pointer.ty += ((0.5 - pointer.ny) * 0.1 - pointer.ty) * 0.08
   let again = false
-  for (const s of stages) again = s.frame(g, now) || again
-  if (again) kick()
+  for (const s of stages) again = s.frame(g, now, scrolling) || again
+  if (!again) return
+  // a device that keeps missing frames gets lighter headings (pace.ts); a busy page start and a
+  // scrolling page are not counted
+  if (!forced && !scrolling && now - born > 2500 && !liquidStill()) paceStep(pagePace, now)
+  kick()
 }
 
 function wire() {
   if (wired) return
   wired = true
+  coarse = window.matchMedia('(pointer: coarse)').matches
+  watchScroll()
   const move = (e: PointerEvent) => {
     pointer.mouse = e.pointerType === 'mouse'
     if (!pointer.mouse) return
@@ -158,13 +176,14 @@ function wire() {
     pointer.y = e.clientY
     pointer.nx = e.clientX / Math.max(1, window.innerWidth)
     pointer.ny = e.clientY / Math.max(1, window.innerHeight)
+    kick()   // a title under the mouse gets its bead (an idle loop wakes for it)
   }
   window.addEventListener('pointermove', move, { passive: true })
   window.addEventListener('pointerdown', (e) => { for (const s of stages) s.tap(e.clientX, e.clientY) }, { passive: true })
-  document.addEventListener('pointerleave', () => { pointer.x = pointer.y = -1e4 })
+  document.addEventListener('pointerleave', () => { pointer.x = pointer.y = -1e4; kick() })
   document.addEventListener('visibilitychange', kick)
   const redo = () => { palette = null; for (const s of stages) s.dirty = true; kick() }
-  new MutationObserver(redo).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-motion'] })
+  new MutationObserver(redo).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-brand', 'data-motion'] })
   window.matchMedia(REDUCE).addEventListener('change', redo)
   let timer = 0
   window.addEventListener('resize', () => { window.clearTimeout(timer); timer = window.setTimeout(() => { for (const s of stages) s.schedule() }, 140) }, { passive: true })
@@ -182,10 +201,19 @@ class Stage {
   private prev: { tex: WebGLTexture; w: number; h: number; scale: number; sx: number; sy: number } | null = null
   private morphAt = 0
   private morphing: boolean[] = []
-  private woke = 0
-  private last = 0
+  /** The canvas holds the current words at the current size (sizing a canvas empties it). */
+  private drawn = false
+  /** The canvas's size in device px for the current words; it has it only while it is near. */
+  private cw = 1
+  private ch = 1
+  /** When it was last drawn (an animation frame's time). */
+  private drewAt = 0
+  /** The hero's own time (s). It runs only while the hero is drawn moving, so a pause never jumps. */
+  private clock = 0
+  /** Within AHEAD of the view: drawn ahead of time. */
   private near = false
-  private seen = false
+  /** In the view itself: the hero moves only here. */
+  private shown = false
   private pending = 0
   private tries = 0
   private dpr = 1
@@ -196,6 +224,7 @@ class Stage {
   private ripple = { x: 0, y: 0, at: 0 }
   private ctx: CanvasRenderingContext2D | null
   private io: IntersectionObserver
+  private vis: IntersectionObserver
   private ro: ResizeObserver
   private mo: MutationObserver
   private pad: Pad
@@ -207,12 +236,18 @@ class Stage {
   constructor(private el: HTMLElement, private canvas: HTMLCanvasElement, private scene: LiquidScene) {
     this.pad = PAD[scene]
     this.ctx = canvas.getContext('2d')
+    // drawn ahead of time: a heading is metal before it scrolls into view, never blank on arrival
     this.io = new IntersectionObserver(([e]) => {
       this.near = e.isIntersecting
-      if (e.intersectionRatio >= 0.35 || (e.isIntersecting && e.boundingClientRect.height > window.innerHeight)) this.seen = true
       if (this.near) kick()
-    }, { threshold: [0, 0.35] })
+      else this.release()
+    }, { rootMargin: AHEAD })
     this.io.observe(el)
+    this.vis = new IntersectionObserver(([e]) => {
+      this.shown = e.isIntersecting
+      if (this.shown) kick()
+    })
+    this.vis.observe(el)
     this.ro = new ResizeObserver(() => this.schedule())
     this.ro.observe(el)
     this.mo = new MutationObserver(() => this.schedule())
@@ -231,12 +266,24 @@ class Stage {
     this.layout = null
     this.tex = null
     this.prev = null
+    this.drawn = false
     this.schedule()
   }
 
   off() {
     delete this.el.dataset.liquidOn
     this.layout = null
+    this.drawn = false
+  }
+
+  /**
+   * Far from the view the canvas gives its memory back (a long page has many headings, and a
+   * phone allows only so much canvas); it is sized and drawn again before it comes near.
+   */
+  private release() {
+    delete this.el.dataset.liquidOn
+    this.drawn = false
+    if (this.canvas.width > 1 || this.canvas.height > 1) this.canvas.width = this.canvas.height = 1
   }
 
   private build(now: number) {
@@ -268,7 +315,7 @@ class Stage {
     const old = this.layout
     const said = (l: Layout) => l.lines.map((x) => x.text).join('|')
     if (this.prev) { gl.deleteTexture(this.prev.tex); this.prev = null }
-    if (old && this.tex && this.woke && said(old) !== said(layout) && !liquidStill()) {
+    if (old && this.tex && this.drawn && said(old) !== said(layout) && !liquidStill()) {
       // new words: the old ones melt and the liquid sets again. Lines that say the same stay put.
       const a = old.lines[0], b = layout.lines[0]
       const sx = (a.x0 + a.x1) / 2 - (b.x0 + b.x1) / 2, sy = a.base - b.base
@@ -289,13 +336,16 @@ class Stage {
     c.style.top = `${-this.pad.t}px`
     c.style.width = `${layout.w}px`
     c.style.height = `${layout.h}px`
-    c.width = Math.max(1, Math.round(layout.w * dpr))
-    c.height = Math.max(1, Math.round(layout.h * dpr))
-    this.el.dataset.liquidOn = ''
+    this.cw = Math.max(1, Math.round(layout.w * dpr))
+    this.ch = Math.max(1, Math.round(layout.h * dpr))
+    this.drawn = false
     this.dirty = true
-    // Sizing a canvas empties it, and this frame's loop has usually run already: draw now, or the
-    // heading would be gone for one frame every time its words change.
-    this.frame(g, now)
+    // The canvas is sized (which empties it) in the frame that draws it, and this frame's loop has
+    // usually run already: draw now, or the heading would be gone for one frame every time its
+    // words change. Far off screen it is drawn once it comes near; until then (and wherever it
+    // cannot be drawn) its CSS text stands in.
+    this.frame(g, now, scrollingAt(now), true)
+    if (!this.drawn) this.release()
     kick()
   }
 
@@ -303,27 +353,48 @@ class Stage {
   tap(cx: number, cy: number) {
     const L = this.layout
     if (!L || !this.near || liquidStill()) return
-    const r = this.canvas.getBoundingClientRect()
-    const x = cx - r.left, y = cy - r.top
+    const r = this.el.getBoundingClientRect()   // (the canvas may not be shown yet; it sits at -pad)
+    const x = cx - r.left + this.pad.l, y = cy - r.top + this.pad.t
     if (x < 0 || y < 0 || x > L.w || y > L.h) return
     this.made.push({ x, y, at: performance.now(), k: 1 })
     kick()
   }
 
-  /** Draws one frame if the stage needs one. Returns true while it keeps moving. */
-  frame(g: GLState, now: number): boolean {
+  /**
+   * Draws the stage when it needs it; returns true while it wants more frames. A title is drawn
+   * when it is new, changed or touched; the hero also while it moves — never while the page
+   * scrolls (it goes on from there once the page rests), at most ~30 times a second on touch.
+   * `force`: draw now whatever else is going on (the canvas was just sized, which emptied it).
+   */
+  frame(g: GLState, now: number, scrolling: boolean, force = false): boolean {
     const L = this.layout
     if (!L || !this.tex || !this.ctx || !this.near) return false
     const stillNow = liquidStill()
-    if (stillNow && !this.dirty) return false
+    const live = this.scene === 'hero' && !stillNow
+    const moving = live && this.shown
+    // the mouse's bead, and the rings it leaves (titles and hero alike)
+    let inside = false, mx = 0, my = 0
+    if (!stillNow && pointer.mouse && this.shown) {
+      const r = this.el.getBoundingClientRect()
+      mx = pointer.x - r.left + this.pad.l
+      my = pointer.y - r.top + this.pad.t
+      inside = mx > 0 && my > 0 && mx < L.w && my < L.h
+    }
+    if (stillNow) { this.pw = 0; this.made.length = 0 }
+    this.made = this.made.filter((m) => now - m.at < RIPPLE_MS)
+    const busy = () => moving || inside || this.pw > 0.01 || this.made.length > 0 || !!this.prev
+    if (!force && !this.dirty && this.drawn) {
+      if (!busy()) return false
+      if (scrolling) return true   // hold still: the page is scrolling
+      if (coarse && moving && now - this.drewAt < TOUCH_GAP_MS) return true
+    }
     const gl = g.gl
-    const W = this.canvas.width, H = this.canvas.height, dpr = W / L.w
-    // a heading its section has not brought in yet ([data-liquid-hold] on an ancestor) waits for it
-    if (!this.woke && (stillNow || ((this.seen || this.scene === 'hero') && !this.el.closest('[data-liquid-hold]')))) this.woke = now
-    if (!this.woke) return true   // not on screen enough yet: nothing has poured in
-    const t = stillNow ? 40 : this.woke ? (now - this.woke) / 1000 : 0
-    const dt = this.last ? Math.min(0.1, (now - this.last) / 1000) : 0
-    this.last = now
+    const c = this.canvas
+    if (c.width !== this.cw || c.height !== this.ch) { c.width = this.cw; c.height = this.ch }
+    const W = c.width, H = c.height, dpr = W / L.w
+    const dt = this.drewAt ? Math.min(0.1, Math.max(0, now - this.drewAt) / 1000) : 0
+    if (moving && !scrolling) this.clock += dt
+    const t = live ? this.clock : SETTLED_T
 
     const n = Math.min(MAX_BANDS, L.lines.length)
     const morph = this.prev ? clamp01((now - this.morphAt) / MORPH_MS) : 1
@@ -333,7 +404,7 @@ class Stage {
       this.band[i * 4 + 1] = surfaceSigma(l.size, l.soft) * dpr
       this.band[i * 4 + 2] = (l.base - l.cap / 2) * dpr
       this.band[i * 4 + 3] = (l.cap / 2) * dpr
-      this.bandB[i * 4] = stillNow ? 1 : this.woke ? fillAt(t, i) : 0
+      this.bandB[i * 4] = live ? fillAt(t, i) : 1
       this.bandB[i * 4 + 1] = SWELL
       this.bandB[i * 4 + 2] = HORIZON
       this.bandB[i * 4 + 3] = this.prev && this.morphing[i] ? morph * morph * (3 - 2 * morph) : 1
@@ -342,11 +413,8 @@ class Stage {
 
     // what moves by itself, then what the visitor moves
     let drops: Drop[] = [], ripples: Ripple[] = []
-    if (!stillNow && this.woke) {
-      if (this.scene === 'hero') ({ drops, ripples } = heroScene(L.lines, t))
-      const r = this.canvas.getBoundingClientRect()
-      const mx = pointer.x - r.left, my = pointer.y - r.top
-      const inside = pointer.mouse && mx > 0 && my > 0 && mx < L.w && my < L.h
+    if (!stillNow) {
+      if (live) ({ drops, ripples } = heroScene(L.lines, t))
       if (inside) {
         if (this.pw < 0.02) { this.px = mx; this.py = my }
         this.px = follow(this.px, mx, dt)
@@ -359,7 +427,7 @@ class Stage {
       }
       this.pw = follow(this.pw, inside ? 1 : 0, dt, inside ? 7 : 4)
       if (this.pw > 0.01) drops.push({ x: this.px, y: this.py, r: Math.min(20, Math.max(6, L.lines[0].cap * 0.1)), w: this.pw })
-      this.made = this.made.filter((m) => now - m.at < 2200).slice(-3)
+      this.made = this.made.slice(-3)
       for (const m of this.made) ripples.push({ x: m.x, y: m.y, age: (now - m.at) / 1000, k: m.k })
     }
     const nd = Math.min(MAX_DROPS, drops.length), nr = Math.min(MAX_RIPPLES, ripples.length)
@@ -405,9 +473,9 @@ class Stage {
     gl.uniform4fv(u.uDrop, this.drop)
     gl.uniform1i(u.uRipples, nr)
     gl.uniform4fv(u.uRipple, this.rip)
-    const r = this.canvas.getBoundingClientRect()
-    const lean = ((r.top + r.height / 2) / Math.max(1, window.innerHeight) - 0.5) * 0.16
-    gl.uniform2f(u.uTilt, stillNow ? 0 : pointer.tx, stillNow ? 0 : pointer.ty + lean)
+    // (a title's reflections stay put — they never lean with the scroll or the mouse — so a title
+    // nobody touches needs no frames at all)
+    gl.uniform2f(u.uTilt, live ? pointer.tx : 0, live ? pointer.ty : 0)
     gl.uniform3f(u.uSky, pal.sky[0], pal.sky[1], pal.sky[2])
     gl.uniform3f(u.uLow, pal.low[0], pal.low[1], pal.low[2])
     gl.uniform3f(u.uGlow, pal.glow[0], pal.glow[1], pal.glow[2])
@@ -424,12 +492,17 @@ class Stage {
     this.ctx.clearRect(0, 0, W, H)
     this.ctx.drawImage(g.canvas, 0, g.canvas.height - H, W, H, 0, 0, W, H)
     this.dirty = false
-    return !stillNow
+    this.drawn = true
+    this.drewAt = now
+    // the CSS text gives way only now that the metal is on the canvas
+    if (this.el.dataset.liquidOn === undefined) this.el.dataset.liquidOn = ''
+    return busy()
   }
 
   dispose() {
     stages.delete(this)
     this.io.disconnect()
+    this.vis.disconnect()
     this.ro.disconnect()
     this.mo.disconnect()
     if (this.pending) cancelAnimationFrame(this.pending)

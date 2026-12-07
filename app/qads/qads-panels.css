@@ -772,3 +772,7 @@
 [data-motion="off"] .qz .qv-demo-cap i:nth-child(2) { color: var(--qv-hl); }
 [data-motion="off"] .qz .qv-demo-end { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .qz .qv-demo-cap i:nth-child(2) { color: var(--qv-hl); } .qz .qv-demo-end { opacity: 0; } }
+
+/* Touch screens: a text field under 16 px makes iOS zoom the page in on focus, and the zoomed page
+   then slides from side to side. */
+@media (pointer: coarse) { .qz .qk-input, .qz .qv-text, .qz .qn-terms input { font-size: 16px; } }

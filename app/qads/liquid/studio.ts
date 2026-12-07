@@ -1,17 +1,26 @@
 // Qads liquid look — the studio behind the page (owner's reference: the frames of our 4K Qads ad):
 // a soft wall of light with rays from behind the wordmark and glass cubes drifting in three depths.
 // The far ones are small and a little soft, the middle ones sharp, the near ones large and out of
-// focus (drawn small, blurred, laid over). They turn slowly and pass by at different speeds as the
-// page scrolls. WebGL2, its own context on the fixed canvas; where it cannot run, the CSS gradient
-// under the canvas (qads-liquid.css) stays. Cube positions are pure maths in cubes.ts.
+// focus (drawn small, blurred, laid over). They turn slowly and lean a little with the mouse.
+// Nothing in it follows the scroll (owner 2026-12-07: „když scrolluju tak se to seká“): a studio
+// that changes under scrolling glass makes every pane blur again on every frame. So it holds still
+// while the page scrolls, moves at ~30 frames a second when the page rests, and on touch screens it
+// is one still picture, drawn again only when the view, the theme or the wordmark's place changes.
+// WebGL2, its own context on the fixed canvas; where it cannot run, the CSS gradient under the
+// canvas (qads-liquid.css) stays. Cube positions are pure maths in cubes.ts.
 
 import { cubePose, dealCubes, LAYERS, roundedCube, rotation, type Cube } from './cubes'
 import { liquidContext, liquidForced } from './gl'
 import { PACE_LEVELS, pagePace, paceStep } from './pace'
+import { scrollingAt, watchScroll } from './scroll'
 
 export interface StudioHandle { dispose(): void }
 
 const REDUCE = '(prefers-reduced-motion: reduce)'
+/** The moving studio's frames at least this far apart (ms), ~30 a second: it drifts slowly. */
+const FRAME_MS = 30
+/** The still picture's time (s): the frame shown on touch screens and with animations off. */
+const STILL_T = 12
 const FOV = (34 * Math.PI) / 180
 const TAN = Math.tan(FOV / 2)
 
@@ -258,22 +267,25 @@ export function mountStudio(canvas: HTMLCanvasElement, focus: () => Element | nu
   if (!first) return none
   let { wall, cube, blur, vao, quad } = first
 
+  // touch screens get the studio as one still picture: it costs nothing while the page scrolls
   const coarse = window.matchMedia('(pointer: coarse)').matches
   const forced = liquidForced()
   const cubes: Cube[] = dealCubes(7, coarse ? [14, 8, 3] : [26, 13, 5])
-  let W = 0, H = 0
+  let W = 0, H = 0, cw = 0, ch = 0
   let far: [Target, Target] | null = null, near: [Target, Target] | null = null
   let pal: Record<string, [number, number, number, number]> | null = null
-  let raf = 0, alive = true, lost = false, count = 0, dirty = true
-  let px = 0, py = 0, tx = 0, ty = 0, fx = 0, fy = 0
+  let raf = 0, alive = true, lost = false, dirty = true, aimed = false
+  let px = 0, py = 0, tx = 0, ty = 0, fx = 0, fy = 0, clock = STILL_T, drewAt = 0
   const t0 = performance.now()
   const proj = new Float32Array(16)
 
-  const still = () => document.documentElement.dataset.motion === 'off' || window.matchMedia(REDUCE).matches
+  const still = () => coarse || document.documentElement.dataset.motion === 'off' || window.matchMedia(REDUCE).matches
 
   function resize() {
-    const dpr = Math.min(coarse ? 1.25 : 1.5, PACE_LEVELS[pagePace.level].studioDpr, window.devicePixelRatio || 1)
-    const w = Math.max(2, Math.round(canvas.clientWidth * dpr)), h = Math.max(2, Math.round(canvas.clientHeight * dpr))
+    const dpr = Math.min(PACE_LEVELS[pagePace.level].studioDpr, window.devicePixelRatio || 1)
+    cw = canvas.clientWidth
+    ch = canvas.clientHeight
+    const w = Math.max(2, Math.round(cw * dpr)), h = Math.max(2, Math.round(ch * dpr))
     if (w === W && h === H) return
     W = canvas.width = w
     H = canvas.height = h
@@ -285,6 +297,19 @@ export function mountStudio(canvas: HTMLCanvasElement, focus: () => Element | nu
     const aspect = W / H, f = 1 / TAN, n = 0.5, fr = 80
     proj.set([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (fr + n) / (n - fr), -1, 0, 0, (2 * fr * n) / (n - fr), 0])
     dirty = true
+  }
+
+  /**
+   * Where the light stands (device px of the canvas): behind the wordmark as it sits at the top of
+   * the page — measured in the page, so it is the same at any scroll, and the light stays put while
+   * the page scrolls over it.
+   */
+  function aim(): [number, number] {
+    const k = W / Math.max(1, cw)
+    const r = focus()?.getBoundingClientRect()
+    if (!r || !r.width) return [W / 2, H * 0.4]
+    const y = r.top + window.scrollY + r.height / 2
+    return [(r.left + r.width / 2) * k, Math.min(0.5 * ch, Math.max(0.1 * ch, y)) * k]
   }
 
   // The wall's uniforms, for the program that paints it and for the cubes that show it bent.
@@ -355,24 +380,25 @@ export function mountStudio(canvas: HTMLCanvasElement, focus: () => Element | nu
     }
   }
 
-  function draw(now: number) {
+  function draw(now: number, scrolling: boolean) {
     resize()
     if (!pal) {
       const cs = getComputedStyle(document.documentElement)
       pal = { a: token(cs, '--q-studio-a'), b: token(cs, '--q-studio-b'), c: token(cs, '--q-studio-c'), ray: token(cs, '--q-studio-ray'), glass: token(cs, '--q-studio-glass'), milk: token(cs, '--q-studio-milk'), ink: token(cs, '--q-studio-ink') }
     }
     const calm = still()
-    const t = calm ? 12 : (now - t0) / 1000
-    const vh = Math.max(1, window.innerHeight)
-    const scroll = calm ? 0 : window.scrollY / vh
-    px += (tx - px) * 0.06
-    py += (ty - py) * 0.06
-    const el = focus()
-    const r = el?.getBoundingClientRect()
-    const k = W / Math.max(1, canvas.clientWidth)
-    fx = r && r.width ? (r.left + r.width / 2) * k : W / 2
-    // once the wordmark has scrolled away the light stays just above the view and shines down
-    fy = Math.max(-0.14 * H, r && r.width ? (r.top + r.height / 2) * k : H * 0.4)
+    // its own clock runs only while it is drawn moving: a pause (scrolling, a hidden tab) never jumps
+    const dt = drewAt ? Math.min(0.1, Math.max(0, now - drewAt) / 1000) : 0
+    if (!calm && !scrolling) clock += dt
+    drewAt = now
+    const t = calm ? STILL_T : clock
+    // the mouse's lean and the light's place, eased the same at any frame rate
+    const ease = (rate: number) => 1 - Math.exp(-rate * dt)
+    px += (tx - px) * ease(3.7)
+    py += (ty - py) * ease(3.7)
+    const [ax, ay] = aim()
+    if (!aimed || calm) { fx = ax; fy = ay; aimed = true } else { fx += (ax - fx) * ease(4); fy += (ay - fy) * ease(4) }
+    const scroll = 0   // the cubes keep their place: nothing in the studio follows the scroll
 
     g.bindFramebuffer(g.FRAMEBUFFER, null)
     g.viewport(0, 0, W, H)
@@ -414,13 +440,12 @@ export function mountStudio(canvas: HTMLCanvasElement, focus: () => Element | nu
     raf = 0
     if (!alive || lost) return
     const calm = still()
+    const scrolling = scrollingAt(now)
     // a device that keeps missing frames gets a lighter studio (pace.ts); the first seconds of a page
-    // are busy with everything else and are not counted
-    if (!calm && !forced && now - t0 > 2500) paceStep(pagePace, now)
-    count++
-    // phones: every other frame is plenty for something this slow
-    const every = Math.max(coarse ? 2 : 1, PACE_LEVELS[pagePace.level].studioEvery)
-    if (calm ? dirty : count % every === 0) draw(now)
+    // are busy with everything else and are not counted, nor is a scrolling page
+    if (!calm && !forced && !scrolling && now - t0 > 2500) paceStep(pagePace, now)
+    const gap = FRAME_MS * PACE_LEVELS[pagePace.level].studioEvery
+    if (dirty || (!calm && !scrolling && now - drewAt >= gap)) draw(now, scrolling)
     if (!calm && !document.hidden) raf = requestAnimationFrame(tick)
   }
   const kick = () => { if (!raf && alive && !document.hidden) raf = requestAnimationFrame(tick) }
@@ -430,7 +455,14 @@ export function mountStudio(canvas: HTMLCanvasElement, focus: () => Element | nu
     tx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1
     ty = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1
   }
-  const onResize = () => { dirty = true; kick() }
+  // (a phone's toolbar sliding away changes nothing: the canvas is as tall as the largest view)
+  const onResize = () => { if (canvas.clientWidth !== cw || canvas.clientHeight !== ch) { dirty = true; kick() } }
+  // the still picture follows the wordmark when it moves (mode switch, fonts, a closed banner)
+  const watch = window.setInterval(() => {
+    if (!still() || !aimed || lost || document.hidden) return
+    const [ax, ay] = aim()
+    if (Math.abs(ax - fx) > 3 || Math.abs(ay - fy) > 3) { dirty = true; kick() }
+  }, 700)
   // a lost context shows nothing: hand the view back to the CSS gradient until it returns
   const onLost = (e: Event) => { e.preventDefault(); lost = true; delete canvas.dataset.on }
   const onBack = () => {
@@ -445,7 +477,7 @@ export function mountStudio(canvas: HTMLCanvasElement, focus: () => Element | nu
     kick()
   }
   const mo = new MutationObserver(redo)
-  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-motion'] })
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-brand', 'data-motion'] })
   const mq = window.matchMedia(REDUCE)
   mq.addEventListener('change', redo)
   window.addEventListener('pointermove', move, { passive: true })
@@ -453,6 +485,7 @@ export function mountStudio(canvas: HTMLCanvasElement, focus: () => Element | nu
   document.addEventListener('visibilitychange', kick)
   canvas.addEventListener('webglcontextlost', onLost)
   canvas.addEventListener('webglcontextrestored', onBack)
+  watchScroll()
   canvas.dataset.on = ''
   kick()
 
@@ -460,6 +493,7 @@ export function mountStudio(canvas: HTMLCanvasElement, focus: () => Element | nu
     dispose() {
       alive = false
       if (raf) cancelAnimationFrame(raf)
+      window.clearInterval(watch)
       mo.disconnect()
       mq.removeEventListener('change', redo)
       window.removeEventListener('pointermove', move)
