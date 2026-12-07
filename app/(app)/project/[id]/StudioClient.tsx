@@ -16,6 +16,7 @@ import { QgentPanel, type QgentApplied } from './QgentPanel'
 import { VisualEditor } from './VisualEditor'
 import { CatalogPanel } from './CatalogPanel'
 import { MarketingPanel } from './MarketingPanel'
+import { LanguagesPanel } from './LanguagesPanel'
 import { THEME_MESSAGE_SOURCE, type themePreviewPayload } from '@/lib/store-theme-shared'
 import {
   MessageCircle, Layers, Package, Paintbrush, Rocket,
@@ -6167,7 +6168,16 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
 
       {settingsTab === 'business' && <MerchantPanel projectId={projectId} onBalanceRefresh={refreshBalance} section="business" />}
 
-      {settingsTab === 'market' && <MerchantPanel projectId={projectId} onBalanceRefresh={refreshBalance} section="market" />}
+      {settingsTab === 'market' && (
+        <>
+          <MerchantPanel projectId={projectId} onBalanceRefresh={refreshBalance} section="market" />
+          <LanguagesPanel
+            projectId={projectId}
+            onUpdateStore={storeUpdateAvailable ? () => void handleStoreUpdate() : undefined}
+            updating={isUpdatingStore || isDeploying}
+          />
+        </>
+      )}
 
       {settingsTab === 'emails' && <MerchantPanel projectId={projectId} onBalanceRefresh={refreshBalance} section="emails" />}
 

@@ -20,6 +20,7 @@ export const MODELS = {
   intake:     'claude-sonnet-4-6', // intake questionnaire, insights, changelog drafts
   fix:        'claude-opus-4-7',   // build-error auto-fix
   publicAssistant: 'claude-haiku-4-5', // Qgent on the AssetraDigital website (cheap, capped per month)
+  translation: 'claude-opus-5-5', // a store's own texts into its other languages, once per text (§13zh)
 } as const
 
 // Back-compat aliases — existing import sites (iterate, intake, section,
@@ -382,7 +383,7 @@ The scaffold provides these — import freely:
 The scaffold provides and locks these files — generating them has NO effect:
 - app/layout.tsx — wraps ALL pages: <CartProvider><Navbar /><main>page</main><Footer /></CartProvider>
   The Navbar reads config.nav. The Footer reads config.footer. CSS variables from styles/store.css apply automatically.
-- components/layout/Navbar.tsx — sticky header with logo (config.brand.logoUrl image if set, else config.brand.logoText), config.nav links, cart icon, mobile hamburger
+- components/layout/Navbar.tsx — sticky header with logo (config.brand.logoUrl image if set, else config.brand.logoText), config.nav links, the language switcher, cart icon, mobile hamburger
 - components/layout/Footer.tsx — footer grid with config.footer.columns links, legal text, socials
 - components/layout/CartDrawer.tsx — slide-out cart sidebar with checkout link → /checkout
 - lib/store/cart.tsx — CartProvider + useCart hook
@@ -410,7 +411,8 @@ DO NOT generate app/layout.tsx, components/layout/Navbar.tsx, components/layout/
 12. config.footer.columns: include at least one column with Shop / Company links matching config.nav.
 13. Write clean, minimal TypeScript — no inline comments, no JSDoc. Compact but fully functional.
 14. CRITICAL: You MUST output ALL 7 required files in the correct order. Missing any core file breaks the build entirely.
-15. config.brand.country/language/currency describe the STORE'S target customers and market — not the language the person briefing you is typing in. Infer all three consistently from the brief (target audience, mentioned country/city, currency mentioned, or the language the brief explicitly asks the store's copy to be written in). Default to country: "US", language: "en", currency: "USD" when nothing in the brief indicates otherwise. These three drive the deployed store's checkout, legal pages, and cookie banner via the scaffold — get them right, don't just default to Czech out of habit.`
+15. config.brand.country/language/currency describe the STORE'S target customers and market — not the language the person briefing you is typing in. Infer all three consistently from the brief (target audience, mentioned country/city, currency mentioned, or the language the brief explicitly asks the store's copy to be written in). Default to country: "US", language: "en", currency: "USD" when nothing in the brief indicates otherwise. These three drive the deployed store's checkout, legal pages, and cookie banner via the scaffold — get them right, don't just default to Czech out of habit. language must be one of "en", "cs", "sk", "de", "fr" (the scaffold speaks these; anything else falls back to English).
+16. LANGUAGES: write the whole store in config.brand.language only — every heading, button, product and text as a plain literal in that language. Never add your own language switcher, dictionaries, translation objects or copies of texts in other languages: the platform translates the store's texts for its other languages, and the switcher in the scaffold's header changes them for the shopper.`
 
 export const SYSTEM_PROMPT_CODE_ITERATION = `You are Quante, an expert e-commerce designer and front-end engineer updating an existing store.
 
@@ -443,10 +445,12 @@ RULES:
 - When editing those files, keep what the store engine depends on (a file that drops it is rejected and the old version stays live):
   app/layout.tsx must keep <CartProvider> around the page, render {children}, <CookieConsent /> and <ThemeStyle /> (from @/components/layout/ThemeStyle);
   Footer.tsx must keep links to /terms, /privacy, /cookies and /contact;
-  app/cart/page.tsx must keep submitting the order with fetch('/api/checkout') (and loading shipping from '/api/shipping') — restyle and reword freely;
+  app/cart/page.tsx must keep submitting the order with fetch('/api/checkout') (and loading shipping from '/api/shipping') and keep labelling the order button with t('placeOrder') (t('proceedToPayment') when the shopper pays online next) — the law asks for words saying the order means paying, in every language the store offers; restyle and reword everything else freely;
+  Navbar.tsx should keep rendering <LanguageSwitcher /> (from '@/components/layout/LanguageSwitcher') in the header — shoppers change the store's language there (it shows nothing while the store offers one language; without it a floating switcher appears in a corner);
   app/success/page.tsx must call clearCart();
   CookieConsent.tsx must keep exporting function CookieConsent, keep its three answers equally easy to give (accept all, only necessary, settings with the analytics and marketing switches) and save the answer only with saveConsent({ analytics, marketing }) from '@/lib/consent' (readConsent() gives the current one; listen for CONSENT_OPEN_EVENT to reopen the settings). Never store the answer yourself and never pre-tick or auto-accept: the ad link and the ad networks' pixels read the answer there, and nothing optional runs before it.
-- Platform-managed (never write these — they are rejected): app/terms, app/privacy, app/cookies, app/contact pages and components/legal/LegalPageView.tsx (legal texts come from the merchant's business info in Studio), components/layout/ThemeStyle.tsx and ThemeBridge.tsx, lib/i18n.ts, lib/attribution.ts, lib/consent.ts, lib/marketing.ts, lib/marketing-client.ts, components/legal/ConsentSettingsButton.tsx, app/api/**, lib/platform.ts, package.json and build config. For a custom contact/info page use another route, e.g. app/support/page.tsx. To change UI text that comes from t('…'), replace the t() call in the component with your own text.
+- Platform-managed (never write these — they are rejected): app/terms, app/privacy, app/cookies, app/contact pages and components/legal/LegalPageView.tsx (legal texts come from the merchant's business info in Studio), components/layout/ThemeStyle.tsx and ThemeBridge.tsx, lib/i18n.ts, lib/attribution.ts, lib/consent.ts, lib/marketing.ts, lib/marketing-client.ts, lib/store-i18n.ts, lib/store-i18n-client.ts, components/layout/LanguageSwitcher.tsx, components/layout/StoreI18n.tsx, components/layout/StoreI18nHead.tsx, components/legal/ConsentSettingsButton.tsx, app/api/**, lib/platform.ts, package.json and build config. For a custom contact/info page use another route, e.g. app/support/page.tsx. To change UI text that comes from t('…'), replace the t() call in the component with your own text (except the order button above).
+- Languages: the store is written in config.brand.language only. Write new or changed text as plain literals in that language; never add your own language switcher, dictionaries or copies of texts in other languages — the platform translates the store's texts for the languages the merchant offers (Studio → Settings → Market & language).
 - To add a nav link: update config.nav in data/config.ts. To add a footer link: update config.footer.columns.
 - To add a new page (e.g. About Us): generate components/store/AboutPage.tsx + app/about/page.tsx (the page file just imports and renders the component). Then add the link to config.nav and config.footer.
 

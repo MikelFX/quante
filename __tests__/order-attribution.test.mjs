@@ -180,11 +180,15 @@ test('the checkout proxy sends the cookie, never a body value, before the projec
   assert.doesNotMatch(proxy, /body\.attribution/)
 })
 
-test('the cookie banner says it measures which ad brought the visitor (en + cs)', () => {
+test('the cookie banner says it measures which ad brought the visitor (every language)', async () => {
+  // Since scaffold 11 the store's fixed words come from lib/store-template/i18n-strings.ts (§13zh).
+  const { STORE_STRINGS } = await import('../lib/store-template/i18n-strings.ts')
   const i18n = new Map(B.buildStoreFiles({}).map((f) => [f.path, f.content])).get('lib/i18n.ts')
-  assert.match(i18n, /cookieMessage: 'We use cookies(?:[^'\\]|\\.)*which ads bring visitors(?:[^'\\]|\\.)*'/)
-  assert.match(i18n, /cookieMessage: 'Cookies používáme(?:[^'\\]|\\.)*které reklamy k nám přivádějí návštěvníky(?:[^'\\]|\\.)*'/)
-  assert.match(i18n, /cookieMarketingNote: 'Which ad brought you/)
+  assert.match(STORE_STRINGS.en.cookieMessage, /^We use cookies.*which ads bring visitors/)
+  assert.match(STORE_STRINGS.cs.cookieMessage, /^Cookies používáme.*které reklamy k nám přivádějí návštěvníky/)
+  assert.match(STORE_STRINGS.en.cookieMarketingNote, /^Which ad brought you/)
+  for (const lang of ['sk', 'de', 'fr']) assert.ok(STORE_STRINGS[lang].cookieMarketingNote.length > 40, lang)
+  assert.ok(i18n.includes(JSON.stringify(STORE_STRINGS.cs.cookieMessage)), 'the store carries the words')
   assert.match(read('../lib/claude.ts'), /saveConsent\(\{ analytics, marketing \}\) from '@\/lib\/consent'/, 'the store model saves through the shared consent')
 })
 

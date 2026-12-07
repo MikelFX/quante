@@ -213,6 +213,8 @@ export const EVENT_TABLE: Array<{ when: string; meta: string; tiktok: string; go
 // ─── The cookie policy and privacy policy name what is switched on ────────────────────────────
 
 export interface MarketingTool {
+  /** Which network (the legal pages word it in every language: lib/store-legal/shared.ts). */
+  id: 'ga4' | 'meta' | 'tiktok' | 'googleAds' | 'sklik'
   name: string
   provider: string
   category: 'analytics' | 'marketing'
@@ -223,10 +225,10 @@ export interface MarketingTool {
 export function toolsInUse(s: MarketingSettings): MarketingTool[] {
   const r = readSettings(s)
   const out: MarketingTool[] = []
-  if (r.ga4) out.push({ name: 'Google Analytics', provider: 'Google Ireland Limited', category: 'analytics', cookies: '_ga, _ga_* (up to 2 years)', purpose: 'counts visits, pages and purchases in aggregate' })
-  if (r.meta) out.push({ name: 'Meta Pixel', provider: 'Meta Platforms Ireland Limited', category: 'marketing', cookies: '_fbp, _fbc (up to 90 days)', purpose: 'measures our Facebook and Instagram ads and shows you relevant ones' })
-  if (r.tiktok) out.push({ name: 'TikTok Pixel', provider: 'TikTok Technology Limited', category: 'marketing', cookies: '_ttp, ttcsid (up to 13 months)', purpose: 'measures our TikTok ads and shows you relevant ones' })
-  if (r.googleAds) out.push({ name: 'Google Ads', provider: 'Google Ireland Limited', category: 'marketing', cookies: '_gcl_au, _gcl_aw (up to 90 days)', purpose: 'measures purchases from our Google ads and shows you relevant ones' })
-  if (r.sklik) out.push({ name: 'Sklik (Seznam event measurement)', provider: 'Seznam.cz, a.s.', category: 'marketing', cookies: 'sid, udid (Seznam)', purpose: 'measures our Sklik and Zboží.cz ads and shows you relevant ones' })
+  if (r.ga4) out.push({ id: 'ga4', name: 'Google Analytics', provider: 'Google Ireland Limited', category: 'analytics', cookies: '_ga, _ga_* (up to 2 years)', purpose: 'counts visits, pages and purchases in aggregate' })
+  if (r.meta) out.push({ id: 'meta', name: 'Meta Pixel', provider: 'Meta Platforms Ireland Limited', category: 'marketing', cookies: '_fbp, _fbc (up to 90 days)', purpose: 'measures our Facebook and Instagram ads and shows you relevant ones' })
+  if (r.tiktok) out.push({ id: 'tiktok', name: 'TikTok Pixel', provider: 'TikTok Technology Limited', category: 'marketing', cookies: '_ttp, ttcsid (up to 13 months)', purpose: 'measures our TikTok ads and shows you relevant ones' })
+  if (r.googleAds) out.push({ id: 'googleAds', name: 'Google Ads', provider: 'Google Ireland Limited', category: 'marketing', cookies: '_gcl_au, _gcl_aw (up to 90 days)', purpose: 'measures purchases from our Google ads and shows you relevant ones' })
+  if (r.sklik) out.push({ id: 'sklik', name: 'Sklik (Seznam event measurement)', provider: 'Seznam.cz, a.s.', category: 'marketing', cookies: 'sid, udid (Seznam)', purpose: 'measures our Sklik and Zboží.cz ads and shows you relevant ones' })
   return out
 }

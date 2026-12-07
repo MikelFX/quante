@@ -546,9 +546,11 @@ test('platform: the privacy and cookie policies name exactly what is switched on
   assert.match(cookies, /Meta Pixel \(Meta Platforms Ireland Limited\).*_fbp/)
   assert.match(cookies, /Cookie settings button/)
   assert.match(text(LE.generatePrivacyEn(b, tools)), /Meta Pixel \(Meta Platforms Ireland Limited\)/)
+  // Since scaffold 11 the store's pages come from lib/store-legal in the visitor's language (§13zh);
+  // the networks reach every page through the same context (checked per language in store-i18n.test.mjs).
   const legal = read('../app/api/store/legal/route.ts')
-  assert.match(legal, /generateCookiesEn\(merchant, tools\)/)
-  assert.match(legal, /generatePrivacyEn\(merchant, tools\)/)
+  assert.match(legal, /storeLegalPage\(page, lang, \{ b: merchant, p: payments, s: shipping, tools, langs: offered \}\)/)
+  assert.match(legal, /toolsInUse\(/)
 })
 
 test('platform: the Studio panel and its API', () => {
@@ -621,7 +623,7 @@ test('scaffold: the banner, the cart, the legal page and the order proxy do thei
   assert.doesNotMatch(banner, /useState\(true\)/, 'nothing pre-ticked')
   const i18n = files.get('lib/i18n.ts')
   for (const [en, cs] of [['Accept all', 'Přijmout vše'], ['Only necessary', 'Jen nezbytné'], ['Cookie settings', 'Nastavení cookies']]) {
-    assert.ok(i18n.includes(`'${en}'`) && i18n.includes(`'${cs}'`), en)
+    assert.ok(i18n.includes(JSON.stringify(en)) && i18n.includes(JSON.stringify(cs)), en)
   }
   assert.match(files.get('lib/store/cart.tsx'), /new CustomEvent\('store:add-to-cart'/)
   const legal = files.get('components/legal/LegalPageView.tsx')

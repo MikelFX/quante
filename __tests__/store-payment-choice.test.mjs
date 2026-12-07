@@ -34,17 +34,16 @@ test('scaffold 7: the cart sends the picked method and the success page reads ve
   assert.ok(B.PLATFORM_LOCKED_FILES.has('app/api/order-status/route.ts'))
 })
 
-test('every i18n key the cart and success page use exists in English and Czech', () => {
+test('every i18n key the cart and success page use exists in every store language', async () => {
+  // Since scaffold 11 the fixed words live in lib/store-template/i18n-strings.ts (§13zh), embedded into lib/i18n.ts.
+  const { STORE_STRINGS } = await import(new URL('../lib/store-template/i18n-strings.ts', import.meta.url).href)
   const files = B.getEditableScaffoldFiles()
   const used = new Set()
-  for (const f of ['app/cart/page.tsx', 'app/success/page.tsx']) for (const m of files[f].matchAll(/\bt\('(\w+)'\)/g)) used.add(m[1])
+  for (const f of ['app/cart/page.tsx', 'app/success/page.tsx']) for (const m of files[f].matchAll(/\bt(?:Parts)?\('(\w+)'\)/g)) used.add(m[1])
   for (const m of files['app/cart/page.tsx'].matchAll(/: '(pay\w+)'/g)) used.add(m[1])
-  const i18n = SRC.slice(SRC.indexOf("add('lib/i18n.ts'"), SRC.indexOf('function resolveLang()'))
-  const en = i18n.slice(i18n.indexOf('  en: {'), i18n.indexOf('  cs: {'))
-  const cs = i18n.slice(i18n.indexOf('  cs: {'))
+  assert.ok(used.size > 20)
+  assert.match(SRC, /const STRINGS = \$\{JSON\.stringify\(STORE_STRINGS/, 'lib/i18n.ts embeds the strings')
   for (const k of used) {
-    assert.match(i18n, new RegExp(`'${k}'`), `${k} missing from StringKey`)
-    assert.match(en, new RegExp(`\\b${k}: '`), `${k} missing in en`)
-    assert.match(cs, new RegExp(`\\b${k}: '`), `${k} missing in cs`)
+    for (const lang of ['en', 'cs', 'sk', 'de', 'fr']) assert.equal(typeof STORE_STRINGS[lang][k], 'string', `${k} missing in ${lang}`)
   }
 })

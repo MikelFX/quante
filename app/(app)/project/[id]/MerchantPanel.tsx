@@ -436,7 +436,7 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
       <div>
         <p style={sectionHeadStyle}>Storefront market & language</p>
         <p style={{ fontSize: 10, color: 'var(--muted-foreground)', margin: '0 0 8px', lineHeight: 1.5 }}>
-          Controls the language and formatting of checkout, cart, legal pages and the cookie banner on your live store — separate from your business address below. Quante infers this from your brief when generating the store; override it here if it guessed wrong.
+          The store&apos;s main language — the one it is written in — and its market (formatting of prices, dates and addresses). Quante infers both from your brief when generating the store; override them here if it guessed wrong — the next generation or edit uses it. The other languages shoppers can switch to are below.
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 8 }}>
           <div>
@@ -460,6 +460,9 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
               <option value="">Auto (from generation)</option>
               <option value="en">English</option>
               <option value="cs">Čeština</option>
+              <option value="sk">Slovenčina</option>
+              <option value="de">Deutsch</option>
+              <option value="fr">Français</option>
             </select>
           </div>
         </div>
