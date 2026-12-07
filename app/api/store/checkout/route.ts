@@ -411,6 +411,19 @@ export async function POST(request: Request) {
   if (!inserted) return bad('Failed to create order', 500)
   const { id: orderId, orderNumber } = inserted
 
+  // Every /success link carries the order number, the order id and a random per-order token (only
+  // its SHA-256 is stored): the success page shows a bank transfer's verified instructions with it,
+  // and since scaffold 10 the store's ad pixels read the order back (GET /api/store/order-status:
+  // lines, value, whether it counts yet) for the purchase event — whatever way it is paid. Nothing
+  // in the link says what was bought or for how much. No token stored (migration not run) → the
+  // link has none and the page falls back to the e-mail.
+  const statusToken = await attachPublicToken(orderId)
+  const successQuery = (extra: Record<string, string> = {}) => {
+    const qs = new URLSearchParams({ order: orderNumber, orderId, ...extra })
+    if (statusToken) qs.set('t', statusToken)
+    return qs.toString()
+  }
+
   const totalAmount = totalCents / 100
   const emailInfo: OrderEmailInfo = {
     projectId,
@@ -450,7 +463,8 @@ export async function POST(request: Request) {
         payment_method_types: ['card'],
         line_items: lineItems,
         mode: 'payment',
-        success_url: `${storeBase}/success?session_id={CHECKOUT_SESSION_ID}`,
+        // {CHECKOUT_SESSION_ID} is Stripe's own placeholder — it must stay unencoded.
+        success_url: `${storeBase}/success?session_id={CHECKOUT_SESSION_ID}&${successQuery()}`,
         cancel_url: `${storeBase}/cart`,
         customer_email: customerEmail,
         metadata: { type: 'store_sale', project_id: projectId, order_id: orderId },
@@ -481,7 +495,7 @@ export async function POST(request: Request) {
         currency,
         label: `Order ${orderNumber}`,
         customerEmail,
-        returnUrl: `${storeBase}/success?order=${encodeURIComponent(orderNumber)}`,
+        returnUrl: `${storeBase}/success?${successQuery()}`,
         cancelUrl: `${storeBase}/cart`,
         notifyUrl: `${quanteUrl}/api/payments/${paymentMethod}/notify`,
       })
@@ -498,7 +512,7 @@ export async function POST(request: Request) {
   if (paymentMethod === 'dobirka') {
     // No online payment — order is placed, paid on delivery
     await sendOrderConfirmationEmails(emailInfo).catch(logMailError)
-    return NextResponse.json({ url: `${storeBase}/success?order=${encodeURIComponent(orderNumber)}&method=dobirka` })
+    return NextResponse.json({ url: `${storeBase}/success?${successQuery({ method: 'dobirka' })}` })
   }
 
   // prevod (bank transfer)
@@ -512,14 +526,11 @@ export async function POST(request: Request) {
   const ctx = await loadStoreEmailContext(projectId).catch(() => null)
   const bankovniUcet = ctx?.bankAccount ?? ''
   await sendOrderConfirmationEmails(emailInfo, ctx, bankovniUcet).catch(logMailError)
-  const token = await attachPublicToken(orderId)
-  const qs = new URLSearchParams({ order: orderNumber, orderId, method: 'prevod' })
-  if (token) qs.set('t', token)
-  return NextResponse.json({ url: `${storeBase}/success?${qs.toString()}` })
+  return NextResponse.json({ url: `${storeBase}/success?${successQuery({ method: 'prevod' })}` })
 }
 
-// Random per-order token for the bank-transfer success page (see above). Returns the
-// plaintext once; only its hash is persisted (store_orders.public_token_hash, from
+// Random per-order token for the success page (see step 8). Returns the plaintext once;
+// only its hash is persisted (store_orders.public_token_hash, from
 // supabase/migration-security2-store-checkout.sql).
 async function attachPublicToken(orderId: string): Promise<string | null> {
   const token = randomBytes(24).toString('base64url')

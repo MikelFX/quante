@@ -13,6 +13,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const T = await import('../lib/store-template/attribution.ts')
+const MK = await import('../lib/store-template/marketing.ts')
 const B = await import('../lib/store-template/build.ts')
 const M = await import('../lib/attribution/model.ts')
 const L = await import('../lib/qads/ad-link.ts')
@@ -23,6 +24,8 @@ const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8')
 // The store's own core, exactly as generated.
 const dir = mkdtempSync(join(tmpdir(), 'attribution-'))
 writeFileSync(join(dir, 'attribution.ts'), T.ATTRIBUTION_FILES['lib/attribution.ts'])
+// Scaffold 10: the ad link reads the visitor's answer through lib/consent.ts.
+writeFileSync(join(dir, 'consent.ts'), MK.MARKETING_FILES['lib/consent.ts'])
 const S = await import(pathToFileURL(join(dir, 'attribution.ts')).href)
 
 // ─── The store core ─────────────────────────────────────────────────────────────────────────
@@ -106,7 +109,9 @@ let loads = 0
 async function loadInstrumentation(env) {
   globalThis.window = env.window
   globalThis.document = env.document
-  const src = T.ATTRIBUTION_FILES['instrumentation-client.ts'].replace("'@/lib/attribution'", `'${pathToFileURL(join(dir, 'attribution.ts')).href}'`)
+  const src = T.ATTRIBUTION_FILES['instrumentation-client.ts']
+    .replace("'@/lib/attribution'", `'${pathToFileURL(join(dir, 'attribution.ts')).href}'`)
+    .replace("'@/lib/consent'", `'${pathToFileURL(join(dir, 'consent.ts')).href}'`)
   const file = join(dir, `instrumentation-${++loads}.ts`)
   writeFileSync(file, src)
   return import(pathToFileURL(file).href)
@@ -177,9 +182,10 @@ test('the checkout proxy sends the cookie, never a body value, before the projec
 
 test('the cookie banner says it measures which ad brought the visitor (en + cs)', () => {
   const i18n = new Map(B.buildStoreFiles({}).map((f) => [f.path, f.content])).get('lib/i18n.ts')
-  assert.match(i18n, /cookieMessage: 'We use cookies(?:[^'\\]|\\.)*which ad brought you here\.'/)
-  assert.match(i18n, /cookieMessage: 'Používáme cookies(?:[^'\\]|\\.)*ze které reklamy jste k nám přišli\.'/)
-  assert.match(read('../lib/claude.ts'), /localStorage under 'cookie-consent'/, 'the store model keeps the consent key')
+  assert.match(i18n, /cookieMessage: 'We use cookies(?:[^'\\]|\\.)*which ads bring visitors(?:[^'\\]|\\.)*'/)
+  assert.match(i18n, /cookieMessage: 'Cookies používáme(?:[^'\\]|\\.)*které reklamy k nám přivádějí návštěvníky(?:[^'\\]|\\.)*'/)
+  assert.match(i18n, /cookieMarketingNote: 'Which ad brought you/)
+  assert.match(read('../lib/claude.ts'), /saveConsent\(\{ analytics, marketing \}\) from '@\/lib\/consent'/, 'the store model saves through the shared consent')
 })
 
 test('the platform stores the cleaned attribution and survives a missing column', () => {

@@ -16,6 +16,7 @@ import type { CodeVersionFiles } from '@/types/store-code'
 import { AGENT_SHOP_FILES, AGENT_SHOP_LINK, AGENT_SHOP_REWRITES } from './agent-shop.ts'
 import { FEED_FILES, FEED_REWRITES } from './feeds.ts'
 import { ATTRIBUTION_FILES } from './attribution.ts'
+import { COOKIE_BANNER, MARKETING_FILES } from './marketing.ts'
 
 export interface GeneratedFile {
   path: string
@@ -50,7 +51,10 @@ export function toStoreSlug(s: string): string {
 //       the order — lib/store-template/attribution.ts)
 //   9 = product feeds 2026-12-07 (/feeds/google.xml, meta.xml, heureka.xml, zbozi.xml + check.json
 //       from the store's catalog, live stock and shipping — lib/store-template/feeds.ts)
-export const SCAFFOLD_VERSION = 9
+//  10 = consent + pixels 2026-12-07 (a cookie banner with accept all / only necessary / settings
+//       saved through lib/consent.ts; after consent the Meta, TikTok, Google and Sklik pixels with
+//       page, product, add-to-cart, checkout and purchase events — lib/store-template/marketing.ts)
+export const SCAFFOLD_VERSION = 10
 
 // ─── Store theme (config.design → CSS variables) ──────────────────────────────
 // data/config.ts `design` is the single source of the store's colors / fonts / radius:
@@ -1393,6 +1397,8 @@ export const PLATFORM_LOCKED_FILES: ReadonlySet<string> = new Set([
   ...Object.keys(ATTRIBUTION_FILES),
   // Product feeds (2026-12-07): the catalog for Google, Meta, Heureka and Zboží.cz.
   ...Object.keys(FEED_FILES),
+  // Consent + pixels (2026-12-07): what the visitor allowed, and the ad networks' pixels after it.
+  ...Object.keys(MARKETING_FILES),
 ])
 
 // Scaffold UI files the AI may rewrite (locked until 2026-09). The iterate route shows
@@ -1426,6 +1432,12 @@ const EDITABLE_FILE_REQUIREMENTS: Record<string, Array<{ re: RegExp; why: string
   ],
   'components/layout/CookieConsent.tsx': [
     { re: /export\s+function\s+CookieConsent\b/, why: 'must export function CookieConsent' },
+    // The answer must go through the shared consent: the ad link and the pixels read it there
+    // (scaffold 10). A banner from before that stores it itself is dropped at the next build and
+    // the default banner comes back.
+    { re: /import\s*\{[^}]*\bsaveConsent\b[^}]*\}\s*from\s*['"]@\/lib\/consent['"]/, why: "must save the visitor's answer with saveConsent() from '@/lib/consent'" },
+    { re: /\bsaveConsent\s*\(/, why: "must save the visitor's answer with saveConsent() from '@/lib/consent'" },
+    { re: /^(?![\s\S]*\bsetItem\s*\(\s*['"`]cookie-consent['"`])/, why: 'must not store the answer itself (saveConsent() does)' },
   ],
   'app/cart/page.tsx': [
     { re: /fetch\(\s*['"`]\/api\/checkout['"`]/, why: "must submit the order with fetch('/api/checkout')" },
@@ -1833,6 +1845,11 @@ function buildCodeGenScaffold(): GeneratedFile[] {
   // /feeds/{google,meta,heureka,zbozi}.xml + /feeds/check.json (rewritten to app/api/feeds/[file]).
   for (const [name, content] of Object.entries(FEED_FILES)) add(name, content)
 
+  // ── Consent + pixels (LOCKED, 2026-12-07) ─────────────────────────────────
+  // lib/consent.ts (what the visitor allowed), lib/marketing*.ts (the ad networks' pixels after
+  // consent), app/api/marketing (the store's pixel ids), the cookie policy's settings button.
+  for (const [name, content] of Object.entries(MARKETING_FILES)) add(name, content)
+
   // ── data/products.ts (fallback — Claude's version overrides this) ────────
   // The checkout route prices every cart line from this catalog, so it must
   // always exist even if a generation run somehow omitted it.
@@ -1955,6 +1972,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (existing) return prev.map((i) => i.product.id === product.id ? { ...i, quantity: i.quantity + qty } : i)
       return [...prev, { product, quantity: qty }]
     })
+    // Announced for the ad networks' pixels (lib/marketing-client.ts), which listen only after
+    // the visitor allowed them in the cookie banner.
+    try {
+      window.dispatchEvent(new CustomEvent('store:add-to-cart', {
+        detail: { id: product.id, name: product.name, price: product.price, quantity: qty, brand: product.brand },
+      }))
+    } catch {}
   }, [])
 
   const removeItem = useCallback((productId: string) => {
@@ -2026,6 +2050,8 @@ type StringKey =
   | 'errorEmail' | 'errorAddress' | 'errorShippingMethod' | 'errorGeneric'
   | 'thankYou' | 'confirmationNote' | 'cartHeading' | 'checkout'
   | 'cookieMessage' | 'learnMore' | 'accept'
+  | 'acceptAll' | 'onlyNecessary' | 'customize' | 'cookieSettings' | 'saveChoices' | 'alwaysOn'
+  | 'cookieNecessary' | 'cookieNecessaryNote' | 'cookieAnalytics' | 'cookieAnalyticsNote' | 'cookieMarketing' | 'cookieMarketingNote'
   | 'pageNotFound' | 'pageNotFoundBody' | 'backTo' | 'legalNotConfigured'
   | 'termsOfService' | 'privacyPolicy' | 'cookiePolicy' | 'contact'
   | 'paymentMethod' | 'payCard' | 'payGateway' | 'payPaypal' | 'payBankTransfer' | 'payCod'
@@ -2050,8 +2076,13 @@ const STRINGS: Record<'en' | 'cs', Record<StringKey, string>> = {
     thankYou: 'Thank you — your order is confirmed.',
     confirmationNote: 'A confirmation email is on its way. We\\'ll let you know as soon as your order ships.',
     cartHeading: 'Cart', checkout: 'Checkout',
-    cookieMessage: 'We use cookies to make this store work and, with your consent, to understand how it\\'s used and which ad brought you here.',
+    cookieMessage: 'We use cookies to make this store work. With your consent we also measure how it\\'s used and which ads bring visitors, including through the ad networks we advertise with.',
     learnMore: 'Learn more', accept: 'Accept',
+    acceptAll: 'Accept all', onlyNecessary: 'Only necessary', customize: 'Settings',
+    cookieSettings: 'Cookie settings', saveChoices: 'Save choices', alwaysOn: 'Always on',
+    cookieNecessary: 'Necessary', cookieNecessaryNote: 'The cart, checkout and your cookie choice.',
+    cookieAnalytics: 'Analytics', cookieAnalyticsNote: 'How the store is used, counted in aggregate.',
+    cookieMarketing: 'Marketing', cookieMarketingNote: 'Which ad brought you, and the ad networks we advertise with (named in our cookie policy), so they can measure our ads and show you relevant ones.',
     pageNotFound: 'Page not found',
     pageNotFoundBody: 'The page you\\'re looking for doesn\\'t exist or may have moved.',
     backTo: 'Back to', legalNotConfigured: 'This page has not been set up yet.',
@@ -2083,8 +2114,13 @@ const STRINGS: Record<'en' | 'cs', Record<StringKey, string>> = {
     thankYou: 'Děkujeme — vaše objednávka je potvrzena.',
     confirmationNote: 'Potvrzovací e-mail je na cestě. Jakmile objednávku odešleme, dáme vám vědět.',
     cartHeading: 'Košík', checkout: 'K pokladně',
-    cookieMessage: 'Používáme cookies, aby obchod fungoval, a s vaším souhlasem i k pochopení, jak ho používáte a ze které reklamy jste k nám přišli.',
+    cookieMessage: 'Cookies používáme, aby obchod fungoval. S vaším souhlasem také měříme, jak ho používáte a které reklamy k nám přivádějí návštěvníky, i prostřednictvím reklamních sítí, ve kterých inzerujeme.',
     learnMore: 'Zjistit více', accept: 'Přijmout',
+    acceptAll: 'Přijmout vše', onlyNecessary: 'Jen nezbytné', customize: 'Nastavení',
+    cookieSettings: 'Nastavení cookies', saveChoices: 'Uložit výběr', alwaysOn: 'Vždy zapnuté',
+    cookieNecessary: 'Nezbytné', cookieNecessaryNote: 'Košík, objednávka a vaše volba cookies.',
+    cookieAnalytics: 'Analytické', cookieAnalyticsNote: 'Jak se obchod používá, souhrnně za všechny návštěvníky.',
+    cookieMarketing: 'Marketingové', cookieMarketingNote: 'Ze které reklamy jste přišli a reklamní sítě, ve kterých inzerujeme (jmenují je zásady cookies), aby mohly měřit naše reklamy a ukazovat vám relevantní nabídky.',
     pageNotFound: 'Stránka nenalezena',
     pageNotFoundBody: 'Stránka, kterou hledáte, neexistuje nebo byla přesunuta.',
     backTo: 'Zpět na', legalNotConfigured: 'Tato stránka zatím není nastavena.',
@@ -2625,6 +2661,7 @@ export async function GET(request: Request) {
     const d = await res.json() as Record<string, unknown>
     const amount = Number(d.amount)
     if (!Number.isFinite(amount) || amount <= 0) return notFound()
+    const num = (v: unknown) => (Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : 0)
     return NextResponse.json({
       orderNumber: typeof d.orderNumber === 'string' ? d.orderNumber.slice(0, 40) : order,
       method: typeof d.method === 'string' ? d.method.slice(0, 20) : '',
@@ -2632,6 +2669,19 @@ export async function GET(request: Request) {
       currency: typeof d.currency === 'string' ? d.currency.toUpperCase().slice(0, 3) : '',
       vs: String(d.vs ?? '').replace(/\\D/g, '').slice(0, 10),
       account: typeof d.account === 'string' ? d.account.slice(0, 64) : '',
+      // For the purchase event of the ad networks' pixels (lib/marketing-client.ts): the order as
+      // stored, and whether it counts yet (paid / placed), may still (pending) or never will (void).
+      orderId: typeof d.orderId === 'string' && /^[0-9a-fA-F-]{36}$/.test(d.orderId) ? d.orderId : '',
+      state: d.state === 'paid' || d.state === 'placed' || d.state === 'pending' || d.state === 'void' ? d.state : '',
+      subtotal: num(d.subtotal),
+      shipping: num(d.shipping),
+      items: (Array.isArray(d.items) ? d.items : []).slice(0, 100).flatMap((x: unknown) => {
+        const i = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>
+        const id = typeof i.id === 'string' ? i.id.slice(0, 200) : ''
+        const quantity = Math.floor(Number(i.quantity))
+        if (!id || !(quantity >= 1 && quantity <= 999)) return []
+        return [{ id, name: typeof i.name === 'string' ? i.name.slice(0, 200) : '', price: num(i.price), quantity }]
+      }),
     }, { headers: { 'Cache-Control': 'no-store' } })
   } catch {
     return notFound()
@@ -2830,6 +2880,7 @@ export async function GET() {
   add('components/legal/LegalPageView.tsx', `import { config } from '@/data/config'
 import { t } from '@/lib/i18n'
 import { platformUrl } from '@/lib/platform'
+import ConsentSettingsButton from '@/components/legal/ConsentSettingsButton'
 
 interface LegalSection { heading?: string; body: string[] }
 interface LegalPageData { title: string; sections: LegalSection[] }
@@ -2863,6 +2914,7 @@ export default async function LegalPageView({ page }: { page: string }) {
         <p style={{ fontSize: 15, color: 'var(--color-muted)', lineHeight: 1.7 }}>
           {t('legalNotConfigured')}
         </p>
+        {page === 'cookies' && <div style={{ marginTop: '1.5rem' }}><ConsentSettingsButton /></div>}
       </div>
     )
   }
@@ -2880,6 +2932,8 @@ export default async function LegalPageView({ page }: { page: string }) {
           ))}
         </section>
       ))}
+      {/* The visitor changes or withdraws their cookie choice here at any time. */}
+      {page === 'cookies' && <ConsentSettingsButton />}
       <p style={{ fontSize: 12, color: 'var(--color-muted)', opacity: 0.6, marginTop: '2.5rem' }}>{config.brand.name}</p>
     </div>
   )
@@ -3172,58 +3226,14 @@ export function Footer() {
 }
 `)
 
-  // ── components/layout/CookieConsent.tsx (LOCKED) ─────────────────────────
+  // ── components/layout/CookieConsent.tsx (EDITABLE default) ─────────────────
   // Added 2026-08-21: lib/store-health.ts's checklist has always checked for a file
   // ending in "CookieConsent.tsx" in code_versions, but buildCodeGenScaffold() never
-  // actually emitted one — every code-gen store failed this checklist item forever,
-  // and the old detail text ("regenerate the store") wasn't even the right fix. Same
-  // gap pattern as the checkout and legal-pages issues: deterministic core behavior
-  // that got dropped during the manifest→code-gen pivot and never rebuilt.
-  add('components/layout/CookieConsent.tsx', `'use client'
-import { useEffect, useState } from 'react'
-import Link from 'next/link'
-import { t } from '@/lib/i18n'
-
-const STORAGE_KEY = 'cookie-consent'
-
-export function CookieConsent() {
-  const [visible, setVisible] = useState(false)
-
-  useEffect(() => {
-    try {
-      if (!localStorage.getItem(STORAGE_KEY)) setVisible(true)
-    } catch {
-      // localStorage unavailable (e.g. blocked) — skip the banner rather than error
-    }
-  }, [])
-
-  function accept() {
-    try { localStorage.setItem(STORAGE_KEY, 'accepted') } catch {}
-    setVisible(false)
-  }
-
-  if (!visible) return null
-
-  return (
-    <div style={{
-      position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 50,
-      background: 'var(--color-surface)', borderTop: '1px solid var(--color-border)',
-      padding: '1rem 1.25rem', display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between',
-    }}>
-      <p style={{ fontSize: 13, color: 'var(--color-text)', margin: 0, maxWidth: 640 }}>
-        {t('cookieMessage')}{' '}
-        <Link href="/cookies" style={{ color: 'var(--color-accent)', textDecoration: 'underline' }}>{t('learnMore')}</Link>
-      </p>
-      <button
-        onClick={accept}
-        style={{ background: 'var(--color-accent)', color: 'var(--color-accent-text)', border: 'none', borderRadius: 6, padding: '0.5rem 1rem', fontSize: 13, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}
-      >
-        {t('accept')}
-      </button>
-    </div>
-  )
-}
-`)
+  // actually emitted one — every code-gen store failed this checklist item forever.
+  // 2026-12-07 (scaffold 10): three answers that are equally easy — accept all, only
+  // necessary, settings (analytics / marketing) — saved through lib/consent.ts, which the
+  // ad link and the ad networks' pixels read (lib/store-template/marketing.ts).
+  add('components/layout/CookieConsent.tsx', COOKIE_BANNER)
 
   // ── app/layout.tsx (LOCKED — scaffold always provides Navbar + Footer) ────
   add('app/layout.tsx', `import type { Metadata } from 'next'

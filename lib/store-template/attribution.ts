@@ -1,10 +1,13 @@
 // Ad attribution in generated stores (scaffold 8, 2026-12-07): which ad link brought an order.
 //
 //   instrumentation-client.ts   reads utm_* and the ad networks' click ids from the address the
-//                               visitor arrived at. Until the visitor accepts cookies they stay in
-//                               the page's memory only; once accepted (then or later in the visit)
-//                               they go into a first-party cookie, store_attribution, for 30 days.
-//                               Without consent a cookie from before is deleted.
+//                               visitor arrived at. Until the visitor allows marketing in the cookie
+//                               banner (lib/consent.ts, scaffold 10; a yes from the earlier one-button
+//                               banner still counts) they stay in the page's memory only; once
+//                               allowed (then or later in the visit) they go into a first-party
+//                               cookie, store_attribution, for 30 days. Without consent a cookie
+//                               from before is deleted. Since scaffold 10 the same file also starts
+//                               the ad networks' pixels after consent (lib/store-template/marketing.ts).
 //   lib/attribution.ts          the pure core (no imports): which parameters, cleaning, the cookie
 //   app/api/checkout/route.ts   (build.ts) reads the cookie and sends it with the order; the
 //                               platform cleans it again (lib/attribution/model.ts) and stores
@@ -119,9 +122,17 @@ export function attributionFromCookieHeader(header: string | null | undefined): 
   return null
 }
 
-/** The banner's stored answer means yes. Anything else, or no answer, means no. */
+/** The banner's stored answer allows the ad link: marketing allowed (lib/consent.ts stores
+ *  {"v":2,"m":1,…}), or a yes from the earlier one-button banner. Anything else means no. */
 export function consentGiven(stored: string | null | undefined): boolean {
-  return stored === 'accepted' || stored === 'all' || stored === 'granted'
+  if (stored === 'accepted' || stored === 'all' || stored === 'granted') return true
+  if (typeof stored !== 'string' || stored.length > 300 || stored.charAt(0) !== '{') return false
+  try {
+    const v = JSON.parse(stored) as { v?: unknown; m?: unknown } | null
+    return !!v && v.v === 2 && v.m === 1
+  } catch {
+    return false
+  }
 }
 
 /** A document.cookie assignment that keeps the attribution for 30 days, or with null deletes it. */
@@ -132,28 +143,26 @@ export function attributionCookie(a: Attribution | null, secure: boolean): strin
 }
 `
 
-const INSTRUMENTATION = String.raw`// Ad attribution (locked, platform-managed): remembers which ad link brought the visitor, so an
-// order can be credited to that ad. Until the visitor accepts cookies the link's parameters stay
-// in this page's memory only; once accepted — then or later in the visit — they are kept in a
-// first-party cookie for 30 days. Without consent a cookie from before is deleted. Nothing is sent
-// anywhere: the store's own /api/checkout reads the cookie when an order is placed.
+const INSTRUMENTATION = String.raw`// Ad attribution and the ad networks' pixels (locked, platform-managed).
+// 1. Which ad link brought the visitor, so an order can be credited to that ad. Until the visitor
+//    allows marketing in the cookie banner the link's parameters stay in this page's memory only;
+//    once allowed — then or later in the visit — they are kept in a first-party cookie for 30 days.
+//    Without consent a cookie from before is deleted. Nothing is sent anywhere: the store's own
+//    /api/checkout reads the cookie when an order is placed.
+// 2. The ad networks' pixels: nothing of them exists until the visitor allowed analytics or
+//    marketing; then lib/marketing-client.ts is fetched and does the rest.
 import {
   ATTRIBUTION_COOKIE,
-  CONSENT_STORAGE_KEY,
   attributionCookie,
   attributionFromSearch,
-  consentGiven,
   type Attribution,
 } from '@/lib/attribution'
+import { CONSENT_EVENT, adLinkAllowed, readConsent } from '@/lib/consent'
 
 let pending: Attribution | null = null
 
 function consented(): boolean {
-  try {
-    return consentGiven(window.localStorage.getItem(CONSENT_STORAGE_KEY))
-  } catch {
-    return false
-  }
+  return adLinkAllowed(readConsent())
 }
 
 function hasCookie(): boolean {
@@ -181,12 +190,29 @@ function capture(search: string): void {
   if (click) pending = click
 }
 
+type Pixels = typeof import('@/lib/marketing-client')
+let pixels: Promise<Pixels> | null = null
+
+function pixelsNow(): void {
+  if (!pixels) {
+    const c = readConsent()
+    if (!c.analytics && !c.marketing) return
+    pixels = import('@/lib/marketing-client')
+  }
+  pixels.then((m) => m.startMarketing()).catch(() => undefined)
+}
+
 if (typeof window !== 'undefined') {
   capture(window.location.search)
   sync()
   // The answer to the banner can come at any moment: check again before the page goes away.
   window.addEventListener('pagehide', sync)
   document.addEventListener('visibilitychange', sync)
+  window.addEventListener(CONSENT_EVENT, () => {
+    sync()
+    pixelsNow()
+  })
+  pixelsNow()
 }
 
 export function onRouterTransitionStart(url: string): void {
@@ -196,6 +222,7 @@ export function onRouterTransitionStart(url: string): void {
     // Not a URL: nothing to read.
   }
   sync()
+  if (pixels) pixels.then((m) => m.onNavigate(url)).catch(() => undefined)
 }
 `
 

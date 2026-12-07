@@ -66,16 +66,36 @@ export interface OrderTally {
 
 export const EMPTY_TALLY: OrderTally = { orders: 0, paid: 0, revenue: [] }
 
+/** What counting needs of an order: its state and how it is paid. */
+export type OrderStatusRow = Pick<AttributedOrderRow, 'status' | 'payment_status' | 'payment_method'>
+
+const VOID_PAYMENT = ['test_paid', 'failed', 'refunded', 'cancelled']
+
 /**
  * An order an ad really brought: not a sandbox payment, not failed, cancelled or refunded; paid
  * online, or cash on delivery / bank transfer (placed, money comes later). An unpaid card order is a
  * payment that never happened.
  */
-export function countsAsOrder(o: AttributedOrderRow): boolean {
-  if (['test_paid', 'failed', 'refunded', 'cancelled'].includes(o.payment_status ?? '')) return false
+export function countsAsOrder(o: OrderStatusRow): boolean {
+  if (VOID_PAYMENT.includes(o.payment_status ?? '')) return false
   if (o.status === 'cancelled' || o.status === 'refunded') return false
   if (o.payment_status === 'paid') return true
   return o.payment_method === 'dobirka' || o.payment_method === 'prevod'
+}
+
+/**
+ * Where an order stands for the ad networks' purchase event (store /success page, scaffold 10):
+ * 'paid' and 'placed' (cash on delivery / bank transfer on its way) count — the same rule as
+ * countsAsOrder —, 'pending' is an online payment not confirmed yet (ask again), 'void' never counts
+ * (failed, cancelled, refunded or a sandbox payment).
+ */
+export type OrderState = 'paid' | 'placed' | 'pending' | 'void'
+
+export function orderState(o: OrderStatusRow): OrderState {
+  if (countsAsOrder(o)) return o.payment_status === 'paid' ? 'paid' : 'placed'
+  if (VOID_PAYMENT.includes(o.payment_status ?? '')) return 'void'
+  if (o.status === 'cancelled' || o.status === 'refunded') return 'void'
+  return 'pending'
 }
 
 export function tallyOrders(rows: AttributedOrderRow[]): OrderTally {
