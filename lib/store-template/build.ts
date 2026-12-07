@@ -14,6 +14,7 @@ import ts from 'typescript'
 import type { ShopManifest } from '@/types/manifest'
 import type { CodeVersionFiles } from '@/types/store-code'
 import { AGENT_SHOP_FILES, AGENT_SHOP_LINK, AGENT_SHOP_REWRITES } from './agent-shop.ts'
+import { ATTRIBUTION_FILES } from './attribution.ts'
 
 export interface GeneratedFile {
   path: string
@@ -43,7 +44,10 @@ export function toStoreSlug(s: string): string {
 //   7 = payment choice 2026-11-25 (cart offers the merchant's payment methods from
 //       /api/shipping — bank transfer, cash on delivery, gateways — and the success page
 //       shows verified bank-transfer details via the locked app/api/order-status)
-export const SCAFFOLD_VERSION = 7
+//   8 = ad attribution 2026-12-07 (instrumentation-client.ts keeps the ad link's utm_* + click ids
+//       in the store_attribution cookie after cookie consent; the checkout proxy sends them with
+//       the order — lib/store-template/attribution.ts)
+export const SCAFFOLD_VERSION = 8
 
 // ─── Store theme (config.design → CSS variables) ──────────────────────────────
 // data/config.ts `design` is the single source of the store's colors / fonts / radius:
@@ -1381,6 +1385,8 @@ export const PLATFORM_LOCKED_FILES: ReadonlySet<string> = new Set([
   'next-env.d.ts', 'vercel.json', 'lib/platform.ts',
   // Agent-ready store (2026-11-06): catalog, quote, order and MCP for AI agents.
   ...Object.keys(AGENT_SHOP_FILES),
+  // Ad attribution (2026-12-07): which ad link brought an order, kept only after cookie consent.
+  ...Object.keys(ATTRIBUTION_FILES),
 ])
 
 // Scaffold UI files the AI may rewrite (locked until 2026-09). The iterate route shows
@@ -1812,6 +1818,11 @@ function buildCodeGenScaffold(): GeneratedFile[] {
   // /.well-known/agent-shop.json, /llms.txt, /api/agent/{products,quote,order}, /api/mcp.
   for (const [name, content] of Object.entries(AGENT_SHOP_FILES)) add(name, content)
 
+  // ── Ad attribution (LOCKED, 2026-12-07) ───────────────────────────────────
+  // instrumentation-client.ts + lib/attribution.ts: the ad link's utm_* and click ids, kept in a
+  // first-party cookie only after cookie consent, sent with the order by app/api/checkout.
+  for (const [name, content] of Object.entries(ATTRIBUTION_FILES)) add(name, content)
+
   // ── data/products.ts (fallback — Claude's version overrides this) ────────
   // The checkout route prices every cart line from this catalog, so it must
   // always exist even if a generation run somehow omitted it.
@@ -2025,7 +2036,7 @@ const STRINGS: Record<'en' | 'cs', Record<StringKey, string>> = {
     thankYou: 'Thank you — your order is confirmed.',
     confirmationNote: 'A confirmation email is on its way. We\\'ll let you know as soon as your order ships.',
     cartHeading: 'Cart', checkout: 'Checkout',
-    cookieMessage: 'We use cookies to make this store work and, with your consent, to understand how it\\'s used.',
+    cookieMessage: 'We use cookies to make this store work and, with your consent, to understand how it\\'s used and which ad brought you here.',
     learnMore: 'Learn more', accept: 'Accept',
     pageNotFound: 'Page not found',
     pageNotFoundBody: 'The page you\\'re looking for doesn\\'t exist or may have moved.',
@@ -2058,7 +2069,7 @@ const STRINGS: Record<'en' | 'cs', Record<StringKey, string>> = {
     thankYou: 'Děkujeme — vaše objednávka je potvrzena.',
     confirmationNote: 'Potvrzovací e-mail je na cestě. Jakmile objednávku odešleme, dáme vám vědět.',
     cartHeading: 'Košík', checkout: 'K pokladně',
-    cookieMessage: 'Používáme cookies, aby obchod fungoval, a s vaším souhlasem i k pochopení, jak ho používáte.',
+    cookieMessage: 'Používáme cookies, aby obchod fungoval, a s vaším souhlasem i k pochopení, jak ho používáte a ze které reklamy jste k nám přišli.',
     learnMore: 'Zjistit více', accept: 'Přijmout',
     pageNotFound: 'Stránka nenalezena',
     pageNotFoundBody: 'Stránka, kterou hledáte, neexistuje nebo byla přesunuta.',
@@ -2632,6 +2643,7 @@ export async function GET(request: Request) {
 import { products } from '@/data/products'
 import { config } from '@/data/config'
 import { platformUrl, storeOriginOf, shopperIpHeader, isAllowedRedirect, cleanString, cleanAddress } from '@/lib/platform'
+import { attributionFromCookieHeader } from '@/lib/attribution'
 
 ${STORE_KEY_HEADERS_FN}
 
@@ -2709,6 +2721,9 @@ export async function POST(request: Request) {
         customerName: cleanString(body.customerName),
         customerPhone: cleanString(body.customerPhone, 40),
         shippingAddress: cleanAddress(body.shippingAddress),
+        // Which ad link brought the shopper (lib/attribution.ts): the first-party cookie, which
+        // exists only after the shopper accepted cookies. Never from the request body.
+        attribution: attributionFromCookieHeader(request.headers.get('cookie')) ?? undefined,
         // Last, from env only — never from the request body.
         projectId,
       }),

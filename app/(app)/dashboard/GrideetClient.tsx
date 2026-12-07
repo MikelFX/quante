@@ -544,6 +544,11 @@ function BrandCard({ g, open, onToggle, capped, isAgency, selected, onSelect, on
                 : <span className="gd-quiet-inline">No paid orders in {LIVE_DAYS} days</span>}
             </p>
           )}
+          {store && g.meta.adSales && g.meta.adSales.orders > 0 && (
+            <p className="gd-counts gd-live">
+              From Qads ad links: {g.meta.adSales.orders} order{g.meta.adSales.orders === 1 ? '' : 's'} · <strong>{g.meta.adSales.revenue.map(money).join(' + ')}</strong>
+            </p>
+          )}
           {store && kit && (kitCount > 0 || kitTexts > 0 || kit.logoUrl) && (
             <p className="gd-counts">Brand kit · {[kit.logoUrl ? 'logo' : null, kitCount ? `${kitCount} photo${kitCount === 1 ? '' : 's'}` : null, kitTexts ? `${kitTexts} text${kitTexts === 1 ? '' : 's'}` : null].filter(Boolean).join(' · ')}</p>
           )}
@@ -644,6 +649,9 @@ function ItemCard({ it, onAction }: { it: GridItem; onAction: (a: GridAction) =>
       <div className="gd-item-body">
         <p className="gd-item-title" title={it.title}>{it.title}</p>
         {it.subtitle && <p className="gd-item-sub">{it.subtitle}</p>}
+        {it.sales && it.sales.orders > 0 && (
+          <p className="gd-item-sales">{it.sales.orders} order{it.sales.orders === 1 ? '' : 's'} · {it.sales.revenue.map(money).join(' + ')} <span>from this ad</span></p>
+        )}
         <p className="gd-item-status">
           <span className={`gd-dot gd-s-${it.status}`} aria-hidden="true" />{it.statusLabel}
           <span className="gd-mono"> · {timeAgo(it.updatedAt)}</span>

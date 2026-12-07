@@ -115,7 +115,7 @@ export function generatePrivacyEn(b: BusinessInfo): LegalPage {
       {
         heading: '2. What we collect',
         body: [
-          'When you place an order, we collect the information necessary to process it: your name, delivery and billing address, email address, phone number, and order details. When you browse the site, we may also collect technical data such as IP address and browser type via cookies (see our Cookie Policy).',
+          'When you place an order, we collect the information necessary to process it: your name, delivery and billing address, email address, phone number, and order details. When you browse the site, we may also collect technical data such as IP address and browser type via cookies (see our Cookie Policy). If you accepted cookies and arrived through an ad, we also store the link tags of that ad with your order (utm_* parameters and the click id of the ad network) to see which ad brought it.',
         ],
       },
       {
@@ -164,6 +164,7 @@ export function generateCookiesEn(b: BusinessInfo): LegalPage {
         body: [
           'Essential cookies: required for core functionality such as the shopping cart and checkout. These cannot be disabled without breaking the site.',
           'Analytics cookies (optional): help us understand site usage in aggregate. Only set with your consent.',
+          'Ad measurement (optional): the store_attribution cookie remembers for 30 days which ad link brought you, so an order is credited to the right ad. It is not shared with ad networks. Only set with your consent.',
         ],
       },
       {
