@@ -8,7 +8,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { Check, Copy, Download, Film, ImageIcon, Mic, MoreHorizontal, RotateCcw, Wand2 } from 'lucide-react'
+import { Check, Copy, Download, Film, ImageIcon, Mic, MoreHorizontal, RotateCcw, ShieldCheck, Wand2 } from 'lucide-react'
 import {
   videoQualityOfModel, isEditModel, isAiVideoEditModel, aiVideoEditable, creditsPerItem, draftStillFinalizable,
   videoEditFinalCredits, HIGGSFIELD_MODELS, type VideoQuality,
@@ -222,6 +222,8 @@ export function ResultsPanel({ detail, activeGenerationId, agency, onItemRegener
           )
         })}
       </div>
+      {/* lib/qads/provenance: every stored photo and video is marked inside the file (AI Act Art. 50(2)). */}
+      <p className="qr-ai"><ShieldCheck aria-hidden="true" />Qads marks its photos and videos as AI-made inside the file (EU AI Act). When you post an ad, label it as AI-generated too.</p>
     </div>
   )
 }

@@ -11,6 +11,7 @@
 // webhook body — the allowlist is defence in depth on top of that.
 
 import { supabaseAdmin } from '@/lib/supabase/admin'
+import { markAiOutput } from './provenance/mark.ts'
 
 const OUTPUT_BUCKET = 'qads-outputs'
 const MAX_ASSET_BYTES = 200 * 1024 * 1024 // a 30s 1080p mp4 is ~30-90 MB; 200 MB is a hard ceiling
@@ -144,7 +145,8 @@ export async function copyAssetToStorage(params: {
     await res.body?.cancel().catch(() => {})
     throw new Error(`unsupported asset content-type: ${res.headers.get('content-type') ?? 'none'}`)
   }
-  const buffer = await readCapped(res)
+  // Marked as AI-made (IPTC XMP + C2PA when configured) before it is stored — AI Act Art. 50(2).
+  const buffer = await markAiOutput(await readCapped(res), mimeType, 'generated')
   const ext = MIME_EXT[mimeType]
   // Path is built only from server-side ids + an allowlisted extension.
   const path = `${userId}/${generationId}/${itemId}.${ext}`

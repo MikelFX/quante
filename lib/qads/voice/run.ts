@@ -23,6 +23,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin'
 import { refundGeneratorCredits } from '@/lib/qads/credits'
 import { buildCaptionAss, captionBurnArgs, estimateWords, toClipTimeline, wordsFromAlignment } from '@/lib/qads/captions/model'
 import { parseProbe } from '@/lib/qads/edit/model'
+import { markAiOutput } from '@/lib/qads/provenance/mark'
 import { fitTempo, isMusicBed, mixArgs, musicFile, parseDuration, VOICE_LEAD_IN_S, type VoiceLanguage } from './model'
 import { synthesize, synthesizeTimed, VoiceProviderError } from './provider'
 
@@ -171,15 +172,17 @@ export async function runVoiceover(voiceoverId: string): Promise<VoiceRunOutcome
     const base = `${row.user_id}/${row.generation_id}/${row.item_id}-voice-${row.id}`
     const path = `${base}.mp4`
     const bucket = item.storage_bucket as string
+    // AI video + a synthetic voice + our music: both files are marked as composites with AI media
+    // (AI Act Art. 50(2)).
     const { error: upErr } = await supabaseAdmin.storage
       .from(bucket)
-      .upload(path, await readFile(captioned ?? outPath), { contentType: 'video/mp4', upsert: true })
+      .upload(path, await markAiOutput(await readFile(captioned ?? outPath), 'video/mp4', 'composite'), { contentType: 'video/mp4', upsert: true })
     if (upErr) return fail(row, 'storage', upErr.message)
     let plainPath: string | null = null
     if (captioned) {
       const { error: plainErr } = await supabaseAdmin.storage
         .from(bucket)
-        .upload(`${base}-plain.mp4`, await readFile(outPath), { contentType: 'video/mp4', upsert: true })
+        .upload(`${base}-plain.mp4`, await markAiOutput(await readFile(outPath), 'video/mp4', 'composite'), { contentType: 'video/mp4', upsert: true })
       if (!plainErr) plainPath = `${base}-plain.mp4`
     }
 

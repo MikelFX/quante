@@ -9,6 +9,7 @@ import { join } from 'path'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { anthropic, MODELS, messageText } from '@/lib/claude'
 import { ffmpegBin, QADS_FONTS_DIR } from '@/lib/qads/voice/run'
+import { markAiOutput } from '@/lib/qads/provenance/mark'
 import {
   EDIT_SCHEMA, EDIT_SYSTEM, buildAss, buildEditArgs, cropFor, editUserText, frameTimes, normalizeEditPlan, parseProbe,
   planDuration, type EditContext, type EditPlan, type Probe,
@@ -180,7 +181,9 @@ export async function runOwnEdit(input: {
     }
     const mimeType = video ? 'video/mp4' : 'image/jpeg'
     const path = `${input.out.userId}/${input.out.generationId}/${input.out.itemId}-edit.${ext}`
-    const { error } = await supabaseAdmin.storage.from(input.source.bucket).upload(path, await readFile(outFile), { contentType: mimeType, upsert: true })
+    // AI media + our own text / logo / cuts: marked as a composite with AI media (AI Act Art. 50(2)).
+    const marked = await markAiOutput(await readFile(outFile), mimeType, 'composite')
+    const { error } = await supabaseAdmin.storage.from(input.source.bucket).upload(path, marked, { contentType: mimeType, upsert: true })
     if (error) return { ok: false, error: error.message }
     return { ok: true, bucket: input.source.bucket, path, mimeType }
   } finally {
