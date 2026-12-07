@@ -35,17 +35,36 @@ function hostRedirects(paths: readonly string[], host: string, origin: string) {
   })
 }
 
+// The C2PA library's native binary (lib/qads/provenance/c2pa.ts).
+const C2PA_NATIVE = './node_modules/@contentauth/c2pa-node/dist/index.node'
+
 const nextConfig: NextConfig = {
   // The Qads community wall's light previews are made with the static ffmpeg binary
   // (lib/qads/community-preview.ts): loaded from node_modules at runtime and shipped with that route.
-  serverExternalPackages: ['ffmpeg-static'],
+  // Qads outputs are signed with Content Credentials (lib/qads/provenance/c2pa.ts) by the native
+  // C2PA library, loaded the same way: its binary (dist/index.node, required by a path the tracer
+  // can't follow) ships with every route that stores an output.
+  serverExternalPackages: ['ffmpeg-static', '@contentauth/c2pa-node'],
   outputFileTracingIncludes: {
-    '/api/qads/community': ['./node_modules/ffmpeg-static/ffmpeg'],
-    // Qads voice-overs (lib/qads/voice/run.ts): ffmpeg + our music beds, in every route that may
-    // run one (the voice route, the results poll and the Higgsfield webhook run waiting ones).
-    '/api/qads/generations/[id]/voice': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/music/*.m4a'],
-    '/api/qads/generations/[id]': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/music/*.m4a'],
-    '/api/webhooks/higgsfield': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/music/*.m4a'],
+    '/api/qads/community': ['./node_modules/ffmpeg-static/ffmpeg', C2PA_NATIVE],
+    // Qads voice-overs (lib/qads/voice/run.ts): ffmpeg + our music beds + the Inter fonts the
+    // captions are drawn with, in every route that may run one (the voice route, the results poll
+    // and the Higgsfield webhook run waiting ones).
+    '/api/qads/generations/[id]/voice': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/music/*.m4a', './public/qads/fonts/*', C2PA_NATIVE],
+    '/api/qads/generations/[id]': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/music/*.m4a', './public/qads/fonts/*', C2PA_NATIVE],
+    '/api/webhooks/higgsfield': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/music/*.m4a', './public/qads/fonts/*', C2PA_NATIVE],
+    // Qads Editor (lib/qads/edit): ffmpeg (with libass) + the bundled Inter fonts it draws text with.
+    '/api/qads/generations/[id]/edit': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/fonts/*', C2PA_NATIVE],
+    // The sweep stores results the webhook missed (lib/qads/assets.ts → marked + signed).
+    '/api/qads/cron/sweep-stuck': [C2PA_NATIVE],
+  },
+  // The Qads routes trace the whole project (process.cwd() paths in the voice / edit code), so the
+  // site's big marketing videos (public/*.mp4, served by the CDN, never read by a route) rode along:
+  // with ffmpeg + the C2PA library they would pass Vercel's 250 MB function limit. Keys match every
+  // route that contains them; the glob is top-level only (public/qads/** stays).
+  outputFileTracingExcludes: {
+    '/api/qads': ['./public/*.mp4'],
+    '/api/webhooks/higgsfield': ['./public/*.mp4'],
   },
   async headers() {
     return [

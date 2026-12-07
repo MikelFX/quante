@@ -29,7 +29,7 @@ import { reserveAgencyRenders } from '@/lib/qads/fair-use'
 import { isAgencyUser } from '@/lib/tier'
 import { buildQadsWebhookUrl } from '@/lib/qads/webhook-token'
 import { isOwnQadsInputPath, signQadsInputPaths } from '@/lib/qads/inputs'
-import { characterCredits, creditsPerItem, tiktokerVideoCredits } from '@/lib/qads/pricing'
+import { isEditModel, characterCredits, creditsPerItem, tiktokerVideoCredits, videoQualityOfModel } from '@/lib/qads/pricing'
 import { loadOwnCharacter, signOutput } from '@/lib/qads/charge'
 import { CHARACTER_STYLE, TIKTOKER_STYLE, decodeTiktokerItem } from '@/lib/qads/tiktoker'
 import type { MediaGenerationInput } from '@/lib/qads/media/types'
@@ -61,6 +61,10 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
     supabaseAdmin.from('qads_items').select('*').eq('id', itemId).eq('generation_id', generationId).eq('user_id', userId).maybeSingle(),
   ])
   if (!generation || !item) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  // An edited version (Qads Editor) has a plan, not a render prompt: edit the original again instead.
+  if (isEditModel(item.higgsfield_model as string | null)) {
+    return NextResponse.json({ error: 'Edited versions cannot be regenerated — edit the original again.' }, { status: 400 })
+  }
   // A generation still being created (or orphaned and awaiting the sweep) is
   // off-limits — its items are reconciled by the sweep, not re-rendered.
   if (generation.status === 'queued') {
@@ -74,12 +78,14 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
   // characters and talking videos have their own prices (and models).
   const kind = item.kind as 'image' | 'video'
   const durationSeconds = kind === 'video' ? Number(generation.video_duration_s ?? 0) : 0
+  // An ad video re-renders in the quality it was made in (preview or final, from its model).
+  const quality = videoQualityOfModel(item.higgsfield_model as string | null)
   const mode = generation.style === CHARACTER_STYLE ? 'character' : generation.style === TIKTOKER_STYLE ? 'tiktoker' : 'ad'
   const cost = mode === 'character'
     ? characterCredits()
     : mode === 'tiktoker'
       ? tiktokerVideoCredits(durationSeconds)
-      : creditsPerItem(kind, durationSeconds)
+      : creditsPerItem(kind, durationSeconds, quality)
 
   // Everything that can fail for config/input reasons is checked before we
   // claim or charge.
@@ -177,6 +183,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
     modelImageUrl: signed[1],
     characterImageUrl,
     durationSeconds: kind === 'video' ? durationSeconds : undefined,
+    quality: kind === 'video' && mode === 'ad' ? quality : undefined,
     webhookUrl: buildQadsWebhookUrl(itemId),
   }
   try {

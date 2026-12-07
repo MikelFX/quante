@@ -70,6 +70,17 @@ export const CHARACTER_TRAITS: TraitGroup[] = [
 
 export type CharacterTraits = Partial<Record<TraitKey, string>>
 
+/** What each hair colour looks like: the swatch on the /qads builder. A depiction of the hair
+ *  (content, like a product photo), not app chrome — so a plain colour, not a theme token. */
+export const HAIR_SWATCH: Record<string, string> = {
+  hc_blonde: '#d8b26e',
+  hc_chestnut: '#8b4a2b',
+  hc_darkbrown: '#4a2f22',
+  hc_black: '#1c1816',
+  hc_ginger: '#c4572b',
+  hc_grey: '#a9a8a3',
+}
+
 export const DEFAULT_TRAITS: CharacterTraits = { gender: 'female', age: 'adult', aesthetic: 'casual', hair: 'hair_long', hair_colour: 'hc_chestnut' }
 
 /** Keeps only known categories with known option ids. */

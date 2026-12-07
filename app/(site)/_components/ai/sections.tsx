@@ -9,6 +9,7 @@ import { aiAudience, aiBranka, aiBuilt, aiHero, aiIdeas, aiServices, aiSteps, ai
 import { kapsa, kapsaStatusLabel } from '@/content/assetra/kapsa'
 import { elSklad, elSkladScreen } from '@/content/assetra/el-sklad'
 import { docThink, docThinkScreen } from '@/content/assetra/docthink'
+import { LiquidHeading } from '@ad/ui/liquid'
 import { LoopVideo } from './LoopVideo'
 import { Object3D } from './Object3D'
 
@@ -218,7 +219,7 @@ function AiKapsa() {
         <div className="br-grid rev">
           <div className="br-txt">
             <p className="br-kick rv">{kapsa.hero.tag}</p>
-            <h2 className="br-h rv" style={delay(0.08)}>{kapsa.name}</h2>
+            <div className="rv" style={delay(0.08)}><LiquidHeading className="br-h">{kapsa.name}</LiquidHeading></div>
             <p className="br-lead rv" style={delay(0.14)}>{kapsa.hero.lead}</p>
             <ul className="feat rv" style={delay(0.2)}>{sc.features.map((f) => <li key={f}>{f}</li>)}</ul>
             <div className="ctas rv" style={delay(0.26)}>
@@ -259,7 +260,7 @@ function AiElSklad() {
         <div className="br-grid">
           <div className="br-txt">
             <p className="br-kick rv">{elSklad.hero.tag}</p>
-            <h2 className="br-h rv" style={delay(0.08)}>{elSklad.name}</h2>
+            <div className="rv" style={delay(0.08)}><LiquidHeading className="br-h">{elSklad.name}</LiquidHeading></div>
             <p className="br-lead rv" style={delay(0.14)}>{elSklad.hero.lead}</p>
             <ul className="feat rv" style={delay(0.2)}>{sc.features.map((f) => <li key={f}>{f}</li>)}</ul>
             <div className="ctas rv" style={delay(0.26)}>
@@ -304,7 +305,7 @@ function AiDocThink() {
         <div className="br-grid">
           <div className="br-txt">
             <p className="br-kick rv">{docThink.hero.tag}</p>
-            <h2 className="br-h rv" style={delay(0.08)}>{docThink.name}</h2>
+            <div className="rv" style={delay(0.08)}><LiquidHeading className="br-h">{docThink.name}</LiquidHeading></div>
             <p className="br-lead rv" style={delay(0.14)}>{docThink.hero.promise} {docThink.hero.lead}</p>
             <ul className="feat rv" style={delay(0.2)}>{sc.features.map((f) => <li key={f}>{f}</li>)}</ul>
             <div className="ctas rv" style={delay(0.26)}>
@@ -338,7 +339,7 @@ function Product({ item, reverse, className, children }: {
         <div className={cx('br-grid', reverse && 'rev')}>
           <div className="br-txt">
             <p className="br-kick rv">{item.kicker}</p>
-            <h2 className="br-h rv" style={delay(0.08)}>{item.title}</h2>
+            <div className="rv" style={delay(0.08)}><LiquidHeading className="br-h">{item.title}</LiquidHeading></div>
             <p className="br-lead rv" style={delay(0.14)}>{item.lead}</p>
             <ul className="feat rv" style={delay(0.2)}>{item.features.map((f) => <li key={f}>{f}</li>)}</ul>
             <div className="ctas rv" style={delay(0.26)}>
@@ -392,7 +393,7 @@ export function AiBranka() {
           <div className="br-txt">
             <SectionLabel num="05">{aiBranka.label}</SectionLabel>
             <p className="br-kick rv">{aiBranka.kicker}</p>
-            <h2 className="br-h rv" style={delay(0.08)}>{aiBranka.title}</h2>
+            <div className="rv" style={delay(0.08)}><LiquidHeading className="br-h">{aiBranka.title}</LiquidHeading></div>
             <p className="br-lead rv" style={delay(0.14)}>{aiBranka.lead}</p>
             <ul className="feat rv" style={delay(0.2)}>{aiBranka.features.map((f) => <li key={f}>{f}</li>)}</ul>
             <div className="ctas rv" style={delay(0.26)}>

@@ -17,6 +17,9 @@
 import {
   submitAiInfluencer,
   submitWanReferenceToVideo,
+  submitQwenImageEdit,
+  submitSeedanceVideoEdit,
+  submitSeedanceFinalizeDraft,
   submitMarketingStudioImage,
   submitSeedanceReferenceToVideo,
   getRequestStatus,
@@ -26,7 +29,7 @@ import {
 } from './client'
 import type { MediaGenerationInput, MediaGenerationHandle, MediaGenerationResult, MediaRequestStatus } from '../../types'
 import { parseCharacterRequest } from '../../../tiktoker'
-import { TIKTOKER_MODELS } from '../../../pricing'
+import { HIGGSFIELD_MODELS, TIKTOKER_MODELS } from '../../../pricing'
 
 // Higgsfield's documented aspect_ratio enum has no native 4:5 (Instagram-portrait) value
 // — confirmed against the model's Input Schema, not assumed missing. 3:4 (0.75) is the
@@ -86,6 +89,29 @@ export function buildSeedanceVideoRequest(input: MediaGenerationInput) {
   }
 }
 
+// Cheap preview of an ad video: Wan 3.0 Reference to Video at 720p, silent, the product photo
+// as the reference — same prompt, length and format as the final Seedance render, so "Make the
+// final" only changes the quality. Wan has no 4:5 either: 3:4, like the other mappers.
+const FORMAT_TO_WAN_ASPECT_RATIO: Record<MediaGenerationInput['format'], '1:1' | '3:4' | '9:16' | '16:9'> = {
+  '1:1': '1:1',
+  '4:5': '3:4',
+  '9:16': '9:16',
+  '16:9': '16:9',
+}
+
+export function buildAdPreviewVideoRequest(input: MediaGenerationInput) {
+  return {
+    prompt: input.prompt,
+    image_urls: [input.referenceImageUrl, ...(input.modelImageUrl ? [input.modelImageUrl] : [])],
+    resolution: HIGGSFIELD_MODELS.videoPreview.resolution, // priced at 720p in lib/qads/pricing.ts
+    aspect_ratio: FORMAT_TO_WAN_ASPECT_RATIO[input.format],
+    generate_audio: false, // silent like the final; the voice-over adds sound
+    duration: Number.isFinite(input.durationSeconds)
+      ? Math.min(30, Math.max(4, Math.round(input.durationSeconds as number)))
+      : 5,
+  }
+}
+
 // Tiktoker character: the stored request (traits + brief) with the product photo as the item
 // the character holds, and a fresh seed so "Regenerate" gives a new face.
 export function buildCharacterRequest(input: MediaGenerationInput, seed = 1 + Math.floor(Math.random() * 999_999)) {
@@ -114,15 +140,55 @@ export function buildTiktokerVideoRequest(input: MediaGenerationInput) {
   }
 }
 
+// Qads Editor AI photo edit: the stored ad photo is the only reference; 4:5 has no exact match in
+// the model's ratios, 7:9 (0.78) is the nearest.
+const FORMAT_TO_QWEN_ASPECT_RATIO = { '1:1': '1:1', '4:5': '7:9', '9:16': '9:16', '16:9': '16:9' } as const
+export function buildImageEditRequest(input: MediaGenerationInput) {
+  return {
+    prompt: input.prompt,
+    image_urls: [input.referenceImageUrl],
+    resolution: '2k' as const,
+    aspect_ratio: FORMAT_TO_QWEN_ASPECT_RATIO[input.format],
+  }
+}
+
+// Qads Editor AI change inside a video: always a draft (480p, cheap) — "Make the 1080p final" then
+// finalizes exactly this draft. Silent: the narrator and music are ours (lib/qads/voice), and a
+// generated soundtrack would fight them. The product photo, when there is one, goes along so the
+// re-rendered product keeps its label (the prompt says so, lib/qads/edit/model.ts videoEditPrompt).
+export function buildVideoEditRequest(input: MediaGenerationInput) {
+  if (!input.sourceVideoUrl) throw new Error('No source video')
+  return {
+    prompt: input.prompt,
+    video_url: input.sourceVideoUrl,
+    ...(input.referenceImageUrl ? { image_urls: [input.referenceImageUrl] } : {}),
+    draft: true,
+    generate_audio: false,
+  }
+}
+
+export function buildFinalizeDraftRequest(input: MediaGenerationInput) {
+  if (!input.draftRequestId) throw new Error('No draft to finalize')
+  return { draft_id: input.draftRequestId, resolution: '1080p' as const }
+}
+
 export async function submitViaMapper(
   creds: HiggsfieldCredentials,
   input: MediaGenerationInput,
   presetId: string | undefined,
 ): Promise<MediaGenerationHandle> {
-  const response = input.mode === 'character'
+  const response = input.mode === 'videoEdit'
+    ? await submitSeedanceVideoEdit(creds, buildVideoEditRequest(input), input.webhookUrl)
+    : input.mode === 'finalizeDraft'
+    ? await submitSeedanceFinalizeDraft(creds, buildFinalizeDraftRequest(input), input.webhookUrl)
+    : input.mode === 'edit'
+    ? await submitQwenImageEdit(creds, buildImageEditRequest(input), input.webhookUrl)
+    : input.mode === 'character'
     ? await submitAiInfluencer(creds, buildCharacterRequest(input), input.webhookUrl)
     : input.mode === 'tiktoker'
       ? await submitWanReferenceToVideo(creds, buildTiktokerVideoRequest(input), input.webhookUrl)
+      : input.kind === 'video' && input.quality === 'preview'
+        ? await submitWanReferenceToVideo(creds, buildAdPreviewVideoRequest(input), input.webhookUrl)
       : input.kind === 'video'
         ? await submitSeedanceReferenceToVideo(creds, buildSeedanceVideoRequest(input), input.webhookUrl)
         : await submitMarketingStudioImage(creds, buildMarketingStudioRequest(input, presetId), input.webhookUrl)

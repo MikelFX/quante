@@ -10,6 +10,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { CLIP_DIR, STILL_DIR, clipArgs, clipPath, stillArgs, stillPath, type PreviewRow } from './community-preview-spec'
+import { markAiOutput } from './provenance/mark'
+import { aiSourceOf, type AiSource } from './provenance/xmp'
 
 const BUCKET = 'qads-outputs'
 const PER_CALL = 6
@@ -45,8 +47,9 @@ function run(bin: string, args: string[]): Promise<void> {
   })
 }
 
-async function upload(path: string, file: string, contentType: string) {
-  const { error } = await supabaseAdmin.storage.from(BUCKET).upload(path, await readFile(file), {
+async function upload(path: string, file: string, contentType: string, source: AiSource) {
+  // A preview is AI media too: marked like its original (AI Act Art. 50(2)).
+  const { error } = await supabaseAdmin.storage.from(BUCKET).upload(path, await markAiOutput(await readFile(file), contentType, source), {
     contentType,
     upsert: true,
     cacheControl: '31536000',
@@ -62,17 +65,19 @@ async function buildOne(bin: string, row: PreviewRow & { bucket: string; path: s
   const dir = await mkdtemp(join(tmpdir(), 'qads-preview-'))
   try {
     const input = join(dir, 'in')
-    await writeFile(input, Buffer.from(await data.arrayBuffer()))
+    const original = Buffer.from(await data.arrayBuffer())
+    const source = aiSourceOf(original)
+    await writeFile(input, original)
     const clip = row.kind === 'video' ? clipPath(row.id) : null
     // The clip first, the still last: the still's presence is what marks a photo as done.
     if (clip) {
       const out = join(dir, 'clip.mp4')
       await run(bin, clipArgs(input, out))
-      await upload(clip, out, 'video/mp4')
+      await upload(clip, out, 'video/mp4', source)
     }
     const out = join(dir, 'still.webp')
     await run(bin, stillArgs(input, out, row.kind))
-    await upload(still, out, 'image/webp')
+    await upload(still, out, 'image/webp', source)
   } finally {
     await rm(dir, { recursive: true, force: true }).catch(() => {})
   }

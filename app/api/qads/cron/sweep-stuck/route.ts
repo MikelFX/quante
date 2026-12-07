@@ -23,6 +23,7 @@ import { isAuthorizedCron } from '@/lib/cron-auth'
 import { getHiggsfieldCredentialsFromEnv, createHiggsfieldProvider } from '@/lib/qads/media/providers/higgsfield'
 import { applyProviderResult, failItemAndRefund, maybeCompleteGeneration } from '@/lib/qads/items'
 import { refundGeneratorCredits, sumGenerationRefunds } from '@/lib/qads/credits'
+import { HIGGSFIELD_MODELS, QADS_EDIT_MODEL } from '@/lib/qads/pricing'
 
 export const maxDuration = 300
 
@@ -92,6 +93,43 @@ export async function GET(request: Request) {
       summary.errors++
       console.error(`[qads/sweep-stuck] item ${item.id} poll error:`, err instanceof Error ? err.message : err)
     }
+  }
+
+  // ── Qads Editor own edits (lib/qads/edit) that died with their function ──
+  // They have no provider request; a run takes seconds, so one still open after the cutoff never
+  // finished: fail + refund (winner-only, like every other item).
+  const { data: deadEdits } = await supabaseAdmin
+    .from('qads_items')
+    .select('id, generation_id, user_id, credits_charged')
+    .in('status', ['queued', 'generating'])
+    .eq('higgsfield_model', QADS_EDIT_MODEL)
+    .lt('created_at', cutoff)
+    .limit(MAX_ITEMS_PER_RUN)
+  for (const it of deadEdits ?? []) {
+    const won = await failItemAndRefund(
+      { id: it.id as string, generation_id: it.generation_id as string, user_id: it.user_id as string, credits_charged: it.credits_charged as number },
+      { errorMessage: 'The edit was interrupted.', refundReason: 'qads_item_generation_failed' },
+    )
+    if (won) summary.failed++
+  }
+
+  // ── AI edits that were never submitted (the function died between the insert and the submit) ──
+  // Always fresh rows (never regenerated), so an old 'queued' one without a request id is dead.
+  const orphanEditCutoff = new Date(Date.now() - ORPHAN_AFTER_MINUTES * 60_000).toISOString()
+  const { data: unsent } = await supabaseAdmin
+    .from('qads_items')
+    .select('id, generation_id, user_id, credits_charged')
+    .eq('status', 'queued')
+    .is('higgsfield_request_id', null)
+    .in('higgsfield_model', [HIGGSFIELD_MODELS.imageEdit.slug, HIGGSFIELD_MODELS.videoEdit.slug, HIGGSFIELD_MODELS.videoEditFinal.slug])
+    .lt('created_at', orphanEditCutoff)
+    .limit(MAX_ITEMS_PER_RUN)
+  for (const it of unsent ?? []) {
+    const won = await failItemAndRefund(
+      { id: it.id as string, generation_id: it.generation_id as string, user_id: it.user_id as string, credits_charged: it.credits_charged as number },
+      { errorMessage: 'The edit was interrupted before it started.', refundReason: 'qads_item_submit_failed' },
+    )
+    if (won) summary.failed++
   }
 
   return NextResponse.json({ ok: true, summary })

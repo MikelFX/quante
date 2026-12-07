@@ -14,6 +14,10 @@ export interface StoreProduct {
   tags?: string[]
   variants?: Array<{ id: string; name: string; price?: number; stock?: number; sku?: string }>
   lowStockThreshold?: number
+  /** The maker's brand (product feeds; own products fall back to the store's name). */
+  brand?: string
+  /** EAN / GTIN barcode, digits only, check digit verified (lib/feeds/gtin.ts). */
+  gtin?: string
 }
 
 export interface StoreConfig {

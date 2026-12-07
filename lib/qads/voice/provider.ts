@@ -59,24 +59,29 @@ export class VoiceProviderError extends Error {
   }
 }
 
-/** Speaks `text` with one voice; returns MP3 bytes (44.1 kHz, 128 kbps). */
-export async function synthesize(p: { text: string; voiceId: string; language: VoiceLanguage }): Promise<Buffer> {
+interface SpeakInput { text: string; voiceId: string; language: VoiceLanguage }
+
+function speakBody(p: SpeakInput): string {
+  return JSON.stringify({
+    text: p.text,
+    model_id: VOICE_MODEL,
+    language_code: p.language,
+    apply_text_normalization: 'on',
+    voice_settings: { stability: 0.5, similarity_boost: 0.75, style: 0.2, use_speaker_boost: true, speed: 1 },
+  })
+}
+
+async function speakRequest(p: SpeakInput, timed: boolean, accept: string): Promise<Response> {
   const key = voiceKey()
   if (!key) throw new VoiceProviderError('voice provider not configured', false)
-  const url = new URL(`/v1/text-to-speech/${encodeURIComponent(p.voiceId)}`, BASE)
+  const url = new URL(`/v1/text-to-speech/${encodeURIComponent(p.voiceId)}${timed ? '/with-timestamps' : ''}`, BASE)
   url.searchParams.set('output_format', 'mp3_44100_128')
   let res: Response
   try {
     res = await fetch(url, {
       method: 'POST',
-      headers: { 'xi-api-key': key, 'content-type': 'application/json', accept: 'audio/mpeg' },
-      body: JSON.stringify({
-        text: p.text,
-        model_id: VOICE_MODEL,
-        language_code: p.language,
-        apply_text_normalization: 'on',
-        voice_settings: { stability: 0.5, similarity_boost: 0.75, style: 0.2, use_speaker_boost: true, speed: 1 },
-      }),
+      headers: { 'xi-api-key': key, 'content-type': 'application/json', accept },
+      body: speakBody(p),
       signal: AbortSignal.timeout(TIMEOUT_MS),
       cache: 'no-store',
     })
@@ -89,7 +94,34 @@ export async function synthesize(p: { text: string; voiceId: string; language: V
     try { code = String(((await res.json()) as { detail?: { status?: string } })?.detail?.status ?? '') } catch { /* not json */ }
     throw new VoiceProviderError(`voice provider ${res.status}${code ? ` ${code}` : ''}`, res.status >= 500 || res.status === 429)
   }
-  const buf = Buffer.from(await res.arrayBuffer())
+  return res
+}
+
+function usableAudio(buf: Buffer): Buffer {
   if (buf.length < 512 || buf.length > MAX_AUDIO_BYTES) throw new VoiceProviderError('voice provider returned no usable audio', true)
   return buf
+}
+
+/** Speaks `text` with one voice; returns MP3 bytes (44.1 kHz, 128 kbps). */
+export async function synthesize(p: SpeakInput): Promise<Buffer> {
+  const res = await speakRequest(p, false, 'audio/mpeg')
+  return usableAudio(Buffer.from(await res.arrayBuffer()))
+}
+
+/**
+ * Same speech (same price), plus the provider's timing of every character of the ORIGINAL text —
+ * what lets the captions follow the narrator word by word (lib/qads/captions). `alignment` is null
+ * when the provider sent none; the captions then fall back to an even estimate.
+ */
+export async function synthesizeTimed(p: SpeakInput): Promise<{ audio: Buffer; alignment: unknown | null }> {
+  const res = await speakRequest(p, true, 'application/json')
+  let body: { audio_base64?: unknown; alignment?: unknown; normalized_alignment?: unknown }
+  try {
+    body = (await res.json()) as typeof body
+  } catch {
+    throw new VoiceProviderError('voice provider returned no usable audio', true)
+  }
+  const b64 = typeof body.audio_base64 === 'string' ? body.audio_base64 : ''
+  if (b64.length > MAX_AUDIO_BYTES * 1.4) throw new VoiceProviderError('voice provider returned no usable audio', true)
+  return { audio: usableAudio(Buffer.from(b64, 'base64')), alignment: body.alignment ?? body.normalized_alignment ?? null }
 }

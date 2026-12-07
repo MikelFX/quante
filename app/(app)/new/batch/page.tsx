@@ -5,6 +5,7 @@
 // (lib/generation/batch.ts). ?b=<batchId> shows the batch's progress; the page polls it, which
 // also keeps the queue moving where the server's own chain can't (previews).
 
+import { LiquidHeading } from '@ad/ui/liquid'
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -54,7 +55,7 @@ function BatchPageInner() {
   return (
     <div className="q-page-wrap" style={{ maxWidth: 860 }}>
       <p className="ad-app-label" style={{ padding: '0 0 12px' }}>agency</p>
-      <h1 className="q-h1">Batch generation</h1>
+      <LiquidHeading as="h1" className="q-h1">Batch generation</LiquidHeading>
       <p style={{ margin: '12px 0 28px', fontSize: 14, lineHeight: 1.6, color: 'var(--q-fg3)', maxWidth: 620 }}>
         Up to {AGENCY_BATCH_SIZE} stores from one list. Every store goes through the same generator as a single one,
         {` ${AGENCY_BATCH_CONCURRENCY}`} at a time. Included in Agency — fair use {AGENCY_FAIR_USE.generationsPerDay} generations a day.

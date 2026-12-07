@@ -1,3 +1,4 @@
+import { LiquidBrand } from '@ad/ui/liquid'
 import type { Metadata } from 'next'
 import { APP_ORIGIN } from '@/lib/domains'
 import { jsonLdString, quanteJsonLd } from '@/lib/agents/jsonld'
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
 export default function QuanteLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="ad-q">
+      <LiquidBrand brand="q" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(quanteJsonLd()) }} />
       {children}
     </div>

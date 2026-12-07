@@ -11,6 +11,10 @@ import {
   ArrowLeft, ArrowRight, Bot, Building2, CalendarDays, Check, Clapperboard, Globe, Loader2,
   Megaphone, PenLine, ScanLine, ShoppingBag, Sparkles, Store, UserRound, X,
 } from 'lucide-react'
+import { liquidFontVars } from '@ad/ui/liquid/fonts'
+import { LiquidStage } from '../qads/liquid/LiquidStage'
+import { QadsBackdrop } from '../qads/QadsBackdrop'
+import { QadsGlassLight } from '../qads/QadsGlassLight'
 import { ParticleMode } from '@ad/ui/particles'
 import { QuanteBrand } from '@/components/shell/QuanteBrand'
 import { CREDIT_COSTS } from '@/lib/config'
@@ -21,6 +25,7 @@ import {
   PERSONAS, type AdKind, type Answers, type GoalId, type PersonaId,
 } from '@/lib/onboarding/model'
 import '../qads/qads.css'
+import '../qads/qads-liquid.css'
 import './start.css'
 
 export interface StartStore { id: string; name: string }
@@ -182,8 +187,11 @@ export function StartClient({ signedIn, stores, initialPersona, initialGoal, fro
   const title = step === 2 ? detailTitle(answers) : TITLES[step]
 
   return (
-    <div className="qnt-public qp-dark qz qo">
-      <ParticleMode mode="site" />
+    <div className={`qnt-public qp-dark qz qzl qo ${liquidFontVars}`}>
+      {/* the liquid look of /qads (CLAUDE.md §13za): its studio instead of the dot grid */}
+      <ParticleMode mode="app" />
+      <QadsBackdrop />
+      <QadsGlassLight />
 
       <header className="qo-top">
         <button type="button" className="qo-x" onClick={() => void skip()} aria-label={signedIn ? 'Skip to the dashboard' : 'Close'} disabled={!!going}>
@@ -212,7 +220,7 @@ export function StartClient({ signedIn, stores, initialPersona, initialGoal, fro
                 <ArrowLeft aria-hidden="true" />Back
               </button>
             )}
-            <h1 className="qo-h1" tabIndex={-1} ref={headRef}>{title}</h1>
+            <LiquidStage className="qo-stage"><h1 className="qo-h1" data-liquid="" tabIndex={-1} ref={headRef}>{title}</h1></LiquidStage>
 
             {step === 0 && (
               <div className="qo-cards">

@@ -1,4 +1,5 @@
 import { AD_MARK_PATH, AD_MARK_PIXEL, AD_MARK_VIEWBOX } from '../mark'
+import { LiquidChars, LiquidHeading } from '../liquid/LiquidHeading'
 import Link from 'next/link'
 import type { CSSProperties, ReactNode } from 'react'
 
@@ -88,7 +89,9 @@ export function SectionLabel({ num, children, reveal = true }: { num: string; ch
 }
 
 /** Giant uppercase headline revealed with a clip-path when its section scrolls in. */
-export function SectionTitle({ children, as: Tag = 'h2', className = 'h2' }: { children: ReactNode; as?: 'h1' | 'h2' | 'h3'; className?: string }) {
+export function SectionTitle({ children, as: Tag = 'h2', className = 'h2', liquid = true }: { children: ReactNode; as?: 'h1' | 'h2' | 'h3'; className?: string; liquid?: boolean }) {
+  // liquid metal (packages/ui/liquid) on the surfaces that carry the liquid look (`.lq`)
+  if (liquid) return <LiquidHeading as={Tag} className={cx(className, 'ttl')}>{children}</LiquidHeading>
   return <Tag className={cx(className, 'ttl')}>{children}</Tag>
 }
 
@@ -114,7 +117,16 @@ export function CheckList({ items, className, delaySec }: { items: string[]; cla
 }
 
 /** Hero headline: letters fall in one by one, width collapsing from 125 % to 66 %. */
-export function CharHeading({ text, className = 'h1', start = 0.12, step = 0.022, highlight = [] }: { text: string; className?: string; start?: number; step?: number; highlight?: string[] }) {
+export function CharHeading({ text, className = 'h1', start = 0.12, step = 0.022, highlight = [], liquid = true }: { text: string; className?: string; start?: number; step?: number; highlight?: string[]; liquid?: boolean }) {
+  // liquid: the metal pours in instead of the letters flying in one by one; highlighted words are
+  // tinted with the accent. The stage is the light's focus in the studio behind the page.
+  if (liquid) {
+    return (
+      <div data-liquid-focus="">
+        <LiquidHeading as="h1" className={className} scene="hero"><LiquidChars text={text} highlight={highlight} /></LiquidHeading>
+      </div>
+    )
+  }
   let n = 0
   return (
     <h1 className={className} aria-label={text}>

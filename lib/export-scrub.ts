@@ -179,4 +179,14 @@ STRIPE_WEBHOOK_SECRET=whsec_...
 
 # App
 NEXT_PUBLIC_APP_URL=https://your-domain.com
+
+# Ads & tracking — optional. Each network loads only for visitors who allow it in the cookie banner.
+# META_PIXEL_ID=123456789012345
+# TIKTOK_PIXEL_ID=C4ABCDEF1234567890AB
+# GA_MEASUREMENT_ID=G-AB12CD34EF
+# GOOGLE_ADS_ID=AW-123456789
+# GOOGLE_ADS_PURCHASE_LABEL=AbC-D_efG12
+# SKLIK_SEM_ID=
+# VAT in your prices, in % (Sklik is sent values without VAT; 0 = not a VAT payer)
+# VAT_RATE=21
 `

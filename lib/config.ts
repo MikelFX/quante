@@ -41,7 +41,8 @@ export const AGENCY_FAIR_USE = {
   generationsPerDay: 50,
   generationsPerHour: 30,   // above one full batch, so a batch never locks out single generations
   // Video is counted in seconds since 1080p × 30 s clips (owner 2026-11-05): 200 s = the
-  // old 20 videos × 10 s; at ~$1.05/s that is ≤ ~$210 of renders a day per account.
+  // old 20 videos × 10 s; at $0.65/s (1080p) that is ≤ ~$130 of renders a day per account
+  // (AI changes inside a video: ≤ ~$160 at $0.79/s).
   qadsVideoSecondsPerDay: 200,
   qadsPhotosPerDay: 100,
 } as const
