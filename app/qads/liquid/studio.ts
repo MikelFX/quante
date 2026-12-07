@@ -1,11 +1,14 @@
 // Qads liquid look — the studio behind the page (owner's reference: the frames of our 4K Qads ad):
 // a soft wall of light with rays from behind the wordmark and glass cubes drifting in three depths.
 // The far ones are small and a little soft, the middle ones sharp, the near ones large and out of
-// focus (drawn small, blurred, laid over). They turn slowly and lean a little with the mouse.
-// Nothing in it follows the scroll (owner 2026-12-07: „když scrolluju tak se to seká“): a studio
-// that changes under scrolling glass makes every pane blur again on every frame. So it holds still
-// while the page scrolls, moves at ~30 frames a second when the page rests, and on touch screens it
-// is one still picture, drawn again only when the view, the theme or the wordmark's place changes.
+// focus (drawn small, blurred, laid over). They turn, rise slowly and lean a little with the mouse.
+// It is always alive (owner 2026-12-07: „pozadí je nehybné, nic se v něm neděje“): a band of light
+// sweeps the wall, the light breathes, the softbox the cubes mirror wanders, and scrolling carries
+// the layers past (each at its depth's share) and tumbles the cubes — eased, with a little inertia.
+// It stays cheap so scrolling stays smooth (owner, the same day: „když scrolluju tak se to seká“):
+// one canvas at a capped pixel ratio, ~30 frames a second on a desktop and ~25 on touch screens
+// (pixel ratio 1 there, one blur round for the near cubes), the page's layout read only a few times
+// a second, and pace.ts steps it down for good on a device that keeps missing frames.
 // WebGL2, its own context on the fixed canvas; where it cannot run, the CSS gradient under the
 // canvas (qads-liquid.css) stays. Cube positions are pure maths in cubes.ts.
 
@@ -19,6 +22,13 @@ export interface StudioHandle { dispose(): void }
 const REDUCE = '(prefers-reduced-motion: reduce)'
 /** The moving studio's frames at least this far apart (ms), ~30 a second: it drifts slowly. */
 const FRAME_MS = 30
+/** On touch screens ~25 a second: the phone has the page to scroll as well. */
+const FRAME_MS_TOUCH = 40
+/** How far the layers pass by while the page scrolls (share of LAYERS' parallax) and how much the cubes tumble (rad per view height). */
+const SCROLL_PASS = 0.55
+const SCROLL_TURN = 0.7
+/** How often the wordmark's place is measured (ms): reading the layout every frame would cost the scroll. */
+const AIM_MS = 400
 /** The still picture's time (s): the frame shown on touch screens and with animations off. */
 const STILL_T = 12
 const FOV = (34 * Math.PI) / 180
@@ -37,6 +47,7 @@ const WALL_FN = `
 uniform vec2 uRes;     // the whole view, device px
 uniform vec2 uFocus;   // where the wordmark is, device px from the top left
 uniform float uTime;
+uniform float uScroll;  // eased scroll, view heights: the rays turn with it
 uniform vec3 uA, uB, uC;
 uniform vec4 uRay;
 // The wall at a point of the view (device px from the top left); rays 0 = without the fans of light.
@@ -45,18 +56,21 @@ vec3 wall(vec2 px, float rays) {
   float r = length(d);
   // the light behind the wordmark, and a weaker one above the view so the page below is not flat
   vec2 d2 = (px - vec2(.5 * uRes.x, -.2 * uRes.y)) / uRes.y;
-  float lit = exp(-r * r * 3.4) + .5 * exp(-dot(d2, d2) * 1.2);
+  float lit = (exp(-r * r * 3.4) + .5 * exp(-dot(d2, d2) * 1.2)) * (.9 + .1 * sin(uTime * .45));   // the light breathes
   vec3 c = mix(uB, uA, clamp(lit, 0., 1.));
   // darker towards the floor and the sides: the eye stays in the middle
   c = mix(c, uC, smoothstep(.3, 1.2, px.y / uRes.y) * .85);
   c = mix(c, uC, smoothstep(.5, 1.05, abs(px.x / uRes.x - .5) * 2.) * .4);
   // rays from behind the wordmark: three slow fans of different fineness
-  float a = atan(d.y, d.x);
-  float f = pow(.5 + .5 * sin(a * 9. + sin(a * 4. + uTime * .05) * 1.4 + uTime * .03), 3.)
-          + .7 * pow(.5 + .5 * sin(a * 17. - uTime * .045 + 1.3), 4.)
-          + .5 * pow(.5 + .5 * sin(a * 29. + uTime * .06 + 4.), 6.);
+  float a = atan(d.y, d.x) + uScroll * .35;
+  float f = pow(.5 + .5 * sin(a * 9. + sin(a * 4. + uTime * .09) * 1.4 + uTime * .07), 3.)
+          + .7 * pow(.5 + .5 * sin(a * 17. - uTime * .1 + 1.3), 4.)
+          + .5 * pow(.5 + .5 * sin(a * 29. + uTime * .13 + 4.), 6.);
   f *= exp(-r * 2.3) * smoothstep(.03, .25, r);
-  return c + uRay.rgb * uRay.a * f * rays;
+  // a soft band of light sweeps the wall on the slant every 13 s
+  vec2 q = px / uRes.y;
+  float band = exp(-pow((q.x * .8 + q.y * .45 - (fract(uTime / 13.) * 3.4 - .9)) / .16, 2.));
+  return c + uRay.rgb * uRay.a * (f * rays + band * .55);
 }`
 
 const WALL_FRAG = `#version 300 es
@@ -111,7 +125,7 @@ vec3 env(vec3 r) {
   float e = r.y;
   vec3 c = mix(uB, uA * 1.5 + .06, smoothstep(-.25, .7, e));
   if (e > 0.) {
-    vec2 q = r.xz / e;
+    vec2 q = r.xz / e + vec2(sin(uTime * .21) * .45, cos(uTime * .16) * .25);   // the softbox wanders: highlights travel
     float box = (1. - smoothstep(.7, 1., abs(q.x))) * (1. - smoothstep(.55, .85, abs(q.y)));
     c = mix(c, uGlass, box);
   }
@@ -242,7 +256,7 @@ export function mountStudio(canvas: HTMLCanvasElement, focus: () => Element | nu
   const gl = liquidContext(canvas, { alpha: false, antialias: true, depth: false, stencil: false, powerPreference: 'low-power' })
   if (!gl) return none
   const g = gl
-  const WALL_UNIFORMS = ['uRes', 'uFocus', 'uTime', 'uA', 'uB', 'uC', 'uRay']
+  const WALL_UNIFORMS = ['uRes', 'uFocus', 'uTime', 'uScroll', 'uA', 'uB', 'uC', 'uRay']
   const mesh = roundedCube()
   // Everything that lives in the context; made again when a lost context comes back.
   function make() {
@@ -267,7 +281,7 @@ export function mountStudio(canvas: HTMLCanvasElement, focus: () => Element | nu
   if (!first) return none
   let { wall, cube, blur, vao, quad } = first
 
-  // touch screens get the studio as one still picture: it costs nothing while the page scrolls
+  // touch screens: fewer cubes, pixel ratio 1, ~25 frames a second, one blur round for the near ones
   const coarse = window.matchMedia('(pointer: coarse)').matches
   const forced = liquidForced()
   const cubes: Cube[] = dealCubes(7, coarse ? [14, 8, 3] : [26, 13, 5])
@@ -276,13 +290,14 @@ export function mountStudio(canvas: HTMLCanvasElement, focus: () => Element | nu
   let pal: Record<string, [number, number, number, number]> | null = null
   let raf = 0, alive = true, lost = false, dirty = true, aimed = false
   let px = 0, py = 0, tx = 0, ty = 0, fx = 0, fy = 0, clock = STILL_T, drewAt = 0
+  let sc = 0, aimAt = -Infinity, ax = 0, ay = 0
   const t0 = performance.now()
   const proj = new Float32Array(16)
 
-  const still = () => coarse || document.documentElement.dataset.motion === 'off' || window.matchMedia(REDUCE).matches
+  const still = () => document.documentElement.dataset.motion === 'off' || window.matchMedia(REDUCE).matches
 
   function resize() {
-    const dpr = Math.min(PACE_LEVELS[pagePace.level].studioDpr, window.devicePixelRatio || 1)
+    const dpr = Math.min(PACE_LEVELS[pagePace.level].studioDpr, coarse ? 1 : 2, window.devicePixelRatio || 1)
     cw = canvas.clientWidth
     ch = canvas.clientHeight
     const w = Math.max(2, Math.round(cw * dpr)), h = Math.max(2, Math.round(ch * dpr))
@@ -318,6 +333,7 @@ export function mountStudio(canvas: HTMLCanvasElement, focus: () => Element | nu
     g.uniform2f(u.uRes, W, H)
     g.uniform2f(u.uFocus, fx, fy)
     g.uniform1f(u.uTime, t)
+    g.uniform1f(u.uScroll, sc)
     g.uniform3f(u.uA, P.a[0], P.a[1], P.a[2])
     g.uniform3f(u.uB, P.b[0], P.b[1], P.b[2])
     g.uniform3f(u.uC, P.c[0], P.c[1], P.c[2])
@@ -346,7 +362,7 @@ export function mountStudio(canvas: HTMLCanvasElement, focus: () => Element | nu
     g.cullFace(g.BACK)
     for (const c of cubes) {
       if (c.layer !== layer) continue
-      const pose = cubePose(c, t, scroll, px, py)
+      const pose = cubePose(c, t, scroll * SCROLL_PASS, px, py, scroll * SCROLL_TURN)
       const size = c.size * fit
       if (pose.y > 1 + size * 3 || pose.y < -1 - size * 3) continue
       g.uniformMatrix3fv(cube.u.uRot, false, rotation(c.axis, pose.angle))
@@ -380,25 +396,28 @@ export function mountStudio(canvas: HTMLCanvasElement, focus: () => Element | nu
     }
   }
 
-  function draw(now: number, scrolling: boolean) {
+  function draw(now: number) {
     resize()
     if (!pal) {
       const cs = getComputedStyle(document.documentElement)
       pal = { a: token(cs, '--q-studio-a'), b: token(cs, '--q-studio-b'), c: token(cs, '--q-studio-c'), ray: token(cs, '--q-studio-ray'), glass: token(cs, '--q-studio-glass'), milk: token(cs, '--q-studio-milk'), ink: token(cs, '--q-studio-ink') }
     }
     const calm = still()
-    // its own clock runs only while it is drawn moving: a pause (scrolling, a hidden tab) never jumps
+    // its own clock runs only while it is drawn moving: a pause (a hidden tab) never jumps
     const dt = drewAt ? Math.min(0.1, Math.max(0, now - drewAt) / 1000) : 0
-    if (!calm && !scrolling) clock += dt
+    if (!calm) clock += dt
     drewAt = now
     const t = calm ? STILL_T : clock
     // the mouse's lean and the light's place, eased the same at any frame rate
     const ease = (rate: number) => 1 - Math.exp(-rate * dt)
     px += (tx - px) * ease(3.7)
     py += (ty - py) * ease(3.7)
-    const [ax, ay] = aim()
+    if (calm || now - aimAt > AIM_MS) { [ax, ay] = aim(); aimAt = now }
     if (!aimed || calm) { fx = ax; fy = ay; aimed = true } else { fx += (ax - fx) * ease(4); fy += (ay - fy) * ease(4) }
-    const scroll = 0   // the cubes keep their place: nothing in the studio follows the scroll
+    // the scroll, eased: the layers pass by and the cubes tumble with a little inertia, never a jump
+    const goal = calm ? 0 : window.scrollY / Math.max(1, ch)
+    sc = !aimed || calm ? goal : sc + (goal - sc) * ease(5)
+    const scroll = sc
 
     g.bindFramebuffer(g.FRAMEBUFFER, null)
     g.viewport(0, 0, W, H)
@@ -429,7 +448,7 @@ export function mountStudio(canvas: HTMLCanvasElement, focus: () => Element | nu
       g.clear(g.COLOR_BUFFER_BIT)
       g.enable(g.BLEND)
       drawCubes(2, t, scroll, 0.9, near[0].w, near[0].h)
-      soften(near, 2.1, 2)
+      soften(near, coarse ? 3.2 : 2.1, coarse ? 1 : 2)
     }
     g.disable(g.BLEND)
     g.bindFramebuffer(g.FRAMEBUFFER, null)
@@ -444,8 +463,8 @@ export function mountStudio(canvas: HTMLCanvasElement, focus: () => Element | nu
     // a device that keeps missing frames gets a lighter studio (pace.ts); the first seconds of a page
     // are busy with everything else and are not counted, nor is a scrolling page
     if (!calm && !forced && !scrolling && now - t0 > 2500) paceStep(pagePace, now)
-    const gap = FRAME_MS * PACE_LEVELS[pagePace.level].studioEvery
-    if (dirty || (!calm && !scrolling && now - drewAt >= gap)) draw(now, scrolling)
+    const gap = (coarse ? FRAME_MS_TOUCH : FRAME_MS) * PACE_LEVELS[pagePace.level].studioEvery
+    if (dirty || (!calm && now - drewAt >= gap)) draw(now)
     if (!calm && !document.hidden) raf = requestAnimationFrame(tick)
   }
   const kick = () => { if (!raf && alive && !document.hidden) raf = requestAnimationFrame(tick) }

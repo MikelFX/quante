@@ -23,11 +23,15 @@ export interface Cube {
   bobSpeed: number
 }
 
-/** How each layer answers to scrolling (share of the page's own speed), how long its loop is (view heights) and how far it lies. */
+/**
+ * How each layer answers to scrolling (share of the page's own speed), how fast it rises by itself
+ * (view heights a second — owner 2026-12-07: „pozadí je nehybné, nic se v něm neděje“), how long its
+ * loop is (view heights) and how far it lies.
+ */
 export const LAYERS = [
-  { parallax: 0.22, loop: 2.4, depth: 20 },
-  { parallax: 0.48, loop: 3.0, depth: 10 },
-  { parallax: 1.12, loop: 4.2, depth: 4.4 },
+  { parallax: 0.22, rise: 0.012, loop: 2.4, depth: 20 },
+  { parallax: 0.48, rise: 0.02, loop: 3.0, depth: 10 },
+  { parallax: 1.12, rise: 0.03, loop: 4.2, depth: 4.4 },
 ] as const
 
 /** Small deterministic generator (mulberry32). */
@@ -66,9 +70,9 @@ export function dealCubes(seed = 7, count: [number, number, number] = [26, 13, 5
       out.push({
         layer, kind, x, y, size,
         axis: [ax[0] / len, ax[1] / len, ax[2] / len],
-        spin: (r() < 0.5 ? -1 : 1) * between(0.07, 0.2) * (layer === 2 ? 0.6 : 1),
+        spin: (r() < 0.5 ? -1 : 1) * between(0.1, 0.26) * (layer === 2 ? 0.6 : 1),
         phase: between(0, Math.PI * 2),
-        bob: between(0.008, 0.022),
+        bob: between(0.012, 0.034),
         bobSpeed: between(0.25, 0.6),
       })
     }
@@ -86,18 +90,20 @@ export interface CubePose {
 
 /**
  * Where a cube is `t` seconds in, with the page scrolled by `scroll` view heights and the pointer
- * at (px, py) in −1 … 1. A cube that leaves through the top comes back from below: the layer loops.
+ * at (px, py) in −1 … 1. The layers rise slowly by themselves and pass by faster while the page
+ * scrolls; a cube that leaves through the top comes back from below: the layer loops. `turn` is an
+ * extra turn (radians) the renderer adds from the scroll, so scrolling also tumbles the cubes.
  */
-export function cubePose(c: Cube, t: number, scroll: number, px = 0, py = 0): CubePose {
+export function cubePose(c: Cube, t: number, scroll: number, px = 0, py = 0, turn = 0): CubePose {
   const L = LAYERS[c.layer]
   // position along the loop, measured downwards from 0.5 view heights above the top edge
-  const along = (((c.y - scroll * L.parallax) % L.loop) + L.loop) % L.loop
+  const along = (((c.y - scroll * L.parallax - t * L.rise) % L.loop) + L.loop) % L.loop
   const down = along - 0.5 + c.bob * Math.sin(t * c.bobSpeed + c.phase)
   const lean = 0.012 + 0.03 * c.layer
   return {
-    x: c.x + 0.25 * c.bob * Math.cos(t * c.bobSpeed * 0.7 + c.phase) - px * lean,
+    x: c.x + 0.6 * c.bob * Math.cos(t * c.bobSpeed * 0.7 + c.phase) - px * lean,
     y: 1 - 2 * down + py * lean,
-    angle: c.phase + c.spin * t,
+    angle: c.phase + c.spin * t + Math.sign(c.spin) * turn,
   }
 }
 
