@@ -17,6 +17,8 @@ import { AGENT_SHOP_FILES, AGENT_SHOP_LINK, AGENT_SHOP_REWRITES } from './agent-
 import { FEED_FILES, FEED_REWRITES } from './feeds.ts'
 import { ATTRIBUTION_FILES } from './attribution.ts'
 import { COOKIE_BANNER, MARKETING_FILES } from './marketing.ts'
+import { I18N_FILES } from './i18n.ts'
+import { STORE_LANGS, STORE_LANG_NAMES, STORE_STRINGS } from './i18n-strings.ts'
 
 export interface GeneratedFile {
   path: string
@@ -54,7 +56,11 @@ export function toStoreSlug(s: string): string {
 //  10 = consent + pixels 2026-12-07 (a cookie banner with accept all / only necessary / settings
 //       saved through lib/consent.ts; after consent the Meta, TikTok, Google and Sklik pixels with
 //       page, product, add-to-cart, checkout and purchase events — lib/store-template/marketing.ts)
-export const SCAFFOLD_VERSION = 10
+//  11 = languages 2026-12-07 (a language switcher in the top bar — English, Czech, Slovak, German,
+//       French; the fixed words written per language, the store's own texts translated once by the
+//       platform and put over the page in the browser; legal pages in the visitor's language; the
+//       order button says the order means paying — lib/store-template/i18n.ts, i18n-strings.ts)
+export const SCAFFOLD_VERSION = 11
 
 // ─── Store theme (config.design → CSS variables) ──────────────────────────────
 // data/config.ts `design` is the single source of the store's colors / fonts / radius:
@@ -1399,6 +1405,8 @@ export const PLATFORM_LOCKED_FILES: ReadonlySet<string> = new Set([
   ...Object.keys(FEED_FILES),
   // Consent + pixels (2026-12-07): what the visitor allowed, and the ad networks' pixels after it.
   ...Object.keys(MARKETING_FILES),
+  // Languages (2026-12-07): the switcher, the in-browser translator and the dictionary route.
+  ...Object.keys(I18N_FILES),
 ])
 
 // Scaffold UI files the AI may rewrite (locked until 2026-09). The iterate route shows
@@ -1441,6 +1449,10 @@ const EDITABLE_FILE_REQUIREMENTS: Record<string, Array<{ re: RegExp; why: string
   ],
   'app/cart/page.tsx': [
     { re: /fetch\(\s*['"`]\/api\/checkout['"`]/, why: "must submit the order with fetch('/api/checkout')" },
+    // § 1826a odst. 2 OZ / Art. 8(2) Directive 2011/83/EU: the button that places the order must say
+    // that ordering means paying. The words live in lib/i18n.ts in every language (scaffold 11); a
+    // cart from before that writes its own button text is dropped at the next build.
+    { re: /\bt\(\s*['"`](?:placeOrder|proceedToPayment)['"`]\s*\)/, why: "must label the order button with t('placeOrder') or t('proceedToPayment') (the law asks for words saying that the order means paying)" },
   ],
   'app/success/page.tsx': [
     { re: /\bclearCart\s*\(/, why: 'must call clearCart()' },
@@ -1850,6 +1862,12 @@ function buildCodeGenScaffold(): GeneratedFile[] {
   // consent), app/api/marketing (the store's pixel ids), the cookie policy's settings button.
   for (const [name, content] of Object.entries(MARKETING_FILES)) add(name, content)
 
+  // ── Languages (LOCKED, 2026-12-07) ────────────────────────────────────────
+  // lib/store-i18n*.ts (which language a visitor sees, the in-browser translator), the language
+  // switcher, StoreI18nHead (rendered by ThemeStyle) and app/api/i18n (offered languages + the
+  // store's own texts translated by the platform).
+  for (const [name, content] of Object.entries(I18N_FILES)) add(name, content)
+
   // ── data/products.ts (fallback — Claude's version overrides this) ────────
   // The checkout route prices every cart line from this catalog, so it must
   // always exist even if a generation run somehow omitted it.
@@ -2030,120 +2048,57 @@ export const config: StoreConfig = {
 `)
 
   // ── lib/i18n.ts (LOCKED) ──────────────────────────────────────────────────
-  // Added 2026-08-22: the scaffold's fixed UI chrome (cart, checkout, success,
-  // cookie banner, legal-page fallback, 404) used to be hardcoded English strings
-  // regardless of config.brand.language/country — a store generated for the Czech
-  // market got AI-written Czech homepage copy but an English checkout. Config
-  // already carried a `language` field (unused by the scaffold until now); this
-  // adds `country` alongside it plus a small dictionary + Intl-based locale
-  // formatting so the deterministic parts of the store adapt to its actual market,
-  // the same way currency already did. Starts with full en/cs coverage (Quante's
-  // two proven markets this session); any other language code falls back to en
-  // rather than showing missing strings.
+  // Added 2026-08-22: the scaffold's fixed UI chrome (cart, checkout, success, cookie banner,
+  // legal-page fallback, 404) follows config.brand.language / country instead of being English
+  // everywhere. Since scaffold 11 (2026-12-07, CLAUDE.md §13zh) the words exist in English, Czech,
+  // Slovak, German and French (lib/store-template/i18n-strings.ts, written by people): t() renders
+  // the store's MAIN language, and the in-browser translator (lib/store-i18n-client.ts) maps them
+  // word for word to the language a visitor picked in the switcher. Any other main language code
+  // falls back to English rather than showing missing strings.
   add('lib/i18n.ts', `import { config } from '@/data/config'
 
-type StringKey =
-  | 'cart' | 'cartEmpty' | 'continueShopping' | 'subtotal' | 'item' | 'items'
-  | 'shipping' | 'free' | 'total' | 'fullName' | 'email' | 'phone'
-  | 'shippingMethod' | 'shippingAddress' | 'street' | 'city' | 'state'
-  | 'zip' | 'postcode' | 'postalCode' | 'country' | 'proceedToPayment' | 'redirecting'
-  | 'errorEmail' | 'errorAddress' | 'errorShippingMethod' | 'errorGeneric'
-  | 'thankYou' | 'confirmationNote' | 'cartHeading' | 'checkout'
-  | 'cookieMessage' | 'learnMore' | 'accept'
-  | 'acceptAll' | 'onlyNecessary' | 'customize' | 'cookieSettings' | 'saveChoices' | 'alwaysOn'
-  | 'cookieNecessary' | 'cookieNecessaryNote' | 'cookieAnalytics' | 'cookieAnalyticsNote' | 'cookieMarketing' | 'cookieMarketingNote'
-  | 'pageNotFound' | 'pageNotFoundBody' | 'backTo' | 'legalNotConfigured'
-  | 'termsOfService' | 'privacyPolicy' | 'cookiePolicy' | 'contact'
-  | 'paymentMethod' | 'payCard' | 'payGateway' | 'payPaypal' | 'payBankTransfer' | 'payCod'
-  | 'noFee' | 'codFee' | 'placeOrder' | 'orderNumber' | 'paymentInstructions' | 'accountNumber'
-  | 'amount' | 'variableSymbol' | 'amountInEmail' | 'shipAfterPayment'
-  | 'payOnDelivery' | 'payOnDeliveryNote'
+/** The languages a store can show (the switcher lists the ones the merchant offers). */
+export const STORE_LANGS = ${JSON.stringify(STORE_LANGS)} as const
+export type StoreLang = (typeof STORE_LANGS)[number]
 
-const STRINGS: Record<'en' | 'cs', Record<StringKey, string>> = {
-  en: {
-    cart: 'Your cart', cartEmpty: 'Your cart is empty.', continueShopping: 'Continue shopping',
-    subtotal: 'Subtotal', item: 'item', items: 'items',
-    shipping: 'Shipping', free: 'Free', total: 'Total',
-    fullName: 'Full name', email: 'Email address', phone: 'Phone (optional)',
-    shippingMethod: 'Shipping method', shippingAddress: 'Shipping address',
-    street: 'Street address', city: 'City', state: 'State',
-    zip: 'ZIP code', postcode: 'Postcode', postalCode: 'Postal code', country: 'Country',
-    proceedToPayment: 'Proceed to payment', redirecting: 'Redirecting…',
-    errorEmail: 'Please enter your email address.',
-    errorAddress: 'Please fill in your shipping address.',
-    errorShippingMethod: 'Please select a shipping method.',
-    errorGeneric: 'Something went wrong. Please try again.',
-    thankYou: 'Thank you — your order is confirmed.',
-    confirmationNote: 'A confirmation email is on its way. We\\'ll let you know as soon as your order ships.',
-    cartHeading: 'Cart', checkout: 'Checkout',
-    cookieMessage: 'We use cookies to make this store work. With your consent we also measure how it\\'s used and which ads bring visitors, including through the ad networks we advertise with.',
-    learnMore: 'Learn more', accept: 'Accept',
-    acceptAll: 'Accept all', onlyNecessary: 'Only necessary', customize: 'Settings',
-    cookieSettings: 'Cookie settings', saveChoices: 'Save choices', alwaysOn: 'Always on',
-    cookieNecessary: 'Necessary', cookieNecessaryNote: 'The cart, checkout and your cookie choice.',
-    cookieAnalytics: 'Analytics', cookieAnalyticsNote: 'How the store is used, counted in aggregate.',
-    cookieMarketing: 'Marketing', cookieMarketingNote: 'Which ad brought you, and the ad networks we advertise with (named in our cookie policy), so they can measure our ads and show you relevant ones.',
-    pageNotFound: 'Page not found',
-    pageNotFoundBody: 'The page you\\'re looking for doesn\\'t exist or may have moved.',
-    backTo: 'Back to', legalNotConfigured: 'This page has not been set up yet.',
-    termsOfService: 'Terms of Service', privacyPolicy: 'Privacy Policy',
-    cookiePolicy: 'Cookies', contact: 'Contact',
-    paymentMethod: 'Payment method', payCard: 'Card (Apple Pay, Google Pay)',
-    payGateway: 'Online payment (card or bank button)', payPaypal: 'PayPal',
-    payBankTransfer: 'Bank transfer', payCod: 'Cash on delivery', noFee: 'no fee',
-    codFee: 'Cash on delivery fee', placeOrder: 'Place order', orderNumber: 'Order number',
-    paymentInstructions: 'Payment instructions', accountNumber: 'Account number', amount: 'Amount',
-    variableSymbol: 'Reference',
-    amountInEmail: 'You will find the amount and reference in the order confirmation email.',
-    shipAfterPayment: 'We ship your order as soon as the payment arrives.',
-    payOnDelivery: 'Cash on delivery', payOnDeliveryNote: 'You pay when the parcel is delivered.',
-  },
-  cs: {
-    cart: 'Váš košík', cartEmpty: 'Váš košík je prázdný.', continueShopping: 'Pokračovat v nákupu',
-    subtotal: 'Mezisoučet', item: 'položka', items: 'položek',
-    shipping: 'Doprava', free: 'Zdarma', total: 'Celkem',
-    fullName: 'Jméno a příjmení', email: 'E-mailová adresa', phone: 'Telefon (nepovinné)',
-    shippingMethod: 'Způsob dopravy', shippingAddress: 'Doručovací adresa',
-    street: 'Ulice a číslo popisné', city: 'Město', state: 'Stát',
-    zip: 'PSČ', postcode: 'PSČ', postalCode: 'PSČ', country: 'Země',
-    proceedToPayment: 'Pokračovat k platbě', redirecting: 'Přesměrovávám…',
-    errorEmail: 'Zadejte prosím svou e-mailovou adresu.',
-    errorAddress: 'Vyplňte prosím doručovací adresu.',
-    errorShippingMethod: 'Vyberte prosím způsob dopravy.',
-    errorGeneric: 'Něco se nepovedlo. Zkuste to prosím znovu.',
-    thankYou: 'Děkujeme — vaše objednávka je potvrzena.',
-    confirmationNote: 'Potvrzovací e-mail je na cestě. Jakmile objednávku odešleme, dáme vám vědět.',
-    cartHeading: 'Košík', checkout: 'K pokladně',
-    cookieMessage: 'Cookies používáme, aby obchod fungoval. S vaším souhlasem také měříme, jak ho používáte a které reklamy k nám přivádějí návštěvníky, i prostřednictvím reklamních sítí, ve kterých inzerujeme.',
-    learnMore: 'Zjistit více', accept: 'Přijmout',
-    acceptAll: 'Přijmout vše', onlyNecessary: 'Jen nezbytné', customize: 'Nastavení',
-    cookieSettings: 'Nastavení cookies', saveChoices: 'Uložit výběr', alwaysOn: 'Vždy zapnuté',
-    cookieNecessary: 'Nezbytné', cookieNecessaryNote: 'Košík, objednávka a vaše volba cookies.',
-    cookieAnalytics: 'Analytické', cookieAnalyticsNote: 'Jak se obchod používá, souhrnně za všechny návštěvníky.',
-    cookieMarketing: 'Marketingové', cookieMarketingNote: 'Ze které reklamy jste přišli a reklamní sítě, ve kterých inzerujeme (jmenují je zásady cookies), aby mohly měřit naše reklamy a ukazovat vám relevantní nabídky.',
-    pageNotFound: 'Stránka nenalezena',
-    pageNotFoundBody: 'Stránka, kterou hledáte, neexistuje nebo byla přesunuta.',
-    backTo: 'Zpět na', legalNotConfigured: 'Tato stránka zatím není nastavena.',
-    termsOfService: 'Obchodní podmínky', privacyPolicy: 'Zásady ochrany osobních údajů',
-    cookiePolicy: 'Cookies', contact: 'Kontakt',
-    paymentMethod: 'Způsob platby', payCard: 'Platební karta (Apple Pay, Google Pay)',
-    payGateway: 'Online platba (karta nebo platební tlačítko banky)', payPaypal: 'PayPal',
-    payBankTransfer: 'Bankovní převod', payCod: 'Dobírka', noFee: 'bez poplatku',
-    codFee: 'Poplatek za dobírku', placeOrder: 'Odeslat objednávku', orderNumber: 'Číslo objednávky',
-    paymentInstructions: 'Platební údaje', accountNumber: 'Číslo účtu', amount: 'Částka',
-    variableSymbol: 'Variabilní symbol',
-    amountInEmail: 'Částku a variabilní symbol najdete v potvrzovacím e-mailu objednávky.',
-    shipAfterPayment: 'Zboží odešleme, jakmile platba dorazí na účet.',
-    payOnDelivery: 'Platba na dobírku', payOnDeliveryNote: 'Zaplatíte při převzetí zásilky.',
-  },
-}
+/** Each language in its own words. */
+export const STORE_LANG_NAMES: Record<StoreLang, string> = ${JSON.stringify(STORE_LANG_NAMES)}
 
-function resolveLang(): 'en' | 'cs' {
-  return config.brand.language === 'cs' ? 'cs' : 'en'
-}
+// The fixed words of the store in every language (locked: written by people, never by a model).
+// A string with {markers} has the same markers in the same order in every language.
+const STRINGS = ${JSON.stringify(STORE_STRINGS, null, 2)}
+
+export type StringKey = keyof (typeof STRINGS)['en']
+
+/** The store's main language: every page is written and rendered in it. */
+export const MAIN_LANG: StoreLang = (STORE_LANGS as readonly string[]).includes(config.brand.language)
+  ? (config.brand.language as StoreLang)
+  : 'en'
 
 export function t(key: StringKey): string {
-  return STRINGS[resolveLang()][key]
+  return STRINGS[MAIN_LANG][key]
+}
+
+/** Every fixed word in one language (the translator maps the main language's words to these). */
+export function stringsFor(lang: StoreLang): Record<StringKey, string> {
+  return STRINGS[lang] || STRINGS.en
+}
+
+/** A string with {markers} as pieces, so a page can put a link in a marker's place:
+ *  tParts('orderAgreement') → [{ text: 'By placing … the ' }, { marker: 'terms' }, …]. */
+export function tParts(key: StringKey): Array<{ text: string; marker?: undefined } | { marker: string; text?: undefined }> {
+  const s = t(key)
+  const out: Array<{ text: string; marker?: undefined } | { marker: string; text?: undefined }> = []
+  const re = /\\{([a-z]+)\\}/g
+  let at = 0
+  let m: RegExpExecArray | null
+  while ((m = re.exec(s))) {
+    if (m.index > at) out.push({ text: s.slice(at, m.index) })
+    out.push({ marker: m[1] })
+    at = m.index + m[0].length
+  }
+  if (at < s.length) out.push({ text: s.slice(at) })
+  return out
 }
 
 // BCP-47 locale for Intl formatting, e.g. "en-US", "cs-CZ".
@@ -2302,7 +2257,7 @@ import Link from 'next/link'
 import { ArrowLeft, Trash2, Plus, Minus } from 'lucide-react'
 import { useCart } from '@/lib/store/cart'
 import { config } from '@/data/config'
-import { t, formatMoney, postalLabel, usesStateField } from '@/lib/i18n'
+import { t, tParts, formatMoney, postalLabel, usesStateField } from '@/lib/i18n'
 
 interface ShippingMethod { id: string; label: string; price: number }
 interface PaymentOption { id: string; kind: string; fee: number }
@@ -2349,7 +2304,7 @@ export default function CartPage() {
         setPayments(pays)
         if (pays[0]) setSelectedPayment(pays[0].id)
       })
-      .catch(() => setShippingMethods([{ id: 'standard', label: 'Standard shipping', price: 0 }]))
+      .catch(() => setShippingMethods([{ id: 'standard', label: t('standardShipping'), price: 0 }]))
   }, [])
 
   const selectedMethod = shippingMethods.find((m) => m.id === selectedShipping)
@@ -2545,6 +2500,13 @@ export default function CartPage() {
           <button onClick={handleCheckout} disabled={loading} style={{ width: '100%', padding: '0.85rem', background: 'var(--color-accent)', color: 'var(--color-accent-text)', border: 'none', borderRadius: 'var(--radius)', fontWeight: 600, fontSize: 14, cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.6 : 1 }}>
             {loading ? t('redirecting') : paysOnline ? t('proceedToPayment') : t('placeOrder')}
           </button>
+          <p style={{ margin: '12px 0 0', fontSize: 12, lineHeight: 1.55, color: 'var(--color-muted)' }}>
+            {tParts('orderAgreement').map((part, i) =>
+              part.marker === 'terms' ? <Link key={i} href="/terms" style={{ color: 'inherit', textDecoration: 'underline' }}>{t('termsLink')}</Link>
+              : part.marker === 'privacy' ? <Link key={i} href="/privacy" style={{ color: 'inherit', textDecoration: 'underline' }}>{t('privacyLink')}</Link>
+              : <span key={i}>{part.text}</span>
+            )}
+          </p>
         </div>
       </div>
     </div>
@@ -2851,6 +2813,7 @@ export async function POST(request: Request) {
   // app/api/checkout/route.ts. Self-hosted mode gets a single free "Standard
   // shipping" fallback (no merchant-side config to read without Quante).
   add('app/api/shipping/route.ts', `import { NextResponse } from 'next/server'
+import { t } from '@/lib/i18n'
 import { platformUrl } from '@/lib/platform'
 
 export async function GET() {
@@ -2859,12 +2822,21 @@ export async function GET() {
   if (projectId && quanteUrl) {
     try {
       const res = await fetch(quanteUrl + '/api/store/shipping?projectId=' + encodeURIComponent(projectId), { cache: 'no-store' })
-      if (res.ok) return NextResponse.json(await res.json())
+      if (res.ok) {
+        const data = await res.json()
+        // With no methods set by the merchant the platform answers one free method with an English
+        // label: say it in the store's own language.
+        if (data && Array.isArray(data.methods)) {
+          data.methods = data.methods.map((m: { id?: unknown; label?: unknown }) =>
+            m && m.id === 'standard' && m.label === 'Standard shipping' ? { ...m, label: t('standardShipping') } : m)
+        }
+        return NextResponse.json(data)
+      }
     } catch {
       // fall through to default below
     }
   }
-  return NextResponse.json({ methods: [{ id: 'standard', label: 'Standard shipping', price: 0 }], freeShippingFrom: 0 })
+  return NextResponse.json({ methods: [{ id: 'standard', label: t('standardShipping'), price: 0 }], freeShippingFrom: 0 })
 }
 `)
 
@@ -2877,20 +2849,40 @@ export async function GET() {
   // mode they fetch live content generated from the merchant's saved business info
   // (same QUANTE_PROJECT_ID pattern as app/api/checkout/route.ts), so the pages update
   // automatically without a redeploy whenever the merchant edits their business data.
-  add('components/legal/LegalPageView.tsx', `import { config } from '@/data/config'
-import { t } from '@/lib/i18n'
+  // Scaffold 11 (2026-12-07): the platform writes them in the visitor's language (?lang= or the
+  // store-lang cookie, if the store offers it); the block is marked with that language so the
+  // in-browser translator leaves it alone and loads the page again when the visitor switches.
+  add('components/legal/LegalPageView.tsx', `import { cookies } from 'next/headers'
+import { config } from '@/data/config'
+import { MAIN_LANG, STORE_LANGS, t } from '@/lib/i18n'
 import { platformUrl } from '@/lib/platform'
+import { LANG_COOKIE } from '@/lib/store-i18n'
 import ConsentSettingsButton from '@/components/legal/ConsentSettingsButton'
 
 interface LegalSection { heading?: string; body: string[] }
-interface LegalPageData { title: string; sections: LegalSection[] }
+interface LegalPageData { title: string; sections: LegalSection[]; lang?: string }
 
-async function getLegalContent(page: string): Promise<LegalPageData | null> {
+const KNOWN = STORE_LANGS as readonly string[]
+
+/** The language the visitor asked for (?lang= first, then the cookie), if the store can show it at all. */
+async function visitorLang(asked: string | undefined): Promise<string> {
+  const q = (asked || '').toLowerCase()
+  if (KNOWN.includes(q)) return q
+  try {
+    const c = (await cookies()).get(LANG_COOKIE)?.value || ''
+    if (KNOWN.includes(c)) return c
+  } catch {
+    // no request context
+  }
+  return MAIN_LANG
+}
+
+async function getLegalContent(page: string, lang: string): Promise<LegalPageData | null> {
   const projectId = process.env.QUANTE_PROJECT_ID
   const quanteUrl = platformUrl()
   if (!projectId || !quanteUrl) return null
   try {
-    const res = await fetch(quanteUrl + '/api/store/legal?projectId=' + encodeURIComponent(projectId) + '&page=' + encodeURIComponent(page), { cache: 'no-store' })
+    const res = await fetch(quanteUrl + '/api/store/legal?projectId=' + encodeURIComponent(projectId) + '&page=' + encodeURIComponent(page) + '&main=' + MAIN_LANG + '&lang=' + encodeURIComponent(lang), { cache: 'no-store' })
     if (!res.ok) return null
     return await res.json()
   } catch {
@@ -2903,10 +2895,10 @@ const FALLBACK_TITLES: Record<string, StringKeyForTitle> = {
 }
 type StringKeyForTitle = 'termsOfService' | 'privacyPolicy' | 'cookiePolicy' | 'contact'
 
-export default async function LegalPageView({ page }: { page: string }) {
-  const data = await getLegalContent(page)
+export default async function LegalPageView({ page, lang }: { page: string; lang?: string }) {
+  const data = await getLegalContent(page, await visitorLang(lang))
 
-  if (!data) {
+  if (!data || !Array.isArray(data.sections)) {
     const key = FALLBACK_TITLES[page] ?? 'contact'
     return (
       <div style={{ maxWidth: 720, margin: '0 auto', padding: '4rem 1.25rem' }}>
@@ -2919,19 +2911,24 @@ export default async function LegalPageView({ page }: { page: string }) {
     )
   }
 
+  // The language the platform wrote the page in (it falls back to the main one).
+  const shown = typeof data.lang === 'string' && KNOWN.includes(data.lang) ? data.lang : MAIN_LANG
+
   return (
     <div style={{ maxWidth: 720, margin: '0 auto', padding: '4rem 1.25rem' }}>
-      <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: 700, marginBottom: '2rem' }}>{data.title}</h1>
-      {data.sections.map((s, i) => (
-        <section key={i} style={{ marginBottom: '1.75rem' }}>
-          {s.heading && (
-            <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 18, fontWeight: 700, marginBottom: '0.6rem', color: 'var(--color-text)' }}>{s.heading}</h2>
-          )}
-          {s.body.map((para, j) => (
-            <p key={j} style={{ fontSize: 15, color: 'var(--color-muted)', lineHeight: 1.7, marginBottom: '0.6rem' }}>{para}</p>
-          ))}
-        </section>
-      ))}
+      <div data-store-i18n-reload={shown} lang={shown}>
+        <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: 700, marginBottom: '2rem' }}>{data.title}</h1>
+        {data.sections.map((s, i) => (
+          <section key={i} style={{ marginBottom: '1.75rem' }}>
+            {s.heading && (
+              <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 18, fontWeight: 700, marginBottom: '0.6rem', color: 'var(--color-text)' }}>{s.heading}</h2>
+            )}
+            {s.body.map((para, j) => (
+              <p key={j} style={{ fontSize: 15, color: 'var(--color-muted)', lineHeight: 1.7, marginBottom: '0.6rem', whiteSpace: 'pre-line' }}>{para}</p>
+            ))}
+          </section>
+        ))}
+      </div>
       {/* The visitor changes or withdraws their cookie choice here at any time. */}
       {page === 'cookies' && <ConsentSettingsButton />}
       <p style={{ fontSize: 12, color: 'var(--color-muted)', opacity: 0.6, marginTop: '2.5rem' }}>{config.brand.name}</p>
@@ -2940,18 +2937,15 @@ export default async function LegalPageView({ page }: { page: string }) {
 }
 `)
 
-  add('app/terms/page.tsx', `import LegalPageView from '@/components/legal/LegalPageView'
-export default function Page() { return <LegalPageView page="terms" /> }
+  for (const page of ['terms', 'privacy', 'cookies', 'contact']) {
+    add(`app/${page}/page.tsx`, `import LegalPageView from '@/components/legal/LegalPageView'
+
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const q = await searchParams
+  return <LegalPageView page="${page}" lang={typeof q.lang === 'string' ? q.lang : undefined} />
+}
 `)
-  add('app/privacy/page.tsx', `import LegalPageView from '@/components/legal/LegalPageView'
-export default function Page() { return <LegalPageView page="privacy" /> }
-`)
-  add('app/cookies/page.tsx', `import LegalPageView from '@/components/legal/LegalPageView'
-export default function Page() { return <LegalPageView page="cookies" /> }
-`)
-  add('app/contact/page.tsx', `import LegalPageView from '@/components/legal/LegalPageView'
-export default function Page() { return <LegalPageView page="contact" /> }
-`)
+  }
 
   // ── components/layout/ThemeStyle.tsx (LOCKED) ────────────────────────────
   // config.design → CSS variables on <html> (html:root beats the :root defaults in
@@ -2960,6 +2954,7 @@ export default function Page() { return <LegalPageView page="contact" /> }
   add('components/layout/ThemeStyle.tsx', `import { config } from '@/data/config'
 import { platformUrl } from '@/lib/platform'
 import { ThemeBridge } from './ThemeBridge'
+import { StoreI18nHead } from './StoreI18nHead'
 
 const COLOR_VARS: Record<string, string> = ${JSON.stringify(THEME_COLOR_VARS)}
 const COLOR_RE = new RegExp(${JSON.stringify(THEME_COLOR_RE.source)})
@@ -3002,6 +2997,7 @@ export function ThemeStyle() {
       {decls.length > 0 && <style>{'html:root{' + decls.join(';') + '}'}</style>}
       {fontsHref && <link rel="stylesheet" href={fontsHref} />}
       <ThemeBridge platformOrigin={platformUrl()} />
+      <StoreI18nHead />
     </>
   )
 }
@@ -3084,6 +3080,8 @@ import { ShoppingBag, Menu, X } from 'lucide-react'
 import { useCart } from '@/lib/store/cart'
 import { config } from '@/data/config'
 import { CartDrawer } from './CartDrawer'
+import { LanguageSwitcher } from './LanguageSwitcher'
+import { t } from '@/lib/i18n'
 
 // Image logo (uploaded to the platform's store-assets bucket) wins over the text logo.
 // Only absolute https URLs or same-origin paths are rendered. Read via an 'in' check so
@@ -3121,10 +3119,11 @@ export function Navbar() {
           </nav>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+            <LanguageSwitcher />
             <button
               onClick={() => setCartOpen(true)}
               style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-text)', padding: 8, position: 'relative', lineHeight: 0 }}
-              aria-label="Open cart"
+              aria-label={t('openCart')}
             >
               <ShoppingBag size={20} />
               {count > 0 && (
@@ -3141,7 +3140,7 @@ export function Navbar() {
               onClick={() => setMobileOpen((v) => !v)}
               className="md:hidden"
               style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-text)', padding: 8, lineHeight: 0 }}
-              aria-label="Menu"
+              aria-label={t('menu')}
             >
               {mobileOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
@@ -3253,7 +3252,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang={config.brand.language ?? 'en'}>
+    // suppressHydrationWarning: before the page hydrates, a visitor's language choice marks <html>
+    // (data-store-i18n-pending, ThemeStyle) and the translator sets its lang afterwards.
+    <html lang={config.brand.language ?? 'en'} suppressHydrationWarning>
       <body style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
         <ThemeStyle />
         <CartProvider>
