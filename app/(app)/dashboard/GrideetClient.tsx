@@ -20,6 +20,7 @@ import { LIVE_DAYS, type MoneySum } from '@/lib/grideet/live'
 import { GridImage, GridVideo } from './GrideetMedia'
 import { BrandKitPanel } from './BrandKitPanel'
 import { AgentShopPanel } from './AgentShopPanel'
+import { FeedsPanel } from './FeedsPanel'
 import { deleteNameMatches } from '@/lib/projects/delete-confirm'
 
 interface Props {
@@ -485,9 +486,11 @@ function BrandCard({ g, open, onToggle, capped, isAgency, selected, onSelect, on
   const [shown, setShown] = useState(ITEMS_STEP)
   const [kitOpen, setKitOpen] = useState(false)
   const [agentsOpen, setAgentsOpen] = useState(false)
+  const [feedsOpen, setFeedsOpen] = useState(false)
   const [kit, setKit] = useState<BrandKit | undefined>(g.meta.kit)
   const kitId = `gd-kit-${g.id ?? 'unassigned'}`
   const agentsId = `gd-agents-${g.id ?? 'unassigned'}`
+  const feedsId = `gd-feeds-${g.id ?? 'unassigned'}`
   const kitCount = kit ? kit.photos.length : 0
   const kitTexts = kit ? Object.values(kit.texts).filter(Boolean).length : 0
   const store = !!g.id
@@ -570,6 +573,11 @@ function BrandCard({ g, open, onToggle, capped, isAgency, selected, onSelect, on
             {agentsOpen ? 'Close agents' : 'Agents'}
           </button>
         )}
+        {store && (
+          <button type="button" className="q-btn q-btn-gl" aria-expanded={feedsOpen} aria-controls={feedsId} onClick={() => setFeedsOpen((v) => !v)}>
+            {feedsOpen ? 'Close feeds' : 'Product feeds'}
+          </button>
+        )}
         {store && <Link href={`/project/${g.id}?tab=publish`} className="q-btn q-btn-gl">{state === 'draft' ? 'Go live / hosting' : 'Export & hosting'}</Link>}
         {g.items.length > 0 && (
           <button type="button" className="q-btn q-btn-gl" aria-expanded={open} aria-controls={itemsId} onClick={onToggle}>
@@ -611,6 +619,12 @@ function BrandCard({ g, open, onToggle, capped, isAgency, selected, onSelect, on
       {agentsOpen && store && (
         <div id={agentsId}>
           <AgentShopPanel projectId={g.id!} name={g.name} />
+        </div>
+      )}
+
+      {feedsOpen && store && (
+        <div id={feedsId}>
+          <FeedsPanel projectId={g.id!} name={g.name} />
         </div>
       )}
 

@@ -314,6 +314,8 @@ interface StoreProduct {
   sku?: string         // omit unless the user supplies SKUs
   tags?: string[]
   variants?: Array<{ id: string; name: string; price?: number; stock?: number; sku?: string }>
+  brand?: string       // the maker's brand (product feeds) — keep it when present; set only when the user names the maker
+  gtin?: string        // EAN barcode (product feeds) — keep it exactly when present; NEVER invent one
 }
 
 // StoreConfig — used in data/config.ts

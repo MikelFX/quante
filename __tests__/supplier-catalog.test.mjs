@@ -154,6 +154,13 @@ test('store product: our images only, stable id, unique slug', () => {
   assert.equal(p.price, 349)
   assert.equal(p.sku, '859')
   assert.deepEqual(p.tags, ['Bylinka', 'Krémy'])
+  // Product feeds: the maker's brand always, the barcode only when it is a real one.
+  assert.equal(p.brand, 'Bylinka')
+  assert.equal(p.gtin, undefined, '"859" is not a barcode')
+  const withEan = M.toStoreProduct({ ...row, ean: '8594001021499' }, 349, [], [])
+  assert.equal(withEan.gtin, '8594001021499')
+  assert.equal(M.toStoreProduct({ ...row, ean: '8594001021490' }, 349, [], []).gtin, undefined, 'wrong check digit')
+  assert.equal(M.toStoreProduct({ ...row, brand: '  ' }, 349, [], []).brand, undefined)
 })
 
 const LINKS = [
