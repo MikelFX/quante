@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { ArrowUpRight, Image as ImageIcon, Play, Sparkles, UserRound, Video } from 'lucide-react'
 import { QADS_STYLES, type QadsStyleId } from '@/lib/qads/styles'
+import { LiquidStage } from './liquid/LiquidStage'
 
 type Media = { kind: 'video' | 'image'; src: string; poster?: string; ratio: string }
 
@@ -76,13 +77,13 @@ function Clip({ media, on, eager }: { media: Media; on: boolean; eager?: boolean
   return <video ref={ref} src={media.src} poster={media.poster} muted loop playsInline preload={eager ? 'auto' : 'none'} aria-hidden="true" />
 }
 
-export function QadsHeroFan() {
+export function QadsHeroFan({ leaving = false }: { leaving?: boolean }) {
   const still = useStill()
   return (
-    <div className={'qx-fan' + (still ? ' still' : '')} aria-hidden="true">
+    <div className={'qx-fan' + (still ? ' still' : '') + (leaving ? ' leaving' : '')} aria-hidden="true">
       {FAN.map((c, i) => (
         <figure key={c.tag} className={'qx-fan-c' + (i === 2 ? ' mid' : '')} style={{ ['--i' as string]: i - 2, ['--a' as string]: Math.abs(i - 2) }}>
-          <Clip media={c.media} on={!still && c.media.kind === 'video'} eager={i === 2} />
+          <Clip media={c.media} on={!still && !leaving && c.media.kind === 'video'} eager={i === 2} />
           <figcaption>{c.media.kind === 'video' ? <Play /> : <ImageIcon />}{c.tag}</figcaption>
         </figure>
       ))}
@@ -131,7 +132,7 @@ export function QadsStyleGallery({ current, onUseStyle, onCharacter }: {
   return (
     <section className={'qx-gal' + (still ? ' still' : '') + (armed ? ' armed' : '')} aria-labelledby="qx-gal-h">
       <div className="qx-gal-head">
-        <h2 id="qx-gal-h" className="qx-gal-h">Explore styles</h2>
+        <LiquidStage><h2 id="qx-gal-h" className="qx-gal-h" data-liquid>Explore styles</h2></LiquidStage>
         <div className="qx-filters" role="group" aria-label="Show">
           {([['all', 'All', Sparkles], ['video', 'Video', Video], ['image', 'Photo', ImageIcon], ['character', 'Character', UserRound]] as const).map(([id, label, Icon]) => (
             <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}><Icon aria-hidden="true" />{label}</button>

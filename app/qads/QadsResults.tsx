@@ -19,6 +19,7 @@ import { Seg, Sheet } from './QadsKit'
 import { Stage, type StageFormat } from './QadsStage'
 import { useQadsVoices, useVoiceDraft, VoiceStatus, VoiceStudio, type VoiceoverView } from './QadsVoice'
 import { EditStudio, type EditPoint } from './QadsEditor'
+import { LiquidStage } from './liquid/LiquidStage'
 
 export type Format = '9:16' | '4:5' | '1:1' | '16:9'
 export type Language = 'cs' | 'en' | 'sk' | 'de'
@@ -157,7 +158,7 @@ export function ResultsPanel({ detail, activeGenerationId, agency, onItemRegener
       <header className="qr-head">
         <div className="qr-head-t">
           <p className="qr-k">{style}{detail.generation.videoDurationSeconds ? ` · ${detail.generation.videoDurationSeconds} s` : ''}</p>
-          <h2>{detail.generation.productName}</h2>
+          <LiquidStage><h2 data-liquid>{detail.generation.productName}</h2></LiquidStage>
           <div className={'qr-prog' + (running ? ' run' : '')}><span style={{ width: `${Math.max(running ? 6 : 0, pct)}%` }} /></div>
           <p className="qr-sub">{completedCount} of {detail.items.length} ready{running ? ' · still generating' : ''}</p>
         </div>
@@ -636,7 +637,7 @@ export function HistoryPanel({ history, activeGenerationId, onSelect, onShared }
   return (
     <div className="qr-hist">
       <div className="qr-hist-h">
-        <h2>Your ads</h2>
+        <LiquidStage><h2 data-liquid>Your ads</h2></LiquidStage>
         <span>{history.length}</span>
       </div>
       <ul>

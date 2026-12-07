@@ -1,0 +1,224 @@
+/* Qads liquid look (owner 2026-12-07: „skleněné a průhledné políčka pro texty a rtuť reálná místo
+   hlavních nadpisů… animace s rtutí“, Qads will get its own domain one day and needs its own face).
+   Liquid-metal headings (app/qads/liquid), a studio of glass cubes behind the page
+   (QadsBackdrop.tsx) and glass panels. Only /qads carries .qzl; the other pages that load qads.css
+   keep their look. Every selector starts with .qz, keyframes with ad-, colours are tokens
+   (--q-merc-* / --q-studio-* / --q-lq-* in app-tokens.css). Tested in __tests__/qads-liquid.test.mjs. */
+
+/* ── liquid stages ─────────────────────────────────────────────────────── */
+.qz .qlq { position: relative; }
+.qz .qlq-c { position: absolute; display: none; pointer-events: none; z-index: 20; }
+.qz .qlq[data-liquid-on] > .qlq-c { display: block; }
+/* Without WebGL2 (and until the engine takes over) the same text is CSS chrome: the studio's wall,
+   horizon and floor as one gradient clipped to the letters. */
+.qz .qlq [data-liquid] {
+  color: transparent; -webkit-text-fill-color: transparent;
+  background-image: linear-gradient(180deg, rgb(var(--q-merc-sky)) 10%, rgb(var(--q-merc-low)) 56%, rgb(var(--q-merc-glow)) 62%, rgb(var(--q-merc-ground)) 72%, rgb(var(--q-merc-deep)) 104%);
+  -webkit-background-clip: text; background-clip: text;
+}
+.qz .qlq [data-liquid] em {
+  font-style: normal; color: transparent; -webkit-text-fill-color: transparent;
+  background-image: linear-gradient(180deg, rgb(var(--q-merc-sky)) 0%, rgb(var(--q-merc-tint)) 48%, rgb(var(--q-merc-ground)) 104%);
+  -webkit-background-clip: text; background-clip: text;
+}
+/* the letters get a rim and a soft shadow, or the bright top of the gradient is lost on a light wall */
+.qz .qlq [data-liquid] { -webkit-text-stroke: .018em rgb(var(--q-merc-rim) / .55); filter: drop-shadow(0 .03em .05em rgb(var(--q-merc-shade))); }
+/* the liquid draws them (or is about to pour in: html[data-qlq], set before first paint) */
+.qz .qlq[data-liquid-on] [data-liquid], .qz .qlq[data-liquid-on] [data-liquid] em,
+html[data-qlq] .qz .qlq [data-liquid], html[data-qlq] .qz .qlq [data-liquid] em { background-image: none; }
+.qz .qlq[data-liquid-on] [data-liquid], html[data-qlq] .qz .qlq [data-liquid] { -webkit-text-stroke: 0; filter: none; }
+@media (forced-colors: active) {
+  .qz .qlq > .qlq-c { display: none !important; }
+  .qz .qlq [data-liquid], .qz .qlq [data-liquid] em { color: CanvasText; -webkit-text-fill-color: CanvasText; background-image: none; -webkit-text-stroke: 0; filter: none; }
+}
+
+/* ── hero: the wordmark over the fan, the claim under it ───────────────── */
+.qz.qzl { overflow-x: clip; }
+.qz.qzl { --lq-fan-h: 260px; --lq-fan-lap: clamp(-84px, -9vw, -40px); }   /* the fan's height, and how far the wordmark climbs onto it */
+.qz.qzl .qz-hero { padding-top: clamp(14px, 2.4vw, 30px); }
+.qz.qzl .qz-stage { display: grid; justify-items: center; }
+.qz.qzl .qz-word {
+  margin: 0; padding-right: .137em; font-family: var(--font-qads-wide), var(--q-disp); font-weight: 900; font-stretch: 112%;
+  font-size: min(26vw, 200px); line-height: .74; letter-spacing: -.012em; text-transform: uppercase; white-space: nowrap;
+  -webkit-user-select: none; user-select: none;
+  position: relative; z-index: 12;   /* as CSS chrome (no WebGL2) the wordmark still stands in front of the fan's cards (z ≤ 10) */
+  padding-bottom: .13em; margin-bottom: -.13em;   /* …and the gradient reaches the Q's tail */
+}
+.qz.qzl .qz-hero.with-fan .qz-word { margin-top: var(--lq-fan-lap); }
+.qz.qzl .qz-h1, .qz.qzl .qz-hero.with-fan .qz-h1 {
+  margin-top: clamp(12px, 1.6vw, 18px); font-family: var(--font-qads-cond), var(--q-disp); font-weight: 850; font-stretch: 66%;
+  font-size: clamp(30px, 9.3vw, 54px); line-height: .96; letter-spacing: 0;
+}
+/* (a grid item with auto margins shrinks to its content, and the fan's cards are all absolute) */
+.qz.qzl .qx-fan { width: 100%; height: var(--lq-fan-h); margin-bottom: 0; }
+/* Leaving Ad the fan gives up its place at once, rides up with the wordmark (the page glides,
+   QadsGeneratorClient) and fades: it is set where it stood, measured from the wordmark. */
+.qz.qzl .qx-fan.leaving { position: absolute; left: 0; right: 0; top: calc(-1 * (var(--lq-fan-h) + var(--lq-fan-lap))); pointer-events: none; animation: ad-qlq-fan-out .28s ease-out both; }
+@keyframes ad-qlq-fan-out { to { opacity: 0; scale: .95; } }
+.qz.qzl .qx-fan-c { width: 146px; height: 200px; margin-left: -73px; }
+.qz.qzl .qx-fan-c.mid { width: 190px; height: 250px; margin-left: -95px; }
+.qz.qzl .qx-fan-c figcaption { top: 10px; bottom: auto; }
+@media (max-width: 720px) {
+  .qz.qzl { --lq-fan-h: 214px; }
+  .qz.qzl .qx-fan-c { width: 112px; height: 154px; margin-left: -56px; }
+  .qz.qzl .qx-fan-c.mid { width: 142px; height: 194px; margin-left: -71px; }
+  .qz.qzl .qx-fan-c figcaption { top: 7px; }
+}
+
+/* ── the studio behind the page ─────────────────────────────────────────── */
+/* The plain page colour of the other Quante pages gives way to the studio. Without WebGL2 (and
+   before the script runs) the wrapper's own gradient is the studio: light behind the wordmark,
+   darker towards the edges and the floor. The canvas draws the same wall, with rays and cubes. */
+.qnt-public.qp-dark.qz.qzl::before { background: rgb(var(--q-studio-b)); }
+.qz.qzl .qz-studio {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60vh 60vh at 50% 42vh, rgb(var(--q-studio-a)), transparent),
+    linear-gradient(180deg, rgb(var(--q-studio-b)) 30%, rgb(var(--q-studio-c)));
+}
+.qz.qzl .qz-studio canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; }
+.qz.qzl .qz-studio canvas[data-on] { opacity: 1; }
+
+/* ── glass ──────────────────────────────────────────────────────────────── */
+/* Panels are panes of glass standing in the studio: see-through, the studio blurred behind them,
+   a lit edge (the light comes from the upper left, the lower right catches the accent) and a soft
+   shadow. The surface tokens the Qads panels already paint with (--q-s1…3, --q-glass*) turn
+   translucent here, so every panel follows: composer, options, results, history, Character, Plan
+   and the studio sheet (its portal wrapper carries .qzl too). Blur sits on outer panes only — a
+   backdrop filter inside another one sees just its parent. Muted text is a notch brighter: it
+   lies on the studio now, not on a flat page. */
+.qz.qzl {
+  --q-s1: rgb(var(--q-lq-pane)); --q-s2: rgb(var(--q-lq-well)); --q-s3: rgb(var(--q-lq-lift));
+  --q-glass1: rgb(var(--q-lq-g1)); --q-glass2: rgb(var(--q-lq-g2));
+  --q-shadow: rgb(var(--q-lq-drop));
+  --q-fg2: rgb(var(--q-ink-rgb) / .88); --q-fg3: rgb(var(--q-ink-rgb) / .72); --q-fg4: rgb(var(--q-ink-rgb) / .62);
+  --q-line: rgb(var(--q-ink-rgb) / .12); --q-line2: rgb(var(--q-ink-rgb) / .24);
+  --lq-blur: blur(22px) saturate(1.5);
+  /* the glossy mint of the main buttons: the accent, lit from above */
+  --lq-mint: linear-gradient(180deg, color-mix(in oklab, var(--q-acc) 58%, rgb(var(--q-lq-edge))), var(--q-acc) 46%, color-mix(in oklab, var(--q-acc) 86%, rgb(var(--q-merc-deep))));
+  --lq-ring: linear-gradient(142deg, rgb(var(--q-lq-edge) / calc(.72 * var(--q-lq-edge-a))), rgb(var(--q-lq-edge) / calc(.13 * var(--q-lq-edge-a))) 26%, rgb(var(--q-lq-edge) / calc(.05 * var(--q-lq-edge-a))) 64%, rgb(var(--q-acc-rgb) / .5));
+  --lq-pane-shadow: 0 0 0 1px rgb(var(--q-lq-hair)), inset 0 1px 0 var(--q-glass-hi), 0 44px 90px -48px var(--q-shadow), 0 14px 34px -22px var(--q-shadow);
+}
+@media (pointer: coarse) { .qz.qzl { --lq-blur: blur(12px) saturate(1.4); } }
+
+/* panes that carry the blur */
+.qz.qzl .qz-box, .qz.qzl .qt-switch, .qz.qzl .qr-hist, .qz.qzl .qz-consent-box, .qz.qzl .qx-body, .qz.qzl .qr-body {
+  -webkit-backdrop-filter: var(--lq-blur); backdrop-filter: var(--lq-blur);
+}
+/* the lit edge: a 1 px ring, bright where the light hits it */
+.qz.qzl .qz-box, .qz.qzl .qt-switch, .qz.qzl .qx-card, .qz.qzl .qr-card, .qz.qzl .qr-hist, .qz.qzl .qy-sheet, .qz.qzl .qz-consent-box { position: relative; border-color: transparent; }
+.qz.qzl .qz-box::before, .qz.qzl .qt-switch::before, .qz.qzl .qx-card::before, .qz.qzl .qr-card::before, .qz.qzl .qr-hist::before, .qz.qzl .qy-sheet::before, .qz.qzl .qz-consent-box::before {
+  content: ''; position: absolute; inset: 0; z-index: 3; padding: 1px; border-radius: inherit; pointer-events: none;
+  background: var(--lq-ring);
+  -webkit-mask: linear-gradient(black, black) content-box, linear-gradient(black, black);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(black, black) content-box exclude, linear-gradient(black, black);
+}
+/* light that follows the pointer over a pane (QadsGlassLight.tsx sets --lq-x / --lq-y) */
+.qz.qzl .qz-box::after, .qz.qzl .qx-card::after, .qz.qzl .qr-card::after {
+  content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(540px circle at var(--lq-x, 50%) var(--lq-y, 0%), rgb(var(--q-lq-edge) / calc(.12 * var(--q-lq-edge-a))), transparent 56%);
+  transition: opacity .4s;
+}
+.qz.qzl .qz-box[data-lit]::after, .qz.qzl .qx-card[data-lit]::after, .qz.qzl .qr-card[data-lit]::after { opacity: 1; }
+
+/* the bar on top and the footer: glass too, the studio runs under both */
+.qz.qzl > header {
+  background: rgb(var(--q-lq-bar)) !important;
+  -webkit-backdrop-filter: var(--lq-blur) !important; backdrop-filter: var(--lq-blur) !important;
+  border-bottom: 1px solid rgb(var(--q-lq-edge) / calc(.1 * var(--q-lq-edge-a))) !important;
+}
+.qz.qzl > footer {
+  position: relative; margin-top: clamp(40px, 6vw, 80px);
+  background: linear-gradient(180deg, rgb(var(--q-lq-pane)), rgb(var(--q-lq-well))) !important;
+  -webkit-backdrop-filter: var(--lq-blur); backdrop-filter: var(--lq-blur);
+  border-top: 1px solid rgb(var(--q-lq-edge) / calc(.14 * var(--q-lq-edge-a))) !important;
+}
+
+/* composer */
+.qz.qzl .qz-box { box-shadow: var(--lq-pane-shadow); animation: ad-qlq-rise .9s var(--q-ease) .3s backwards; }
+.qz.qzl .qz-box:focus-within { border-color: rgb(var(--q-acc-rgb) / .55); box-shadow: 0 0 0 4px rgb(var(--q-acc-rgb) / .12), var(--lq-pane-shadow); }
+.qz.qzl .qz-box.drag { border-color: var(--q-acc); }
+.qz.qzl .qz-box.flash { animation: ad-qx-flash 1.1s var(--q-ease); }
+.qz.qzl .qz-drop { background: linear-gradient(180deg, rgb(var(--q-acc-rgb) / .09), rgb(var(--q-acc-rgb) / .03)); box-shadow: inset 0 1px 0 rgb(var(--q-lq-edge) / calc(.08 * var(--q-lq-edge-a))); }
+.qz.qzl .qz-drop-ic, .qz.qzl .qz-go:not(:disabled) {
+  background: var(--lq-mint);
+  box-shadow: inset 0 1px 0 rgb(var(--q-lq-edge) / .65), inset 0 -8px 14px -8px rgb(var(--q-merc-deep) / .3), 0 14px 34px -14px rgb(var(--q-acc-rgb) / .9);
+}
+.qz.qzl .qz-go { position: relative; overflow: hidden; }
+.qz.qzl .qz-go:not(:disabled)::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 46%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgb(var(--q-lq-edge) / .55), transparent); transform: skewX(-18deg);
+}
+.qz.qzl .qz-go:not(:disabled):hover::after { animation: ad-qlq-sheen .9s var(--q-ease); }
+.qz.qzl .qz-b, .qz.qzl .qz-seg { background: rgb(var(--q-lq-edge) / calc(.05 * var(--q-lq-edge-a))); box-shadow: inset 0 1px 0 rgb(var(--q-lq-edge) / calc(.1 * var(--q-lq-edge-a))); }
+/* menus hang over other content: dense glass, so their text never mixes with what is under it */
+.qz.qzl .qz-pop, .qz.qzl .qr-menu {
+  background: linear-gradient(180deg, var(--q-glass1), var(--q-glass2)), rgb(var(--q-lq-dense));
+  -webkit-backdrop-filter: blur(26px) saturate(1.5); backdrop-filter: blur(26px) saturate(1.5);
+  box-shadow: 0 0 0 1px rgb(var(--q-lq-hair)), inset 0 1px 0 var(--q-glass-hi), 0 30px 70px -24px var(--q-shadow);
+}
+/* the studio sheet stands on its own blurred veil: twice the tint, no second blur */
+.qz.qzl .qy-sheet { background: linear-gradient(180deg, var(--q-glass1), var(--q-glass2)), linear-gradient(rgb(var(--q-lq-pane)), rgb(var(--q-lq-pane))), rgb(var(--q-lq-well)); }
+
+/* mode switch: a glass capsule, the choice is a bead of mercury that runs to its place */
+.qz.qzl .qt-switch { background: linear-gradient(180deg, var(--q-glass1), var(--q-glass2)), var(--q-s1); box-shadow: var(--lq-pane-shadow); animation: ad-qlq-rise .9s var(--q-ease) .18s backwards; }
+.qz.qzl .qt-switch-glide, .qz.qzl .qx-filters button[aria-pressed="true"] {
+  background:
+    radial-gradient(90% 130% at 22% -34%, rgb(var(--q-merc-sky)), transparent 62%),
+    linear-gradient(180deg, rgb(var(--q-merc-sky)) 6%, rgb(var(--q-merc-low)) 58%, rgb(var(--q-merc-glow)) 104%);
+  box-shadow: inset 0 1px 0 rgb(var(--q-merc-sky)), inset 0 -7px 12px -7px rgb(var(--q-merc-ground) / .62), inset 0 0 0 1px rgb(var(--q-merc-rim) / .35), 0 10px 26px -12px rgb(var(--q-acc-rgb) / .85), 0 2px 6px -2px rgb(var(--q-merc-deep) / .6);
+}
+.qz.qzl .qt-switch-glide[data-mode="ads"] { animation: ad-qlq-run-a .5s var(--q-ease); }
+.qz.qzl .qt-switch-glide[data-mode="tiktoker"] { animation: ad-qlq-run-b .5s var(--q-ease); }
+.qz.qzl .qt-switch-glide[data-mode="plan"] { animation: ad-qlq-run-c .5s var(--q-ease); }
+
+/* ── the rest of the page ───────────────────────────────────────────────── */
+/* section headings are mercury too (static cuts of the display face, so the liquid is cut from the
+   very glyphs the page sets — see app/qads/layout.tsx) */
+.qz.qzl .qx-gal-h, .qz.qzl .qz-wall-head h2, .qz.qzl .qr-head .qlq h2, .qz.qzl .qr-hist-h h2 { font-family: var(--font-qads-cond), var(--q-disp); font-weight: 850; font-stretch: 66%; }
+.qz.qzl .qx-gal-h { font-size: clamp(34px, 4.4vw, 58px); }
+.qz.qzl .qz-wall-head h2 { font-size: clamp(34px, 4.6vw, 62px); }
+.qz.qzl .qr-head .qlq h2 { font-size: clamp(32px, 3.9vw, 52px); }
+.qz.qzl .qr-hist-h h2 { font-size: 36px; }
+.qz.qzl .qx-gal-head { align-items: center; }
+
+/* style gallery: glass cards; the one under the mouse leans towards it */
+/* (the chips blur what is behind them a little, so a sharp cube edge never cuts through a label) */
+.qz.qzl .qx-filters button { background: rgb(var(--q-lq-edge) / calc(.05 * var(--q-lq-edge-a))); box-shadow: inset 0 1px 0 rgb(var(--q-lq-edge) / calc(.12 * var(--q-lq-edge-a))); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.qz.qzl .qx-filters button[aria-pressed="true"] { color: var(--q-acc-ink); border-color: transparent; }
+.qz.qzl .qx-card { box-shadow: var(--lq-pane-shadow); }
+.qz.qzl .qx-card:hover { border-color: transparent; }
+.qz.qzl .qx-card[data-lit] { transform: perspective(1100px) rotateX(calc(var(--lq-ty, 0) * -2.2deg)) rotateY(calc(var(--lq-tx, 0) * 2.2deg)) translateY(-6px); }
+.qz.qzl .qx-card.cur { border-color: rgb(var(--q-acc-rgb) / .7); box-shadow: 0 0 0 4px rgb(var(--q-acc-rgb) / .12), var(--lq-pane-shadow); }
+.qz.qzl .qx-use:hover {
+  background: var(--lq-mint);
+  box-shadow: inset 0 1px 0 rgb(var(--q-lq-edge) / .65), 0 10px 26px -12px rgb(var(--q-acc-rgb) / .9);
+}
+/* results and history */
+.qz.qzl .qr-card, .qz.qzl .qr-hist { box-shadow: var(--lq-pane-shadow); }
+
+@keyframes ad-qlq-rise { from { opacity: 0; transform: translateY(26px); } }
+@keyframes ad-qlq-sheen { to { left: 130%; } }
+/* the bead stretches while it runs (three names, one motion: a new name restarts it on every change) */
+@keyframes ad-qlq-run-a { 40% { scale: 1.16 .86; } }
+@keyframes ad-qlq-run-b { 40% { scale: 1.16 .86; } }
+@keyframes ad-qlq-run-c { 40% { scale: 1.16 .86; } }
+
+/* animations off (site setting or the system's): nothing rises, runs, shines or leans. The
+   selectors repeat the animated ones in full — a shorter one would lose to them. */
+[data-motion="off"] .qz.qzl .qz-box, [data-motion="off"] .qz.qzl .qt-switch, [data-motion="off"] .qz.qzl .qt-switch-glide[data-mode], [data-motion="off"] .qz.qzl .qz-go:not(:disabled):hover::after { animation: none; }
+[data-motion="off"] .qz.qzl .qx-card[data-lit] { transform: none; }
+[data-motion="off"] .qz.qzl .qx-fan.leaving { animation: none; display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .qz.qzl .qz-box, .qz.qzl .qz-box.flash, .qz.qzl .qt-switch, .qz.qzl .qt-switch-glide[data-mode], .qz.qzl .qz-go:not(:disabled):hover::after { animation: none; }
+  .qz.qzl .qx-card[data-lit] { transform: none; }
+  .qz.qzl .qx-fan.leaving { animation: none; display: none; }
+}
+/* less see-through where the system asks for it, and solid where a browser cannot blur */
+@media (prefers-reduced-transparency: reduce) {
+  .qz.qzl { --q-s1: rgb(var(--q-lq-dense)); --q-s2: rgb(var(--q-lq-dense)); --lq-blur: none; }
+}
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .qz.qzl { --q-s1: rgb(var(--q-lq-dense)); --q-s2: rgb(var(--q-lq-dense)); }
+}
