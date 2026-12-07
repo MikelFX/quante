@@ -227,7 +227,7 @@ test('the route plans for free, re-checks the plan before charging, refunds fail
   assert.match(apply, /failItemAndRefund/)
   assert.match(sweep, /QADS_EDIT_MODEL/)
   assert.match(regen, /isEditModel/)
-  assert.match(nextConfig, /'\/api\/qads\/generations\/\[id\]\/edit': \['\.\/node_modules\/ffmpeg-static\/ffmpeg', '\.\/public\/qads\/fonts\/\*'\]/)
+  assert.match(nextConfig, /'\/api\/qads\/generations\/\[id\]\/edit': \['\.\/node_modules\/ffmpeg-static\/ffmpeg', '\.\/public\/qads\/fonts\/\*'[,\]]/)
 })
 
 // A real render with the bundled ffmpeg + fonts (skipped when ffmpeg-static has no binary here).
