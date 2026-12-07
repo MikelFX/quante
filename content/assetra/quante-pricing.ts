@@ -2,8 +2,8 @@
 // lib/credit-packs.ts (what Stripe sells), lib/config.ts (what each action debits, hosting,
 // Agency) and lib/qads/pricing.ts (Qads). Prices are USD, as Stripe charges them.
 
-import { AGENCY_BATCH_SIZE, AGENCY_FAIR_USE, AGENCY_MONTHLY_USD, CREDIT_COSTS, HOSTING_ANNUAL_USD, HOSTING_MONTHLY_USD, QSCAN_DAILY_SCANS } from '@/lib/config'
-import { CREDIT_PACKS } from '@/lib/credit-packs'
+import { AGENCY_ANNUAL_USD, AGENCY_BATCH_SIZE, AGENCY_FAIR_USE, AGENCY_MONTHLY_USD, CREDIT_COSTS, HOSTING_ANNUAL_USD, HOSTING_MONTHLY_USD, QSCAN_DAILY_SCANS, annualSavingsPercent } from '@/lib/config'
+import { CREDIT_PACKS, CREDIT_PROMO, packStandardCredits, type CreditPack } from '@/lib/credit-packs'
 import { QADS_GENERATOR_CREDIT_COSTS as QADS, TIKTOKER_LAUNCH, characterCredits, computeTiktokerCost } from '@/lib/qads/pricing'
 import type { ModuleSlug } from './modules'
 
@@ -18,6 +18,46 @@ export function kredity(n: number) {
 export function usd(cents: number) {
   return `${Math.floor(cents / 100)},${String(cents % 100).padStart(2, '0')}`
 }
+
+// Discounts (owner 2026-12-05) — every number from lib/credit-packs.ts + lib/config.ts. The
+// holiday offer is data with fixed dates; whether it is running is decided where it is shown
+// (PromoGate / isCreditPromoActive), so this copy never changes by itself.
+function packOffer(p: CreditPack) {
+  const standard = packStandardCredits(p)
+  const promoBonus = Math.round((p.credits * CREDIT_PROMO.percent) / 100)
+  return {
+    baseCredits: p.credits,
+    bonus: p.bonusCredits ?? 0,
+    standard,
+    promoBonus,
+    promoTotal: standard + promoBonus,
+    /** Cents per credit, standard and during the offer (rounded, for display only). */
+    perCreditCents: Math.round(p.priceCents / standard),
+    promoPerCreditCents: Math.round(p.priceCents / (standard + promoBonus)),
+  }
+}
+
+export const quanteOffers = {
+  promo: { ...CREDIT_PROMO },
+  agencyAnnualUsd: AGENCY_ANNUAL_USD,
+  agencyMonthsFree: 12 - AGENCY_ANNUAL_USD / AGENCY_MONTHLY_USD,
+  agencySavePct: annualSavingsPercent(AGENCY_MONTHLY_USD, AGENCY_ANNUAL_USD),
+  agencySaveUsd: AGENCY_MONTHLY_USD * 12 - AGENCY_ANNUAL_USD,
+  hostingMonthlyUsd: HOSTING_MONTHLY_USD,
+  hostingSavePct: annualSavingsPercent(HOSTING_MONTHLY_USD, HOSTING_ANNUAL_USD),
+}
+
+function pragueDayCs(ms: number): string {
+  const [d, m, y] = new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'Europe/Prague' }).split('/')
+  return `${Number(d)}. ${Number(m)}. ${y}`
+}
+/** "5. 12. 2026" — the offer's first day in Prague, fixed text. */
+export const promoFirstDayCs = () => pragueDayCs(Date.parse(CREDIT_PROMO.startsAt))
+/** "31. 12. 2026" — the offer's last day in Prague (endsAt is exclusive), fixed text. */
+export const promoLastDayCs = () => pragueDayCs(Date.parse(CREDIT_PROMO.endsAt) - 1)
+const pragueDayEn = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Prague' })
+export const promoFirstDayEn = () => pragueDayEn(Date.parse(CREDIT_PROMO.startsAt))
+export const promoLastDayEn = () => pragueDayEn(Date.parse(CREDIT_PROMO.endsAt) - 1)
 
 const free = 'zdarma'
 const credits = (n: number) => (n === 0 ? free : kredity(n))
@@ -40,13 +80,18 @@ function tiktokerRows() {
 }
 
 export const quantePricing = {
-  packs: CREDIT_PACKS.map((p) => ({
-    id: p.id,
-    credits: p.credits,
-    price: usd(p.priceCents),
-    perCredit: usd(Math.round(p.priceCents / p.credits)),
-    popular: !!p.popular,
-  })),
+  packs: CREDIT_PACKS.map((p) => {
+    const o = packOffer(p)
+    return {
+      id: p.id,
+      credits: o.standard,
+      price: usd(p.priceCents),
+      perCredit: usd(o.perCreditCents),
+      promoPerCredit: usd(o.promoPerCreditCents),
+      popular: !!p.popular,
+      ...o,
+    }
+  }),
   welcomeCredits: CREDIT_COSTS.welcome_grant,
   costs: [
     { label: 'Vygenerování e-shopu', value: credits(CREDIT_COSTS.generate) },
@@ -63,10 +108,11 @@ export const quantePricing = {
     ...tiktokerRows(),
     { label: 'Stažení kódu jako ZIP', value: `${credits(CREDIT_COSTS.export)} za obchod, další stažení zdarma` },
   ],
-  hosting: { annualUsd: HOSTING_ANNUAL_USD, trialDays: 30 },
+  hosting: { annualUsd: HOSTING_ANNUAL_USD, monthlyUsd: HOSTING_MONTHLY_USD, savePct: annualSavingsPercent(HOSTING_MONTHLY_USD, HOSTING_ANNUAL_USD), trialDays: 30 },
   // What Agency includes (lib/agency-plan.ts is the app's list; the numbers come from lib/config.ts).
   agency: {
     monthlyUsd: AGENCY_MONTHLY_USD,
+    annualUsd: AGENCY_ANNUAL_USD,
     summary: `neomezeně obchodů · hromadné generování až ${AGENCY_BATCH_SIZE} obchodů · generování, úpravy a Qads bez kreditů (fair use) · export bez značky Quante · hosting v ceně`,
     fairUse: `${AGENCY_FAIR_USE.generationsPerDay} generování obchodu, ${AGENCY_FAIR_USE.qadsVideoSecondsPerDay} sekund videa a ${AGENCY_FAIR_USE.qadsPhotosPerDay} fotek v Qads denně`,
     bulkExport: AGENCY_BATCH_SIZE,
@@ -142,13 +188,18 @@ function tiktokerRowsEn() {
 }
 
 export const quantePricingEn = {
-  packs: CREDIT_PACKS.map((p) => ({
-    id: p.id,
-    credits: p.credits,
-    price: usdEn(p.priceCents),
-    perCredit: usdEn(Math.round(p.priceCents / p.credits)),
-    popular: !!p.popular,
-  })),
+  packs: CREDIT_PACKS.map((p) => {
+    const o = packOffer(p)
+    return {
+      id: p.id,
+      credits: o.standard,
+      price: usdEn(p.priceCents),
+      perCredit: usdEn(o.perCreditCents),
+      promoPerCredit: usdEn(o.promoPerCreditCents),
+      popular: !!p.popular,
+      ...o,
+    }
+  }),
   welcomeCredits: CREDIT_COSTS.welcome_grant,
   costs: [
     { label: 'Generating a store', value: cEn(CREDIT_COSTS.generate) },
@@ -165,9 +216,10 @@ export const quantePricingEn = {
     ...tiktokerRowsEn(),
     { label: 'Code download as a ZIP', value: `${cEn(CREDIT_COSTS.export)} per store, later downloads free` },
   ],
-  hosting: { annualUsd: HOSTING_ANNUAL_USD, trialDays: 30 },
+  hosting: { annualUsd: HOSTING_ANNUAL_USD, monthlyUsd: HOSTING_MONTHLY_USD, savePct: annualSavingsPercent(HOSTING_MONTHLY_USD, HOSTING_ANNUAL_USD), trialDays: 30 },
   agency: {
     monthlyUsd: AGENCY_MONTHLY_USD,
+    annualUsd: AGENCY_ANNUAL_USD,
     summary: `unlimited stores · batch generation of up to ${AGENCY_BATCH_SIZE} stores · generation, edits and Qads without credits (fair use) · export without Quante branding · hosting included`,
     fairUse: `${AGENCY_FAIR_USE.generationsPerDay} store generations, ${AGENCY_FAIR_USE.qadsVideoSecondsPerDay} seconds of video and ${AGENCY_FAIR_USE.qadsPhotosPerDay} photos in Qads a day`,
   },

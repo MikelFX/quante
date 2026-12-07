@@ -22,6 +22,11 @@ import {
   getPerCreditDisplay,
   getGenerationsCaption,
   getPackDescription,
+  packStandardCredits,
+  packTotalCredits,
+  promoBonusCredits,
+  isCreditPromoActive,
+  CREDIT_PROMO,
   type CreditPack,
 } from './credit-packs'
 import {
@@ -40,6 +45,11 @@ export {
   getPerCreditDisplay,
   getGenerationsCaption,
   getPackDescription,
+  packStandardCredits,
+  packTotalCredits,
+  promoBonusCredits,
+  isCreditPromoActive,
+  CREDIT_PROMO,
   type CreditPack,
 }
 

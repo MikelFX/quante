@@ -51,7 +51,9 @@ test('every module link and flow step points to a real module', () => {
 test('Quante prices come from the code that charges them', () => {
   assert.equal(quantePricing.packs.length, CREDIT_PACKS.length)
   CREDIT_PACKS.forEach((p, i) => {
-    assert.equal(quantePricing.packs[i].credits, p.credits)
+    // Shown credits = base + the permanent bonus (owner 2026-12-05); the base stays visible too.
+    assert.equal(quantePricing.packs[i].credits, p.credits + (p.bonusCredits ?? 0))
+    assert.equal(quantePricing.packs[i].baseCredits, p.credits)
     assert.equal(quantePricing.packs[i].price, usd(p.priceCents))
   })
   assert.equal(quantePricing.welcomeCredits, CREDIT_COSTS.welcome_grant)

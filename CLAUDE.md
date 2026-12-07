@@ -585,6 +585,12 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 - Tested in `__tests__/store-marketing.test.mjs` (consent parsing, storage, revoke; every network's calls per event; ids, VAT, purchase from the order status; nothing before consent in a fake browser; the banner requirements; the platform routes and the panel) and `__tests__/order-attribution.test.mjs` (the token in every success link, order state).
 - Not built yet: server events (Meta CAPI, TikTok Events API, GA4 Measurement Protocol) deduplicated by `order-<orderId>`, Czech legal pages for code-gen stores, pixels for legacy manifest stores, Google enhanced conversions.
 
+## 13v. Discounts (2026-12-05)
+
+- Owner (Higgsfield-style offers, real ones only): permanent pack bonus (`bonusCredits` in `lib/credit-packs.ts`: Builder +10, Studio +50, price unchanged), the time-limited `CREDIT_PROMO` (+20 % credits on every pack, fixed `startsAt` / exclusive `endsAt` = Prague midnight) and yearly Agency (`AGENCY_ANNUAL_USD` = 10 × monthly, Billing switch Monthly / Yearly; `STRIPE_AGENCY_ANNUAL_PRICE_ID` optional, else inline `price_data`). Savings are `annualSavingsPercent()` (rounded down).
+- The webhook grants `packTotalCredits(pack, session.created)` and stores the whole grant in `purchases.credits` (refunds claw back that). Offer UI (strip above the Quante header `PromoBar`, pricing ribbons, app announcement bar, Billing note) is wrapped in `PromoGate` / `isCreditPromoActive()` and vanishes at `endsAt`; the countdown counts to `endsAt` only.
+- Czech consumer law: never an invented "was" price or a fake countdown; strike only real standard values (`__tests__/credit-offers.test.mjs`). Don't move `endsAt` once live or restart the same offer right after. During the offer a Studio credit nets ~$0.104, below Qads video cost — owner informed.
+
 ## 13zg. Domains through Namecheap (2026-12-05)
 
 - Owner: users buy a domain for their store from us (Studio → Publish → „Your Domain“: search → registrant form → Stripe → the webhook registers at Namecheap, points DNS at Vercel, attaches apex + www). The „Connect your own domain“ banner leads to `/dashboard/domains` (→ newest store `?tab=publish`).

@@ -5,16 +5,25 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { domainProvider } from '@/lib/site-config'
 import { isSiteRoute } from '@/lib/site-routes'
+import { CREDIT_PROMO, isCreditPromoActive } from '@/lib/credit-packs'
+import { PromoCountdown } from '@/components/promo/PromoCountdown'
 
-const STORAGE_KEY = 'quante_banner_v1_dismissed'
+// While the holiday credit offer runs the bar announces it (own dismiss key, so closing the
+// domains news doesn't hide it); afterwards it goes back to the domains news.
+const PROMO_KEY = `quante_banner_${CREDIT_PROMO.id}_dismissed`
+const DOMAINS_KEY = 'quante_banner_v1_dismissed'
 const BANNER_H_PX = 40
 
 export function AnnouncementBanner() {
   const [visible, setVisible] = useState(false)
+  const [promo, setPromo] = useState(false)
   const pathname = usePathname()
+  const key = promo ? PROMO_KEY : DOMAINS_KEY
 
   useEffect(() => {
-    if (!localStorage.getItem(STORAGE_KEY)) {
+    const isPromo = isCreditPromoActive()
+    setPromo(isPromo)
+    if (!localStorage.getItem(isPromo ? PROMO_KEY : DOMAINS_KEY)) {
       setVisible(true)
       document.documentElement.style.setProperty('--banner-h', `${BANNER_H_PX}px`)
     }
@@ -22,7 +31,7 @@ export function AnnouncementBanner() {
 
   function dismiss() {
     setVisible(false)
-    localStorage.setItem(STORAGE_KEY, '1')
+    localStorage.setItem(key, '1')
     document.documentElement.style.setProperty('--banner-h', '0px')
   }
 
@@ -49,6 +58,14 @@ export function AnnouncementBanner() {
         gap: 6,
       }}
     >
+      {promo ? (
+        <>
+          <span className="ann-promo">+{CREDIT_PROMO.percent} % credits</span>
+          <span className="ann-long">Holiday offer on every credit pack, same price ·</span>
+          <PromoCountdown endsAt={CREDIT_PROMO.endsAt} locale="en" className="ann-count" />
+          <Link href="/billing" className="ann-cta">Buy credits →</Link>
+        </>
+      ) : (<>
       <span className="ann-new" style={{ fontFamily: 'var(--q-mono)', fontSize: 10.5, letterSpacing: '.09em', color: 'var(--q-acc-text)', marginRight: 6 }}>
         NEW
       </span>
@@ -61,6 +78,7 @@ export function AnnouncementBanner() {
       >
         Learn more →
       </Link>
+      </>)}
       <button
         onClick={dismiss}
         aria-label="Dismiss announcement"
