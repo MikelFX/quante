@@ -141,3 +141,6 @@
   .qo .qo-card, .qo .qo-progress span { transition: none; }
 }
 [data-motion="off"] .qo .qo-step, [data-motion="off"] .qo .qo-spin { animation: none; }
+
+/* liquid look (2026-12-07, like /qads): the question is mercury, set in the static display cut */
+.qz.qzl.qo .qo-h1 { font-family: var(--font-qads-cond), var(--q-disp); font-stretch: normal; }

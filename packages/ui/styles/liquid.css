@@ -1,0 +1,132 @@
+/* The liquid look on every AssetraDigital + Quante surface (owner 2026-12-07: „takhle tu rtuť…
+   předělat celý quante a assetra“): liquid-metal headings, glass panes and the studio of glass
+   cubes, the same engine as /qads (packages/ui/liquid). A surface opts in with the class `lq` on
+   its root. Colours only as tokens: the metal and the studio follow html[data-brand] — Quante mint
+   (the --q-merc-* / --q-studio-* defaults in app-tokens.css) or AssetraDigital magenta + lilac
+   (below). Every selector starts with .lq or html[data-brand], keyframes with ad-. */
+
+/* ── AssetraDigital's metal and studio ─────────────────────────────────── */
+html[data-brand="ad"] {
+  --q-merc-sky: 252 247 251;
+  --q-merc-low: 226 210 224;
+  --q-merc-glow: 246 132 214;
+  --q-merc-ground: 58 16 52;
+  --q-merc-deep: 10 3 10;
+  --q-merc-rim: 132 100 128;
+  --q-merc-tint: 255 96 214;
+  --q-merc-cool: 193 155 255;
+  --q-merc-shade: 0 0 0 / .55;
+  --q-merc-halo: 255 90 210 / .07;
+  --q-studio-a: 58 18 54;
+  --q-studio-b: 15 10 17;
+  --q-studio-c: 7 5 9;
+  --q-studio-ray: 238 120 214 / .13;
+  --q-studio-glass: 244 228 242;
+  --q-studio-milk: 226 196 230;
+  --q-studio-ink: 34 6 30;
+}
+html[data-brand="ad"][data-theme="light"] {
+  --q-merc-sky: 255 255 255;
+  --q-merc-low: 234 222 236;
+  --q-merc-glow: 214 146 206;
+  --q-merc-ground: 92 40 88;
+  --q-merc-deep: 32 12 34;
+  --q-merc-rim: 130 100 132;
+  --q-merc-tint: 214 52 190;
+  --q-merc-cool: 150 104 238;
+  --q-merc-shade: 50 20 46 / .3;
+  --q-merc-halo: 0 0 0 / 0;
+  --q-studio-a: 250 243 248;
+  --q-studio-b: 234 226 234;
+  --q-studio-c: 222 211 224;
+  --q-studio-ray: 255 255 255 / .12;
+  --q-studio-glass: 255 255 255;
+  --q-studio-milk: 252 247 252;
+  --q-studio-ink: 64 16 56;
+}
+
+/* ── liquid stages ─────────────────────────────────────────────────────── */
+.lq .qlq { position: relative; }
+.lq .qlq-c { position: absolute; display: none; pointer-events: none; z-index: 20; }
+.lq .qlq[data-liquid-on] > .qlq-c { display: block; }
+/* Without WebGL2 (and until the engine takes over) the same text is CSS chrome: the studio's wall,
+   horizon and floor as one gradient clipped to the letters. */
+.lq .qlq [data-liquid] {
+  color: transparent; -webkit-text-fill-color: transparent;
+  background-image: linear-gradient(180deg, rgb(var(--q-merc-sky)) 10%, rgb(var(--q-merc-low)) 56%, rgb(var(--q-merc-glow)) 62%, rgb(var(--q-merc-ground)) 72%, rgb(var(--q-merc-deep)) 104%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-stroke: .018em rgb(var(--q-merc-rim) / .55); filter: drop-shadow(0 .03em .05em rgb(var(--q-merc-shade)));
+}
+.lq .qlq [data-liquid] em {
+  font-style: normal; color: transparent; -webkit-text-fill-color: transparent;
+  background-image: linear-gradient(180deg, rgb(var(--q-merc-sky)) 0%, rgb(var(--q-merc-tint)) 48%, rgb(var(--q-merc-ground)) 104%);
+  -webkit-background-clip: text; background-clip: text;
+}
+/* the liquid draws them (or is about to pour in: html[data-qlq], set before the first paint) */
+.lq .qlq[data-liquid-on] [data-liquid], .lq .qlq[data-liquid-on] [data-liquid] em,
+html[data-qlq] .lq .qlq [data-liquid], html[data-qlq] .lq .qlq [data-liquid] em { background-image: none; }
+.lq .qlq[data-liquid-on] [data-liquid], html[data-qlq] .lq .qlq [data-liquid] { -webkit-text-stroke: 0; filter: none; }
+@media (forced-colors: active) {
+  .lq .qlq > .qlq-c { display: none !important; }
+  .lq .qlq [data-liquid], .lq .qlq [data-liquid] em { color: CanvasText; -webkit-text-fill-color: CanvasText; background-image: none; -webkit-text-stroke: 0; filter: none; }
+}
+
+/* The liquid is cut from the page's own glyphs, so a liquid heading is set in the static cut of
+   the display face (the same Archivo 850 at 66 %, packages/ui/liquid/fonts.ts): a variable font's
+   width axis cannot be set on a canvas. The heading's own reveal (clip + slide, letter by letter)
+   gives way to the pour: a heading measured mid-slide would pour in the wrong place. */
+.lq .qlq [data-liquid] { font-family: var(--font-qads-cond), var(--q-disp, var(--disp)); font-stretch: normal; }
+.lq .qlq .ttl { clip-path: none !important; transform: none !important; animation: none !important; }
+/* the wide canvas around a heading never widens the page */
+.lq { overflow-x: clip; }
+
+/* ── the studio behind the page ─────────────────────────────────────────── */
+/* The canvas draws the studio; under it the same studio is a plain gradient — what shows before
+   the script runs, without WebGL2 and after a lost context. */
+.lq .lq-studio {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60vh 60vh at 30% 38vh, rgb(var(--q-studio-a)), transparent),
+    linear-gradient(180deg, rgb(var(--q-studio-b)) 30%, rgb(var(--q-studio-c)));
+}
+.lq .lq-studio canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; }
+.lq .lq-studio canvas[data-on] { opacity: 1; }
+
+/* ── the website (.ad.lq) ───────────────────────────────────────────────── */
+/* The plain page colour and the dot grid give way to the studio; the hero's own grid and glow
+   blobs too (the studio's light sits behind the headline). */
+.ad.lq::before { background: rgb(var(--q-studio-b)); }
+.ad.lq .hero > .hgrid, .ad.lq .hero > .glow { display: none; }
+/* Glass: the website's panes were nearly opaque on the light page; on the studio they are
+   see-through, the studio blurred behind them. */
+[data-theme="light"] .ad.lq { --gl1: rgb(var(--q-lq-edge) / .5); --gl2: rgb(var(--q-lq-edge) / .18); --glb: rgb(var(--q-lq-edge) / .75); }
+.ad.lq { --gl1: rgb(var(--q-lq-edge) / .085); --gl2: rgb(var(--q-lq-edge) / .02); }
+.ad.lq .glass { -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); }
+@media (pointer: coarse) {
+  .ad.lq .glass { -webkit-backdrop-filter: blur(10px) saturate(150%); backdrop-filter: blur(10px) saturate(150%); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ad.lq { --gl1: var(--bg2); --gl2: var(--bg2); }
+  .ad.lq .glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* the website's glow behind display type belongs to the CSS letters, not to the metal */
+.lq .qlq[data-liquid-on] [data-liquid], html[data-qlq] .lq .qlq [data-liquid] { text-shadow: none; }
+.lq .qlq .big em { display: block; }
+
+/* ── the Quante app (.ad-app.lq: dashboard, billing, settings, marketplace, new) ───────────── */
+/* The studio replaces the two ambient glows; the glass the app already has turns see-through. */
+.ad-app.lq .ad-app-ambient { display: none; }
+.ad.ad-app.lq {
+  --q-glass1: rgb(var(--q-lq-g1)); --q-glass2: rgb(var(--q-lq-g2));
+}
+.ad-app.lq .ad-app-head { background: rgb(var(--q-lq-bar)); border-bottom-color: rgb(var(--q-lq-edge) / calc(.1 * var(--q-lq-edge-a))); }
+.ad-app.lq .ad-app-side { background: linear-gradient(180deg, rgb(var(--q-lq-pane)), rgb(var(--q-lq-well))); border-right-color: rgb(var(--q-lq-edge) / calc(.08 * var(--q-lq-edge-a))); }
+.ad-app.lq .q-card { box-shadow: 0 0 0 1px rgb(var(--q-lq-hair)), inset 0 1px 0 var(--q-glass-hi), 0 34px 80px -44px rgb(var(--q-lq-drop)); }
+.ad-app.lq .q-h1 { font-size: clamp(38px, 4.6vw, 60px); }
+.ad-app.lq .q-h1-stage { margin-bottom: 6px; }
+@media (pointer: coarse) {
+  .ad-app.lq .q-card, .ad-app.lq .ad-app-head { -webkit-backdrop-filter: blur(10px) saturate(150%); backdrop-filter: blur(10px) saturate(150%); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ad.ad-app.lq { --q-glass1: rgb(var(--q-lq-dense)); --q-glass2: rgb(var(--q-lq-dense)); }
+}

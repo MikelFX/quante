@@ -235,7 +235,7 @@ test('filters and paging run on the server', async () => {
 test('Grideet is the dashboard and keeps everything the old one had', () => {
   assert.match(src('lib/auth/after-sign-in.ts'), /FALLBACK = '\/dashboard'/)
   const page = src('app/(app)/dashboard/page.tsx')
-  assert.match(page, /<h1 className="q-h1">Dashboard<\/h1>/, 'users see it as the Dashboard')
+  assert.match(page, /<LiquidHeading as="h1" className="q-h1">Dashboard<\/LiquidHeading>/, 'users see it as the Dashboard')
   for (const kept of ['BatchBanner', 'project_limit', 'archived', 'ensureWelcomeGrant', 'loadGrideet']) assert.match(page, new RegExp(kept), kept)
   const client = src('app/(app)/dashboard/GrideetClient.tsx')
   assert.match(client, /\/api\/export\/bulk/, 'Agency bulk export stays')

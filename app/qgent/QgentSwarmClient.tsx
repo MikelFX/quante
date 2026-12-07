@@ -14,6 +14,10 @@ import { useUser } from '@clerk/nextjs'
 import { ArrowRight, Check, ClipboardCopy, Globe, Hammer, Loader2, RotateCcw, ScanSearch, X } from 'lucide-react'
 import { PublicNav } from '@/components/public/PublicNav'
 import { SiteFooter } from '@/components/SiteFooter'
+import { liquidFontVars } from '@ad/ui/liquid/fonts'
+import { LiquidStage } from '../qads/liquid/LiquidStage'
+import { QadsBackdrop } from '../qads/QadsBackdrop'
+import { QadsGlassLight } from '../qads/QadsGlassLight'
 import { ParticleMode } from '@ad/ui/particles'
 import { CREDIT_COSTS } from '@/lib/config'
 import { SWARM_AGENTS, agentIndex } from '@/lib/qgent/swarm/agents'
@@ -23,6 +27,7 @@ import { SwarmStage, type StagePage } from './SwarmStage'
 import { BuildStage, type BuildInfo } from './BuildStage'
 import { AgentDot } from './AgentCursor'
 import '../qads/qads.css'
+import '../qads/qads-liquid.css'
 import '../qscan/qscan.css'
 import './qgent.css'
 
@@ -290,14 +295,17 @@ export function QgentSwarmClient() {
   const showReview = !showBuild && (phase === 'reviewing' || phase === 'reviewed')
 
   return (
-    <div className="qnt-public qp-dark qz qs qg" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <ParticleMode mode="site" />
+    <div className={`qnt-public qp-dark qz qzl qs qg ${liquidFontVars}`} style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      {/* the liquid look of /qads (CLAUDE.md §13za): its studio instead of the dot grid */}
+      <ParticleMode mode="app" />
+      <QadsBackdrop />
+      <QadsGlassLight />
       <PublicNav />
 
       <main style={{ flex: 1, padding: '0 1.25rem', width: '100%' }}>
         <header className="qz-hero">
           <p className="qg-kicker"><span className="qg-dots" aria-hidden="true">{SWARM_AGENTS.slice(0, 6).map((a, i) => <AgentDot key={a.id} index={i} />)}</span>Qgent × 20 agents</p>
-          <h1 className="qz-h1">Twenty agents. <em>One store.</em></h1>
+          <LiquidStage className="qz-stage"><h1 className="qz-h1" data-liquid="">Twenty agents. <em>One store.</em></h1></LiquidStage>
           <p className="qz-sub qs-sub">
             Paste your e-shop’s address. Twenty specialist agents go through it live and show what they would change — you
             keep what you want. Or let them build you a new store from the old one, right in front of you.

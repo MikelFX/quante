@@ -7,6 +7,9 @@ import { LayoutGrid, Plus, CreditCard, Settings, Store, Megaphone, ScanSearch, B
 import { CreditPill } from '@/components/shell/CreditPill'
 import { AdMark, MotionToggle, ParticleMode, ThemeToggle } from '@ad/ui'
 import '@ad/ui/styles/assetra.css'
+import '@ad/ui/styles/liquid.css'
+import { LiquidStudio } from '@ad/ui/liquid'
+import { liquidFontVars } from '@ad/ui/liquid/fonts'
 import './app.css'
 import { quanteHref } from '@/lib/domains'
 
@@ -35,8 +38,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     // .ad gives the app the AssetraDigital surface (page background, focus ring, design classes);
     // .ad-app keeps it calm: no grain, cursor or bands, particles only in empty / loading states.
-    <div className="ad ad-app" style={{ display: 'flex', flexDirection: 'column', height: '100dvh' }}>
+    // .lq = the liquid look (packages/ui/liquid): mercury page titles, glass on the studio of glass
+    // cubes. Not in the Studio: its panels are opaque and its preview is the merchant's own store.
+    <div className={isStudio ? 'ad ad-app' : `ad ad-app lq ${liquidFontVars}`} style={{ display: 'flex', flexDirection: 'column', height: '100dvh' }}>
       <ParticleMode mode="app" />
+      {!isStudio && <LiquidStudio />}
 
       {/* ── Global header ──────────────────────────────────────────────── */}
       <header className="ad-app-head">
