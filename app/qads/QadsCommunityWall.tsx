@@ -12,6 +12,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { COMMUNITY_SEED, type WallMedia } from '@/content/qads/community-seed'
+import { LiquidStage } from './liquid/LiquidStage'
 import { fillWall, followQ, grainCells, groupPose, inFlight, landedAt, tilePose, wallLayout, ROWS, type WallLayout } from './wall-math'
 
 const GRAIN = 130 // height of the dissolving band, px
@@ -235,9 +236,10 @@ export function QadsCommunityWall() {
   return (
     <section ref={sectionRef} className={'qz-wall' + (still ? ' still' : '')} aria-labelledby="qz-wall-h" style={style}>
       <div ref={stageRef} className="qz-wall-stage">
+        {/* (its liquid heading is drawn ahead of time and simply fades in with the header) */}
         <header ref={headRef} className="qz-wall-head">
           <p className="qz-wall-kicker">Community library</p>
-          <h2 id="qz-wall-h">Made with Qads</h2>
+          <LiquidStage><h2 id="qz-wall-h" data-liquid>Made with Qads</h2></LiquidStage>
           <p className="qz-wall-sub">Ads people made from a single product photo{shared.length ? ` — ${shared.length} shared so far` : ''}.</p>
         </header>
         <div ref={maskRef} className="qz-wall-mask">

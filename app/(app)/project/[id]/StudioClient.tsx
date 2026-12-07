@@ -8,12 +8,14 @@ import { CREDIT_COSTS, MAX_AUTO_FIX_ATTEMPTS } from '@/lib/config'
 import { formatHostingBoth } from '@/lib/pricing'
 import type { ShopManifest, Section } from '@/types/manifest'
 import type { StoreProduct } from '@/types/store-code'
+import { validGtin } from '@/lib/feeds/gtin'
 import type { StoreHealthResult, HealthCheckItem } from '@/lib/store-health'
 import { MerchantPanel } from './MerchantPanel'
 import { CodeThemePanel } from './CodeThemePanel'
 import { QgentPanel, type QgentApplied } from './QgentPanel'
 import { VisualEditor } from './VisualEditor'
 import { CatalogPanel } from './CatalogPanel'
+import { MarketingPanel } from './MarketingPanel'
 import { THEME_MESSAGE_SOURCE, type themePreviewPayload } from '@/lib/store-theme-shared'
 import {
   MessageCircle, Layers, Package, Paintbrush, Rocket,
@@ -163,6 +165,9 @@ interface ProductDraft {
   images: string[]
   available: boolean
   sku: string
+  /** Product feeds: the maker's brand and the EAN barcode (code-gen stores only). */
+  brand: string
+  gtin: string
 }
 
 function toSlug(s: string) {
@@ -170,7 +175,7 @@ function toSlug(s: string) {
 }
 
 function emptyProduct(): ProductDraft {
-  return { id: crypto.randomUUID(), name: '', description: '', price: '', compareAtPrice: '', slug: '', tags: '', images: [], available: true, sku: '' }
+  return { id: crypto.randomUUID(), name: '', description: '', price: '', compareAtPrice: '', slug: '', tags: '', images: [], available: true, sku: '', brand: '', gtin: '' }
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -508,7 +513,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
   // scroll (carrier keys + domain) is now one pill-tabbed section that also
   // absorbs MerchantPanel's content and the Earnings/Payout + Hosting blocks
   // that used to live stacked under Builder -> Publish.
-  const [settingsTab, setSettingsTab] = useState<'business' | 'payments' | 'shipping' | 'domain' | 'market' | 'emails' | 'payout'>('business')
+  const [settingsTab, setSettingsTab] = useState<'business' | 'payments' | 'shipping' | 'domain' | 'market' | 'emails' | 'tracking' | 'payout'>('business')
   const [orders, setOrders] = useState<StripeOrder[]>([])
   const [orderRevenue, setOrderRevenue] = useState(0)
   const [isLoadingOrders, setIsLoadingOrders] = useState(false)
@@ -938,11 +943,16 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       .catch(() => {})
   }, [])
 
-  // Grideet links straight to a panel: /project/<id>?tab=qgent | publish | theme | orders.
+  // Grideet links straight to a panel: /project/<id>?tab=qgent | publish | theme | orders | tracking.
   useEffect(() => {
     const tab = searchParams.get('tab')
     if (tab === 'orders') {
       const t = setTimeout(() => { setAdminMode(true); setAdminTab('orders'); void handleLoadOrders() }, 0)
+      return () => clearTimeout(t)
+    }
+    // Ad pixels (Qads ad links, Dashboard): Admin → Settings → Ads & tracking.
+    if (tab === 'tracking') {
+      const t = setTimeout(() => { setAdminMode(true); setAdminTab('settings'); setSettingsTab('tracking') }, 0)
       return () => clearTimeout(t)
     }
     // Onboarding's "Change how my store looks" (Qdit): open the visual editor once the Studio knows it can.
@@ -2894,6 +2904,9 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
     if (d.sku.trim()) p.sku = d.sku.trim()
     const tags = d.tags.split(',').map(t => t.trim()).filter(Boolean)
     if (tags.length) p.tags = tags
+    if (d.brand.trim()) p.brand = d.brand.trim()
+    const gtin = validGtin(d.gtin)
+    if (gtin) p.gtin = gtin
     return p
   }
 
@@ -2917,6 +2930,10 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
 
   async function handleCodeProductSave() {
     if (!productDraft) return
+    if (productDraft.gtin.trim() && !validGtin(productDraft.gtin)) {
+      alert('This barcode is not valid. Check the digits (EAN has 8 or 13), or leave the field empty.')
+      return
+    }
     const list = codeProducts ?? []
     const existing = list.find(p => p.id === productDraft.id)
     const product = draftToStoreProduct(productDraft)
@@ -3317,6 +3334,15 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             <>
               {fldLabel('SKU (optional)')}
               <input style={inputSt} value={productDraft.sku} onChange={e => setProductDraft(d => d ? { ...d, sku: e.target.value } : d)} placeholder="e.g. TSHIRT-BLK-M" />
+              {fldLabel('Brand (optional)')}
+              <input style={inputSt} value={productDraft.brand} maxLength={70} onChange={e => setProductDraft(d => d ? { ...d, brand: e.target.value } : d)} placeholder={`Who makes it (empty = ${projectName || 'your store'})`} />
+              {fldLabel('EAN barcode (optional)')}
+              <input style={inputSt} inputMode="numeric" value={productDraft.gtin} onChange={e => setProductDraft(d => d ? { ...d, gtin: e.target.value } : d)} placeholder="e.g. 8594001021499" />
+              <p style={{ fontSize: 11, lineHeight: 1.4, marginTop: 4, color: productDraft.gtin.trim() && !validGtin(productDraft.gtin) ? 'var(--q-danger-text)' : 'var(--q-fg3)' }}>
+                {productDraft.gtin.trim() && !validGtin(productDraft.gtin)
+                  ? 'Not a valid barcode — check the digits.'
+                  : 'Google Shopping, Heureka and Zboží.cz match products by brand and barcode.'}
+              </p>
             </>
           )}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10 }}>
@@ -3406,7 +3432,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
 
                 {/* Edit */}
                 <button
-                  onClick={() => setProductDraft({ id: p.id, name: p.name, description: p.description, price: String(p.price), compareAtPrice: p.compareAtPrice ? String(p.compareAtPrice) : '', slug: p.slug, tags: (p.tags ?? []).join(', '), images: p.images, available: p.available, sku: '' })}
+                  onClick={() => setProductDraft({ id: p.id, name: p.name, description: p.description, price: String(p.price), compareAtPrice: p.compareAtPrice ? String(p.compareAtPrice) : '', slug: p.slug, tags: (p.tags ?? []).join(', '), images: p.images, available: p.available, sku: '', brand: '', gtin: '' })}
                   style={{ fontSize: 11, padding: '5px 9px', borderRadius: 6, border: '1px solid rgb(var(--q-ink-rgb) / .09)', background: 'transparent', color: 'var(--q-fg3)', cursor: 'pointer', flexShrink: 0 }}
                 >
                   Edit
@@ -3528,7 +3554,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                   </p>
                 </div>
                 <button
-                  onClick={() => setProductDraft({ id: p.id, name: p.name, description: p.description ?? '', price: String(p.price), compareAtPrice: p.compareAtPrice ? String(p.compareAtPrice) : '', slug: p.slug, tags: (p.tags ?? []).join(', '), images: p.images, available: p.available !== false, sku: p.sku ?? '' })}
+                  onClick={() => setProductDraft({ id: p.id, name: p.name, description: p.description ?? '', price: String(p.price), compareAtPrice: p.compareAtPrice ? String(p.compareAtPrice) : '', slug: p.slug, tags: (p.tags ?? []).join(', '), images: p.images, available: p.available !== false, sku: p.sku ?? '', brand: p.brand ?? '', gtin: p.gtin ?? '' })}
                   style={{ fontSize: 11, padding: '5px 9px', borderRadius: 6, border: '1px solid rgb(var(--q-ink-rgb) / .09)', background: 'transparent', color: 'var(--q-fg3)', cursor: 'pointer', flexShrink: 0 }}
                 >
                   Edit
@@ -6071,6 +6097,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
     { id: 'domain', label: 'Domain & hosting' },
     { id: 'market', label: 'Market & language' },
     { id: 'emails', label: 'Emails' },
+    { id: 'tracking', label: 'Ads & tracking' },
     { id: 'payout', label: 'Payout' },
   ]
 
@@ -6110,6 +6137,14 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       {settingsTab === 'emails' && <MerchantPanel projectId={projectId} onBalanceRefresh={refreshBalance} section="emails" />}
 
       {settingsTab === 'payments' && <MerchantPanel projectId={projectId} onBalanceRefresh={refreshBalance} section="payments" />}
+
+      {settingsTab === 'tracking' && (
+        <MarketingPanel
+          projectId={projectId}
+          onUpdateStore={storeUpdateAvailable ? () => void handleStoreUpdate() : undefined}
+          updating={isUpdatingStore || isDeploying}
+        />
+      )}
 
       {settingsTab === 'shipping' && (
         <>

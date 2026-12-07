@@ -23,8 +23,11 @@ export interface MediaGenerationInput {
   kind: 'image' | 'video'
   // Which Qads feature this render belongs to; picks the model in the provider's mapper.
   // 'ad' (default) = ad photo/video, 'character' = a Tiktoker character sheet (prompt is the
-  // JSON request from lib/qads/tiktoker.ts), 'tiktoker' = a talking video with generated speech.
-  mode?: 'ad' | 'character' | 'tiktoker'
+  // JSON request from lib/qads/tiktoker.ts), 'tiktoker' = a talking video with generated speech,
+  // 'edit' = the Qads Editor's AI photo edit (prompt = the instruction, reference = the stored photo),
+  // 'videoEdit' = its AI change inside a video (a 480p draft; sourceVideoUrl = the stored video,
+  // referenceImageUrl = the product photo or ''), 'finalizeDraft' = that draft in 1080p (draftRequestId).
+  mode?: 'ad' | 'character' | 'tiktoker' | 'edit' | 'videoEdit' | 'finalizeDraft'
   prompt: string
   // Qads' own small ad-format vocabulary (matches qads_creatives.format) — each
   // provider's mapper.ts translates this into that provider's own aspect-ratio enum.
@@ -42,6 +45,12 @@ export interface MediaGenerationInput {
   // Video only: clip length the user paid for (see lib/qads/pricing.ts). Mappers must
   // render exactly this length — charging for N seconds and rendering fewer is a bug.
   durationSeconds?: number
+  // Ad video only: 'preview' = the cheap 720p render, 'final' (default) = the 1080p one.
+  quality?: 'preview' | 'final'
+  // 'videoEdit': the video to change (a signed URL of our stored copy).
+  sourceVideoUrl?: string
+  // 'finalizeDraft': the provider request id of the finished draft.
+  draftRequestId?: string
   webhookUrl?: string
 }
 

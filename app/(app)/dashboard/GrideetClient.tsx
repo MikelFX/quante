@@ -20,6 +20,7 @@ import { LIVE_DAYS, type MoneySum } from '@/lib/grideet/live'
 import { GridImage, GridVideo } from './GrideetMedia'
 import { BrandKitPanel } from './BrandKitPanel'
 import { AgentShopPanel } from './AgentShopPanel'
+import { FeedsPanel } from './FeedsPanel'
 import { deleteNameMatches } from '@/lib/projects/delete-confirm'
 
 interface Props {
@@ -485,9 +486,11 @@ function BrandCard({ g, open, onToggle, capped, isAgency, selected, onSelect, on
   const [shown, setShown] = useState(ITEMS_STEP)
   const [kitOpen, setKitOpen] = useState(false)
   const [agentsOpen, setAgentsOpen] = useState(false)
+  const [feedsOpen, setFeedsOpen] = useState(false)
   const [kit, setKit] = useState<BrandKit | undefined>(g.meta.kit)
   const kitId = `gd-kit-${g.id ?? 'unassigned'}`
   const agentsId = `gd-agents-${g.id ?? 'unassigned'}`
+  const feedsId = `gd-feeds-${g.id ?? 'unassigned'}`
   const kitCount = kit ? kit.photos.length : 0
   const kitTexts = kit ? Object.values(kit.texts).filter(Boolean).length : 0
   const store = !!g.id
@@ -544,6 +547,11 @@ function BrandCard({ g, open, onToggle, capped, isAgency, selected, onSelect, on
                 : <span className="gd-quiet-inline">No paid orders in {LIVE_DAYS} days</span>}
             </p>
           )}
+          {store && g.meta.adSales && g.meta.adSales.orders > 0 && (
+            <p className="gd-counts gd-live">
+              From Qads ad links: {g.meta.adSales.orders} order{g.meta.adSales.orders === 1 ? '' : 's'} · <strong>{g.meta.adSales.revenue.map(money).join(' + ')}</strong>
+            </p>
+          )}
           {store && kit && (kitCount > 0 || kitTexts > 0 || kit.logoUrl) && (
             <p className="gd-counts">Brand kit · {[kit.logoUrl ? 'logo' : null, kitCount ? `${kitCount} photo${kitCount === 1 ? '' : 's'}` : null, kitTexts ? `${kitTexts} text${kitTexts === 1 ? '' : 's'}` : null].filter(Boolean).join(' · ')}</p>
           )}
@@ -563,6 +571,11 @@ function BrandCard({ g, open, onToggle, capped, isAgency, selected, onSelect, on
         {store && (
           <button type="button" className="q-btn q-btn-gl" aria-expanded={agentsOpen} aria-controls={agentsId} onClick={() => setAgentsOpen((v) => !v)}>
             {agentsOpen ? 'Close agents' : 'Agents'}
+          </button>
+        )}
+        {store && (
+          <button type="button" className="q-btn q-btn-gl" aria-expanded={feedsOpen} aria-controls={feedsId} onClick={() => setFeedsOpen((v) => !v)}>
+            {feedsOpen ? 'Close feeds' : 'Product feeds'}
           </button>
         )}
         {store && <Link href={`/project/${g.id}?tab=publish`} className="q-btn q-btn-gl">{state === 'draft' ? 'Go live / hosting' : 'Export & hosting'}</Link>}
@@ -609,6 +622,12 @@ function BrandCard({ g, open, onToggle, capped, isAgency, selected, onSelect, on
         </div>
       )}
 
+      {feedsOpen && store && (
+        <div id={feedsId}>
+          <FeedsPanel projectId={g.id!} name={g.name} />
+        </div>
+      )}
+
       {open && g.items.length > 0 && (
         <div id={itemsId} className="gd-items">
           {g.items.slice(0, shown).map((it) => <ItemCard key={it.id} it={it} onAction={onAction} />)}
@@ -644,6 +663,9 @@ function ItemCard({ it, onAction }: { it: GridItem; onAction: (a: GridAction) =>
       <div className="gd-item-body">
         <p className="gd-item-title" title={it.title}>{it.title}</p>
         {it.subtitle && <p className="gd-item-sub">{it.subtitle}</p>}
+        {it.sales && it.sales.orders > 0 && (
+          <p className="gd-item-sales">{it.sales.orders} order{it.sales.orders === 1 ? '' : 's'} · {it.sales.revenue.map(money).join(' + ')} <span>from this ad</span></p>
+        )}
         <p className="gd-item-status">
           <span className={`gd-dot gd-s-${it.status}`} aria-hidden="true" />{it.statusLabel}
           <span className="gd-mono"> · {timeAgo(it.updatedAt)}</span>

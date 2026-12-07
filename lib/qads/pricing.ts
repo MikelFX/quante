@@ -33,15 +33,112 @@ export const HIGGSFIELD_MODELS = {
     // ad video shape.
     slug: 'higgsfield/seedance-2.5-reference-to-video',
     // Rendered at 1080p, 4–30 s (owner 2026-10-29: "1080p up to 30 s, expensive is fine,
-    // keep a small margin"). USD ~$1.05/second at 1080p, silent: the console showed
-    // $0.32–0.46/s at 720p (checked 2026-10-28) and Higgsfield prices 1080p at 128 vs 56
-    // credits per 8 s clip (higgsfield.ai/blog/seedance-2-5-pricing-2026) = 2.29× 720p, so
-    // 0.46 × 2.29 ≈ $1.05. Re-check against the first real invoice. The old $0.09/s was a
-    // placeholder and made every video a loss.
-    usdPerUnit: 1.05,
+    // keep a small margin"). USD $0.6518 per output second at 1080p — the self-serve rate
+    // "without video input" (image references alone use it; sound on or off is the same rate):
+    // dash.higgsfield.ai/models/bytedance/seedance-2.5/reference-to-video/llms.txt, checked
+    // 2026-12-06. The earlier $1.05/s was an estimate from the console's 720p range × the blog's
+    // 1080p/720p ratio, before the API published its rates.
+    usdPerUnit: 0.6518,
+    unit: 'video_second' as const,
+  },
+  // Cheap preview of an ad video (owner 2026-12-06: "levný náhled, drahý finál"): Wan 3.0
+  // Reference to Video at 720p, silent — the same model the Character clips use. Priced at its
+  // LIST price ($0.10/s at 720p, console 2026-10-28), not the current 60 % discount, so the
+  // preview never turns into a loss when the discount ends. The final is the Seedance render above.
+  videoPreview: {
+    slug: 'higgsfield/wan-3.0-reference-to-video',
+    resolution: '720p' as const,
+    usdPerUnit: 0.10,
+    unit: 'video_second' as const,
+  },
+  imageEdit: {
+    // Qads Editor (owner 2026-12-06): AI changes inside a photo — Qwen Image 3 Edit via Higgsfield,
+    // POST /alibaba/qwen-image-3/edit (docs.higgsfield.ai/docs/models/qwen-image-3/edit, checked
+    // 2026-12-06). The docs and the public pricing page give no price; Alibaba lists comparable
+    // edits at ~$0.03–0.05, so $0.06 is a ceiling estimate. Re-check against the first invoice.
+    slug: 'alibaba/qwen-image-3-edit',
+    usdPerUnit: 0.06,
+    unit: 'image' as const,
+  },
+  // Qads Editor phase 2 (owner 2026-12-06: „dej pozadí do kuchyně“ inside the video): Seedance 2.5
+  // Video edit, POST /bytedance/seedance-2.5/video-edit, ALWAYS as a draft (draft: true = 480p MP4)
+  // — a cheap look at the change first. Self-serve rate with video input, per output second, the
+  // output as long as the source rounded up to a whole second (min 4, max 30):
+  // dash.higgsfield.ai/models/bytedance/seedance-2.5/video-edit/llms.txt, checked 2026-12-06.
+  videoEdit: {
+    slug: 'bytedance/seedance-2.5/video-edit',
+    usdPerUnit: 0.1387,
+    unit: 'video_second' as const,
+  },
+  // …and its 1080p final: POST /bytedance/seedance-2.5/finalize-draft { draft_id } renders the SAME
+  // draft (prompt, media, motion, length) in 1080p at the video-input finalization rate $0.7858/s
+  // (same llms.txt, "Draft previews and finalization"). Only within 7 days of the draft.
+  videoEditFinal: {
+    slug: 'bytedance/seedance-2.5/finalize-draft',
+    usdPerUnit: 0.7858,
     unit: 'video_second' as const,
   },
 } as const
+
+// ─── Qads Editor (lib/qads/edit) ──────────────────────────────────────
+// Items made by the editor carry one of these in qads_items.higgsfield_model.
+export const QADS_EDIT_MODEL = 'qads/edit' // our own steps (ffmpeg + libass), finished at once
+export const isEditModel = (slug: string | null | undefined) =>
+  slug === QADS_EDIT_MODEL || slug === HIGGSFIELD_MODELS.imageEdit.slug || isAiVideoEditModel(slug)
+/** An AI change inside a video: the 480p draft or its 1080p final. Clean, silent videos — they can
+ *  get a voice-over and be changed again (an own edit with burned-in text cannot). */
+export const isAiVideoEditModel = (slug: string | null | undefined) =>
+  slug === HIGGSFIELD_MODELS.videoEdit.slug || slug === HIGGSFIELD_MODELS.videoEditFinal.slug
+/** May an AI change go inside this video? Only a clean ad video: an original (preview or final) or
+ *  an earlier AI change — never an own edit (our text is burned in) and never a talking Character
+ *  clip (its speech would be lost: the video model re-renders silently). */
+export function aiVideoEditable(item: { kind: string; model: string | null | undefined }, style: string | null | undefined): boolean {
+  return item.kind === 'video' && style !== 'tiktoker' && style !== 'character' && item.model !== QADS_EDIT_MODEL
+}
+export const QADS_EDIT_CREDITS = {
+  // Our own steps: one short Claude call to plan + a few seconds of ffmpeg — 1 credit, never free.
+  basic: 1,
+  // AI photo edit: $0.06 ceiling vs 1 credit = $0.135 at the cheapest net credit.
+  aiImage: 1,
+  // AI video draft (480p): 2 credits/s = $0.27/s at the cheapest net credit vs $0.1387/s — about
+  // 2×, like the other previews. A 10 s draft = 20 credits.
+  aiVideoDraftPerSecond: 2,
+  // Its 1080p final: 7 credits/s = $0.945/s vs $0.7858/s (+20 %), a small margin like every final.
+  aiVideoFinalPerSecond: 7,
+} as const
+
+/** Seconds the provider bills for a video edit: the source rounded up to a whole second, 4–30. */
+export function videoEditSeconds(sourceSeconds: number): number {
+  const s = Number.isFinite(sourceSeconds) ? Math.max(0, sourceSeconds) : 0
+  return Math.min(30, Math.max(4, Math.ceil(s - 1e-6)))
+}
+
+export type EditKind = 'own' | 'aiImage' | 'aiVideo'
+/** Credits for an applied edit. A video's AI change is priced by its length (the 480p draft). */
+export function editCredits(kind: EditKind, videoSeconds = 0): number {
+  if (kind === 'aiVideo') return Math.ceil(QADS_EDIT_CREDITS.aiVideoDraftPerSecond * videoEditSeconds(videoSeconds) - 1e-9)
+  return kind === 'aiImage' ? QADS_EDIT_CREDITS.aiImage : QADS_EDIT_CREDITS.basic
+}
+/** Credits for the 1080p final of an AI video draft. */
+export function videoEditFinalCredits(videoSeconds: number): number {
+  return Math.ceil(QADS_EDIT_CREDITS.aiVideoFinalPerSecond * videoEditSeconds(videoSeconds) - 1e-9)
+}
+// A draft can be finalized within 7 days of its creation (provider rule + its 7-day retention);
+// we stop offering it a little earlier so a click never lands after the provider's deadline.
+export const VIDEO_EDIT_DRAFT_DAYS = 6.5
+export function draftStillFinalizable(createdAt: string | null | undefined, now = Date.now()): boolean {
+  const t = createdAt ? Date.parse(createdAt) : NaN
+  return Number.isFinite(t) && now - t < VIDEO_EDIT_DRAFT_DAYS * 86_400_000
+}
+
+/** Quality of an ad video: a cheap 720p preview, or the 1080p final. */
+export type VideoQuality = 'preview' | 'final'
+export const VIDEO_QUALITIES: readonly VideoQuality[] = ['preview', 'final']
+
+/** The quality of a stored ad video item, read from the model it was rendered with. */
+export function videoQualityOfModel(slug: string | null | undefined): VideoQuality {
+  return slug === HIGGSFIELD_MODELS.videoPreview.slug ? 'preview' : 'final'
+}
 
 export type HiggsfieldOutputKind = 'image' | 'video'
 
@@ -54,12 +151,15 @@ export const QADS_GENERATOR_CREDIT_COSTS = {
   // this operation includes a per-variant Claude prompt-crafting call too
   // (the Claude call is priced in via `strategy_per_generation` below).
   imagePerVariant: 1,
-  // Video price scales with the requested duration. Seedance 1080p costs ~$1.05/s;
-  // 9 credits/s = $1.215/s at the cheapest net credit (USD_PER_CREDIT_FLOOR, +16 %)
-  // and $1.35/s at the blended $0.15/credit (+29 %) — a small margin by the owner's
-  // choice, never below cost (__tests__/qads-pricing.test.mjs). Was 1.2 credits/s
-  // on the $0.09 placeholder at 720p.
-  videoPerSecond: 9,
+  // Video price scales with the requested duration. Seedance 1080p costs $0.6518/s;
+  // 6 credits/s = $0.81/s at the cheapest net credit (USD_PER_CREDIT_FLOOR, +24 %)
+  // and $0.90/s at the blended $0.15/credit (+38 %) — a small margin by the owner's
+  // choice, never below cost (__tests__/qads-pricing.test.mjs). Owner 2026-12-06 („okey“):
+  // down from 9 credits/s, which was priced on the $1.05/s estimate.
+  videoPerSecond: 6,
+  // Preview (Wan 3.0 720p): 1.4 credits/s = $0.19/s at the cheapest net credit vs $0.10/s list
+  // — about 2×, like the Character clips. A 10 s preview = 14 credits instead of 60.
+  videoPreviewPerSecond: 1.4,
   // Fixed per-generation charge for the Claude-driven prompt + ad-copy build
   // (one bulk call for all formats/variants in one submit). Same shape as
   // QADS_CREDIT_COSTS.strategy_generation in the old lib/qads/credits.ts.
@@ -71,6 +171,7 @@ export interface GeneratorCostInput {
   formats: string[]                     // 1–4 of '9:16'|'4:5'|'1:1'|'16:9'
   variantsPerFormat: number             // 1–4
   videoDurationSeconds: number          // meaningful only when 'video' in outputTypes
+  videoQuality?: VideoQuality           // default 'final' (what every older caller meant)
   voice?: boolean                       // narrator + music on every video (lib/qads/voice)
 }
 
@@ -103,8 +204,9 @@ export function computeGeneratorCost(input: GeneratorCostInput): GeneratorCostBr
   const imageCredits = wantImages
     ? variantsTotal * creditsPerItem('image', 0)
     : 0
+  const quality = input.videoQuality ?? 'final'
   const videoCredits = wantVideos
-    ? variantsTotal * creditsPerItem('video', videoDurationSeconds)
+    ? variantsTotal * creditsPerItem('video', videoDurationSeconds, quality)
     : 0
   const strategyCredits = QADS_GENERATOR_CREDIT_COSTS.strategyPerGeneration
   // One voice-over per video clip, flat (lib/qads/voice/model.ts QADS_VOICE_CREDITS).
@@ -114,7 +216,7 @@ export function computeGeneratorCost(input: GeneratorCostInput): GeneratorCostBr
     ? variantsTotal * HIGGSFIELD_MODELS.image.usdPerUnit
     : 0
   const videoUsd = wantVideos
-    ? variantsTotal * HIGGSFIELD_MODELS.video.usdPerUnit * videoDurationSeconds
+    ? variantsTotal * videoModel(quality).usdPerUnit * videoDurationSeconds
     : 0
 
   return {
@@ -131,11 +233,19 @@ export function computeGeneratorCost(input: GeneratorCostInput): GeneratorCostBr
 // failed item can refund its own cost without the caller needing to re-do the
 // arithmetic. Same math as computeGeneratorCost but on a single (kind, format,
 // variant) slot.
-export function creditsPerItem(kind: HiggsfieldOutputKind, videoDurationSeconds: number): number {
+export function creditsPerItem(kind: HiggsfieldOutputKind, videoDurationSeconds: number, quality: VideoQuality = 'final'): number {
   if (kind === 'image') return QADS_GENERATOR_CREDIT_COSTS.imagePerVariant
   // Never 0: a missing/invalid duration must not make a video free.
   const seconds = Number.isFinite(videoDurationSeconds) ? Math.max(0, videoDurationSeconds) : 0
-  return Math.max(1, Math.ceil(QADS_GENERATOR_CREDIT_COSTS.videoPerSecond * seconds))
+  const perSecond = quality === 'preview'
+    ? QADS_GENERATOR_CREDIT_COSTS.videoPreviewPerSecond
+    : QADS_GENERATOR_CREDIT_COSTS.videoPerSecond
+  return Math.max(1, Math.ceil(perSecond * seconds - 1e-9))
+}
+
+/** The model (slug + USD price) an ad video of this quality renders with. */
+export function videoModel(quality: VideoQuality) {
+  return quality === 'preview' ? HIGGSFIELD_MODELS.videoPreview : HIGGSFIELD_MODELS.video
 }
 
 // ─── Character + Tiktoker (AI creator talks about the product) ─────────

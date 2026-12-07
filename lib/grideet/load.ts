@@ -17,6 +17,9 @@ import { THEME_COLOR_RE } from '@/lib/store-theme-shared'
 import { EMPTY_KIT } from '@/lib/brand-kit/model'
 import { getBrandKits } from '@/lib/brand-kit/store'
 import { LIVE_DAYS, brandTips, liveStats, type BuildRow, type OrderRow } from '@/lib/grideet/live'
+import { tallyOrders, type OrderTally } from '@/lib/attribution/model'
+import { adSalesByItem, parseAdRef, shortId, type AdOrderRow } from '@/lib/qads/ad-link'
+import { loadAdOrders } from '@/lib/qads/ad-sales'
 import {
   applyFilters, exportItems, groupByBrand, jobItems, paginate, productItems, qadsItems, qgentItems, qscanItems, storeState,
   type BrandGroup, type BrandMeta, type BrandRow, type BrandTheme, type ExportRow, type GrideetFilters, type GridItem, type JobRow,
@@ -193,6 +196,14 @@ export async function loadGrideet(userId: string, filters: GrideetFilters & { pa
   // Live numbers for the page's stores (phase 3): orders + money, the newest build.
   const live = await loadLive(pageBrandIds(firstPass.items), userId, skipped)
   for (const id of pageBrandIds(firstPass.items)) meta.set(id, { ...meta.get(id), live: liveStats(id, live.orders, live.builds) })
+  // Orders through Qads ad links (§13zd): any of the user's stores, matched to the user's own ads.
+  const adOrders = await readAdOrders(projects.rows.map((p) => p.id), skipped)
+  const itemSales = adSalesByItem(qItems.rows.map((r) => ({ id: r.id, generationId: r.generation_id })), adOrders)
+  const storeSales = adSalesByStore(gens.rows.map((g) => g.id), adOrders)
+  for (const id of pageBrandIds(firstPass.items)) {
+    const t = storeSales.get(id)
+    if (t && t.orders > 0) meta.set(id, { ...meta.get(id), adSales: t })
+  }
   const pageProducts: GridItem[] = []
   for (const [id, pv] of previews) {
     meta.set(id, { ...meta.get(id), theme: pv.theme })
@@ -202,7 +213,7 @@ export async function loadGrideet(userId: string, filters: GrideetFilters & { pa
 
   const mediaRows = new Set(firstPass.items.flatMap((g) => g.items).filter((it) => it.module === 'qads').map((it) => it.id.slice('qads:'.length)))
   const urls = await signQadsMedia(qItems.rows.filter((r) => mediaRows.has(r.id)), userId)
-  const finalItems = [...qadsItems(gens.rows, qItems.rows, urls), ...items.filter((it) => it.module !== 'qads'), ...pageProducts]
+  const finalItems = [...qadsItems(gens.rows, qItems.rows, urls, itemSales), ...items.filter((it) => it.module !== 'qads'), ...pageProducts]
 
   // The page's brands again, now with their products and media. Paging stays as decided above.
   const pageIds = new Set(firstPass.items.map((g) => g.id))
@@ -228,6 +239,31 @@ export async function loadGrideet(userId: string, filters: GrideetFilters & { pa
 }
 
 const ORDER_CAP = 5000
+
+/** Ad-link orders of the user's stores (project ids from the user's own projects); none without the migration. */
+async function readAdOrders(projectIds: string[], skipped: string[]): Promise<AdOrderRow[]> {
+  try {
+    const r = await loadAdOrders(projectIds)
+    if (!r.ready) skipped.push('store_orders.attribution')
+    return r.rows
+  } catch (err) {
+    console.warn('[grideet] ad orders skipped:', err instanceof Error ? err.message : err)
+    skipped.push('store_orders.attribution')
+    return []
+  }
+}
+
+/** Per store: the orders whose ad link names one of the user's own Qads generations. */
+function adSalesByStore(generationIds: string[], rows: AdOrderRow[]): Map<string, OrderTally> {
+  const mine = new Set(generationIds.map((id) => shortId(id)).filter(Boolean))
+  const per = new Map<string, AdOrderRow[]>()
+  for (const o of rows) {
+    const ref = parseAdRef(o.ref)
+    if (!o.project_id || !ref || !mine.has(ref.gen)) continue
+    per.set(o.project_id, [...(per.get(o.project_id) ?? []), o])
+  }
+  return new Map([...per].map(([id, list]) => [id, tallyOrders(list)]))
+}
 
 /** Orders of the last LIVE_DAYS days plus every order still waiting to ship, and recent builds —
  *  for owned projects only (the ids come from the user's own projects query). */

@@ -64,6 +64,7 @@ import { rateLimit, getClientIp } from '@/lib/rate-limit'
 import { loadStorePricing, findOutOfStock, type ShippingOption } from '../_lib/pricing'
 import { getStoreOrigins, originOf } from '../_lib/store-origin'
 import { resolveStoreKeyProject, sha256Hex } from '../_lib/store-auth'
+import { cleanAttribution } from '@/lib/attribution/model'
 
 const PAYMENT_METHODS = ['stripe', 'comgate', 'gopay', 'paypal', 'dobirka', 'prevod'] as const
 type PaymentMethod = typeof PAYMENT_METHODS[number]
@@ -94,6 +95,8 @@ interface CheckoutBody {
   customerName?: unknown
   customerPhone?: unknown
   shippingAddress?: unknown
+  /** Which ad link brought the shopper — the store's first-party cookie, sent by its checkout proxy. */
+  attribution?: unknown
 }
 
 interface OrderLine {
@@ -185,6 +188,8 @@ export async function POST(request: Request) {
     ? body.zasilkovnaBranchCountry.toLowerCase() : null
   const shippingCountry = typeof body.shippingCountry === 'string' && /^[A-Za-z]{2}$/.test(body.shippingCountry)
     ? body.shippingCountry.toUpperCase() : null
+  // Allowlisted utm_* + click ids only, each a short clean string (lib/attribution/model.ts).
+  const attribution = cleanAttribution(body.attribution)
 
   // ── 2. Which project? (store key first — see PROJECT IDENTITY above) ──────
   const connIp = getClientIp(request)
@@ -401,9 +406,23 @@ export async function POST(request: Request) {
     dobirka_cents: dobirkaCents,
     total_cents: totalCents,
     currency: currency.toLowerCase(),
+    ...(attribution ? { attribution } : {}),
   })
   if (!inserted) return bad('Failed to create order', 500)
   const { id: orderId, orderNumber } = inserted
+
+  // Every /success link carries the order number, the order id and a random per-order token (only
+  // its SHA-256 is stored): the success page shows a bank transfer's verified instructions with it,
+  // and since scaffold 10 the store's ad pixels read the order back (GET /api/store/order-status:
+  // lines, value, whether it counts yet) for the purchase event — whatever way it is paid. Nothing
+  // in the link says what was bought or for how much. No token stored (migration not run) → the
+  // link has none and the page falls back to the e-mail.
+  const statusToken = await attachPublicToken(orderId)
+  const successQuery = (extra: Record<string, string> = {}) => {
+    const qs = new URLSearchParams({ order: orderNumber, orderId, ...extra })
+    if (statusToken) qs.set('t', statusToken)
+    return qs.toString()
+  }
 
   const totalAmount = totalCents / 100
   const emailInfo: OrderEmailInfo = {
@@ -444,7 +463,8 @@ export async function POST(request: Request) {
         payment_method_types: ['card'],
         line_items: lineItems,
         mode: 'payment',
-        success_url: `${storeBase}/success?session_id={CHECKOUT_SESSION_ID}`,
+        // {CHECKOUT_SESSION_ID} is Stripe's own placeholder — it must stay unencoded.
+        success_url: `${storeBase}/success?session_id={CHECKOUT_SESSION_ID}&${successQuery()}`,
         cancel_url: `${storeBase}/cart`,
         customer_email: customerEmail,
         metadata: { type: 'store_sale', project_id: projectId, order_id: orderId },
@@ -475,7 +495,7 @@ export async function POST(request: Request) {
         currency,
         label: `Order ${orderNumber}`,
         customerEmail,
-        returnUrl: `${storeBase}/success?order=${encodeURIComponent(orderNumber)}`,
+        returnUrl: `${storeBase}/success?${successQuery()}`,
         cancelUrl: `${storeBase}/cart`,
         notifyUrl: `${quanteUrl}/api/payments/${paymentMethod}/notify`,
       })
@@ -492,7 +512,7 @@ export async function POST(request: Request) {
   if (paymentMethod === 'dobirka') {
     // No online payment — order is placed, paid on delivery
     await sendOrderConfirmationEmails(emailInfo).catch(logMailError)
-    return NextResponse.json({ url: `${storeBase}/success?order=${encodeURIComponent(orderNumber)}&method=dobirka` })
+    return NextResponse.json({ url: `${storeBase}/success?${successQuery({ method: 'dobirka' })}` })
   }
 
   // prevod (bank transfer)
@@ -506,14 +526,11 @@ export async function POST(request: Request) {
   const ctx = await loadStoreEmailContext(projectId).catch(() => null)
   const bankovniUcet = ctx?.bankAccount ?? ''
   await sendOrderConfirmationEmails(emailInfo, ctx, bankovniUcet).catch(logMailError)
-  const token = await attachPublicToken(orderId)
-  const qs = new URLSearchParams({ order: orderNumber, orderId, method: 'prevod' })
-  if (token) qs.set('t', token)
-  return NextResponse.json({ url: `${storeBase}/success?${qs.toString()}` })
+  return NextResponse.json({ url: `${storeBase}/success?${successQuery({ method: 'prevod' })}` })
 }
 
-// Random per-order token for the bank-transfer success page (see above). Returns the
-// plaintext once; only its hash is persisted (store_orders.public_token_hash, from
+// Random per-order token for the success page (see step 8). Returns the plaintext once;
+// only its hash is persisted (store_orders.public_token_hash, from
 // supabase/migration-security2-store-checkout.sql).
 async function attachPublicToken(orderId: string): Promise<string | null> {
   const token = randomBytes(24).toString('base64url')
@@ -542,10 +559,22 @@ async function markFailed(orderId: string) {
     .eq('payment_status', 'pending')
 }
 
+// store_orders.attribution comes from supabase/migration-order-attribution.sql. Until it has run,
+// an order is stored without it (the order matters more than knowing which ad brought it).
+let attributionColumn = true
+
+function missingAttributionColumn(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false
+  return (error.code === '42703' || error.code === 'PGRST204') && /attribution/.test(error.message ?? '')
+}
+
+const withoutAttribution = (row: Record<string, unknown>) => Object.fromEntries(Object.entries(row).filter(([k]) => k !== 'attribution'))
+
 // Sequential per-project order number (YYYY-NNNN). The count-based guess can collide
 // under concurrency; the UNIQUE (project_id, order_number) index from
 // migration-credits-v2.sql rejects the duplicate and we retry with the next number.
 async function insertOrderWithNumber(projectId: string, row: Record<string, unknown>): Promise<{ id: string; orderNumber: string } | null> {
+  if (!attributionColumn && 'attribution' in row) row = withoutAttribution(row)
   const year = new Date().getFullYear()
   const { count } = await supabaseAdmin
     .from('store_orders')
@@ -562,6 +591,13 @@ async function insertOrderWithNumber(projectId: string, row: Record<string, unkn
       .select('id')
       .single()
     if (!error && data) return { id: data.id as string, orderNumber }
+    if ('attribution' in row && missingAttributionColumn(error as { code?: string; message?: string } | null)) {
+      console.warn('[store/checkout] store_orders.attribution is missing — run supabase/migration-order-attribution.sql')
+      attributionColumn = false
+      row = withoutAttribution(row)
+      attempt--
+      continue
+    }
     if ((error as { code?: string } | null)?.code !== '23505') {
       console.error('[store/checkout] order insert failed:', error?.message)
       return null

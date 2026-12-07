@@ -314,6 +314,8 @@ interface StoreProduct {
   sku?: string         // omit unless the user supplies SKUs
   tags?: string[]
   variants?: Array<{ id: string; name: string; price?: number; stock?: number; sku?: string }>
+  brand?: string       // the maker's brand (product feeds) — keep it when present; set only when the user names the maker
+  gtin?: string        // EAN barcode (product feeds) — keep it exactly when present; NEVER invent one
 }
 
 // StoreConfig — used in data/config.ts
@@ -443,8 +445,8 @@ RULES:
   Footer.tsx must keep links to /terms, /privacy, /cookies and /contact;
   app/cart/page.tsx must keep submitting the order with fetch('/api/checkout') (and loading shipping from '/api/shipping') — restyle and reword freely;
   app/success/page.tsx must call clearCart();
-  CookieConsent.tsx must keep exporting function CookieConsent.
-- Platform-managed (never write these — they are rejected): app/terms, app/privacy, app/cookies, app/contact pages and components/legal/LegalPageView.tsx (legal texts come from the merchant's business info in Studio), components/layout/ThemeStyle.tsx and ThemeBridge.tsx, lib/i18n.ts, app/api/**, lib/platform.ts, package.json and build config. For a custom contact/info page use another route, e.g. app/support/page.tsx. To change UI text that comes from t('…'), replace the t() call in the component with your own text.
+  CookieConsent.tsx must keep exporting function CookieConsent, keep its three answers equally easy to give (accept all, only necessary, settings with the analytics and marketing switches) and save the answer only with saveConsent({ analytics, marketing }) from '@/lib/consent' (readConsent() gives the current one; listen for CONSENT_OPEN_EVENT to reopen the settings). Never store the answer yourself and never pre-tick or auto-accept: the ad link and the ad networks' pixels read the answer there, and nothing optional runs before it.
+- Platform-managed (never write these — they are rejected): app/terms, app/privacy, app/cookies, app/contact pages and components/legal/LegalPageView.tsx (legal texts come from the merchant's business info in Studio), components/layout/ThemeStyle.tsx and ThemeBridge.tsx, lib/i18n.ts, lib/attribution.ts, lib/consent.ts, lib/marketing.ts, lib/marketing-client.ts, components/legal/ConsentSettingsButton.tsx, app/api/**, lib/platform.ts, package.json and build config. For a custom contact/info page use another route, e.g. app/support/page.tsx. To change UI text that comes from t('…'), replace the t() call in the component with your own text.
 - To add a nav link: update config.nav in data/config.ts. To add a footer link: update config.footer.columns.
 - To add a new page (e.g. About Us): generate components/store/AboutPage.tsx + app/about/page.tsx (the page file just imports and renders the component). Then add the link to config.nav and config.footer.
 

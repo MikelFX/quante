@@ -1,6 +1,7 @@
-// Bank-transfer payment instructions for one order — called server-side by a deployed
-// store's /api/order-status proxy (lib/store-template/build.ts) when its /success page
-// needs the account, amount and variable symbol.
+// One order as its shopper may see it — called server-side by a deployed store's
+// /api/order-status proxy (lib/store-template/build.ts): the /success page needs a bank transfer's
+// account, amount and variable symbol, and (scaffold 10, CLAUDE.md §13zf) the ad networks' pixels
+// need the order's lines, value and whether it counts yet for the purchase event.
 //
 // SECURITY (audit #56): those values used to travel in the /success URL and were
 // rendered as-is, so anyone could mail customers a link on the store's own domain
@@ -11,9 +12,14 @@
 //   GET /api/store/order-status?projectId=<uuid>&order=<order number>&t=<t>   (store proxy form)
 // - the token is compared in constant time; unknown / wrong / expired → 404 (no oracle);
 // - if the caller sends a store Bearer key it must belong to the order's project;
-// - only bank-transfer (prevod) orders, only for TOKEN_TTL_DAYS after the order;
+// - every payment method (since 2026-12-07 every checkout puts a token in its /success link; before,
+//   only bank transfers had one), for TOKEN_TTL_DAYS after a bank-transfer order and one day after
+//   any other (its link is only needed for the purchase event, and the store's pixels see the address);
 // - rate-limited per store (valid key) or per IP; responses are no-store;
-// - returns only { orderNumber, method, amount, currency, vs, account }.
+// - returns only { orderNumber, orderId, method, amount, currency, vs, account (bank transfer only),
+//   subtotal, shipping, items: [{ id, name, price, quantity }], state } — no name, address or e-mail.
+//   state: 'paid' | 'placed' (cash on delivery / bank transfer on its way) | 'pending' (an online
+//   payment not confirmed yet) | 'void' (failed, cancelled, refunded or a test payment).
 
 import { timingSafeEqual } from 'crypto'
 import { NextResponse } from 'next/server'
@@ -22,10 +28,15 @@ import { isUuid } from '@/lib/auth/project'
 import { rateLimit, getClientIp } from '@/lib/rate-limit'
 import { loadStoreEmailContext } from '@/lib/order-emails'
 import { authenticateStoreKey, resolveStoreKeyProject, sha256Hex } from '../_lib/store-auth'
+import { orderState } from '@/lib/attribution/model'
 
 const TOKEN_RE = /^[A-Za-z0-9_-]{16,200}$/
 const ORDER_NUMBER_RE = /^[A-Za-z0-9-]{1,40}$/
+// A bank transfer's instructions stay readable while the customer may still pay; any other order's
+// link is only needed right after the checkout (the purchase event) — and the page's address, token
+// included, is seen by the store's ad pixels, so it stops answering after a day.
 const TOKEN_TTL_DAYS = 30
+const TOKEN_TTL_DAYS_PAID_ONLINE = 1
 const NO_STORE = { 'Cache-Control': 'no-store' }
 
 function notFound() {
@@ -70,7 +81,7 @@ export async function GET(request: Request) {
   const tokenHash = sha256Hex(token)
   let query = supabaseAdmin
     .from('store_orders')
-    .select('id, project_id, order_number, payment_method, total_cents, currency, created_at, public_token_hash')
+    .select('id, project_id, order_number, payment_method, payment_status, status, items, subtotal_cents, shipping_cents, total_cents, currency, created_at, public_token_hash')
     .eq('public_token_hash', tokenHash)
   if (isUuid(orderId)) {
     query = query.eq('id', orderId)
@@ -89,12 +100,14 @@ export async function GET(request: Request) {
   }
   const order = data as {
     id: string; project_id: string; order_number: string; payment_method: string | null
+    payment_status: string | null; status: string | null; items: unknown
+    subtotal_cents: number | null; shipping_cents: number | null
     total_cents: number | null; currency: string | null; created_at: string | null; public_token_hash: string | null
   } | null
   if (!order || typeof order.public_token_hash !== 'string' || !sameHash(order.public_token_hash, tokenHash)) return notFound()
-  if (order.payment_method !== 'prevod') return notFound()
   const createdMs = order.created_at ? Date.parse(order.created_at) : NaN
-  if (!Number.isFinite(createdMs) || Date.now() - createdMs > TOKEN_TTL_DAYS * 86_400_000) return notFound()
+  const ttlDays = order.payment_method === 'prevod' ? TOKEN_TTL_DAYS : TOKEN_TTL_DAYS_PAID_ONLINE
+  if (!Number.isFinite(createdMs) || Date.now() - createdMs > ttlDays * 86_400_000) return notFound()
 
   // A store proxy authenticates with its key; the key must be this order's store.
   // (A key the failure throttle didn't check is verified against the DB here — only
@@ -111,13 +124,35 @@ export async function GET(request: Request) {
   const totalCents = Number(order.total_cents)
   if (!Number.isInteger(totalCents) || totalCents <= 0) return notFound()
 
-  const ctx = await loadStoreEmailContext(order.project_id)
+  const bank = order.payment_method === 'prevod'
+  const ctx = bank ? await loadStoreEmailContext(order.project_id) : null
+  const cents = (v: unknown) => (Number.isInteger(Number(v)) && Number(v) >= 0 ? Number(v) / 100 : 0)
   return NextResponse.json({
     orderNumber: order.order_number,
-    method: 'prevod',
+    orderId: order.id,
+    method: order.payment_method ?? '',
     amount: totalCents / 100,
     currency: (order.currency ?? '').toUpperCase(),
-    vs: order.order_number.replace(/\D/g, '').slice(0, 10),
-    account: ctx?.bankAccount ?? '',
+    vs: bank ? order.order_number.replace(/\D/g, '').slice(0, 10) : '',
+    account: bank ? ctx?.bankAccount ?? '' : '',
+    subtotal: cents(order.subtotal_cents),
+    shipping: cents(order.shipping_cents),
+    items: orderLines(order.items),
+    state: orderState(order),
   }, { headers: NO_STORE })
+}
+
+// The order's lines as stored at checkout (server-priced), without anything about the shopper.
+function orderLines(raw: unknown): Array<{ id: string; name: string; price: number; quantity: number }> {
+  if (!Array.isArray(raw)) return []
+  const out: Array<{ id: string; name: string; price: number; quantity: number }> = []
+  for (const x of raw.slice(0, 100)) {
+    const l = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>
+    const id = typeof l.id === 'string' ? l.id.slice(0, 200) : ''
+    const price = Number(l.price)
+    const quantity = Math.floor(Number(l.quantity))
+    if (!id || !Number.isFinite(price) || price < 0 || !(quantity >= 1 && quantity <= 999)) continue
+    out.push({ id, name: typeof l.name === 'string' ? l.name.slice(0, 200) : '', price, quantity })
+  }
+  return out
 }

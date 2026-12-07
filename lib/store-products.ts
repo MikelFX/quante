@@ -3,6 +3,7 @@
 
 import JSON5 from 'json5'
 import type { StoreProduct } from '@/types/store-code'
+import { validGtin } from '@/lib/feeds/gtin'
 
 export const PRODUCTS_FILE = 'data/products.ts'
 
@@ -188,6 +189,11 @@ export function sanitizeProduct(input: Record<string, unknown>): StoreProduct | 
   }
   const threshold = Number(input.lowStockThreshold)
   if (Number.isFinite(threshold) && threshold >= 0) product.lowStockThreshold = Math.floor(threshold)
+  // Product feeds (lib/store-template/feeds.ts): the maker's brand and a barcode that is a real one.
+  const brand = str(input.brand).replace(/\s+/g, ' ').trim().slice(0, 70)
+  if (brand) product.brand = brand
+  const gtin = validGtin(input.gtin)
+  if (gtin) product.gtin = gtin
 
   return product
 }

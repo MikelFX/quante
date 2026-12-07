@@ -93,3 +93,8 @@
 }
 [data-motion="off"] .qs .qs-spin, [data-motion="off"] .qs-building > svg { animation: none; }
 @media (prefers-reduced-motion: reduce) { .qs .qs-spin, .qs-building > svg { animation: none; } }
+
+/* liquid look (2026-12-07, like /qads): the heading is mercury, cut from the static display cut
+   (qads-liquid.css sets the face); here it keeps its own size, not the /qads claim's */
+.qz.qzl.qs .qz-h1 { font-size: clamp(44px, 7.2vw, 96px); line-height: .92; margin-top: 0; }
+.qz.qzl.qs .qz-stage { display: block; }

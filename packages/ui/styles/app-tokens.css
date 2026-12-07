@@ -72,6 +72,42 @@
   --q-shadow: rgb(0 0 0 / .75);
   --q-icon-invert: invert(1);
 
+  /* Qads liquid look (owner 2026-12-07): the studio the mercury headings mirror — bright wall,
+     lit horizon, dark floor, the rim against the page, the tint of emphasised words, the second
+     strip light, the shadow under the liquid and the light it throws (r g b [/ strength]) — the
+     studio behind the page (centre, edge, floor, rays, and the glass of its cubes) — and the
+     glass panes of the page: their tint (pane, the deeper well, a raised bit, menus that must
+     stay readable), the sheen on their face, the light on their edges (× strength), the hairline
+     that keeps a pane's outline on a pale wall, and the shadow they cast. */
+  --q-merc-sky: 246 250 249;
+  --q-merc-low: 206 222 216;
+  --q-merc-glow: 116 224 188;
+  --q-merc-ground: 12 58 46;
+  --q-merc-deep: 2 12 9;
+  --q-merc-rim: 96 128 118;
+  --q-merc-tint: 95 245 196;
+  --q-merc-cool: 124 200 255;
+  --q-merc-shade: 0 0 0 / .55;
+  --q-merc-halo: 95 245 196 / .07;
+  --q-studio-a: 13 66 51;
+  --q-studio-b: 4 14 11;
+  --q-studio-c: 2 6 5;
+  --q-studio-ray: 86 214 172 / .16;
+  --q-studio-glass: 214 240 232;
+  --q-studio-milk: 172 222 202;
+  --q-studio-ink: 4 30 23;
+  --q-lq-pane: 6 22 18 / .38;
+  --q-lq-well: 4 16 13 / .46;
+  --q-lq-lift: 255 255 255 / .13;
+  --q-lq-dense: 8 20 17 / .9;
+  --q-lq-bar: 5 18 15 / .62;
+  --q-lq-g1: 255 255 255 / .1;
+  --q-lq-g2: 255 255 255 / .02;
+  --q-lq-edge: 255 255 255;
+  --q-lq-edge-a: 1;
+  --q-lq-hair: 255 255 255 / 0;
+  --q-lq-drop: 0 0 0 / .6;
+
   --q-sans: var(--font-geist-sans), "Geist", ui-sans-serif, system-ui, sans-serif;
   --q-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --q-disp: var(--font-archivo), "Archivo", "AD Archivo Fallback", sans-serif;
@@ -126,6 +162,34 @@
   --q-glass-border: rgb(255 255 255 / .9);
   --q-glass-hi: rgb(255 255 255 / 1);
   --q-shadow: rgb(20 40 30 / .22);
+  --q-merc-sky: 255 255 255;
+  --q-merc-low: 205 226 236;
+  --q-merc-glow: 126 196 178;
+  --q-merc-ground: 44 92 88;
+  --q-merc-deep: 14 30 38;
+  --q-merc-rim: 86 112 136;
+  --q-merc-tint: 30 190 140;
+  --q-merc-cool: 74 158 234;
+  --q-merc-shade: 16 34 54 / .3;
+  --q-merc-halo: 0 0 0 / 0;
+  --q-studio-a: 232 240 248;
+  --q-studio-b: 202 219 236;
+  --q-studio-c: 188 208 228;
+  --q-studio-ray: 255 255 255 / .17;
+  --q-studio-glass: 255 255 255;
+  --q-studio-milk: 248 252 252;
+  --q-studio-ink: 8 52 40;
+  --q-lq-pane: 255 255 255 / .3;
+  --q-lq-well: 255 255 255 / .42;
+  --q-lq-lift: 255 255 255 / .94;
+  --q-lq-dense: 248 251 253 / .93;
+  --q-lq-bar: 250 252 254 / .66;
+  --q-lq-g1: 255 255 255 / .5;
+  --q-lq-g2: 255 255 255 / .14;
+  --q-lq-edge: 255 255 255;
+  --q-lq-edge-a: 1.3;
+  --q-lq-hair: 14 34 56 / .1;
+  --q-lq-drop: 22 50 84 / .22;
   --q-icon-invert: none;
 
 }

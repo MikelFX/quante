@@ -15,10 +15,15 @@ import { useUser } from '@clerk/nextjs'
 import { ArrowRight, Check, Code2, Download, Globe, Layers, Loader2, RotateCcw, ScanLine, Server, Sparkles } from 'lucide-react'
 import { PublicNav } from '@/components/public/PublicNav'
 import { SiteFooter } from '@/components/SiteFooter'
+import { liquidFontVars } from '@ad/ui/liquid/fonts'
+import { LiquidStage } from '../qads/liquid/LiquidStage'
+import { QadsBackdrop } from '../qads/QadsBackdrop'
+import { QadsGlassLight } from '../qads/QadsGlassLight'
 import { ParticleMode } from '@ad/ui/particles'
 import { CREDIT_COSTS, HOSTING_ANNUAL_USD, HOSTING_MONTHLY_USD } from '@/lib/config'
 import { buildProjectUrl, decidePollAction, isJobStuck, phaseToStatusText, type JobStatusPayload } from '@/lib/generation-poll'
 import '../qads/qads.css'
+import '../qads/qads-liquid.css'
 import './qscan.css'
 
 interface ScanSummary {
@@ -318,13 +323,16 @@ export function QscanClient() {
   const cost = CREDIT_COSTS.generate
 
   return (
-    <div className="qnt-public qp-dark qz qs" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <ParticleMode mode="site" />
+    <div className={`qnt-public qp-dark qz qzl qs ${liquidFontVars}`} style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      {/* the liquid look of /qads (CLAUDE.md §13za): its studio instead of the dot grid */}
+      <ParticleMode mode="app" />
+      <QadsBackdrop />
+      <QadsGlassLight />
       <PublicNav />
 
       <main style={{ flex: 1, padding: '0 1.25rem', width: '100%' }}>
         <header className="qz-hero">
-          <h1 className="qz-h1">Your store, <em>rebuilt.</em></h1>
+          <LiquidStage className="qz-stage"><h1 className="qz-h1" data-liquid="">Your store, <em>rebuilt.</em></h1></LiquidStage>
           <p className="qz-sub qs-sub">
             Paste the address of your e-shop or website. Qscan takes the products, photos, videos and copy and
             builds a new, far better-looking store in Quante.
