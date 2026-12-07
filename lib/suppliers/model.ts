@@ -4,6 +4,7 @@
 // straight from the .ts file.
 
 import type { FeedItem } from './feed.ts'
+import { validGtin } from '../feeds/gtin.ts'
 
 export type SupplierStatus = 'active' | 'paused'
 
@@ -167,6 +168,9 @@ export interface StoreProductLike {
   available: boolean
   sku?: string
   tags?: string[]
+  /** The maker's brand and a verified barcode: what product feeds need (lib/store-template/feeds.ts). */
+  brand?: string
+  gtin?: string
 }
 
 /** Store product id for a catalog product: stable, so adding it twice is detectable. */
@@ -204,6 +208,10 @@ export function toStoreProduct(
   const sku = (row.sku || row.ean).slice(0, 64)
   if (sku) product.sku = sku
   if (tags.length) product.tags = [...new Set(tags)]
+  const brand = row.brand.replace(/\s+/g, ' ').trim().slice(0, 70)
+  if (brand) product.brand = brand
+  const gtin = validGtin(row.ean)
+  if (gtin) product.gtin = gtin
   return product
 }
 

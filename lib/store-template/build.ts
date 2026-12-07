@@ -14,6 +14,7 @@ import ts from 'typescript'
 import type { ShopManifest } from '@/types/manifest'
 import type { CodeVersionFiles } from '@/types/store-code'
 import { AGENT_SHOP_FILES, AGENT_SHOP_LINK, AGENT_SHOP_REWRITES } from './agent-shop.ts'
+import { FEED_FILES, FEED_REWRITES } from './feeds.ts'
 import { ATTRIBUTION_FILES } from './attribution.ts'
 
 export interface GeneratedFile {
@@ -47,7 +48,9 @@ export function toStoreSlug(s: string): string {
 //   8 = ad attribution 2026-12-07 (instrumentation-client.ts keeps the ad link's utm_* + click ids
 //       in the store_attribution cookie after cookie consent; the checkout proxy sends them with
 //       the order — lib/store-template/attribution.ts)
-export const SCAFFOLD_VERSION = 8
+//   9 = product feeds 2026-12-07 (/feeds/google.xml, meta.xml, heureka.xml, zbozi.xml + check.json
+//       from the store's catalog, live stock and shipping — lib/store-template/feeds.ts)
+export const SCAFFOLD_VERSION = 9
 
 // ─── Store theme (config.design → CSS variables) ──────────────────────────────
 // data/config.ts `design` is the single source of the store's colors / fonts / radius:
@@ -152,8 +155,9 @@ const nextConfig: NextConfig = {
     ]
   },
   // Agent-ready store: the description and llms.txt at their well-known addresses.
+  // Product feeds: /feeds/<channel>.xml.
   async rewrites() {
-    return { beforeFiles: ${JSON.stringify(AGENT_SHOP_REWRITES)} }
+    return { beforeFiles: ${JSON.stringify([...AGENT_SHOP_REWRITES, ...FEED_REWRITES])} }
   },
 }
 export default nextConfig
@@ -1387,6 +1391,8 @@ export const PLATFORM_LOCKED_FILES: ReadonlySet<string> = new Set([
   ...Object.keys(AGENT_SHOP_FILES),
   // Ad attribution (2026-12-07): which ad link brought an order, kept only after cookie consent.
   ...Object.keys(ATTRIBUTION_FILES),
+  // Product feeds (2026-12-07): the catalog for Google, Meta, Heureka and Zboží.cz.
+  ...Object.keys(FEED_FILES),
 ])
 
 // Scaffold UI files the AI may rewrite (locked until 2026-09). The iterate route shows
@@ -1823,6 +1829,10 @@ function buildCodeGenScaffold(): GeneratedFile[] {
   // first-party cookie only after cookie consent, sent with the order by app/api/checkout.
   for (const [name, content] of Object.entries(ATTRIBUTION_FILES)) add(name, content)
 
+  // ── Product feeds (LOCKED, 2026-12-07) ────────────────────────────────────
+  // /feeds/{google,meta,heureka,zbozi}.xml + /feeds/check.json (rewritten to app/api/feeds/[file]).
+  for (const [name, content] of Object.entries(FEED_FILES)) add(name, content)
+
   // ── data/products.ts (fallback — Claude's version overrides this) ────────
   // The checkout route prices every cart line from this catalog, so it must
   // always exist even if a generation run somehow omitted it.
@@ -1845,6 +1855,10 @@ export const products: StoreProduct[] = []
   tags?: string[]
   variants?: Array<{ id: string; name: string; price?: number; stock?: number; sku?: string }>
   lowStockThreshold?: number
+  /** The maker's brand (product feeds); own products leave it out. */
+  brand?: string
+  /** EAN / GTIN barcode (product feeds). */
+  gtin?: string
 }
 
 export interface StoreConfig {
