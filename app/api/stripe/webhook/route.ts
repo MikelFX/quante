@@ -11,7 +11,7 @@ import type Stripe from 'stripe'
 import { paymentConfirmedEmail, merchantNewOrderEmail, sendEmail } from '@/lib/email-templates'
 import type { ShopManifest } from '@/types/manifest'
 import { registerDomain, setDnsToVercel } from '@/lib/namecheap'
-import { attachDomain, createPreviewDeployment, ensureProjectVercel, getOrClaimStoreSlug } from '@/lib/hosting/vercel'
+import { attachDomain, createLiveDeployment, ensureProjectVercel, getOrClaimStoreSlug } from '@/lib/hosting/vercel'
 import { detachFromVercel } from '@/app/api/domains/_lib/release'
 import { getHostingGate } from '@/lib/hosting/gate'
 import { buildStoreFiles, SCAFFOLD_VERSION } from '@/lib/store-template/build'
@@ -1301,7 +1301,7 @@ async function restoreSuspendedStore(projectId: string): Promise<void> {
     const slug = await getOrClaimStoreSlug(projectId, (project.name as string) ?? '')
 
     const files = buildStoreFiles(version.files as CodeVersionFiles)
-    const result = await createPreviewDeployment(
+    const result = await createLiveDeployment(
       vercelProjectId,
       files.map((f) => ({ path: f.path, data: f.content, encoding: f.encoding })),
       slug,

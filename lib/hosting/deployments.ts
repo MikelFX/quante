@@ -12,7 +12,10 @@
 
 import { supabaseAdmin } from '@/lib/supabase/admin'
 
-export type DeploymentTarget = 'production' | 'preview' | 'maintenance' | 'staged'
+// New rows are only ever 'production' (Q-LIVE builds), 'staged' (drafts) or
+// 'maintenance'. Rows written before 2026-12-07 may still say 'preview' (the removed
+// true Vercel previews); readers treat any target but 'production' as not live.
+export type DeploymentTarget = 'production' | 'maintenance' | 'staged'
 
 export interface DeploymentRowInput {
   project_id: string
@@ -28,7 +31,7 @@ export interface DeploymentRowInput {
   /**
    * 'production' for every production-target build that serves the store's domains,
    * 'staged' for draft builds (production target, domains not assigned — see
-   * createStagedDeployment), 'preview' for true previews.
+   * lib/hosting/draft-build.ts), 'maintenance' for the hosting cron's paused page.
    */
   target: DeploymentTarget
   /** SCAFFOLD_VERSION for store builds, null for maintenance pages. */
@@ -65,8 +68,9 @@ export async function insertDeploymentRow(
 }
 
 // Draft/publish (supabase/migration-draft-publish.sql) — until it has run there is no
-// deployments.promoted_at and the target check constraint rejects 'staged', so callers
-// keep the old behaviour (chat edits of live stores deploy straight to production).
+// deployments.promoted_at and the target check constraint rejects 'staged', so chat
+// edits of live stores keep the old behaviour (straight to production); drafts of other
+// stores are still built, only their row cannot be recorded.
 // Cached per instance once confirmed; a failed lookup is retried on the next call.
 let draftPublishReady: boolean | null = null
 export async function isDraftPublishReady(): Promise<boolean> {

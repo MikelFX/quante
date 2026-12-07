@@ -19,7 +19,7 @@ test('a staged draft is never live, however new it is', () => {
     row('draft', { target: 'staged', created_at: '2026-09-26T12:00:00Z' }),
     row('live', { created_at: '2026-09-26T09:00:00Z' }),
   ]
-  assert.equal(R.classifyDeploymentRow(rows[0]), 'preview')
+  assert.equal(R.classifyDeploymentRow(rows[0]), 'draft')
   assert.equal(R.pickLiveDeployment(rows).id, 'live')
 })
 

@@ -578,7 +578,7 @@ function BrandCard({ g, open, onToggle, capped, isAgency, selected, onSelect, on
             {feedsOpen ? 'Close feeds' : 'Product feeds'}
           </button>
         )}
-        {store && <Link href={`/project/${g.id}?tab=publish`} className="q-btn q-btn-gl">{state === 'draft' ? 'Go live / hosting' : 'Export & hosting'}</Link>}
+        {store && <Link href={`/project/${g.id}?tab=publish`} className="q-btn q-btn-gl">{state === 'draft' ? 'Q-LIVE / hosting' : 'Export & hosting'}</Link>}
         {g.items.length > 0 && (
           <button type="button" className="q-btn q-btn-gl" aria-expanded={open} aria-controls={itemsId} onClick={onToggle}>
             {open ? 'Hide items' : `Show ${g.items.length} item${g.items.length === 1 ? '' : 's'}`}

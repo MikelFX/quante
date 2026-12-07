@@ -38,7 +38,7 @@ Kompletní bezpečnostní audit + 4 kola oprav (detail v `docs/update-log.md`, z
 **Byznysová rozhodnutí (v kódu je bezpečný default):**
 - [ ] Peníze za objednávky v obchodech jdou přes Stripe účet Quante → zvážit Stripe Connect destination charges (peníze rovnou obchodníkovi).
 - [ ] Agency = hosting zdarma pro všechny jejich obchody — potvrdit.
-- [ ] Rebuild po skutečné úpravě produktů u neživého/pozastaveného obchodu je zdarma — nechat, nebo účtovat `preview_deploy`?
+- [ ] Rebuild (koncept) po skutečné úpravě produktů u neživého/pozastaveného obchodu je zdarma — nechat, nebo účtovat? (placený Preview deploy byl 2026-12-07 odstraněn)
 - [ ] Mazání starých vstupních fotek v `qads-inputs` (retence) a vracení zboží na sklad po refundu.
 - [ ] Neaudit bezpečnosti, ale z prvního auditu: nepravdivé ceny/texty v UI a na webu („Push to Live 5 cr“, „ZIP 5 cr“, Terms s EUR a starými cenami, FAQ o doménách, „kredity jen při úspěchu“).
 

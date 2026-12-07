@@ -6,11 +6,10 @@ import { insertDeploymentRow, isDraftPublishReady } from '@/lib/hosting/deployme
 import {
   ensureProjectVercel,
   getOrClaimStoreSlug,
-  createPreviewDeployment,
-  createStagedDeployment,
-  createVercelPreviewDeploy,
+  createLiveDeployment,
   getDeploymentStatus,
 } from '@/lib/hosting/vercel'
+import { createDraftBuild } from '@/lib/hosting/draft-build'
 import { getOwnedProject } from '@/lib/auth/project'
 import { getHostingGate } from '@/lib/hosting/gate'
 import type { CodeVersionFiles } from '@/types/store-code'
@@ -72,6 +71,9 @@ async function findExistingBuild(
     .eq('project_id', projectId)
     .not('code_version_id', 'is', null)
     .not('status', 'in', '(error,canceled)')
+    // Legacy true-preview rows (target 'preview', before 2026-12-07) ran without the
+    // store's env vars and behind Vercel's login — never hand one back as the build.
+    .or('target.is.null,target.neq.preview')
     .order('created_at', { ascending: false })
     .limit(MATCH_LOOKBACK_ROWS)
   if (error) {
@@ -172,15 +174,18 @@ async function findExistingBuild(
 }
 
 // POST /api/projects/[id]/redeploy
-// Re-deploys the current code version — free, no Claude call.
-// Used by "Rebuild preview" button and after version restore. Preview-only builds are
-// only made for content that has no working build yet (audit F4, see below).
+// Re-builds the current code version — free, no Claude call.
+// Used by the Studio's "Rebuild" button and after version restore. Always a DRAFT build
+// (lib/hosting/draft-build.ts: staged, production target, domains not assigned): a live
+// store publishes it with Publish, a store that is not on Q-LIVE yet goes live with Push
+// to Live. Drafts of a store that may not deploy to production (never live, or paused)
+// are only made for content that has no working build yet (audit F4, see below).
 //
 // SECURITY (audit #7): this used to deploy straight to production (public subdomain)
-// with no hosting check, so "Rebuild preview" gave free hosting and undid suspension.
-// Production is now used only when the store has already gone live via Push to Live
-// AND the hosting gate allows it; otherwise it is a true preview (no target, no
-// subdomain).
+// with no hosting check, so a rebuild gave free hosting and undid suspension. A draft
+// never touches the store's domains; direct production is used only for a live,
+// paid-up store before migration-draft-publish.sql has run. There are no Vercel
+// preview deployments any more (2026-12-07).
 
 export async function POST(_request: Request, { params }: Params) {
   const { id } = await params
@@ -225,20 +230,18 @@ export async function POST(_request: Request, { params }: Params) {
 
   const gate = await getHostingGate(project.id)
   const toProduction = gate.everLive && gate.canDeployProduction
-  // Draft/publish (2026-09-26): a rebuild of a live store is a staged draft — the owner
-  // publishes it explicitly (app/api/projects/[id]/publish). Direct production only
-  // until migration-draft-publish.sql has run.
-  const staged = toProduction && await isDraftPublishReady()
+  // Direct production only for a live, paid-up store before migration-draft-publish.sql;
+  // everything else is a draft. staged = a live store's draft the owner can Publish.
+  const direct = toProduction && !(await isDraftPublishReady())
+  const staged = toProduction && !direct
 
-  // SECURITY (audit F4): a preview-only build (never-live store, or a store that went
-  // live but may not deploy to production now — suspended / trial over) is exactly what
-  // the paid Preview (/api/deploy type 'preview', CREDIT_COSTS.preview_deploy) builds.
-  // It stays free only for content that has no working build yet: if identical content
-  // (same files hash, whatever version id restore / product edits gave it) already has a
-  // READY deployment, that preview is handed back without a new build; if one is still
-  // running, the caller waits. Stuck / vanished builds count as dead after
-  // STALE_BUILD_MS so the Studio's "Rebuild preview" retry keeps working. Production
-  // redeploys of live, paid-up stores are unchanged.
+  // SECURITY (audit F4): a draft of a store that may not deploy to production (never
+  // live, or live but suspended / trial over) is free only for content that has no
+  // working build yet: if identical content (same files hash, whatever version id
+  // restore / product edits gave it) already has a READY draft, that build is handed
+  // back without a new one; if one is still running, the caller waits. Stuck / vanished
+  // builds count as dead after STALE_BUILD_MS so the Studio's "Rebuild" retry keeps
+  // working. Rebuilds of live, paid-up stores are unchanged.
   if (!toProduction) {
     const existing = await findExistingBuild(project.id, userId, { id: current.id as string, files: current.files })
     if (existing.state === 'lookup_failed') {
@@ -259,10 +262,14 @@ export async function POST(_request: Request, { params }: Params) {
   let storeSlug: string | null = null
   try {
     vercelProjectId = await ensureProjectVercel(project.id)
-    // Subdomain only for production; never derived from AI-written data/config.ts.
-    if (toProduction) storeSlug = await getOrClaimStoreSlug(project.id, project.name ?? '')
+    // The claimed slug only for a store that went live; never derived from AI-written
+    // data/config.ts. A store that is not on Q-LIVE yet claims it at Push to Live.
+    if (gate.everLive) storeSlug = await getOrClaimStoreSlug(project.id, project.name ?? '')
   } catch (err) {
     console.error('[redeploy] hosting provisioning failed:', err)
+    return NextResponse.json({ error: 'Failed to provision hosting project.' }, { status: 500 })
+  }
+  if (direct && !storeSlug) {
     return NextResponse.json({ error: 'Failed to provision hosting project.' }, { status: 500 })
   }
 
@@ -275,14 +282,29 @@ export async function POST(_request: Request, { params }: Params) {
   }
   const deployFiles = allFiles.map((f) => ({ path: f.path, data: f.content, encoding: f.encoding ?? 'utf-8' }))
 
+  if (!direct) {
+    try {
+      const draft = await createDraftBuild({
+        projectId: project.id,
+        userId,
+        vercelProjectId,
+        name: storeSlug ?? (toStoreSlug(project.name ?? '') || 'store'),
+        files: deployFiles,
+        everLive: gate.everLive,
+        version: { id: current.id as string, version_no: current.version_no as number },
+        logTag: 'redeploy',
+      })
+      return NextResponse.json({ deploymentId: draft.deploymentId, previewUrl: draft.url, staged })
+    } catch (err) {
+      console.error('[redeploy] draft build failed:', err)
+      return NextResponse.json({ error: 'Deployment failed.' }, { status: 500 })
+    }
+  }
+
   let deploymentId: string
   let previewUrl: string
   try {
-    const result = staged && storeSlug
-      ? await createStagedDeployment(vercelProjectId, deployFiles, storeSlug)
-      : toProduction && storeSlug
-        ? await createPreviewDeployment(vercelProjectId, deployFiles, storeSlug)
-        : await createVercelPreviewDeploy(vercelProjectId, deployFiles, toStoreSlug(project.name ?? '') || 'store')
+    const result = await createLiveDeployment(vercelProjectId, deployFiles, storeSlug as string)
     deploymentId = result.deploymentId
     previewUrl = result.url
   } catch (err) {
@@ -300,10 +322,10 @@ export async function POST(_request: Request, { params }: Params) {
     domain: null,
     version: current.version_no,
     code_version_id: current.id,
-    target: staged && storeSlug ? 'staged' : toProduction && storeSlug ? 'production' : 'preview',
+    target: 'production',
     scaffold_version: SCAFFOLD_VERSION,
   })
   if (insertErr) console.error('[redeploy] failed to insert deployment row:', insertErr)
 
-  return NextResponse.json({ deploymentId, previewUrl, staged: staged && !!storeSlug })
+  return NextResponse.json({ deploymentId, previewUrl, staged: false })
 }

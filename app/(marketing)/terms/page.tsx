@@ -65,7 +65,7 @@ export default function TermsPage() {
           <li>Section regeneration: 2 credits</li>
           <li>Custom component generation: 3 credits</li>
           <li>Export to ZIP: 5 credits</li>
-          <li>Production deploy: 5 credits</li>
+          <li>Q-LIVE (putting a store live on Quante hosting): no credits — included in the hosting plan</li>
         </ul>
         <p style={{ marginTop: 10 }}>All prices are in EUR unless otherwise stated and include applicable VAT where required. Credit costs may change; we will provide at least 14 days' notice before any change takes effect.</p>
         <p style={{ marginTop: 10 }}>New accounts receive a complimentary grant of 12 credits. These credits are non-refundable.</p>

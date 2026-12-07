@@ -5,7 +5,7 @@
 // A recurring Stripe Price of AGENCY_MONTHLY_USD per month; its ID goes into
 // STRIPE_AGENCY_PRICE_ID. What the plan includes (decided with the owner 2026-10-10):
 // no project limit, store work without credits (generation, chat/editor/Qgent edits,
-// image actions, insights, preview deploys) and Qads included — each behind the daily
+// image actions, insights) and Qads included — each behind the daily
 // fair-use caps below, which protect the real API cost behind "unlimited".
 export const AGENCY_PRICE_ID = process.env.STRIPE_AGENCY_PRICE_ID ?? ''
 export const AGENCY_MONTHLY_USD = 699
@@ -74,7 +74,6 @@ export const CREDIT_COSTS = {
   export:            5,  // once per store — see comment above
   export_admin:     10,
   deploy:            0,  // hosting-gated in /api/deploy — see comment above
-  preview_deploy:    2,  // preview deploy (unique URL, no subdomain) — kept
   fix:               0,  // fixes repair a paid generation — always free
   vision:            1,
   qgent_review:      2,  // Qgent goes through the whole store (Studio → Qgent)

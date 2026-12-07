@@ -433,8 +433,8 @@ export async function POST(request: Request) {
       await supabaseAdmin.from('projects').update({ updated_at: new Date().toISOString() })
         .eq('id', project.id).eq('user_id', userId)
 
-      // Auto-trigger deployment (free). Production only for stores that already went
-      // live and whose hosting is active — see ./deploy.ts (audit #0 / #7).
+      // Auto-trigger a draft build (free) — see ./deploy.ts (audit #0 / #7): it never
+      // reaches the store's domains until Publish / Push to Live.
       let deploymentId: string | null = null
       let previewUrl: string | null = null
       let staged = false
@@ -452,7 +452,7 @@ export async function POST(request: Request) {
         previewUrl = result.previewUrl
         staged = result.staged
       } catch (err) {
-        console.error('[iterate] preview deployment failed (non-fatal):', err)
+        console.error('[iterate] draft build failed (non-fatal):', err)
       }
 
       send({ type: 'text_chunk', text: '' }) // flush any pending text_chunk

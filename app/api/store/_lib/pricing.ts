@@ -6,7 +6,7 @@
 // module loads the merchant's own data:
 //   - code-gen stores: products from data/products.ts and currency from data/config.ts
 //     of the code version that is actually LIVE (the latest ready production
-//     deployment — preview / iteration deploys share the deployments table and must not
+//     deployment — draft builds of chat edits share the deployments table and must not
 //     reprice the live store), falling back to the latest code version only for product
 //     ids the live catalog doesn't know; shipping from project_secrets.shipping_json,
 //     COD / bank transfer from project_secrets.payments_json (the same sources
@@ -98,7 +98,7 @@ async function loadReadyDeployments(projectId: string): Promise<LiveCandidateRow
       .eq('project_id', projectId)
       .eq('status', 'ready')
       .not('code_version_id', 'is', null)
-    // Draft ('staged') and preview builds can never be live — excluding them keeps a run
+    // Drafts ('staged', legacy 'preview') can never be live — excluding them keeps a run
     // of unpublished chat edits from pushing the live build out of the window below.
     if (productionOnly) q = q.or('target.is.null,target.eq.production')
     return q.order('created_at', { ascending: false }).limit(50)
@@ -123,7 +123,7 @@ async function loadCodeVersionFiles(projectId: string): Promise<CodeCatalog[]> {
   // The version that is live: the most recent ready PRODUCTION deployment — the same
   // classifier the scaffold rollout uses (lib/hosting/scaffold-rollout-rules.ts): the
   // row's `target` when recorded, else domain recorded or a public (non-*.vercel.app)
-  // URL. Legacy rows of unknown target count as previews here.
+  // URL. Legacy rows of unknown target count as not live here.
   // A promoted draft build counts from when it was promoted (liveSinceMs), not created.
   const live = productionRowsNewestFirst(
     (await loadReadyDeployments(projectId)).map((d) => ({ id: '', status: 'ready', ...d })),

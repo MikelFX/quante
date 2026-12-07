@@ -26,7 +26,7 @@
 import { NextResponse } from 'next/server'
 import { clerkClient } from '@clerk/nextjs/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
-import { createPreviewDeployment, getDeploymentStatus, getDomainDnsConfigured, HOSTING_ROOT_DOMAIN } from '@/lib/hosting/vercel'
+import { createLiveDeployment, getDeploymentStatus, getDomainDnsConfigured, HOSTING_ROOT_DOMAIN } from '@/lib/hosting/vercel'
 import { type DomainRow, isLiveStatus, isQuanteRegistered } from '@/app/api/domains/_lib/release'
 import { maintenanceSiteFiles } from '@/lib/hosting/maintenance-site'
 import { getHostingGate, hasUsedHostingTrial } from '@/lib/hosting/gate'
@@ -440,7 +440,7 @@ async function deployMaintenance(project: ProjectRow, knownDomain?: string | nul
     ? knownDomain.slice(0, -(HOSTING_ROOT_DOMAIN.length + 1))
     : undefined
   try {
-    const { deploymentId } = await createPreviewDeployment(
+    const { deploymentId } = await createLiveDeployment(
       project.vercel_project_id as string,
       maintenanceSiteFiles(project.name),
       project.store_slug ?? legacySlug,
@@ -546,7 +546,7 @@ async function latestLiveDomain(projectId: string): Promise<string | null> {
 }
 
 // A production deploy is one recorded with a domain (Push to Live) or whose URL is
-// the store subdomain (auto-deploys through createPreviewDeployment).
+// the store subdomain (auto-deploys through createLiveDeployment).
 async function hasProductionDeployAfter(projectId: string, sinceIso: string): Promise<boolean> {
   const { data, error } = await supabaseAdmin
     .from('deployments')

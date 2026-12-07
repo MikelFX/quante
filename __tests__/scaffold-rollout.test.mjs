@@ -81,9 +81,9 @@ test('legacy rows: domain set or public url = production; raw vercel.app / no ur
 
 test('classifyDeploymentRow: explicit targets', () => {
   assert.equal(classifyDeploymentRow(row({ target: 'production' })), 'production')
-  assert.equal(classifyDeploymentRow(row({ target: 'preview' })), 'preview')
+  assert.equal(classifyDeploymentRow(row({ target: 'preview' })), 'draft', 'legacy true previews (before 2026-12-07) are never live')
   assert.equal(classifyDeploymentRow(row({ target: 'maintenance', domain: `x.${ROOT}` })), 'maintenance')
-  assert.equal(classifyDeploymentRow(row({ target: 'something-else', domain: `x.${ROOT}` })), 'preview')
+  assert.equal(classifyDeploymentRow(row({ target: 'something-else', domain: `x.${ROOT}` })), 'draft')
 })
 
 test('scaffold_version null/missing/invalid reads as 1', () => {

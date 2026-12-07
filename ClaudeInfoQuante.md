@@ -219,7 +219,7 @@
 │   ├── hosting/
 │   │   ├── gate.ts                 — NEW 2026-09: getHostingGate() (single production-deploy gate), claimHostingTrial/releaseHostingTrial/hasUsedHostingTrial
 │   │   ├── maintenance-site.ts     — white-label "temporarily unavailable" site for suspended stores
-│   │   └── vercel.ts               — Vercel REST: ensureProjectVercel, getOrClaimStoreSlug, setEnvVars (allowlisted keys), createDeployment, createPreviewDeployment, createVercelPreviewDeploy, streamDeploymentLogs, attachDomain, getDomainDnsConfigured, etc.
+│   │   └── vercel.ts               — Vercel REST: ensureProjectVercel, getOrClaimStoreSlug, setEnvVars (allowlisted keys), createDeployment, createLiveDeployment, createStagedDeployment, streamDeploymentLogs, attachDomain, getDomainDnsConfigured, etc.
 │   ├── payments/
 │   │   ├── comgate.ts              — Comgate payment gateway (Czech)
 │   │   ├── gopay.ts                — GoPay payment gateway (Czech)
@@ -289,9 +289,9 @@
 | Route | Method | Cost | maxDuration | Description |
 |---|---|---|---|---|
 | `/api/quante/intake` | POST | Free | 60s | Conversational intake: streams `text_chunk` events; on enough info emits `{ type: 'ready', brief }`. Uses `INTAKE_MODEL` (`claude-sonnet-4-6`). Input: `{ history: [{role,content}] }`. **2026-09:** verified accounts only (same bar as the welcome grant), no billing hold, caps on conversation length/size; DB-backed limits via `quante_request_attempts` (route `'intake'`): 60/h + 300/day per user, 120/h per IP, max 3 in flight. |
-| `/api/quante/generate` | POST | 10 cr | 300s | Full store generation (`MODELS.generation`, default `claude-opus-5-5`, fallback `claude-opus-4-7`, `MAX_TOKENS=128000`). **Level 3 architecture (2026-08-11):** POST does auth/rate-limit checks, inserts a `generation_jobs` row, schedules `runGeneration()` via `after()`, returns `202 { jobId, projectId }`. **2026-09:** an existing `projectId` must be owned (`getOwnedProject`); the 10 cr are debited atomically at POST (`debitCredits(..., 'generate', jobId)`) — not minutes later; rate limit counts jobs of every status (5/h) and one in-flight job per user; AI files pass `filterAiStoreFiles()` before saving (dropped paths stored in `generation_jobs.dropped_files`; a dropped core file fails the job); failures refunded via `refundDebit`, model-caused failures via the daily-capped `refundCapped()`. Soft abort at 270s with partial recovery (4 core files). Auto-deploy after save is a **true Vercel preview** (`createVercelPreviewDeploy`, no subdomain) into the project's own Vercel project (`ensureProjectVercel`). Input: `{ brief, projectName?, projectId? }`. |
+| `/api/quante/generate` | POST | 10 cr | 300s | Full store generation (`MODELS.generation`, default `claude-opus-5-5`, fallback `claude-opus-4-7`, `MAX_TOKENS=128000`). **Level 3 architecture (2026-08-11):** POST does auth/rate-limit checks, inserts a `generation_jobs` row, schedules `runGeneration()` via `after()`, returns `202 { jobId, projectId }`. **2026-09:** an existing `projectId` must be owned (`getOwnedProject`); the 10 cr are debited atomically at POST (`debitCredits(..., 'generate', jobId)`) — not minutes later; rate limit counts jobs of every status (5/h) and one in-flight job per user; AI files pass `filterAiStoreFiles()` before saving (dropped paths stored in `generation_jobs.dropped_files`; a dropped core file fails the job); failures refunded via `refundDebit`, model-caused failures via the daily-capped `refundCapped()`. Soft abort at 270s with partial recovery (4 core files). Auto-deploy after save is a **draft build** (`createDraftBuild` → staged, production target, no domain; writes the store's connection env first for a never-live store) into the project's own Vercel project (`ensureProjectVercel`). Input: `{ brief, projectName?, projectId? }`. |
 | `/api/quante/generate/status` | GET | Free | — | Level 3 polling channel. `?jobId=<uuid>` — service-role read filtered by `.eq('user_id', userId)` (other users' jobs = 404). Returns `{ status, phase, files: {} (always empty since 2026-09), rawOutputTail (only while running), summary, error, projectId, deploymentId, previewUrl, codeVersionId, deployError, droppedFiles, droppedFileDetails }`. A failed job returns no output. |
-| `/api/quante/iterate` | POST | 1 cr (agency: free) | 300s | Update existing store (`ITERATION_MODEL`, `claude-opus-5-5`, `MAX_TOKENS=64000`): owned project only, debit before the Claude call, hard input caps, concurrency cap; agency iterate is bounded by the DB attempt log (`quante_request_attempts`, per-minute/hour/day). AI files filtered (`filterAiStoreFiles`). **2026-09-26:** the prompt also carries the scaffold source of every editable storefront file the store hasn't overridden yet (`getEditableScaffoldFiles()`, "PLATFORM DEFAULT FILES"), so the model can restyle the header/footer/cart/checkout page. Saves a new `code_versions` row, then `autoDeployCodeVersion()` (`app/api/quante/iterate/deploy.ts`): production (`<store_slug>` subdomain) only when the store is `everLive` AND `getHostingGate()` allows it, otherwise a true preview. Input: `{ projectId, instruction }`. |
+| `/api/quante/iterate` | POST | 1 cr (agency: free) | 300s | Update existing store (`ITERATION_MODEL`, `claude-opus-5-5`, `MAX_TOKENS=64000`): owned project only, debit before the Claude call, hard input caps, concurrency cap; agency iterate is bounded by the DB attempt log (`quante_request_attempts`, per-minute/hour/day). AI files filtered (`filterAiStoreFiles`). **2026-09-26:** the prompt also carries the scaffold source of every editable storefront file the store hasn't overridden yet (`getEditableScaffoldFiles()`, "PLATFORM DEFAULT FILES"), so the model can restyle the header/footer/cart/checkout page. Saves a new `code_versions` row, then `autoDeployCodeVersion()` (`app/api/quante/iterate/deploy.ts`): always a draft build (`createDraftBuild`, staged, no domain); direct production only for a live, paid-up store before migration-draft-publish.sql. Input: `{ projectId, instruction }`. |
 | `/api/quante/fix` | POST | Free (`CREDIT_COSTS.fix = 0`) | 300s | Auto-fix a build error. **2026-09:** must be tied to a real failed build of the caller's own project (latest deployment of the latest code version, recent, error/canceled); error text fetched from Vercel server-side; DB-capped attempts (`quante_request_attempts`, route `'fix'`, `executed_at` set right before the Claude call); fails closed if that table is missing. Same `autoDeployCodeVersion()` as iterate. Input: `{ projectId, errorMessage, filePath }`. |
 | `/api/quante/section` | POST | 2 cr | 120s | Regenerate a single manifest section. Owned project; debit before (ref = new version id), refund if nothing delivered. Input: `{ projectId, sectionIndex, instruction }`. |
 | `/api/quante/custom-component` | POST | 3 cr | 120s | Generate a sandboxed custom React component (owned project; debit before, refund on failure). |
@@ -305,10 +305,10 @@
 
 | Route | Method | Description |
 |---|---|---|
-| `/api/deploy` | POST | Body `{ projectId, type: 'preview' \| 'production' }`. **preview**: 2 cr (`CREDIT_COSTS.preview_deploy`, debit before/refund on failure) → true Vercel preview, no subdomain. **production** ("Push to Live"): **0 credits**, gated by `getHostingGate()` (402 `SUBSCRIPTION_REQUIRED` for `trial_expired` / `suspended` / `trial_used`; 503 on lookup errors); throttled (20 deploys / 10 min per user); fails closed without an https `NEXT_PUBLIC_APP_URL`; claims the store slug (`getOrClaimStoreSlug`) + own Vercel project (`ensureProjectVercel`); sets only `QUANTE_API_URL/QUANTE_PROJECT_ID/QUANTE_API_KEY`. First live deploy claims the once-per-user 30-day trial **at POST time** (`claimHostingTrial` → `claim_hosting_trial_v2`) and stamps `hosting_trial_ends_at` (now+30d, or now when the trial was already used but a plan exists); released again (`releaseHostingTrial`) if the deployment cannot be created or the build fails. Returns `{ deploymentId, dbId, domain, status: 'building' }`. |
+| `/api/deploy` | POST | Body `{ projectId, type?: 'production' }` (any other `type` → 400; the paid preview deploy was removed 2026-12-07). **Q-LIVE** ("Push to Live"): **0 credits**, gated by `getHostingGate()` (402 `SUBSCRIPTION_REQUIRED` for `trial_expired` / `suspended` / `trial_used`; 503 on lookup errors); throttled (20 deploys / 10 min per user); fails closed without an https `NEXT_PUBLIC_APP_URL`; claims the store slug (`getOrClaimStoreSlug`) + own Vercel project (`ensureProjectVercel`); sets only `QUANTE_API_URL/QUANTE_PROJECT_ID/QUANTE_API_KEY`. First live deploy claims the once-per-user 30-day trial **at POST time** (`claimHostingTrial` → `claim_hosting_trial_v2`) and stamps `hosting_trial_ends_at` (now+30d, or now when the trial was already used but a plan exists); released again (`releaseHostingTrial`) if the deployment cannot be created or the build fails. Returns `{ deploymentId, dbId, domain, status: 'building' }`. |
 | `/api/deploy` | GET | `?id=<dpl_…>` — caller's own deployment row only. Polls Vercel; on ready attaches `<store_slug>.<HOSTING_ROOT_DOMAIN>` (a failed attach clears `domain` instead of reporting another tenant's host); on error/cancel releases a first-deploy trial. No credits, no trial start here any more. |
 | `/api/deploy/logs` | GET | `?deploymentId=<dpl_…>` — SSE stream of Vercel build logs; ownership checked via the deployment's project; per-user cap on concurrent streams. Emits `build_error`. `maxDuration=300`. |
-| `/api/projects/[id]/redeploy` | POST | Free "Rebuild preview" / post-restore redeploy. Production only for an `everLive` store the gate allows; otherwise a true preview, and only for content (hash via `_lib/build-match.ts`) that has no working build yet. DB-backed caps: 20 / 10 min, 40 / h per user. |
+| `/api/projects/[id]/redeploy` | POST | Free "Rebuild" / post-restore redeploy. Always a draft build (`createDraftBuild`); direct production only for a live, paid-up store before migration-draft-publish.sql. Drafts of never-live / paused stores only and only for content (hash via `_lib/build-match.ts`) that has no working build yet. DB-backed caps: 20 / 10 min, 40 / h per user. |
 | `/api/projects/[id]/scaffold-status` | GET | **NEW 2026-09-24.** Owner only. `{ outdated, currentVersion, liveVersion, building, buildingDeploymentId, lastError, canUpdate, reason }` — whether the store's LIVE production build runs an older platform scaffold than `SCAFFOLD_VERSION` (drives the Studio "store update" banner). DB only — no Vercel calls, no writes. `reason` e.g. `migration_pending`, `not_live`, `suspended`, `hosting_inactive`, `no_live_version`, `up_to_date`, `already_building`. |
 | `/api/projects/[id]/scaffold-update` | POST | **NEW 2026-09-24.** Owner only, free. `updateStoreScaffold(trigger 'owner')`: rebuilds the **live** code version (never unpublished edits) with the current scaffold → production. Throttles: max 3 production builds of the project / h (`deployments.target='production'`), plus 20 / 10 min + 40 / h per user. Returns `{ ok, deploymentId, url, droppedFiles }`; the Studio then polls `GET /api/deploy?id=` like Push to Live. |
 | `/api/cron/scaffold-rollout` | GET | **NEW 2026-09-24, daily cron (04:30 UTC).** `CRON_SECRET`. `reconcileRolloutDeployments()` then updates ≤ 15 outdated live stores (210 s budget, `maxDuration=300`); skips stores with `scaffold_update_attempts >= 3`. No-op until `migration-scaffold-version.sql` has run. |
@@ -513,7 +513,7 @@ id uuid PK
 user_id text
 delta int NOT NULL              -- positive = credit in, negative = debit
 reason text                     -- e.g. welcome_grant | admin_grant | purchase | generate | iterate | section | custom_component | vision |
-                                --   image_suggest | insights | admin_panel | preview_deploy | export | export_admin | chargeback | qads… ,
+                                --   image_suggest | insights | admin_panel | preview_deploy (historical, removed 2026-12-07) | export | export_admin | chargeback | qads… ,
                                 --   refunds: generation_failed | <reason>_refund | <reason>_failed | chargeback_reversed …
 ref_id uuid                     -- the debit's ref (job id / version id / export id / purchase id / project id); refunds reuse it
 balance_after int NOT NULL      -- computed INSIDE the per-user advisory lock
@@ -613,7 +613,7 @@ scaffold_version int            -- SCAFFOLD_VERSION the build used (NULL = versi
 rollout_trigger text            -- admin | cron | owner on scaffold rollout builds; NULL on every other build
 created_at, updated_at
 ```
-New rows are written ONLY through `insertDeploymentRow()` (`lib/hosting/deployments.ts`), which sets `target` + `scaffold_version` (+ `rollout_trigger` for rollout builds) and retries without them before the migration. One classifier for "is this row production" — `classifyDeploymentRow` / `isProductionRow` in `lib/hosting/scaffold-rollout-rules.ts`, used by the rollout AND the checkout pricing (`app/api/store/_lib/pricing.ts`): `target` when set; legacy rows = `domain` set OR a public (non-`*.vercel.app`) url; domain null + raw `*.vercel.app` url = **ambiguous** (preview, or a production build whose subdomain attach failed) → pricing treats it as not production, the rollout asks Vercel for the deployment's real target first. `/api/quante/fix` and `/api/credits/refund` ignore rollout rows (`rollout_trigger` set) in their "latest failed build" checks. The hosting cron's maintenance deploys write no row (unchanged).
+New rows are written ONLY through `insertDeploymentRow()` (`lib/hosting/deployments.ts`), which sets `target` + `scaffold_version` (+ `rollout_trigger` for rollout builds) and retries without them before the migration. One classifier for "is this row production" — `classifyDeploymentRow` / `isProductionRow` in `lib/hosting/scaffold-rollout-rules.ts`, used by the rollout AND the checkout pricing (`app/api/store/_lib/pricing.ts`): `target` when set; legacy rows = `domain` set OR a public (non-`*.vercel.app`) url; domain null + raw `*.vercel.app` url = **ambiguous** (a legacy preview, or a production build whose subdomain attach failed) → pricing treats it as not production, the rollout asks Vercel for the deployment's real target first. `/api/quante/fix` and `/api/credits/refund` ignore rollout rows (`rollout_trigger` set) in their "latest failed build" checks. The hosting cron's maintenance deploys write no row (unchanged).
 
 ### Store secrets / settings
 
@@ -951,7 +951,6 @@ CREDIT_COSTS = {
   export: 0,          // export is free forever
   export_admin: 10,   // legacy manifest export incl. unpaid admin panel
   deploy: 0,          // production deploy is hosting-plan gated, not credit gated
-  preview_deploy: 2,  // true Vercel preview (/api/deploy type 'preview')
   fix: 0,             // auto-fix repairs a paid generation
   vision: 1,
   welcome_grant: 12,
@@ -1024,18 +1023,18 @@ Callers that auto-deploy (iterate/fix/redeploy/restore) must also require `everL
 Raw REST client (`vercelApiFetch`, not `@vercel/sdk`) using `VERCEL_TOKEN` (throws when missing) and `VERCEL_TEAM_ID`.
 - `ensureProjectVercel(projectId)` — **replaces the deleted `ensureVercelProject(slug)`** (which looked projects up by store *name* → cross-tenant takeover). Uses the stored `projects.vercel_project_id` if it still exists on Vercel, else creates `q-<uuid-without-dashes>` (409 → lookup by that name, safe because only this project can derive it), persists it with compare-and-set. Warns loudly if a legacy row shares its Vercel project with another Quante project. Callers must have verified ownership.
 - `getOrClaimStoreSlug(projectId, desiredName)` — returns the permanent `projects.store_slug`, claiming a unique one on first use (`base`, `base-2` … `base-30`, then `base-<8 hex of uuid>`); skips reserved slugs (`www api admin app mail quante dashboard stores status`), slugs held by another project or still live on another project's deployment; unique index + 23505 retry make it race-safe.
-- Store project hardening (applied on create, lazily PATCHed on existing projects, and sent as `projectSettings` with every deployment): `framework: 'nextjs'`, `installCommand: 'npm install --ignore-scripts'`, `buildCommand: 'next build'`, `oidcTokenConfig.enabled: false`; plus `ssoProtection: null` (Vercel Authentication off so Studio can iframe raw preview URLs).
+- Store project hardening (applied on create, lazily PATCHed on existing projects, and sent as `projectSettings` with every deployment): `framework: 'nextjs'`, `installCommand: 'npm install --ignore-scripts'`, `buildCommand: 'next build'`, `oidcTokenConfig.enabled: false`; plus `ssoProtection: null` (Vercel Authentication off so the Studio can iframe raw draft URLs).
 - `setEnvVars(vercelProjectId, vars, { encrypted? })` — **refuses any key other than `QUANTE_API_URL`, `QUANTE_PROJECT_ID`, `QUANTE_API_KEY`, `NEXT_PUBLIC_*`**.
 - `createDeployment(vercelProjectId, files, { target: 'production', projectSlug? })` — live deploy
-- `createPreviewDeployment(vercelProjectId, files, storeSlug?)` — production-target auto-deploy that attaches `<storeSlug>.<HOSTING_ROOT_DOMAIN>`; an attach error now falls back to the raw deployment URL (never reports another tenant's host); invalid slugs refused
-- `createVercelPreviewDeploy(vercelProjectId, files, name?)` — true preview (no target, no subdomain)
+- `createLiveDeployment(vercelProjectId, files, storeSlug?)` (was `createPreviewDeployment`) — production-target build that attaches `<storeSlug>.<HOSTING_ROOT_DOMAIN>`; an attach error now falls back to the raw deployment URL (never reports another tenant's host); invalid slugs refused
+- `createStagedDeployment(vercelProjectId, files, name?)` — draft: production target, `autoAssignCustomDomains: false` (the only not-live build; `createDraftBuild` in `lib/hosting/draft-build.ts` wraps it + the row)
 - `streamDeploymentLogs`, `getDeploymentStatus`, `getBuildError`, `summarizeDeploymentFailure`, `removeProject`
 - `attachDomain(vercelProjectId, domain)` — success only when the domain is on THIS project (a 409 for a domain owned by another project throws)
 - `getDomainDnsConfigured(domain)` — true only when public DNS actually points at Vercel (`/v6/domains/{d}/config`); null = unknown (treat as not proven)
 - `HOSTING_ROOT_DOMAIN` = env `HOSTING_ROOT_DOMAIN` ?? 'stores.quantecode.com'
 
 ### `lib/hosting/deployments.ts` — NEW 2026-09-24
-`insertDeploymentRow(row)` — the only writer of new `deployments` rows (deploy preview/production, redeploy, iterate/fix auto-deploy, generate, webhook restore, scaffold rollout). Requires `target` (`production` for every production-target build incl. `createPreviewDeployment`, `preview` for `createVercelPreviewDeploy`) and `scaffold_version` (`SCAFFOLD_VERSION`, null for maintenance); optional `rollout_trigger` (rollout builds only). Retries without those columns on 42703 / PGRST204 (migration not run). `isUnknownColumnError(error)`.
+`insertDeploymentRow(row)` — the only writer of new `deployments` rows (deploy preview/production, redeploy, iterate/fix auto-deploy, generate, webhook restore, scaffold rollout). Requires `target` (`production` for Q-LIVE builds incl. `createLiveDeployment`, `staged` for drafts, `maintenance`; rows from before 2026-12-07 may still say `preview` — read as not live) and `scaffold_version` (`SCAFFOLD_VERSION`, null for maintenance); optional `rollout_trigger` (rollout builds only). Retries without those columns on 42703 / PGRST204 (migration not run). `isUnknownColumnError(error)`.
 
 ### `lib/hosting/store-env.ts` — NEW 2026-09-24
 Extracted from `/api/deploy`: `platformApiUrl()` (https `NEXT_PUBLIC_APP_URL` origin, localhost http allowed; null = fail closed), `ensureStoreApiKey(projectId, ownerUserId)` (reads or creates `project_secrets.quante_api_key` — ON CONFLICT DO NOTHING / fill-only-if-NULL, then re-read, so concurrent Push to Live + rollout agree on one key; throws when it can't be persisted), `setStoreConnectionEnv(vercelProjectId, projectId, appUrl, key)` (QUANTE_API_URL / QUANTE_PROJECT_ID / QUANTE_API_KEY via `setEnvVars`).
@@ -1044,7 +1043,7 @@ Extracted from `/api/deploy`: `platformApiUrl()` (https `NEXT_PUBLIC_APP_URL` or
 Automatic store scaffold rollout. Rules (pure, no imports — tested by `__tests__/scaffold-rollout.test.mjs`): `classifyDeploymentRow` / `isProductionRow` (see deployments table above), `ambiguousRowsToResolve` (legacy rows of unknown target newer than the live candidate), `pickLiveDeployment` / `pickLiveCodeVersionId` (newest READY production row; never the draft), `evaluateScaffoldState` (`up_to_date | outdated | building | no_live_version`; ignores error/canceled rows; a current-version production build < 15 min old = building), `outdatedSkipReason` (live row without `code_version_id` → `no_live_version`; attempt cap), `projectSyncPatch` (up to date → reset attempts / version / error), `isAttemptCapped` (≥ 3), `rowsNeedingSettle`. Server side:
 - `resolveLiveCodeVersion(projectId)` — before redeploying, ambiguous legacy rows are resolved with Vercel (`getDeploymentStatus().target`, written back to `deployments.target`) and stale `building` production rows newer than the newest ready one are settled (≤ 5 lookups each per evaluation, progress persisted; fails closed while unresolved).
 - `getScaffoldStatus(projectId)` — **DB only** (no Vercel, no writes; the Studio calls it on every load). `findOutdatedStores({ limit, cursor, projectIds, deadlineMs, ignoreAttemptCap, scanAll, light })` — live = trial stamped, not deleted, Vercel project, not suspended; gate-checked; stores that can't be updated (no live code version, attempt cap, hosting inactive) are reported as skipped and never take a batch slot; syncs project bookkeeping for up-to-date stores. `light` = DB-only summary (admin GET).
-- `updateStoreScaffold(projectId, { trigger, ignoreAttemptCap })` — gate (`everLive && canDeployProduction`), live code version, `buildStoreFiles` (dropped AI files reported), `ensureProjectVercel`, `getOrClaimStoreSlug`, `ensureStoreApiKey` (race-safe: never overwrites an existing key) + env (fatal on failure), `createPreviewDeployment` (production target, subdomain; custom domains stay on the Vercel project), row via `insertDeploymentRow` (owner's `user_id`, `target 'production'`, `scaffold_version`, `rollout_trigger`, live `code_version_id`). Per-project claim = CAS on `scaffold_update_attempts` + 2-min lock on `scaffold_update_at`; if the row insert fails after the build started, triggers are blocked for 1 h. A failed Vercel build leaves the previous production deployment live. Known narrow race: an owner publish during a rollout build may be overtaken if the rollout build finishes last.
+- `updateStoreScaffold(projectId, { trigger, ignoreAttemptCap })` — gate (`everLive && canDeployProduction`), live code version, `buildStoreFiles` (dropped AI files reported), `ensureProjectVercel`, `getOrClaimStoreSlug`, `ensureStoreApiKey` (race-safe: never overwrites an existing key) + env (fatal on failure), `createLiveDeployment` (production target, subdomain; custom domains stay on the Vercel project), row via `insertDeploymentRow` (owner's `user_id`, `target 'production'`, `scaffold_version`, `rollout_trigger`, live `code_version_id`). Per-project claim = CAS on `scaffold_update_attempts` + 2-min lock on `scaffold_update_at`; if the row insert fails after the build started, triggers are blocked for 1 h. A failed Vercel build leaves the previous production deployment live. Known narrow race: an owner publish during a rollout build may be overtaken if the rollout build finishes last.
 - `reconcileRolloutDeployments()` — production rows at `SCAFFOLD_VERSION` created < 48 h ago (the cron is daily): still building/queued → settled with Vercel; already settled elsewhere (Studio poll / log stream) → READY sets `projects.scaffold_version`, attempts 0, error null; a failed ROLLOUT build (`rollout_trigger` set) records `scaffold_update_error` unless a newer attempt started. Failed builds of the owner's own edits are never recorded as rollout failures.
 - `updateStores(ids, { trigger, concurrency, deadlineMs })` — batch helper for admin/cron.
 
@@ -1081,7 +1080,7 @@ Tests: `editor-oid`, `editor-bridge`, `editor-snippet`, `editor-blocks`, `editor
 - `app/api/credits/welcome-grant.ts` — `ensureWelcomeGrant(userId)`, `normalizeEmail` (lower-case, `+tag` stripped, Gmail dots + googlemail→gmail), `normalizePhone` (E.164), `isDisposableEmail`, `verifiedIdentitiesOf/ForUserId` (sha256 identities; shared with `lib/hosting/gate.ts`).
 - `app/api/credits/refund/capped.ts` — `refundCapped()`, `DAILY_CAPPED_REFUND_LIMIT = 5` (claims in `credit_refund_claims`).
 - `app/api/quante/iterate/attempts.ts` — `startAttempt(Detailed)`, `finishAttempt`, `markAttemptExecuted`, `countRecentAttempts(ByIp)`, `countInFlightAttempts`, `countAttemptsForRef` on `quante_request_attempts`.
-- `app/api/quante/iterate/deploy.ts` — `autoDeployCodeVersion()` (own Vercel project + claimed slug; production only if `everLive` and gate allows, else true preview).
+- `app/api/quante/iterate/deploy.ts` — `autoDeployCodeVersion()` (own Vercel project; always a draft via `createDraftBuild`, direct production only for a live paid-up store before migration-draft-publish.sql).
 - `app/api/quante/admin-panel/paid.ts` — `hasPaidAdminPanel(userId, projectId)`, `ADMIN_PANEL_REASON`.
 
 ### `lib/export-scrub.ts`
@@ -1379,18 +1378,17 @@ AI-generated files override scaffold files with the same path. Lucide icon sanit
        ├── on failure: refundDebit (infra) or refundCapped (model-caused, 5/day)
        ├── ensureProjectVercel(projectId)  — own 'q-<uuid>' Vercel project
        ├── buildStoreFiles(codeFiles) → scaffold + AI files merged (LOCKED paths + re-filter)
-       ├── createVercelPreviewDeploy(...) — true preview, NO subdomain
-       ├── insert into deployments (status='building', domain=null)
+       ├── createDraftBuild(...) — staged draft, NO domain (env written first for a never-live store)
+       ├── insert into deployments (status='building', domain=null, target='staged')
        └── job → done { projectId, versionId, deploymentId, previewUrl, droppedFiles }
 
 3. Client redirects to /project/[id] (Studio)
 
-4. Studio loads, shows "Push to Live" button (NOT log streaming on first generate)
-   └── showPushToLive = true; right panel shows green "Push to Live" card
-   └── The preview deploy runs in the background (no subdomain)
-   └── User must click "Push to Live" to make store live at domain URL
+4. Studio loads, streams the draft's build logs and shows the draft by its own URL
+   └── A Q-LIVE bar sits above it ("Draft — only you see it. Q-LIVE puts it on …")
+   └── User clicks "Q-LIVE" to make the store live at its domain URL
 
-4a. User clicks "Push to Live" → handleDeploy() → POST /api/deploy { type: 'production' } (0 credits)
+4a. User clicks "Q-LIVE" → handleDeploy() → POST /api/deploy { type: 'production' } (0 credits)
    └── getHostingGate() — never-live project allowed only if the owner is trial-eligible
    └── claimHostingTrial() + stamp hosting_trial_ends_at BEFORE the Vercel deployment
    └── getOrClaimStoreSlug() + ensureProjectVercel(); createDeployment(target: production)
@@ -1405,17 +1403,16 @@ AI-generated files override scaffold files with the same path. Lucide icon sanit
        ├── call ITERATION_MODEL (claude-opus-5-5) with all files + instruction (+ AI_FILTER_PROMPT_NOTE)
        ├── parse <reply> + <file> blocks, filterAiStoreFiles()
        ├── merge changed files with current, save new code_versions row
-       ├── autoDeployCodeVersion(): production to <store_slug> subdomain only if
-       │   everLive AND getHostingGate() allows; otherwise createVercelPreviewDeploy
+       ├── autoDeployCodeVersion(): always a draft (createDraftBuild); direct production
+       │   only for a live, paid-up store before migration-draft-publish.sql
        ├── insert into deployments (domain=null — iterate deploys are NOT live deploys)
        └── send { type: 'done', reply, previewUrl, deploymentId, droppedFiles }
    Client: calls resolveUrl(previewUrl) → sets previewUrl, calls startLogStreaming(deploymentId)
    On stream_end:ready → sets previewUrl = storeUrl, previewReady = true
 
-6. User deploys again (production: 0 cr, hosting-gated; preview: 2 cr)
-   └── POST /api/deploy { projectId, type }
-       ├── production: getHostingGate() (402 SUBSCRIPTION_REQUIRED), throttle 20/10 min
-       ├── preview: debitCredits(2, 'preview_deploy') → createVercelPreviewDeploy
+6. User deploys again (Q-LIVE: 0 cr, hosting-gated)
+   └── POST /api/deploy { projectId }
+       ├── getHostingGate() (402 SUBSCRIPTION_REQUIRED), throttle 20/10 min
        ├── load latest code_versions.files (owner-written rows only)
        ├── buildStoreFiles(codeFiles)
        ├── setEnvVars (only QUANTE_API_URL, QUANTE_PROJECT_ID, QUANTE_API_KEY)
@@ -1448,8 +1445,7 @@ AI-generated files override scaffold files with the same path. Lucide icon sanit
 | Custom component | 3 |
 | Export ZIP | **0** (free for everyone) |
 | Export ZIP + admin panel (legacy manifest projects, admin not yet paid) | 10 |
-| Production deploy / Push to Live | **0** — gated by the hosting plan (`getHostingGate`), not credits |
-| Preview deploy (`/api/deploy` type `preview`) | 2 |
+| Q-LIVE (Push to Live) | **0** — gated by the hosting plan (`getHostingGate`), not credits |
 | Auto-fix build error | **0** (DB-capped instead) |
 | Vision image analysis | 1 |
 | Image suggest (route constant) | 1 |
@@ -1539,11 +1535,11 @@ The public `<slug>.<HOSTING_ROOT_DOMAIN>` host is `projects.store_slug`, claimed
 ### `setEnvVars(vercelProjectId, vars, { encrypted? })`
 Throws for any key outside `QUANTE_API_URL | QUANTE_PROJECT_ID | QUANTE_API_KEY | NEXT_PUBLIC_*` — platform secrets can never reach AI-authored store code.
 
-### `createPreviewDeployment(vercelProjectId, files, storeSlug?)`
-Production-target auto-deploy. With a valid `storeSlug` it calls `attachDomain(vercelProjectId, <slug>.HOSTING_ROOT_DOMAIN)` and returns the subdomain URL **only if the attach succeeded**; an attach error (the host belongs to another project) now falls back to the raw deployment URL (it used to be swallowed and the subdomain reported anyway). Used by `autoDeployCodeVersion` / redeploy only when the store is `everLive` and the hosting gate allows production.
+### `createLiveDeployment(vercelProjectId, files, storeSlug?)`
+Production-target build that goes straight to the store's domains (was misnamed `createPreviewDeployment`). With a valid `storeSlug` it calls `attachDomain(vercelProjectId, <slug>.HOSTING_ROOT_DOMAIN)` and returns the subdomain URL **only if the attach succeeded**; an attach error (the host belongs to another project) now falls back to the raw deployment URL (it used to be swallowed and the subdomain reported anyway). Used by the scaffold rollout, the hosting cron's maintenance page, the restore after a resumed subscription, and by `autoDeployCodeVersion` / redeploy only for a live, paid-up store before migration-draft-publish.sql.
 
-### `createVercelPreviewDeploy(vercelProjectId, files, name?)`
-True Vercel preview (no `target`, no subdomain). Used after generate, for paid previews (2 cr) and for iterate/fix/redeploy of stores that may not deploy to production.
+### `createStagedDeployment(vercelProjectId, files, name?)`
+Draft: production target, `autoAssignCustomDomains: false`. Since 2026-12-07 every not-live build (generation, chat edit, fix, rebuild, visual editor) is one, through `createDraftBuild` (`lib/hosting/draft-build.ts`). There are no Vercel preview deployments any more.
 
 ### `createDeployment(vercelProjectId, files, { target: 'production', projectSlug? })`
 Push to Live. Domain assigned later via `attachDomain` in the GET `/api/deploy` handler. Every deployment POST also carries `projectSettings` (the pinned build settings above).
@@ -1759,7 +1755,7 @@ All defined in `.env.local.example`:
 - **Phase 3 (Iterate + Versioning)**: Iterate works, version history shown in Studio, restore older version works.
 - **Phase 4 (Credits + Stripe)**: Credit ledger via `lib/credits.ts` (atomic lock-serialised debit BEFORE work + ref-capped refunds, 2026-09), packs, Stripe webhook (incl. refund/chargeback clawbacks + `billing_hold`), Agency subscription, hosting subscription.
 - **Phase 5 (Export)**: ZIP export in both modes (code-gen + legacy manifest). Agency white-label scrub working. Test in `__tests__/export-whitelabel.test.mjs`.
-- **Deploy to Vercel**: One-click Push to Live from Studio (0 credits, hosting-plan gated, 30-day trial once per user claimed at deploy time), paid preview deploys (2 cr), SSE log streaming, free auto-fix of build errors (`MAX_AUTO_FIX_ATTEMPTS = 5`, DB-capped), each store in its own `q-<uuid>` Vercel project with a claimed `store_slug`.
+- **Deploy to Vercel**: One-click Push to Live from Studio (0 credits, hosting-plan gated, 30-day trial once per user claimed at deploy time), free draft builds shown in the Studio, SSE log streaming, free auto-fix of build errors (`MAX_AUTO_FIX_ATTEMPTS = 5`, DB-capped), each store in its own `q-<uuid>` Vercel project with a claimed `store_slug`.
 - **Czech payment gateways**: Comgate, GoPay, PayPal — merchant's own credentials only, provider-verified amount/currency/reference, `test_paid` for sandbox; PayPal reconcile cron.
 - **Managed payments**: Quante handles Stripe for deployed stores (QUANTE_API_KEY auth, server-side pricing), records earnings (incl. negative refund/dispute rows), sends customer+merchant emails via Resend (capped).
 - **Shipping**: Zásilkovna (Packeta CZ + international), DHL Express integration.
@@ -1808,7 +1804,7 @@ The `/changelog` page originally shipped with a caching bug (`revalidate = 300` 
 - **maxDuration on Vercel**: 300s routes are at the Vercel max for Pro plans. Long briefs with claude-opus-4-7 can approach this. Since Level 3 (2026-08-11), graceful resume DOES exist for `/api/quante/generate`: background job via `after()`, checkpoints every 4s to `generation_jobs`, client polls `/api/quante/generate/status`, and `/new/page.tsx` shows a resume banner on reload if a `pending-generation` localStorage marker survives. `StudioClient.tsx` was synced to the same 202+polling contract on 2026-08-12 (previously broke first-time chat generations with "Stream ended unexpectedly."). Iteration and other routes still use their original NDJSON streams.
 - **RLS inconsistency**: Some older migration policies use `auth.uid()::text` instead of `(auth.jwt() ->> 'sub')`. This works because Supabase maps the JWT sub claim to uid, but if the JWT structure changes it could break. All server code uses service-role client anyway.
 - **Admin panel feature flag**: `adminPanel?: boolean` exists in ShopManifest but the admin panel in the Studio is always available (not gated by the flag in the current UI).
-- **Auto-deploy on first generate**: since 2026-08-07 the generate route creates a true Vercel preview (`createVercelPreviewDeploy`, no subdomain) — a validation build, not a production deploy; the production deploy happens on "Push to Live".
+- **Auto-deploy on first generate**: since 2026-12-07 the generate route creates a draft (`createDraftBuild`, staged, no domain) — the Studio shows it; the production deploy happens on "Q-LIVE" (Push to Live). (2026-08-07 – 2026-12-07 it was a true Vercel preview the Studio could not show.)
 - **Stale pricing copy**: some UI/marketing/Terms text still says "Push to Live 5 cr", "ZIP 5 cr", EUR prices or "credits only on success" — tracked in `docs/TODO.md` (not a code-path issue: `CREDIT_COSTS` is authoritative).
 - **Unverified against live Vercel**: store project hardening (`npm install --ignore-scripts`, `oidcTokenConfig.enabled=false`, `ssoProtection: null`) — confirm with one real store deploy.
 
