@@ -16,7 +16,7 @@
 //                the user's "My elements" (lib/editor/blocks.ts); inserting one later is
 //                an ordinary 'edit' insert op, validated again
 //   build_draft→ on Done / Publish (2026-10-05): builds the "Visual edits" version right away
-//                (staged build for a live store, preview otherwise — autoDeployCodeVersion),
+//                (always a draft build — autoDeployCodeVersion; staged = a live store can Publish it),
 //                so Publish is an instant promote; { built, deploymentId?, previewUrl?, staged? }
 //   heartbeat  → keeps the sandbox alive while the editor is open
 //   stop       → stops and deletes the sandbox

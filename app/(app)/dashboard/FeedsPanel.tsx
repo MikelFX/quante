@@ -73,7 +73,7 @@ export function FeedsPanel({ projectId, name }: { projectId: string; name: strin
       <section className="gd-kit" aria-label={label}>
         {lead}
         <p className="gd-kit-lead">Publish the store first — the feeds live on the store’s own address.</p>
-        <div className="gd-brand-actions"><Link href={`/project/${projectId}?tab=publish`} className="q-btn">Go live / hosting</Link></div>
+        <div className="gd-brand-actions"><Link href={`/project/${projectId}?tab=publish`} className="q-btn">Q-LIVE / hosting</Link></div>
       </section>
     )
   }
