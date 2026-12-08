@@ -1,4 +1,4 @@
-// GET /api/cron/batch-kick — every minute (vercel.json, Pro plan). Safety net for Agency batch
+// GET /api/cron/batch-kick — every 10 minutes (vercel.json). Safety net for Agency batch
 // generation: starts queued stores of every unfinished batch (lib/generation/batch.ts kickBatch)
 // in case a finished store's chain kick was lost. The stores it starts run in this invocation's
 // after(), so it has the generation budget. Fails closed without CRON_SECRET (lib/cron-auth.ts).

@@ -62,7 +62,7 @@ test('batch generation: Agency only, fair use counted up front, internal kick be
   assert.match(batch, /\.eq\('id', q\.id\)\.eq\('status', 'queued'\)/, 'claims are atomic')
   assert.match(src('app/api/quante/batch/[id]/kick/route.ts'), /isAuthorizedCron\(request\)/)
   assert.match(src('app/api/cron/batch-kick/route.ts'), /isAuthorizedCron\(request\)/)
-  assert.match(src('vercel.json'), /"\/api\/cron\/batch-kick", "schedule": "\* \* \* \* \*"/, 'the per-minute safety net is scheduled')
+  assert.match(src('vercel.json'), /"\/api\/cron\/batch-kick", "schedule": "\*\/10 \* \* \* \*"/, 'the 10-minute safety net is scheduled')
 })
 
 test('the plan text promises nothing the code lacks', () => {
