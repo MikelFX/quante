@@ -22,6 +22,18 @@ export const EDITOR_STYLE_PROPS = [
   'borderTopLeftRadius', 'borderTopWidth', 'borderTopColor', 'boxShadow',
 ] as const
 
+/**
+ * Computed styles the bridge reports for the clicked element's layout tree ("Ask Quante"
+ * context, lib/editor/element-edit.ts) — only non-default values are sent.
+ */
+export const CLICK_STYLE_PROPS = [
+  'display', 'position', 'overflow', 'objectFit', 'objectPosition', 'aspectRatio',
+  'padding', 'margin', 'gap', 'borderRadius', 'borderWidth', 'boxSizing', 'inset',
+  'width', 'height', 'maxWidth', 'minHeight', 'flexDirection', 'justifyContent', 'alignItems',
+  'gridTemplateColumns', 'fontSize', 'fontWeight', 'color', 'backgroundColor', 'backgroundImage',
+  'backgroundSize', 'opacity', 'transform', 'transition', 'animation', 'zIndex',
+] as const
+
 /** Theme CSS variables reported with every selection (resolved values). */
 export const EDITOR_THEME_VARS = [
   '--color-bg', '--color-surface', '--color-text', '--color-muted', '--color-accent',
@@ -49,6 +61,8 @@ const ORIGINS: string[] = ${JSON.stringify(origins)}
 const SOURCE = ${JSON.stringify(EDITOR_MESSAGE_SOURCE)}
 const STYLE_PROPS: string[] = ${JSON.stringify(EDITOR_STYLE_PROPS)}
 const THEME_VARS: string[] = ${JSON.stringify(EDITOR_THEME_VARS)}
+const CLICK_PROPS: string[] = ${JSON.stringify(CLICK_STYLE_PROPS)}
+const SKIP_VALUES = ['', 'none', 'normal', 'auto', '0px', 'static', 'visible', 'rgba(0, 0, 0, 0)', 'stretch', 'content-box', 'nowrap', 'all 0s ease 0s', '0s', 'row']
 
 function box(color: string, dashed: boolean): HTMLDivElement {
   const d = document.createElement('div')
@@ -94,6 +108,67 @@ function readStyles(el: Element): Record<string, string> {
   return out
 }
 
+// What the merchant sees, for "Ask Quante": the clicked element and what is inside it
+// (boxes relative to the clicked element, key computed styles, natural image sizes), the
+// enclosing data-oids (the render path, maybe across files) and which copy was clicked.
+function clickContext(el: Element, all: Element[]): Record<string, unknown> {
+  const origin = el.getBoundingClientRect()
+  const tree: Record<string, unknown>[] = []
+  const walk = (node: Element, depth: number) => {
+    if (tree.length >= 50 || depth > 5) return
+    const tag = node.tagName.toLowerCase()
+    if (tag === 'script' || tag === 'style' || tag === 'noscript' || node.closest('svg') !== node && node.closest('svg')) return
+    const r = node.getBoundingClientRect()
+    if (depth > 0 && r.width === 0 && r.height === 0) return
+    const cs = getComputedStyle(node) as unknown as Record<string, string>
+    const style: Record<string, string> = {}
+    let own = ''
+    node.childNodes.forEach((c) => { if (c.nodeType === 3) own += c.textContent ?? '' })
+    const media = tag === 'img' || tag === 'video' || tag === 'picture'
+    const sides = (k: string, suffix = '') => {
+      const v = ['Top', 'Right', 'Bottom', 'Left'].map((s) => String(cs[k + s + suffix] ?? ''))
+      return v.every((x) => x === v[0]) ? v[0] : v.join(' ')
+    }
+    for (const p of CLICK_PROPS) {
+      let v = String(cs[p] ?? '').trim()
+      if (p === 'padding' || p === 'margin') v = sides(p)
+      else if (p === 'borderWidth') v = sides('border', 'Width')
+      if ((p === 'objectFit' || p === 'objectPosition') && !media) continue
+      if ((p === 'fontSize' || p === 'fontWeight' || p === 'color') && !own.trim()) continue
+      if (p === 'transition' && /^(0s(, )?)+$/.test(String(cs.transitionDuration ?? '0s'))) continue
+      if (SKIP_VALUES.includes(v) || (p === 'opacity' && v === '1') || (p === 'animation' && v.startsWith('none '))) continue
+      style[p] = v.slice(0, 120)
+    }
+    const item: Record<string, unknown> = {
+      oid: node.getAttribute('data-oid'),
+      tag,
+      depth,
+      cls: (node.getAttribute('class') ?? '').slice(0, 300),
+      text: own.replace(/\s+/g, ' ').trim().slice(0, 160),
+      box: [r.left - origin.left, r.top - origin.top, r.width, r.height].map(Math.round),
+      style,
+    }
+    if (node instanceof HTMLImageElement) item.natural = [node.naturalWidth, node.naturalHeight]
+    tree.push(item)
+    if (tag === 'svg') return
+    for (const c of Array.from(node.children)) walk(c, depth + 1)
+  }
+  walk(el, 0)
+  const ancestors: string[] = []
+  for (let p = el.parentElement; p && ancestors.length < 14; p = p.parentElement) {
+    const o = p.getAttribute('data-oid')
+    if (o && !ancestors.includes(o)) ancestors.push(o)
+  }
+  return {
+    route: location.pathname,
+    viewport: window.innerWidth,
+    instance: Math.max(0, all.indexOf(el)),
+    count: Math.max(1, all.length),
+    ancestors,
+    tree,
+  }
+}
+
 function readTheme(): Record<string, string> {
   const cs = getComputedStyle(document.documentElement)
   const out: Record<string, string> = {}
@@ -123,10 +198,13 @@ export function EditorBridge() {
     const all = (oid: string | null): HTMLElement[] =>
       oid ? Array.from(document.querySelectorAll<HTMLElement>('[data-oid="' + CSS.escape(oid) + '"]')) : []
     const find = (oid: string | null): Element | null => all(oid)[0] ?? null
+    // The copy the merchant actually clicked (a repeated element has several).
+    let clickedEl: Element | null = null
     const report = (type: string, oid: string | null) => {
-      const el = find(oid)
+      const copies = all(oid)
+      const el = clickedEl && copies.includes(clickedEl as HTMLElement) ? clickedEl : copies[0] ?? null
       if (!el || !oid) return
-      post({ type, oid, count: all(oid).length, styles: readStyles(el), theme: readTheme() })
+      post({ type, oid, count: copies.length, styles: readStyles(el), theme: readTheme(), click: clickContext(el, copies) })
     }
 
     const restorePreview = () => {
@@ -198,6 +276,7 @@ export function EditorBridge() {
       e.stopPropagation()
       if (!el) return
       selected = el.getAttribute('data-oid')
+      clickedEl = el
       place(sel, el)
       report('select', selected)
     }
@@ -224,7 +303,16 @@ export function EditorBridge() {
       if (d.type === 'mode') {
         editMode = d.edit === true
         if (!editMode) { place(hover, null); if (editing) stopEditing(true) }
-      } else if (d.type === 'select') { selected = oid; place(sel, find(selected)) }
+      } else if (d.type === 'select') {
+        // "Select parent": the Studio picks an enclosing element of the current selection —
+        // keep to the same copy (the ancestor of the clicked element), then report it.
+        const prev = clickedEl
+        const up = oid && prev ? prev.parentElement?.closest('[data-oid="' + CSS.escape(oid) + '"]') ?? null : null
+        selected = oid
+        clickedEl = up ?? (oid === null ? null : clickedEl && clickedEl.getAttribute('data-oid') === oid ? clickedEl : null)
+        place(sel, clickedEl ?? find(selected))
+        if ((d as { report?: unknown }).report === true) report('select', oid)
+      }
       else if (d.type === 'inspect') report('styles', oid)
       else if (d.type === 'preview-style' && oid && d.style && typeof d.style === 'object') preview(oid, d.style as Record<string, string>)
       else if (d.type === 'commit-preview' && oid) commitPreview(oid)
@@ -237,7 +325,7 @@ export function EditorBridge() {
     let raf = 0
     let lastRect = ''
     const follow = () => {
-      const el = find(selected)
+      const el = clickedEl && clickedEl.isConnected && clickedEl.getAttribute('data-oid') === selected ? clickedEl : find(selected)
       place(sel, el)
       placeLabel(label, editing ? null : el, el ? el.tagName.toLowerCase() : '')
       // Where the selection is (the Studio places the "Ask Quante" box next to it).

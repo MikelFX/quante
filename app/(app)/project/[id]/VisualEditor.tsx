@@ -49,7 +49,10 @@ const DEVICES: Array<{ id: Device; icon: React.ElementType; title: string }> = [
   { id: 'phone', icon: Smartphone, title: 'Phone' },
 ]
 
-interface SaveResult { versionId: string; versionNo: number; nodes: Record<string, EditorNode>; selectOid: string | null; sessionLost?: boolean; reply?: string; warning?: string | null; unchanged?: boolean }
+interface SaveResult { versionId: string; versionNo: number; nodes: Record<string, EditorNode>; selectOid: string | null; sessionLost?: boolean; reply?: string; warning?: string | null; unchanged?: boolean; undoable?: boolean; changedFiles?: string[] }
+
+/** What the bridge saw at the click ("Ask Quante" context, lib/editor/element-edit.ts). */
+interface ClickInfo { ancestors?: string[]; [k: string]: unknown }
 type SendResult = { ok: true; data: SaveResult } | { ok: false; error: string }
 
 export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }: Props) {
@@ -85,6 +88,11 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
   const [selRect, setSelRect] = useState<{ left: number; top: number; width: number; height: number } | null>(null)
   const [askBusySince, setAskBusySince] = useState<number | null>(null)
   const [askResult, setAskResult] = useState<{ ok: boolean; text: string } | null>(null)
+  // The version an "Ask Quante" change created — Undo is offered while it is the newest.
+  const [undoVersion, setUndoVersion] = useState<string | null>(null)
+  const [undoBusy, setUndoBusy] = useState(false)
+  const clickRef = useRef<{ oid: string; click: ClickInfo } | null>(null)
+  const [parentOid, setParentOid] = useState<string | null>(null)
   const [askHidden, setAskHidden] = useState(false)
   const pathRef = useRef('/')
   const askRef = useRef(false)
@@ -223,6 +231,7 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
       const r = data as SaveResult
       if (r.unchanged) return { ok: true, data: r }
       applyNodes(r.nodes ?? {}, r.versionId, r.selectOid ?? null)
+      setUndoVersion((u) => (u === r.versionId ? u : null))
       post({ type: 'select', oid: r.selectOid ?? null })
       setSavedNote(`Saved to draft v${r.versionNo}`)
       onSaved(r.versionNo)
@@ -252,10 +261,16 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
     const origin = new URL(url).origin
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== origin || e.source !== frameRef.current?.contentWindow) return
-      const d = e.data as { source?: unknown; type?: unknown; oid?: unknown; count?: unknown; styles?: unknown; theme?: unknown; value?: unknown; path?: unknown; rect?: unknown } | null
+      const d = e.data as { source?: unknown; type?: unknown; oid?: unknown; count?: unknown; styles?: unknown; theme?: unknown; value?: unknown; path?: unknown; rect?: unknown; click?: unknown } | null
       if (!d || d.source !== EDITOR_MESSAGE_SOURCE) return
       const oid = typeof d.oid === 'string' ? d.oid : null
       const report = () => {
+        if (oid && d.click && typeof d.click === 'object') {
+          const click = d.click as ClickInfo
+          clickRef.current = { oid, click }
+          const up = Array.isArray(click.ancestors) ? click.ancestors.find((a) => typeof a === 'string' && !!nodesRef.current[a]) : undefined
+          setParentOid(up ?? null)
+        }
         if (d.styles && typeof d.styles === 'object') setStyles(d.styles as Styles)
         if (d.theme && typeof d.theme === 'object') setTheme(d.theme as Styles)
         setStamp((n) => n + 1)
@@ -353,11 +368,13 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
       const r = await locked(async (): Promise<SendResult> => {
         const n = selectedRef.current ? nodesRef.current[selectedRef.current] : undefined
         if (!n) return { ok: false, error: 'Select an element first.' }
-        return send({ action: 'ai_edit', instruction, path: pathRef.current }, n, true)
+        const click = clickRef.current && clickRef.current.oid === n.oid ? clickRef.current.click : null
+        return send({ action: 'ai_edit', instruction, path: pathRef.current, click }, n, true)
       })
       if (!r.ok) { setAskResult({ ok: false, text: r.error }); return false }
       const text = [r.data.reply, r.data.warning].filter(Boolean).join(' ')
       setAskResult({ ok: !r.data.unchanged, text: text || 'Done.' })
+      setUndoVersion(!r.data.unchanged && r.data.undoable ? r.data.versionId : null)
       const again = selectedRef.current
       if (again) window.setTimeout(() => post({ type: 'inspect', oid: again }), 1500)
       return true
@@ -365,6 +382,43 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
       askRef.current = false
       setAskBusySince(null)
     }
+  }
+
+  // Undo the last "Ask Quante" change (the version before it is saved again as a draft).
+  async function undoAsk() {
+    const v = undoVersion
+    if (!v || undoBusy) return
+    setUndoBusy(true)
+    try {
+      const r = await locked(async (): Promise<SendResult> => {
+        if (versionIdRef.current !== v) return { ok: false, error: 'The store changed since then — use the version history in the Studio.' }
+        const { res, data } = await api({ action: 'ai_undo', baseVersionId: v })
+        if (!res.ok) return { ok: false, error: data.error ?? `Undo failed (${res.status}).` }
+        const d = data as SaveResult
+        applyNodes(d.nodes ?? {}, d.versionId, null)
+        post({ type: 'select', oid: null })
+        setSavedNote(`Undone — draft v${d.versionNo}`)
+        onSaved(d.versionNo)
+        if (d.sessionLost) await start()
+        return { ok: true, data: d }
+      })
+      setUndoVersion(null)
+      setAskResult(r.ok ? { ok: true, text: 'Undone — back to how it was before.' } : { ok: false, text: r.error })
+    } catch {
+      setAskResult({ ok: false, text: 'Undo failed — check your connection.' })
+    } finally {
+      setUndoBusy(false)
+    }
+  }
+
+  // Widen the selection to the enclosing element (e.g. from a photo to its frame or section).
+  function selectParent() {
+    const up = parentOid
+    if (!up || !nodesRef.current[up]) return
+    selectedRef.current = up
+    setSelected(up)
+    setAskResult(null)
+    post({ type: 'select', oid: up, report: true })
   }
 
   async function insertImage(file: File, position: 'after' | 'inside') {
@@ -476,6 +530,10 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
               result={askResult}
               onSubmit={askQuante}
               onClose={() => setAskHidden(true)}
+              onParent={parentOid && nodes[parentOid] ? selectParent : null}
+              parentTag={parentOid ? nodes[parentOid]?.tag ?? null : null}
+              onUndo={undoVersion && !askBusySince ? () => void undoAsk() : null}
+              undoBusy={undoBusy}
             />
           ) : null}
           {phase !== 'ready' || !url ? (
@@ -518,6 +576,9 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
                   <p style={{ fontSize: 13, color: 'var(--q-fg)', margin: 0, fontFamily: 'var(--q-mono)' }}>&lt;{node.tag}&gt;</p>
                   <p style={{ fontSize: 10, color: 'var(--q-fg4)', margin: 0, fontFamily: 'var(--q-mono)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{fileLabel}</p>
                   <span style={{ flex: 1 }} />
+                  {parentOid && nodes[parentOid] && (
+                    <button onClick={selectParent} title={`Select the element around it (<${nodes[parentOid].tag}>) — e.g. the whole frame, card or section`} style={{ ...btn, padding: '3px 6px', color: 'var(--q-fg3)' }}><ArrowUp size={11} /> Parent</button>
+                  )}
                   <button onClick={() => { applyNodes(nodesRef.current, versionIdRef.current, null); post({ type: 'select', oid: null }) }} title="Deselect" style={{ ...btn, padding: '3px 5px', color: 'var(--q-fg3)' }}><X size={11} /></button>
                 </div>
                 {(node.repeated || selectedCount > 1) && (
@@ -596,7 +657,7 @@ function Elapsed() {
  * "Ask Quante" — a small chat box next to the selected element. Whatever the merchant
  * writes is done to that element by the AI (1 credit, refunded when it fails).
  */
-function AskQuante({ tag, anchor, area, busySince, result, onSubmit, onClose }: {
+function AskQuante({ tag, anchor, area, busySince, result, onSubmit, onClose, onParent, parentTag, onUndo, undoBusy }: {
   tag: string
   /** Selected element in preview-area coordinates (null = not visible). */
   anchor: { left: number; top: number; bottom: number } | null
@@ -605,11 +666,17 @@ function AskQuante({ tag, anchor, area, busySince, result, onSubmit, onClose }: 
   result: { ok: boolean; text: string } | null
   onSubmit: (instruction: string) => Promise<boolean>
   onClose: () => void
+  /** Widen the selection to the enclosing element (null = none). */
+  onParent: (() => void) | null
+  parentTag: string | null
+  /** Undo the last change (null = nothing to undo). */
+  onUndo: (() => void) | null
+  undoBusy: boolean
 }) {
   const [text, setText] = useState('')
   const busy = busySince !== null
   const W = Math.min(360, Math.max(240, area.w - 16))
-  const H = result ? 172 : 124
+  const H = result ? 196 : 124
   let left = anchor ? anchor.left : area.w / 2 - W / 2
   left = Math.max(8, Math.min(left, area.w - W - 8))
   let top = anchor ? anchor.bottom + 8 : area.h - H - 12
@@ -626,6 +693,9 @@ function AskQuante({ tag, anchor, area, busySince, result, onSubmit, onClose }: 
         <Sparkles size={12} style={{ color: 'var(--q-acc-text)' }} />
         <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--q-fg)' }}>Ask Quante</span>
         <span style={{ fontSize: 10, color: 'var(--q-fg4)', fontFamily: 'var(--q-mono)' }}>&lt;{tag}&gt;</span>
+        {onParent && !busy && (
+          <button onClick={onParent} title={`Select the element around it${parentTag ? ` (<${parentTag}>)` : ''} — e.g. the whole frame or section`} style={{ ...btn, padding: '2px 6px', fontSize: 10, color: 'var(--q-fg3)' }}><ArrowUp size={10} /> Parent</button>
+        )}
         <span style={{ flex: 1 }} />
         <button onClick={onClose} title="Hide (comes back when you select another element)" style={{ background: 'none', border: 'none', padding: 2, cursor: 'pointer', color: 'var(--q-fg3)', display: 'flex' }}><X size={12} /></button>
       </div>
@@ -639,7 +709,7 @@ function AskQuante({ tag, anchor, area, busySince, result, onSubmit, onClose }: 
         rows={2}
         maxLength={2000}
         disabled={busy}
-        placeholder="What should change here? e.g. make it bigger and gold · add a “Sale” badge · change the price to 299 Kč · turn this into 3 columns"
+        placeholder="What should change? Quante sees the whole store — e.g. the photo doesn't fill the frame · make this section slide in slower · swap this for a 3-column product grid · change the price to 299 Kč"
         style={{ ...input, fontSize: 12, resize: 'none', opacity: busy ? 0.6 : 1 }}
       />
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -651,11 +721,19 @@ function AskQuante({ tag, anchor, area, busySince, result, onSubmit, onClose }: 
         ) : (
           <span style={{ fontSize: 10, color: 'var(--q-fg4)' }}>Enter to send · Shift+Enter new line · 1 credit</span>
         )}
+        {!busy && !result && onUndo && (
+          <button onClick={onUndo} disabled={undoBusy} title="Put the store back to how it was before the last Quante change" style={{ ...btn, padding: '4px 8px', opacity: undoBusy ? 0.5 : 1 }}><RotateCcw size={10} /> Undo</button>
+        )}
         <span style={{ flex: 1 }} />
         <button onClick={() => void submit()} disabled={!ready} style={{ ...btn, padding: '4px 10px', borderColor: 'rgb(var(--q-acc-rgb) / .45)', color: 'var(--q-acc-text)', opacity: ready ? 1 : 0.4 }}><Sparkles size={11} /> Do it</button>
       </div>
       {result && (
-        <p style={{ margin: 0, fontSize: 11, lineHeight: 1.5, color: result.ok ? 'var(--q-ok-text)' : 'var(--q-danger-text)', maxHeight: 60, overflowY: 'auto' }}>{result.text}</p>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+          <p style={{ flex: 1, margin: 0, fontSize: 11, lineHeight: 1.5, color: result.ok ? 'var(--q-ok-text)' : 'var(--q-danger-text)', maxHeight: 72, overflowY: 'auto' }}>{result.text}</p>
+          {onUndo && (
+            <button onClick={onUndo} disabled={undoBusy} title="Put the store back to how it was before this change" style={{ ...btn, padding: '3px 8px', flexShrink: 0, opacity: undoBusy ? 0.5 : 1 }}><RotateCcw size={10} /> {undoBusy ? 'Undoing…' : 'Undo'}</button>
+          )}
+        </div>
       )}
     </div>
   )
