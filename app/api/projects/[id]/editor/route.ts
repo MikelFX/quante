@@ -8,10 +8,12 @@
 //   ai         → { oid, tag, mode: after|inside|replace, instruction, baseVersionId }:
 //                the model writes a validated snippet (lib/editor/ai.ts); 1 credit,
 //                refunded on failure; then saved like an edit
-//   ai_edit    → { oid, tag, instruction, path, baseVersionId }: "Ask Quante" about the clicked
-//                element — a real code edit (element, its file or data files), safety-
-//                filtered, compile-checked in the sandbox, then saved; 1 credit, refunded
-//                on any failure
+//   ai_edit    → { oid, tag, instruction, path, click, baseVersionId }: "Ask Quante" about the
+//                clicked element (v2 2026-12-08) — the model sees the whole store + what the
+//                merchant sees (click = the bridge's rendered layout + render path), answers
+//                find → replace edits; safety-filtered, compile-checked in the sandbox, up to
+//                two repair rounds, saved as its own version; 1 credit, refunded on failure
+//   ai_undo    → { baseVersionId }: puts back the version before the last ai_edit
 //   save_block → { oid, tag, name, baseVersionId }: saves the selected (static) element to
 //                the user's "My elements" (lib/editor/blocks.ts); inserting one later is
 //                an ordinary 'edit' insert op, validated again
@@ -30,11 +32,11 @@ import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { getOwnedProject } from '@/lib/auth/project'
 import { rateLimit } from '@/lib/rate-limit'
-import { filterAiStoreFiles } from '@/lib/store-template/build'
-import { applyEditorOp, editorFileKeys, elementRange, elementSource, instrumentFiles, parsesCleanly, type EditorNode, type EditorOp } from '@/lib/editor/oid'
-import { indentSnippet } from '@/lib/editor/snippet'
+import { EDITABLE_SCAFFOLD_FILES, PLATFORM_LOCKED_FILES, filterAiStoreFiles, isAllowedStorePath } from '@/lib/store-template/build'
+import { applyEditorOp, editorFileKeys, elementSource, instrumentFiles, parsesCleanly, type EditorNode, type EditorOp } from '@/lib/editor/oid'
 import { withTokenClasses } from '@/lib/store-template/style-codemod'
-import { editElementWithAi, generateEditorSnippet } from '@/lib/editor/ai'
+import { askElementEdit, elementEditFirstMessage, generateEditorSnippet } from '@/lib/editor/ai'
+import { buildElementEditPrompt, importersOf, orderStoreFiles, pagesToCheck, runElementEdit, sanitizeClickContext, type ClickContext } from '@/lib/editor/element-edit'
 import { BlocksUnavailableError, normalizeBlockName, saveBlock } from '@/lib/editor/blocks'
 import { debitCredits, refundDebit } from '@/lib/credits'
 import { isAgencyUser } from '@/lib/tier'
@@ -157,7 +159,7 @@ export async function POST(request: Request, { params }: Params) {
       return NextResponse.json({ error: 'Too many builds — try again in a few minutes.' }, { status: 429 })
     }
     const latest = await loadLatest(project.id)
-    if (!latest || latest.prompt !== VISUAL_EDIT_PROMPT) return NextResponse.json({ built: false, reason: 'no_visual_edits' })
+    if (!latest || !isVisualEditPrompt(latest.prompt)) return NextResponse.json({ built: false, reason: 'no_visual_edits' })
     const { count } = await supabaseAdmin
       .from('deployments').select('id', { count: 'exact', head: true }).eq('code_version_id', latest.id)
     if ((count ?? 0) > 0) return NextResponse.json({ built: false, reason: 'already_built' })
@@ -192,7 +194,19 @@ export async function POST(request: Request, { params }: Params) {
     if (body?.baseVersionId !== latest.id) {
       return NextResponse.json({ error: 'The store changed (e.g. a chat edit) — the editor will reload.', code: 'stale' }, { status: 409 })
     }
-    return handleAiEdit({ projectId: project.id, userId, latest, oid, tag, instruction, path })
+    return handleAiEdit({ projectId: project.id, userId, latest, oid, tag, instruction, path, click: sanitizeClickContext(body?.click) })
+  }
+
+  if (action === 'ai_undo') {
+    if (!rateLimit(`editor-edit:${userId}`, 240, 10 * 60 * 1000).allowed) {
+      return NextResponse.json({ error: 'Too many edits — slow down a little.' }, { status: 429 })
+    }
+    const latest = await loadLatest(project.id)
+    if (!latest) return NextResponse.json({ error: 'No generated store found.' }, { status: 404 })
+    if (body?.baseVersionId !== latest.id) {
+      return NextResponse.json({ error: 'The store changed since that change — undo is no longer possible here.', code: 'not_undoable' }, { status: 409 })
+    }
+    return handleAiUndo(project.id, userId, latest)
   }
 
   if (action === 'save_block') {
@@ -302,18 +316,21 @@ export async function POST(request: Request, { params }: Params) {
  * Saves files as the draft "Visual edits" version: updated in place while that version
  * has never been built, otherwise a new version.
  */
-async function saveDraft(projectId: string, userId: string, latest: VersionRow, files: CodeVersionFiles): Promise<{ ok: true; versionId: string; versionNo: number } | { ok: false; res: NextResponse }> {
+async function saveDraft(
+  projectId: string, userId: string, latest: VersionRow, files: CodeVersionFiles,
+  opts: { prompt?: string; forceNew?: boolean } = {},
+): Promise<{ ok: true; versionId: string; versionNo: number } | { ok: false; res: NextResponse }> {
   const { count: builds } = await supabaseAdmin
     .from('deployments').select('id', { count: 'exact', head: true }).eq('code_version_id', latest.id)
   let versionId = latest.id
   let versionNo = latest.version_no
-  if (latest.prompt === VISUAL_EDIT_PROMPT && (builds ?? 0) === 0) {
+  if (!opts.forceNew && latest.prompt === VISUAL_EDIT_PROMPT && (builds ?? 0) === 0) {
     const { error } = await supabaseAdmin.from('code_versions').update({ files }).eq('id', latest.id)
     if (error) return { ok: false, res: NextResponse.json({ error: 'Failed to save the edit.' }, { status: 500 }) }
   } else {
     const { data: row, error } = await supabaseAdmin
       .from('code_versions')
-      .insert({ project_id: projectId, user_id: userId, version_no: latest.version_no + 1, files, prompt: VISUAL_EDIT_PROMPT })
+      .insert({ project_id: projectId, user_id: userId, version_no: latest.version_no + 1, files, prompt: opts.prompt ?? VISUAL_EDIT_PROMPT })
       .select('id, version_no')
       .single()
     if (error || !row) {
@@ -372,17 +389,23 @@ async function applyAndSave(opts: {
   }
 }
 
-// Paths "Ask Quante" may write besides the element's own file: the data files it was shown
-// (passed in `context`) and NEW components.
-const NEW_COMPONENT_RE = /^components\/store\/[A-Za-z0-9_-]+\.tsx$/
-const DATA_CONTEXT_FILES = ['data/config.ts', 'data/products.ts']
-const MAX_CONTEXT_CHARS = 60_000
+// "Ask Quante" v2 (2026-12-08): the model sees the whole store (the merchant's own files +
+// the editable scaffold UI), may change any of them and create new ones; the platform-locked
+// files stay locked (filterAiStoreFiles). An AI edit is always its own version (prompt
+// AI_EDIT_PROMPT), so "Undo" can restore the version before it.
+const AI_EDIT_PROMPT = 'Visual edits · AI'
+const AI_EDIT_BUDGET_MS = 280_000
+
+function isVisualEditPrompt(p: string | null): boolean {
+  return p === VISUAL_EDIT_PROMPT || p === AI_EDIT_PROMPT
+}
 
 /**
- * "Ask Quante" on a clicked element: the model edits the element (or its file / the data
- * files), the result passes the store-file safety filter, is written into the sandbox and
- * must compile there — otherwise it is reverted and the credit refunded. Only then is it
- * saved as the draft version.
+ * "Ask Quante" on a clicked element: the model edits whatever makes the visible result
+ * match the request; every answer is applied to the clean source, safety-filtered, written
+ * into the sandbox and must compile there — otherwise the sandbox is put back and the model
+ * gets up to two repair rounds. Only a verified change is saved (as its own draft
+ * version); a failure refunds the credit.
  */
 async function handleAiEdit(opts: {
   projectId: string
@@ -392,17 +415,16 @@ async function handleAiEdit(opts: {
   tag: string
   instruction: string
   path: string
+  click: ClickContext | null
 }): Promise<NextResponse> {
-  const { projectId, userId, latest, oid, tag, instruction, path } = opts
+  const startedAt = Date.now()
+  const { projectId, userId, latest, oid, tag, instruction, path, click } = opts
   const { text } = cleanStoreFiles(latest.files)
   const before = instrumentFiles(text)
   const current = before.nodes[oid] ?? null
   if (!current || current.tag !== tag) {
     return NextResponse.json({ error: 'That element changed meanwhile — the editor will reload.', code: 'stale' }, { status: 409 })
   }
-  const source = text[current.file]
-  const range = elementRange(current.file, source, current.index)
-  if (!range) return NextResponse.json({ error: 'That element could not be read.' }, { status: 422 })
 
   let refund: (() => Promise<unknown>) | null = null
   if (!(await isAgencyUser(userId))) {
@@ -420,103 +442,147 @@ async function handleAiEdit(opts: {
     return NextResponse.json({ error: refund ? `${error} Your credit was refunded.` : error, code }, { status })
   }
 
-  const context: Record<string, string> = {}
-  for (const p of DATA_CONTEXT_FILES) {
-    if (p !== current.file && text[p] && text[p].length <= MAX_CONTEXT_CHARS) context[p] = text[p]
-  }
-  const lineOf = (offset: number) => source.slice(0, offset).split('\n').length
+  // What the model sees: everything the merchant owns + the editable scaffold UI, the
+  // clicked element's file and its render path first.
+  const scaffoldUi = new Set(EDITABLE_SCAFFOLD_FILES)
+  const visible = (p: string) => !PLATFORM_LOCKED_FILES.has(p) && isAllowedStorePath(p) && (p in latest.files || scaffoldUi.has(p) || p === current.file)
+  const pathFiles = (click?.ancestors ?? []).map((a) => before.nodes[a]?.file).filter((f): f is string => !!f)
+  const insideFiles = (click?.tree ?? []).map((t) => (t.oid ? before.nodes[t.oid]?.file : undefined)).filter((f): f is string => !!f)
+  const priority = [...new Set([current.file, ...insideFiles, ...pathFiles, ...importersOf(current.file, text)])]
+  const { shown, omitted } = orderStoreFiles({ text, visible, priority })
+  const shownSet = new Set(shown.map((f) => f.path))
+  const parts = buildElementEditPrompt({
+    instruction, nodes: before.nodes, text, oid, click, shown, omitted,
+    locked: [...PLATFORM_LOCKED_FILES].filter((p) => p in text).sort(),
+  })
+  // Existing files only when shown; new files anywhere a store file may live.
+  const canWrite = (p: string, exists: boolean) =>
+    exists ? shownSet.has(p) : (isAllowedStorePath(p) && !PLATFORM_LOCKED_FILES.has(p) && !p.startsWith('lib/'))
 
-  let gen: Awaited<ReturnType<typeof editElementWithAi>>
+  // Verify = safety filter + write into the sandbox + compile check; anything wrong puts
+  // the sandbox back and goes to the model as a repair note.
+  type Accepted = { files: Record<string, string>; after: ReturnType<typeof instrumentFiles>; nextText: Record<string, string>; reverts: SandboxFile[] }
+  const state: { accepted: Accepted | null; sessionGone: boolean } = { accepted: null, sessionGone: false }
+  const verify = async (changed: Record<string, string>): Promise<string | null> => {
+    for (const [p, content] of Object.entries(changed)) {
+      if (!parsesCleanly(p, content)) return `${p}: syntax error — the file does not parse`
+    }
+    const filtered = filterAiStoreFiles(withTokenClasses(changed))
+    if (filtered.dropped.length > 0) {
+      return filtered.dropped.map((d) => `${d.path}: rejected by the store safety check (${d.reason})`).join('\n')
+    }
+    const nextText = { ...text, ...filtered.files }
+    const after = instrumentFiles(nextText)
+    const writes: SandboxFile[] = []
+    const reverts: SandboxFile[] = []
+    for (const p of Object.keys(nextText)) {
+      const now = after.files[p] ?? nextText[p]
+      const was = p in text ? (before.files[p] ?? text[p]) : null
+      if (now === was) continue
+      writes.push({ path: p, content: now })
+      if (was !== null) reverts.push({ path: p, content: was })
+    }
+    let written = false
+    try {
+      written = await writeEditorFiles(projectId, writes)
+    } catch (err) {
+      console.warn('[editor] ai_edit sandbox write failed:', err)
+    }
+    if (!written) { state.sessionGone = true; return null }
+    for (const page of pagesToCheck(path, Object.keys(filtered.files))) {
+      const check = await checkEditorPage(projectId, page)
+      if (!check.ok) {
+        await writeEditorFiles(projectId, reverts).catch(() => false)
+        return `The page ${page} no longer compiles / renders after your change:\n${(check.log ?? '').slice(0, 4000)}`
+      }
+    }
+    state.accepted = { files: filtered.files, after, nextText, reverts }
+    return null
+  }
+
+  let outcome: Awaited<ReturnType<typeof runElementEdit>>
   try {
-    gen = await editElementWithAi({
-      instruction,
-      filePath: current.file,
-      fileSource: source,
-      elementSource: source.slice(range.start, range.end),
-      startLine: lineOf(range.start),
-      endLine: lineOf(range.end),
-      context,
-      allPaths: Object.keys(text),
+    outcome = await runElementEdit({
+      first: elementEditFirstMessage(parts),
+      text,
+      canWrite,
+      ask: (messages) => askElementEdit(messages, AI_EDIT_BUDGET_MS - (Date.now() - startedAt) - 15_000),
+      verify,
+      timeLeft: () => AI_EDIT_BUDGET_MS - (Date.now() - startedAt),
+      minRepairMs: 75_000,
     })
   } catch (err) {
     console.error('[editor] ai_edit failed:', err)
     return fail('Quante could not finish the change.', 502)
   }
-  if (!gen.ok) return fail(gen.error)
-
-  // Assemble the changed files (allowed paths only).
-  const changed: Record<string, string> = {}
-  if (gen.element && !(current.file in gen.files)) {
-    const lineStart = source.lastIndexOf('\n', range.start - 1) + 1
-    const indent = source.slice(lineStart, range.start).match(/^\s*/)?.[0] ?? ''
-    changed[current.file] = source.slice(0, range.start) + indentSnippet(gen.element, indent) + source.slice(range.end)
-  }
-  for (const [p, content] of Object.entries(gen.files)) {
-    if (p === current.file || p in context || (!(p in text) && NEW_COMPONENT_RE.test(p))) changed[p] = content
-    else console.warn('[editor] ai_edit ignored a file it may not write:', p)
-  }
-  for (const [p, content] of Object.entries(changed)) {
-    if (content === text[p]) delete changed[p]
-    else if (!parsesCleanly(p, content)) return fail('Quante made a syntax error, so nothing was changed.')
-  }
-  if (Object.keys(changed).length === 0) {
+  if (state.sessionGone) return fail('The editor session ended — it will restart; then try again.', 409, 'stale')
+  if (!outcome.ok) return fail(outcome.error)
+  const done = state.accepted
+  if (outcome.changed === null || !done) {
     // Nothing to apply (e.g. the request was impossible here) — the reply explains why.
     await refund?.()
-    return NextResponse.json({ reply: gen.reply, unchanged: true })
+    return NextResponse.json({ reply: outcome.reply, unchanged: true })
   }
 
-  const filtered = filterAiStoreFiles(withTokenClasses(changed))
-  if (Object.keys(filtered.files).length === 0) {
-    return fail(`The change failed the store safety checks (${filtered.dropped.map((d) => d.reason).join('; ') || 'safety check'}).`)
-  }
-  const warning = filtered.dropped.length > 0
-    ? `Part of the change was not applied (${filtered.dropped.map((d) => d.path).join(', ')} failed the safety checks).`
-    : null
-
-  // Write into the sandbox — every file whose instrumented copy changed (a new file shifts
-  // the oid keys of the others) — and make sure the page still compiles.
-  const nextText = { ...text, ...filtered.files }
-  const after = instrumentFiles(nextText)
-  const writes: SandboxFile[] = []
-  const reverts: SandboxFile[] = []
-  for (const p of Object.keys(nextText)) {
-    const now = after.files[p] ?? nextText[p]
-    const was = p in text ? (before.files[p] ?? text[p]) : null
-    if (now === was) continue
-    writes.push({ path: p, content: now })
-    if (was !== null) reverts.push({ path: p, content: was })
-  }
-  let written = false
-  try {
-    written = await writeEditorFiles(projectId, writes)
-  } catch (err) {
-    console.warn('[editor] ai_edit sandbox write failed:', err)
-  }
-  if (!written) return fail('The editor session ended — it will restart; then try again.', 409, 'stale')
-  const check = await checkEditorPage(projectId, path)
-  if (!check.ok) {
-    console.warn('[editor] ai_edit did not compile, reverting:', check.log)
-    await writeEditorFiles(projectId, reverts).catch(() => false)
-    return fail("Quante's change didn't compile, so it was undone. Try describing it differently.")
-  }
-
-  const merged = filterAiStoreFiles({ ...latest.files, ...filtered.files })
-  const saved = await saveDraft(projectId, userId, latest, merged.files)
+  const merged = filterAiStoreFiles({ ...latest.files, ...done.files })
+  const saved = await saveDraft(projectId, userId, latest, merged.files, { prompt: AI_EDIT_PROMPT, forceNew: true })
   if (!saved.ok) {
-    await writeEditorFiles(projectId, reverts).catch(() => false)
+    await writeEditorFiles(projectId, done.reverts).catch(() => false)
     await refund?.()
     return saved.res
   }
 
-  const newKey = editorFileKeys(Object.keys(nextText)).get(current.file)
+  const newKey = editorFileKeys(Object.keys(done.nextText)).get(current.file)
   const candidate = newKey !== undefined ? `${newKey}.${current.index.toString(36)}` : null
   return NextResponse.json({
     versionId: saved.versionId,
     versionNo: saved.versionNo,
-    nodes: after.nodes,
-    selectOid: candidate && after.nodes[candidate]?.tag === current.tag ? candidate : null,
-    reply: gen.reply,
-    warning,
+    nodes: done.after.nodes,
+    selectOid: candidate && done.after.nodes[candidate]?.tag === current.tag ? candidate : null,
+    reply: outcome.reply,
+    changedFiles: Object.keys(done.files).sort(),
+    undoable: true,
+    rounds: outcome.rounds,
     sessionLost: false,
   })
+}
+
+/**
+ * Undo the last "Ask Quante" change: allowed while it is still the newest version; the
+ * version before it is saved again as a new draft version (history stays append-only)
+ * and the sandbox gets the old files back.
+ */
+async function handleAiUndo(projectId: string, userId: string, latest: VersionRow): Promise<NextResponse> {
+  if (latest.prompt !== AI_EDIT_PROMPT) {
+    return NextResponse.json({ error: 'Undo is only possible right after a Quante change.', code: 'not_undoable' }, { status: 409 })
+  }
+  const { data: prev } = await supabaseAdmin
+    .from('code_versions')
+    .select('id, version_no, files, prompt')
+    .eq('project_id', projectId)
+    .lt('version_no', latest.version_no)
+    .order('version_no', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  if (!prev) return NextResponse.json({ error: 'There is no earlier version to go back to.' }, { status: 404 })
+  const previous = prev as VersionRow
+  const saved = await saveDraft(projectId, userId, latest, previous.files, { prompt: VISUAL_EDIT_PROMPT, forceNew: true })
+  if (!saved.ok) return saved.res
+
+  const now = cleanStoreFiles(latest.files).text
+  const back = cleanStoreFiles(previous.files).text
+  const nowI = instrumentFiles(now).files
+  const backI = instrumentFiles(back)
+  const writes: SandboxFile[] = []
+  for (const p of Object.keys(back)) {
+    const content = backI.files[p] ?? back[p]
+    if ((nowI[p] ?? now[p]) !== content) writes.push({ path: p, content })
+  }
+  let sessionLost = false
+  try {
+    sessionLost = !(await writeEditorFiles(projectId, writes))
+  } catch {
+    sessionLost = true
+  }
+  return NextResponse.json({ versionId: saved.versionId, versionNo: saved.versionNo, nodes: backI.nodes, selectOid: null, sessionLost, reply: 'Undone — the store is back to how it was before the change.' })
 }

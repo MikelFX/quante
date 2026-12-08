@@ -17,6 +17,7 @@ export const MODELS = {
   generation: process.env.GENERATION_MODEL ?? 'claude-opus-5-5', // whole-store generation (+ QAds)
   fallback:   'claude-opus-4-7',   // generation retry on refusal / hard API error
   iteration:  'claude-opus-5-5',   // chat edits, visual-editor AI, sections, components, vision
+  visualEdit: 'claude-opus-5-5',   // Studio → Edit: "Ask Quante" on a clicked element (owner 2026-12-08)
   intake:     'claude-sonnet-4-6', // intake questionnaire, insights, changelog drafts
   fix:        'claude-opus-4-7',   // build-error auto-fix
   publicAssistant: 'claude-haiku-4-5', // Qgent on the AssetraDigital website (cheap, capped per month)
