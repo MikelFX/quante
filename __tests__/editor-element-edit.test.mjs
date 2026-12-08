@@ -254,6 +254,15 @@ test('the bridge reports what the merchant sees with every selection', () => {
   assert.deepEqual(E.CLICK_STYLE_PROPS, B.CLICK_STYLE_PROPS)
 })
 
+test('the hover outline follows its element and never sticks after a tap', () => {
+  const src = B.editorBridgeSource(['https://quantecode.com'])
+  // set only from a real mouse, placed by the per-frame follow loop (scroll / resize)
+  assert.match(src, /e\.pointerType !== 'mouse'\) \{ touchUntil = Date\.now\(\) \+ 800; hoverEl = null/)
+  assert.match(src, /Date\.now\(\) < touchUntil\) \{ hoverEl = null; return \}/)
+  assert.match(src, /const follow = \(\) => \{[\s\S]*place\(hover, h\)[\s\S]*requestAnimationFrame\(follow\)/)
+  assert.equal((src.match(/place\(hover, /g) || []).length, 1, 'hover is placed only in the follow loop')
+})
+
 test('wiring: Opus 5.5 for Edit, whole store, repair, undo, click context', () => {
   assert.match(read('lib/claude.ts'), /visualEdit: 'claude-opus-5-5'/)
   const ai = read('lib/editor/ai.ts')

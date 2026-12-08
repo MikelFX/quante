@@ -200,6 +200,9 @@ export function EditorBridge() {
     const find = (oid: string | null): Element | null => all(oid)[0] ?? null
     // The copy the merchant actually clicked (a repeated element has several).
     let clickedEl: Element | null = null
+    // What the mouse is over (followed every frame); never set from touch.
+    let hoverEl: Element | null = null
+    let touchUntil = 0
     const report = (type: string, oid: string | null) => {
       const copies = all(oid)
       const el = clickedEl && copies.includes(clickedEl as HTMLElement) ? clickedEl : copies[0] ?? null
@@ -262,11 +265,22 @@ export function EditorBridge() {
       const s = window.getSelection()
       s?.removeAllRanges()
       s?.addRange(range)
-      place(hover, null)
+      hoverEl = null
     }
 
-    const onMove = (e: MouseEvent) => { if (editMode && !editing) place(hover, target(e.target)) }
-    const onLeave = () => place(hover, null)
+    // The hover outline follows its element every frame (scroll, resize, animations) like
+    // the selection does. Touch has no hover: a tap's compatibility mousemove would leave a
+    // dashed box stuck where the finger was while the page scrolls away under it.
+    const onPointer = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') { touchUntil = Date.now() + 800; hoverEl = null }
+    }
+    const onMove = (e: MouseEvent) => {
+      if (!editMode || editing || Date.now() < touchUntil) { hoverEl = null; return }
+      hoverEl = target(e.target)
+    }
+    // Leaving an element only clears the outline when the mouse left the page; moving
+    // between elements (or the page scrolling under a resting cursor) sends mouseover next.
+    const onLeave = (e: MouseEvent) => { if (!e.relatedTarget) hoverEl = null }
     const onClick = (e: MouseEvent) => {
       if (!editMode) return
       if (editing && e.target instanceof Node && editing.contains(e.target)) return
@@ -302,7 +316,7 @@ export function EditorBridge() {
       const oid = typeof d.oid === 'string' ? d.oid : null
       if (d.type === 'mode') {
         editMode = d.edit === true
-        if (!editMode) { place(hover, null); if (editing) stopEditing(true) }
+        if (!editMode) { hoverEl = null; if (editing) stopEditing(true) }
       } else if (d.type === 'select') {
         // "Select parent": the Studio picks an enclosing element of the current selection —
         // keep to the same copy (the ancestor of the clicked element), then report it.
@@ -327,6 +341,9 @@ export function EditorBridge() {
     const follow = () => {
       const el = clickedEl && clickedEl.isConnected && clickedEl.getAttribute('data-oid') === selected ? clickedEl : find(selected)
       place(sel, el)
+      const h = hoverEl && hoverEl.isConnected && editMode && !editing && hoverEl !== el ? hoverEl : null
+      if (!h) hoverEl = null
+      place(hover, h)
       placeLabel(label, editing ? null : el, el ? el.tagName.toLowerCase() : '')
       // Where the selection is (the Studio places the "Ask Quante" box next to it).
       const r = el ? el.getBoundingClientRect() : null
@@ -343,7 +360,10 @@ export function EditorBridge() {
       if (location.pathname !== lastPath) { lastPath = location.pathname; selected = null; post({ type: 'ready', path: lastPath }) }
     }, 500)
 
+    document.addEventListener('pointerdown', onPointer, true)
+    document.addEventListener('pointermove', onPointer, true)
     document.addEventListener('mousemove', onMove, true)
+    document.addEventListener('mouseover', onMove, true)
     document.addEventListener('mouseleave', onLeave, true)
     document.addEventListener('click', onClick, true)
     document.addEventListener('dblclick', onDblClick, true)
@@ -356,7 +376,10 @@ export function EditorBridge() {
       cancelAnimationFrame(raf)
       window.clearInterval(pathTimer)
       restorePreview()
+      document.removeEventListener('pointerdown', onPointer, true)
+      document.removeEventListener('pointermove', onPointer, true)
       document.removeEventListener('mousemove', onMove, true)
+      document.removeEventListener('mouseover', onMove, true)
       document.removeEventListener('mouseleave', onLeave, true)
       document.removeEventListener('click', onClick, true)
       document.removeEventListener('dblclick', onDblClick, true)
