@@ -1,5 +1,6 @@
 import { SectionTitle, Sub, delay } from '@ad/ui'
 import { quanteStartFor, type Locale } from '@/content/assetra/modules'
+import { freeNote, type FreeGoal } from '@/lib/free-credits'
 import { uiCopy } from './ui-copy'
 
 // /quante: "what do you want to do first?" — each card opens the app's onboarding (/start) with the
@@ -9,7 +10,7 @@ export function QuanteStart({ locale = 'cs' }: { locale?: Locale }) {
   const t = uiCopy(locale)
   return (
     <>
-      <SectionTitle>{s.title}</SectionTitle>
+      <SectionTitle liquid={false}>{s.title}</SectionTitle>
       <Sub>{s.sub}</Sub>
       <div className="qst">
         {s.goals.map((g, i) => (
@@ -17,6 +18,7 @@ export function QuanteStart({ locale = 'cs' }: { locale?: Locale }) {
             <span className="qst-mod">{g.module}</span>
             <h3>{g.title}</h3>
             <p>{g.text}</p>
+            <p className="qst-free">{freeNote(g.goal as FreeGoal, locale)}</p>
             <span className="qst-go">{t.go}<span className="qst-ar" aria-hidden="true">→</span></span>
           </a>
         ))}

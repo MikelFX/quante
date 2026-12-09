@@ -89,6 +89,9 @@ test('saved record and when the dashboard sends an account to /start', () => {
   assert.equal(M.startStep({ persona: null, goal: 'ads' }), 0)
   assert.equal(M.startStep({ persona: 'agency', goal: null }), 1)
   assert.equal(M.startStep({ persona: 'agency', goal: 'scan' }), 2)
+  // a brief handed over from the website's hero opens on the brief itself
+  assert.equal(M.startStep({ persona: null, goal: 'new' }, true), 2)
+  assert.equal(M.startStep({ persona: null, goal: 'ads' }, true), 0)
 })
 
 test('the modules read the hand-offs the wizard writes', () => {
@@ -120,4 +123,16 @@ test('quantecode.com/ is the Quante overview, the wizard is linked from it (owne
   // the overview (Czech quantecode.com/ and English /en) is QuanteOverview
   assert.match(src('app/(site)/(quante)/quante/page.tsx'), /<QuanteOverview \/>/)
   assert.match(src('app/(site)/_components/quante/QuanteOverview.tsx'), /quanteApp\.start/)
+})
+
+test('a brief from a link is plain capped text', () => {
+  assert.equal(M.asBrief('  Ručně točenou keramiku\r\npro klidný domov  '), 'Ručně točenou keramiku\npro klidný domov')
+  assert.equal(M.asBrief('a\u0000b\u0007c'), 'abc')
+  assert.equal(M.asBrief(['x']), '')
+  assert.equal(M.asBrief(undefined), '')
+  assert.equal(M.asBrief('x'.repeat(5000)).length, M.LIMITS.brief)
+  // it lands in the wizard's own field and goes on like a typed one
+  const d = M.destination({ ...M.EMPTY, goal: 'new', storeBrief: M.asBrief(' keramika pro klidný domov ') })
+  assert.equal(d.href, '/new')
+  assert.deepEqual(d.drafts, [{ key: M.NEW_DRAFT_KEY, value: 'keramika pro klidný domov' }])
 })

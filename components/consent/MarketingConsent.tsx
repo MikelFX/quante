@@ -15,10 +15,15 @@ import {
 } from '@/lib/marketing-pixel'
 
 /**
- * Consent bar + the ChatGPT Ads pixel (lib/marketing-pixel.ts). Mounted once in the root layout so it
+ * Consent panel + the ChatGPT Ads pixel (lib/marketing-pixel.ts). Mounted once in the root layout so it
  * survives client navigation (next/script with an id runs once per page load). On assetradigital.agency,
  * previews and localhost it renders nothing; on quantecode.com it asks once, and the pixel loads only
  * after „Allow marketing“. Withdrawing consent tells the SDK at once and it is not loaded again.
+ *
+ * A small panel in the bottom-right corner (owner 2026-12-09: the bar across the bottom covered the
+ * hero's sign-up button and the free-credits chips, exactly for new visitors); on phones a slim
+ * strip with a one-line question. Styles: `.q-cc` in app/globals.css. Both choices are the same
+ * size and weight (no dark pattern).
  */
 
 const CHANGED = CONSENT_CHANGED_EVENT
@@ -68,62 +73,20 @@ export function MarketingConsent() {
         <Script id="oai-pixel" strategy="afterInteractive" dangerouslySetInnerHTML={{ __html: pixelBootstrap() }} />
       )}
       {open && (
-        <div
-          role="dialog"
-          aria-label={t.label}
-          style={{
-            position: 'fixed',
-            left: 16,
-            right: 16,
-            bottom: 16,
-            margin: '0 auto',
-            maxWidth: 620,
-            zIndex: 10000,
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            gap: 12,
-            padding: '14px 16px',
-            background: 'var(--q-glass2)',
-            backdropFilter: 'blur(14px)',
-            WebkitBackdropFilter: 'blur(14px)',
-            border: '1px solid var(--q-glass-border)',
-            borderRadius: 14,
-            boxShadow: 'var(--q-shadow)',
-            color: 'var(--q-fg)',
-            fontFamily: 'var(--q-sans)',
-            fontSize: 13,
-            lineHeight: 1.55,
-          }}
-        >
-          <p style={{ flex: '1 1 260px', margin: 0, color: 'var(--q-fg2)' }}>
-            {t.text}{' '}
-            <a href="/cookies" style={{ color: 'var(--q-fg)', textDecoration: 'underline', textUnderlineOffset: 3 }}>
-              {t.more}
-            </a>
+        <div role="dialog" aria-label={t.label} className="q-cc">
+          <p className="q-cc-text">
+            <span className="q-cc-long">{t.text}</span>
+            <span className="q-cc-short">{t.short}</span>{' '}
+            <a href="/cookies">{t.more}</a>
           </p>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button type="button" onClick={() => choose(false)} style={btn(false)}>{t.reject}</button>
-            <button type="button" onClick={() => choose(true)} style={btn(true)}>{t.accept}</button>
+          <div className="q-cc-btns">
+            <button type="button" onClick={() => choose(false)} className="q-cc-btn">{t.reject}</button>
+            <button type="button" onClick={() => choose(true)} className="q-cc-btn q-cc-yes">{t.accept}</button>
           </div>
         </div>
       )}
     </>
   )
-}
-
-// Both choices look equally prominent (no dark pattern): same size, same weight.
-function btn(primary: boolean): React.CSSProperties {
-  return {
-    minHeight: 44,
-    padding: '0 16px',
-    borderRadius: 10,
-    border: '1px solid ' + (primary ? 'var(--q-acc)' : 'var(--q-line2)'),
-    background: primary ? 'var(--q-acc)' : 'transparent',
-    color: primary ? 'var(--q-acc-ink)' : 'var(--q-fg)',
-    font: '600 13px var(--q-sans)',
-    cursor: 'pointer',
-  }
 }
 
 /** Footer link that opens the consent bar again (rendered only where the bar exists). */

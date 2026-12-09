@@ -18,6 +18,7 @@ import { QadsGlassLight } from '../qads/QadsGlassLight'
 import { ParticleMode } from '@ad/ui/particles'
 import { QuanteBrand } from '@/components/shell/QuanteBrand'
 import { CREDIT_COSTS } from '@/lib/config'
+import { freeNote, type FreeGoal } from '@/lib/free-credits'
 import { quanteHref } from '@/lib/domains'
 import {
   EMPTY, LIMITS, PENDING_KEY, PENDING_MAX_AGE_MS, STEPS,
@@ -35,6 +36,8 @@ interface Props {
   stores: StartStore[]
   initialPersona: PersonaId | null
   initialGoal: GoalId | null
+  /** The store brief typed on the website (/start?goal=new&brief=…): the wizard opens on it, filled. */
+  initialBrief?: string
   /** Opened from a website link with the answers in the URL. */
   fromLink: boolean
   /** Back from sign-up: finish with the answers kept in localStorage. */
@@ -94,7 +97,8 @@ function readPending(): Answers | null {
       return null
     }
     const a = parseAnswers(p.answers)
-    return a.persona && a.goal ? a : null
+    // (a brief handed over from the website has a goal but no persona yet)
+    return a.goal ? a : null
   } catch {
     return null
   }
@@ -106,17 +110,18 @@ async function save(body: object) {
   } catch {}
 }
 
-export function StartClient({ signedIn, stores, initialPersona, initialGoal, fromLink, resume }: Props) {
+export function StartClient({ signedIn, stores, initialPersona, initialGoal, initialBrief = '', fromLink, resume }: Props) {
   const hasStore = stores.length > 0
   const usableGoal = initialGoal && goalsFor(initialPersona, hasStore).some((g) => g.id === initialGoal) ? initialGoal : null
   const [answers, setAnswers] = useState<Answers>(() => ({
     ...EMPTY,
     persona: initialPersona,
     goal: usableGoal,
+    storeBrief: usableGoal === 'new' ? initialBrief : '',
     projectId: stores.length === 1 ? stores[0].id : null,
   }))
   // A website link with answers jumps ahead; a plain visit (or "Guide me") starts at the top.
-  const [step, setStep] = useState(() => (fromLink ? startStep({ persona: initialPersona, goal: usableGoal }) : 0))
+  const [step, setStep] = useState(() => (fromLink ? startStep({ persona: initialPersona, goal: usableGoal }, !!initialBrief) : 0))
   const [going, setGoing] = useState<string | null>(null)
   const [urlTouched, setUrlTouched] = useState(false)
   const headRef = useRef<HTMLHeadingElement | null>(null)
@@ -245,7 +250,7 @@ export function StartClient({ signedIn, stores, initialPersona, initialGoal, fro
                     return (
                       <button key={g.id} type="button" className="qo-card" aria-pressed={answers.goal === g.id} onClick={() => pickGoal(g.id)}>
                         <span className="qo-ic" data-tone={g.id}><Icon aria-hidden="true" /></span>
-                        <span className="qo-tx"><b>{g.label}</b><small>{g.text}</small></span>
+                        <span className="qo-tx"><b>{g.label}</b><small>{g.text}</small><small className="qo-free">{freeNote(g.id as FreeGoal, 'en')}</small></span>
                         <span className="qo-mod">{g.module}</span>
                       </button>
                     )

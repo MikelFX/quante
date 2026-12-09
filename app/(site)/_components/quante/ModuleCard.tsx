@@ -5,11 +5,11 @@ import { ModuleVisual } from '../ModuleVisual'
 import { uiCopy } from './ui-copy'
 
 /** Product card of the design (animated mini-UI + name + tags), linking to the module page. */
-export function ModuleCard({ m, i, locale = 'cs' }: { m: QuanteModule; i: number; locale?: Locale }) {
+export function ModuleCard({ m, i, locale = 'cs', story = false }: { m: QuanteModule; i: number; locale?: Locale; story?: boolean }) {
   const t = uiCopy(locale)
   return (
     <article className="prod glass spot rv" style={delay(0.1 * ((i % 3) + 1))}>
-      <ModuleVisual slug={m.slug} locale={locale} />
+      <ModuleVisual slug={m.slug} locale={locale} story={story} />
       <div className="pb">
         <h3>{m.name}</h3>
         <p>{m.short}</p>

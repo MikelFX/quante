@@ -58,3 +58,9 @@
 @media (max-width: 640px) {
   .qb .qb-price { grid-template-columns: 1fr; }
 }
+
+/* "Agents at Quante" (QboxAgentNumbers.tsx): the public counters, moved here from the overview. */
+.qb .qb-stats4 { grid-template-columns: repeat(4, 1fr); margin: 12px 0; }
+.qb .qb-stats4 dd, .qb .qb-stats4 dt { margin: 0; }
+.qb .qb-agents a { overflow-wrap: anywhere; }
+@media (max-width: 720px) { .qb .qb-stats4 { grid-template-columns: repeat(2, 1fr); } }

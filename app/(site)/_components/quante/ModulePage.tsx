@@ -56,7 +56,7 @@ export function ModulePage({ m, locale = 'cs' }: { m: QuanteModule; locale?: Loc
       <InView className="sec">
         <div className="w">
           <SectionLabel num="01">{live ? t.whatItDoesLbl : t.whatItWillLbl}</SectionLabel>
-          <SectionTitle>{live ? t.whatItDoes : t.whatWeBuild}</SectionTitle>
+          <SectionTitle liquid={false}>{live ? t.whatItDoes : t.whatWeBuild}</SectionTitle>
           <div className="bento">
             {m.features.map((f, i) => (
               <Card key={f.title} className="w4" reveal delaySec={0.08 * ((i % 3) + 1)}>
@@ -72,7 +72,7 @@ export function ModulePage({ m, locale = 'cs' }: { m: QuanteModule; locale?: Loc
       <InView className="sec">
         <div className="w">
           <SectionLabel num="02">{t.connections}</SectionLabel>
-          <SectionTitle>{t.howItConnects}</SectionTitle>
+          <SectionTitle liquid={false}>{t.howItConnects}</SectionTitle>
           <div className="bento">
             {m.links.map((l, i) => {
               const to = moduleBySlug(l.to, locale)!
@@ -92,7 +92,7 @@ export function ModulePage({ m, locale = 'cs' }: { m: QuanteModule; locale?: Loc
         <InView className="sec">
           <div className="w">
             <SectionLabel num="03">{t.price}</SectionLabel>
-            <SectionTitle>{t.howMuch}</SectionTitle>
+            <SectionTitle liquid={false}>{t.howMuch}</SectionTitle>
             <ul className="plist">
               {costs.map((c) => <li key={c.label}><span className="n">{c.label}</span><i /><b>{c.value}</b></li>)}
             </ul>

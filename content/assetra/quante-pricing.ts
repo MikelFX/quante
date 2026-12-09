@@ -2,9 +2,10 @@
 // lib/credit-packs.ts (what Stripe sells), lib/config.ts (what each action debits, hosting,
 // Agency) and lib/qads/pricing.ts (Qads). Prices are USD, as Stripe charges them.
 
-import { AGENCY_ANNUAL_USD, AGENCY_BATCH_SIZE, AGENCY_FAIR_USE, AGENCY_MONTHLY_USD, CREDIT_COSTS, HOSTING_ANNUAL_USD, HOSTING_MONTHLY_USD, QSCAN_DAILY_SCANS, annualSavingsPercent } from '@/lib/config'
+import { AGENCY_ANNUAL_USD, AGENCY_BATCH_SIZE, AGENCY_FAIR_USE, AGENCY_MONTHLY_USD, CREDIT_COSTS, HOSTING_ANNUAL_USD, HOSTING_MONTHLY_USD, QSCAN_DAILY_SCANS, USD_CZK_APPROX, annualSavingsPercent } from '@/lib/config'
 import { CREDIT_PACKS, CREDIT_PROMO, packStandardCredits, type CreditPack } from '@/lib/credit-packs'
 import { QADS_GENERATOR_CREDIT_COSTS as QADS, TIKTOKER_LAUNCH, characterCredits, computeTiktokerCost } from '@/lib/qads/pricing'
+import { freeCredits } from '@/lib/free-credits'
 import type { ModuleSlug } from './modules'
 
 /** 1 kredit · 2–4 kredity · 5+ kreditů */
@@ -64,20 +65,34 @@ const credits = (n: number) => (n === 0 ? free : kredity(n))
 const videoExample = Math.ceil(QADS.videoPerSecond * 5)
 const videoLongest = Math.ceil(QADS.videoPerSecond * 30)
 
-// Qads Tiktoker: launch price (at cost) until TIKTOKER_LAUNCH.endsAt, then the regular one. Both
-// are written out with fixed dates, so this copy (and Qgent's knowledge built from it) never
-// changes by itself — the app charges whichever applies on the day (lib/qads/pricing.ts).
+// Qads Character: the regular price. The launch offer (at cost, TIKTOKER_LAUNCH) ended on its
+// fixed date, so the copy no longer mentions it (owner 2026-12-09: „propadlé datum“); the app
+// charges by the day anyway (lib/qads/pricing.ts). Priced at the first moment after the offer.
+const AFTER_LAUNCH = new Date(TIKTOKER_LAUNCH.endsAt)
 function tiktokerRows() {
-  const during = new Date(TIKTOKER_LAUNCH.startsAt)
-  const after = new Date(TIKTOKER_LAUNCH.endsAt)
-  const last = new Date(Date.parse(TIKTOKER_LAUNCH.endsAt) - 1)
-  const until = `${last.getUTCDate()}. ${last.getUTCMonth() + 1}. ${last.getUTCFullYear()}`
-  const video = (at: Date) => `${kredity(computeTiktokerCost(1, 15, at).totalCredits)} za 15 s, ${kredity(computeTiktokerCost(1, 10, at).totalCredits)} za 10 s`
+  const video = `${kredity(computeTiktokerCost(1, 15, AFTER_LAUNCH).totalCredits)} za 15 s, ${kredity(computeTiktokerCost(1, 10, AFTER_LAUNCH).totalCredits)} za 10 s`
   return [
-    { label: 'AI postava pro Qads Character', value: kredity(characterCredits(during)) },
-    { label: 'Video s mluvící AI postavou', value: `do ${until} bez marže: ${video(during)}; potom ${video(after)}` },
+    { label: 'AI postava pro Qads Character', value: kredity(characterCredits(AFTER_LAUNCH)) },
+    { label: 'Video s mluvící AI postavou', value: video },
   ]
 }
+
+// Approximate Kč next to the USD prices on the Czech pages (lib/config.ts USD_CZK_APPROX) —
+// display only. Rounded to tens of Kč (to whole Kč under 100), thin spaces as in Czech prices.
+export function approxCzk(usdAmount: number): string {
+  const kc = usdAmount * USD_CZK_APPROX.rate
+  const n = kc < 100 ? Math.round(kc) : Math.round(kc / 10) * 10
+  return `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')}\u00a0Kč`
+}
+const [fxY, fxM, fxD] = USD_CZK_APPROX.asOf.split('-').map(Number)
+/** The rate behind the Kč amounts, for the fine print: "22,50 Kč za 1 USD" + "8. 12. 2026". */
+export const czkRate = {
+  rate: USD_CZK_APPROX.rate.toFixed(2).replace('.', ','),
+  asOf: `${fxD}. ${fxM}. ${fxY}`,
+}
+
+/** What a new account's free credits cover (lib/free-credits.ts), for the pricing section. */
+export const quanteFree = freeCredits
 
 export const quantePricing = {
   packs: CREDIT_PACKS.map((p) => {
@@ -86,6 +101,7 @@ export const quantePricing = {
       id: p.id,
       credits: o.standard,
       price: usd(p.priceCents),
+      czk: approxCzk(p.priceCents / 100),
       perCredit: usd(o.perCreditCents),
       promoPerCredit: usd(o.promoPerCreditCents),
       popular: !!p.popular,
@@ -176,14 +192,10 @@ const freeEn = 'free'
 const cEn = (n: number) => (n === 0 ? freeEn : creditsEn(n))
 
 function tiktokerRowsEn() {
-  const during = new Date(TIKTOKER_LAUNCH.startsAt)
-  const after = new Date(TIKTOKER_LAUNCH.endsAt)
-  const last = new Date(Date.parse(TIKTOKER_LAUNCH.endsAt) - 1)
-  const until = last.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
-  const video = (at: Date) => `${creditsEn(computeTiktokerCost(1, 15, at).totalCredits)} for 15 s, ${creditsEn(computeTiktokerCost(1, 10, at).totalCredits)} for 10 s`
+  const video = `${creditsEn(computeTiktokerCost(1, 15, AFTER_LAUNCH).totalCredits)} for 15 s, ${creditsEn(computeTiktokerCost(1, 10, AFTER_LAUNCH).totalCredits)} for 10 s`
   return [
-    { label: 'AI character for Qads Character', value: creditsEn(characterCredits(during)) },
-    { label: 'Video with a talking AI character', value: `until ${until} at cost: ${video(during)}; then ${video(after)}` },
+    { label: 'AI character for Qads Character', value: creditsEn(characterCredits(AFTER_LAUNCH)) },
+    { label: 'Video with a talking AI character', value: video },
   ]
 }
 
@@ -194,6 +206,7 @@ export const quantePricingEn = {
       id: p.id,
       credits: o.standard,
       price: usdEn(p.priceCents),
+      czk: approxCzk(p.priceCents / 100),
       perCredit: usdEn(o.perCreditCents),
       promoPerCredit: usdEn(o.promoPerCreditCents),
       popular: !!p.popular,

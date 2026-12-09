@@ -6,7 +6,8 @@
 //   ads   → /qads (Ad: `qads:draft:v1`, Character: `qads:tiktoker:v1` + ?mode=character,
 //           Plan: ?mode=plan[&project=])
 //   scan  → /qscan?url=<address> (the "the store is mine" checkbox still waits there)
-//   new   → /new, the description is sent as the first message of the intake chat
+//   new   → /new, the description is sent as the first message of the intake chat; the website's
+//           hero field hands it over as /start?goal=new&brief=… (asBrief)
 //           (`quante:new:draft:v1`, read once by app/(app)/new/page.tsx)
 //   edit  → /project/<id>?tab=edit (Qdit, the visual editor; desktop only)
 //   review→ /project/<id>?tab=qgent
@@ -89,6 +90,16 @@ export const asPersona = (v: unknown): PersonaId | null => (isPersona(v) ? v : n
 export const asGoal = (v: unknown): GoalId | null => (isGoal(v) ? v : null)
 
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '')
+
+/**
+ * A store brief handed over in a link (/start?goal=new&brief=…, from the website's hero field and
+ * its sample stores): plain text, control characters dropped, capped — or '' when there is none.
+ * It is only ever put into the wizard's own text field; the visitor still confirms it there.
+ */
+export function asBrief(v: unknown): string {
+  if (typeof v !== 'string') return ''
+  return v.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').replace(/\r\n?/g, '\n').trim().slice(0, LIMITS.brief)
+}
 
 /** Answers from untrusted input (a URL, localStorage, a request body): unknown values dropped. */
 export function parseAnswers(raw: unknown): Answers {
@@ -220,8 +231,13 @@ export function destination(a: Answers): Destination {
   }
 }
 
-/** The first step to show for a link like /start?persona=business&goal=ads (from the website). */
-export function startStep(a: Pick<Answers, 'persona' | 'goal'>): number {
+/**
+ * The first step to show for a link like /start?persona=business&goal=ads (from the website). A
+ * link that already carries the store brief (`hasBrief`) opens on it: the visitor answered the
+ * question on the website, so "who are you" is not asked again (Back still leads there).
+ */
+export function startStep(a: Pick<Answers, 'persona' | 'goal'>, hasBrief = false): number {
+  if (hasBrief && a.goal === 'new') return 2
   if (!a.persona) return 0
   if (!a.goal) return 1
   return 2

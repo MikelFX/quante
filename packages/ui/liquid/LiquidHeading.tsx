@@ -8,11 +8,13 @@ import { LiquidStage } from '../../../app/qads/liquid/LiquidStage'
 
 type Tag = 'h1' | 'h2' | 'h3' | 'p' | 'div'
 
-export function LiquidHeading({ as: Tag = 'h2', className, stageClassName, scene = 'title', shear, children, id, label }: {
+export function LiquidHeading({ as: Tag = 'h2', className, stageClassName, scene = 'title', formed, shear, children, id, label }: {
   as?: Tag
   className?: string
   stageClassName?: string
   scene?: 'title' | 'hero'
+  /** A hero that is readable at once: the letters stand from the first paint, the metal only plays on them. */
+  formed?: boolean
   /** Leans the glyphs (data-liquid-shear). */
   shear?: number
   children: ReactNode
@@ -20,7 +22,7 @@ export function LiquidHeading({ as: Tag = 'h2', className, stageClassName, scene
   label?: string
 }) {
   return (
-    <LiquidStage scene={scene} className={'lqh' + (stageClassName ? ` ${stageClassName}` : '')}>
+    <LiquidStage scene={scene} formed={formed} className={'lqh' + (stageClassName ? ` ${stageClassName}` : '')}>
       <Tag id={id} className={className} aria-label={label} data-liquid="" data-liquid-shear={shear}>{children}</Tag>
     </LiquidStage>
   )

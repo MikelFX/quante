@@ -1,16 +1,20 @@
 import Link from 'next/link'
-import { Button, CharHeading, CheckList, InView, ParticleZone, SectionLabel, SectionTitle, Sub, Timeline, delay } from '@ad/ui'
+import { Button, CharHeading, CheckList, InView, SectionLabel, SectionTitle, Sub, Timeline, delay } from '@ad/ui'
 import { moduleBySlug, moduleHref, modulesFor, modulesStatusLine, quanteApp, quanteFlowFor, type Locale } from '@/content/assetra/modules'
 import { siteHref } from '@/lib/domains'
-import { quantePricing } from '@/content/assetra/quante-pricing'
+import { quanteFree, quantePricing } from '@/content/assetra/quante-pricing'
 import { ModuleCard } from './ModuleCard'
 import { QuantePricing } from './QuantePricing'
 import { QuanteStart } from './QuanteStart'
-import { AgentNumbers } from './AgentNumbers'
+import { HeroPrompt } from './HeroPrompt'
+import { LiveStores } from './LiveStores'
 import { uiCopy } from './ui-copy'
 
-// The Quante overview: quantecode.com/ (Czech) and quantecode.com/en. Every product and how they
-// connect, where to start, pricing, the agents strip.
+// The Quante overview: quantecode.com/ (Czech) and quantecode.com/en. The hero with the first
+// question of Generate live, every product shown on one sample store (HLÍNA), how they connect,
+// where to start, pricing and the stores built in Quante. Owner's review 2026-12-09: sign-up is
+// the page's goal (the filled button), the chrome metal is the main headline's alone, and the
+// agents strip lives on /qbox only.
 const COPY = {
   cs: {
     label: 'Quante od AssetraDigital',
@@ -26,9 +30,9 @@ const COPY = {
     devSuffix: ' · ve vývoji',
     details: 'Podrobnosti najdete u každého modulu:',
     and: ', ',
-    agentsLbl: 'Agenti',
-    agentsTitle: 'Agenti u nás',
-    agentsSub: 'Quante je i místo pro AI agenty: každá stránka jako Markdown, MCP server bez klíče, placené nástroje a Qbox sandboxy, za které agent zaplatí sám. Tady je vidět, kolik jich už přišlo a nakoupilo.',
+    storesLbl: 'Obchody',
+    storesTitle: 'Obchody postavené v Quante',
+    storesSub: 'Každý obchod vzniká ze zadání na pár vět. Otevřete si živý, nebo si podle ukázky nechte postavit vlastní.',
     diyLbl: 'Udělejte si to sami',
     diyTitle: 'Začněte v Quante',
     diyText: (n: number) => `Po registraci máte ${n} kreditů zdarma. Na první e-shop stačí.`,
@@ -50,9 +54,9 @@ const COPY = {
     devSuffix: ' · in development',
     details: 'Details for each module:',
     and: ', ',
-    agentsLbl: 'Agents',
-    agentsTitle: 'Agents at Quante',
-    agentsSub: 'Quante is a place for AI agents too: every page as Markdown, an MCP server with no key, paid tools and Qbox sandboxes the agent pays for itself. Here is how many have come by and bought.',
+    storesLbl: 'Stores',
+    storesTitle: 'Stores built in Quante',
+    storesSub: 'Every store starts from a brief of a few sentences. Open a live one, or have your own built from a sample.',
     diyLbl: 'Do it yourself',
     diyTitle: 'Start in Quante',
     diyText: (n: number) => `You get ${n} free credits when you sign up. Enough for your first store.`,
@@ -81,22 +85,22 @@ export function QuanteOverview({ locale = 'cs' }: { locale?: Locale }) {
             <CharHeading text={c.title} />
             <p className="lead rv" style={delay(0.55)}>{c.lead}</p>
             <div className="ctas rv" style={delay(0.65)}>
-              <Button href="#moduly" variant="pri" beam arrow>{c.browse}</Button>
-              <Button href={quanteApp.start}>{t.startFree}</Button>
+              <Button href={quanteApp.start} variant="pri" beam arrow>{t.startFree}</Button>
+              <Button href="#moduly">{c.browse}</Button>
             </div>
             <CheckList className="rv" delaySec={0.75} items={c.checks(quantePricing.welcomeCredits)} />
           </div>
-          <ParticleZone className="orb rv" style={delay(0.2)} shapes={['Q', '@cube']} />
+          <HeroPrompt locale={locale} freeCredits={quantePricing.welcomeCredits} storeCost={quanteFree.store.cost} />
         </div>
       </InView>
 
       <InView className="sec" id="moduly">
         <div className="w">
           <SectionLabel num="01">{t.products}</SectionLabel>
-          <SectionTitle>{c.allTitle}</SectionTitle>
+          <SectionTitle liquid={false}>{c.allTitle}</SectionTitle>
           <Sub>{modulesStatusLine(locale)}</Sub>
           <div className="prods">
-            {mods.map((m, i) => <ModuleCard key={m.slug} m={m} i={i} locale={locale} />)}
+            {mods.map((m, i) => <ModuleCard key={m.slug} m={m} i={i} locale={locale} story />)}
           </div>
         </div>
       </InView>
@@ -104,7 +108,7 @@ export function QuanteOverview({ locale = 'cs' }: { locale?: Locale }) {
       <InView className="sec" id="propojeni">
         <div className="w">
           <SectionLabel num="02">{t.connections}</SectionLabel>
-          <SectionTitle>{c.flowTitle}</SectionTitle>
+          <SectionTitle liquid={false}>{c.flowTitle}</SectionTitle>
           <Sub>{c.flowSub}</Sub>
           <Timeline
             steps={quanteFlowFor(locale).map((f) => {
@@ -132,12 +136,12 @@ export function QuanteOverview({ locale = 'cs' }: { locale?: Locale }) {
         </div>
       </InView>
 
-      <InView className="sec" id="agenti">
+      <InView className="sec" id="obchody">
         <div className="w">
-          <SectionLabel num="04">{c.agentsLbl}</SectionLabel>
-          <SectionTitle>{c.agentsTitle}</SectionTitle>
-          <Sub>{c.agentsSub}</Sub>
-          <AgentNumbers locale={locale} />
+          <SectionLabel num="04">{c.storesLbl}</SectionLabel>
+          <SectionTitle liquid={false}>{c.storesTitle}</SectionTitle>
+          <Sub>{c.storesSub}</Sub>
+          <LiveStores locale={locale} />
         </div>
       </InView>
 
