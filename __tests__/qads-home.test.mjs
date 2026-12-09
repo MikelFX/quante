@@ -35,7 +35,7 @@ test('only models Qads really sends are named, and never the voice provider', ()
 
 test('the hero: photo behind, headline + models, the live composer, the strip', () => {
   const i = (s) => { const at = client.indexOf(s); assert.ok(at > 0, s); return at }
-  assert.ok(i('<div className="qh">') < i('<QadsHeroPhoto />'))
+  assert.ok(i('<div className="qh" data-mode={mode}>') < i('<QadsHeroPhoto />'))
   assert.ok(i('<QadsHeroPhoto />') < i('<header className="qz-hero">'))
   assert.ok(i('<QadsHeroSub />') < i('className="qt-switch three"'))
   assert.ok(i('className="qt-switch three"') < i('className={\'qz-box\''))
@@ -46,7 +46,7 @@ test('the hero: photo behind, headline + models, the live composer, the strip', 
   // the photo is decoration, the LCP image, and exists in every size the page asks for
   assert.match(home, /<div className="qh-photo" aria-hidden="true">/)
   assert.match(home, /fetchPriority="high"/)
-  for (const f of ['hero-mobile.webp', 'hero-desktop.webp', 'hero-desktop-1600.webp']) {
+  for (const f of ['hero-character.webp']) {
     assert.match(home, new RegExp(`/qads/home/${f.replace('.', '\\.')}`))
     const size = statSync(new URL(`../public/qads/home/${f}`, import.meta.url)).size
     assert.ok(size > 10_000 && size < 400_000, `${f}: ${size} bytes`)

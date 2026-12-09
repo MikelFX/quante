@@ -591,9 +591,9 @@ export function QadsGeneratorClient() {
       <PublicNav />
 
       <main ref={mainRef} style={{ flex: 1, padding: '0 1.25rem', width: '100%' }}>
-        {/* The homepage hero (owner 2026-12-09): our mercury character behind the headline, the
+        {/* The homepage hero (owner 2026-12-09): the presenter of our own Qads ad behind the headline, the
             models under it, the live composer on top of the photo and the models' strip below. */}
-        <div className="qh">
+        <div className="qh" data-mode={mode}>
         <QadsHeroPhoto />
         <header className="qz-hero">
           {/* Liquid metal (app/qads/liquid): the wordmark, the claim under it. Both are real text;

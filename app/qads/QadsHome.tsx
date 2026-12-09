@@ -2,8 +2,8 @@
 
 // The /qads homepage hero (owner 2026-12-09, after lucin.ai's layout: a big character photo behind
 // the headline, the models named under it, the live composer on top and a strip of models below).
-// The photo is ours: a liquid-mercury character in glass goggles, rendered in Blender
-// (public/qads/home/, sources in project-files/qads-home/). Only real Qads models are named
+// The photo is ours: the presenter of our own Qads ad, a frame of a Character video made with Qads
+// (public/qads/home/hero-character.webp). Only real Qads models are named
 // (lib/qads/model-line.ts). Nothing here moves with animations off or reduced motion, and the strip
 // stops off screen.
 
@@ -11,15 +11,13 @@ import { useEffect, useRef, useState } from 'react'
 import { Clapperboard, Image as ImageIcon, PenLine, Sparkles, UserRound } from 'lucide-react'
 import { QADS_MODEL_HEADLINE, QADS_MODEL_LINE, type QadsModel } from '@/lib/qads/model-line'
 
-/** The character behind the hero: portrait crop on phones, wide on larger screens. */
+/** The character of our own Qads ad (a Character video Qads made): full bleed on phones, a tall
+ *  panel beside the words on wider screens. */
 export function QadsHeroPhoto() {
   return (
     <div className="qh-photo" aria-hidden="true">
-      <picture>
-        <source media="(max-width: 720px)" srcSet="/qads/home/hero-mobile.webp" type="image/webp" />
-        <source media="(max-width: 1440px)" srcSet="/qads/home/hero-desktop-1600.webp" type="image/webp" />
-        <img src="/qads/home/hero-desktop.webp" alt="" fetchPriority="high" decoding="async" />
-      </picture>
+      {/* eslint-disable-next-line @next/next/no-img-element -- a fixed, already-sized hero image */}
+      <img src="/qads/home/hero-character.webp" alt="" width={1080} height={1920} fetchPriority="high" decoding="async" />
     </div>
   )
 }
