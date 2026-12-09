@@ -60,11 +60,13 @@ export function pixelBootstrap(pixelId = OAI_PIXEL_ID, debug = OAI_PIXEL_DEBUG):
   )
 }
 
-/** Words of the consent bar: Czech on the Quante pages, English on /en and in the app. */
+/** Words of the consent panel: Czech on the Quante pages, English on /en and in the app. `short`
+ *  is the one-line question phones show (the full text is one tap away, on /cookies). */
 export function consentCopy(pathname: string) {
   return pageLang(pathname) === 'cs'
     ? {
         text: 'Nezbytné cookies potřebujeme k provozu. S vaším souhlasem použijeme i marketingové cookies (měření reklam v ChatGPT od OpenAI), abychom věděli, které reklamy fungují.',
+        short: 'Smíme použít i marketingové cookies k měření reklam?',
         more: 'Více informací',
         accept: 'Povolit marketing',
         reject: 'Jen nezbytné',
@@ -73,6 +75,7 @@ export function consentCopy(pathname: string) {
       }
     : {
         text: 'We need essential cookies to run the site. With your consent we also use marketing cookies (OpenAI’s ChatGPT ads measurement) to learn which ads work.',
+        short: 'May we also use marketing cookies to measure our ads?',
         more: 'Learn more',
         accept: 'Allow marketing',
         reject: 'Essential only',

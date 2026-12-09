@@ -118,12 +118,14 @@ export function CheckList({ items, className, delaySec }: { items: string[]; cla
 
 /** Hero headline: letters fall in one by one, width collapsing from 125 % to 66 %. */
 export function CharHeading({ text, className = 'h1', start = 0.12, step = 0.022, highlight = [], liquid = true }: { text: string; className?: string; start?: number; step?: number; highlight?: string[]; liquid?: boolean }) {
-  // liquid: the metal pours in instead of the letters flying in one by one; highlighted words are
-  // tinted with the accent. The stage is the light's focus in the studio behind the page.
+  // liquid: metal instead of the letters flying in one by one; highlighted words are tinted with
+  // the accent. The headline stands from the first paint (`formed`, owner 2026-12-09: after 3.5 s
+  // only „CEL E SH“ could be read) and the liquid plays on the finished letters. The stage is the
+  // light's focus in the studio behind the page.
   if (liquid) {
     return (
       <div data-liquid-focus="">
-        <LiquidHeading as="h1" className={className} scene="hero"><LiquidChars text={text} highlight={highlight} /></LiquidHeading>
+        <LiquidHeading as="h1" className={className} scene="hero" formed><LiquidChars text={text} highlight={highlight} /></LiquidHeading>
       </div>
     )
   }

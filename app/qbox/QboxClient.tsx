@@ -4,6 +4,7 @@
 // x402 self-signup), the price (QboxDocs.tsx). Signed in: invite-only beta (QBOX_ACCESS unset:
 // request access → keys) or the open paid plan (QBOX_ACCESS=open: balance, credit top-up, keys).
 
+import { QboxAgentNumbers } from './QboxAgentNumbers'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useUser } from '@clerk/nextjs'
 import { Check, KeyRound, Loader2, Trash2, Wallet } from 'lucide-react'
@@ -219,6 +220,7 @@ export function QboxClient({ open }: { open: boolean }) {
           <CodeTabs apiKey={newKey ?? ''} />
           {open && <Pricing />}
           {open && <Services apiKey={newKey ?? ''} />}
+          <QboxAgentNumbers />
 
           <p className="qb-fine" id="terms">
             Terms: no crypto mining, spam, attacks, scanning other people’s systems or illegal content; we may stop any sandbox.

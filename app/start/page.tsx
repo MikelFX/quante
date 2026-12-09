@@ -1,12 +1,12 @@
 // /start — onboarding: who you are → what you want to do first → one short input → straight into
 // the module with the form filled (lib/onboarding/model.ts). Public: the website links here before
-// sign-up (/start?persona=…&goal=…); signed-out visitors sign up at the end and come back to
+// sign-up (/start?persona=…&goal=…, the hero field as /start?goal=new&brief=…); signed-out visitors sign up at the end and come back to
 // /start?resume=1, which saves the answers and goes on. The dashboard sends a new, empty account
 // here once; "Guide me" on the dashboard opens it again.
 import { auth } from '@clerk/nextjs/server'
 import { buildMetadata } from '@/lib/seo'
 import { supabaseAdmin } from '@/lib/supabase/admin'
-import { asGoal, asPersona } from '@/lib/onboarding/model'
+import { asBrief, asGoal, asPersona } from '@/lib/onboarding/model'
 import { readSaved } from '@/lib/onboarding/server'
 import { StartClient, type StartStore } from './StartClient'
 
@@ -46,6 +46,7 @@ export default async function StartPage({ searchParams }: { searchParams: Search
       stores={stores}
       initialPersona={asPersona(one(q.persona)) ?? saved?.persona ?? null}
       initialGoal={asGoal(one(q.goal))}
+      initialBrief={asGoal(one(q.goal)) === 'new' ? asBrief(one(q.brief)) : ''}
       fromLink={!!asPersona(one(q.persona)) || !!asGoal(one(q.goal))}
       resume={one(q.resume) === '1'}
     />

@@ -28,6 +28,10 @@ const HORIZON = 0.25
 const REDUCE = '(prefers-reduced-motion: reduce)'
 /** A title's surface: the settled one the hero reaches once it has poured in (also the "no motion" frame). */
 const SETTLED_T = 40
+/** A hero that stands formed from its first frame starts its clock here: past the pour and the
+ *  drops that fly in (motion.ts), so only the afterglow is left — the swell across the finished
+ *  letters, the beads that bud off, the drips. */
+const FORMED_T = 1.6
 /** Rings from the mouse, a click or a tap fade within this (ms). */
 const RIPPLE_MS = 2200
 /** Touch screens: the hero's frames at least this far apart (ms), ~30 a second. */
@@ -233,8 +237,9 @@ class Stage {
   private drop = new Float32Array(MAX_DROPS * 4)
   private rip = new Float32Array(MAX_RIPPLES * 4)
 
-  constructor(private el: HTMLElement, private canvas: HTMLCanvasElement, private scene: LiquidScene) {
+  constructor(private el: HTMLElement, private canvas: HTMLCanvasElement, private scene: LiquidScene, private formed = false) {
     this.pad = PAD[scene]
+    if (formed) this.clock = FORMED_T
     this.ctx = canvas.getContext('2d')
     // drawn ahead of time: a heading is metal before it scrolls into view, never blank on arrival
     this.io = new IntersectionObserver(([e]) => {
@@ -404,7 +409,7 @@ class Stage {
       this.band[i * 4 + 1] = surfaceSigma(l.size, l.soft) * dpr
       this.band[i * 4 + 2] = (l.base - l.cap / 2) * dpr
       this.band[i * 4 + 3] = (l.cap / 2) * dpr
-      this.bandB[i * 4] = live ? fillAt(t, i) : 1
+      this.bandB[i * 4] = live && !this.formed ? fillAt(t, i) : 1
       this.bandB[i * 4 + 1] = SWELL
       this.bandB[i * 4 + 2] = HORIZON
       this.bandB[i * 4 + 3] = this.prev && this.morphing[i] ? morph * morph * (3 - 2 * morph) : 1
@@ -518,10 +523,11 @@ class Stage {
 }
 
 /** Turns the [data-liquid] text inside `el` into liquid metal, drawn on `canvas` (a child of `el`). */
-export function mountLiquid(el: HTMLElement, canvas: HTMLCanvasElement, scene: LiquidScene): LiquidHandle {
+/** `formed`: a hero whose letters stand from the first frame (no pour); only the afterglow plays. */
+export function mountLiquid(el: HTMLElement, canvas: HTMLCanvasElement, scene: LiquidScene, formed = false): LiquidHandle {
   if (!glState()) return { dispose() {} }
   wire()
-  const stage = new Stage(el, canvas, scene)
+  const stage = new Stage(el, canvas, scene, formed)
   stages.add(stage)
   window.setTimeout(dropPromise, 1500)
   return { dispose: () => stage.dispose() }

@@ -62,10 +62,12 @@ html[data-brand="ad"][data-theme="light"] {
   background-image: linear-gradient(180deg, rgb(var(--q-merc-sky)) 0%, rgb(var(--q-merc-tint)) 48%, rgb(var(--q-merc-ground)) 104%);
   -webkit-background-clip: text; background-clip: text;
 }
-/* the liquid draws them (or is about to pour in: html[data-qlq], set before the first paint) */
+/* the liquid draws them. Only a hero that pours in is promised before the first paint
+   (html[data-qlq]) and hides its CSS text meanwhile; a formed hero ([data-formed]) and every
+   title keep their CSS letters until the metal is on the canvas — a heading is never blank. */
 .lq .qlq[data-liquid-on] [data-liquid], .lq .qlq[data-liquid-on] [data-liquid] em,
-html[data-qlq] .lq .qlq [data-liquid], html[data-qlq] .lq .qlq [data-liquid] em { background-image: none; }
-.lq .qlq[data-liquid-on] [data-liquid], html[data-qlq] .lq .qlq [data-liquid] { -webkit-text-stroke: 0; filter: none; }
+html[data-qlq] .lq .qlq[data-scene="hero"]:not([data-formed]) [data-liquid], html[data-qlq] .lq .qlq[data-scene="hero"]:not([data-formed]) [data-liquid] em { background-image: none; }
+.lq .qlq[data-liquid-on] [data-liquid], html[data-qlq] .lq .qlq[data-scene="hero"]:not([data-formed]) [data-liquid] { -webkit-text-stroke: 0; filter: none; }
 @media (forced-colors: active) {
   .lq .qlq > .qlq-c { display: none !important; }
   .lq .qlq [data-liquid], .lq .qlq [data-liquid] em { color: CanvasText; -webkit-text-fill-color: CanvasText; background-image: none; -webkit-text-stroke: 0; filter: none; }
@@ -116,7 +118,7 @@ html[data-qlq] .lq .qlq [data-liquid], html[data-qlq] .lq .qlq [data-liquid] em 
   .ad.lq .glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 /* the website's glow behind display type belongs to the CSS letters, not to the metal */
-.lq .qlq[data-liquid-on] [data-liquid], html[data-qlq] .lq .qlq [data-liquid] { text-shadow: none; }
+.lq .qlq[data-liquid-on] [data-liquid], html[data-qlq] .lq .qlq[data-scene="hero"]:not([data-formed]) [data-liquid] { text-shadow: none; }
 .lq .qlq .big em { display: block; }
 
 /* ── the Quante app (.ad-app.lq: dashboard, billing, settings, marketplace, new) ───────────── */
@@ -137,3 +139,7 @@ html[data-qlq] .lq .qlq [data-liquid], html[data-qlq] .lq .qlq [data-liquid] em 
 @media (prefers-reduced-transparency: reduce) {
   .ad.ad-app.lq { --q-glass1: rgb(var(--q-lq-dense)); --q-glass2: rgb(var(--q-lq-dense)); }
 }
+
+/* A formed hero headline: metal swells past the glyph outlines, so words need a little more air
+   between them than the flat cut does (otherwise „E-SHOP NA“ reads as one word). */
+.lq .qlq[data-scene="hero"][data-formed] [data-liquid] { word-spacing: .14em; }

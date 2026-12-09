@@ -983,3 +983,30 @@
 }
 .ann-count { font-family: var(--q-mono); font-size: 12px; color: var(--q-acc-text); white-space: nowrap; }
 .ann-cta { margin-left: 8px; font-weight: 600; color: var(--q-fg); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+
+/* Cookie consent (components/consent/MarketingConsent.tsx): a small panel in the bottom-right
+   corner, never across the page (owner 2026-12-09: it covered the hero's buttons). On phones a slim
+   strip with a one-line question. Both buttons the same size and weight. */
+.q-cc {
+  position: fixed; right: 16px; bottom: 16px; z-index: 10000; width: min(340px, calc(100vw - 32px));
+  display: flex; flex-direction: column; gap: 12px; padding: 14px;
+  background: var(--q-glass2); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border: 1px solid var(--q-glass-border); border-radius: 16px; box-shadow: var(--q-shadow);
+  color: var(--q-fg); font: 400 12.5px/1.5 var(--q-sans);
+}
+.q-cc-text { margin: 0; color: var(--q-fg2); }
+.q-cc-text a { color: var(--q-fg); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.q-cc-short { display: none; }
+.q-cc-btns { display: flex; gap: 8px; }
+.q-cc-btn {
+  flex: 1 1 0; min-height: 44px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--q-line2);
+  background: transparent; color: var(--q-fg); font: 600 13px/1.2 var(--q-sans); cursor: pointer; white-space: nowrap;
+}
+.q-cc-btn.q-cc-yes { border-color: var(--q-acc); background: var(--q-acc); color: var(--q-acc-ink); }
+.q-cc-btn:focus-visible { outline: 2px solid var(--q-acc); outline-offset: 2px; }
+@media (max-width: 640px) {
+  .q-cc { left: 8px; right: 8px; bottom: 8px; width: auto; gap: 8px; padding: 10px 12px; border-radius: 14px; font-size: 12px; line-height: 1.4; }
+  .q-cc-long { display: none; }
+  .q-cc-short { display: inline; }
+}
+@media (prefers-reduced-transparency: reduce) { .q-cc { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--q-s1); } }

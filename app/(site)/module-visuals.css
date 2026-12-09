@@ -332,3 +332,29 @@
 /* the module page's demo is the big stage */
 .ad .mod-demo{max-width:760px}
 .ad .mod-demo .pv.mv-pv{height:clamp(330px,36vw,470px)}
+
+/* Qads in the overview's story: the product "photo" and the clip are drawn, like the sample store
+   itself (ModuleVisual MugClip). Steam and the push-in move by transform and opacity only. */
+.ad .mv-photo .mv-fill{position:absolute;inset:0;border-radius:0}
+.ad .mv-next .mv-nxa{flex:none;width:calc(var(--u)*3);height:calc(var(--u)*5.4);border-radius:calc(var(--u)*.5)}
+.ad .mv-clip{--h:color-mix(in srgb,var(--acc3) 45%,var(--sm));position:absolute;inset:0;display:block;overflow:hidden;background:linear-gradient(180deg,color-mix(in srgb,var(--h) 26%,var(--sb)) 0 62%,color-mix(in srgb,var(--h) 58%,var(--sf)) 62% 100%)}
+.ad .mv-blur>.mv-clip,.ad .mv-rev>.mv-clip{position:absolute;inset:0}
+.ad .mv-frm span.mv-blur{display:block}
+.ad .mv-sun{position:absolute;left:-30%;top:-12%;width:120%;height:70%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--sb) 85%,transparent),transparent);opacity:.75;animation:ad-mv-sun 7s ease-in-out infinite alternate}
+.ad .mv-zoom{position:absolute;inset:0;display:block;transform-origin:50% 60%;animation:ad-mv-zoom 5s cubic-bezier(.3,0,.4,1) infinite alternate}
+.ad .mv-table{position:absolute;left:0;right:0;top:62%;height:1px;background:color-mix(in srgb,var(--sf) 22%,transparent)}
+.ad .mv-mug{position:absolute;left:29%;top:40%;width:36%;height:27%;border-radius:8% 8% 26% 26%/6% 6% 22% 22%;background:linear-gradient(100deg,color-mix(in srgb,var(--h) 60%,var(--sb)),var(--h) 42%,color-mix(in srgb,var(--h) 62%,var(--sf)));box-shadow:0 calc(var(--u)*.9) calc(var(--u)*1.2) calc(var(--u)*-.5) color-mix(in srgb,var(--sf) 55%,transparent)}
+.ad .mv-mug::before{content:"";position:absolute;left:92%;top:16%;width:34%;height:52%;border:calc(var(--u)*.42) solid color-mix(in srgb,var(--h) 68%,var(--sf));border-left:0;border-radius:0 50% 50% 0/0 50% 50% 0}
+.ad .mv-mug::after{content:"";position:absolute;left:6%;right:6%;top:-4%;height:12%;border-radius:50%;background:color-mix(in srgb,var(--sf) 62%,var(--h))}
+.ad .mv-steam{position:absolute;left:38%;top:18%;width:7%;height:22%;border-radius:50%;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--sb) 80%,transparent) 55%,transparent);filter:blur(calc(var(--u)*.22));opacity:0;animation:ad-mv-steam 3.4s ease-in-out infinite}
+.ad .mv-steam.mv-st2{left:46%;animation-delay:-1.2s}
+.ad .mv-steam.mv-st3{left:54%;animation-delay:-2.3s}
+.ad .mv-clip.mv-stil .mv-zoom,.ad .mv-clip.mv-stil .mv-sun{animation:none}
+.ad .mv-clip.mv-stil .mv-steam{animation:none;opacity:.5}
+@keyframes ad-mv-zoom{from{transform:none}to{transform:scale(1.22) translateY(-2%)}}
+@keyframes ad-mv-sun{from{transform:translateX(-6%)}to{transform:translateX(22%)}}
+@keyframes ad-mv-steam{0%{opacity:0;transform:translateY(30%) scaleX(.8)}35%{opacity:.75}100%{opacity:0;transform:translateY(-55%) scaleX(1.5)}}
+/* a still storefront of a sample store (StorePreview): the stage without the step bar */
+.ad .mv-still .mv-st{height:calc(var(--u)*21.4)}
+.ad .mv-still .mv-main.mv-full{top:0}
+.ad .mv-still .mv{--u:min(calc(100cqh / 23.4),calc(100cqw / 33))}

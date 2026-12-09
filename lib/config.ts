@@ -23,6 +23,11 @@ export function annualSavingsPercent(monthly: number, annual: number): number {
 export const HOSTING_ANNUAL_USD = 99
 export const HOSTING_MONTHLY_USD = 9.99
 
+// Prices are charged in USD. The Czech pages add an approximate amount in Kč next to them (owner
+// 2026-12-09) — display only, never used for charging. Czech National Bank fix of `asOf`
+// (22.577 CZK/USD), rounded down a little; refresh it when the rate moves by more than a few %.
+export const USD_CZK_APPROX = { rate: 22.5, asOf: '2026-12-08' } as const
+
 // Toggle to true to activate a 7-day trial on new Agency checkouts.
 export const AGENCY_TRIAL_DAYS = process.env.AGENCY_TRIAL_DAYS === 'true' ? 7 : 0
 

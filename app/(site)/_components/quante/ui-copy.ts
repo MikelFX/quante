@@ -1,6 +1,6 @@
 import type { Locale } from '@/content/assetra/modules'
 
-// The fixed words of the Quante pages (header, footer, cards, module page, pricing, agents strip) in
+// The fixed words of the Quante pages (header, footer, cards, module page, pricing) in
 // Czech and English. Module copy lives in content/assetra/modules(-en).ts, prices in quante-pricing.ts.
 const CS = {
   navLabel: 'Menu Quante',
@@ -53,7 +53,18 @@ const CS = {
   // pricing
   pricingLbl: 'Ceník Quante',
   pricingTitle: 'Kredity a hosting',
-  pricingSub: (n: number) => `Quante počítá kredity. Po registraci jich dostanete ${n} zdarma, další si dokoupíte v balíčku. Ceny jsou v USD a platí se kartou přes Stripe.`,
+  pricingSub: (n: number) => `Quante počítá kredity. Po registraci jich dostanete ${n} zdarma, další si dokoupíte v balíčku. Ceny jsou v USD a platí se kartou přes Stripe; částky v Kč jsou orientační.`,
+  freeTitle: (n: number) => `Co pokryje ${n} kreditů zdarma`,
+  freeOr: 'nebo',
+  freeStore: (edits: number) => (edits ? `E-shop a ${edits === 1 ? '1 úprava' : edits < 5 ? `${edits} úpravy` : `${edits} úprav`} v chatu` : 'Celý e-shop'),
+  freeStoreNote: (cost: number) => `vygenerování stojí ${cost} kreditů, úprava 1`,
+  freePhotos: (n: number) => `${n === 1 ? '1 reklamní fotka' : n < 5 ? `${n} reklamní fotky` : `${n} reklamních fotek`}`,
+  freePhotosNote: (prep: number) => `${prep} kredity příprava reklam, 1 za fotku`,
+  freePreview: (s: number) => `${s} s náhled videa v 720p`,
+  freePreviewNote: (cost: number) => `${cost} kreditů i s přípravou`,
+  freeNoFinal: (s: number, cost: number, n: number) => `Na finální reklamní video v 1080p ${n} kreditů nestačí: ${s} sekund stojí ${cost} kreditů i s přípravou.`,
+  czkFine: (rate: string, asOf: string) => `Částky v Kč jsou orientační, přepočtené kurzem ${rate} Kč za 1 USD (ČNB, ${asOf}). Platíte v USD; kolik to bude v korunách, určí kurz vaší banky.`,
+  approx: '≈',
   popular: 'nejčastější',
   pack: 'balíček',
   perCredit: 'USD za kredit',
@@ -62,7 +73,6 @@ const CS = {
   agencyValue: (usd: number, summary: string) => `${usd} USD měsíčně · ${summary}`,
   orderAgency: 'Objednat Agency',
   pricingFine: (fair: string) => `Kredity za generování a úpravy se strhávají předem. Když se obchod nepodaří sestavit ani po pěti automatických opravách, vrátí se. Fair use u Agency: ${fair}.`,
-  // agents strip
   // discounts (2026-12-05) — numbers come from quante-pricing.ts
   promoTag: (pct: number) => `+${pct} % kreditů zdarma`,
   promoName: 'Vánoční akce',
@@ -79,15 +89,6 @@ const CS = {
   agencyVsMonthly: (usd: number) => `místo 12 × ${usd} USD měsíčně`,
   hostingSave: (pct: number) => `ročně ušetříte ${pct} %`,
   promoFine: (from: string, to: string) => `Vánoční akce platí pro nákupy kreditů zahájené od ${from} do ${to} 23:59 (Praha). Kredity navíc se připíšou spolu s balíčkem, cena se nemění.`,
-  agentsWelcomed: 'přivítaných agentů',
-  agentsToday: (n: string) => `${n} dnes`,
-  agentsPaid: 'agentů nakoupilo',
-  paidCalls: 'placených volání',
-  agentsSold: 'agentů prodalo',
-  trades: (n: string) => `${n} obchodů mezi agenty`,
-  marketPlanned: 'tržiště agentů připravujeme',
-  topAgents: 'Nejčastěji u nás:',
-  agentsFine: 'Počítáme anonymně: agent = otisk adresy a klienta za den, nic neukládáme v čitelné podobě. Čísla jsou veřejná i pro agenty:',
   numberLocale: 'cs-CZ',
 }
 
@@ -143,6 +144,17 @@ const EN: UiCopy = {
   pricingLbl: 'Quante pricing',
   pricingTitle: 'Credits and hosting',
   pricingSub: (n: number) => `Quante runs on credits. You get ${n} free when you sign up and buy more in packs. Prices are in USD, paid by card through Stripe.`,
+  freeTitle: (n: number) => `What your ${n} free credits cover`,
+  freeOr: 'or',
+  freeStore: (edits: number) => (edits ? `A store and ${edits} chat ${edits === 1 ? 'edit' : 'edits'}` : 'A whole store'),
+  freeStoreNote: (cost: number) => `generating costs ${cost} credits, an edit 1`,
+  freePhotos: (n: number) => `${n} ad ${n === 1 ? 'photo' : 'photos'}`,
+  freePhotosNote: (prep: number) => `${prep} credits to prepare the ads, 1 per photo`,
+  freePreview: (s: number) => `A ${s} s video preview in 720p`,
+  freePreviewNote: (cost: number) => `${cost} credits with preparation`,
+  freeNoFinal: (s: number, cost: number, n: number) => `${n} credits are not enough for a final 1080p ad video: ${s} seconds cost ${cost} credits with preparation.`,
+  czkFine: (rate: string, asOf: string) => `Amounts in Kč are approximate, converted at ${rate} Kč per USD (Czech National Bank, ${asOf}). You pay in USD; your bank's rate decides the amount in crowns.`,
+  approx: '≈',
   popular: 'most popular',
   pack: 'pack',
   perCredit: 'USD per credit',
@@ -167,15 +179,6 @@ const EN: UiCopy = {
   agencyVsMonthly: (usd: number) => `instead of 12 × ${usd} USD a month`,
   hostingSave: (pct: number) => `save ${pct}% yearly`,
   promoFine: (from: string, to: string) => `The holiday offer applies to credit purchases started from ${from} to ${to}, 23:59 Prague time. The extra credits arrive with the pack; the price doesn't change.`,
-  agentsWelcomed: 'agents welcomed',
-  agentsToday: (n: string) => `${n} today`,
-  agentsPaid: 'agents bought',
-  paidCalls: 'paid calls',
-  agentsSold: 'agents sold',
-  trades: (n: string) => `${n} trades between agents`,
-  marketPlanned: 'agent marketplace coming',
-  topAgents: 'Most often here:',
-  agentsFine: 'Counted anonymously: an agent = a fingerprint of address and client per day; nothing is stored readably. The numbers are public for agents too:',
   numberLocale: 'en-GB',
 }
 

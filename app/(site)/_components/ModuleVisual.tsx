@@ -160,6 +160,11 @@ const coffee: Product[] = [
   { n: 'Kolumbie Huila', p: '319 Kč', art: 'bag', h: 0 },
   { n: 'Espresso směs', p: '259 Kč', art: 'bag', h: 1 },
 ]
+const tea: Product[] = [
+  { n: 'Sencha Jaro', p: '249 Kč', art: 'bag', h: 0 },
+  { n: 'Šálek Rosa', p: '320 Kč', art: 'cup', h: 2 },
+  { n: 'Oolong Hora', p: '289 Kč', art: 'bag', h: 1 },
+]
 
 /** The cramped old e-shop that Qscan reads (13 × 21.4 em). */
 const OldShop = () => (
@@ -214,13 +219,33 @@ const wave = [1.2, 2.2, 3.1, 1.8, 2.7, 3.4, 2.1, 1.4, 2.9, 3.2, 1.7, 2.4, 3.3, 2
 
 const inbox = [
   { st: 'zrno.cz', c: 0, s: 'Objednávka #2042', t: '09:41' },
-  { st: 'keramika.cz', c: 2, s: 'Dotaz na doručení', t: '09:38' },
-  { st: 'hlina.cz', c: 1, s: 'Reklamace hrnku', t: '09:20' },
+  { st: 'hlina.cz', c: 2, s: 'Dotaz na doručení', t: '09:38' },
+  { st: 'svice.cz', c: 1, s: 'Reklamace svíčky', t: '09:20' },
   { st: 'zrno.cz', c: 0, s: 'Kdy dorazí balík?', t: '09:12' },
-  { st: 'keramika.cz', c: 2, s: 'Velkoobchodní ceník', t: '08:55' },
+  { st: 'hlina.cz', c: 2, s: 'Velkoobchodní ceník', t: '08:55' },
 ]
 
-export function ModuleVisual({ slug, locale = 'cs' }: { slug: QuanteModule['slug']; locale?: Locale }) {
+/**
+ * The clip Qads makes for HLÍNA's Mist Mug in the overview's story: drawn in CSS (a mug in morning
+ * light, steam, a slow push-in), like every other picture of that sample store. It is an
+ * illustration of the workflow, not a customer's ad — the real ads play on the Qads module page.
+ */
+const MugClip = ({ still }: { still?: boolean }) => (
+  <span className={`mv-clip${still ? ' mv-stil' : ''}`}>
+    <i className="mv-sun" />
+    <span className="mv-zoom">
+      <i className="mv-steam" /><i className="mv-steam mv-st2" /><i className="mv-steam mv-st3" />
+      <i className="mv-mug" />
+      <i className="mv-table" />
+    </span>
+  </span>
+)
+
+/**
+ * `story` (owner 2026-12-09: one store through all six demos on the overview): Qads advertises
+ * HLÍNA's Mist Mug instead of playing the real Branka ads, which stay on the Qads module page.
+ */
+export function ModuleVisual({ slug, locale = 'cs', story = false }: { slug: QuanteModule['slug']; locale?: Locale; story?: boolean }) {
   const tx = txFor(locale)
   /** typed() needs the length of the text that types in: the English one, or the tuned Czech count. */
   const tn = (cs: string, n: number) => (locale === 'en' ? tx(cs).length : n)
@@ -324,7 +349,7 @@ export function ModuleVisual({ slug, locale = 'cs' }: { slug: QuanteModule['slug
               <span className="mv-lbl" style={box(1.4, 1.3)}>{tx('Převod e-shopu podle adresy')}</span>
               <div className="mv-inp" style={box(1.4, 3, 21.2, 2.8)}>
                 <span className="mv-dim">https://</span>
-                <span className="mv-ty" style={typed(15, 0.3)}>stary-obchod.cz</span><i className="mv-car" />
+                <span className="mv-ty" style={typed(15, 0.3)}>hlina-obchod.cz</span><i className="mv-car" />
               </div>
               <span className="mv-chk" style={box(1.4, 6.6)}>
                 <i className="mv-cb"><b className="mv-i mv-pop" style={at(1.85)}>✓</b></i>
@@ -348,7 +373,7 @@ export function ModuleVisual({ slug, locale = 'cs' }: { slug: QuanteModule['slug
               ))}
               <i className="mv-beam" />
             </div>
-            <span className="mv-lbl" style={box(14, 0.2)}>{tx('Nalezeno · stary-obchod.cz')}</span>
+            <span className="mv-lbl" style={box(14, 0.2)}>{tx('Nalezeno · hlina-obchod.cz')}</span>
             <ul className="mv-found" style={box(14, 1.8, 17)}>
               <li className="mv-i mv-r" style={at(0.5)}>{tx('Produkty')}<b>48</b></li>
               <li className="mv-i mv-r" style={at(0.9)}>{tx('Varianty')}<b>112</b></li>
@@ -374,16 +399,16 @@ export function ModuleVisual({ slug, locale = 'cs' }: { slug: QuanteModule['slug
             <span className="mv-lbl acc" style={box(11.4, 0)}>{tx('Po · nový obchod v Quante')}</span>
             <div className="mv-after mv-i" style={box(11.4, 1.4, 19.53, 13.48, at(0.4))}>
               <div className="mv-win" style={box(0, 0, 31, 21.4)}>
-                <Bar url="zrno-prazirna.cz" />
+                <Bar url="hlina-keramika.cz" />
                 <Shop
-                tx={tx}
-                  brand="ZRNO"
-                  kicker={tx('Pražírna')}
-                  title={tx('Káva pražená tento týden')}
-                  sub={tx('Výběrová zrna, odesíláme do 24 hodin.')}
-                  cta={tx('Vybrat kávu')}
-                  products={coffee}
-                  hero="bag"
+                  tx={tx}
+                  brand="HLÍNA"
+                  kicker={tx('Nová kolekce')}
+                  title={tx('Ručně točená keramika')}
+                  sub={tx('Z dílny na Vysočině, každý kus jiný.')}
+                  cta={tx('Prohlédnout')}
+                  products={ceramics}
+                  hero="vase"
                 />
               </div>
             </div>
@@ -542,6 +567,90 @@ export function ModuleVisual({ slug, locale = 'cs' }: { slug: QuanteModule['slug
       )
 
     case 'qads':
+      if (story) return (
+        <Frame tx={tx} name="Qads" steps={[tx('Fotka'), tx('Generuji'), tx('Video')]} t={15} cursor="ads">
+          {/* 1 — the mug's photo from the store, a style, the brief */}
+          <div className="mv-s" style={sc(0)}>
+            <div className="mv-drop" style={box(0, 0, 11.6, 21.4)}>
+              <span className="mv-hint" style={box(0, 0.8, 11.6, undefined, { textAlign: 'center' })}>{tx('Fotka produktu')}</span>
+              <span className="mv-photo mv-real mv-i mv-dn" style={box(1.6, 2.8, 8.4, 11.6, at(0.3, { '--from': 'translateY(-4em) rotate(-6deg) scale(.9)' }))}>
+                <Art art="cup" h={1} className="mv-fill" />
+              </span>
+              <span className="mv-hint mv-i" style={box(0, 15.4, 11.6, undefined, at(0.9, { textAlign: 'center' }))}>hrnek-mlha.jpg · {tx('nahráno')} ✓</span>
+              <span className="mv-hint mv-i" style={box(0, 17, 11.6, undefined, at(1.1, { textAlign: 'center' }))}>{tx('z obchodu HLÍNA')}</span>
+            </div>
+            <span className="mv-lbl" style={box(12.6, 0)}>{tx('Název')}</span>
+            <div className="mv-inp" style={box(12.6, 0.9, 18.4, 2.2)}><span className="mv-ty" style={typed(tx('Hrnek Mlha · HLÍNA').length, 0.9)}>{tx('Hrnek Mlha · HLÍNA')}</span><i className="mv-car" /></div>
+            <span className="mv-lbl" style={box(12.6, 3.7)}>{tx('Styl')}</span>
+            <span className="mv-opt" style={box(12.6, 4.8, 5.8, 2.2)}>Lifestyle</span>
+            <span className="mv-opt" style={box(18.8, 4.8, 5.8, 2.2)}>Packshot</span>
+            <span className="mv-opt" style={box(25, 4.8, 6, 2.2)}>UGC</span>
+            <span className="mv-opt mv-on mv-i mv-pop" style={box(12.6, 4.8, 5.8, 2.2, at(1.85))}>Lifestyle</span>
+            <span className="mv-lbl" style={box(12.6, 7.9)}>{tx('Formát · délka · kvalita')}</span>
+            <span className="mv-opt mv-on" style={box(12.6, 8.8, 3.6, 1.7)}>9:16</span>
+            <span className="mv-opt mv-on" style={box(16.4, 8.8, 3, 1.7)}>5 s</span>
+            <span className="mv-opt" style={box(19.6, 8.8, 5.4, 1.7)}>{tx('Náhled 720p')}</span>
+            <span className="mv-opt mv-on mv-i mv-pop" style={box(19.6, 8.8, 5.4, 1.7, at(2.6))}>{tx('Náhled 720p')}</span>
+            <span className="mv-opt" style={box(25.2, 8.8, 5.8, 1.7)}>{tx('Finál 1080p')}</span>
+            <span className="mv-lbl" style={box(12.6, 11.4)}>{tx('Zadání')}</span>
+            <div className="mv-inp mv-say" style={box(12.6, 12.3, 18.4, 2.6)}><span className="mv-ty" style={typed(tx('Ranní káva, pára, klidné světlo').length, 2.7)}>{tx('Ranní káva, pára, klidné světlo')}</span></div>
+            <span className="mv-btn" style={box(12.6, 16.6, 18.4, 2.6)}><span className="mv-pr" style={at(3.95)}>{tx('Generovat video')}</span></span>
+            <span className="mv-hint" style={box(12.6, 19.8, 18.4)}>{tx('Co se nepovede, to se vrátí v kreditech.')}</span>
+            <Rip x={13.9} y={5.9} d={1.85} />
+            <Rip x={21.8} y={17.9} d={4} />
+          </div>
+
+          {/* 2 — script, shot, render */}
+          <div className="mv-s" style={sc(1)}>
+            <span className="mv-photo mv-real sm" style={box(0, 0.4, 5, 6.6)}><Art art="cup" h={1} className="mv-fill" /></span>
+            <span className="mv-join" style={box(5.3, 2.75)}>→</span>
+            <span className="mv-opt mv-on" style={box(7.2, 2.6, 6, 2)}>Lifestyle</span>
+            <ul className="mv-log" style={box(0, 8.2, 17.8)}>
+              <li className="mv-i" style={at(0.2)}><Tick done={0.9} />{tx('Scénář a háček')}</li>
+              <li className="mv-i" style={at(0.7)}><Tick done={1.7} />{tx('Záběr · ranní světlo')}</li>
+              <li className="mv-i" style={at(1.2)}><Tick done={4.2} />{tx('Render 9:16 · Higgsfield')}</li>
+            </ul>
+            <div className="mv-wave mv-i" style={box(0, 16.9, 17.8, 3.6, at(0.9))}>
+              {wave.map((h, i) => <i key={i} style={{ height: u(h), animationDelay: `${-i * 0.13}s` }} />)}
+            </div>
+            <div className="mv-frm mv-rnd" style={box(19.1, 0, 11.9, 21.2)}>
+              <span className="mv-blur"><MugClip still /></span>
+              <span className="mv-rev" style={at(0.5)}><MugClip still /></span>
+              <i className="mv-scan" style={at(0.5)} />
+              <em>9:16</em>
+              <div className="mv-track in"><i className="mv-fl" style={at(0.5)} /></div>
+            </div>
+          </div>
+
+          {/* 3 — the finished clip, its copy, download, the product it sells */}
+          <div className="mv-s mv-last" style={sc(2)}>
+            <div className="mv-frm mv-rnd mv-vid" style={box(0, 0, 11.9, 21.2)}>
+              <MugClip />
+              <em>9:16 · 5 s</em>
+              <span className="cap mv-i" style={at(0.6)}>{tx('Ráno začíná v hlíně')}</span>
+              <span className="mv-ok mv-i mv-pop" style={at(0.3)}>✓</span>
+              <div className="mv-track in"><i className="run" /></div>
+            </div>
+            <span className="mv-lbl acc" style={box(13, 0.8)}>{tx('Video hotové')}</span>
+            <span className="mv-btn" style={box(23.4, 0, 7.6, 2.4)}><span className="mv-pr" style={at(3.35)}>{tx('Stáhnout')}</span></span>
+            <div className="mv-copyx mv-i" style={box(13, 3.2, 18, 7.6, at(0.4))}>
+              <span><small>{tx('Háček')}</small>{tx('Ráno začíná v hlíně')}</span>
+              <span><small>{tx('Titulek')}</small>{tx('Hrnek Mlha, ručně točený')}</span>
+              <span><small>{tx('Výzva')}</small>{tx('Koupit za 390 Kč')}</span>
+              <b>{locale === 'en' ? 'EN' : 'CS'}</b>
+            </div>
+            {['TikTok', 'Reels', 'Shorts'].map((t, i) => (
+              <span key={t} className="mv-tab mv-i" style={box(13 + i * 4.6, 11.6, 4.2, 1.9, at(0.8 + i * 0.15))}>{t}</span>
+            ))}
+            <div className="mv-next mv-i mv-r" style={box(13, 14.6, 18, 6.6, at(1.3))}>
+              <Art art="cup" h={1} className="mv-nxa" />
+              <span><small>{tx('Z obchodu HLÍNA')}</small><b>{tx('Hrnek Mlha')} · 390 Kč</b><em>{tx('Odkaz reklamy vede na produkt')}</em></span>
+            </div>
+            <span className="mv-toast mv-i mv-dn" style={{ right: 0, top: u(2.9), ...at(3.5) }}>hrnek-mlha.mp4 · {tx('stahuje se')}</span>
+            <Rip x={27.2} y={1.2} d={3.4} />
+          </div>
+        </Frame>
+      )
       return (
         <Frame tx={tx} name="Qads" steps={[tx('Fotka'), tx('Generuji'), tx('Video')]} t={15} cursor="ads">
           {qadsAds.map((raw, k) => {
@@ -639,7 +748,7 @@ export function ModuleVisual({ slug, locale = 'cs' }: { slug: QuanteModule['slug
     case 'qails':
       return (
         <Frame tx={tx} name="Qails" steps={[tx('Jedna schránka'), tx('Hledání'), tx('Podle obchodu')]} t={15} cursor="mail" dev>
-          {['zrno.cz', 'hlina.cz', 'keramika.cz'].map((s, k) => (
+          {['zrno.cz', 'svice.cz', 'hlina.cz'].map((s, k) => (
             <span key={s} className="mv-store" style={box(0, 1.2 + k * 5.6, 8.6, 3.6)}><i className={`mv-sw mv-h${[0, 1, 2][k]}`} />{s}</span>
           ))}
 
@@ -672,10 +781,10 @@ export function ModuleVisual({ slug, locale = 'cs' }: { slug: QuanteModule['slug
 
           {/* 3 — filtered by store */}
           <div className="mv-s mv-last" style={sc(2)}>
-            {[[tx('Vše'), 12, 10, 4], ['zrno.cz', 5, 14.3, 5.3], ['keramika.cz', 4, 19.9, 6.3], ['hlina.cz', 3, 26.5, 4.5]].map(([t, n, x, w]) => (
+            {[[tx('Vše'), 12, 10, 4], ['zrno.cz', 5, 14.3, 5.3], ['hlina.cz', 4, 19.9, 6.3], ['svice.cz', 3, 26.5, 4.5]].map(([t, n, x, w]) => (
               <span key={t} className="mv-tab" style={box(x as number, 0, w as number, 2.2)}>{t}<b>{n}</b></span>
             ))}
-            <span className="mv-tab mv-on mv-i mv-pop" style={box(19.9, 0, 6.3, 2.2, at(1.25))}>keramika.cz<b>4</b></span>
+            <span className="mv-tab mv-on mv-i mv-pop" style={box(19.9, 0, 6.3, 2.2, at(1.25))}>hlina.cz<b>4</b></span>
             {[
               [tx('Dotaz na doručení'), '09:38'],
               [tx('Velkoobchodní ceník'), '08:55'],
@@ -683,7 +792,7 @@ export function ModuleVisual({ slug, locale = 'cs' }: { slug: QuanteModule['slug
               [tx('Poděkování za balík'), tx('včera')],
             ].map(([s, t], k) => (
               <div key={s} className="mv-row mv-i mv-dn" style={box(10, 2.8 + k * 3.2, 21, 2.8, at(1.4 + k * 0.2))}>
-                <i className="mv-sw mv-h2" /><em>keramika.cz</em><span>{s}</span><small>{t}</small>
+                <i className="mv-sw mv-h2" /><em>hlina.cz</em><span>{s}</span><small>{t}</small>
               </div>
             ))}
             <Rip x={23.05} y={1.1} d={1.2} />
@@ -691,4 +800,32 @@ export function ModuleVisual({ slug, locale = 'cs' }: { slug: QuanteModule['slug
         </Frame>
       )
   }
+}
+
+/** The sample stores of the overview (each a brief Quante can build; labelled as samples there). */
+export const SAMPLE_STORES = {
+  hlina: { brand: 'HLÍNA', url: 'hlina-keramika.cz', kicker: 'Nová kolekce', title: 'Ručně točená keramika', sub: 'Z dílny na Vysočině, každý kus jiný.', cta: 'Prohlédnout', products: ceramics, hero: 'vase', tone: undefined },
+  zrno: { brand: 'ZRNO', url: 'zrno-prazirna.cz', kicker: 'Pražírna', title: 'Káva pražená tento týden', sub: 'Výběrová zrna, odesíláme do 24 hodin.', cta: 'Vybrat kávu', products: coffee, hero: 'bag', tone: 'var(--acc2)' },
+  list: { brand: 'LIST', url: 'list-caje.cz', kicker: 'Sypané čaje', title: 'Čaj z malých zahrad', sub: 'Sklizeň letošního jara, baleno ručně.', cta: 'Vybrat čaj', products: tea, hero: 'cup', tone: 'var(--acc)' },
+} as const
+export type SampleStoreId = keyof typeof SAMPLE_STORES
+
+/** A still storefront of a sample store, drawn like the stores in the module demos (decorative). */
+export function StorePreview({ id, locale = 'cs' }: { id: SampleStoreId; locale?: Locale }) {
+  const tx = txFor(locale)
+  const st = SAMPLE_STORES[id]
+  return (
+    <div className="pv mv-pv mv-still" aria-hidden="true">
+      <div className="mv" style={st.tone ? ({ '--acc3': st.tone } as Vars) : undefined}>
+        <div className="mv-st">
+          <div className="mv-main mv-full">
+            <div className="mv-win" style={box(0, 0, 31, 21.4)}>
+              <Bar url={st.url} />
+              <Shop tx={tx} brand={st.brand} kicker={tx(st.kicker)} title={tx(st.title)} sub={tx(st.sub)} cta={tx(st.cta)} products={[...st.products]} hero={st.hero} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
 }

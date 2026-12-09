@@ -103,10 +103,11 @@ test('the numbers are honest: every figure from a table or null, sellers wait fo
   assert.ok(st.includes('/api/qbox/v1/services/stats') && st.includes('AbortSignal.timeout('))
   assert.ok(st.includes("from('agent_x402_calls')") && st.includes("from('qbox_agents')") && st.includes("rpc('agent_public_stats')"))
   assert.ok(!/agentsWelcomed:\s*\d/.test(st), 'no typed numbers')
-  const ui = read('app/(site)/_components/quante/AgentNumbers.tsx')
+  // the strip lives on /qbox (owner 2026-12-09: off the overview, where it showed three zeros)
+  const ui = read('app/qbox/QboxAgentNumbers.tsx')
   assert.ok(ui.includes("fetch('/api/agent/v1/stats'") && !/>\s*\d{2,}\s*</.test(ui), 'the strip shows only API numbers')
-  assert.ok(read('app/(site)/_components/quante/QuanteOverview.tsx').includes('<AgentNumbers locale={locale} />'))
-  assert.ok(read('app/(site)/(quante)/quante/page.tsx').includes('<QuanteOverview />'))
+  assert.ok(read('app/qbox/QboxClient.tsx').includes('<QboxAgentNumbers />'))
+  assert.ok(!read('app/(site)/_components/quante/QuanteOverview.tsx').includes('AgentNumbers'))
 })
 
 test('the marketplace numbers are taken over only when it reports sellers', async () => {

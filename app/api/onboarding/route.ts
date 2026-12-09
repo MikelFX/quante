@@ -16,8 +16,9 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null
   const answers = parseAnswers(body)
   const skipped = body?.skipped === true
-  if (!skipped && (!answers.persona || !answers.goal)) {
-    return NextResponse.json({ error: 'Pick who you are and what you want to do.' }, { status: 400 })
+  // (the persona may be missing: a brief handed over from the website's hero opens on its input)
+  if (!skipped && !answers.goal) {
+    return NextResponse.json({ error: 'Pick what you want to do.' }, { status: 400 })
   }
 
   try {
