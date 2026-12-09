@@ -526,19 +526,12 @@ test('changing the mode glides: the heading never blinks, the page never jumps',
   // the page plays the move back with transforms only, and not at all when motion is off
   assert.match(client, /if \(next !== mode && !still\) \{\s+glideFrom\.current = switchRef\.current\?\.getBoundingClientRect\(\)\.top \?\? null/)
   const moves = client.match(/\.animate\(\[[^\]]+\]/g) ?? []
-  assert.equal(moves.length, 2)
+  assert.equal(moves.length, 1)
   for (const m of moves) assert.match(m, /^\.animate\(\[\{ transform: `translate3d\(0, \$\{-?d\}px, 0\)` \}, \{ transform: 'translate3d\(0, 0, 0\)' \}\]$/, m)
   assert.match(client, /<main ref=\{mainRef\}/)
   assert.match(client, /<div ref=\{switchRef\} className="qt-switch three"/)
-  // the fan fades on its way out: kept for as long as its CSS animation, out of the layout at once
-  assert.match(client, /\{\(mode === 'ads' \|\| fanLeaving\) && <QadsHeroFan leaving=\{mode !== 'ads'\} \/>\}/)
-  const ms = Number(client.match(/const FAN_LEAVE_MS = (\d+)/)[1])
-  const leaving = rules(css).out.find(([head]) => head === '.qz.qzl .qx-fan.leaving')[1]
-  assert.match(leaving, /position: absolute/)
-  assert.match(leaving, /top: calc\(-1 \* \(var\(--lq-fan-h\) \+ var\(--lq-fan-lap\)\)\)/)
-  assert.equal(Number(leaving.match(/animation: ad-qlq-fan-out \.(\d+)s/)[1]) * 10, ms)
-  assert.match(css, /\.qz\.qzl \.qz-hero\.with-fan \.qz-word \{ margin-top: var\(--lq-fan-lap\); \}/)
-  assert.match(css, /\.qz\.qzl \.qx-fan \{ width: 100%; height: var\(--lq-fan-h\);/)
+  // since 2026-12-09 the hero is the character photo (qads-home.css), no fan of ads above the wordmark
+  assert.doesNotMatch(client, /<QadsHeroFan/)
   assert.match(read('../app/qads/QadsShowcase.tsx'), /on=\{!still && !leaving && shown && c\.media\.kind === 'video'\}/)
 })
 

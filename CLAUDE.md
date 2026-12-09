@@ -636,6 +636,14 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 - **Approximate Kč** next to USD prices on the Czech pages only: `USD_CZK_APPROX` in `lib/config.ts` (rate + date, ČNB 2026-12-08 rounded), `approxCzk()` in `content/assetra/quante-pricing.ts`, the fine print names the rate and its date and says the charge is in USD. Update the rate when it drifts by more than ~5 %.
 - The Character launch offer ended 2026-11-27: the website price rows print only the regular price (no expired date in copy).
 
+## 13zk. Qads homepage hero (2026-12-09)
+
+- Owner sent lucin.ai's mobile homepage as the model for Qads („takhle se mi líbí homepage pro qads… jen musíme udělat fotku charakteru“). /qads opens on our own character photo: the presenter of our own Qads ad (a frame of a Character video made with Qads for the Branka ad; owner picked her after rejecting a Blender mercury statue, 2026-12-09) — never a stock photo and nothing copied from lucin.ai. `public/qads/home/hero-character.webp` (1080×1920): full bleed on phones with the words below the product, a tall panel on the right beside left-aligned words and composer from 1000 px.
+- Layout (`app/qads/QadsHome.tsx`, `qads-home.css`, all under `.qz`, tokens only): the photo full-bleed behind the top of the page (one screen tall, a veil where the words are, fades into the studio), the liquid wordmark + claim, a subtitle naming the models, the mode switch, the LIVE composer (same Generate, same credit price from `computeGeneratorCost`, signed-out = draft + sign-in as before), then a strip of models gliding past (stops off screen, on hover, with motion off). The fan of ads is gone from the hero.
+- Models named on the page come only from `lib/qads/model-line.ts`, each entry pointing at the slug in `lib/qads/pricing.ts` (test) — a model that leaves the code leaves the page. Never name the voice provider (§13u).
+- The page stays self-contained under `app/qads` so it can later move to its own domain (owner considers qads.ai).
+- Tested in `__tests__/qads-home.test.mjs`.
+
 ## 14. Security & guardrails
 
 - All Claude calls server-side; API key never reaches the client.
