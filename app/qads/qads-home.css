@@ -1,0 +1,66 @@
+/* /qads homepage hero (owner 2026-12-09, layout after lucin.ai): our mercury character fills the
+   screen behind the headline, the models are named under it, the composer sits on the photo and a
+   strip of models glides past below. Every selector starts with .qz, keyframes with ad-, colours
+   are tokens. Nothing moves with animations off or reduced motion; the strip stops off screen.
+   Tested in __tests__/qads-home.test.mjs. */
+
+.qz .qh { position: relative; padding-bottom: clamp(20px, 4vw, 44px); }
+.qz .qh > :not(.qh-photo) { position: relative; z-index: 2; }
+
+/* the photo: full bleed, from under the nav to below the composer, fading into the studio */
+.qz .qh-photo {
+  position: absolute; z-index: 0; left: 50%; width: 100vw; translate: -50% 0;
+  top: 0; height: max(560px, 100svh); overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent 100%); mask-image: linear-gradient(180deg, #000 78%, transparent 100%);
+}
+.qz .qh-photo picture, .qz .qh-photo img { display: block; width: 100%; height: 100%; }
+.qz .qh-photo img { object-fit: cover; object-position: 50% 22%; }
+/* the text sits on the photo: a veil darkest where the words are, the face still shows through */
+.qz .qh-photo::after {
+  content: ''; position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, rgb(var(--q-studio-c) / .5) 0%, rgb(var(--q-studio-c) / .3) 20%, rgb(var(--q-studio-c) / .5) 44%, rgb(var(--q-studio-c) / .62) 70%, rgb(var(--q-studio-c) / .85) 100%),
+    radial-gradient(60% 45% at 50% 40%, transparent 40%, rgb(var(--q-studio-c) / .45) 100%);
+}
+
+/* headline over the goggles, the models under it */
+.qz.qzl .qh .qz-hero { padding-top: clamp(40px, 9vh, 120px); }
+.qz.qzl .qh .qz-word { font-size: min(20vw, 150px); filter: drop-shadow(0 .04em .12em rgb(var(--q-studio-c) / .6)); }
+.qz.qzl .qh .qz-h1 { font-size: clamp(38px, 10.4vw, 82px); text-shadow: none; }
+.qz .qh-sub {
+  max-width: 600px; margin: clamp(14px, 2vw, 22px) auto 0; padding: 0 8px;
+  font: 400 clamp(15px, 1.5vw, 18px)/1.55 var(--q-sans); color: var(--q-fg);
+  text-shadow: 0 1px 14px rgb(var(--q-studio-c) / .9), 0 0 2px rgb(var(--q-studio-c) / .6);
+}
+.qz .qh .qt-switch { margin-top: clamp(26px, 4vw, 40px); }
+
+/* the models' strip */
+.qz .qh-models {
+  margin: clamp(26px, 4vw, 44px) auto 0; max-width: 1100px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.qz .qh-models-track { display: flex; width: max-content; animation: ad-qh-strip 38s linear infinite; }
+.qz .qh-models:hover .qh-models-track, .qz .qh-models[data-still] .qh-models-track { animation-play-state: paused; }
+.qz .qh-models-row { display: flex; gap: 12px; margin: 0; padding: 0 6px; list-style: none; }
+.qz .qh-models-row li {
+  flex: none; display: inline-flex; align-items: center; gap: 10px; padding: 9px 16px 9px 9px; border-radius: 999px;
+  background: rgb(var(--q-lq-bar)); border: 1px solid var(--q-glass-border); white-space: nowrap;
+}
+.qz .qh-models-row b { font: 600 14.5px/1 var(--q-sans); color: var(--q-fg); }
+.qz .qh-models-row small { font: 400 13px/1 var(--q-sans); color: var(--q-fg3); }
+.qz .qh-models-ic { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: rgb(var(--q-acc-rgb) / .14); color: var(--q-acc-text); }
+.qz .qh-models-ic svg { width: 15px; height: 15px; }
+@keyframes ad-qh-strip { to { transform: translateX(-50%); } }
+
+@media (max-width: 720px) {
+  .qz.qzl .qh .qz-hero { padding-top: clamp(64px, 16vh, 140px); }
+  .qz .qh-photo img { object-position: 50% 18%; }
+  .qz .qh-models-row small { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qz .qh-models-track { animation: none; }
+  .qz .qh-models { overflow-x: auto; }
+}
+[data-motion="off"] .qz .qh-models-track { animation: none; }
+[data-motion="off"] .qz .qh-models { overflow-x: auto; }

@@ -5,7 +5,7 @@ import { buildMetadata } from '@/lib/seo'
 export const metadata = buildMetadata({
   title: 'Qads — ad videos and photos from one product photo',
   description:
-    'Upload a product photo, pick a style and formats. Qads produces ad videos and photos you can download individually or as a ZIP — where you post them is up to you.',
+    'Add a product photo, get finished ad videos and photos with voice and captions. Seedance 2.5, Wan 3.0, Higgsfield, Qwen Image 3 and Claude in one place.',
   path: '/qads',
 })
 
