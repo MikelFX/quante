@@ -28,7 +28,8 @@ import { QADS_STYLES, type QadsStyleId } from '@/lib/qads/styles'
 import { computeGeneratorCost, type HiggsfieldOutputKind, type VideoQuality } from '@/lib/qads/pricing'
 import { AGENCY_FAIR_USE, CREDIT_COSTS } from '@/lib/config'
 import { QadsCommunityWall } from './QadsCommunityWall'
-import { QadsHeroFan, QadsStyleGallery, STYLE_THUMB, useStill } from './QadsShowcase'
+import { QadsStyleGallery, STYLE_THUMB, useStill } from './QadsShowcase'
+import { QadsHeroPhoto, QadsHeroSub, QadsModelStrip } from './QadsHome'
 import { QadsTiktoker } from './QadsTiktoker'
 import { QadsPlan } from './QadsPlan'
 import { traitsFromParam, traitsToParam, type CharacterTraits } from '@/lib/qads/tiktoker'
@@ -43,6 +44,7 @@ import { QadsGlassLight } from './QadsGlassLight'
 import './qads.css'
 import './qads-panels.css'
 import './qads-liquid.css'
+import './qads-home.css'
 
 // ─── Types ──────────────────────────────────────────────────────────
 
@@ -129,10 +131,8 @@ function nameFromBrief(brief: string): string {
 
 type MenuId = 'product'
 type Mode = 'ads' | 'tiktoker' | 'plan'
-// The glide of the page when the mode changes, and how long the fan takes to fade out of Ad
-// (qads-liquid.css: .qx-fan.leaving).
+// The glide of the page when the mode changes.
 const GLIDE_MS = 520
-const FAN_LEAVE_MS = 280
 const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 const TIKTOKER_DRAFT_KEY = 'qads:tiktoker:v1'
@@ -171,13 +171,12 @@ export function QadsGeneratorClient() {
   const textRef = useRef<HTMLTextAreaElement | null>(null)
   const boxRef = useRef<HTMLElement | null>(null)
   const resultsRef = useRef<HTMLElement | null>(null)
-  // Only Ad has the fan, so changing the mode moves the wordmark and everything under it. The page
-  // glides there instead of jumping (transform only), and the fan fades on its way out.
+  // The panels under the switch differ in height, so changing the mode moves what follows. The page
+  // glides there instead of jumping (transform only).
   const still = useStill()
   const mainRef = useRef<HTMLElement | null>(null)
   const switchRef = useRef<HTMLDivElement | null>(null)
   const glideFrom = useRef<number | null>(null)
-  const [fanLeaving, setFanLeaving] = useState(false)
 
   // Restore a draft: the form saved before login, or a partial one handed over by Qgent in the
   // Studio (product name, description, store, language) — merged over the defaults.
@@ -225,10 +224,6 @@ export function QadsGeneratorClient() {
   const switchMode = (next: Mode) => {
     if (next !== mode && !still) {
       glideFrom.current = switchRef.current?.getBoundingClientRect().top ?? null
-      if (mode === 'ads') {
-        setFanLeaving(true)
-        window.setTimeout(() => setFanLeaving(false), FAN_LEAVE_MS)
-      }
     }
     setMode(next)
     const url = new URL(window.location.href)
@@ -241,7 +236,7 @@ export function QadsGeneratorClient() {
   }
 
   // Before paint: where the switch stood → where it stands now, played back as one glide of the
-  // page. Coming into Ad the fan itself stays where it belongs and the wordmark comes down onto it.
+  // page.
   useBeforePaint(() => {
     const from = glideFrom.current
     glideFrom.current = null
@@ -251,7 +246,6 @@ export function QadsGeneratorClient() {
     if (Math.abs(d) < 2) return
     const timing = { duration: GLIDE_MS, easing: 'cubic-bezier(.2, .85, .25, 1)' }
     main.animate([{ transform: `translate3d(0, ${d}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }], timing)
-    main.querySelector('.qx-fan:not(.leaving)')?.animate([{ transform: `translate3d(0, ${-d}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }], timing)
   }, [mode])
 
   // A style picked in the gallery: set it, bring the composer back into view and flash it.
@@ -597,11 +591,14 @@ export function QadsGeneratorClient() {
       <PublicNav />
 
       <main ref={mainRef} style={{ flex: 1, padding: '0 1.25rem', width: '100%' }}>
-        <header className={'qz-hero' + (mode === 'ads' ? ' with-fan' : '')}>
-          {/* Liquid metal (app/qads/liquid): the wordmark lies over the fan, the claim under it. Both
-              are real text; the wordmark is decoration, the claim is the page's heading. */}
+        {/* The homepage hero (owner 2026-12-09): the presenter of our own Qads ad behind the headline, the
+            models under it, the live composer on top of the photo and the models' strip below. */}
+        <div className="qh" data-mode={mode}>
+        <QadsHeroPhoto />
+        <header className="qz-hero">
+          {/* Liquid metal (app/qads/liquid): the wordmark, the claim under it. Both are real text;
+              the wordmark is decoration, the claim is the page's heading. */}
           <LiquidStage scene="hero" className="qz-stage">
-            {(mode === 'ads' || fanLeaving) && <QadsHeroFan leaving={mode !== 'ads'} />}
             <p className="qz-word" data-liquid data-liquid-shear="0.2" aria-hidden="true">Qads</p>
             {mode === 'ads'
               ? <h1 className="qz-h1" data-liquid>An ad from <em>one photo.</em></h1>
@@ -609,6 +606,7 @@ export function QadsGeneratorClient() {
                 ? <h1 className="qz-h1" data-liquid>Your next ads, <em>planned.</em></h1>
                 : <h1 className="qz-h1" data-liquid>Your product, <em>told by a creator.</em></h1>}
           </LiquidStage>
+          <QadsHeroSub />
         </header>
 
         <div ref={switchRef} className="qt-switch three" role="tablist" aria-label="What to make">
@@ -841,6 +839,8 @@ export function QadsGeneratorClient() {
         </p>
         {(uploadError || submitError) && <p className="qz-err" role="alert">{uploadError ?? submitError}</p>}
         </>)}
+        <QadsModelStrip />
+        </div>
 
         {/* ── Results ── */}
         <section ref={resultsRef} className="qz-results" aria-live="polite">

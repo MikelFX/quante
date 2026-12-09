@@ -623,6 +623,14 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 - Studio: no Preview button; the Deploy card's button is **Q-LIVE** („⟳ Q-LIVE“ rebuild on a live store, card label „Q-LIVE“); the store pane is labelled „Store“. `everLive` (page.tsx, `hosting_trial_ends_at` set) → before the first Q-LIVE every draft shows by its own URL (`keepRawPreview`, `liveStoreUrl`), with a slim **Q-LIVE bar** above it (`data-qlive-bar`) instead of the old full-screen „Push to Live“ card that hid the store. The visual editor's sandbox (`lib/editor/*`) is a different thing and unchanged. Tested in `__tests__/no-preview-deploys.test.mjs`.
 - **Studio on phones (2026-12-07, owner: „na mobile uživatel nevidí tlačítka, např. EDIT“):** nothing is desktop-only. The mode tabs share the width (icon over label, fits 320 px), the top bar's actions (Edit visually, Publish, Q-LIVE, Build logs, Export, Ads) are in its „⋯“ menu (`data-mobile-menu`), the store toolbar has „✎ Edit“, and the visual editor stacks on narrow screens (preview on top, inspector below, Phone frame first). The top bar is its own layer (`zIndex: 20`) so its menus open over the tabs and the store frame. Tested in `__tests__/studio-mobile.test.mjs`.
 
+## 13zk. Qads homepage hero (2026-12-09)
+
+- Owner sent lucin.ai's mobile homepage as the model for Qads („takhle se mi líbí homepage pro qads… jen musíme udělat fotku charakteru“). /qads opens on our own character photo: the presenter of our own Qads ad (a frame of a Character video made with Qads for the Branka ad; owner picked her after rejecting a Blender mercury statue, 2026-12-09) — never a stock photo and nothing copied from lucin.ai. `public/qads/home/hero-character.webp` (1080×1920): full bleed on phones with the words below the product, a tall panel on the right beside left-aligned words and composer from 1000 px.
+- Layout (`app/qads/QadsHome.tsx`, `qads-home.css`, all under `.qz`, tokens only): the photo full-bleed behind the top of the page (one screen tall, a veil where the words are, fades into the studio), the liquid wordmark + claim, a subtitle naming the models, the mode switch, the LIVE composer (same Generate, same credit price from `computeGeneratorCost`, signed-out = draft + sign-in as before), then a strip of models gliding past (stops off screen, on hover, with motion off). The fan of ads is gone from the hero.
+- Models named on the page come only from `lib/qads/model-line.ts`, each entry pointing at the slug in `lib/qads/pricing.ts` (test) — a model that leaves the code leaves the page. Never name the voice provider (§13u).
+- The page stays self-contained under `app/qads` so it can later move to its own domain (owner considers qads.ai).
+- Tested in `__tests__/qads-home.test.mjs`.
+
 ## 14. Security & guardrails
 
 - All Claude calls server-side; API key never reaches the client.
