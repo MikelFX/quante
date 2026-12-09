@@ -226,19 +226,21 @@ const inbox = [
 ]
 
 /**
- * The clip Qads makes for HLÍNA's Mist Mug in the overview's story: drawn in CSS (a mug in morning
- * light, steam, a slow push-in), like every other picture of that sample store. It is an
- * illustration of the workflow, not a customer's ad — the real ads play on the Qads module page.
+ * The clip Qads makes for HLÍNA's Mist Mug in the overview's story: our own Blender render of the
+ * sample store's mug (public/quante/hlina-mlha.*; scene sources in the project files), so the demo
+ * shows a real moving picture. It illustrates the workflow — it is not a Qads output and not a
+ * customer's ad; the real ads play on the Qads module page.
  */
+const MUG = '/quante/hlina-mlha'
 const MugClip = ({ still }: { still?: boolean }) => (
-  <span className={`mv-clip${still ? ' mv-stil' : ''}`}>
-    <i className="mv-sun" />
-    <span className="mv-zoom">
-      <i className="mv-steam" /><i className="mv-steam mv-st2" /><i className="mv-steam mv-st3" />
-      <i className="mv-mug" />
-      <i className="mv-table" />
-    </span>
+  <span className="mv-clip">
+    {still
+      ? <img src={`${MUG}.webp`} alt="" loading="lazy" decoding="async" />
+      : <LoopVideo className="mv-v" src={`${MUG}.mp4`} poster={`${MUG}.webp`} label="HLÍNA · Mlha" />}
   </span>
+)
+const MugPhoto = ({ className }: { className?: string }) => (
+  <img className={className} src={`${MUG}-foto.webp`} alt="" loading="lazy" decoding="async" />
 )
 
 /**
@@ -574,7 +576,7 @@ export function ModuleVisual({ slug, locale = 'cs', story = false }: { slug: Qua
             <div className="mv-drop" style={box(0, 0, 11.6, 21.4)}>
               <span className="mv-hint" style={box(0, 0.8, 11.6, undefined, { textAlign: 'center' })}>{tx('Fotka produktu')}</span>
               <span className="mv-photo mv-real mv-i mv-dn" style={box(1.6, 2.8, 8.4, 11.6, at(0.3, { '--from': 'translateY(-4em) rotate(-6deg) scale(.9)' }))}>
-                <Art art="cup" h={1} className="mv-fill" />
+                <MugPhoto className="mv-fill" />
               </span>
               <span className="mv-hint mv-i" style={box(0, 15.4, 11.6, undefined, at(0.9, { textAlign: 'center' }))}>hrnek-mlha.jpg · {tx('nahráno')} ✓</span>
               <span className="mv-hint mv-i" style={box(0, 17, 11.6, undefined, at(1.1, { textAlign: 'center' }))}>{tx('z obchodu HLÍNA')}</span>
@@ -602,7 +604,7 @@ export function ModuleVisual({ slug, locale = 'cs', story = false }: { slug: Qua
 
           {/* 2 — script, shot, render */}
           <div className="mv-s" style={sc(1)}>
-            <span className="mv-photo mv-real sm" style={box(0, 0.4, 5, 6.6)}><Art art="cup" h={1} className="mv-fill" /></span>
+            <span className="mv-photo mv-real sm" style={box(0, 0.4, 5, 6.6)}><MugPhoto className="mv-fill" /></span>
             <span className="mv-join" style={box(5.3, 2.75)}>→</span>
             <span className="mv-opt mv-on" style={box(7.2, 2.6, 6, 2)}>Lifestyle</span>
             <ul className="mv-log" style={box(0, 8.2, 17.8)}>
