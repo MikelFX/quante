@@ -101,10 +101,21 @@ const Bar = ({ url, live }: { url?: string; live?: boolean }) => (
 
 type Product = { n: string; p: string; art: 'bowl' | 'cup' | 'vase' | 'bag'; h: number }
 
-/** Abstract product photo: a tinted backdrop and a silhouette (hue 0 accent, 1 lilac, 2 warm). */
-const Art = ({ art, h, className = '' }: { art: Product['art']; h: number; className?: string }) => (
-  <span className={`mv-art mv-${art} mv-h${h} ${className}`} />
-)
+/**
+ * Product photo of a sample store: our own Blender renders (public/quante/prod, owner 2026-12-09:
+ * „takhle jak ten hrnek udělej vše“) — hand-thrown ceramics in three glazes (0 stone, 1 mist,
+ * 2 sand) and kraft bags with a label in three colours. Sample goods, never a customer's.
+ */
+const ART_FILES: Record<Product['art'], number[]> = { bowl: [1, 2], cup: [0, 1, 2], vase: [0, 2], bag: [0, 1, 2] }
+const Art = ({ art, h, className = '' }: { art: Product['art']; h: number; className?: string }) => {
+  const have = ART_FILES[art]
+  const file = have.includes(h) ? h : have[have.length - 1]
+  return (
+    <span className={`mv-art mv-${art} mv-h${h} ${className}`}>
+      <img src={`/quante/prod/${art}-${file}.webp`} alt="" loading="lazy" decoding="async" />
+    </span>
+  )
+}
 
 /**
  * The generated store: 31 × 19.4 em, laid out absolutely so the pointer can find its buttons.
