@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { moduleBySlug, modules } from '@/content/assetra/modules'
 import { ModulePage } from '../../../_components/quante/ModulePage'
-import { quanteShare } from '../../../_components/seo'
+import { qgentOgImage, quanteShare } from '../../../_components/seo'
 
 export const dynamicParams = false
 
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ modul: st
   return {
     title,
     description: m.lead,
-    ...quanteShare({ path: `/quante/${m.slug}`, title: `${m.name} · Quante`, description: m.lead, alternate: { cs: `/quante/${m.slug}`, en: `/en/${m.slug}` } }),
+    ...quanteShare({ path: `/quante/${m.slug}`, title: `${m.name} · Quante`, description: m.lead, alternate: { cs: `/quante/${m.slug}`, en: `/en/${m.slug}` }, image: m.slug === 'qgent' ? qgentOgImage.cs : undefined }),
   }
 }
 

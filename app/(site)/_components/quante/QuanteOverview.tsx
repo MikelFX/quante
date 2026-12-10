@@ -1,20 +1,23 @@
 import Link from 'next/link'
-import { Button, CharHeading, CheckList, InView, SectionLabel, SectionTitle, Sub, Timeline, delay } from '@ad/ui'
-import { moduleBySlug, moduleHref, modulesFor, modulesStatusLine, quanteApp, quanteFlowFor, type Locale } from '@/content/assetra/modules'
+import { Button, CharHeading, CheckList, InView, SectionLabel, SectionTitle, Sub, delay } from '@ad/ui'
+import { moduleBySlug, moduleHref, modulesStatusLine, quanteApp, quanteFlowFor, quanteStartFor, type Locale } from '@/content/assetra/modules'
 import { siteHref } from '@/lib/domains'
 import { quanteFree, quantePricing } from '@/content/assetra/quante-pricing'
-import { ModuleCard } from './ModuleCard'
 import { QuantePricing } from './QuantePricing'
-import { QuanteStart } from './QuanteStart'
+import { QuanteJourney, type JourneyStep } from './QuanteJourney'
+import { ModuleVisual } from '../ModuleVisual'
+import { CREDIT_COSTS } from '@/lib/config'
+import { freeNote, type FreeGoal } from '@/lib/free-credits'
 import { HeroPrompt } from './HeroPrompt'
 import { LiveStores } from './LiveStores'
 import { uiCopy } from './ui-copy'
 
-// The Quante overview: quantecode.com/ (Czech) and quantecode.com/en. The hero with the first
-// question of Generate live, every product shown on one sample store (HLÍNA), how they connect,
-// where to start, pricing and the stores built in Quante. Owner's review 2026-12-09: sign-up is
-// the page's goal (the filled button), the chrome metal is the main headline's alone, and the
-// agents strip lives on /qbox only.
+// The Quante overview: quantecode.com/ (Czech) and quantecode.com/en. The hero (a switch for those
+// starting out and those with a store), one walk through the six modules on the sample store HLÍNA
+// (QuanteJourney: the demo sticks, the steps scroll), pricing and the stores built in Quante.
+// Owner's reviews 2026-12-09 (sign-up is the page's goal, chrome metal on the main headline only,
+// the agents strip lives on /qbox) and 2026-12-10 (one walk instead of cards + steps + goals, a far
+// shorter page; the audit panel stays a pill).
 const COPY = {
   cs: {
     label: 'Quante od AssetraDigital',
@@ -24,15 +27,17 @@ const COPY = {
     lead: 'Vygenerovat, upravit, propagovat a spravovat. Moduly Quante na sebe navazují, takže e-shop vyřešíte v jedné aplikaci a nemusíte nikam jinam.',
     browse: 'Prohlédnout produkty',
     checks: (n: number) => [`${n} kreditů zdarma`, 'Opravy buildu zdarma', 'Kód si stáhnete'],
-    allTitle: 'Všechny produkty Quante',
-    flowSub: 'Od převodu stávajícího obchodu po e-maily zákazníků. Každý krok navazuje na ten předchozí.',
-    flowTitle: 'Jak to drží pohromadě',
-    devSuffix: ' · ve vývoji',
-    details: 'Podrobnosti najdete u každého modulu:',
-    and: ', ',
+    walkLbl: 'Jak to funguje',
+    walkTitle: 'Jeden obchod, šest kroků',
+    walkSub: (status: string) => `Celou cestu ukazujeme na ukázkovém obchodě HLÍNA: od převodu starého e-shopu po e-maily zákazníků. ${status}`,
+    dots: 'Kroky ukázky',
+    dev: 've vývoji',
+    detail: 'Detail modulu',
+    soon: 'Zatím nejde vyzkoušet, termín neuvádíme.',
+    qdit: 'Ruční úpravy jsou zdarma, AI na prvku stojí 1 kredit.',
     storesLbl: 'Obchody',
     storesTitle: 'Obchody postavené v Quante',
-    storesSub: 'Každý obchod vzniká ze zadání na pár vět. Otevřete si živý, nebo si podle ukázky nechte postavit vlastní.',
+    storesSub: 'Oba vznikly v Quante ze zadání na pár vět a oba běží. Vypadají každý jinak, protože vzhled, písmo i rozvržení volí Quante podle zadání.',
     diyLbl: 'Udělejte si to sami',
     diyTitle: 'Začněte v Quante',
     diyText: (n: number) => `Po registraci máte ${n} kreditů zdarma. Na první e-shop stačí.`,
@@ -48,15 +53,17 @@ const COPY = {
     lead: 'Generate, edit, promote and run it. The Quante modules build on each other, so your online store lives in one app and you don’t need anything else.',
     browse: 'See the products',
     checks: (n: number) => [`${n} free credits`, 'Build fixes for free', 'Download your code'],
-    allTitle: 'Every Quante product',
-    flowSub: 'From moving an existing store to your customers’ e-mail. Every step builds on the one before.',
-    flowTitle: 'How it fits together',
-    devSuffix: ' · in development',
-    details: 'Details for each module:',
-    and: ', ',
+    walkLbl: 'How it works',
+    walkTitle: 'One store, six steps',
+    walkSub: (status: string) => `We show the whole way on the sample store HLÍNA: from moving an old store to your customers’ e-mail. ${status}`,
+    dots: 'Steps of the demo',
+    dev: 'in development',
+    detail: 'Module details',
+    soon: 'Not available yet, no date promised.',
+    qdit: 'Editing by hand is free, AI on an element costs 1 credit.',
     storesLbl: 'Stores',
     storesTitle: 'Stores built in Quante',
-    storesSub: 'Every store starts from a brief of a few sentences. Open a live one, or have your own built from a sample.',
+    storesSub: 'Both were made in Quante from a brief of a few sentences, and both are running. Each looks different, because Quante picks the look, type and layout from the brief.',
     diyLbl: 'Do it yourself',
     diyTitle: 'Start in Quante',
     diyText: (n: number) => `You get ${n} free credits when you sign up. Enough for your first store.`,
@@ -69,7 +76,6 @@ const COPY = {
 export function QuanteOverview({ locale = 'cs' }: { locale?: Locale }) {
   const c = COPY[locale]
   const t = uiCopy(locale)
-  const mods = modulesFor(locale)
   return (
     <>
       <InView className="hero q-hero" initial>
@@ -90,55 +96,28 @@ export function QuanteOverview({ locale = 'cs' }: { locale?: Locale }) {
             </div>
             <CheckList className="rv" delaySec={0.75} items={c.checks(quantePricing.welcomeCredits)} />
           </div>
-          <HeroPrompt locale={locale} freeCredits={quantePricing.welcomeCredits} storeCost={quanteFree.store.cost} />
+          <HeroPrompt locale={locale} freeCredits={quantePricing.welcomeCredits} storeCost={quanteFree.store.cost} reviewCost={CREDIT_COSTS.qgent_swarm} />
         </div>
       </InView>
 
-      <InView className="sec" id="moduly">
+      <InView className="sec qov qj-sec" id="moduly">
         <div className="w">
-          <SectionLabel num="01">{t.products}</SectionLabel>
-          <SectionTitle liquid={false}>{c.allTitle}</SectionTitle>
-          <Sub>{modulesStatusLine(locale)}</Sub>
-          <div className="prods">
-            {mods.map((m, i) => <ModuleCard key={m.slug} m={m} i={i} locale={locale} story />)}
-          </div>
+          <SectionLabel num="01">{c.walkLbl}</SectionLabel>
+          <SectionTitle liquid={false}>{c.walkTitle}</SectionTitle>
+          <Sub>{c.walkSub(modulesStatusLine(locale))}</Sub>
+          <QuanteJourney steps={journeySteps(locale)} dotsLabel={c.dots} />
         </div>
       </InView>
 
-      <InView className="sec" id="propojeni">
+      <InView className="sec qov" id="cenik">
         <div className="w">
-          <SectionLabel num="02">{t.connections}</SectionLabel>
-          <SectionTitle liquid={false}>{c.flowTitle}</SectionTitle>
-          <Sub>{c.flowSub}</Sub>
-          <Timeline
-            steps={quanteFlowFor(locale).map((f) => {
-              const m = moduleBySlug(f.slug, locale)!
-              return { hash: m.name + (m.status === 'dev' ? c.devSuffix : ''), title: f.title, text: f.text }
-            })}
-          />
-          <p className="fine">
-            {c.details} {mods.map((m, i) => (
-              <span key={m.slug}>{i > 0 && c.and}<Link href={moduleHref(m, locale)}>{m.name}</Link></span>
-            ))}.
-          </p>
+          <QuantePricing locale={locale} num="02" />
         </div>
       </InView>
 
-      <InView className="sec" id="zacit">
+      <InView className="sec qov" id="obchody">
         <div className="w">
-          <QuanteStart locale={locale} />
-        </div>
-      </InView>
-
-      <InView className="sec" id="cenik">
-        <div className="w">
-          <QuantePricing locale={locale} />
-        </div>
-      </InView>
-
-      <InView className="sec" id="obchody">
-        <div className="w">
-          <SectionLabel num="04">{c.storesLbl}</SectionLabel>
+          <SectionLabel num="03">{c.storesLbl}</SectionLabel>
           <SectionTitle liquid={false}>{c.storesTitle}</SectionTitle>
           <Sub>{c.storesSub}</Sub>
           <LiveStores locale={locale} />
@@ -163,4 +142,41 @@ export function QuanteOverview({ locale = 'cs' }: { locale?: Locale }) {
       </InView>
     </>
   )
+}
+
+/** Which goal of the start cards (and of the free-credit notes) a step opens. */
+const STEP_GOAL: Partial<Record<string, FreeGoal>> = { qscan: 'scan', generate: 'new', qgent: 'qgent', qads: 'ads' }
+
+/** The six steps of the walk: Qscan → Generate → Qdit → Qgent → Qads → Qails (quanteFlow order). */
+function journeySteps(locale: Locale): JourneyStep[] {
+  const c = COPY[locale]
+  const t = uiCopy(locale)
+  const goals = quanteStartFor(locale).goals
+  return quanteFlowFor(locale).map((f, i) => {
+    const m = moduleBySlug(f.slug, locale)!
+    const goal = STEP_GOAL[f.slug]
+    const start = goal ? goals.find((g) => g.goal === goal) : undefined
+    const go = start ? { href: start.href, label: start.title } : m.app ? { href: m.app.href, label: m.app.label } : null
+    const note = goal ? freeNote(goal, locale) : m.slug === 'qdit' ? c.qdit : m.status === 'dev' ? c.soon : ''
+    const num = String(i + 1).padStart(2, '0')
+    return {
+      slug: m.slug,
+      num,
+      name: m.name,
+      visual: <ModuleVisual slug={m.slug} locale={locale} story />,
+      body: (
+        <>
+          <span className="qj-k"><b>{num}</b>{f.title}{m.status === 'dev' && <em>{c.dev}</em>}</span>
+          <h3>{m.name}</h3>
+          <p className="qj-t">{m.short}</p>
+          <p className="qj-x">{f.text}</p>
+          {note && <p className="qj-free">{note}</p>}
+          <div className="qj-acts">
+            {go && <Button href={go.href} variant="pri" arrow magnetic={false}>{go.label}</Button>}
+            <Link className="qj-more" href={moduleHref(m, locale)} aria-label={`${m.name}: ${t.moduleDetailAria}`}>{c.detail} ↗</Link>
+          </div>
+        </>
+      ),
+    }
+  })
 }

@@ -1,0 +1,50 @@
+// The language a visitor reads Quante in (owner 2026-12-10: „z české stránky se začíná anglicky“).
+// The Quante overview is Czech at quantecode.com/ and English at /en; whichever one the visitor
+// last read is remembered in the first-party cookie `q_lang` on quantecode.com (a preference they
+// chose by reading or by the CS/EN switch — no consent needed, named in the cookie policy). The
+// app pages that a visitor reaches from the overview before and right after sign-up (/start, the
+// shared Quante header on /qads, /qscan, /qgent) read it, so the language holds through sign-up:
+// Clerk's sign-up runs on the same host and leaves the cookie alone. Pure: no I/O.
+
+export type QuanteLang = 'cs' | 'en'
+
+export const LANG_COOKIE = 'q_lang'
+/** A year: the choice stays until the visitor switches. */
+export const LANG_COOKIE_MAX_AGE = 60 * 60 * 24 * 365
+
+export const asLang = (v: unknown): QuanteLang | null => (v === 'cs' || v === 'en' ? v : null)
+
+/**
+ * The language for an app page: `?lang=` in the address, then the cookie, then the browser's
+ * Accept-Language (Czech or Slovak first → Czech), else English (the app's own language).
+ */
+export function pickLang({ query, cookie, acceptLanguage }: { query?: unknown; cookie?: unknown; acceptLanguage?: string | null }): QuanteLang {
+  const q = asLang(query)
+  if (q) return q
+  const c = asLang(cookie)
+  if (c) return c
+  const first = (acceptLanguage ?? '').split(',')[0]?.trim().toLowerCase() ?? ''
+  return /^(cs|sk)\b/.test(first) ? 'cs' : 'en'
+}
+
+/** The cookie as a `document.cookie` assignment (client side). */
+export function langCookieString(lang: QuanteLang, secure: boolean): string {
+  return `${LANG_COOKIE}=${lang}; Path=/; Max-Age=${LANG_COOKIE_MAX_AGE}; SameSite=Lax${secure ? '; Secure' : ''}`
+}
+
+/** Fired on window when LangMemo writes the cookie, so chrome that reads it (consent bar, app
+ *  announcement bar) follows without a reload. */
+export const LANG_EVENT = 'q:lang'
+
+/** App pages reached from the overview that speak the remembered language (and their chrome). */
+export const TOOL_PATHS = ['/start', '/qads', '/qscan', '/qgent'] as const
+
+export function isToolPath(pathname: string): boolean {
+  return TOOL_PATHS.some((t) => pathname === t || pathname.startsWith(t + '/'))
+}
+
+/** The remembered language out of a Cookie header / document.cookie, or null. */
+export function langFromCookie(cookie: string): QuanteLang | null {
+  const m = /(?:^|;\s*)q_lang=(cs|en)(?:;|$)/.exec(cookie)
+  return m ? (m[1] as QuanteLang) : null
+}

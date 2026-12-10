@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import Script from 'next/script'
 import { usePathname } from 'next/navigation'
+import { useToolLang } from '@/components/useToolLang'
 import {
   CONSENT_CHANGED_EVENT,
   CONSENT_KEY,
@@ -44,6 +45,7 @@ function readConsentRaw(): string | null {
 
 export function MarketingConsent() {
   const pathname = usePathname() ?? '/'
+  const toolLang = useToolLang(pathname)
   const host = useHost()
   const raw = useSyncExternalStore(subscribeConsent, readConsentRaw, () => null)
   const stored = parseConsent(raw)
@@ -66,7 +68,7 @@ export function MarketingConsent() {
   }
 
   const open = reopened || !stored
-  const t = consentCopy(pathname)
+  const t = consentCopy(pathname, toolLang)
   return (
     <>
       {stored?.marketing && (

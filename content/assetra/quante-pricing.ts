@@ -5,6 +5,7 @@
 import { AGENCY_ANNUAL_USD, AGENCY_BATCH_SIZE, AGENCY_FAIR_USE, AGENCY_MONTHLY_USD, CREDIT_COSTS, HOSTING_ANNUAL_USD, HOSTING_MONTHLY_USD, QSCAN_DAILY_SCANS, USD_CZK_APPROX, annualSavingsPercent } from '@/lib/config'
 import { CREDIT_PACKS, CREDIT_PROMO, packStandardCredits, type CreditPack } from '@/lib/credit-packs'
 import { QADS_GENERATOR_CREDIT_COSTS as QADS, TIKTOKER_LAUNCH, characterCredits, computeTiktokerCost } from '@/lib/qads/pricing'
+import { QADS_VOICE_CREDITS } from '@/lib/qads/voice/model'
 import { freeCredits } from '@/lib/free-credits'
 import type { ModuleSlug } from './modules'
 
@@ -281,4 +282,50 @@ export function moduleCostsEn(slug: ModuleSlug): { label: string; value: string 
     default:
       return []
   }
+}
+
+// ── The dense price table of the overview (owner 2026-12-10: „hustá tabulka seskupená podle
+// modulů“) — the module pages' own rows (moduleCosts), each price once, plus Qads' 720p preview and
+// voice-over, and the plans. Numbers only from the charging code.
+export interface PriceGroup { slug: ModuleSlug | 'plans'; name: string; rows: { label: string; value: string }[] }
+
+export function quantePriceTable(locale: 'cs' | 'en'): PriceGroup[] {
+  const en = locale === 'en'
+  const rows = (slug: ModuleSlug) => (en ? moduleCostsEn(slug) : moduleCosts(slug))
+  const n = (x: number) => (en ? String(x) : String(x).replace('.', ','))
+  const cr = (x: number) => (en ? creditsEn(x) : kredity(x))
+  const preview5 = Math.ceil(QADS.videoPreviewPerSecond * 5)
+  return [
+    { slug: 'generate', name: 'Quante Generate', rows: rows('generate').filter((r) => !/^Hosting/.test(r.label)) },
+    { slug: 'qscan', name: 'Qscan', rows: rows('qscan').slice(0, 1) },
+    { slug: 'qdit', name: 'Qdit', rows: rows('qdit') },
+    { slug: 'qgent', name: 'Qgent', rows: rows('qgent').filter((r) => !/^(Nový e-shop|A new store)/.test(r.label)) },
+    {
+      slug: 'qads',
+      name: 'Qads',
+      rows: [
+        ...rows('qads').slice(0, 2),
+        en
+          ? { label: 'Video preview (720p)', value: `${n(QADS.videoPreviewPerSecond)} credits a second, rounded up (5 s = ${cr(preview5)})` }
+          : { label: 'Náhled videa (720p)', value: `${n(QADS.videoPreviewPerSecond)} kreditu za sekundu, zaokrouhleno nahoru (5 s = ${cr(preview5)})` },
+        en
+          ? { label: 'Voice-over with captions', value: `${cr(QADS_VOICE_CREDITS)} per video` }
+          : { label: 'Namluvení s titulky', value: `${cr(QADS_VOICE_CREDITS)} za video` },
+        ...rows('qads').slice(2),
+      ],
+    },
+    {
+      slug: 'plans',
+      name: en ? 'Hosting and plans' : 'Hosting a tarify',
+      rows: en
+        ? [
+            { label: 'Store hosting', value: `${HOSTING_MONTHLY_USD} USD a month or ${HOSTING_ANNUAL_USD} USD a year (save ${annualSavingsPercent(HOSTING_MONTHLY_USD, HOSTING_ANNUAL_USD)}%), first month free` },
+            { label: 'Agency', value: `${AGENCY_MONTHLY_USD} USD a month: unlimited stores, generation, edits and Qads without credits (fair use)` },
+          ]
+        : [
+            { label: 'Hosting obchodu', value: `${n(HOSTING_MONTHLY_USD)} USD měsíčně, nebo ${HOSTING_ANNUAL_USD} USD ročně (ušetříte ${annualSavingsPercent(HOSTING_MONTHLY_USD, HOSTING_ANNUAL_USD)} %), první měsíc zdarma` },
+            { label: 'Agency', value: `${AGENCY_MONTHLY_USD} USD měsíčně: neomezeně obchodů, generování, úpravy a Qads bez kreditů (fair use)` },
+          ],
+    },
+  ]
 }

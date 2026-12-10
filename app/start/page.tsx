@@ -4,9 +4,11 @@
 // /start?resume=1, which saves the answers and goes on. The dashboard sends a new, empty account
 // here once; "Guide me" on the dashboard opens it again.
 import { auth } from '@clerk/nextjs/server'
+import { cookies, headers } from 'next/headers'
 import { buildMetadata } from '@/lib/seo'
 import { supabaseAdmin } from '@/lib/supabase/admin'
-import { asBrief, asGoal, asPersona } from '@/lib/onboarding/model'
+import { LIMITS, asBrief, asGoal, asPersona, normalizeUrl } from '@/lib/onboarding/model'
+import { LANG_COOKIE, pickLang } from '@/lib/quante-lang'
 import { readSaved } from '@/lib/onboarding/server'
 import { StartClient, type StartStore } from './StartClient'
 
@@ -22,6 +24,12 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)
 export default async function StartPage({ searchParams }: { searchParams: Search }) {
   const q = await searchParams
   const { userId } = await auth()
+  // The language of the Quante page the visitor came from (lib/quante-lang.ts), kept through sign-up.
+  const [jar, head] = await Promise.all([cookies(), headers()])
+  const locale = pickLang({ query: one(q.lang), cookie: jar.get(LANG_COOKIE)?.value, acceptLanguage: head.get('accept-language') })
+  // A store address from the website's hero („Mám e-shop“): only a real address, only for Qscan.
+  const rawUrl = (one(q.url) ?? '').slice(0, LIMITS.url)
+  const initialUrl = asGoal(one(q.goal)) === 'scan' && normalizeUrl(rawUrl) ? rawUrl.trim() : ''
 
   let stores: StartStore[] = []
   let saved = null
@@ -36,7 +44,7 @@ export default async function StartPage({ searchParams }: { searchParams: Search
         .limit(50),
       readSaved(),
     ])
-    stores = ((projects.data ?? []) as Array<{ id: string; name: string | null }>).map((p) => ({ id: p.id, name: p.name || 'Untitled store' }))
+    stores = ((projects.data ?? []) as Array<{ id: string; name: string | null }>).map((p) => ({ id: p.id, name: p.name || '' }))
     saved = record
   }
 
@@ -49,6 +57,8 @@ export default async function StartPage({ searchParams }: { searchParams: Search
       initialBrief={asGoal(one(q.goal)) === 'new' ? asBrief(one(q.brief)) : ''}
       fromLink={!!asPersona(one(q.persona)) || !!asGoal(one(q.goal))}
       resume={one(q.resume) === '1'}
+      locale={locale}
+      initialUrl={initialUrl}
     />
   )
 }

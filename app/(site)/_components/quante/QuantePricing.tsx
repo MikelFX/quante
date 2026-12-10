@@ -2,8 +2,10 @@ import { Button, SectionLabel, SectionTitle, SlotNumber, Sub } from '@ad/ui'
 import { quanteApp, type Locale } from '@/content/assetra/modules'
 import {
   approxCzk, creditsEn, czkRate, kredity, promoFirstDayCs, promoFirstDayEn, promoLastDayCs, promoLastDayEn,
-  quanteFree, quanteOffers, quantePricing, quantePricingEn,
+  quanteFree, quanteOffers, quantePriceTable, quantePricing, quantePricingEn,
 } from '@/content/assetra/quante-pricing'
+import { moduleHref } from '@/content/assetra/modules'
+import { PriceCalc } from './PriceCalc'
 import { FREE_VIDEO_SECONDS } from '@/lib/free-credits'
 import { isCreditPromoActive } from '@/lib/credit-packs'
 import { PromoCountdown } from '@/components/promo/PromoCountdown'
@@ -95,13 +97,24 @@ export function QuantePricing({ num = '03', locale = 'cs' }: { num?: string; loc
         <AgencyCta locale={locale} />
       </article>
 
-      <ul className="plist q-costs">
-        {p.costs.map((c) => (
-          <li key={c.label}><span className="n">{c.label}</span><i /><b>{c.value}</b></li>
+      <PriceCalc locale={locale} promoPercent={promoNow ? o.promo.percent : 0} freeCredits={p.welcomeCredits} />
+
+      {/* Every price once, grouped by module (owner 2026-12-10: a dense table, not 16 title rows). */}
+      <div className="qpt" role="table" aria-label={t.priceTableLabel}>
+        {quantePriceTable(locale).map((g) => (
+          <div className="qpt-g" role="rowgroup" key={g.slug}>
+            <div className="qpt-h" role="row">
+              <span role="columnheader">{g.slug === 'plans' ? g.name : <a href={moduleHref({ slug: g.slug }, locale)}>{g.name}</a>}</span>
+            </div>
+            {g.rows.map((r) => (
+              <div className="qpt-r" role="row" key={r.label}>
+                <span role="cell">{r.label}</span>
+                <b role="cell">{r.value}</b>
+              </div>
+            ))}
+          </div>
         ))}
-        <li><span className="n">{t.hosting}</span><i /><b>{t.hostingValue(p.hosting.annualUsd)}{kc(p.hosting.annualUsd)} · <span className="pz-inline">{t.hostingSave(p.hosting.savePct)}</span></b></li>
-        <li><span className="n">Agency</span><i /><b>{t.agencyValue(p.agency.monthlyUsd, p.agency.summary)}{kc(p.agency.monthlyUsd)}</b></li>
-      </ul>
+      </div>
       <p className="fine">{t.pricingFine(p.agency.fairUse)}</p>
       {locale === 'cs' && <p className="fine">{t.czkFine(czkRate.rate, czkRate.asOf)}</p>}
       <PromoGate initial={promoNow}>

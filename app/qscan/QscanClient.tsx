@@ -13,7 +13,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { useUser } from '@clerk/nextjs'
 import { ArrowRight, Check, Code2, Download, Globe, Layers, Loader2, RotateCcw, ScanLine, Server, Sparkles } from 'lucide-react'
-import { PublicNav } from '@/components/public/PublicNav'
+import { QuanteTopNav } from '@/components/public/QuanteTopNav'
+import type { QuanteLang } from '@/lib/quante-lang'
 import { SiteFooter } from '@/components/SiteFooter'
 import { liquidFontVars } from '@ad/ui/liquid/fonts'
 import { LiquidStage } from '../qads/liquid/LiquidStage'
@@ -71,7 +72,7 @@ function hostOf(url: string) {
   try { return new URL(url).hostname.replace(/^www\./, '') } catch { return url }
 }
 
-export function QscanClient() {
+export function QscanClient({ locale = 'en' }: { locale?: QuanteLang } = {}) {
   const { isSignedIn, isLoaded } = useUser()
   const [url, setUrl] = useState('')
   const [rights, setRights] = useState(false)
@@ -328,7 +329,7 @@ export function QscanClient() {
       <ParticleMode mode="app" />
       <QadsBackdrop />
       <QadsGlassLight />
-      <PublicNav />
+      <QuanteTopNav locale={locale} />
 
       <main style={{ flex: 1, padding: '0 1.25rem', width: '100%' }}>
         <header className="qz-hero">

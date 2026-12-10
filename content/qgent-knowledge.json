@@ -687,17 +687,17 @@
       {
         "key": "quante-moduly",
         "page": "/quante",
-        "title": "Moduly Quante"
-      },
-      {
-        "key": "quante-propojeni",
-        "page": "/quante",
-        "title": "Jak moduly Quante navazují"
+        "title": "Moduly Quante krok za krokem: Qscan, Generate, Qdit, Qgent, Qads, Qails"
       },
       {
         "key": "quante-cenik",
         "page": "/quante",
-        "title": "Ceník Quante: kredity, hosting, Agency"
+        "title": "Ceník Quante: kredity, hosting, Agency, kalkulačka"
+      },
+      {
+        "key": "quante-obchody",
+        "page": "/quante",
+        "title": "Obchody vygenerované v Quante: Axiom a Mamut"
       }
     ],
     "pages": [

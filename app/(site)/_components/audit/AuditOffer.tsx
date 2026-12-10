@@ -6,8 +6,8 @@
 // POST /api/audit. Rules and copy: lib/assetra/audit.ts. Styles: app/(site)/audit-offer.css (.ad .au-*).
 //
 // Calm by design:
-//   - desktop: the card opens by itself once the page is idle (never steals focus);
-//   - phones: only a slim pill appears; the form opens as a bottom sheet when the visitor taps it;
+//   - every screen: only a slim pill appears by itself (owner 2026-12-10: the open card covered the
+//     page on a computer); a click opens the card (a bottom sheet on phones);
 //   - Esc / tapping outside on a phone folds it back into the pill; × hides it for good (localStorage);
 //   - after a request was sent it never opens by itself again;
 //   - on quantecode.com it waits until the cookie bar was answered, so the two never stack;
@@ -101,11 +101,9 @@ export function AuditOffer() {
     const show = () => {
       if (done || readSeen()) return
       done = true
-      if (window.matchMedia(PHONE).matches) setView((v) => (v === 'hidden' ? 'teaser' : v))
-      else {
-        if (!openedAt.current) openedAt.current = Date.now()
-        setView((v) => (v === 'hidden' ? 'open' : v))
-      }
+      // Owner 2026-12-10: on a computer too only the slim pill appears by itself — the open card
+      // covered the module cards, the first goal and the first pack. The card opens on a click.
+      setView((v) => (v === 'hidden' ? 'teaser' : v))
     }
     const schedule = (ms: number) => {
       window.clearTimeout(timer)

@@ -18,17 +18,25 @@ export function siteShare({ path, title, description, type }: { path: string; ti
 /** Quante's share card (app/(site)/og/quante), by its absolute URL: /og lives on the website host. */
 export const quanteOgImage = { url: SITE_ORIGIN + '/og/quante', width: 1200, height: 630, alt: 'Quante — celý e-shop na jednom místě' }
 
+/** /quante/qgent + /en/qgent share the grid of the 20 agents (app/(site)/og/qgent). */
+export const qgentOgImage = {
+  cs: { url: SITE_ORIGIN + '/og/qgent', width: 1200, height: 630, alt: 'Qgent: 20 agentů a jejich nálezy' },
+  en: { url: SITE_ORIGIN + '/og/qgent/en', width: 1200, height: 630, alt: 'Qgent: 20 agents and their findings' },
+} as const
+
 /** Share + canonical metadata for the Quante pages (quantecode.com, (quante)/layout.tsx sets
  *  metadataBase to the app host). Every Quante page exists in Czech and English: `path` is this
  *  page, `alternate` the Czech and English paths, sent as hreflang (x-default = Czech). */
-export function quanteShare({ path, title, description, locale = 'cs', alternate }: {
+export function quanteShare({ path, title, description, locale = 'cs', alternate, image: own }: {
   path: string
   title: string
   description: string
   locale?: 'cs' | 'en'
   alternate?: { cs: string; en: string }
+  /** a page's own share image; default the Quante card */
+  image?: { url: string; width: number; height: number; alt: string }
 }): Metadata {
-  const image = quanteOgImage
+  const image = own ?? quanteOgImage
   return {
     alternates: {
       canonical: path,

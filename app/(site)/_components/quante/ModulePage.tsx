@@ -4,6 +4,7 @@ import { moduleBySlug, moduleHref, quanteHome, type Locale, type QuanteModule } 
 import { siteHref } from '@/lib/domains'
 import { moduleCosts, moduleCostsEn } from '@/content/assetra/quante-pricing'
 import { ModuleVisual } from '../ModuleVisual'
+import { AgentGrid } from './AgentGrid'
 import { CursorEdit } from './CursorEdit'
 import { cursorEditScript } from './cursor-edit-script'
 import { uiCopy } from './ui-copy'
@@ -52,6 +53,14 @@ export function ModulePage({ m, locale = 'cs' }: { m: QuanteModule; locale?: Loc
           </div>
         </div>
       </InView>
+
+      {m.slug === 'qgent' && (
+        <InView className="sec" id="agenti">
+          <div className="w">
+            <AgentGrid locale={locale} />
+          </div>
+        </InView>
+      )}
 
       <InView className="sec">
         <div className="w">

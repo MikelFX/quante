@@ -37,7 +37,7 @@ test('the hero: photo behind, headline + models, the live composer, the strip', 
   const i = (s) => { const at = client.indexOf(s); assert.ok(at > 0, s); return at }
   assert.ok(i('<div className="qh" data-mode={mode}>') < i('<QadsHeroPhoto />'))
   assert.ok(i('<QadsHeroPhoto />') < i('<header className="qz-hero">'))
-  assert.ok(i('<QadsHeroSub />') < i('className="qt-switch three"'))
+  assert.ok(i('<QadsHeroSub locale={locale} />') < i('className="qt-switch three"'))
   assert.ok(i('className="qt-switch three"') < i('className={\'qz-box\''))
   assert.ok(i('className={\'qz-box\'') < i('<QadsModelStrip />'))
   // the composer still prices Generate from the charging code

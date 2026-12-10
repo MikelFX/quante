@@ -323,8 +323,8 @@
 /* ── Quante pages on the website stay green (owner, 2026-10-26) ─────────────
    /quante and /quante/<modul> wrap their content in .ad-q: Quante's own mint/ice accents, the rest
    of the website (nav, footer, background) stays AssetraDigital magenta. */
-.ad .ad-q{--acc:#5ff5c4;--acc2:#7cc8ff;--accInk:#03130d;--accText:#5ff5c4}
-[data-theme="light"] .ad .ad-q{--acc:#2fe0a3;--acc2:#4a9eea;--accInk:#03130d;--accText:#04704f}
+.ad .ad-q,.ad.ad-q{--acc:#5ff5c4;--acc2:#7cc8ff;--accInk:#03130d;--accText:#5ff5c4}
+[data-theme="light"] .ad .ad-q,[data-theme="light"] .ad.ad-q{--acc:#2fe0a3;--acc2:#4a9eea;--accInk:#03130d;--accText:#04704f}
 
 /* ── Qads Character launch strip (QadsLaunchPanel.tsx, owner 2026-10-28) ─────────────────────
    One slim glass line at the bottom-left (Qgent's fab owns the bottom-right): blinking pixel,
@@ -405,26 +405,67 @@
 .ad .q-hp-go{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
 .ad .q-hp-go p{flex:1 1 180px;margin:0;font:500 12.5px/1.45 var(--mono);color:var(--fg3)}
 @media (pointer:coarse){.ad .q-hp-try button{min-height:44px}}
+/* Hero switch „Začínám / Mám e-shop“ (2026-12-10): one segmented control over the field. */
+.ad .q-hp-modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;border:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 55%,transparent)}
+.ad .q-hp-modes button{min-height:42px;padding:0 14px;border:0;border-radius:999px;background:transparent;font:600 14px/1 var(--sans);color:var(--fg2);cursor:pointer;transition:background .3s var(--ease),color .3s}
+.ad .q-hp-modes button[aria-selected="true"]{background:var(--acc);color:var(--accInk)}
+.ad .q-hp-modes button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ad .q-hp-form{display:flex;flex-direction:column;gap:14px;animation:ad-rise .45s var(--ease) backwards}
+.ad .q-hp-url{display:flex;align-items:center;gap:2px;padding-left:16px;border-radius:18px 18px 6px 18px;border:1px solid color-mix(in srgb,var(--acc) 45%,var(--line2));background:color-mix(in srgb,var(--acc) 9%,var(--bg))}
+.ad .q-hp-url span{font:500 14px/1 var(--mono);color:var(--fg3)}
+.ad .q-hp-url .q-hp-in{min-height:54px;padding-left:2px;border:0;background:transparent;resize:none}
+.ad .q-hp-url .q-hp-in:focus-visible{box-shadow:none}
+.ad .q-hp-url:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 28%,transparent)}
+.ad .q-hp-hint{margin:-6px 0 0;font:500 12.5px/1.4 var(--mono);color:var(--fg3)}
+.ad .q-hp-alt{min-height:54px}
+@media (prefers-reduced-motion:reduce){.ad .q-hp-form{animation:none}}
+[data-motion="off"] .ad .q-hp-form{animation:none}
 
 /* Stores built in Quante (LiveStores.tsx): live ones from the public registry, samples labelled. */
-.ad .q-ls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:clamp(40px,5vw,64px)}
+.ad .q-ls{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.25fr) minmax(0,.8fr);gap:16px;margin-top:clamp(40px,5vw,64px)}
 .ad .q-ls-card{display:flex;flex-direction:column;border-radius:28px;overflow:hidden}
-.ad .q-ls-pv{position:relative}
-.ad .q-ls-pv .pv{height:250px}
+.ad .q-ls-shot{position:relative;display:block;aspect-ratio:16/11;overflow:hidden;border-bottom:1px solid var(--line);background:var(--bg2,var(--bg))}
+.ad .q-ls-shot:focus-visible{outline:2px solid var(--acc);outline-offset:-4px}
+.ad .q-ls-page{display:block;width:100%;height:auto;transform:translateY(0);transition:transform 1.2s cubic-bezier(.4,0,.2,1)}
+@media (hover:hover){.ad .q-ls-shot:hover .q-ls-page,.ad .q-ls-shot:focus-visible .q-ls-page{transform:translateY(-70.9%);transition-duration:7s;transition-timing-function:linear}}
+.ad .q-ls-phone{position:absolute;right:5%;bottom:-6%;width:24%;height:auto;border-radius:14px;border:3px solid color-mix(in srgb,var(--fg) 85%,transparent);box-shadow:0 18px 40px rgba(0,0,0,.35);transition:transform .5s}
+.ad .q-ls-shot:hover .q-ls-phone{transform:translateY(8%)}
 .ad .q-ls-tag{position:absolute;left:14px;top:14px;z-index:3;padding:7px 11px;border-radius:999px;border:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 82%,transparent);font:700 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg)}
-.ad .q-ls-tag.live{position:static;display:inline-flex;align-items:center;gap:8px;border-color:color-mix(in srgb,var(--acc) 55%,transparent);color:var(--accText)}
+.ad .q-ls-tag.live{position:static;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;border-color:color-mix(in srgb,var(--acc) 55%,transparent);color:var(--accText)}
 .ad .q-ls-tag.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc)}
-.ad .q-ls-top{display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-height:250px;padding:14px 14px 22px;border-bottom:1px solid var(--line);background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--acc) 14%,transparent),transparent 70%)}
-.ad .q-ls-mark{display:grid;place-items:center;width:84px;height:84px;margin:auto auto 0;border-radius:24px;border:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 60%,transparent);font:850 44px/1 var(--disp);font-stretch:70%;color:var(--fg)}
-.ad .q-ls-url{align-self:center;font:500 13px/1.3 var(--mono);color:var(--fg2);overflow-wrap:anywhere;text-align:center}
-.ad .q-ls-body{display:flex;flex:1;flex-direction:column;gap:10px;padding:clamp(20px,2.4vw,28px)}
-.ad .q-ls-body h3{margin:0;font-family:var(--disp);font-stretch:70%;font-weight:850;font-size:36px;line-height:1;text-transform:uppercase;overflow-wrap:anywhere}
+.ad .q-ls-body{display:flex;flex:1;flex-direction:column;gap:12px;padding:clamp(20px,2.4vw,28px)}
+.ad .q-ls-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 14px}
+.ad .q-ls-body h3{margin:0;font-family:var(--disp);font-stretch:70%;font-weight:850;font-size:clamp(28px,2.6vw,36px);line-height:1;text-transform:uppercase;overflow-wrap:anywhere}
+.ad .q-ls-url{font:500 12px/1.3 var(--mono);color:var(--fg2);overflow-wrap:anywhere}
 .ad .q-ls-body p{margin:0;color:var(--fg2)}
+.ad .q-ls-traits{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.ad .q-ls-traits li{padding:5px 10px;border-radius:999px;border:1px solid var(--line2);font:600 12px/1.2 var(--mono);color:var(--fg2)}
+.ad .q-ls-acts{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:auto}
 .ad .q-ls-go{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:auto;font-weight:600;color:var(--accText)}
+.ad .q-ls-acts .q-ls-go{margin-top:0}
+.ad .q-ls-go.sec{color:var(--fg)}
 .ad .q-ls-go span{transition:transform .3s}
 .ad .q-ls-go:hover span{transform:translateX(4px)}
 .ad .q-ls-go:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-@media (max-width:900px){.ad .q-ls{grid-template-columns:minmax(0,1fr)}}
+.ad .q-ls-yours .q-ls-body{justify-content:flex-end;background:radial-gradient(circle at 30% 0%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 65%)}
+.ad .q-ls-swatch{display:flex;gap:6px;margin-bottom:auto}
+.ad .q-ls-swatch i{width:34px;height:34px;border-radius:10px;border:1px solid var(--line2)}
+.ad .q-ls-swatch i:nth-child(1){background:#0b0b0e}
+.ad .q-ls-swatch i:nth-child(2){background:#f8f3e9}
+.ad .q-ls-swatch i:nth-child(3){background:var(--acc)}
+.ad .q-ls-hint{margin-top:18px}
+@media (hover:none){.ad .q-ls-hint{display:none}}
+@media (prefers-reduced-motion:reduce){.ad .q-ls-page,.ad .q-ls-phone{transition:none!important;transform:none!important}}
+html[data-motion="off"] .ad .q-ls-page,html[data-motion="off"] .ad .q-ls-phone{transition:none!important;transform:none!important}
+@media (max-width:1100px){.ad .q-ls{grid-template-columns:repeat(2,minmax(0,1fr))}.ad .q-ls-yours{grid-column:1/-1}.ad .q-ls-yours .q-ls-swatch{margin-bottom:0}}
+@media (max-width:720px){
+  /* phones: the stores in one swipeable row, not three screens of cards */
+  .ad .q-ls{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:86%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;padding-bottom:6px}
+  .ad .q-ls-card{scroll-snap-align:start}
+  .ad .q-ls-yours{grid-column:auto}
+  .ad .q-ls-shot{aspect-ratio:4/3}
+  .ad .q-ls-body{padding:18px}
+}
 
 /* Pricing: what the free credits cover, and the approximate Kč next to USD. */
 .ad .pz-free{margin-top:clamp(28px,3.4vw,44px);padding:clamp(20px,2.4vw,28px);border-radius:24px}
@@ -713,3 +754,123 @@
 .ad .pz-save{display:inline-block;padding:7px 12px;border-radius:999px;background:var(--acc);color:var(--accInk);font:900 16px/1 var(--mono);letter-spacing:.02em}
 .ad .pz-inline{color:var(--accText);font-weight:700}
 @media (prefers-reduced-motion:reduce){.ad .pz-px,.ad .pz-bar-in{animation:none}}
+
+/* ── Quante overview: one walk through the modules (QuanteJourney, owner 2026-12-10) ──────────────
+   Desktop: the HLÍNA demo sticks on the left, the six steps scroll on the right; the step crossing
+   the middle of the screen picks the demo. Phones: the demo sticks under the nav, the steps scroll
+   beneath it. Only the active demo is displayed ([hidden] on the others). */
+.ad .qj{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);margin-top:clamp(32px,4vw,52px)}
+.ad .qj-stage{position:sticky;top:clamp(96px,11vh,120px);align-self:start;display:flex;flex-direction:column;gap:14px}
+.ad .qj-frame{position:relative;border-radius:28px;overflow:hidden}
+.ad .qj-frame:hover{transform:none}
+.ad .qj-frame .pv.mv-pv{height:clamp(340px,min(38vw,62vh),520px);border-bottom:0}
+.ad .qj-v{animation:ad-rise .5s var(--ease) backwards}
+.ad .qj-dots{display:flex;flex-wrap:wrap;gap:6px}
+.ad .qj-dots button{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:transparent;font:500 12.5px/1 var(--sans);color:var(--fg3);cursor:pointer;transition:border-color .25s,color .25s,background .25s}
+.ad .qj-dots button b{font:600 11px/1 var(--mono);color:var(--fg3)}
+.ad .qj-dots button:hover{color:var(--fg);border-color:var(--fg3)}
+.ad .qj-dots button[aria-current="step"]{border-color:var(--acc);color:var(--fg);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.ad .qj-dots button[aria-current="step"] b{color:var(--accText)}
+.ad .qj-dots button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ad .qj-steps{list-style:none;margin:0;padding:0 0 10vh;display:flex;flex-direction:column}
+.ad .qj-step{display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:min(44vh,420px);padding:24px 0 24px 22px;border-left:2px solid var(--line);opacity:.42;transition:opacity .45s var(--ease),border-color .45s}
+.ad .qj-step[data-on]{opacity:1;border-left-color:var(--acc)}
+.ad .qj-k{display:flex;align-items:center;gap:10px;font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg3)}
+.ad .qj-k b{color:var(--accText)}
+.ad .qj-k em{font-style:normal;padding:4px 8px;border-radius:999px;border:1px solid var(--line2);letter-spacing:.04em}
+.ad .qj-step h3{margin:0;font-family:var(--disp);font-stretch:68%;font-weight:850;font-size:clamp(30px,3.4vw,46px);line-height:1;text-transform:uppercase}
+.ad .qj-t{margin:0;font-size:clamp(17px,1.4vw,19px);line-height:1.45;color:var(--fg)}
+.ad .qj-x{margin:0;color:var(--fg2);line-height:1.5}
+.ad .qj-free{margin:0;font:500 12.5px/1.45 var(--mono);color:var(--fg3)}
+.ad .qj-acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:6px}
+.ad .qj-acts .btn{min-height:48px;padding:0 20px;font-size:13.5px}
+.ad .qj-more{font:500 13px/1 var(--mono);color:var(--fg2);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line2)}
+.ad .qj-more:hover{color:var(--fg)}
+@media (max-width:1000px){
+  .ad .qj{grid-template-columns:minmax(0,1fr);gap:18px}
+  .ad .qj-stage{top:calc(var(--banner-h,0px) + 76px);z-index:3;gap:8px;margin:0 calc(-1 * clamp(18px,4vw,56px));padding:6px clamp(18px,4vw,56px) 10px;background:rgb(var(--q-lq-dense));box-shadow:0 14px 18px -8px rgb(var(--q-lq-dense))}
+  /* the strip between the floating nav and the stage: steps scroll under it, never visible there */
+  .ad .qj-stage::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:calc(var(--banner-h,0px) + 80px);background:rgb(var(--q-lq-dense));pointer-events:none}
+  .ad .qj-frame .pv.mv-pv{height:min(33svh,300px)}
+  .ad .qj-dots{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .ad .qj-dots button{flex:none;min-height:32px;padding:0 10px}
+  .ad .qj-dots button span{display:none}
+  .ad .qj-dots button[aria-current="step"] span{display:inline}
+  .ad .qj-step{min-height:auto;padding:22px 0 22px 16px}
+  .ad .qj-steps{padding-bottom:8vh}
+}
+@media (prefers-reduced-motion:reduce){.ad .qj-v{animation:none}.ad .qj-step{transition:none}}
+[data-motion="off"] .ad .qj-v{animation:none}
+
+/* ── Quante pricing: the dense table by module + the calculator (owner 2026-12-10) ─────────────── */
+.ad .qpt{columns:2 380px;column-gap:clamp(24px,4vw,56px);margin-top:clamp(28px,3.5vw,44px)}
+.ad .qpt-g{break-inside:avoid;margin:0 0 22px}
+.ad .qpt-h{padding:0 0 8px;border-bottom:1px solid var(--line2);font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accText)}
+.ad .qpt-h a{color:inherit;text-decoration:none}
+.ad .qpt-h a:hover{text-decoration:underline;text-underline-offset:4px}
+.ad .qpt-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:6px 16px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.4}
+.ad .qpt-r span{color:var(--fg2)}
+.ad .qpt-r b{font-weight:600;color:var(--fg)}
+@media (max-width:560px){.ad .qpt-r{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:10px;padding:8px 0;font-size:13.5px}}
+
+.ad .pc{margin-top:clamp(24px,3vw,36px);padding:clamp(18px,2.4vw,28px);border-radius:26px}
+.ad .pc-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px}
+.ad .pc-head h3{margin:0;font:700 clamp(19px,1.6vw,22px)/1.2 var(--sans)}
+.ad .pc-presets{display:flex;flex-wrap:wrap;gap:6px}
+.ad .pc button{font:500 13px/1 var(--sans);cursor:pointer}
+.ad .pc-presets button,.ad .pc-opts button{min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--fg2);transition:border-color .25s,color .25s,background .25s}
+.ad .pc-presets button:hover,.ad .pc-opts button:hover{color:var(--fg);border-color:var(--fg3)}
+.ad .pc-presets button[aria-pressed="true"],.ad .pc-opts button[aria-pressed="true"]{border-color:var(--acc);color:var(--fg);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.ad .pc button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ad .pc-body{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);margin-top:18px}
+.ad .pc-rows{list-style:none;margin:0;padding:0}
+.ad .pc-rows li{display:grid;grid-template-columns:minmax(0,1fr) auto 92px;align-items:center;gap:8px 14px;padding:8px 0;border-bottom:1px solid var(--line)}
+.ad .pc-l{font-size:14.5px;color:var(--fg2)}
+.ad .pc-step{display:inline-flex;align-items:center;gap:4px}
+.ad .pc-step button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line2);background:transparent;color:var(--fg);font:500 18px/1 var(--sans)}
+.ad .pc-step button:disabled{opacity:.35;cursor:default}
+.ad .pc-step output{min-width:30px;text-align:center;font:600 16px/1 var(--mono)}
+.ad .pc-c{text-align:right;font:600 13px/1.2 var(--mono);color:var(--fg)}
+.ad .pc-opts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px}
+.ad .pc-opts > span{display:flex;flex-wrap:wrap;gap:6px}
+.ad .pc-out{display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:20px;border:1px solid color-mix(in srgb,var(--acc) 40%,var(--line2));background:color-mix(in srgb,var(--acc) 7%,transparent)}
+.ad .pc-total{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0}
+.ad .pc-total span{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg3)}
+.ad .pc-total b{font:850 clamp(28px,3vw,40px)/1 var(--disp);font-stretch:68%;text-transform:uppercase}
+.ad .pc-free{display:flex;align-items:flex-start;gap:10px;font-size:13.5px;line-height:1.4;color:var(--fg2);cursor:pointer}
+.ad .pc-free input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--acc)}
+.ad .pc-res{display:flex;flex-direction:column;gap:4px;margin:0}
+.ad .pc-res small{font:500 12px/1.3 var(--mono);color:var(--fg3)}
+.ad .pc-res strong{font-size:19px;line-height:1.25}
+.ad .pc-res span{color:var(--fg2)}
+.ad .pc-ok{color:var(--accText);font-weight:600}
+.ad .pc-go{align-self:flex-start;min-height:48px;padding:0 22px;font-size:13.5px}
+.ad .pc-fine{margin:14px 0 0;font:500 12px/1.45 var(--mono);color:var(--fg3)}
+@media (max-width:860px){.ad .pc-body{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:420px){.ad .pc-rows li{grid-template-columns:minmax(0,1fr) auto}.ad .pc-c{grid-column:1/-1;text-align:left;margin-top:-4px}}
+/* /quante/qgent: the 20 agents as tiles (AgentGrid.tsx). Each tile's colour is the agent's hue turn
+   of the accent, the same one its cursor has on the /qgent stage. */
+.ad .qa20{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:clamp(32px,4vw,52px) 0 0;padding:0;list-style:none}
+.ad .qa20-t{position:relative;display:flex;flex-direction:column;gap:8px;min-height:168px;padding:16px 16px 14px;border-radius:20px}
+.ad .qa20-top{display:flex;align-items:center;gap:9px}
+.ad .qa20-top b{font:800 17px/1 var(--disp);font-stretch:80%;letter-spacing:.01em}
+.ad .qa20-dot{width:10px;height:10px;border-radius:3px;background:var(--acc);filter:hue-rotate(var(--qa-h,0deg));box-shadow:0 0 12px color-mix(in srgb,var(--acc) 60%,transparent)}
+.ad .qa20-n{margin-left:auto;font:600 11px/1 var(--mono);color:var(--fg3,var(--fg2))}
+.ad .qa20-role{font:600 11px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg2)}
+.ad .qa20-t p{margin:0 0 auto;font-size:14.5px;line-height:1.35;color:var(--fg)}
+.ad .qa20-src{align-self:flex-start;padding:3px 8px;border-radius:999px;border:1px solid var(--line2);font:600 10.5px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--fg2)}
+.ad .qa20-src.ai{border-color:color-mix(in srgb,var(--acc) 45%,transparent);color:var(--accText)}
+@media (max-width:1100px){.ad .qa20{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:820px){.ad .qa20{grid-template-columns:repeat(2,minmax(0,1fr))}.ad .qa20-t{min-height:0}}
+@media (max-width:380px){.ad .qa20-t{padding:13px}.ad .qa20-t p{font-size:13.5px}}
+
+/* Overview sections sit closer together than the website's (owner 2026-12-10: page too long) */
+.ad .qov{padding:clamp(56px,6.5vw,104px) 0}
+/* Phones: the credit packs side by side in one swipeable row instead of three screens of cards */
+@media (max-width:700px){
+  .ad #cenik .plans{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:84%;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 2px 10px;scrollbar-width:none;overscroll-behavior-x:contain}
+  .ad #cenik .plans > *{scroll-snap-align:start}
+}
+/* The hero's metal headline canvas reaches past the edges: `hidden` left the hero scrollable by
+   script, and moving focus into the hero field slid the whole hero sideways on phones. */
+.ad .q-hero{overflow:clip}
