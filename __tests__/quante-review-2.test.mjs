@@ -1,4 +1,4 @@
-// The owner's second review of quantecode.com/ (2026-12-10, CLAUDE.md §13zl): one language from the
+// The owner's second review of quantecode.com/ (2026-12-10, CLAUDE.md §13zm): one language from the
 // overview through /start, one header on the tool pages, the pricing calculator from the charging
 // code, and the 20 Qgent agents as tiles + share image.
 import { test } from 'node:test'

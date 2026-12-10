@@ -1,0 +1,836 @@
+/* „Hrana“ in glass — the look of the AssetraDigital website and the Quante pages.
+   Owner 2026-12-10: picked direction C „Hrana“ (https://claude.ai/artifact/9eLRmCV3aregJMiDFFeYRr),
+   then „Více propracované“, then „Udělej vše ze skla… růžové dej jen do věcí, kde mají kliknout
+   nebo kouknout… realistický nádherný web“ and „Všechno realisticky lesklé, ale musí to být vážné“.
+
+   So: every surface is a pane of polished glass with the logo's 45° cut. A pane
+     · bends what lies behind it (backdrop-filter: a light blur, more saturation and light),
+     · has a thickness: a rim line, a bevel --d wide (lit on the top, the cut and the right, in shade
+       on the bottom and the left) and a second line where the bevel meets the face,
+     · mirrors the studio's strip light: a band parallel to the cut that grows brighter towards its
+       hard edge, and a thinner, dimmer echo of it from the back surface,
+     · is lit from above (a soft falloff) and glows a little in its lower left (light leaving the glass),
+     · casts a shadow (the element; the pane itself is its ::before, so the shadow survives the cut).
+   Behind the panes the page is a dark studio: pools of light, a faint grid and thin 45° hairlines,
+   so the glass has something to bend and to mirror.
+   Serious, not sweet: graphite, silver and white light. THE ACCENT IS --go (AssetraDigital magenta,
+   Quante green inside .ad-q) and it is used only where a visitor should click or look: buttons,
+   links, active states, highlighted words, key numbers, „new“ tags, the logo's pixel (--pix).
+   Everything the older styles painted with --acc / --accText is polished silver here.
+   On touch screens the panes drop the live blur (a denser tint instead); the bar and the hero keep it.
+
+   Loaded after assetra.css + site.css; every selector starts with .ad.hr (the site root carries
+   both classes), keyframes ad-hr-*. HranaLight.tsx sets --mx / --my (pointer light). */
+
+/* ── tokens ───────────────────────────────────────────────────────────── */
+.ad.hr {
+  --bg: #121117; --bg2: rgb(255 255 255 / .055); --bg3: rgb(255 255 255 / .09);
+  --fg: #f4f2f6; --fg2: #bcb8c5; --fg3: #9c98a6; --dim: #5a5663;
+  --line: rgba(244, 242, 246, .1); --line2: rgba(244, 242, 246, .2); --grid: transparent;
+  /* the accent: only where a visitor should click or look */
+  --go: #ff5ccb; --goInk: #170a14; --goText: #ff6bd0; --pix: #ff3fc8;
+  /* what the older styles call the accent is polished silver in this look */
+  --ag: #dedce8; --ag2: #c6c3d3; --agInk: #131217; --agText: #cfccda;
+  --acc: var(--ag); --acc2: var(--ag2); --acc3: var(--ag); --accInk: var(--agInk); --accText: var(--agText);
+  --gl1: transparent; --gl2: transparent; --glb: transparent; --glh: transparent; --shadow: transparent;
+  --ink: #0d0c0f; --cut: 14px; --cut-s: 8px;
+
+  /* the studio behind the glass */
+  --gz-page: #0c0b11; --gz-page-hi: #13121a; --gz-bar: rgb(12 11 17 / .62);
+  --gz-l1: rgb(190 202 255 / .25); --gz-l2: rgb(255 255 255 / .1); --gz-l3: rgb(150 128 255 / .16);
+  --gz-grid: rgb(255 255 255 / .03); --gz-ray: rgb(255 255 255 / .075); --gz-beam: rgb(255 255 255 / .028);
+  /* the pane */
+  --gz-blur: blur(18px) saturate(175%) brightness(1.14);
+  --gz-tint: linear-gradient(172deg, rgb(255 255 255 / .1), rgb(255 255 255 / .03) 42%, rgb(255 255 255 / .012) 72%, rgb(255 255 255 / .04));
+  --gz-smoke: rgb(15 14 22 / .52);
+  --gz-solid: rgb(23 22 31 / .95); --gz-opaque: #17161f;
+  --gz-hi: rgb(255 255 255 / .92); --gz-rim: rgb(255 255 255 / .24); --gz-lo: rgb(255 255 255 / .08);
+  --gz-in: rgb(255 255 255 / .1); --gz-in-lo: rgb(0 0 0 / .34);
+  --gz-bv: rgb(255 255 255 / .17); --gz-bv2: rgb(255 255 255 / .03);
+  --gz-bs: rgb(0 0 0 / .3); --gz-bs2: rgb(0 0 0 / .04);
+  --gz-facet: rgb(255 255 255 / .12); --gz-facet-lo: rgb(255 255 255 / .012); --gz-facet-edge: rgb(255 255 255 / .34);
+  --gz-facet-2: rgb(255 255 255 / .05); --gz-facet-on: rgb(255 255 255 / .2);
+  --gz-top: rgb(255 255 255 / .07); --gz-glow: rgb(160 172 255 / .09);
+  --gz-glint: rgb(255 255 255 / .95); --gz-light: rgb(255 255 255 / .07);
+  --gz-shadow: 0 1px 0 rgb(0 0 0 / .5), 0 14px 24px -14px rgb(0 0 0 / .8), 0 46px 80px -36px rgb(0 0 0 / .95); --gz-cs: rgb(0 0 0 / .5);
+  --gz-shadow-on: 0 1px 0 rgb(0 0 0 / .5), 0 20px 30px -14px rgb(0 0 0 / .85), 0 60px 96px -38px rgb(0 0 0 / 1);
+  --gz-well: rgb(0 0 0 / .32); --gz-well-in: inset 0 2px 5px rgb(0 0 0 / .5), inset 0 0 0 1px rgb(255 255 255 / .1), 0 1px 0 rgb(255 255 255 / .07);
+  /* a small polished chip (tags, badges) */
+  --gz-chip: linear-gradient(180deg, rgb(255 255 255 / .13), rgb(255 255 255 / .04));
+  --gz-chip-in: inset 0 1px 0 rgb(255 255 255 / .42), inset 0 0 0 1px rgb(255 255 255 / .16), inset 0 -1px 0 rgb(0 0 0 / .3);
+  /* polished type */
+  --gz-type: linear-gradient(180deg, #ffffff 12%, #efeef4 46%, #aaa6b7 98%);
+  /* cast glass lettering (the giant wordmark) */
+  --gz-gw-t: rgb(255 255 255 / .94); --gz-gw-m: rgb(255 255 255 / .34); --gz-gw-b: rgb(255 255 255 / .6);
+  --gz-gw-rim: rgb(255 255 255 / .78); --gz-gw-0: rgb(255 255 255 / 0); --gz-gw-hi: rgb(255 255 255 / .3);
+  --gz-gw-edge: rgb(255 255 255 / .62); --gz-gw-2: rgb(255 255 255 / .13);
+  --gz-gw-shadow: drop-shadow(0 18px 22px rgb(0 0 0 / .55));
+}
+[data-theme="light"] .ad.hr {
+  --bg: #f2f1f5; --bg2: rgb(255 255 255 / .5); --bg3: rgb(255 255 255 / .75);
+  --fg: #141217; --fg2: #4c4853; --fg3: #5d5966; --dim: #aeaab6;
+  --line: rgba(20, 18, 23, .11); --line2: rgba(20, 18, 23, .22);
+  --go: #b3127a; --goInk: #ffffff; --goText: #b3127a;
+  --ag: #25222b; --ag2: #3b3745; --agInk: #ffffff; --agText: #3d3946;
+  --ink: #141217;
+
+  --gz-page: #e3e2ea; --gz-page-hi: #efeef4; --gz-bar: rgb(240 239 246 / .84);
+  --gz-l1: rgb(150 166 230 / .3); --gz-l2: rgb(255 255 255 / .95); --gz-l3: rgb(186 178 230 / .22);
+  --gz-grid: rgb(22 18 40 / .04); --gz-ray: rgb(255 255 255 / .9); --gz-beam: rgb(255 255 255 / .32);
+  --gz-blur: blur(18px) saturate(190%);
+  --gz-tint: linear-gradient(172deg, rgb(255 255 255 / .8), rgb(255 255 255 / .4) 42%, rgb(255 255 255 / .28) 72%, rgb(255 255 255 / .52));
+  --gz-smoke: transparent;
+  --gz-solid: rgb(250 249 253 / .96); --gz-opaque: #faf9fd;
+  --gz-hi: rgb(26 20 48 / .07); --gz-rim: rgb(26 20 48 / .11); --gz-lo: rgb(26 20 48 / .2);
+  --gz-in: #ffffff; --gz-in-lo: rgb(255 255 255 / .7);
+  --gz-bv: #ffffff; --gz-bv2: rgb(255 255 255 / .35);
+  --gz-bs: rgb(40 30 84 / .11); --gz-bs2: rgb(40 30 84 / .015);
+  --gz-facet: rgb(255 255 255 / .8); --gz-facet-lo: rgb(255 255 255 / .1); --gz-facet-edge: #ffffff;
+  --gz-facet-2: rgb(255 255 255 / .55); --gz-facet-on: rgb(255 255 255 / .96);
+  --gz-top: rgb(255 255 255 / .5); --gz-glow: rgb(255 255 255 / .5);
+  --gz-glint: #ffffff; --gz-light: rgb(255 255 255 / .6);
+  --gz-shadow: 0 5px 8px -5px rgb(44 34 84 / .22), 0 14px 24px -16px rgb(44 34 84 / .34), 0 46px 80px -40px rgb(44 34 84 / .5); --gz-cs: rgb(44 34 84 / .2);
+  --gz-shadow-on: 0 5px 8px -5px rgb(44 34 84 / .22), 0 20px 30px -16px rgb(44 34 84 / .36), 0 60px 96px -42px rgb(44 34 84 / .52);
+  --gz-well: rgb(255 255 255 / .62); --gz-well-in: inset 0 2px 5px rgb(40 30 80 / .13), inset 0 0 0 1px rgb(26 20 48 / .12), 0 1px 0 #ffffff;
+  --gz-chip: linear-gradient(180deg, rgb(255 255 255 / .95), rgb(255 255 255 / .55));
+  --gz-chip-in: inset 0 1px 0 #ffffff, inset 0 0 0 1px rgb(26 20 48 / .12), 0 1px 2px rgb(44 34 84 / .1);
+  --gz-type: linear-gradient(180deg, #0f0e13 8%, #1c1a22 50%, #4a4556 100%);
+  --gz-gw-t: rgb(255 255 255 / .96); --gz-gw-m: rgb(255 255 255 / .5); --gz-gw-b: rgb(255 255 255 / .78);
+  --gz-gw-rim: rgb(26 20 48 / .3); --gz-gw-0: rgb(255 255 255 / 0); --gz-gw-hi: rgb(255 255 255 / .85);
+  --gz-gw-edge: #ffffff; --gz-gw-2: rgb(255 255 255 / .7);
+  --gz-gw-shadow: drop-shadow(0 16px 20px rgb(44 34 84 / .3)) drop-shadow(0 1px 1px rgb(44 34 84 / .25));
+}
+/* Quante: the same glass and silver, the accent is green */
+.ad.hr .ad-q {
+  --go: #3fe3a2; --goInk: #06140e; --goText: #3fe3a2; --pix: #3fe3a2;
+  --acc: var(--ag); --acc2: var(--ag2); --acc3: var(--ag); --accInk: var(--agInk); --accText: var(--agText);
+}
+[data-theme="light"] .ad.hr .ad-q {
+  --go: #0a7d55; --goInk: #ffffff; --goText: #0a7d55; --pix: #1fd18e;
+  --acc: var(--ag); --acc2: var(--ag2); --acc3: var(--ag); --accInk: var(--agInk); --accText: var(--agText);
+}
+
+@property --hr-e { syntax: '<color>'; inherits: false; initial-value: transparent; }
+@property --hr-eh { syntax: '<color>'; inherits: false; initial-value: transparent; }
+@property --hr-fa { syntax: '<color>'; inherits: false; initial-value: transparent; }
+@property --hr-gt { syntax: '<color>'; inherits: false; initial-value: transparent; }
+@property --hr-lt { syntax: '<color>'; inherits: false; initial-value: transparent; }
+@property --hr-sw { syntax: '<percentage>'; inherits: false; initial-value: 170%; }
+
+/* ── the studio: what the glass lies on ───────────────────────────────── */
+.ad.hr { --disp: var(--font-archivo, "Archivo"), "AD Archivo Fallback", sans-serif; font-size: 16.5px; line-height: 1.6; background: transparent; }
+.ad.hr::before {
+  transition: none;
+  background:
+    radial-gradient(1180px 760px at 86% -12%, var(--gz-l1), transparent 70%),
+    radial-gradient(960px 720px at -10% 40%, var(--gz-l3), transparent 68%),
+    radial-gradient(1040px 660px at 62% 114%, var(--gz-l2), transparent 70%),
+    linear-gradient(118deg, transparent 28%, var(--gz-beam) 46%, transparent 64%),
+    linear-gradient(180deg, var(--gz-page-hi), var(--gz-page) 60%);
+}
+.ad.hr .ad-q::before { content: none; }
+.ad.hr .sec { position: relative; padding: clamp(72px, 9vw, 128px) 0; }
+.ad.hr .sec::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(45deg, transparent calc(24% - .5px), var(--gz-ray) 0 calc(24% + .5px), transparent 0),
+    linear-gradient(45deg, transparent 24%, var(--gz-beam) 24%, transparent 37%),
+    linear-gradient(45deg, transparent calc(71% - .5px), var(--gz-ray) 0 calc(71% + .5px), transparent 0),
+    radial-gradient(36% 48% at 88% 32%, var(--gz-l2), transparent 72%),
+    radial-gradient(32% 42% at 6% 80%, var(--gz-l1), transparent 72%),
+    repeating-linear-gradient(90deg, var(--gz-grid) 0 1px, transparent 1px 96px),
+    repeating-linear-gradient(0deg, var(--gz-grid) 0 1px, transparent 1px 96px);
+  -webkit-mask: linear-gradient(transparent, #000 16%, #000 84%, transparent); mask: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+}
+.ad.hr .sec:nth-of-type(even)::before {
+  background:
+    linear-gradient(45deg, transparent calc(33% - .5px), var(--gz-ray) 0 calc(33% + .5px), transparent 0),
+    linear-gradient(45deg, transparent calc(78% - .5px), var(--gz-ray) 0 calc(78% + .5px), transparent 0),
+    linear-gradient(45deg, transparent 66%, var(--gz-beam) 78%, transparent 78%),
+    radial-gradient(36% 48% at 10% 30%, var(--gz-l2), transparent 72%),
+    radial-gradient(32% 42% at 94% 82%, var(--gz-l3), transparent 72%),
+    repeating-linear-gradient(90deg, var(--gz-grid) 0 1px, transparent 1px 96px),
+    repeating-linear-gradient(0deg, var(--gz-grid) 0 1px, transparent 1px 96px);
+}
+/* sections meet on a ruler: a hairline with fine ticks, a long one every 64 px */
+.ad.hr .sec + .sec {
+  border-top: 0;
+  background-image:
+    linear-gradient(var(--line), var(--line)),
+    repeating-linear-gradient(90deg, var(--line2) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 8px);
+  background-size: 100% 1px, 100% 9px, 100% 4px;
+  background-position: left top, left 1px, left 1px;
+  background-repeat: no-repeat;
+}
+
+/* ── what this look leaves out ────────────────────────────────────────── */
+.ad.hr .grain, .ad.hr .cur, .ad.hr .hgrid, .ad.hr .glow, .ad.hr .bin, .ad.hr .tapes,
+.ad.hr .pz, .ad.hr .prog, .ad.hr .card::after { display: none !important; }
+.ad.hr .h1, .ad.hr .h2, .ad.hr .big, .ad.hr .giant, .ad.hr .tr span, .ad.hr .live, .ad.hr .menu a.mi,
+.ad.hr .br-h { text-shadow: none !important; filter: none !important; }
+.ad.hr .fc, .ad.hr .ai-fl { animation: none !important; }
+
+/* ── type: Archivo at normal width, sentence case, polished ───────────── */
+.ad.hr .h1, .ad.hr .h2, .ad.hr .big, .ad.hr .br-h {
+  font-family: var(--disp); font-stretch: 100%; font-weight: 800; text-transform: none;
+  letter-spacing: -.025em; text-wrap: balance;
+}
+.ad.hr .h1 { margin: 22px 0 22px; font-size: clamp(42px, 6.2vw, 92px); line-height: 1; }
+.ad.hr .h1 .wd { margin-right: .24em; }
+.ad.hr .h1 .c {
+  animation: none; padding-block: .16em; margin-block: -.16em;
+  background: var(--gz-type); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+}
+.ad.hr .h1 .c.hl {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--goText) 56%, #fff) 12%, var(--goText) 52%, color-mix(in srgb, var(--goText) 80%, #000) 100%);
+  -webkit-background-clip: text; background-clip: text;
+}
+.ad.hr .h2 { font-size: clamp(32px, 4.2vw, 58px); line-height: 1.04; }
+.ad.hr .h2, .ad.hr .br-h, .ad.hr .ai-txt h3 {
+  padding-bottom: .14em; margin-bottom: -.14em;
+  background: var(--gz-type); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.ad.hr :is(.h2, .br-h, .ai-txt h3) :is(em, span, b, i) { -webkit-text-fill-color: currentColor; }
+.ad.hr .big { font-size: clamp(40px, 6vw, 88px); line-height: 1; }
+.ad.hr .big span, .ad.hr .big em { display: block; font-style: normal; animation: none; padding-bottom: .14em; margin-bottom: -.14em; }
+/* the words and numbers a visitor should look at: polished accent */
+.ad.hr .big :is(span, em), .ad.hr .zero b {
+  filter: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--goText) 56%, #fff) 12%, var(--goText) 52%, color-mix(in srgb, var(--goText) 80%, #000) 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+}
+[data-theme="light"] .ad.hr :is(.big :is(span, em), .zero b) {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--goText) 84%, #fff) 8%, var(--goText) 48%, color-mix(in srgb, var(--goText) 70%, #000) 100%);
+}
+.ad.hr .br-h { font-size: clamp(34px, 4.4vw, 60px); line-height: 1.02; }
+.ad.hr .lead { color: var(--fg2); }
+.ad.hr .sub { color: var(--fg2); font-size: clamp(16.5px, 1.3vw, 19px); }
+.ad.hr [data-in="true"] .ttl, .ad.hr .ttl { clip-path: none; transform: none; animation: none; }
+.ad.hr :is(.path h2, .qg-ttl h2, .au-h, .ai-txt h3, .ai-card h3, .ai-ws h2, .br-auto h3, .qst-card h3, .q-ls-body h3, .pz-agency h3, .pz-free li b, .giant, .ph-k b) {
+  font-stretch: 100%; font-weight: 800; text-transform: none; letter-spacing: -.02em; line-height: 1.05;
+}
+.ad.hr .ai-txt h3 { font-size: clamp(28px, 3vw, 42px); }
+.ad.hr .ai-card h3, .ad.hr .qst-card h3, .ad.hr .pz-agency h3 { font-size: clamp(22px, 2vw, 28px); }
+.ad.hr .ai-ws h2, .ad.hr .path h2 { font-size: clamp(30px, 3.6vw, 52px); }
+.ad.hr .br-auto h3 { font-size: clamp(26px, 2.8vw, 40px); }
+.ad.hr .q-ls-body h3 { font-size: 26px; }
+.ad.hr .qg-ttl h2 { font-size: 22px; }
+.ad.hr .au-h { font-size: 25px; line-height: 1.1; }
+.ad.hr :is(.ch h3, .sc h3, .plh h3, .pb h3, .plist .n, .price b, .zero b, .sc .n, .live, .q-ls-mark, .pst h3) {
+  font-stretch: 100%; text-transform: none; letter-spacing: -.02em;
+}
+.ad.hr :is(.ch h3, .sc h3, .pb h3, .pst h3) { font-size: clamp(24px, 2.4vw, 34px); line-height: 1.05; }
+.ad.hr .plh h3 { font-size: 28px; }
+.ad.hr .plist .n { font-size: clamp(18px, 1.6vw, 22px); font-weight: 700; line-height: 1.3; }
+.ad.hr .price b { font-size: clamp(48px, 5vw, 72px); font-weight: 800; }
+.ad.hr .zero b { font-size: clamp(72px, 11vw, 160px); padding-bottom: .08em; animation: none; }
+.ad.hr .sc .n, .ad.hr .pst .k { -webkit-text-stroke: 0; color: var(--dim); font-stretch: 100%; }
+.ad.hr .sc .n { font-size: clamp(48px, 6vw, 88px); }
+
+/* section labels: ■ 01 —— SLUŽBY, in neutral */
+.ad.hr .lbl { font: 700 11px/1 var(--disp); font-stretch: 125%; letter-spacing: .16em; color: var(--fg3); }
+.ad.hr .lbl::before { flex: none; width: 8px; height: 8px; background: var(--fg2); }
+.ad.hr .lbl b { display: inline-flex; align-items: center; gap: 12px; font: 600 11px/1 var(--mono); letter-spacing: .06em; color: var(--fg2); }
+.ad.hr .lbl b::after { content: ""; width: 28px; height: 1px; background: var(--line2); }
+
+/* ── the pane of glass ────────────────────────────────────────────────── */
+:where(.ad.hr) .glass { position: relative; }
+.ad.hr .glass:not(.nav), .ad.hr .btn.gl, .ad.hr :is(.hero > .w.hin, .mod-top .sh2) {
+  isolation: isolate; border: 0; border-radius: 0;
+  /* the pane's own shadow, seen through the lower left cut (a box-shadow is never drawn inside the box):
+     dense under the glass, as light at the box's corner as the shadow around it, so that corner never shows */
+  background: linear-gradient(to top right, color-mix(in srgb, var(--gz-cs) 26%, transparent), var(--gz-cs) 50%, transparent 0) left bottom / var(--c) var(--c) no-repeat;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  box-shadow: var(--gz-shadow);
+  /* --c the cut, --d the bevel's width, --fn how far the mirrored strip light reaches from the lit corner,
+     --fa-g / --fa-w the gap to and the width of its echo */
+  --c: var(--cut); --d: 5px; --fn: clamp(34px, 23%, 190px); --fa-g: 9px; --fa-w: 5px;
+}
+.ad.hr .glass:not(.nav)::before, .ad.hr .btn.gl::before, .ad.hr :is(.hero > .w.hin, .mod-top .sh2)::before {
+  --hr-e: var(--gz-rim); --hr-eh: var(--gz-hi); --hr-fa: var(--gz-facet); --hr-gt: var(--gz-glint); --hr-lt: transparent;
+  --ci: max(0px, calc(var(--c) - .586 * var(--d)));
+  --cb: calc(var(--c) + 2 * var(--d));
+  content: ""; position: absolute; inset: 0; z-index: -1; display: block; pointer-events: none;
+  padding: 0; border-radius: 0; -webkit-mask: none; mask: none; animation: none; opacity: 1; transform: none; filter: none;
+  clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, var(--c) 100%, 0 calc(100% - var(--c)));
+  -webkit-backdrop-filter: var(--gz-blur); backdrop-filter: var(--gz-blur);
+  background:
+    /* light under the pointer */
+    radial-gradient(440px circle at var(--mx, 50%) var(--my, -400px), var(--hr-lt), transparent 70%),
+    /* a glint in the middle of the cut */
+    radial-gradient(circle, var(--hr-gt) 0 10%, transparent 60%) right calc(var(--c) / 2 - 7px) top calc(var(--c) / 2 - 7px) / 14px 14px no-repeat,
+    /* the rim: top (brighter towards the cut), the cut, right (fading down), bottom, the far cut, left */
+    linear-gradient(90deg, var(--hr-e) 6%, var(--hr-eh) 84%) left top / calc(100% - var(--c)) 1px no-repeat,
+    linear-gradient(to top right, transparent calc(50% - 1.5px), var(--hr-eh) 0 50%, transparent 0) right top / var(--c) var(--c) no-repeat,
+    linear-gradient(180deg, var(--hr-eh) 10%, var(--hr-e) 60%, var(--gz-lo)) right bottom / 1px calc(100% - var(--c)) no-repeat,
+    linear-gradient(90deg, var(--gz-lo), var(--hr-e)) right bottom / calc(100% - var(--c)) 1px no-repeat,
+    linear-gradient(to top right, transparent 50%, var(--gz-lo) 0 calc(50% + 1.5px), transparent 0) left bottom / var(--c) var(--c) no-repeat,
+    linear-gradient(180deg, var(--hr-e), var(--gz-lo)) left top / 1px calc(100% - var(--c)) no-repeat,
+    /* the same shape --d inside: where the bevel meets the face */
+    linear-gradient(90deg, transparent 12%, var(--gz-in)) left var(--d) top var(--d) / calc(100% - var(--c) - 1.414 * var(--d)) 1px no-repeat,
+    linear-gradient(to top right, transparent calc(50% - 1.2px), var(--gz-in) 0 50%, transparent 0) right var(--d) top var(--d) / var(--ci) var(--ci) no-repeat,
+    linear-gradient(180deg, var(--gz-in), transparent 74%) right var(--d) bottom var(--d) / 1px calc(100% - var(--c) - 1.414 * var(--d)) no-repeat,
+    linear-gradient(90deg, var(--gz-in-lo), transparent 84%) right var(--d) bottom var(--d) / calc(100% - var(--c) - 1.414 * var(--d)) 1px no-repeat,
+    linear-gradient(to top right, transparent 50%, var(--gz-in-lo) 0 calc(50% + 1.2px), transparent 0) left var(--d) bottom var(--d) / var(--ci) var(--ci) no-repeat,
+    linear-gradient(0deg, var(--gz-in-lo), transparent 84%) left var(--d) top var(--d) / 1px calc(100% - var(--c) - 1.414 * var(--d)) no-repeat,
+    /* the bevel itself: lit on the top, the cut and the right, in shade on the bottom, the far cut and the left */
+    linear-gradient(180deg, var(--gz-bv), var(--gz-bv2)) left top / 100% var(--d) no-repeat,
+    linear-gradient(225deg, transparent calc(.7071 * var(--c)), var(--gz-bv) 0, var(--gz-bv2) calc(.7071 * var(--c) + var(--d)), transparent 0) right top / var(--cb) var(--cb) no-repeat,
+    linear-gradient(270deg, var(--gz-bv), var(--gz-bv2)) right top / var(--d) 100% no-repeat,
+    linear-gradient(0deg, var(--gz-bs), var(--gz-bs2)) left bottom / 100% var(--d) no-repeat,
+    linear-gradient(45deg, transparent calc(.7071 * var(--c)), var(--gz-bs) 0, var(--gz-bs2) calc(.7071 * var(--c) + var(--d)), transparent 0) left bottom / var(--cb) var(--cb) no-repeat,
+    linear-gradient(90deg, var(--gz-bs), var(--gz-bs2)) left top / var(--d) 100% no-repeat,
+    /* the studio's strip light mirrored in the lit corner: brighter towards its hard edge, parallel to the cut … */
+    linear-gradient(225deg, var(--gz-facet-lo) 0, var(--hr-fa) calc(var(--fn) - 1.5px), var(--gz-facet-edge) calc(var(--fn) - 1.5px) var(--fn), transparent var(--fn)),
+    /* … and its echo from the back surface */
+    linear-gradient(225deg, transparent calc(var(--fn) + var(--fa-g)), var(--gz-facet-2) 0 calc(var(--fn) + var(--fa-g) + var(--fa-w)), transparent 0),
+    /* lit from above, a little light leaving the glass in the lower left */
+    linear-gradient(180deg, var(--gz-top), transparent 44%),
+    radial-gradient(85% 90% at 0 100%, var(--gz-glow), transparent 72%),
+    var(--gz-tint),
+    linear-gradient(var(--gz-smoke), var(--gz-smoke));
+  transition: --hr-e .45s, --hr-eh .45s, --hr-fa .45s, --hr-gt .45s, --hr-lt .45s;
+}
+/* sizes: small pieces get a small cut and no bevel; frames around pictures stay square */
+.ad.hr :is(.pill, .pr-badge, .ce-chip, .ce-tool, .fc, .seg, .pz-head, .ai-ideas li, .qg-fab, .btn.gl, .spec > div, .cl > div) {
+  --c: var(--cut-s); --d: 0px; --gz-in: transparent; --gz-in-lo: transparent; --fn: clamp(22px, 20%, 64px); --fa-g: 5px; --fa-w: 3px;
+}
+.ad.hr :is(.pill, .pr-badge, .ce-chip) { --c: 6px; }
+/* short pieces with words to their very end: the mirrored light stays in the corner, clear of the label */
+.ad.hr .seg.glass, .ad.hr .btn.gl { --fn: 22px; }
+.ad.hr .glass:is(.pill, .pr-badge, .ce-chip) { --fn: 15px; --fa-g: 4px; --fa-w: 2px; }
+/* frames around pictures: no bevel, and the picture takes the frame's cut, so nothing pokes out past the glass */
+.ad.hr .glass:is(.pr-br, .pr-float, .pr-chat, .pr-ad) { --d: 0px; --gz-in: transparent; --gz-in-lo: transparent; }
+.ad.hr .pr-br { overflow: visible; }
+.ad.hr .pr-br > .pr-body { clip-path: polygon(0 0, 100% 0, 100% 100%, calc(var(--c) + 1.5px) 100%, 0 calc(100% - var(--c) - 1.5px)); }
+.ad.hr :is(.pr-chat, .pr-float, .pr-ad) { overflow: visible; }
+.ad.hr :is(.pr-chat, .pr-float, .pr-ad) :is(img, video) {
+  --ci: calc(var(--c) - 3px); border-radius: 0;
+  clip-path: polygon(0 0, calc(100% - var(--ci)) 0, 100% var(--ci), 100% 100%, var(--ci) 100%, 0 calc(100% - var(--ci)));
+}
+.ad.hr .pr-bar i, .ad.hr .pr-bar span, .ad.hr .pr-badge i, .ad.hr .pr-find small i, .ad.hr :is(.pr-badge, .pr-find small) i::after, .ad.hr .pr-ad em { border-radius: 0; }
+.ad.hr .pr-acts span { border-radius: 0; border-color: transparent; background: var(--gz-chip); box-shadow: var(--gz-chip-in); }
+/* cards with a picture across the top keep the cut on the element (the picture is cut with it) */
+.ad.hr :is(.prod, .q-ls-card) {
+  box-shadow: none;
+  clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, var(--c) 100%, 0 calc(100% - var(--c)));
+}
+/* cards answer the pointer: the pane lifts, its rim and its mirrored light brighten */
+.ad.hr :is(.card, .plan, .prod, .q-ls-card, .ai-ideas li.glass, .pz-agency, .sat) { transition: transform .5s cubic-bezier(.2, .7, .2, 1), box-shadow .5s; }
+.ad.hr :is(.card, .plan, .prod, .q-ls-card, .ai-ideas li.glass, .pz-agency):hover { transform: translateY(-3px); box-shadow: var(--gz-shadow-on); }
+.ad.hr :is(.prod, .q-ls-card):hover { box-shadow: none; }
+.ad.hr .glass:not(.nav):hover::before, .ad.hr .btn.gl:hover::before {
+  --hr-e: color-mix(in srgb, var(--gz-hi) 46%, var(--gz-rim)); --hr-fa: var(--gz-facet-on); --hr-lt: var(--gz-light);
+}
+.ad.hr :is(.hero > .w.hin, .mod-top .sh2):hover::before { --hr-lt: var(--gz-light); }
+.ad.hr .checks li.glass { box-shadow: none; padding: 6px 0; background: none; font-size: 14px; }
+.ad.hr .checks li.glass::before { content: none; }
+
+/* ── navigation: one long pane, lit along its lower edge ──────────────── */
+/* the bar's glass is its ::before: the bar itself must not filter its backdrop, or the menu that opens from it
+   could only blur the bar and the page would show through it sharp */
+.ad.hr .nav {
+  top: 0; width: 100%; margin: 0; padding: 10px max(clamp(18px, 4vw, 56px), calc((100% - 1380px) / 2 + clamp(18px, 4vw, 56px)));
+  border: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: 0 22px 44px -30px rgb(0 0 0 / .7);
+}
+.ad.hr .nav::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(90deg, var(--gz-lo), var(--gz-rim) 50%, var(--gz-hi) 92%, var(--gz-rim)) left bottom / 100% 1px no-repeat,
+    linear-gradient(225deg, var(--gz-facet-lo) 0, var(--gz-facet) 118px, var(--gz-facet-edge) 118px 119.5px, transparent 119.5px),
+    linear-gradient(225deg, transparent 130px, var(--gz-facet-2) 0 136px, transparent 0),
+    linear-gradient(180deg, var(--gz-top), transparent 60%),
+    linear-gradient(var(--gz-bar), var(--gz-bar));
+  -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
+}
+[data-theme="light"] .ad.hr .nav { box-shadow: 0 22px 44px -32px rgb(44 34 84 / .4); }
+.ad.hr .links a { position: relative; padding: 0 14px; border-radius: 0; color: var(--fg); }
+.ad.hr .links a::after {
+  content: ""; position: absolute; left: 14px; right: 14px; bottom: 9px; height: 2px; background: var(--go);
+  transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+}
+.ad.hr .links a:hover { background: none; color: var(--fg); }
+.ad.hr .links a:hover::after, .ad.hr .links a[aria-current="page"]::after { transform: scaleX(1); }
+.ad.hr .ib { border-radius: 0; border-color: transparent; background: var(--gz-chip); box-shadow: var(--gz-chip-in), 0 8px 16px -10px rgb(0 0 0 / .5); }
+.ad.hr .menu { background: color-mix(in srgb, var(--gz-page) 84%, transparent); -webkit-backdrop-filter: blur(30px) saturate(160%); backdrop-filter: blur(30px) saturate(160%); }
+.ad.hr .pm-m a { border-radius: 0; border-color: transparent; background: var(--gz-chip); box-shadow: var(--gz-chip-in); }
+/* the offer strip sits above the bar; while the phone menu is open it steps aside, or the bar would cover the menu's first row */
+.ad.hr:has([data-menu="open"]) .pz-bar { display: none; }
+.ad.hr .pz-bar-x { border-radius: 0; }
+.ad.hr .menu a.mi { font-stretch: 100%; font-weight: 800; text-transform: none; letter-spacing: -.02em; font-size: clamp(36px, 9vw, 56px); animation: none; }
+.ad.hr .pm-p { --gz-smoke: color-mix(in srgb, var(--gz-page) 78%, transparent); --gz-blur: blur(26px) saturate(160%); }
+[data-theme="light"] .ad.hr .pm-p { --gz-smoke: color-mix(in srgb, var(--gz-page-hi) 88%, transparent); }
+.ad.hr .pm-p.glass { --fn: 44px; }
+
+/* logo „Hrana“ */
+.ad.hr .logo .hlk { display: block; width: clamp(150px, 14vw, 196px); height: auto; color: var(--fg); overflow: visible; }
+.ad.hr .hlk .px, .ad.hr .hmk .px, .ad.hr .mark .px { fill: var(--pix); }
+.ad.hr .mark.hmk { width: 24px; height: 26px; }
+.ad.hr .logo .wm { font: 800 21px/1 var(--disp); letter-spacing: -.02em; text-transform: none; }
+.ad.hr .logo .hlk .px:first-of-type, .ad.hr .hmk .px { animation: ad-hr-px 7s steps(1) infinite; }
+@keyframes ad-hr-px { 0%, 90% { opacity: 1; } 92% { opacity: .15; } 94% { opacity: 1; } 96% { opacity: .15; } 98%, 100% { opacity: 1; } }
+
+/* ── buttons: the call to action is a block of accent glass, the others clear glass ── */
+.ad.hr .btn {
+  position: relative; isolation: isolate; min-height: 50px; padding: 0 24px; border: 0; border-radius: 0; clip-path: none;
+  font: 650 15px/1 var(--sans); letter-spacing: 0; background: none; color: var(--fg); box-shadow: none;
+  --c: var(--cut-s); transition: transform .3s cubic-bezier(.2, .7, .2, 1), filter .3s, color .3s;
+}
+.ad.hr .btn.pri { --b: var(--go); --sl: 26px; color: var(--goInk); filter: drop-shadow(0 10px 14px color-mix(in srgb, var(--b) 26%, transparent)) drop-shadow(0 2px 3px rgb(0 0 0 / .45)); }
+.ad.hr .btn.pri::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; display: block; pointer-events: none;
+  padding: 0; border-radius: 0; -webkit-mask: none; mask: none; animation: none;
+  clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, var(--c) 100%, 0 calc(100% - var(--c)));
+  background:
+    /* a sweep of light on hover */
+    linear-gradient(105deg, transparent 38%, rgb(255 255 255 / .55) 50%, transparent 62%) var(--hr-sw) 0 / 260% 100% no-repeat,
+    /* the rim: top, the cut, right, bottom */
+    linear-gradient(90deg, rgb(255 255 255 / .45), rgb(255 255 255 / .98)) left top / calc(100% - var(--c)) 1px no-repeat,
+    linear-gradient(to top right, transparent calc(50% - 1.5px), rgb(255 255 255 / .98) 0 50%, transparent 0) right top / var(--c) var(--c) no-repeat,
+    linear-gradient(180deg, rgb(255 255 255 / .9), rgb(255 255 255 / .12) 75%) right bottom / 1px calc(100% - var(--c)) no-repeat,
+    linear-gradient(rgb(0 0 0 / .3), rgb(0 0 0 / .3)) right bottom / calc(100% - var(--c)) 1px no-repeat,
+    /* the bevel: lit on top, in shade below */
+    linear-gradient(180deg, rgb(255 255 255 / .5), rgb(255 255 255 / .06)) left top / 100% 3px no-repeat,
+    linear-gradient(0deg, rgb(0 0 0 / .2), transparent) left bottom / 100% 3px no-repeat,
+    /* the strip light in the lit corner and its echo */
+    linear-gradient(225deg, rgb(255 255 255 / .06) 0, rgb(255 255 255 / .4) calc(var(--sl) - 1.5px), rgb(255 255 255 / .8) calc(var(--sl) - 1.5px) var(--sl), transparent var(--sl)),
+    linear-gradient(225deg, transparent calc(var(--sl) + 5px), rgb(255 255 255 / .2) 0 calc(var(--sl) + 8px), transparent 0),
+    /* lit from above; light gathers in the bottom of the coloured glass */
+    linear-gradient(180deg, rgb(255 255 255 / .24), rgb(255 255 255 / .03) 50%, transparent 58%),
+    radial-gradient(120% 85% at 50% 128%, color-mix(in srgb, var(--b) 55%, #fff), transparent 62%),
+    linear-gradient(180deg, color-mix(in srgb, var(--b) 90%, #fff), var(--b) 46%, color-mix(in srgb, var(--b) 78%, #000));
+  transition: --hr-sw .8s cubic-bezier(.2, .7, .2, 1);
+}
+.ad.hr .btn.pri:hover::before { --hr-sw: -70%; }
+.ad.hr .btn.pri:hover { filter: drop-shadow(0 14px 20px color-mix(in srgb, var(--b) 40%, transparent)) drop-shadow(0 2px 3px rgb(0 0 0 / .45)); }
+.ad.hr .btn.gl { box-shadow: 0 1px 0 rgb(0 0 0 / .5), 0 14px 26px -16px rgb(0 0 0 / .85); }
+[data-theme="light"] .ad.hr .btn.gl { box-shadow: 0 1px 1px rgb(44 34 84 / .1), 0 14px 26px -16px rgb(44 34 84 / .4); }
+.ad.hr .btn.gl:hover { color: var(--fg); }
+.ad.hr .btn:not(.pri):not(.gl) { color: var(--goText); padding: 0 4px; }
+.ad.hr .btn:not(.pri):not(.gl)::before { content: none; }
+.ad.hr .btn:active { transform: translateY(1px); }
+.ad.hr .btn .ar { width: auto; height: auto; margin-right: -4px; border-radius: 0; background: none; color: inherit; transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+.ad.hr .btn:hover .ar { transform: translate(3px, -3px); }
+.ad.hr .nav .btn { min-height: 44px; padding: 0 18px; font-size: 14px; --sl: 18px; }
+
+/* ── the hero: one large pane of smoked glass over its own pool of light ── */
+.ad.hr .hero { margin-top: 0; padding-top: 0; padding-bottom: clamp(24px, 4vw, 48px); overflow: visible; overflow-x: clip; --hr-m: clamp(18px, 4vw, 56px); background: none; }
+/* its pool of light reaches past the section and fades out, so no edge of it is ever seen */
+.ad.hr .hero::before {
+  content: ""; position: absolute; inset: -90px 0 -160px; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(40% 56% at 80% 34%, rgb(255 255 255 / .24), transparent 70%),
+    radial-gradient(30% 40% at 58% 78%, rgb(150 165 255 / .3), transparent 72%),
+    radial-gradient(34% 44% at 14% 22%, rgb(176 150 255 / .2), transparent 72%);
+  -webkit-mask: linear-gradient(transparent, #000 14%, #000 70%, transparent); mask: linear-gradient(transparent, #000 14%, #000 70%, transparent);
+}
+[data-theme="light"] .ad.hr .hero::before {
+  background:
+    radial-gradient(40% 56% at 80% 34%, rgb(128 146 236 / .3), transparent 70%),
+    radial-gradient(30% 40% at 58% 78%, rgb(188 176 238 / .3), transparent 72%),
+    radial-gradient(34% 44% at 14% 22%, rgb(255 255 255 / .9), transparent 72%);
+}
+.ad.hr :is(.hero > .w.hin, .mod-top .sh2) {
+  /* the pane is smoked in both themes: everything on it uses the dark set */
+  --fg: #f4f2f6; --fg2: #c6c2cd; --fg3: #a8a4b0; --dim: #5a5663; --line: rgba(244, 242, 246, .14); --line2: rgba(244, 242, 246, .3);
+  --bg: #0d0c0f; --bg2: rgb(255 255 255 / .06); --bg3: rgb(255 255 255 / .1);
+  --go: var(--pix); --goInk: #170a14; --goText: var(--pix);
+  --ag: #dedce8; --ag2: #c6c3d3; --agInk: #131217; --agText: #cfccda;
+  --acc: var(--ag); --acc2: var(--ag2); --acc3: var(--ag); --accInk: var(--agInk); --accText: var(--agText);
+  --gz-blur: blur(24px) saturate(160%) brightness(1.06);
+  --gz-tint: linear-gradient(172deg, rgb(255 255 255 / .1), rgb(255 255 255 / .03) 42%, rgb(255 255 255 / .012) 72%, rgb(255 255 255 / .045));
+  --gz-smoke: rgb(14 13 20 / .62); --gz-solid: rgb(23 22 31 / .95); --gz-opaque: #17161f;
+  --gz-hi: rgb(255 255 255 / .92); --gz-rim: rgb(255 255 255 / .24); --gz-lo: rgb(255 255 255 / .08);
+  --gz-in: rgb(255 255 255 / .1); --gz-in-lo: rgb(0 0 0 / .34);
+  --gz-bv: rgb(255 255 255 / .17); --gz-bv2: rgb(255 255 255 / .03); --gz-bs: rgb(0 0 0 / .3); --gz-bs2: rgb(0 0 0 / .04);
+  --gz-facet: rgb(255 255 255 / .1); --gz-facet-lo: rgb(255 255 255 / .01); --gz-facet-edge: rgb(255 255 255 / .3);
+  --gz-facet-2: rgb(255 255 255 / .04); --gz-facet-on: rgb(255 255 255 / .17);
+  --gz-top: rgb(255 255 255 / .06); --gz-glow: rgb(160 172 255 / .1);
+  --gz-glint: rgb(255 255 255 / .95); --gz-light: rgb(255 255 255 / .06);
+  --gz-shadow: 0 1px 0 rgb(0 0 0 / .5), 0 14px 24px -14px rgb(0 0 0 / .8), 0 46px 80px -36px rgb(0 0 0 / .95);
+  --gz-well: rgb(0 0 0 / .32); --gz-well-in: inset 0 2px 5px rgb(0 0 0 / .5), inset 0 0 0 1px rgb(255 255 255 / .1), 0 1px 0 rgb(255 255 255 / .07);
+  --gz-chip: linear-gradient(180deg, rgb(255 255 255 / .13), rgb(255 255 255 / .04));
+  --gz-chip-in: inset 0 1px 0 rgb(255 255 255 / .42), inset 0 0 0 1px rgb(255 255 255 / .16), inset 0 -1px 0 rgb(0 0 0 / .3);
+  --gz-type: linear-gradient(180deg, #ffffff 12%, #efeef4 46%, #aaa6b7 98%);
+  color: var(--fg); position: relative;
+  --c: 28px; --d: 9px; --fn: clamp(150px, 27%, 400px); --fa-g: 18px; --fa-w: 10px; --gz-cs: rgb(0 0 0 / .62);
+  box-shadow: 0 1px 0 rgb(0 0 0 / .5), 0 30px 50px -30px rgb(0 0 0 / .8), 0 80px 130px -60px rgb(0 0 0 / .95);
+}
+.ad.hr .hero > .w.hin {
+  min-height: 0; margin: clamp(16px, 3vw, 36px) auto 0; width: calc(100% - 2 * var(--hr-m)); max-width: calc(1380px - 2 * clamp(18px, 4vw, 56px));
+  padding: clamp(32px, 5.5vw, 80px);
+}
+.ad.hr .ad-q :is(.hero > .w.hin, .mod-top .sh2) { --goInk: #06140e; }
+[data-theme="light"] .ad.hr :is(.hero > .w.hin, .mod-top .sh2) { --gz-smoke: rgb(15 14 20 / .9); --gz-cs: rgb(30 22 66 / .5); box-shadow: 0 8px 12px -8px rgb(30 22 66 / .4), 0 30px 50px -30px rgb(30 22 66 / .5), 0 80px 130px -60px rgb(30 22 66 / .6); }
+/* a lattice of pixels in the lit half, fading towards the words */
+.ad.hr :is(.hero > .w.hin, .mod-top .sh2)::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: conic-gradient(at 2px 2px, transparent 75%, rgb(255 255 255 / .085) 0) 11px 11px / 24px 24px;
+  -webkit-mask: radial-gradient(62% 84% at 90% 34%, #000, transparent 76%); mask: radial-gradient(62% 84% at 90% 34%, #000, transparent 76%);
+}
+/* one sweep of light along the top edge on arrival */
+.ad.hr .hero::after {
+  content: ""; position: absolute; pointer-events: none; z-index: 2;
+  top: clamp(16px, 3vw, 36px); left: 50%; height: 2px;
+  width: min(calc(100% - 2 * var(--hr-m) - 28px), calc(1380px - 2 * var(--hr-m) - 28px)); transform: translateX(calc(-50% - 14px));
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / .95), transparent) 0 0 / 22% 100% no-repeat;
+  opacity: 0; animation: ad-hr-sweep 2.2s .5s cubic-bezier(.4, 0, .2, 1) backwards;
+}
+@keyframes ad-hr-sweep {
+  0% { opacity: 0; background-position: -30% 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; background-position: 130% 0; }
+}
+.ad.hr :is(.hero, .mod-top) .checks li { color: var(--fg2); }
+
+/* the subpages open with the same pane: the words on the left, the product itself on the right */
+.ad.hr .mod-top { padding-top: clamp(16px, 3vw, 36px); padding-bottom: clamp(48px, 6vw, 88px); }
+.ad.hr .mod-top .sh2 {
+  align-items: center; grid-template-columns: minmax(0, 1fr) minmax(0, .92fr); gap: clamp(24px, 4vw, 64px);
+  padding: clamp(28px, 4.6vw, 68px);
+}
+.ad.hr .mod-top .sh2 > :first-child { min-width: 0; }
+.ad.hr .mod-top h1.h2 { margin-top: 18px; font-size: clamp(40px, 5.4vw, 78px); line-height: 1; }
+.ad.hr .mod-top .sub { max-width: 34em; }
+.ad.hr .mod-top .mod-back { margin-bottom: 8px; }
+.ad.hr .mod-top .mod-demo { max-width: none; width: 100%; margin: 0; }
+.ad.hr .mod-stage { order: 0; min-height: clamp(380px, 35vw, 540px); padding: 0; }
+@media (max-width: 1080px) {
+  .ad.hr .mod-top .sh2 { grid-template-columns: minmax(0, 1fr); }
+  .ad.hr .mod-stage { min-height: 0; padding: 8px 0 4px; }
+}
+
+/* ── small glass: pills, chips, tags, wells ───────────────────────────── */
+.ad.hr .pill { padding: 6px 12px 6px 6px; box-shadow: 0 1px 0 rgb(0 0 0 / .5), 0 10px 20px -12px rgb(0 0 0 / .7); }
+/* a small plate of polished silver */
+.ad.hr :is(.pill b, .ce-you, .ce-tag, .pr-acts .ok, .okb) {
+  border-radius: 0; color: #131217; background: linear-gradient(180deg, #ffffff, #dedce8 55%, #b7b4c6);
+  box-shadow: inset 0 1px 0 #ffffff, inset 0 -1px 0 rgb(0 0 0 / .22);
+}
+.ad.hr .checks li { border-radius: 0; }
+.ad.hr .checks { gap: 8px 26px; }
+.ad.hr .checks li + li { margin-left: 0; }
+.ad.hr .checks i { border-radius: 0; width: 15px; height: 15px; font-size: 9px; color: var(--fg); background: var(--gz-chip); box-shadow: var(--gz-chip-in); }
+.ad.hr :is(.chip, .chips span, .feat li, .q-new, .pz-chip, .pr-badge, .qst-mod, .q-ls-tag, .plh span, .lk a, .lk span, .pm-b, .mc-new, .wip, .flag, .ftn, .pm-t, .br-note, .todo, .sc code, .ch span) {
+  border-radius: 0; border-color: transparent; background: var(--gz-chip); box-shadow: var(--gz-chip-in);
+}
+/* the rules pile onto each other while scrolling: dense glass, so a pane never shows the words of the one beneath */
+.ad.hr .sc { --gz-smoke: var(--gz-solid); min-height: 150px; }
+/* small panes that lie over pictures or float over the whole page carry their words on dense glass too */
+.ad.hr :is(.qg-fab, .pr-find, .pr-badge) { --gz-smoke: var(--gz-solid); }
+/* the three notes over the sample store lie on a bright picture full of words: nothing shows through them */
+.ad.hr .sat { --gz-smoke: var(--gz-opaque); }
+/* the two sample stores are pictures like any other here: their windows take the cut. The window itself stays
+   unclipped (it keeps its shadow); its top bar and its body are cut instead */
+.ad.hr .hw, .ad.hr .dev > .br { --c: 22px; border: 0; border-radius: 0; background: none; overflow: visible; box-shadow: 0 16px 30px -16px rgb(0 0 0 / .7), 0 50px 90px -44px rgb(0 0 0 / .9); }
+.ad.hr .dev > .br { --c: 1.9cqw; }
+.ad.hr :is(.hw > .hb, .dev > .br > .bt) { clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, 0 100%); }
+.ad.hr :is(.hw > .hm, .dev > .br > .sh) { clip-path: polygon(0 0, 100% 0, 100% 100%, var(--c) 100%, 0 calc(100% - var(--c))); }
+.ad.hr .hw > .hm { background: #efe9dc; }
+.ad.hr .dev > .br > .sh { background: #f3f1ec; }
+/* the notes that float over them: dense plates, nothing of the store shows through */
+.ad.hr .fc { --gz-smoke: var(--gz-opaque); }
+.ad.hr .toast {
+  border-radius: 0; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--fg);
+  background: linear-gradient(180deg, rgb(255 255 255 / .09), transparent 62%), var(--gz-opaque);
+  box-shadow: var(--gz-chip-in), 0 12px 22px -12px rgb(0 0 0 / .7), 0 30px 50px -28px rgb(0 0 0 / .8);
+}
+[data-theme="light"] .ad.hr .toast { box-shadow: var(--gz-chip-in), 0 10px 18px -10px rgb(44 34 84 / .3), 0 26px 44px -26px rgb(44 34 84 / .4); }
+.ad.hr .toast small { color: var(--fg3); }
+.ad.hr .toast i { border-radius: 0; background: var(--go); color: var(--goInk); }
+/* the first note sits on the corner of the store's banner, clear of its headline */
+@media (min-width: 641px) { .ad.hr .fc.f1 { top: 46%; } }
+@media (max-width: 640px) { .ad.hr .fc.f1 { left: 2%; } }
+[data-theme="light"] .ad.hr :is(.hw, .dev > .br) { box-shadow: 0 14px 26px -14px rgb(44 34 84 / .3), 0 44px 80px -40px rgb(44 34 84 / .42); }
+.ad.hr .pr-undo { top: 22%; }
+.ad.hr .ql, .ad.hr .ql-go, .ad.hr .ql-x { border-radius: 0; }
+.ad.hr .q-ls-tag.live::before { border-radius: 0; box-shadow: none; background: var(--go); }
+.ad.hr .pr-find.glass { --fn: 40px; }
+[data-theme="light"] .ad.hr .sc { --gz-shadow: 0 5px 8px -5px rgb(44 34 84 / .2), 0 14px 24px -16px rgb(44 34 84 / .26), 0 30px 54px -30px rgb(44 34 84 / .34); }
+.ad.hr .sc code { color: var(--fg2); }
+.ad.hr .chk li { border-radius: 0; border-color: transparent; background: var(--gz-well); box-shadow: var(--gz-well-in); }
+.ad.hr input, .ad.hr textarea, .ad.hr select { border-radius: 0; }
+.ad.hr :is(.fld input, .fld textarea, .frm input, .frm textarea, .frm select, .fld b) { border-color: transparent; background: var(--gz-well); box-shadow: var(--gz-well-in); }
+/* our own diagrams inside the cards: a recessed field, raised plates on it, square pixels for dots */
+.ad.hr .vis { border-radius: 0; border-color: transparent; background: var(--gz-well); box-shadow: var(--gz-well-in); }
+.ad.hr .log { border-radius: 0; }
+.ad.hr .pn { border-radius: 0; border-color: transparent; background: var(--gz-chip); box-shadow: var(--gz-chip-in); }
+.ad.hr :is(.bars i, .fc i, .live i, .sw i, .fld b, .okb, .sw-t), .ad.hr .sw-t::after { border-radius: 0; }
+.ad.hr .seg button, .ad.hr .seg-i { border-radius: 0; }
+.ad.hr :is(.pst, .pr-jump a, .ai-ideas li, .pz-bar, .pz-bar-in, .pz-bar-cta, .q-hp-go, .q-hp-try, .pm-p .pm-i, .pr-chat img, .pr-find code) { border-radius: 0; }
+.ad.hr .ai-ideas .ai-more { border: 1px dashed var(--line2); }
+.ad.hr .nw-band { border: 0; background: none; box-shadow: none; }
+.ad.hr .nw-band::before { display: none; }
+
+/* ── the accent: only where a visitor should click or look ────────────── */
+.ad.hr ::selection { background: var(--go); color: var(--goInk); }
+.ad.hr :is(a, button, input, textarea, select, summary, [tabindex], [role]):focus-visible { outline-color: var(--go); }
+/* click: links and arrows that lead somewhere */
+.ad.hr :is(.qst-go, .q-ls-go, .ql-go, .pm-p .pm-f a, .qg-go, .qg-link, .au-pill-ar, .q-new span) { color: var(--goText); }
+.ad.hr :is(.frm-note a, .mod-back, .ftl a, .au-ct a, .lk a, .pr-jump a):hover { color: var(--goText); }
+.ad.hr :is(.lk a, .pr-jump a, .q-new, .qg-chips button, .et-arr):hover { border-color: transparent; box-shadow: inset 0 0 0 1px var(--go); }
+/* click: small buttons and what is switched on */
+.ad.hr :is(.qg-send, .qg-acts button.ok, a.mc-go, .chip.on, .seg-i, .pz-bar-cta:hover) {
+  color: var(--goInk); border-color: transparent;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--go) 84%, #fff), var(--go) 52%, color-mix(in srgb, var(--go) 82%, #000));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), inset 0 -1px 0 rgb(0 0 0 / .22), 0 8px 16px -10px color-mix(in srgb, var(--go) 70%, transparent);
+}
+.ad.hr .seg button.on { color: var(--goInk); }
+/* the phone tour: every step is a plate, the one that is on is lit and carries the accent on its edge */
+.ad.hr .et-steps button { border-radius: 0; transition: color .25s ease; }
+.ad.hr .et-steps [data-on="true"] button { background: var(--gz-chip); box-shadow: var(--gz-chip-in), inset 2px 0 0 var(--go); }
+.ad.hr .et-steps [data-on="true"] b { color: var(--goText); }
+.ad.hr .et-bar { background: var(--go); }
+.ad.hr .et-arr { border-radius: 0; border-color: transparent; background: var(--gz-chip); box-shadow: var(--gz-chip-in); }
+/* click: a field that is being filled */
+.ad.hr :is(.fld input, .fld textarea, .frm input, .frm textarea, .frm select, .fl input, .fl textarea):is(:focus, :focus-visible) { outline: 0; border-color: transparent; box-shadow: var(--gz-well-in), 0 0 0 1.5px var(--go); }
+/* look: what is new, what it costs less, the number that matters */
+.ad.hr :is(.q-new b, .pz-bar-tag, .pz-ribbon, .pz-save, .pm-hot, .plh span.hot) {
+  border-radius: 0; color: var(--goInk); border-color: transparent;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--go) 84%, #fff), var(--go) 52%, color-mix(in srgb, var(--go) 82%, #000));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), inset 0 -1px 0 rgb(0 0 0 / .22);
+}
+.ad.hr :is(.pz-math > span > em, .pz-inline, .pz-count, .pz-agency-vs strong) { color: var(--goText); }
+
+/* ── the two windows that float over the page: the assistant and the free audit ──
+   dense frosted glass (words never mix with the page under them), square, the same wells and plates as the forms */
+.ad.hr .qg-panel { --gz-smoke: color-mix(in srgb, var(--gz-page) 80%, transparent); --gz-blur: blur(28px) saturate(160%); }
+[data-theme="light"] .ad.hr .qg-panel { --gz-smoke: color-mix(in srgb, var(--gz-page-hi) 88%, transparent); }
+.ad.hr .qg-panel.glass { --fn: 52px; }
+.ad.hr .qg-b { border-radius: 0; border-color: transparent; }
+.ad.hr .qg-b.a, .ad.hr .qg-offer { border-radius: 0; border-color: transparent; background: var(--gz-well); box-shadow: var(--gz-well-in); }
+.ad.hr .qg-b.u { background: var(--gz-chip); box-shadow: var(--gz-chip-in); }
+.ad.hr .qg-b.err { box-shadow: var(--gz-well-in), 0 0 0 1px #f0a73a; }
+.ad.hr .qg-dots i { border-radius: 0; }
+.ad.hr :is(.qg-chips button, .qg-acts button) { border-radius: 0; border-color: transparent; background: var(--gz-chip); box-shadow: var(--gz-chip-in); }
+.ad.hr :is(.qg-in, .au-in) { border-radius: 0; border-color: transparent; background: var(--gz-well); box-shadow: var(--gz-well-in); }
+.ad.hr :is(.qg-in, .au-in):focus-within { border-color: transparent; background: var(--gz-well); box-shadow: var(--gz-well-in), 0 0 0 1.5px var(--go); }
+.ad.hr .au-f[data-bad="true"] .au-in { box-shadow: var(--gz-well-in), 0 0 0 1.5px #f0a73a; }
+.ad.hr .qg-send { border-radius: 0; }
+/* nothing to send yet: a plain plate; it turns accent with the first letter */
+.ad.hr .qg-in .qg-send[disabled] { color: var(--fg3); background: var(--gz-chip); box-shadow: var(--gz-chip-in); }
+
+.ad.hr .au { --au-smoke: color-mix(in srgb, var(--gz-page) 80%, transparent); }
+[data-theme="light"] .ad.hr .au { --au-smoke: color-mix(in srgb, var(--gz-page-hi) 88%, transparent); }
+.ad.hr .au-px { background: var(--go); }
+.ad.hr :is(.au-x, .au-pill-go, .au-grab, .au-err) { border-radius: 0; }
+.ad.hr .au-glow { display: none; }
+.ad.hr .au-pill, .ad.hr .au-card {
+  border: 0; border-radius: 0;
+  -webkit-backdrop-filter: blur(28px) saturate(160%); backdrop-filter: blur(28px) saturate(160%);
+}
+/* the folded offer: one plate */
+.ad.hr .au-pill {
+  background:
+    linear-gradient(90deg, var(--gz-rim), var(--gz-hi)) left top / 100% 1px no-repeat,
+    linear-gradient(180deg, var(--gz-hi), var(--gz-lo)) right top / 1px 100% no-repeat,
+    linear-gradient(180deg, var(--gz-rim), var(--gz-lo)) left top / 1px 100% no-repeat,
+    linear-gradient(90deg, var(--gz-lo), var(--gz-rim)) left bottom / 100% 1px no-repeat,
+    linear-gradient(225deg, var(--gz-facet-lo) 0, var(--gz-facet) 20.5px, var(--gz-facet-edge) 20.5px 22px, transparent 22px),
+    linear-gradient(180deg, var(--gz-top), transparent 60%),
+    linear-gradient(var(--au-smoke), var(--au-smoke));
+  box-shadow: var(--gz-shadow);
+}
+/* the card: a square pane (it scrolls on a low screen, so its glass is painted on the card itself, not on a ::before) */
+.ad.hr .au-card {
+  background:
+    linear-gradient(90deg, var(--gz-rim) 6%, var(--gz-hi) 84%) left top / 100% 1px no-repeat,
+    linear-gradient(180deg, var(--gz-hi) 10%, var(--gz-rim) 60%, var(--gz-lo)) right top / 1px 100% no-repeat,
+    linear-gradient(90deg, var(--gz-lo), var(--gz-rim)) left bottom / 100% 1px no-repeat,
+    linear-gradient(180deg, var(--gz-rim), var(--gz-lo)) left top / 1px 100% no-repeat,
+    linear-gradient(225deg, var(--gz-facet-lo) 0, var(--gz-facet) 50.5px, var(--gz-facet-edge) 50.5px 52px, transparent 52px),
+    linear-gradient(225deg, transparent 60px, var(--gz-facet-2) 0 64px, transparent 0),
+    linear-gradient(180deg, var(--gz-top), transparent 44%),
+    radial-gradient(85% 90% at 0 100%, var(--gz-glow), transparent 72%),
+    var(--gz-tint),
+    linear-gradient(var(--au-smoke), var(--au-smoke));
+  box-shadow: var(--gz-shadow-on);
+}
+.ad.hr .au-k { color: var(--fg2); }
+.ad.hr .au-box { border-radius: 0; border-color: transparent; background: var(--gz-well); box-shadow: var(--gz-well-in); }
+.ad.hr .au-c input:checked + .au-box { background: var(--go); box-shadow: inset 0 1px 0 rgb(255 255 255 / .5); }
+.ad.hr .au-box svg { stroke: var(--goInk); }
+.ad.hr .au-c input:focus-visible + .au-box { outline-color: var(--go); }
+.ad.hr .au-c[data-bad="true"] .au-box { box-shadow: var(--gz-well-in), 0 0 0 1.5px #f0a73a; }
+.ad.hr .au-check i { background: var(--go); }
+@media (max-width: 720px) {
+  .ad.hr .au-card, .ad.hr .au[data-typing="true"] .au-card { border-radius: 0; }
+}
+
+/* ── the Quante hero prompt: a console of glass ───────────────────────── */
+.ad.hr .q-hp { --c: 18px; padding: 20px; }
+.ad.hr .q-hp-bar b::before { border-radius: 0; box-shadow: none; background: var(--fg2); }
+.ad.hr .q-hp-bar span { border-radius: 0; background: var(--gz-chip); border-color: transparent; box-shadow: var(--gz-chip-in); }
+.ad.hr .q-hp-bar i { color: var(--fg2); }
+.ad.hr .q-hp-msg { border-radius: 0; border: 0; border-left: 2px solid rgb(255 255 255 / .55); background: rgb(255 255 255 / .055); }
+.ad.hr .q-hp-msg small { color: var(--fg3); }
+.ad.hr .q-hp-in { border-radius: 0; border: 0; background: var(--gz-well); box-shadow: var(--gz-well-in); }
+.ad.hr .q-hp-in:focus-visible { box-shadow: var(--gz-well-in), 0 0 0 1.5px var(--go); }
+.ad.hr .q-hp-try button { border-radius: 0; border-color: transparent; background: var(--gz-chip); box-shadow: var(--gz-chip-in); }
+.ad.hr .q-hp-try button:hover, .ad.hr .q-hp-try button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--go); color: var(--fg); }
+
+/* ── service icons: a thick block of glass, tilted to the light, a white line drawing in it ── */
+.ad.hr .o3 { perspective: calc(var(--o3) * 5); }
+.ad.hr .o3-g {
+  inset: 10% 2% -4% 10%; border-radius: 50%; opacity: 1; background: rgb(0 0 0 / .66);
+  filter: blur(calc(var(--o3) * .085)); transform: translate(-4%, 16%) scale(1, .46);
+}
+[data-theme="light"] .ad.hr .o3-g { background: rgb(44 34 84 / .34); opacity: 1; }
+.ad.hr .hero .o3-g { background: rgb(0 0 0 / .66); }
+.ad.hr .o3-r, .ad.hr .o3[data-play="1"] .o3-r { animation: none; transform: rotateX(20deg) rotateY(-24deg) rotateZ(3deg); }
+.ad.hr .o3-f, .ad.hr .o3-e { border-radius: 0; box-shadow: none; clip-path: polygon(0 0, 84% 0, 100% 16%, 100% 100%, 16% 100%, 0 84%); }
+/* the plates behind the face are the block's depth: their edges catch the light */
+.ad.hr .o3-e {
+  transform: translateZ(calc(var(--z) * var(--o3) * -.021));
+  background:
+    linear-gradient(90deg, var(--gz-lo), var(--gz-rim)) left top / 84% 1.5px no-repeat,
+    linear-gradient(to top right, transparent calc(50% - 2px), var(--gz-rim) 0 50%, transparent 0) right top / 16% 16% no-repeat,
+    linear-gradient(var(--gz-rim), var(--gz-lo)) right bottom / 1.5px 84% no-repeat,
+    linear-gradient(var(--gz-rim), var(--gz-rim)) right bottom / 84% 1.5px no-repeat,
+    linear-gradient(to top right, transparent 50%, var(--gz-rim) 0 calc(50% + 2px), transparent 0) left bottom / 16% 16% no-repeat,
+    linear-gradient(var(--gz-lo), var(--gz-rim)) left top / 1.5px 84% no-repeat,
+    linear-gradient(200deg, rgb(255 255 255 / .06), rgb(255 255 255 / .012));
+}
+.ad.hr .o3-f {
+  --n: calc(var(--o3) * .36); --b: max(2px, calc(var(--o3) * .022));
+  background:
+    radial-gradient(circle, var(--gz-glint) 0 10%, transparent 60%) right calc(8% - 7px) top calc(8% - 7px) / 14px 14px no-repeat,
+    /* the rim */
+    linear-gradient(90deg, var(--gz-rim) 6%, var(--gz-hi)) left top / 84% 1.5px no-repeat,
+    linear-gradient(to top right, transparent calc(50% - 2.2px), var(--gz-hi) 0 50%, transparent 0) right top / 16% 16% no-repeat,
+    linear-gradient(180deg, var(--gz-hi), var(--gz-rim) 70%) right bottom / 1.5px 84% no-repeat,
+    linear-gradient(90deg, var(--gz-lo), var(--gz-rim)) right bottom / 84% 1.5px no-repeat,
+    linear-gradient(to top right, transparent 50%, var(--gz-lo) 0 calc(50% + 2.2px), transparent 0) left bottom / 16% 16% no-repeat,
+    linear-gradient(var(--gz-rim), var(--gz-lo)) left top / 1.5px 84% no-repeat,
+    /* the bevel */
+    linear-gradient(180deg, var(--gz-bv), var(--gz-bv2)) left top / 100% var(--b) no-repeat,
+    linear-gradient(270deg, var(--gz-bv), var(--gz-bv2)) right top / var(--b) 100% no-repeat,
+    linear-gradient(0deg, var(--gz-bs), var(--gz-bs2)) left bottom / 100% var(--b) no-repeat,
+    linear-gradient(90deg, var(--gz-bs), var(--gz-bs2)) left top / var(--b) 100% no-repeat,
+    /* the strip light and its echo */
+    linear-gradient(225deg, var(--gz-facet-lo) 0, var(--gz-facet-on) calc(var(--n) - 1.5px), var(--gz-facet-edge) calc(var(--n) - 1.5px) var(--n), transparent var(--n)),
+    linear-gradient(225deg, transparent calc(var(--n) + var(--o3) * .035), var(--gz-facet-2) 0 calc(var(--n) + var(--o3) * .06), transparent 0),
+    linear-gradient(180deg, var(--gz-top), transparent 46%),
+    radial-gradient(90% 90% at 0 100%, var(--gz-glow), transparent 72%),
+    var(--gz-tint),
+    linear-gradient(var(--gz-smoke), var(--gz-smoke));
+}
+.ad.hr .o3-p {
+  inset: 14%; border-radius: 0; outline: 0; box-shadow: none;
+  background: conic-gradient(at 1px 1px, transparent 75%, var(--gz-rim) 0) 0 0 / 12.5% 12.5%;
+}
+.ad.hr :is(.o3-key, .o3-bar) { border-radius: 0; background: rgb(255 255 255 / .05); box-shadow: inset 0 0 0 calc(var(--o3) * .007 + .8px) var(--fg), 0 calc(var(--o3) * .012) calc(var(--o3) * .02) rgb(0 0 0 / .3); }
+.ad.hr .o3-rod { border-radius: 0; background: var(--fg); height: max(1.5px, 1.4%) !important; opacity: .85; box-shadow: none; }
+.ad.hr .o3-orb { border-radius: 0; background: rgb(255 255 255 / .05); box-shadow: inset 0 0 0 calc(var(--o3) * .007 + .8px) var(--fg); }
+/* the hub: a bead of polished silver with the strip light across it */
+.ad.hr .o3-p > .o3-orb:last-child, .ad.hr .o3-star {
+  z-index: 1;
+  background:
+    linear-gradient(118deg, transparent 30%, rgb(255 255 255 / .95) 30% 44%, transparent 44%),
+    linear-gradient(118deg, transparent 50%, rgb(255 255 255 / .5) 50% 54%, transparent 54%),
+    linear-gradient(200deg, #ffffff, #dad8e5 42%, #9f9cb1);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .95), inset 0 calc(var(--o3) * -.02) calc(var(--o3) * .03) rgb(30 26 50 / .28), 0 calc(var(--o3) * .03) calc(var(--o3) * .06) rgb(0 0 0 / .5), 0 0 calc(var(--o3) * .1) rgb(255 255 255 / .3);
+}
+.ad.hr .o3-star { box-shadow: none; background: linear-gradient(200deg, #ffffff, #e4e2ee 45%, #a9a6b8); }
+[data-theme="light"] .ad.hr .o3-p > .o3-orb:last-child {
+  background:
+    linear-gradient(118deg, transparent 30%, rgb(255 255 255 / .3) 30% 44%, transparent 44%),
+    linear-gradient(118deg, transparent 50%, rgb(255 255 255 / .16) 50% 54%, transparent 54%),
+    linear-gradient(200deg, #4a4556, #25222c 45%, #0f0e13);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22), 0 calc(var(--o3) * .03) calc(var(--o3) * .06) rgb(44 34 84 / .4);
+}
+[data-theme="light"] .ad.hr .o3-star { background: linear-gradient(200deg, #3d3948, #17151c); }
+[data-theme="light"] .ad.hr .hero .o3-p > .o3-orb:last-child {
+  background:
+    linear-gradient(118deg, transparent 30%, rgb(255 255 255 / .95) 30% 44%, transparent 44%),
+    linear-gradient(118deg, transparent 50%, rgb(255 255 255 / .5) 50% 54%, transparent 54%),
+    linear-gradient(200deg, #ffffff, #dad8e5 42%, #9f9cb1);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .95), inset 0 calc(var(--o3) * -.02) calc(var(--o3) * .03) rgb(30 26 50 / .28), 0 calc(var(--o3) * .03) calc(var(--o3) * .06) rgb(0 0 0 / .5), 0 0 calc(var(--o3) * .1) rgb(255 255 255 / .3);
+}
+[data-theme="light"] .ad.hr .hero .o3-star { background: linear-gradient(200deg, #ffffff, #e4e2ee 45%, #a9a6b8); }
+/* the hero's block stands on a polished floor */
+.ad.hr .ai-stage > .o3-lg { -webkit-box-reflect: below -6% linear-gradient(transparent 62%, rgb(0 0 0 / .22)); }
+
+.ad.hr .pr-chat img { filter: saturate(.22) contrast(1.04); }
+
+/* ── timeline, footer wordmark, odds and ends ─────────────────────────── */
+.ad.hr .pst .nd { width: 16px; height: 16px; margin-top: -8px; border-radius: 0; background: var(--fg); border-color: var(--fg); box-shadow: 0 0 14px rgb(255 255 255 / .35); }
+.ad.hr .rail i { box-shadow: none; }
+/* the giant wordmark is cast glass: a body you can see the studio through, a lit rim, and the strip light
+   crossing the whole word with its echo (the panes' own reflection) */
+.ad.hr .giant {
+  font-stretch: 100%; padding-bottom: .1em; filter: var(--gz-gw-shadow) !important;
+  background:
+    linear-gradient(45deg, var(--gz-gw-0) 14%, var(--gz-gw-hi) 54%, var(--gz-gw-edge) 54% 54.2%, var(--gz-gw-0) 54.2% 55.6%, var(--gz-gw-2) 55.6% 57.2%, var(--gz-gw-0) 57.2%),
+    linear-gradient(180deg, var(--gz-gw-t) 8%, var(--gz-gw-m) 58%, var(--gz-gw-b));
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+}
+.ad.hr .giant .lt { -webkit-text-stroke: 1px var(--gz-gw-rim); animation: none !important; }
+.ad.hr .giant .lt:hover { color: transparent; }
+.ad.hr .giant .px { background: var(--pix); animation: none; }
+.ad.hr .giant-hl { display: block; padding: clamp(24px, 4vw, 56px) 0 8px; background: none; }
+.ad.hr .giant-hl .hlk { display: block; width: 100%; height: auto; overflow: visible; }
+.ad.hr .giant-hl .gw-body { stroke: var(--gz-gw-rim); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.ad.hr .giant-hl .gw-body > * { vector-effect: non-scaling-stroke; }
+.ad.hr .giant-hl .gw-t { stop-color: var(--gz-gw-t); }
+.ad.hr .giant-hl .gw-m { stop-color: var(--gz-gw-m); }
+.ad.hr .giant-hl .gw-b { stop-color: var(--gz-gw-b); }
+.ad.hr .giant-hl .gw-0 { stop-color: var(--gz-gw-0); }
+.ad.hr .giant-hl .gw-hi { stop-color: var(--gz-gw-hi); }
+.ad.hr .giant-hl .gw-edge { stop-color: var(--gz-gw-edge); }
+.ad.hr .giant-hl .gw-2 { stop-color: var(--gz-gw-2); }
+
+/* ── motion: entrance without fading (a fading pane would flash clear before its blur arrives) ── */
+.ad.hr [data-in="true"] .rv { animation-name: ad-hr-rise; animation-duration: .7s; }
+@keyframes ad-hr-rise { from { transform: translateY(18px); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ad.hr .rv { animation: none !important; opacity: 1 !important; } }
+
+/* ── phones and touch: no live blur on the panes, a denser tint instead ── */
+@media (pointer: coarse), (max-width: 760px) {
+  .ad.hr .glass:not(.nav)::before, .ad.hr .btn.gl::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .ad.hr .glass:not(.nav), .ad.hr .btn.gl { --gz-smoke: var(--gz-solid); }
+  /* with no blur, whatever holds words over other words is fully opaque: the assistant, the menu of products,
+     the rules that pile onto each other (5 % of a white headline would still ghost through) */
+  .ad.hr .glass:is(.qg-panel, .pm-p, .sc, .sat, .fc) { --gz-smoke: var(--gz-opaque); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ad.hr .glass:not(.nav)::before, .ad.hr .btn.gl::before, .ad.hr :is(.hero > .w.hin, .mod-top .sh2)::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .ad.hr .glass:not(.nav), .ad.hr .btn.gl, .ad.hr :is(.hero > .w.hin, .mod-top .sh2) { --gz-smoke: var(--gz-solid); }
+  .ad.hr .nav { --gz-bar: var(--gz-page); }
+  .ad.hr .nav::before, .ad.hr .menu { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .ad.hr .menu { background: var(--gz-page); }
+}
+@media (max-width: 760px) {
+  .ad.hr .hero { --hr-m: 12px; }
+  .ad.hr .hero > .w.hin { padding: 28px 20px 32px; }
+  .ad.hr :is(.hero > .w.hin, .mod-top .sh2) { --c: 20px; --d: 6px; --fn: 120px; }
+  .ad.hr .mod-top .sh2 { padding: 26px 20px 28px; }
+  .ad.hr .hero::after { width: calc(100% - 2 * var(--hr-m) - 20px); transform: translateX(calc(-50% - 10px)); }
+  .ad.hr .checks li + li { margin-left: 0; }
+  .ad.hr .checks { gap: 2px 14px; }
+}
+/* the three screens stay on their pane: on a phone the fan is as wide as the pane's inside */
+@media (max-width: 560px) {
+  .ad.hr .mod-stage .br-ph.c { --ph: min(38vw, 220px); }
+  .ad.hr .mod-stage .br-ph.l, .ad.hr .mod-stage .br-ph.r { --ph: min(29vw, 170px); }
+}
+@media (pointer: coarse) { .ad.hr input, .ad.hr textarea, .ad.hr select { font-size: max(16px, 1em); } }
+
+/* Quante overview, second review (CLAUDE.md §13zm): the hero's two doors, the journey's step dots, the calculator,
+   the store showcase and the 20 agent tiles wear the edge too — square, chip glass, the accent only on what is picked */
+.ad.hr :is(.q-hp-modes, .q-hp-modes button, .q-hp-try button, .q-ls-traits li, .qj-dots button, .qj-k em, .qa20-src, .pc-presets button, .pc-opts button, .pc-step button) { border-radius: 0; }
+.ad.hr :is(.q-hp-try button, .q-ls-traits li, .qj-k em, .qa20-src, .pc-presets button, .pc-opts button, .pc-step button) {
+  border-color: transparent; background: var(--gz-chip); box-shadow: var(--gz-chip-in);
+}
+.ad.hr .q-hp-modes { background: var(--gz-chip); box-shadow: var(--gz-chip-in); border-color: transparent; }
+.ad.hr .q-hp-modes button[aria-selected="true"] { background: var(--go); color: var(--goInk); }
+.ad.hr :is(.pc-presets, .pc-opts) button[aria-pressed="true"] { background: var(--gz-chip); box-shadow: inset 0 0 0 1px var(--go); color: var(--fg); }
+/* the label over a store's screenshot lies on a bright picture full of words: nothing shows through it */
+.ad.hr .q-ls-tag:not(.live) { background: var(--gz-opaque); color: var(--fg); }
+@media (max-width: 1000px) {
+  .ad.hr .qj-stage, .ad.hr .qj-stage::before { background: var(--gz-opaque); }
+  .ad.hr .qj-stage { box-shadow: 0 14px 18px -8px var(--gz-opaque); }
+}

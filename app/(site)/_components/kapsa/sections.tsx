@@ -1,6 +1,7 @@
-import { Button, Card, CheckList, InView, ParticleZone, Pill, SectionLabel, SectionTitle, Sub, Timeline, Todo, delay } from '@ad/ui'
+import { Button, Card, CheckList, InView, Pill, SectionLabel, SectionTitle, Sub, Timeline, Todo, delay } from '@ad/ui'
 import { cta, company } from '@/content/assetra/site'
 import { kapsa, kapsaStatusLabel } from '@/content/assetra/kapsa'
+import { Phone } from '../ai/sections'
 
 // /kapsa: Kapsa, our AI personal-finance app (content/assetra/kapsa.ts). A product of
 // AssetraDigital with its own app, so this page lives on the website, not among the Quante modules.
@@ -34,7 +35,12 @@ export function KapsaHero() {
             </div>
             <CheckList className="rv" delaySec={0.25} items={kapsa.hero.checks} />
           </div>
-          <ParticleZone shapes={['KAPSA', '@torus']} />
+          {/* the app itself stands on the pane: the three screens of the homepage showcase */}
+          <div className="br-stage mod-stage rv" style={delay(0.15)}>
+            {kapsa.showcase.stage.map((p, i) => (
+              <Phone key={p.src} src={p.src} dark={'dark' in p ? p.dark : undefined} alt={p.alt} className={['l', 'c', 'r'][i]} />
+            ))}
+          </div>
         </div>
       </div>
     </InView>

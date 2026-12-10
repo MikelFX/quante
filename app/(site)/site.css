@@ -787,7 +787,8 @@ html[data-motion="off"] .ad .q-ls-page,html[data-motion="off"] .ad .q-ls-phone{t
 .ad .qj-more{font:500 13px/1 var(--mono);color:var(--fg2);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line2)}
 .ad .qj-more:hover{color:var(--fg)}
 @media (max-width:1000px){
-  .ad .qj{grid-template-columns:minmax(0,1fr);gap:18px}
+  /* overflow-y:clip hides the strip above the stage until the stage is stuck (it lies above .qj before that) */
+  .ad .qj{grid-template-columns:minmax(0,1fr);gap:18px;overflow-x:visible;overflow-y:clip}
   .ad .qj-stage{top:calc(var(--banner-h,0px) + 76px);z-index:3;gap:8px;margin:0 calc(-1 * clamp(18px,4vw,56px));padding:6px clamp(18px,4vw,56px) 10px;background:rgb(var(--q-lq-dense));box-shadow:0 14px 18px -8px rgb(var(--q-lq-dense))}
   /* the strip between the floating nav and the stage: steps scroll under it, never visible there */
   .ad .qj-stage::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:calc(var(--banner-h,0px) + 80px);background:rgb(var(--q-lq-dense));pointer-events:none}

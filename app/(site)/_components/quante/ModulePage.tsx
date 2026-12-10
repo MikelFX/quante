@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Button, Card, InView, ParticleZone, Pill, SectionLabel, SectionTitle, Sub, delay } from '@ad/ui'
+import { Button, Card, InView, Pill, SectionLabel, SectionTitle, Sub, delay } from '@ad/ui'
 import { moduleBySlug, moduleHref, quanteHome, type Locale, type QuanteModule } from '@/content/assetra/modules'
 import { siteHref } from '@/lib/domains'
 import { moduleCosts, moduleCostsEn } from '@/content/assetra/quante-pricing'
@@ -46,10 +46,10 @@ export function ModulePage({ m, locale = 'cs' }: { m: QuanteModule; locale?: Loc
                 <Button href={quanteHome('#moduly', locale)}>{t.allProducts}</Button>
               </div>
             </div>
-            <ParticleZone shapes={m.shapes} />
-          </div>
-          <div className="prod glass mod-demo rv" style={delay(0.25)}>
-            <ModuleVisual slug={m.slug} locale={locale} />
+            {/* the module's own demo sits on the pane, beside the words */}
+            <div className="prod glass mod-demo rv" style={delay(0.25)}>
+              <ModuleVisual slug={m.slug} locale={locale} />
+            </div>
           </div>
         </div>
       </InView>

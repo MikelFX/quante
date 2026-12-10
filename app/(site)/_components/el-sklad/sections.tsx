@@ -1,7 +1,8 @@
 import Image from 'next/image'
-import { Button, Card, CheckList, InView, ParticleZone, Pill, SectionLabel, SectionTitle, Sub, Timeline, delay } from '@ad/ui'
+import { Button, Card, CheckList, InView, Pill, SectionLabel, SectionTitle, Sub, Timeline, delay } from '@ad/ui'
 import { cta, company } from '@/content/assetra/site'
-import { elSklad } from '@/content/assetra/el-sklad'
+import { elSklad, elSkladScreen } from '@/content/assetra/el-sklad'
+import { Phone } from '../ai/sections'
 import { ElSkladTour } from './ElSkladTour'
 
 // /el-sklad: El. Sklad, our warehouse app with a barcode scanner (content/assetra/el-sklad.ts). A product
@@ -27,7 +28,13 @@ export function ElSkladHero() {
             </div>
             <CheckList className="rv" delaySec={0.25} items={elSklad.hero.checks} />
           </div>
-          <ParticleZone shapes={['SKLAD', 'SKEN', '@sphere']} />
+          {/* the app itself stands on the pane: the three screens of the homepage showcase */}
+          <div className="br-stage mod-stage rv" style={delay(0.15)}>
+            {elSklad.showcase.stage.map((id, i) => {
+              const p = elSkladScreen(id)
+              return <Phone key={id} src={p.src} dark={p.dark} alt={`El. Sklad: ${p.title}. ${p.text}`} className={['l', 'c', 'r'][i]} />
+            })}
+          </div>
         </div>
       </div>
     </InView>
