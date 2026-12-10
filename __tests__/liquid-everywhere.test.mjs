@@ -54,19 +54,17 @@ test('the brand is set before the first paint: website pages magenta, quantecode
   assert.equal(run('localhost', '/quante'), 'q')
 })
 
-test('the website, the Quante pages and the app wear it; the Studio does not', () => {
+test('the app wears it, the Studio does not; the website and the Quante pages wear „Hrana“ (hrana-look.test.mjs)', () => {
   const site = read('app/(site)/layout.tsx')
-  assert.match(site, /`ad lq \$\{liquidFontVars\}`/)
-  assert.match(site, /<LiquidStudio \/>/)
-  assert.match(site, /<ParticleMode mode="app" \/>/, 'the studio replaces the dot grid')
+  assert.doesNotMatch(site, /LiquidStudio|liquid\.css/, 'the website left the liquid look on 2026-12-10')
   assert.match(read('app/(site)/(web)/layout.tsx'), /<LiquidBrand brand="ad" \/>/)
   assert.match(read('app/(site)/(quante)/layout.tsx'), /<LiquidBrand brand="q" \/>/)
   const shell = read('app/(app)/AppShell.tsx')
   assert.match(shell, /isStudio \? 'ad ad-app' : `ad ad-app lq/)
   assert.match(shell, /\{!isStudio && <LiquidStudio \/>\}/)
   const prim = read('packages/ui/components/primitives.tsx')
-  assert.match(prim, /<LiquidHeading as=\{Tag\}/, 'section titles are metal')
-  assert.match(prim, /<LiquidChars text=\{text\} highlight=\{highlight\} \/>/, 'the hero headline is metal, highlights tinted')
+  assert.match(prim, /<LiquidHeading as=\{Tag\}/, 'section titles can still be metal (liquid prop)')
+  assert.match(prim, /<LiquidChars text=\{text\} highlight=\{highlight\} \/>/, 'the hero headline can still be metal')
   for (const p of ['dashboard', 'billing', 'settings', 'marketplace']) assert.match(read(`app/(app)/${p}/page.tsx`), /<LiquidHeading as="h1"/, p)
 })
 

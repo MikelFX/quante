@@ -1,7 +1,7 @@
 'use client'
 
 import { usePathname } from 'next/navigation'
-import { AdMark, FloatingNav, MotionToggle, SmartLink } from '@ad/ui'
+import { HranaMark, FloatingNav, MotionToggle, SmartLink } from '@ad/ui'
 import { otherLocalePath, quanteApp, quanteHome, type Locale } from '@/content/assetra/modules'
 import { quanteHref } from '@/lib/domains'
 import { ProductsMenu, ProductsMenuList } from '../ProductsMenu'
@@ -22,7 +22,7 @@ export function QuanteHeader({ locale = 'cs' }: { locale?: Locale }) {
       label={t.navLabel}
       logo={
         <SmartLink className="logo" href={overview ? '#top' : quanteHome('', locale)} aria-label={t.logoLabel}>
-          <AdMark />
+          <HranaMark />
           <span className="wm">Quante</span>
         </SmartLink>
       }

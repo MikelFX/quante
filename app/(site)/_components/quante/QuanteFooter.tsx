@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { AdMark, BinaryStrip, GiantWordmark, InView, ParticleZone } from '@ad/ui'
+import { HranaMark, BinaryStrip, GiantWordmark, InView, ParticleZone } from '@ad/ui'
 import { company } from '@/content/assetra/site'
 import { productLinks, quanteApp, quanteHome, type Locale } from '@/content/assetra/modules'
 import { appHref, siteHref } from '@/lib/domains'
@@ -24,7 +24,7 @@ export function QuanteFooter({ locale = 'cs' }: { locale?: Locale }) {
         <div className="ftg">
           <div>
             <a className="logo" href="#top" aria-label={t.footerUp}>
-              <AdMark />
+              <HranaMark />
               <span className="wm">Quante</span>
             </a>
             <p>{t.footerProductOf} <a href={siteHref('/')}>{company.name}</a>.</p>

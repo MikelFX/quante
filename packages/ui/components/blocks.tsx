@@ -5,7 +5,7 @@ export function StackCards({ items, top = 100, step = 16 }: { items: { title: st
   return (
     <div className="stack">
       {items.map((it, i) => (
-        <div className="sc" key={it.title} style={{ top: top + i * step }}>
+        <div className="sc glass" key={it.title} style={{ top: top + i * step }}>
           <span className="n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
           <h3>{it.title}</h3>
           <code>{it.code}</code>

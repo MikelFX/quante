@@ -2,7 +2,6 @@ import {
   BinaryStrip, Button, Card, CharHeading, CheckList, InView, ParticleZone, Pill, SectionLabel, SectionTitle,
   StackCards, Sub, Tapes, Timeline, Todo, delay,
 } from '@ad/ui'
-import { LiquidHeading } from '@ad/ui/liquid'
 import { contact, contactSection, contract, cta, hero, paths, services, steps, work } from '@/content/assetra/site'
 import { modules, quanteIntro } from '@/content/assetra/modules'
 import { ModuleCard } from '../quante/ModuleCard'
@@ -272,7 +271,7 @@ export function Contact() {
       <div className="w ct">
         <div>
           <SectionLabel num="07">{contactSection.label}</SectionLabel>
-          <LiquidHeading className="big ttl">{contactSection.title[0]} <em>{contactSection.title[1]}</em></LiquidHeading>
+          <h2 className="big ttl">{contactSection.title[0]} <em>{contactSection.title[1]}</em></h2>
           <p className="sub rv" style={delay(0.15)}>
             Konzultace je zdarma. Ozveme se do {contact.responseTime ?? <Todo>[doba]</Todo>}.
           </p>
