@@ -1,7 +1,9 @@
 // Routes served by the AssetraDigital website (app/(site)), as opposed to the Quante app and the
 // old Quante marketing pages. Quante-only chrome (e.g. the announcement banner) stays off these.
 const EXACT = ['/'] as const
-export const SITE_ROUTE_PREFIXES = ['/design', '/web-eshop', '/kapsa', '/el-sklad', '/docthink', '/quante', '/obchodni-podminky', '/ochrana-osobnich-udaju', '/vzorova-smlouva'] as const
+// '/en' = the English Quante pages: their header carries its own offer strip (PromoBar), so the app's banner
+// would show the same offer twice.
+export const SITE_ROUTE_PREFIXES = ['/design', '/web-eshop', '/kapsa', '/el-sklad', '/docthink', '/quante', '/en', '/obchodni-podminky', '/ochrana-osobnich-udaju', '/vzorova-smlouva'] as const
 
 export function isSiteRoute(pathname: string | null): boolean {
   if (!pathname) return false

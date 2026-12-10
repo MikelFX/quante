@@ -1,6 +1,6 @@
-import { Button, Card, CheckList, InView, ParticleZone, Pill, SectionLabel, SectionTitle, Sub, Timeline, delay } from '@ad/ui'
+import { Button, Card, CheckList, InView, Pill, SectionLabel, SectionTitle, Sub, Timeline, delay } from '@ad/ui'
 import { cta, company } from '@/content/assetra/site'
-import { docThink } from '@/content/assetra/docthink'
+import { docThink, docThinkScreen } from '@/content/assetra/docthink'
 import { Phone } from '../ai/sections'
 
 // /docthink: DocThink, our AI contract check (content/assetra/docthink.ts). A product of AssetraDigital
@@ -28,7 +28,13 @@ export function DocThinkHero() {
             </div>
             <CheckList className="rv" delaySec={0.25} items={docThink.hero.checks} />
           </div>
-          <ParticleZone shapes={['§', 'DT', '@sphere']} />
+          {/* the app itself stands on the pane: the three screens of the homepage showcase */}
+          <div className="br-stage mod-stage rv" style={delay(0.15)}>
+            {docThink.showcase.stage.map((id, i) => {
+              const p = docThinkScreen(id)
+              return <Phone key={id} src={p.src} alt={`DocThink: ${p.title}. ${p.text}`} className={['l', 'c', 'r'][i]} />
+            })}
+          </div>
         </div>
       </div>
     </InView>

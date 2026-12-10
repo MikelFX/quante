@@ -9,7 +9,6 @@ import { aiAudience, aiBranka, aiBuilt, aiHero, aiIdeas, aiServices, aiSteps, ai
 import { kapsa, kapsaStatusLabel } from '@/content/assetra/kapsa'
 import { elSklad, elSkladScreen } from '@/content/assetra/el-sklad'
 import { docThink, docThinkScreen } from '@/content/assetra/docthink'
-import { LiquidHeading } from '@ad/ui/liquid'
 import { LoopVideo } from './LoopVideo'
 import { Object3D } from './Object3D'
 
@@ -191,12 +190,12 @@ export function AiBuilt() {
             <Image src={productScreens.qads.composer} alt="Qads: nahrání fotky produktu a tlačítko Generate" width={1400} height={693} sizes="(max-width: 900px) 92vw, 600px" />
           </Browser>
           {productScreens.qads.ads.map((ad, i) => (
-            <span key={ad.video} className={cx('pr-ad', i === 0 ? 'a1' : 'a2')}>
+            <span key={ad.video} className={cx('pr-ad glass', i === 0 ? 'a1' : 'a2')}>
               <LoopVideo src={ad.video} poster={ad.poster} label={`Reklama vytvořená v Qads (${ad.label})`} />
               <em>{ad.label}</em>
             </span>
           ))}
-          <span className="pr-ad pr-sq">
+          <span className="pr-ad pr-sq glass">
             <Image src={productScreens.qads.photo.src} alt="Reklamní fotka vytvořená v Qads" width={1080} height={1080} sizes="150px" />
             <em>{productScreens.qads.photo.label}</em>
           </span>
@@ -219,7 +218,7 @@ function AiKapsa() {
         <div className="br-grid rev">
           <div className="br-txt">
             <p className="br-kick rv">{kapsa.hero.tag}</p>
-            <div className="rv" style={delay(0.08)}><LiquidHeading className="br-h">{kapsa.name}</LiquidHeading></div>
+            <div className="rv" style={delay(0.08)}><h2 className="br-h">{kapsa.name}</h2></div>
             <p className="br-lead rv" style={delay(0.14)}>{kapsa.hero.lead}</p>
             <ul className="feat rv" style={delay(0.2)}>{sc.features.map((f) => <li key={f}>{f}</li>)}</ul>
             <div className="ctas rv" style={delay(0.26)}>
@@ -260,7 +259,7 @@ function AiElSklad() {
         <div className="br-grid">
           <div className="br-txt">
             <p className="br-kick rv">{elSklad.hero.tag}</p>
-            <div className="rv" style={delay(0.08)}><LiquidHeading className="br-h">{elSklad.name}</LiquidHeading></div>
+            <div className="rv" style={delay(0.08)}><h2 className="br-h">{elSklad.name}</h2></div>
             <p className="br-lead rv" style={delay(0.14)}>{elSklad.hero.lead}</p>
             <ul className="feat rv" style={delay(0.2)}>{sc.features.map((f) => <li key={f}>{f}</li>)}</ul>
             <div className="ctas rv" style={delay(0.26)}>
@@ -305,7 +304,7 @@ function AiDocThink() {
         <div className="br-grid">
           <div className="br-txt">
             <p className="br-kick rv">{docThink.hero.tag}</p>
-            <div className="rv" style={delay(0.08)}><LiquidHeading className="br-h">{docThink.name}</LiquidHeading></div>
+            <div className="rv" style={delay(0.08)}><h2 className="br-h">{docThink.name}</h2></div>
             <p className="br-lead rv" style={delay(0.14)}>{docThink.hero.promise} {docThink.hero.lead}</p>
             <ul className="feat rv" style={delay(0.2)}>{sc.features.map((f) => <li key={f}>{f}</li>)}</ul>
             <div className="ctas rv" style={delay(0.26)}>
@@ -339,7 +338,7 @@ function Product({ item, reverse, className, children }: {
         <div className={cx('br-grid', reverse && 'rev')}>
           <div className="br-txt">
             <p className="br-kick rv">{item.kicker}</p>
-            <div className="rv" style={delay(0.08)}><LiquidHeading className="br-h">{item.title}</LiquidHeading></div>
+            <div className="rv" style={delay(0.08)}><h2 className="br-h">{item.title}</h2></div>
             <p className="br-lead rv" style={delay(0.14)}>{item.lead}</p>
             <ul className="feat rv" style={delay(0.2)}>{item.features.map((f) => <li key={f}>{f}</li>)}</ul>
             <div className="ctas rv" style={delay(0.26)}>
@@ -393,7 +392,7 @@ export function AiBranka() {
           <div className="br-txt">
             <SectionLabel num="05">{aiBranka.label}</SectionLabel>
             <p className="br-kick rv">{aiBranka.kicker}</p>
-            <div className="rv" style={delay(0.08)}><LiquidHeading className="br-h">{aiBranka.title}</LiquidHeading></div>
+            <div className="rv" style={delay(0.08)}><h2 className="br-h">{aiBranka.title}</h2></div>
             <p className="br-lead rv" style={delay(0.14)}>{aiBranka.lead}</p>
             <ul className="feat rv" style={delay(0.2)}>{aiBranka.features.map((f) => <li key={f}>{f}</li>)}</ul>
             <div className="ctas rv" style={delay(0.26)}>

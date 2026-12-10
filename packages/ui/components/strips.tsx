@@ -1,3 +1,4 @@
+import { HranaLockup } from './primitives'
 // Decorative full-width pieces: crossed marquee tapes, binary strips, the giant wordmark, grain.
 
 export function Tapes({ words, items, label }: { words: string[]; items: { n: string; d: string }[]; label: string }) {
@@ -25,6 +26,8 @@ export function BinaryStrip({ text }: { text: string }) {
 
 /** ASSETRA ■ DIGITAL — letters widen under the pointer (and breathe on touch screens). */
 export function GiantWordmark({ a = 'ASSETRA', b = 'DIGITAL' }: { a?: string; b?: string }) {
+  // the AssetraDigital name is the logo „Hrana“ itself
+  if (a === 'ASSETRA' && b === 'DIGITAL') return <div className="giant giant-hl" aria-hidden="true"><HranaLockup className="hlk" glass /></div>
   const letters = (str: string, off: number) =>
     str.split('').map((t, i) => <span key={off + i} className="lt" style={{ animationDelay: ((i + off) * 0.12).toFixed(2) + 's' }}>{t}</span>)
   return (
