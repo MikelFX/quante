@@ -124,6 +124,16 @@ test('phones and touch: no live blur on the panes; words over words lie on opaqu
   assert.match(atBlock('@media (pointer: coarse) {'), /font-size: max\(16px, 1em\)/, 'no zoom into a field on iOS')
 })
 
+test('smooth scrolling: on touch only the bar keeps a live blur; hidden floating pieces never blur', () => {
+  // the page's light is fixed and the panes scroll over it, so every live blur on screen is recomputed in every frame
+  const touch = atBlock('@media (pointer: coarse), (max-width: 760px)')
+  assert.match(touch, /\.ad\.hr :is\(\.hero > \.w\.hin, \.mod-top \.sh2\)::before \{ -webkit-backdrop-filter: none; backdrop-filter: none; \}/, 'the hero slab')
+  assert.match(touch, /\.ad\.hr \.au-pill, \.ad\.hr \.ql \{ -webkit-backdrop-filter: none; backdrop-filter: none; \}/, 'the floating offer + Qads strip')
+  assert.match(touch, /\.ad\.hr \.au \{ --au-smoke: var\(--gz-page\); \}/, 'the offer lies over words: opaque')
+  assert.match(touch, /\.ad\.hr \.nav::before \{ -webkit-backdrop-filter: blur\(14px\)/, 'the bar keeps a lighter blur')
+  assert.match(body, /\.ad\.hr \.au:not\(\[data-view="teaser"\]\) \.au-pill, \.ad\.hr \.au:not\(\[data-view="open"\]\) :is\(\.au-card, \.au-scrim\), \.ad\.hr \.ql:not\(\[data-open="true"\]\) \{\s*-webkit-backdrop-filter: none; backdrop-filter: none;/)
+})
+
 test('pictures take the cut of their frame; the sample stores keep their shadow', () => {
   const ai = read('app/(site)/_components/ai/sections.tsx')
   assert.match(ai, /cx\('pr-ad glass'/)
