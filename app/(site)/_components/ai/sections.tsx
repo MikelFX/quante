@@ -1,17 +1,18 @@
 import Image from 'next/image'
 import type { ReactNode } from 'react'
 import {
-  BinaryStrip, Button, Card, CharHeading, CheckList, InView, ParticleZone, Pill, SectionLabel, SectionTitle, Sub, Tapes,
+  BinaryStrip, Button, Card, CharHeading, CheckList, InView, ParticleZone, Pill, SectionLabel, SectionTitle, SlotNumber, Sub, Tapes,
   Timeline, cx, delay,
 } from '@ad/ui'
 import { cta } from '@/content/assetra/site'
-import { aiAudience, aiBranka, aiBuilt, aiHero, aiIdeas, aiServices, aiSteps, aiWebShop, productScreens } from '@/content/assetra/ai'
+import { aiAudience, aiBranka, aiBuilt, aiHero, aiIdeas, aiPackages, aiServices, aiSteps, aiWebShop, productScreens } from '@/content/assetra/ai'
 import { kapsa, kapsaStatusLabel } from '@/content/assetra/kapsa'
 import { elSklad, elSkladScreen } from '@/content/assetra/el-sklad'
 import { docThink, docThinkScreen } from '@/content/assetra/docthink'
 import { LoopVideo } from './LoopVideo'
 import { Object3D } from './Object3D'
 import { IdeasCalc } from './IdeasCalc'
+import { PackageCta } from './PackageCta'
 
 // Homepage (AI solutions, 2026-10-26). Same building blocks as the web & e-shop page
 // (../home/sections.tsx); every service has its own glossy 3D object.
@@ -78,11 +79,48 @@ export function AiServices() {
   )
 }
 
+/** Indicative packages (owner 2026-12-11): price „od“ + time to a prototype, then the contact form. */
+export function AiPackages() {
+  const p = aiPackages
+  return (
+    <InView className="sec ai-pk" id="ceny">
+      <div className="w">
+        <div className="sh2">
+          <div>
+            <SectionLabel num="02">{p.label}</SectionLabel>
+            <SectionTitle>{p.title}</SectionTitle>
+            <Sub>{p.sub}</Sub>
+          </div>
+        </div>
+        <div className="plans">
+          {p.items.map((it, i) => (
+            <article className={cx('plan glass spot rv', it.hot && 'beam')} style={delay(0.08 * i)} key={it.id} data-package={it.id}>
+              <div className="plh"><h3>{it.name}</h3><span className={it.hot ? 'hot' : undefined}>{it.tag}</span></div>
+              <p className="pk-what">{it.what}</p>
+              <div className="price"><span>od</span><b><SlotNumber value={it.from} base={0.1 * (i + 1)} /></b><span>Kč</span></div>
+              <p className="pk-proto"><span>Prototyp</span><b>{it.prototype}</b></p>
+              <ul className="inc">{it.includes.map((x) => <li key={x}>{x}</li>)}</ul>
+              <PackageCta
+                label={p.cta}
+                need={it.need}
+                hot={it.hot}
+                message={`Zajímá mě balíček „${it.name}“ (orientačně od ${it.from} Kč). `}
+              />
+            </article>
+          ))}
+        </div>
+        <p className="fine">{p.fine}</p>
+        <p className="pk-ws rv">{p.webShop.text} <Button href={p.webShop.href} variant="plain">{p.webShop.label}</Button></p>
+      </div>
+    </InView>
+  )
+}
+
 export function AiAudience() {
   return (
     <InView className="sec" id="pro-koho">
       <div className="w">
-        <SectionLabel num="02">{aiAudience.label}</SectionLabel>
+        <SectionLabel num="03">{aiAudience.label}</SectionLabel>
         <SectionTitle>{aiAudience.title}</SectionTitle>
         <div className="ai-who">
           {aiAudience.items.map((a, i) => (
@@ -104,7 +142,7 @@ export function AiIdeas() {
       <div className="w">
         <div className="sh2">
           <div>
-            <SectionLabel num="03">{aiIdeas.label}</SectionLabel>
+            <SectionLabel num="04">{aiIdeas.label}</SectionLabel>
             <SectionTitle>{aiIdeas.title}</SectionTitle>
             <Sub>{aiIdeas.sub}</Sub>
           </div>
@@ -124,7 +162,7 @@ export function AiBuilt() {
     <>
       <InView className="sec pr-head" id="postaveno">
         <div className="w">
-          <SectionLabel num="04">{aiBuilt.label}</SectionLabel>
+          <SectionLabel num="05">{aiBuilt.label}</SectionLabel>
           <SectionTitle>{aiBuilt.title}</SectionTitle>
           <Sub>{aiBuilt.sub}</Sub>
           <nav className="pr-jump rv" aria-label="Naše produkty">
@@ -383,7 +421,7 @@ export function AiBranka() {
       <div className="w">
         <div className="br-grid">
           <div className="br-txt">
-            <SectionLabel num="05">{aiBranka.label}</SectionLabel>
+            <SectionLabel num="06">{aiBranka.label}</SectionLabel>
             <p className="br-kick rv">{aiBranka.kicker}</p>
             <div className="rv" style={delay(0.08)}><h2 className="br-h">{aiBranka.title}</h2></div>
             <p className="br-lead rv" style={delay(0.14)}>{aiBranka.lead}</p>
@@ -427,7 +465,7 @@ export function AiWebShop() {
       <div className="w">
         <Card reveal className="ai-ws">
           <div>
-            <SectionLabel num="06" reveal={false}>{aiWebShop.label}</SectionLabel>
+            <SectionLabel num="07" reveal={false}>{aiWebShop.label}</SectionLabel>
             <h2>{aiWebShop.title}</h2>
             <p>{aiWebShop.text}</p>
             <Button href={aiWebShop.href} variant="pri" arrow>{aiWebShop.cta}</Button>
@@ -445,7 +483,7 @@ export function AiProcess() {
       <div className="w">
         <div className="sh2">
           <div>
-            <SectionLabel num="07">{aiSteps.label}</SectionLabel>
+            <SectionLabel num="08">{aiSteps.label}</SectionLabel>
             <SectionTitle>{aiSteps.title}</SectionTitle>
           </div>
           <ParticleZone shapes={['01', '02', '03', '04']} />

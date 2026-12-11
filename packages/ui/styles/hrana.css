@@ -951,3 +951,7 @@
 /* the mirrored strip light stays in the corner, clear of the percentages and the fields */
 .ad.hr .ix .ix-list li.glass { --fn: 18px; --fa-g: 4px; --fa-w: 2px; }
 .ad.hr .ix .ix-calc.glass { --fn: 44px; --fa-g: 5px; --fa-w: 3px; }
+/* Homepage „Orientační ceny“ (2026-12-11): the „Hrana“ price size; the link to the web & e-shop prices
+   is something to click, so it takes the accent. */
+.ad.hr .ai-pk .price b { font-size: clamp(46px, 4.4vw, 64px); }
+.ad.hr .ai-pk .pk-ws .btn { color: var(--goText); }

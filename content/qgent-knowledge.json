@@ -311,8 +311,45 @@
         "text": "Spustíme, hlídáme a dál vylepšujeme."
       }
     ],
-    "pricing": null,
-    "note": "Ceny ani termíny AI řešení a softwaru na webu nejsou: každý projekt nacení po konzultaci podle rozsahu. Seznam nápadů je jen inspirace, ne hotové produkty."
+    "pricing": [
+      {
+        "package": "AI start",
+        "what": "AI asistent nebo automatizace jedné opakované činnosti.",
+        "priceFrom": "od 19 900 Kč (orientačně)",
+        "prototype": "do 7 dní",
+        "includes": [
+          "Asistent nad vašimi dokumenty, nebo jedna automatizace",
+          "Napojení na e-mail, web nebo tabulku",
+          "Předání člověku, když si AI neví rady",
+          "Spuštění a zaškolení týmu"
+        ]
+      },
+      {
+        "package": "AI integrace",
+        "what": "AI napojená do systémů, ve kterých už pracujete.",
+        "priceFrom": "od 59 900 Kč (orientačně)",
+        "prototype": "do 14 dní",
+        "includes": [
+          "E-shop, CRM, účetnictví nebo helpdesk",
+          "Několik navazujících kroků v jednom toku",
+          "Hlídání nákladů a limitů AI",
+          "Přehled, co AI udělala a proč"
+        ]
+      },
+      {
+        "package": "Software",
+        "what": "Software na míru: CRM, klientský portál nebo MVP kolem AI jádra.",
+        "priceFrom": "od 149 000 Kč (orientačně)",
+        "prototype": "do 4 týdnů",
+        "includes": [
+          "Návrh architektury a rozhraní",
+          "Webová aplikace s přihlášením a rolemi",
+          "API a napojení na vaše data",
+          "Kód a data předáme"
+        ]
+      }
+    ],
+    "note": "Balíčky jsou orientační: Ceny jsou orientační, „od“ znamená nejmenší běžný rozsah. Přesnou cenu a termín dostanete v nabídce po konzultaci zdarma. Prototyp je funkční ukázka na vašich datech; doba běží od dodání podkladů. Přesnou cenu a termín asistent neslibuje ani neodhaduje, ty jsou až v nabídce po konzultaci. Seznam nápadů je jen inspirace, ne hotové produkty."
   },
   "agency": {
     "page": "/web-eshop",
@@ -631,6 +668,11 @@
         "title": "AI služby: integrace, systémy kolem AI, CRM, asistenti, automatizace, software"
       },
       {
+        "key": "ai-ceny",
+        "page": "/",
+        "title": "Orientační ceny AI řešení a softwaru: balíčky s cenou od a dobou prototypu"
+      },
+      {
         "key": "pro-koho",
         "page": "/",
         "title": "Pro koho: firmy, agentury, startupy, jednotlivci"
@@ -783,7 +825,7 @@
     "IČO a právní forma (firma zatím není založená)",
     "telefon",
     "do kdy se ozveme",
-    "cena a termín AI řešení a softwaru na míru (nacení se po konzultaci)",
+    "přesná cena a termín AI řešení a softwaru na míru (na webu jsou jen orientační balíčky, nabídka po konzultaci)",
     "cena správy při jednorázové platbě a hodinová sazba",
     "jestli jsou ceny s DPH, nebo bez",
     "obchodní podmínky, ochrana osobních údajů a vzorová smlouva (texty se připravují)",

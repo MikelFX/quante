@@ -146,7 +146,7 @@ export function agentCatalog(rt: AgentRuntime = RUNTIME_OFF) {
         audience: k.ai.forWhom,
         services: k.ai.services,
         process: k.ai.process,
-        price: { model: 'quote', currency: null, note: k.ai.note },
+        price: { model: 'quote', currency: 'CZK', indicative: k.ai.pricing, note: k.ai.note },
         howToBuy: { human: `${SITE_ORIGIN}/#kontakt`, agent: { inquiry: `POST ${APP_ORIGIN}/api/agent/v1/inquiry`, mcpTool: 'request_quote', consentRequired: true } },
       },
       {

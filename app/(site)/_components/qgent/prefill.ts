@@ -47,3 +47,18 @@ export function clearPrefill() {
     sessionStorage.removeItem(KEY)
   } catch {}
 }
+
+/**
+ * A package card's button (homepage „Orientační ceny“) picks the need and a first line of the
+ * message in the lead form on the same page. Only fills fields — the visitor still submits.
+ */
+export const PICK_NEED_EVENT = 'lead:pick-need'
+
+export interface NeedPick {
+  potreba: string
+  zprava: string
+}
+
+export function pickNeed(p: NeedPick) {
+  window.dispatchEvent(new CustomEvent<NeedPick>(PICK_NEED_EVENT, { detail: p }))
+}

@@ -182,6 +182,19 @@
 .ad .ai-card h3{margin:0;font-family:var(--disp);font-stretch:70%;font-weight:850;font-size:clamp(30px,2.6vw,40px);line-height:.95;text-transform:uppercase}
 .ad .ai-card p{margin:0;color:var(--fg2)}
 .ad .ai-card .btn{align-self:flex-start;margin-top:auto}
+/* homepage „Orientační ceny“ (owner 2026-12-11): three package cards, price „od“ + time to a prototype */
+.ad .ai-pk .plans{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));margin-top:clamp(32px,4vw,48px)}
+.ad .ai-pk .plan{gap:18px}
+.ad .ai-pk .plh h3{font-size:clamp(28px,2.6vw,36px)}
+.ad .ai-pk .pk-what{margin:0;font:400 15px/1.5 var(--sans);color:var(--fg2);min-height:3em}
+.ad .ai-pk .price{gap:8px}
+.ad .ai-pk .price b{font-size:clamp(52px,5vw,76px)}
+.ad .ai-pk .pk-proto{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:500 12px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg3)}
+.ad .ai-pk .pk-proto b{font:700 15px/1.2 var(--sans);letter-spacing:0;text-transform:none;color:var(--fg)}
+.ad .ai-pk .fine{max-width:80ch;font:400 13.5px/1.6 var(--sans)}
+.ad .ai-pk .pk-ws{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:18px 0 0;font:500 15px/1.4 var(--sans);color:var(--fg2)}
+.ad .ai-pk .pk-ws .btn{min-height:44px;padding:0 4px;color:var(--accText)}
+@media (max-width:640px){.ad .ai-pk .pk-what{min-height:0}}
 .ad .ai-ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:10px;list-style:none;margin:clamp(40px,5vw,64px) 0 0;padding:0}
 .ad .ai-ideas li{display:flex;align-items:center;gap:14px;min-height:72px;padding:16px 18px;border-radius:18px;font:500 15px/1.35 var(--sans);color:var(--fg)}
 .ad .ai-ideas li b{flex:none;font:500 11px/1 var(--mono);letter-spacing:.08em;color:var(--accText)}

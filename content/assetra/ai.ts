@@ -1,7 +1,8 @@
 // AssetraDigital homepage copy (2026-10-26, owner): AI solutions and software of any kind for
 // companies, agencies, startups and individuals. Web & e-shop moved to /web-eshop (site.ts).
 // Data, not markup — the homepage renders it and the Qgent knowledge base is built from it.
-// Describes what we build, never invented facts: no prices, deadlines or client names here.
+// Describes what we build, never invented facts: no client names here. The only prices and
+// deadlines are the indicative packages in `aiPackages` (owner, 2026-12-11).
 
 import { quanteHref } from '@/lib/domains'
 
@@ -252,6 +253,61 @@ export const aiWebShop = {
   text: 'Web nebo e-shop na míru bez vstupní investice. Platíte měsíční paušál, ve kterém je hosting, správa i drobné úpravy.',
   href: '/web-eshop',
   cta: 'Web & Eshop',
+}
+
+/**
+ * Indicative packages (owner 2026-12-11: „Na webu chybí orientační ceny i doby dodání… 2–3 balíčky
+ * s cenou ‚od‘ a dobou dodání prototypu“). Prices and times are the owner's business decision —
+ * change them only here. No VAT wording until VAT is decided (site.ts `pricing.vat`), no company data.
+ * `need` must be one of LEAD_NEEDS: the package's button picks it in the contact form.
+ */
+export const aiPackages = {
+  label: 'Balíčky',
+  title: 'Orientační ceny',
+  sub: 'Ať hned víte, jestli jsme ve vašem rozpočtu. Každý projekt začíná prototypem na vašich datech: vyzkoušíte si ho dřív, než se pustíme do vývoje.',
+  items: [
+    {
+      id: 'start',
+      name: 'AI start',
+      tag: 'jeden proces',
+      what: 'AI asistent nebo automatizace jedné opakované činnosti.',
+      from: '19 900',
+      prototype: 'do 7 dní',
+      includes: ['Asistent nad vašimi dokumenty, nebo jedna automatizace', 'Napojení na e-mail, web nebo tabulku', 'Předání člověku, když si AI neví rady', 'Spuštění a zaškolení týmu'],
+      need: 'AI řešení',
+      hot: false,
+    },
+    {
+      id: 'integrace',
+      name: 'AI integrace',
+      tag: 'nejčastější',
+      what: 'AI napojená do systémů, ve kterých už pracujete.',
+      from: '59 900',
+      prototype: 'do 14 dní',
+      includes: ['E-shop, CRM, účetnictví nebo helpdesk', 'Několik navazujících kroků v jednom toku', 'Hlídání nákladů a limitů AI', 'Přehled, co AI udělala a proč'],
+      need: 'AI řešení',
+      hot: true,
+    },
+    {
+      id: 'software',
+      name: 'Software',
+      tag: 'celý produkt',
+      what: 'Software na míru: CRM, klientský portál nebo MVP kolem AI jádra.',
+      from: '149 000',
+      prototype: 'do 4 týdnů',
+      includes: ['Návrh architektury a rozhraní', 'Webová aplikace s přihlášením a rolemi', 'API a napojení na vaše data', 'Kód a data předáme'],
+      need: 'Software na míru',
+      hot: false,
+    },
+  ],
+  /** One line under the cards: what „od“ and „prototyp“ mean. */
+  fine: 'Ceny jsou orientační, „od“ znamená nejmenší běžný rozsah. Přesnou cenu a termín dostanete v nabídce po konzultaci zdarma. Prototyp je funkční ukázka na vašich datech; doba běží od dodání podkladů.',
+  cta: 'Probrat projekt',
+  webShop: { text: 'Web nebo e-shop bez AI?', label: 'Ceník webů a e-shopů', href: '/web-eshop#cenik' },
+} satisfies {
+  label: string; title: string; sub: string; fine: string; cta: string
+  webShop: { text: string; label: string; href: string }
+  items: { id: string; name: string; tag: string; what: string; from: string; prototype: string; includes: string[]; need: 'AI řešení' | 'Software na míru'; hot: boolean }[]
 }
 
 export const aiSteps = {
