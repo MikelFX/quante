@@ -853,7 +853,7 @@
 .ad.hr .ad-q :is(.q-ls-go, .pc-go, .q-new span) { color: var(--fg); }
 .ad.hr .ad-q :is(.q-ls-go, .pc-go) { text-decoration: underline; text-decoration-color: var(--gz-rim); text-underline-offset: 4px; }
 .ad.hr .ad-q .pz-chip-ok { color: var(--fg); }
-.ad.hr .ad-q [data-pack][data-picked] { outline-color: var(--fg); }
+.ad.hr .ad-q [data-pack][data-picked] .plh > span[data-picked-label] { background: var(--fg); border-color: var(--fg); color: var(--bg); box-shadow: none; }
 .ad.hr .ad-q .q-br { border-color: var(--gz-rim); }
 
 /* the bar on phones: the logo keeps its wordmark, the switches live in the menu */

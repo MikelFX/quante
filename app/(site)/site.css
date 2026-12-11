@@ -848,8 +848,8 @@ html[data-motion="off"] .ad .q-ls-page,html[data-motion="off"] .ad .q-ls-phone{t
   .ad .qj-node::after{display:none}
 }
 /* the pack the calculator picked */
-.ad [data-pack][data-picked]{outline:2px solid var(--fg);outline-offset:4px}
-.ad [data-pack][data-picked]::after{content:attr(data-picked-label);position:absolute;left:18px;top:-13px;z-index:3;padding:5px 9px;font:700 11px/1 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--bg);background:var(--fg)}
+.ad [data-pack][data-picked] .plh > span[data-picked-label]{font-size:0;white-space:nowrap;flex:none;letter-spacing:0;background:var(--fg);border-color:var(--fg)}
+.ad [data-pack][data-picked] .plh > span[data-picked-label]::after{content:"✓ " attr(data-picked-label);font:700 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--bg)}
 /* the full price table: folded on phones */
 .ad .qpt-more{display:none}
 @media (max-width:760px){
