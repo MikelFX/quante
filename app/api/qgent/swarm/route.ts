@@ -2,6 +2,7 @@
 // Body { url, rights: true }. Signed-in users only. Answers an NDJSON stream:
 //   {t:'page', url, title, lang, layers, total, product?}  the page as layers (the stage draws it)
 //   {t:'finding', finding}                                 one finding, as soon as it exists
+//   {t:'speed', report|null, reason?}                      the mobile report (Lighthouse via PageSpeed Insights)
 //   {t:'done', summary, charged, aiFailed}                 the end
 //   {t:'error', error}                                     the page could not be read
 // The rule-based checks report first (free, instant), then one streamed model call in which the
@@ -19,6 +20,8 @@ import { normalizeScanUrl } from '@/lib/qscan/net'
 import { runChecks } from '@/lib/qgent/swarm/checks'
 import { admitFinding, normalizeFinding, type SwarmFinding } from '@/lib/qgent/swarm/model'
 import { SwarmError, pageLanguage, readHome, readProductPage, runAgents } from '@/lib/qgent/swarm/run'
+import { mobileReport } from '@/lib/qgent/swarm/pagespeed'
+import { speedFindings } from '@/lib/qgent/swarm/speed'
 
 export const maxDuration = 300
 
@@ -73,6 +76,9 @@ export async function POST(request: Request) {
       const send = (obj: unknown) => {
         try { controller.enqueue(encoder.encode(JSON.stringify(obj) + '\n')) } catch {}
       }
+      // The mobile report runs beside everything else (Google measures, 10–40 s); it is part of the
+      // review, not charged separately, and a failure only means the report is missing.
+      const speed = mobileReport(home.url, request.signal)
       const product = await readProductPage(home)
       const productLayers = product?.layers.map((l) => ({ ...l, id: l.id.replace(/^L/, 'P') })) ?? []
       send({
@@ -94,12 +100,19 @@ export async function POST(request: Request) {
       }
       for (const f of runChecks(home.facts, home.layers, product?.facts ?? null)) emit(f)
 
+      const speedDone = speed.then((r) => {
+        send(r.ok ? { t: 'speed', report: r.report } : { t: 'speed', report: null, reason: r.reason })
+        if (r.ok) for (const f of speedFindings(r.report.lab)) emit(f)
+      })
+
       const ids = new Set([...home.layers.map((l) => l.id), ...productLayers.map((l) => l.id)])
       let n = 0
       const ai = await runAgents(home, product, [...seen], (raw) => {
         const f = normalizeFinding(raw, ids, `a-${++n}`)
         if (f) emit(f)
       }, request.signal)
+
+      await speedDone
 
       let refunded = false
       if (!ai.ok && charged) {
