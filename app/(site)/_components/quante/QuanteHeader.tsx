@@ -43,7 +43,9 @@ export function QuanteHeader({ locale = 'cs' }: { locale?: Locale }) {
       ]}
       extra={<ProductsMenu locale={locale} />}
       menuLead={(close) => <ProductsMenuList close={close} locale={locale} />}
-      cta={{ href: quanteApp.dashboard, label: t.openQuante }}
+      cta={{ href: quanteApp.dashboard, label: t.openQuante, variant: 'gl' }}
+      toolsInMenu
+      toolsLabel={locale === 'en' ? 'Language and display' : 'Jazyk a zobrazení'}
       actions={
         <>
           {/* A full page load: the other language has its own <html lang> (lib/lang-script.ts). */}

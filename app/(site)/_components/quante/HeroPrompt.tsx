@@ -27,8 +27,8 @@ const COPY = {
     tryLbl: 'Zkuste třeba:',
     examples: [
       { chip: 'Keramika', text: 'Ručně točenou keramiku z naší dílny na Vysočině. Pro lidi, kteří mají rádi klidný domov a věci na roky.' },
-      { chip: 'Výběrová káva', text: 'Čerstvě praženou výběrovou kávu, i jako předplatné. Pro domácí baristy a malé kanceláře.' },
-      { chip: 'Přírodní kosmetika', text: 'Přírodní kosmetiku bez parfemace, asi 20 produktů. Pro lidi s citlivou pletí.' },
+      { chip: 'Herní periferie', text: 'Herní klávesnice a myši pro hráče, kteří řeší každou milisekundu. Technický, tmavý obchod se specifikacemi.' },
+      { chip: 'Parfémy', text: 'Ručně míchané parfémy z malé dílny v Provence, šest vůní a dárková sada. Pro lidi, kteří chtějí vůni, ne značku.' },
     ],
     submit: 'Vytvořit e-shop',
     convert: 'Převést do Quante',
@@ -48,8 +48,8 @@ const COPY = {
     tryLbl: 'Try for example:',
     examples: [
       { chip: 'Ceramics', text: 'Hand-thrown ceramics from our own workshop. For people who like a calm home and things that last.' },
-      { chip: 'Specialty coffee', text: 'Freshly roasted specialty coffee, also as a subscription. For home baristas and small offices.' },
-      { chip: 'Natural cosmetics', text: 'Fragrance-free natural cosmetics, about 20 products. For people with sensitive skin.' },
+      { chip: 'Gaming gear', text: 'Gaming keyboards and mice for players who count every millisecond. A dark, technical store with specs.' },
+      { chip: 'Perfume', text: 'Hand-blended perfumes from a small atelier in Provence, six scents and a discovery set. For people who want a scent, not a brand.' },
     ],
     submit: 'Build my store',
     convert: 'Move it to Quante',

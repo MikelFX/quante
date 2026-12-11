@@ -1,13 +1,14 @@
 'use client'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 
-// One walk through Quante (owner 2026-12-10: „Moduly se na stránce představují třikrát“ — as cards,
-// as steps 01–06 and four of them again as goals). Now once: the HLÍNA demo sticks on the left
-// (on phones at the top) and the steps Qscan → Generate → Qdit → Qgent → Qads → Qails scroll past
-// on the right; the step in the middle of the screen picks the demo. Each step carries what the
-// card, the step and the goal card said: what the module does, what the free credits cover there,
-// the way in and the module page. The demos are server-rendered (ModuleVisual) and handed in; only
-// the active one is displayed, so its CSS loop starts from the beginning when it comes on.
+// One walk through Quante on one screen (owner 2026-12-11: „jedna vodorovná linka se šesti uzly, po
+// které projde HLÍNA, a stejné pořadí všude“). A rail of the six modules in the flow order
+// (Qscan → Generate → Qdit → Qgent → Qads → Qails, the order of `modules` everywhere); the sample
+// store HLÍNA is a token on the rail that moves to the picked node, and under the rail one panel
+// shows that step: the HLÍNA demo (ModuleVisual story, server-rendered and handed in) and what the
+// module does, what the free credits cover there and the way in. While the section is on screen
+// the walk moves on by itself every STEP_MS; any click, key or hover stops that for good. With
+// reduced motion or animations off nothing moves by itself.
 
 export interface JourneyStep {
   slug: string
@@ -15,62 +16,94 @@ export interface JourneyStep {
   /** the visual of the step (ModuleVisual story) */
   visual: ReactNode
   body: ReactNode
-  /** label of the dot under the demo */
+  /** the module's name on the node */
   name: string
+  /** what the step does, under the name (Převod, Stavba …) */
+  title: string
 }
 
-export function QuanteJourney({ steps, dotsLabel }: { steps: JourneyStep[]; dotsLabel: string }) {
+export const STEP_MS = 7000
+
+export function QuanteJourney({ steps, railLabel, token = 'HLÍNA' }: { steps: JourneyStep[]; railLabel: string; token?: string }) {
   const [active, setActive] = useState(0)
-  const listRef = useRef<HTMLOListElement | null>(null)
+  const [auto, setAuto] = useState(false)
+  const root = useRef<HTMLDivElement | null>(null)
+  const tabs = useRef<(HTMLButtonElement | null)[]>([])
+  const uid = useId()
 
+  // Auto-advance only while on screen, with motion allowed, until the visitor takes over.
+  const [taken, setTaken] = useState(false)
   useEffect(() => {
-    const list = listRef.current
-    if (!list || typeof IntersectionObserver === 'undefined') return
-    const items = Array.from(list.querySelectorAll<HTMLElement>('[data-step]'))
-    // A thin band across the middle of the reading area: the step crossing it is the active one.
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.step))
-      },
-      { rootMargin: '-55% 0px -40% 0px' },
-    )
-    items.forEach((el) => io.observe(el))
+    const el = root.current
+    if (!el || taken || typeof IntersectionObserver === 'undefined') return
+    const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off'
+    if (still()) return
+    const io = new IntersectionObserver(([e]) => setAuto(e.isIntersecting && !still()), { threshold: 0.45 })
+    io.observe(el)
     return () => io.disconnect()
-  }, [])
+  }, [taken])
+  useEffect(() => {
+    if (!auto || taken) return
+    const t = window.setTimeout(() => setActive((a) => (a + 1) % steps.length), STEP_MS)
+    return () => window.clearTimeout(t)
+  }, [auto, taken, active, steps.length])
 
-  const go = (i: number) => {
-    const el = listRef.current?.querySelector<HTMLElement>(`[data-step="${i}"]`)
-    if (!el) return
+  const take = useCallback(() => { setTaken(true); setAuto(false) }, [])
+  const pick = (i: number, focus = false) => {
+    take()
     setActive(i)
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off'
-    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' })
+    if (focus) tabs.current[i]?.focus()
+  }
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const n = steps.length
+    const to = e.key === 'ArrowRight' ? (active + 1) % n : e.key === 'ArrowLeft' ? (active - 1 + n) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1
+    if (to < 0) return
+    e.preventDefault()
+    pick(to, true)
   }
 
   return (
-    <div className="qj" data-active={active}>
-      <div className="qj-stage">
-        <div className="qj-frame prod glass">
-          {steps.map((s, i) => (
-            <div key={s.slug} className="qj-v" data-on={i === active ? '' : undefined} hidden={i !== active}>
-              {s.visual}
-            </div>
-          ))}
-        </div>
-        <div className="qj-dots" role="group" aria-label={dotsLabel}>
-          {steps.map((s, i) => (
-            <button key={s.slug} type="button" aria-current={i === active ? 'step' : undefined} onClick={() => go(i)}>
-              <b>{s.num}</b><span>{s.name}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-      <ol className="qj-steps" ref={listRef}>
+    <div
+      className="qj"
+      ref={root}
+      data-active={active}
+      data-auto={auto && !taken ? '' : undefined}
+      style={{ '--i': active, '--n': steps.length } as React.CSSProperties}
+      onPointerEnter={(e) => { if (e.pointerType === 'mouse') take() }}
+      onFocusCapture={take}
+    >
+      <div className="qj-rail" role="tablist" aria-label={railLabel} onKeyDown={onKey}>
+        <span className="qj-line" aria-hidden="true"><i /></span>
+        <span className="qj-token" aria-hidden="true"><i />{token}</span>
         {steps.map((s, i) => (
-          <li key={s.slug} className="qj-step" data-step={i} data-on={i === active ? '' : undefined}>
-            {s.body}
-          </li>
+          <button
+            key={s.slug}
+            ref={(el) => { tabs.current[i] = el }}
+            type="button"
+            role="tab"
+            id={`${uid}-t${i}`}
+            aria-controls={`${uid}-p`}
+            aria-selected={i === active}
+            tabIndex={i === active ? 0 : -1}
+            className="qj-node"
+            data-done={i < active ? '' : undefined}
+            onClick={() => pick(i)}
+          >
+            <span className="qj-dot" aria-hidden="true" />
+            <b>{s.num}</b>
+            <span className="qj-nm">{s.name}</span>
+            <small>{s.title}</small>
+          </button>
         ))}
-      </ol>
+      </div>
+      <div className="qj-panel" role="tabpanel" id={`${uid}-p`} aria-labelledby={`${uid}-t${active}`}>
+        <div className="qj-frame prod">
+          {steps.map((s, i) => (
+            <div key={s.slug} className="qj-v" hidden={i !== active}>{s.visual}</div>
+          ))}
+        </div>
+        <div className="qj-body" key={steps[active].slug}>{steps[active].body}</div>
+      </div>
     </div>
   )
 }

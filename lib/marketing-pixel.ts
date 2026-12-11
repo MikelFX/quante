@@ -68,18 +68,20 @@ export function consentCopy(pathname: string, lang?: 'cs' | 'en' | null) {
   return (lang ?? pageLang(pathname)) === 'cs'
     ? {
         text: 'Nezbytné cookies potřebujeme k provozu. S vaším souhlasem použijeme i marketingové cookies (měření reklam v ChatGPT od OpenAI), abychom věděli, které reklamy fungují.',
-        short: 'Smíme použít i marketingové cookies k měření reklam?',
+        short: 'Cookies k měření reklam?',
         more: 'Více informací',
         accept: 'Povolit marketing',
+        acceptShort: 'Povolit',
         reject: 'Jen nezbytné',
         label: 'Souhlas s cookies',
         settings: 'Nastavení cookies',
       }
     : {
         text: 'We need essential cookies to run the site. With your consent we also use marketing cookies (OpenAI’s ChatGPT ads measurement) to learn which ads work.',
-        short: 'May we also use marketing cookies to measure our ads?',
+        short: 'Cookies to measure ads?',
         more: 'Learn more',
         accept: 'Allow marketing',
+        acceptShort: 'Allow',
         reject: 'Essential only',
         label: 'Cookie consent',
         settings: 'Cookie settings',

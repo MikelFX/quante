@@ -109,3 +109,36 @@ export const CALC_PRESETS: { id: string; input: Partial<CalcInput> }[] = [
   { id: 'moveReview', input: { stores: 1, reviews: 1, edits: 5 } },
   { id: 'adsOnly', input: { photos: 8, videos: 2, videoSeconds: 10, videoQuality: 'preview' } },
 ]
+
+/** „Co chci udělat“ (owner 2026-12-11: the 16 price rows on a phone → one answer: „e-shop 10 + finální
+ *  5s video 33 = 43 kreditů, 12 je zdarma, stačí balíček 60“). Each goal is one thing people do, its
+ *  credits read from the charging code like everything above. */
+export const CALC_GOALS = [
+  { id: 'store', credits: () => CREDIT_COSTS.generate },
+  { id: 'move', credits: () => CREDIT_COSTS.generate },
+  { id: 'edits', credits: () => 10 * CREDIT_COSTS.iterate },
+  { id: 'review', credits: () => CREDIT_COSTS.qgent_swarm },
+  { id: 'photos', credits: () => photoCredits(8) },
+  { id: 'preview', credits: () => videoCredits(5, 'preview') },
+  { id: 'final', credits: () => videoCredits(5, 'final') },
+] as const
+export type CalcGoalId = (typeof CALC_GOALS)[number]['id']
+export const DEFAULT_GOALS: CalcGoalId[] = ['store', 'final']
+
+export interface GoalResult {
+  lines: { id: CalcGoalId; credits: number }[]
+  total: number
+  free: number
+  need: number
+  pack: CalcResult['pack']
+}
+
+/** The picked goals summed, the welcome credits taken off, and the cheapest pack that covers the rest. */
+export function goalCalc(ids: readonly string[], opts: { packs?: CreditPack[]; promoPercent?: number; useFree?: boolean } = {}): GoalResult {
+  const picked = new Set(ids)
+  const lines = CALC_GOALS.filter((g) => picked.has(g.id)).map((g) => ({ id: g.id, credits: g.credits() }))
+  const total = lines.reduce((s, l) => s + l.credits, 0)
+  const free = opts.useFree === false ? 0 : Math.min(total, CREDIT_COSTS.welcome_grant)
+  const need = Math.max(0, total - free)
+  return { lines, total, free, need, pack: need ? cheapestPack(need, opts.packs ?? CREDIT_PACKS, opts.promoPercent ?? 0) : null }
+}

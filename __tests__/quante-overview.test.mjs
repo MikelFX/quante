@@ -101,7 +101,9 @@ test('chrome only on the main headline: section titles of the Quante pages are f
 
 test('overview: sign-up is the filled button, the hero has the live field, agents strip moved to /qbox', () => {
   const src = read('app/(site)/_components/quante/QuanteOverview.tsx')
-  const start = src.indexOf('href={quanteApp.start} variant="pri"')
+  // Round 3 (owner 2026-12-11): at most one green action per screen — the hero's sign-up is glass,
+  // the brief field's „Postavit obchod“ is the one action that is picked out.
+  const start = src.indexOf('href={quanteApp.start} variant="gl"')
   const browse = src.indexOf('href="#moduly"')
   assert.ok(start > 0 && browse > start)
   assert.ok(!/href="#moduly"[^>]*variant="pri"/.test(src))
@@ -130,15 +132,17 @@ test('hero field → /start opens on the filled brief', () => {
   assert.ok(read('app/start/page.tsx').includes('initialBrief'))
 })
 
-test('stores: the generated Axiom and Mamut with their screenshots, honest fine print, registry stores after', () => {
+test('stores: HLÍNA sample next to the generated Axiom and Maison Sève, honest fine print, registry stores after', () => {
   const src = read('app/(site)/_components/quante/LiveStores.tsx')
   assert.ok(src.includes('/api/agent/v1/shops'))
-  assert.ok(src.includes('https://axiom.stores.quantecode.com') && src.includes('https://mamut.stores.quantecode.com'))
-  for (const id of ['axiom', 'mamut']) for (const kind of ['page', 'phone']) {
+  assert.ok(src.includes('https://axiom.stores.quantecode.com') && src.includes('https://maison-s-ve.stores.quantecode.com'))
+  for (const id of ['axiom', 'seve']) for (const kind of ['page', 'phone']) {
     assert.ok(existsSync(new URL(`public/quante/stores/${id}-${kind}.webp`, ROOT)), `${id}-${kind}`)
   }
-  // Not one template: different look per store, and no sample store drawn by StorePreview.
-  assert.ok(!src.includes('<StorePreview') && !src.includes("'hlina'"))
+  assert.ok(!src.includes('mamut'))
+  // Three different worlds (owner 2026-12-11): light ceramics (the sample the modules walk through),
+  // dark tech, luxury perfume — HLÍNA is drawn and labelled a sample, never linked as a store.
+  assert.ok(src.includes('<StorePreview id="hlina"') && /id: 'hlina'[^}]*url: null/.test(src))
   assert.ok(src.includes('Nejsou to obchody zákazníků') && src.includes('not customers’ stores'))
   assert.ok(src.includes('Živý obchod') && src.includes('Live store'))
 })

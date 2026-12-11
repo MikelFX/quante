@@ -6,7 +6,8 @@ import { quanteFree, quantePricing } from '@/content/assetra/quante-pricing'
 import { QuantePricing } from './QuantePricing'
 import { QuanteJourney, type JourneyStep } from './QuanteJourney'
 import { ModuleVisual } from '../ModuleVisual'
-import { CREDIT_COSTS } from '@/lib/config'
+import { CREDIT_COSTS, MAX_AUTO_FIX_ATTEMPTS } from '@/lib/config'
+import { BuildRepair } from './BuildRepair'
 import { freeNote, type FreeGoal } from '@/lib/free-credits'
 import { HeroPrompt } from './HeroPrompt'
 import { LiveStores } from './LiveStores'
@@ -29,15 +30,15 @@ const COPY = {
     checks: (n: number) => [`${n} kreditů zdarma`, 'Opravy buildu zdarma', 'Kód si stáhnete'],
     walkLbl: 'Jak to funguje',
     walkTitle: 'Jeden obchod, šest kroků',
-    walkSub: (status: string) => `Celou cestu ukazujeme na ukázkovém obchodě HLÍNA: od převodu starého e-shopu po e-maily zákazníků. ${status}`,
-    dots: 'Kroky ukázky',
+    walkSub: (status: string) => `Ukázkový obchod HLÍNA projde všemi moduly od převodu po e-maily zákazníků. ${status}`,
+    dots: 'Moduly Quante po pořadí',
     dev: 've vývoji',
     detail: 'Detail modulu',
     soon: 'Zatím nejde vyzkoušet, termín neuvádíme.',
     qdit: 'Ruční úpravy jsou zdarma, AI na prvku stojí 1 kredit.',
     storesLbl: 'Obchody',
     storesTitle: 'Obchody postavené v Quante',
-    storesSub: 'Oba vznikly v Quante ze zadání na pár vět a oba běží. Vypadají každý jinak, protože vzhled, písmo i rozvržení volí Quante podle zadání.',
+    storesSub: 'Tři obchody, tři různé světy. Vzhled, písmo i rozvržení volí Quante podle zadání, ne podle šablony.',
     diyLbl: 'Udělejte si to sami',
     diyTitle: 'Začněte v Quante',
     diyText: (n: number) => `Po registraci máte ${n} kreditů zdarma. Na první e-shop stačí.`,
@@ -55,15 +56,15 @@ const COPY = {
     checks: (n: number) => [`${n} free credits`, 'Build fixes for free', 'Download your code'],
     walkLbl: 'How it works',
     walkTitle: 'One store, six steps',
-    walkSub: (status: string) => `We show the whole way on the sample store HLÍNA: from moving an old store to your customers’ e-mail. ${status}`,
-    dots: 'Steps of the demo',
+    walkSub: (status: string) => `The sample store HLÍNA goes through every module, from moving over to your customers’ e-mail. ${status}`,
+    dots: 'The Quante modules in order',
     dev: 'in development',
     detail: 'Module details',
     soon: 'Not available yet, no date promised.',
     qdit: 'Editing by hand is free, AI on an element costs 1 credit.',
     storesLbl: 'Stores',
     storesTitle: 'Stores built in Quante',
-    storesSub: 'Both were made in Quante from a brief of a few sentences, and both are running. Each looks different, because Quante picks the look, type and layout from the brief.',
+    storesSub: 'Three stores, three different worlds. Quante picks the look, type and layout from the brief, not from a template.',
     diyLbl: 'Do it yourself',
     diyTitle: 'Start in Quante',
     diyText: (n: number) => `You get ${n} free credits when you sign up. Enough for your first store.`,
@@ -83,7 +84,7 @@ export function QuanteOverview({ locale = 'cs' }: { locale?: Locale }) {
         <div className="glow g1" aria-hidden="true" />
         <div className="glow g2" aria-hidden="true" />
         <div className="w hin">
-          <div>
+          <div className="q-hero-l">
             <span className="lbl rv"><b>Q</b>{c.label}</span>
             <Link className="q-new rv" href={moduleHref({ slug: 'qgent' }, locale)}>
               <b>{c.newBadge}</b>{c.newText}<span aria-hidden="true">→</span>
@@ -91,7 +92,7 @@ export function QuanteOverview({ locale = 'cs' }: { locale?: Locale }) {
             <CharHeading text={c.title} />
             <p className="lead rv" style={delay(0.55)}>{c.lead}</p>
             <div className="ctas rv" style={delay(0.65)}>
-              <Button href={quanteApp.start} variant="pri" beam arrow>{t.startFree}</Button>
+              <Button href={quanteApp.start} variant="gl" arrow>{t.startFree}</Button>
               <Button href="#moduly">{c.browse}</Button>
             </div>
             <CheckList className="rv" delaySec={0.75} items={c.checks(quantePricing.welcomeCredits)} />
@@ -100,12 +101,14 @@ export function QuanteOverview({ locale = 'cs' }: { locale?: Locale }) {
         </div>
       </InView>
 
+      <BuildRepair locale={locale} fixes={MAX_AUTO_FIX_ATTEMPTS} />
+
       <InView className="sec qov qj-sec" id="moduly">
         <div className="w">
           <SectionLabel num="01">{c.walkLbl}</SectionLabel>
           <SectionTitle liquid={false}>{c.walkTitle}</SectionTitle>
           <Sub>{c.walkSub(modulesStatusLine(locale))}</Sub>
-          <QuanteJourney steps={journeySteps(locale)} dotsLabel={c.dots} />
+          <QuanteJourney steps={journeySteps(locale)} railLabel={c.dots} />
         </div>
       </InView>
 
@@ -126,7 +129,7 @@ export function QuanteOverview({ locale = 'cs' }: { locale?: Locale }) {
 
       <InView className="paths-sec mod-end">
         <div className="w paths">
-          <div className="card glass spot path rv" style={delay(0.1)}>
+          <div className="card glass spot path rv hr-edge" style={delay(0.1)}>
             <span className="lbl">{c.diyLbl}</span>
             <h2>{c.diyTitle}</h2>
             <p>{c.diyText(quantePricing.welcomeCredits)}</p>
@@ -136,7 +139,7 @@ export function QuanteOverview({ locale = 'cs' }: { locale?: Locale }) {
             <span className="lbl">{t.forYouLbl}</span>
             <h2>{c.customTitle}</h2>
             <p>{c.customText}</p>
-            <Button href={siteHref('/web-eshop#kontakt')}>{t.consult}</Button>
+            <Button href={siteHref('/web-eshop#kontakt')} variant="gl">{t.consult}</Button>
           </div>
         </div>
       </InView>
@@ -163,6 +166,7 @@ function journeySteps(locale: Locale): JourneyStep[] {
       slug: m.slug,
       num,
       name: m.name,
+      title: f.title,
       visual: <ModuleVisual slug={m.slug} locale={locale} story />,
       body: (
         <>

@@ -6,6 +6,7 @@ import {
 } from '@/content/assetra/quante-pricing'
 import { moduleHref } from '@/content/assetra/modules'
 import { PriceCalc } from './PriceCalc'
+import { PriceTableToggle } from './PriceTableToggle'
 import { FREE_VIDEO_SECONDS } from '@/lib/free-credits'
 import { isCreditPromoActive } from '@/lib/credit-packs'
 import { PromoCountdown } from '@/components/promo/PromoCountdown'
@@ -43,6 +44,8 @@ export function QuantePricing({ num = '03', locale = 'cs' }: { num?: string; loc
         {!f.final.fits && <p>{t.freeNoFinal(FREE_VIDEO_SECONDS, f.final.cost, f.credits)}</p>}
       </div>
 
+      <PriceCalc locale={locale} promoPercent={promoNow ? o.promo.percent : 0} />
+
       <PromoGate initial={promoNow}>
         <div className="pz-head glass">
           <span className="pz-px" aria-hidden />
@@ -54,7 +57,7 @@ export function QuantePricing({ num = '03', locale = 'cs' }: { num?: string; loc
 
       <div className="plans">
         {p.packs.map((pack, i) => (
-          <article className={pack.popular ? 'plan glass beam spot pz-plan' : 'plan glass spot pz-plan'} key={pack.id}>
+          <article className={pack.popular ? 'plan glass spot pz-plan hr-edge' : 'plan glass spot pz-plan'} key={pack.id} data-pack={pack.id}>
             <PromoGate initial={promoNow}>
               <span className="pz-ribbon">{t.promoTag(o.promo.percent)}</span>
             </PromoGate>
@@ -97,24 +100,24 @@ export function QuantePricing({ num = '03', locale = 'cs' }: { num?: string; loc
         <AgencyCta locale={locale} />
       </article>
 
-      <PriceCalc locale={locale} promoPercent={promoNow ? o.promo.percent : 0} freeCredits={p.welcomeCredits} />
-
-      {/* Every price once, grouped by module (owner 2026-12-10: a dense table, not 16 title rows). */}
-      <div className="qpt" role="table" aria-label={t.priceTableLabel}>
-        {quantePriceTable(locale).map((g) => (
-          <div className="qpt-g" role="rowgroup" key={g.slug}>
-            <div className="qpt-h" role="row">
-              <span role="columnheader">{g.slug === 'plans' ? g.name : <a href={moduleHref({ slug: g.slug }, locale)}>{g.name}</a>}</span>
-            </div>
-            {g.rows.map((r) => (
-              <div className="qpt-r" role="row" key={r.label}>
-                <span role="cell">{r.label}</span>
-                <b role="cell">{r.value}</b>
+      {/* Every price once, grouped by module (owner 2026-12-10: a dense table, not 16 title rows); folded on phones (2026-12-11). */}
+      <PriceTableToggle label={t.priceTableAll}>
+        <div className="qpt" role="table" aria-label={t.priceTableLabel}>
+          {quantePriceTable(locale).map((g) => (
+            <div className="qpt-g" role="rowgroup" key={g.slug}>
+              <div className="qpt-h" role="row">
+                <span role="columnheader">{g.slug === 'plans' ? g.name : <a href={moduleHref({ slug: g.slug }, locale)}>{g.name}</a>}</span>
               </div>
-            ))}
-          </div>
-        ))}
-      </div>
+              {g.rows.map((r) => (
+                <div className="qpt-r" role="row" key={r.label}>
+                  <span role="cell">{r.label}</span>
+                  <b role="cell">{r.value}</b>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </PriceTableToggle>
       <p className="fine">{t.pricingFine(p.agency.fairUse)}</p>
       {locale === 'cs' && <p className="fine">{t.czkFine(czkRate.rate, czkRate.asOf)}</p>}
       <PromoGate initial={promoNow}>
