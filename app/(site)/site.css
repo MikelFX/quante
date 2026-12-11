@@ -927,3 +927,9 @@ html[data-motion="off"] .ad .q-ls-page,html[data-motion="off"] .ad .q-ls-phone{t
 @media (max-width:900px){.ad .q-br-in{grid-template-columns:minmax(0,1fr)}.ad .q-br-log pre{font-size:12px;padding:14px 14px 18px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:calc(15 * 1.6em + 32px)}}
 @media (prefers-reduced-motion:reduce){.ad .q-br-l,.ad .q-br-log,.ad .q-br-st{transition:none}}
 [data-motion="off"] .ad .q-br-l,[data-motion="off"] .ad .q-br-log{transition:none}
+/* Mobile speed under a sample store (measured, content/assetra/store-speed.ts, §13zp): one quiet row, no colour. */
+.ad .q-ls-speed{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:10px 0 0;border-top:1px solid var(--line)}
+.ad .q-ls-speed div{display:flex;align-items:baseline;gap:7px}
+.ad .q-ls-speed dt{font:600 11px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg2)}
+.ad .q-ls-speed dd{margin:0;font:500 13px/1.2 var(--mono);color:var(--fg2)}
+.ad .q-ls-speed dd b{font-weight:700;font-size:15px;color:var(--fg)}
