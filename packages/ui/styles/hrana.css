@@ -564,6 +564,7 @@
 .ad.hr .ai-ideas .ai-more { border: 1px dashed var(--line2); }
 .ad.hr .nw-band { border: 0; background: none; box-shadow: none; }
 .ad.hr .nw-band::before { display: none; }
+.ad.hr .nw + .sec { padding-top: clamp(36px, 5vw, 72px); }
 
 /* ── the accent: only where a visitor should click or look ────────────── */
 .ad.hr ::selection { background: var(--go); color: var(--goInk); }
