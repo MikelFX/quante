@@ -45,6 +45,13 @@ const COOKIES = [
     purpose: 'Stores whether you have dismissed the site-wide announcement banner. No personal data is stored — the value is simply "1" when dismissed.',
   },
   {
+    name: 'q_lang',
+    type: 'Functional / preference',
+    storage: 'First-party cookie on quantecode.com',
+    duration: '1 year',
+    purpose: 'Remembers whether you read Quante in Czech or English, so the onboarding and the Quante header stay in your language through sign-up. The value is just "cs" or "en".',
+  },
+  {
     name: 'q:consent:v1',
     type: 'Strictly necessary',
     storage: 'localStorage',

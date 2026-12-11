@@ -1,45 +1,69 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { quanteApp, type Locale } from '@/content/assetra/modules'
-import { StorePreview, type SampleStoreId } from '../ModuleVisual'
 
-// The overview: "stores built in Quante" (owner 2026-12-09, in place of the agents strip). Real
-// stores come only from the public registry their owners listed them in (GET /api/agent/v1/shops,
-// lib/agent-shops — name, address and product count the store itself publishes). Nothing is typed
-// here as a customer's store: the cards drawn from our own briefs carry the „Ukázka“ label and
-// lead to the wizard with that brief filled, never to a made-up address.
+import { StorePreview } from '../ModuleVisual'
+
+// The overview: "stores built in Quante". Owner 2026-12-10: three sample stores in one layout
+// said the opposite of what Quante is; 2026-12-11: „jedna tmavá technická a jedna luxusní ukázka
+// vedle HLÍNY, třeba AXIOM a Maison Sève“ — and the hero's example chips match these three. HLÍNA
+// is the sample store the walk above uses (drawn, labelled „Ukázka“, no address); Axiom and Maison
+// Sève are stores Quante really generated and that run (our own test stores, screenshots in
+// public/quante/stores/, taken 2026-12-10 / 2026-12-11; the fine print says so). Real customers'
+// stores come only from the public registry their owners listed them in (GET /api/agent/v1/shops)
+// and are added after ours.
 interface Shop { name: string; description: string; url: string; products: number; currency: string | null }
+
+interface Showcase {
+  id: 'hlina' | 'axiom' | 'seve'
+  name: string
+  /** null = a drawn sample, not a running store */
+  url: string | null
+  text: string
+  traits: readonly string[]
+  brief: string
+}
+
+const SHOWCASE_URL = { axiom: 'https://axiom.stores.quantecode.com', seve: 'https://maison-s-ve.stores.quantecode.com' } as const
 
 const COPY = {
   cs: {
-    live: 'Živý obchod',
+    made: 'Vygenerováno v Quante',
     sample: 'Ukázka',
+    live: 'Živý obchod',
     products: (n: number) => (n === 1 ? '1 produkt' : n >= 2 && n <= 4 ? `${n} produkty` : `${n} produktů`),
     open: 'Otevřít obchod',
     build: 'Postavit podobný',
-    fine: 'Živé obchody sem přibývají z veřejného registru, do kterého je zapsali jejich majitelé. Karty se štítkem Ukázka jsou naše ukázková zadání, ne obchody zákazníků.',
-    samples: [
-      { id: 'hlina', name: 'HLÍNA', text: 'Ručně točená keramika. Obchod, na kterém ukazujeme všechny moduly výše.', brief: 'Ručně točenou keramiku z naší dílny na Vysočině. Pro lidi, kteří mají rádi klidný domov a věci na roky.' },
-      { id: 'zrno', name: 'ZRNO', text: 'Pražírna výběrové kávy s předplatným.', brief: 'Čerstvě praženou výběrovou kávu, i jako předplatné. Pro domácí baristy a malé kanceláře.' },
-      { id: 'list', name: 'LIST', text: 'Sypané čaje z malých zahrad.', brief: 'Sypané čaje z malých zahrad a čajové nádobí. Pro lidi, kteří si čaj rádi připraví v klidu.' },
-    ],
+    shot: (name: string) => `Snímek obchodu ${name} na počítači`,
+    phone: (name: string) => `Obchod ${name} na telefonu`,
+    scroll: 'Najeďte myší na snímek a projedete celou stránku.',
+    fine: 'Axiom a Maison Sève jsou naše testovací obchody: celé je vygenerovalo Quante ze zadání na pár vět, včetně textů a produktů. HLÍNA je ukázka, na které výše procházíme moduly. Nejsou to obchody zákazníků; ty sem přibývají z veřejného registru, do kterého je zapsali jejich majitelé.',
+    showcase: [
+      { id: 'hlina', name: 'HLÍNA', url: null, text: 'Ručně točená keramika z Vysočiny. Světlý, klidný obchod s velkými fotkami a cenami v korunách.', traits: ['Světlý', 'Klidný', 'CZK'], brief: 'Ručně točenou keramiku z naší dílny na Vysočině. Pro lidi, kteří mají rádi klidný domov a věci na roky.' },
+      { id: 'axiom', name: 'Axiom', url: SHOWCASE_URL.axiom, text: 'Herní klávesnice a myši. Tmavý technický obchod se specifikacemi u každého produktu.', traits: ['Tmavý', 'Strojové písmo', 'USD'], brief: 'Herní klávesnice a myši pro hráče, kteří řeší každou milisekundu. Technický, tmavý obchod se specifikacemi.' },
+      { id: 'seve', name: 'Maison Sève', url: SHOWCASE_URL.seve, text: 'Parfémy z dílny v Grasse. Luxusní obchod se vzdušnou typografií, patkovým písmem a dárkovou sadou.', traits: ['Luxusní', 'Patkové písmo', 'EUR'], brief: 'Ručně míchané parfémy z malé dílny v Provence, šest vůní a dárková sada. Pro lidi, kteří chtějí vůni, ne značku.' },
+    ] as readonly Showcase[],
   },
   en: {
-    live: 'Live store',
+    made: 'Generated in Quante',
     sample: 'Sample',
+    live: 'Live store',
     products: (n: number) => (n === 1 ? '1 product' : `${n} products`),
     open: 'Open the store',
     build: 'Build one like it',
-    fine: 'Live stores arrive here from the public registry their owners listed them in. Cards labelled Sample are our own example briefs, not customers’ stores.',
-    samples: [
-      { id: 'hlina', name: 'HLÍNA', text: 'Hand-thrown ceramics. The store every module above is shown on.', brief: 'Hand-thrown ceramics from our own workshop. For people who like a calm home and things that last.' },
-      { id: 'zrno', name: 'ZRNO', text: 'A specialty coffee roastery with subscriptions.', brief: 'Freshly roasted specialty coffee, also as a subscription. For home baristas and small offices.' },
-      { id: 'list', name: 'LIST', text: 'Loose-leaf tea from small gardens.', brief: 'Loose-leaf tea from small gardens, and teaware. For people who like to make tea slowly.' },
-    ],
+    shot: (name: string) => `The ${name} store on a computer`,
+    phone: (name: string) => `The ${name} store on a phone`,
+    scroll: 'Hover a picture to scroll through the whole page.',
+    fine: 'Axiom and Maison Sève are our own test stores: Quante generated all of each from a brief of a few sentences, texts and products included. HLÍNA is the sample we walk through the modules above. They are not customers’ stores; those arrive here from the public registry their owners listed them in.',
+    showcase: [
+      { id: 'hlina', name: 'HLÍNA', url: null, text: 'Hand-thrown ceramics from the Czech highlands. A light, calm store with big photos and prices in crowns.', traits: ['Light', 'Calm', 'CZK'], brief: 'Hand-thrown ceramics from our own workshop. For people who like a calm home and things that last.' },
+      { id: 'axiom', name: 'Axiom', url: SHOWCASE_URL.axiom, text: 'Gaming keyboards and mice. A dark, technical store with specs on every product.', traits: ['Dark', 'Monospace', 'USD'], brief: 'Gaming keyboards and mice for players who count every millisecond. A dark, technical store with specs.' },
+      { id: 'seve', name: 'Maison Sève', url: SHOWCASE_URL.seve, text: 'Perfumes from an atelier in Grasse. A luxury store with airy serif type and a discovery set.', traits: ['Luxury', 'Serif', 'EUR'], brief: 'Hand-blended perfumes from a small atelier in Provence, six scents and a discovery set. For people who want a scent, not a brand.' },
+    ] as readonly Showcase[],
   },
 } as const
 
-/** How many cards the section shows; real stores first, samples fill the rest. */
+/** How many registry stores the section adds after ours. */
 const SLOTS = 3
 
 /** A store from the registry, cleaned: an https address and a name, or nothing. */
@@ -60,6 +84,7 @@ export function cleanShop(raw: unknown): Shop | null {
 }
 
 const startWith = (brief: string) => `${quanteApp.start}?goal=new&brief=${encodeURIComponent(brief)}`
+const ours = new Set<string>(Object.values(SHOWCASE_URL))
 
 export function LiveStores({ locale = 'cs' }: { locale?: Locale }) {
   const c = COPY[locale]
@@ -67,47 +92,63 @@ export function LiveStores({ locale = 'cs' }: { locale?: Locale }) {
   useEffect(() => {
     const ctl = new AbortController()
     // Same path on both hosts: /api/* answers on the website and on the app host.
-    fetch(`/api/agent/v1/shops?limit=${SLOTS}`, { signal: ctl.signal, headers: { Accept: 'application/json' } })
+    fetch(`/api/agent/v1/shops?limit=${SLOTS + 2}`, { signal: ctl.signal, headers: { Accept: 'application/json' } })
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => {
-        const list = Array.isArray(j?.shops) ? (j.shops as unknown[]).map(cleanShop).filter((s): s is Shop => !!s) : []
+        const list = Array.isArray(j?.shops) ? (j.shops as unknown[]).map(cleanShop).filter((s): s is Shop => !!s && !ours.has(s.url)) : []
         if (list.length) setShops(list.slice(0, SLOTS))
       })
       .catch(() => {})
     return () => ctl.abort()
   }, [])
-  const samples = c.samples.slice(0, Math.max(0, SLOTS - shops.length))
   return (
     <>
       <div className="q-ls">
+        {c.showcase.map((s) => (
+          <article key={s.id} className="q-ls-card q-ls-show glass" data-store={s.id}>
+            {s.url ? (
+              <a className="q-ls-shot" href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`${c.open}: ${s.name}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- static screenshots, sized here */}
+                <img className="q-ls-page" src={`/quante/stores/${s.id}-page.webp`} width={720} height={1700} alt={c.shot(s.name)} loading="lazy" decoding="async" />
+                {/* eslint-disable-next-line @next/next/no-img-element -- static screenshots, sized here */}
+                <img className="q-ls-phone" src={`/quante/stores/${s.id}-phone.webp`} width={260} height={562} alt={c.phone(s.name)} loading="lazy" decoding="async" />
+                <span className="q-ls-tag">{c.made}</span>
+              </a>
+            ) : (
+              <div className="q-ls-shot q-ls-sample">
+                <StorePreview id="hlina" locale={locale} />
+                <span className="q-ls-tag">{c.sample}</span>
+              </div>
+            )}
+            <div className="q-ls-body">
+              <div className="q-ls-head">
+                <h3>{s.name}</h3>
+                {s.url && <span className="q-ls-url">{s.url.replace(/^https:\/\//, '')}</span>}
+              </div>
+              <p>{s.text}</p>
+              <ul className="q-ls-traits">{s.traits.map((t) => <li key={t}>{t}</li>)}</ul>
+              <div className="q-ls-acts">
+                {s.url && <a className="q-ls-go" href={s.url} target="_blank" rel="noopener noreferrer">{c.open}<span aria-hidden="true">↗</span></a>}
+                <a className={s.url ? 'q-ls-go sec' : 'q-ls-go'} href={startWith(s.brief)}>{c.build}<span aria-hidden="true">→</span></a>
+              </div>
+            </div>
+          </article>
+        ))}
         {shops.map((s) => (
           <article key={s.url} className="q-ls-card q-ls-real glass spot">
-            <div className="q-ls-top">
-              <span className="q-ls-tag live">{c.live}</span>
-              <b className="q-ls-mark" aria-hidden="true">{s.name.slice(0, 1).toUpperCase()}</b>
-              <span className="q-ls-url">{s.url.replace(/^https:\/\//, '')}</span>
-            </div>
             <div className="q-ls-body">
-              <h3>{s.name}</h3>
+              <span className="q-ls-tag live">{c.live}</span>
+              <div className="q-ls-head">
+                <h3>{s.name}</h3>
+                <span className="q-ls-url">{s.url.replace(/^https:\/\//, '')}</span>
+              </div>
               <p>{s.description || (s.products ? c.products(s.products) : '')}</p>
               <a className="q-ls-go" href={s.url} target="_blank" rel="noopener noreferrer">{c.open}<span aria-hidden="true">↗</span></a>
             </div>
           </article>
         ))}
-        {samples.map((s) => (
-          <article key={s.id} className="q-ls-card glass spot">
-            <div className="q-ls-pv">
-              <StorePreview id={s.id as SampleStoreId} locale={locale} />
-              <span className="q-ls-tag">{c.sample}</span>
-            </div>
-            <div className="q-ls-body">
-              <h3>{s.name}</h3>
-              <p>{s.text}</p>
-              <a className="q-ls-go" href={startWith(s.brief)}>{c.build}<span aria-hidden="true">→</span></a>
-            </div>
-          </article>
-        ))}
       </div>
+      <p className="fine q-ls-hint">{c.scroll}</p>
       <p className="fine">{c.fine}</p>
     </>
   )

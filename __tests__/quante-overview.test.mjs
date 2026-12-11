@@ -57,8 +57,8 @@ test('free credits: a note per goal in both languages, with the real numbers', (
   assert.ok(F.freeNote('ads', 'cs').includes(String(F.freeCredits.photos)))
   if (!F.freeCredits.final.fits) assert.ok(F.freeNote('ads', 'cs').includes(String(F.freeCredits.final.cost)))
   assert.ok(!/[ěščřžů]/i.test(F.freeNote('ads', 'en')))
-  // The goal cards on the website and in /start both print it.
-  assert.ok(read('app/(site)/_components/quante/QuanteStart.tsx').includes('freeNote('))
+  // The journey steps on the overview and the goal cards in /start both print it.
+  assert.ok(read('app/(site)/_components/quante/QuanteOverview.tsx').includes('freeNote('))
   assert.ok(read('app/start/StartClient.tsx').includes('freeNote('))
 })
 
@@ -90,7 +90,7 @@ test('hero: the headline is formed from the first frame and its text is never hi
 })
 
 test('chrome only on the main headline: section titles of the Quante pages are flat', () => {
-  for (const f of ['QuanteOverview', 'QuanteStart', 'QuantePricing', 'ModulePage']) {
+  for (const f of ['QuanteOverview', 'QuantePricing', 'ModulePage', 'AgentGrid']) {
     const src = read(`app/(site)/_components/quante/${f}.tsx`)
     for (const m of src.matchAll(/<SectionTitle\b([^>]*)>/g)) {
       if (/as="h1"/.test(m[1])) continue
@@ -101,7 +101,9 @@ test('chrome only on the main headline: section titles of the Quante pages are f
 
 test('overview: sign-up is the filled button, the hero has the live field, agents strip moved to /qbox', () => {
   const src = read('app/(site)/_components/quante/QuanteOverview.tsx')
-  const start = src.indexOf('href={quanteApp.start} variant="pri"')
+  // Round 3 (owner 2026-12-11): at most one green action per screen — the hero's sign-up is glass,
+  // the brief field's „Postavit obchod“ is the one action that is picked out.
+  const start = src.indexOf('href={quanteApp.start} variant="gl"')
   const browse = src.indexOf('href="#moduly"')
   assert.ok(start > 0 && browse > start)
   assert.ok(!/href="#moduly"[^>]*variant="pri"/.test(src))
@@ -109,13 +111,20 @@ test('overview: sign-up is the filled button, the hero has the live field, agent
   assert.ok(!src.includes('AgentNumbers') && !src.includes('ParticleZone'))
   assert.ok(!existsSync(new URL('app/(site)/_components/quante/AgentNumbers.tsx', ROOT)))
   assert.ok(read('app/qbox/QboxClient.tsx').includes('<QboxAgentNumbers'))
-  // Every demo of the overview tells one store's story.
-  assert.match(src, /<ModuleCard[^>]*\bstory\b/)
+  // One walk through the modules, each demo telling one store's story (owner 2026-12-10: the
+  // modules were presented three times — cards, steps 01–06 and goal cards).
+  assert.ok(src.includes('<QuanteJourney'))
+  assert.match(src, /<ModuleVisual[^>]*\bstory\b/)
+  assert.ok(!src.includes('<ModuleCard') && !src.includes('QuanteStart') && !src.includes('id="propojeni"'))
+  assert.ok(!existsSync(new URL('app/(site)/_components/quante/QuanteStart.tsx', ROOT)))
 })
 
 test('hero field → /start opens on the filled brief', () => {
   const hp = read('app/(site)/_components/quante/HeroPrompt.tsx')
-  assert.ok(hp.includes('name="brief"') && hp.includes('name="goal"') && hp.includes('value="new"'))
+  assert.ok(hp.includes('name="brief"') && hp.includes('name="goal"') && hp.includes("'new'") && hp.includes("'scan'"))
+  // „Mám e-shop“: the store's address → Qscan through /start, or straight to the 20 agents.
+  assert.ok(hp.includes('name="url"') && hp.includes("formAction={appHref('/qgent')}"))
+  assert.equal(O.startStep({ persona: null, goal: 'scan' }, true), 2)
   assert.equal(O.asBrief('  Keramika  '), 'Keramika')
   assert.equal(O.asBrief(undefined), '')
   assert.ok(O.asBrief('x'.repeat(5000)).length <= 2000)
@@ -123,12 +132,19 @@ test('hero field → /start opens on the filled brief', () => {
   assert.ok(read('app/start/page.tsx').includes('initialBrief'))
 })
 
-test('live stores: real ones only from the public registry; samples are labelled as samples', () => {
+test('stores: HLÍNA sample next to the generated Axiom and Maison Sève, honest fine print, registry stores after', () => {
   const src = read('app/(site)/_components/quante/LiveStores.tsx')
   assert.ok(src.includes('/api/agent/v1/shops'))
-  assert.ok(src.includes('Ukázka') && src.includes('Sample'))
+  assert.ok(src.includes('https://axiom.stores.quantecode.com') && src.includes('https://maison-s-ve.stores.quantecode.com'))
+  for (const id of ['axiom', 'seve']) for (const kind of ['page', 'phone']) {
+    assert.ok(existsSync(new URL(`public/quante/stores/${id}-${kind}.webp`, ROOT)), `${id}-${kind}`)
+  }
+  assert.ok(!src.includes('mamut'))
+  // Three different worlds (owner 2026-12-11): light ceramics (the sample the modules walk through),
+  // dark tech, luxury perfume — HLÍNA is drawn and labelled a sample, never linked as a store.
+  assert.ok(src.includes('<StorePreview id="hlina"') && /id: 'hlina'[^}]*url: null/.test(src))
+  assert.ok(src.includes('Nejsou to obchody zákazníků') && src.includes('not customers’ stores'))
   assert.ok(src.includes('Živý obchod') && src.includes('Live store'))
-  assert.ok(/https:/.test(src), 'only https store links')
 })
 
 test('consent: a corner panel with a short question for phones, both answers equal', () => {

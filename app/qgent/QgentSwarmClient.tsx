@@ -12,7 +12,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import Link from 'next/link'
 import { useUser } from '@clerk/nextjs'
 import { ArrowRight, Check, ClipboardCopy, Globe, Hammer, Loader2, RotateCcw, ScanSearch, X } from 'lucide-react'
-import { PublicNav } from '@/components/public/PublicNav'
+import { QuanteTopNav } from '@/components/public/QuanteTopNav'
+import type { QuanteLang } from '@/lib/quante-lang'
 import { SiteFooter } from '@/components/SiteFooter'
 import { liquidFontVars } from '@ad/ui/liquid/fonts'
 import { LiquidStage } from '../qads/liquid/LiquidStage'
@@ -46,7 +47,7 @@ function price(n: number | null, currency: string | null) {
   return currency ? `${v} ${currency}` : v
 }
 
-export function QgentSwarmClient() {
+export function QgentSwarmClient({ locale = 'en' }: { locale?: QuanteLang } = {}) {
   const { isSignedIn, isLoaded } = useUser()
   const [mode, setMode] = useState<Mode>('review')
   const [url, setUrl] = useState('')
@@ -300,7 +301,7 @@ export function QgentSwarmClient() {
       <ParticleMode mode="app" />
       <QadsBackdrop />
       <QadsGlassLight />
-      <PublicNav />
+      <QuanteTopNav locale={locale} />
 
       <main style={{ flex: 1, padding: '0 1.25rem', width: '100%' }}>
         <header className="qz-hero">

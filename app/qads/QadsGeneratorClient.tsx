@@ -22,7 +22,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useUser } from '@clerk/nextjs'
 import { ArrowRight, AtSign, ChevronDown, Image as ImageIcon, ImagePlus, Plus, SlidersHorizontal, Video, X } from 'lucide-react'
-import { PublicNav } from '@/components/public/PublicNav'
+import { QuanteTopNav } from '@/components/public/QuanteTopNav'
+import type { QuanteLang } from '@/lib/quante-lang'
 import { SiteFooter } from '@/components/SiteFooter'
 import { QADS_STYLES, type QadsStyleId } from '@/lib/qads/styles'
 import { computeGeneratorCost, type HiggsfieldOutputKind, type VideoQuality } from '@/lib/qads/pricing'
@@ -139,7 +140,7 @@ const TIKTOKER_DRAFT_KEY = 'qads:tiktoker:v1'
 
 // ─── Component ──────────────────────────────────────────────────────
 
-export function QadsGeneratorClient() {
+export function QadsGeneratorClient({ locale = 'en' }: { locale?: QuanteLang } = {}) {
   const { isSignedIn, isLoaded } = useUser()
   const [form, setForm] = useState<FormState>(DEFAULT_FORM)
   const [uploading, setUploading] = useState(false)
@@ -588,7 +589,7 @@ export function QadsGeneratorClient() {
       {/* Qads' own studio behind the page: light, rays, glass cubes (owner 2026-12-07). */}
       <QadsBackdrop />
       <QadsGlassLight />
-      <PublicNav />
+      <QuanteTopNav locale={locale} />
 
       <main ref={mainRef} style={{ flex: 1, padding: '0 1.25rem', width: '100%' }}>
         {/* The homepage hero (owner 2026-12-09): the presenter of our own Qads ad behind the headline, the
@@ -600,23 +601,29 @@ export function QadsGeneratorClient() {
               the wordmark is decoration, the claim is the page's heading. */}
           <LiquidStage scene="hero" className="qz-stage">
             <p className="qz-word" data-liquid data-liquid-shear="0.2" aria-hidden="true">Qads</p>
-            {mode === 'ads'
-              ? <h1 className="qz-h1" data-liquid>An ad from <em>one photo.</em></h1>
-              : mode === 'plan'
-                ? <h1 className="qz-h1" data-liquid>Your next ads, <em>planned.</em></h1>
-                : <h1 className="qz-h1" data-liquid>Your product, <em>told by a creator.</em></h1>}
+            {locale === 'cs'
+              ? (mode === 'ads'
+                ? <h1 className="qz-h1" data-liquid>Reklama z <em>jedné fotky.</em></h1>
+                : mode === 'plan'
+                  ? <h1 className="qz-h1" data-liquid>Další reklamy, <em>naplánované.</em></h1>
+                  : <h1 className="qz-h1" data-liquid>Váš produkt <em>v podání tvůrce.</em></h1>)
+              : (mode === 'ads'
+                ? <h1 className="qz-h1" data-liquid>An ad from <em>one photo.</em></h1>
+                : mode === 'plan'
+                  ? <h1 className="qz-h1" data-liquid>Your next ads, <em>planned.</em></h1>
+                  : <h1 className="qz-h1" data-liquid>Your product, <em>told by a creator.</em></h1>)}
           </LiquidStage>
-          <QadsHeroSub />
+          <QadsHeroSub locale={locale} />
         </header>
 
-        <div ref={switchRef} className="qt-switch three" role="tablist" aria-label="What to make">
+        <div ref={switchRef} className="qt-switch three" role="tablist" aria-label={locale === 'cs' ? 'Co vytvořit' : 'What to make'}>
           <span className="qt-switch-glide" data-mode={mode} aria-hidden="true" />
-          <button type="button" role="tab" aria-selected={mode === 'ads'} onClick={() => switchMode('ads')}>Ad</button>
+          <button type="button" role="tab" aria-selected={mode === 'ads'} onClick={() => switchMode('ads')}>{locale === 'cs' ? 'Reklama' : 'Ad'}</button>
           <button type="button" role="tab" aria-selected={mode === 'tiktoker'} onClick={() => switchMode('tiktoker')}>
             Character
           </button>
           <button type="button" role="tab" aria-selected={mode === 'plan'} onClick={() => switchMode('plan')}>
-            Plan <span className="qt-new-badge">New</span>
+            {locale === 'cs' ? 'Plán' : 'Plan'} <span className="qt-new-badge">{locale === 'cs' ? 'Nové' : 'New'}</span>
           </button>
         </div>
 

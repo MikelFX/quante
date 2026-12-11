@@ -1,3 +1,5 @@
+import { cookies, headers } from 'next/headers'
+import { LANG_COOKIE, pickLang } from '@/lib/quante-lang'
 import { QadsGeneratorClient } from './QadsGeneratorClient'
 import { LIQUID_PROMISE_SCRIPT } from './liquid/promise'
 import { buildMetadata } from '@/lib/seo'
@@ -9,12 +11,18 @@ export const metadata = buildMetadata({
   path: '/qads',
 })
 
-export default function QadsPage() {
+export default async function QadsPage() {
   return (
     <>
       {/* Before first paint: the liquid headings will pour in, so their CSS fallback must not flash. */}
       <script dangerouslySetInnerHTML={{ __html: LIQUID_PROMISE_SCRIPT }} />
-      <QadsGeneratorClient />
+      <QadsGeneratorClient locale={await pageLocale()} />
     </>
   )
+}
+
+/** The visitor's Quante language (lib/quante-lang.ts) for the shared Quante header. */
+async function pageLocale() {
+  const [jar, head] = await Promise.all([cookies(), headers()])
+  return pickLang({ cookie: jar.get(LANG_COOKIE)?.value, acceptLanguage: head.get('accept-language') })
 }
