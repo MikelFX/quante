@@ -570,3 +570,11 @@
 @media (hover:none){
   .ad .glass:not(.nav){-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(180deg,var(--gl1),var(--gl2)),color-mix(in srgb,var(--bg) 55%,transparent)}
 }
+
+/* The Quante header on the app's tool pages (components/public/QuanteTopNav.tsx, 2026-12-10): the
+   wrapper takes no box, so the sticky nav sticks over the whole page, and it paints no background
+   of its own (the page has its studio). Below the app's announcement banner when one shows. */
+.ad.ad-bar{display:contents}
+.ad.ad-bar::before,.ad.ad-bar::after{content:none;display:none}
+.ad.ad-bar .nav{top:calc(var(--banner-h,0px) + 12px);z-index:100;font-family:var(--sans);color:var(--fg);font-size:16px;line-height:1.55}
+.ad.ad-bar .menu{z-index:99;color:var(--fg);font-family:var(--sans)}

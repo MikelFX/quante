@@ -234,10 +234,11 @@ export function destination(a: Answers): Destination {
 /**
  * The first step to show for a link like /start?persona=business&goal=ads (from the website). A
  * link that already carries the store brief (`hasBrief`) opens on it: the visitor answered the
- * question on the website, so "who are you" is not asked again (Back still leads there).
+ * question on the website, so "who are you" is not asked again (Back still leads there). The same
+ * for a store address from the hero's „Mám e-shop“ (/start?goal=scan&url=…).
  */
 export function startStep(a: Pick<Answers, 'persona' | 'goal'>, hasBrief = false): number {
-  if (hasBrief && a.goal === 'new') return 2
+  if (hasBrief && (a.goal === 'new' || a.goal === 'scan')) return 2
   if (!a.persona) return 0
   if (!a.goal) return 1
   return 2

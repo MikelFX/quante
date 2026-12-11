@@ -429,6 +429,32 @@
     "language": "Aplikace Quante je v angličtině.",
     "modulesAvailable": [
       {
+        "slug": "qscan",
+        "name": "Qscan",
+        "status": "k dispozici",
+        "what": "Zadáte adresu e-shopu nebo webu. Qscan z něj vezme produkty, ceny, fotky, videa a texty a Quante z nich postaví nový, graficky mnohem lepší obchod.",
+        "features": [
+          "Stačí adresa: Shopify, WooCommerce, Shoptet i obyčejný web. Nic neexportujete ručně.",
+          "Produkty, fotky, videa: Projde obchod a sesbírá produkty s cenami a variantami, fotky, videa, texty, barvy a písma.",
+          "Fotky u nás: Fotky a videa zkopíruje k nám, takže nový obchod funguje, i když ten starý vypnete.",
+          "Nový obchod v Quante: Ze skenu vznikne běžný obchod v Quante, který dál upravujete ve Studiu.",
+          "Hosting, nebo kód: Hotový obchod u nás hostujete měsíčně nebo ročně, nebo si stáhnete celý kód."
+        ],
+        "note": "Skenujte jen obchod, který je váš nebo jehož obsah smíte použít. Videa vložená z YouTube a Vimea se nekopírují. Sken je zdarma, postavení obchodu stojí jako běžné vygenerování.",
+        "connections": [
+          "Naskenovaný obchod postaví Quante Generate.",
+          "Úpravy po převodu uděláte v Qdit.",
+          "20 agentů Qgent projde starý e-shop a jejich přijaté návrhy dostane i ten nový."
+        ],
+        "costs": [
+          "Sken obchodu: zdarma, až 5 skenů denně",
+          "Postavení nového obchodu: 10 kreditů",
+          "Hosting: 9,99 USD měsíčně, nebo 99 USD ročně",
+          "Stažení kódu jako ZIP: 5 kreditů za obchod, další stažení zdarma"
+        ],
+        "page": "/quante/qscan"
+      },
+      {
         "slug": "generate",
         "name": "Quante Generate",
         "status": "k dispozici",
@@ -457,30 +483,28 @@
         "page": "/quante/generate"
       },
       {
-        "slug": "qscan",
-        "name": "Qscan",
+        "slug": "qdit",
+        "name": "Qdit",
         "status": "k dispozici",
-        "what": "Zadáte adresu e-shopu nebo webu. Qscan z něj vezme produkty, ceny, fotky, videa a texty a Quante z nich postaví nový, graficky mnohem lepší obchod.",
+        "what": "Ruční úpravy přímo na stránce. Kliknete na text a přepíšete ho, prvky přesunete nebo smažete. AI použijete, jen když chcete.",
         "features": [
-          "Stačí adresa: Shopify, WooCommerce, Shoptet i obyčejný web. Nic neexportujete ručně.",
-          "Produkty, fotky, videa: Projde obchod a sesbírá produkty s cenami a variantami, fotky, videa, texty, barvy a písma.",
-          "Fotky u nás: Fotky a videa zkopíruje k nám, takže nový obchod funguje, i když ten starý vypnete.",
-          "Nový obchod v Quante: Ze skenu vznikne běžný obchod v Quante, který dál upravujete ve Studiu.",
-          "Hosting, nebo kód: Hotový obchod u nás hostujete měsíčně nebo ročně, nebo si stáhnete celý kód."
+          "Klik a přepsat: Text upravíte dvojklikem přímo v živém náhledu obchodu.",
+          "Vzhled podle zařízení: Písmo, barvy, rozložení, odsazení a rámečky zvlášť pro počítač, tablet a mobil.",
+          "Přesunout, přidat, smazat: Prvky posunete výš nebo níž, přidáte tlačítko, nadpis, text nebo obrázek.",
+          "AI na vyžádání: Na vybraný prvek se můžete zeptat Quante nebo nechat AI vytvořit nový.",
+          "Nic se nerozbije zákazníkům: Úpravy se ukládají jako koncept. Zákazníci je uvidí až po kliknutí na Publikovat.",
+          "Chráněné části: Košík, pokladnu a právní stránky editor nemění, aby obchod vždy fungoval."
         ],
-        "note": "Skenujte jen obchod, který je váš nebo jehož obsah smíte použít. Videa vložená z YouTube a Vimea se nekopírují. Sken je zdarma, postavení obchodu stojí jako běžné vygenerování.",
+        "note": "Editor najdete ve Studiu u každého obchodu pod tlačítkem „Edit visually“. Funguje na počítači.",
         "connections": [
-          "Naskenovaný obchod postaví Quante Generate.",
-          "Úpravy po převodu uděláte v Qdit.",
-          "20 agentů Qgent projde starý e-shop a jejich přijaté návrhy dostane i ten nový."
+          "Upravujete obchod, který postavil Quante Generate.",
+          "Qgent vám úpravy navrhne sám."
         ],
         "costs": [
-          "Sken obchodu: zdarma, až 5 skenů denně",
-          "Postavení nového obchodu: 10 kreditů",
-          "Hosting: 9,99 USD měsíčně, nebo 99 USD ročně",
-          "Stažení kódu jako ZIP: 5 kreditů za obchod, další stažení zdarma"
+          "Ruční úpravy: zdarma",
+          "AI akce na prvku: 1 kredit, při chybě se vrací"
         ],
-        "page": "/quante/qscan"
+        "page": "/quante/qdit"
       },
       {
         "slug": "qgent",
@@ -510,30 +534,6 @@
           "Zamítnutí a vrácení změny: zdarma"
         ],
         "page": "/quante/qgent"
-      },
-      {
-        "slug": "qdit",
-        "name": "Qdit",
-        "status": "k dispozici",
-        "what": "Ruční úpravy přímo na stránce. Kliknete na text a přepíšete ho, prvky přesunete nebo smažete. AI použijete, jen když chcete.",
-        "features": [
-          "Klik a přepsat: Text upravíte dvojklikem přímo v živém náhledu obchodu.",
-          "Vzhled podle zařízení: Písmo, barvy, rozložení, odsazení a rámečky zvlášť pro počítač, tablet a mobil.",
-          "Přesunout, přidat, smazat: Prvky posunete výš nebo níž, přidáte tlačítko, nadpis, text nebo obrázek.",
-          "AI na vyžádání: Na vybraný prvek se můžete zeptat Quante nebo nechat AI vytvořit nový.",
-          "Nic se nerozbije zákazníkům: Úpravy se ukládají jako koncept. Zákazníci je uvidí až po kliknutí na Publikovat.",
-          "Chráněné části: Košík, pokladnu a právní stránky editor nemění, aby obchod vždy fungoval."
-        ],
-        "note": "Editor najdete ve Studiu u každého obchodu pod tlačítkem „Edit visually“. Funguje na počítači.",
-        "connections": [
-          "Upravujete obchod, který postavil Quante Generate.",
-          "Qgent vám úpravy navrhne sám."
-        ],
-        "costs": [
-          "Ruční úpravy: zdarma",
-          "AI akce na prvku: 1 kredit, při chybě se vrací"
-        ],
-        "page": "/quante/qdit"
       },
       {
         "slug": "qads",
@@ -687,17 +687,17 @@
       {
         "key": "quante-moduly",
         "page": "/quante",
-        "title": "Moduly Quante"
-      },
-      {
-        "key": "quante-propojeni",
-        "page": "/quante",
-        "title": "Jak moduly Quante navazují"
+        "title": "Moduly Quante krok za krokem: Qscan, Generate, Qdit, Qgent, Qads, Qails"
       },
       {
         "key": "quante-cenik",
         "page": "/quante",
-        "title": "Ceník Quante: kredity, hosting, Agency"
+        "title": "Ceník Quante: kredity, hosting, Agency, kalkulačka"
+      },
+      {
+        "key": "quante-obchody",
+        "page": "/quante",
+        "title": "Obchody vygenerované v Quante: Axiom a Mamut"
       }
     ],
     "pages": [
@@ -732,24 +732,24 @@
         "title": "Quante: přehled modulů"
       },
       {
-        "key": "quante/generate",
-        "path": "/quante/generate",
-        "title": "Quante Generate"
-      },
-      {
         "key": "quante/qscan",
         "path": "/quante/qscan",
         "title": "Qscan"
       },
       {
-        "key": "quante/qgent",
-        "path": "/quante/qgent",
-        "title": "Qgent"
+        "key": "quante/generate",
+        "path": "/quante/generate",
+        "title": "Quante Generate"
       },
       {
         "key": "quante/qdit",
         "path": "/quante/qdit",
         "title": "Qdit"
+      },
+      {
+        "key": "quante/qgent",
+        "path": "/quante/qgent",
+        "title": "Qgent"
       },
       {
         "key": "quante/qads",

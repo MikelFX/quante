@@ -7,6 +7,7 @@ import { domainProvider } from '@/lib/site-config'
 import { isSiteRoute } from '@/lib/site-routes'
 import { CREDIT_PROMO, isCreditPromoActive } from '@/lib/credit-packs'
 import { PromoCountdown } from '@/components/promo/PromoCountdown'
+import { useToolLang } from '@/components/useToolLang'
 
 // While the holiday credit offer runs the bar announces it (own dismiss key, so closing the
 // domains news doesn't hide it); afterwards it goes back to the domains news.
@@ -18,6 +19,8 @@ export function AnnouncementBanner() {
   const [visible, setVisible] = useState(false)
   const [promo, setPromo] = useState(false)
   const pathname = usePathname()
+  // The Quante tool pages speak the visitor's language (lib/quante-lang.ts); the rest of the app is English.
+  const cs = useToolLang(pathname ?? '/') === 'cs'
   const key = promo ? PROMO_KEY : DOMAINS_KEY
 
   useEffect(() => {
@@ -60,10 +63,10 @@ export function AnnouncementBanner() {
     >
       {promo ? (
         <>
-          <span className="ann-promo">+{CREDIT_PROMO.percent} % credits</span>
-          <span className="ann-long">Holiday offer on every credit pack, same price ·</span>
-          <PromoCountdown endsAt={CREDIT_PROMO.endsAt} locale="en" className="ann-count" />
-          <Link href="/billing" className="ann-cta">Buy credits →</Link>
+          <span className="ann-promo">+{CREDIT_PROMO.percent} % {cs ? 'kreditů' : 'credits'}</span>
+          <span className="ann-long">{cs ? 'Vánoční akce na každý balíček kreditů, cena stejná ·' : 'Holiday offer on every credit pack, same price ·'}</span>
+          <PromoCountdown endsAt={CREDIT_PROMO.endsAt} locale={cs ? 'cs' : 'en'} className="ann-count" />
+          <Link href="/billing" className="ann-cta">{cs ? 'Koupit →' : 'Buy credits →'}</Link>
         </>
       ) : (<>
       <span className="ann-new" style={{ fontFamily: 'var(--q-mono)', fontSize: 10.5, letterSpacing: '.09em', color: 'var(--q-acc-text)', marginRight: 6 }}>

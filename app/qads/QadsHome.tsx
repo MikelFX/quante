@@ -23,12 +23,14 @@ export function QadsHeroPhoto() {
 }
 
 /** "Seedance 2.5, Wan 3.0, Higgsfield, Qwen Image 3 and Claude in one place." */
-export function QadsHeroSub() {
+export function QadsHeroSub({ locale = 'en' }: { locale?: 'cs' | 'en' }) {
   const names = [...QADS_MODEL_HEADLINE]
   const last = names.pop()
   return (
     <p className="qh-sub">
-      {names.join(', ')} and {last} in one place. Add a product photo and get a finished ad, with voice and captions, in minutes.
+      {locale === 'cs'
+        ? `${names.join(', ')} a ${last} na jednom místě. Přidejte fotku produktu a za pár minut máte hotovou reklamu s hlasem a titulky.`
+        : `${names.join(', ')} and ${last} in one place. Add a product photo and get a finished ad, with voice and captions, in minutes.`}
     </p>
   )
 }

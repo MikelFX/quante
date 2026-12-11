@@ -15,9 +15,10 @@ export interface NavLink {
  * Floating glass navigation pill with a scroll-progress line (CSS scroll timeline), theme
  * switch, and a full-screen menu below 1080 px. Escape closes the menu and returns focus.
  */
-export function FloatingNav({ links, cta, homeHref = '/', actions, logo, extra, menuLead, label = 'Hlavní menu' }: {
+export function FloatingNav({ links, cta, homeHref = '/', actions, logo, extra, menuLead, label = 'Hlavní menu', toolsInMenu = false, toolsLabel = 'Nastavení' }: {
   links: NavLink[]
-  cta: { href: string; label: string }
+  /** `variant: 'gl'` keeps the bar's call to action clear glass (the Quante pages: one accent per screen). */
+  cta: { href: string; label: string; variant?: 'pri' | 'gl' }
   homeHref?: string
   actions?: ReactNode
   /** Replaces the AssetraDigital logo (e.g. the Quante pages). */
@@ -27,6 +28,10 @@ export function FloatingNav({ links, cta, homeHref = '/', actions, logo, extra, 
   /** Rendered first in the full-screen mobile menu; gets a close callback. */
   menuLead?: (close: () => void) => ReactNode
   label?: string
+  /** On phones the language / motion / theme switches move from the bar into the menu (`.nav-tm`),
+   *  so the bar keeps the logo with its wordmark (the Quante pages, owner 2026-12-11). */
+  toolsInMenu?: boolean
+  toolsLabel?: string
 }) {
   const [open, setOpen] = useState(false)
   const burger = useRef<HTMLButtonElement>(null)
@@ -49,13 +54,13 @@ export function FloatingNav({ links, cta, homeHref = '/', actions, logo, extra, 
 
   return (
     <div data-menu={open ? 'open' : 'closed'} style={{ display: 'contents' }}>
-      <header className="nav glass">
+      <header className={toolsInMenu ? 'nav glass nav-tm' : 'nav glass'}>
         {logo ?? <Logo href={homeHref} />}
         <nav className="links" aria-label={label}>
           {links.map((l) => <SmartLink key={l.href} href={l.href}>{l.label}</SmartLink>)}
           {extra}
         </nav>
-        <Button href={cta.href} variant="pri" beam>{cta.label}</Button>
+        <Button href={cta.href} variant={cta.variant ?? 'pri'} beam={(cta.variant ?? 'pri') === 'pri'}>{cta.label}</Button>
         {actions}
         <ThemeToggle />
         <button ref={burger} className="ib mb" type="button" aria-label="Menu" aria-expanded={open} aria-controls="ad-menu" onClick={() => setOpen((o) => !o)}>
@@ -72,6 +77,12 @@ export function FloatingNav({ links, cta, homeHref = '/', actions, logo, extra, 
           </SmartLink>
         ))}
         <Button href={cta.href} variant="pri" arrow onClick={close}>{cta.label}</Button>
+        {toolsInMenu && (
+          <div className="menu-tools" role="group" aria-label={toolsLabel}>
+            {actions}
+            <ThemeToggle />
+          </div>
+        )}
       </div>
     </div>
   )

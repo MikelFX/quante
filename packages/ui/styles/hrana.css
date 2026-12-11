@@ -819,3 +819,66 @@
   .ad.hr .mod-stage .br-ph.l, .ad.hr .mod-stage .br-ph.r { --ph: min(29vw, 170px); }
 }
 @media (pointer: coarse) { .ad.hr input, .ad.hr textarea, .ad.hr select { font-size: max(16px, 1em); } }
+
+/* Quante overview (CLAUDE.md §13zm): the hero's two doors, the walk's rail, the calculator,
+   the store showcase and the 20 agent tiles wear the edge too — square, chip glass */
+.ad.hr :is(.q-hp-modes, .q-hp-modes button, .q-hp-try button, .q-ls-traits li, .qj-k em, .qa20-src, .pc-goals button) { border-radius: 0; }
+.ad.hr :is(.q-hp-try button, .q-ls-traits li, .qj-k em, .qa20-src) {
+  border-color: transparent; background: var(--gz-chip); box-shadow: var(--gz-chip-in);
+}
+.ad.hr .q-hp-modes { background: var(--gz-chip); box-shadow: var(--gz-chip-in); border-color: transparent; }
+/* the label over a store's screenshot lies on a bright picture full of words: nothing shows through it */
+.ad.hr .q-ls-tag:not(.live) { background: var(--gz-opaque); color: var(--fg); }
+.ad.hr .qj-token { background: var(--gz-opaque); border-color: var(--gz-rim); }
+
+/* Quante pages, third review (owner 2026-12-11: „Skleněná hrana a zelená jsou všude, takže nic
+   nevyčnívá“). The 45° cut and its corner light only where one decides — the hero, the 190 pack and
+   the closing call to action (`.hr-edge`); every other pane is plain glass. One green action a
+   screen: what used to be green for show (tags, ribbons, the bar's button, the picked door) is
+   neutral. */
+.ad.hr .ad-q :is(.glass, .btn, .q-hp):not(.nav):not(.hr-edge) { --c: 0px; --fn: 0px; --fa-g: 0px; --fa-w: 0px; --sl: 0px; }
+/* …and the bar is a plain pane on the Quante pages (no facet in its corner). */
+.ad.hr .ad-q .nav::before {
+  background:
+    linear-gradient(90deg, var(--gz-lo), var(--gz-rim) 50%, var(--gz-hi) 92%, var(--gz-rim)) left bottom / 100% 1px no-repeat,
+    linear-gradient(180deg, var(--gz-top), transparent 60%),
+    linear-gradient(var(--gz-bar), var(--gz-bar));
+}
+.ad.hr .ad-q .hero .q-hp { --c: 0px; --fn: 0px; --fa-g: 0px; --fa-w: 0px; }
+.ad.hr .ad-q .hr-edge.plan { --c: var(--cut); --fn: clamp(34px, 23%, 190px); }
+.ad.hr .ad-q :is(.q-new b, .pz-bar-tag, .pz-ribbon, .pz-save) {
+  color: var(--fg); background: var(--gz-chip); box-shadow: var(--gz-chip-in);
+}
+.ad.hr .ad-q .q-hp-modes button[aria-selected="true"] { background: var(--fg); color: var(--bg); }
+.ad.hr .ad-q :is(.q-ls-go, .pc-go, .q-new span) { color: var(--fg); }
+.ad.hr .ad-q :is(.q-ls-go, .pc-go) { text-decoration: underline; text-decoration-color: var(--gz-rim); text-underline-offset: 4px; }
+.ad.hr .ad-q .pz-chip-ok { color: var(--fg); }
+.ad.hr .ad-q [data-pack][data-picked] { outline-color: var(--fg); }
+.ad.hr .ad-q .q-br { border-color: var(--gz-rim); }
+
+/* the bar on phones: the logo keeps its wordmark, the switches live in the menu */
+.ad.hr .menu-tools { display: none; }
+@media (max-width: 760px) {
+  .ad.hr .nav.nav-tm > :is(.q-lang, .ib:not(.mb)) { display: none; }
+  .ad.hr .nav.nav-tm .logo .wm { display: inline; }
+  .ad.hr .menu .menu-tools { display: flex; gap: 10px; margin-top: 8px; }
+}
+
+/* Round 3 (2026-12-11), point 6: on a phone the brief field is in the first screen even with the
+   offer strip and the one-row cookie panel — heading, lead, the field, then the buttons and chips. */
+@media (max-width: 640px) {
+  .ad.hr .q-hero .hin { display: flex; flex-direction: column; padding-top: 22px; }
+  .ad.hr .q-hero .q-hero-l { display: contents; }
+  .ad.hr .q-hero :is(.lbl, .q-new, .q-hp-bar) { display: none; }
+  .ad.hr .q-hero .h1 { order: 1; font-size: clamp(38px, 11vw, 52px); }
+  .ad.hr .q-hero .lead { order: 2; margin-top: 12px; font-size: 15px; }
+  .ad.hr .q-hero .q-hp { order: 3; margin: 16px 0 0; }
+  .ad.hr .q-hero .ctas { order: 4; }
+  .ad.hr .q-hero .checks { order: 5; }
+  .ad.hr .pz-bar { padding: 6px 8px 0; }
+  .ad.hr .pz-bar-in { flex-wrap: nowrap; padding: 6px 44px 6px 10px; gap: 8px; font-size: 12px; }
+  .ad.hr .pz-bar-tag { margin-right: 0; padding: 5px 8px; font-size: 11px; }
+  .ad.hr .pz-bar-cta { display: none; }
+  .ad.hr .pz-bar-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ad.hr .pz-bar-x { top: 50%; transform: translateY(-50%); width: 40px; height: 40px; }
+}

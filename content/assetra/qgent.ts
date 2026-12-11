@@ -26,9 +26,9 @@ export const QGENT_SECTIONS = {
   postup: { page: '/web-eshop', id: 'postup', title: 'Jak probíhá spolupráce na webu nebo e-shopu' },
   prace: { page: '/web-eshop', id: 'prace', title: 'Ukázka práce: návrh e-shopu Harwo' },
   quante: { page: '/web-eshop', id: 'quante', title: 'Quante na stránce Web & Eshop' },
-  'quante-moduly': { page: '/quante', id: 'moduly', title: 'Moduly Quante' },
-  'quante-propojeni': { page: '/quante', id: 'propojeni', title: 'Jak moduly Quante navazují' },
-  'quante-cenik': { page: '/quante', id: 'cenik', title: 'Ceník Quante: kredity, hosting, Agency' },
+  'quante-moduly': { page: '/quante', id: 'moduly', title: 'Moduly Quante krok za krokem: Qscan, Generate, Qdit, Qgent, Qads, Qails' },
+  'quante-cenik': { page: '/quante', id: 'cenik', title: 'Ceník Quante: kredity, hosting, Agency, kalkulačka' },
+  'quante-obchody': { page: '/quante', id: 'obchody', title: 'Obchody vygenerované v Quante: Axiom a Mamut' },
 } as const
 export type QgentSection = keyof typeof QGENT_SECTIONS
 

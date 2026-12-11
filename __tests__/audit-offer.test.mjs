@@ -113,3 +113,10 @@ test('audit-offer.css: every rule under .ad, keyframes prefixed ad-au-, no hex c
   const hexes = new Set(css.match(/#[0-9a-f]{3,8}\b/gi) ?? [])
   assert.deepEqual([...hexes].filter((h) => h.toLowerCase() !== '#f0a73a'), [])
 })
+
+test('the panel never opens by itself, on a computer either (owner 2026-12-10)', () => {
+  const src = readFileSync(new URL('../app/(site)/_components/audit/AuditOffer.tsx', import.meta.url), 'utf8')
+  const show = src.slice(src.indexOf('const show = () =>'), src.indexOf('const schedule ='))
+  assert.match(show, /'teaser'/)
+  assert.doesNotMatch(show, /'open'/)
+})

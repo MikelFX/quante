@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import Script from 'next/script'
 import { usePathname } from 'next/navigation'
+import { useToolLang } from '@/components/useToolLang'
 import {
   CONSENT_CHANGED_EVENT,
   CONSENT_KEY,
@@ -44,6 +45,7 @@ function readConsentRaw(): string | null {
 
 export function MarketingConsent() {
   const pathname = usePathname() ?? '/'
+  const toolLang = useToolLang(pathname)
   const host = useHost()
   const raw = useSyncExternalStore(subscribeConsent, readConsentRaw, () => null)
   const stored = parseConsent(raw)
@@ -66,7 +68,7 @@ export function MarketingConsent() {
   }
 
   const open = reopened || !stored
-  const t = consentCopy(pathname)
+  const t = consentCopy(pathname, toolLang)
   return (
     <>
       {stored?.marketing && (
@@ -76,12 +78,15 @@ export function MarketingConsent() {
         <div role="dialog" aria-label={t.label} className="q-cc">
           <p className="q-cc-text">
             <span className="q-cc-long">{t.text}</span>
-            <span className="q-cc-short">{t.short}</span>{' '}
-            <a href="/cookies">{t.more}</a>
+            {/* phones: one row (owner 2026-12-11) — the question is the link to the whole text */}
+            <a className="q-cc-short" href="/cookies">{t.short}</a>{' '}
+            <a className="q-cc-long" href="/cookies">{t.more}</a>
           </p>
           <div className="q-cc-btns">
             <button type="button" onClick={() => choose(false)} className="q-cc-btn">{t.reject}</button>
-            <button type="button" onClick={() => choose(true)} className="q-cc-btn q-cc-yes">{t.accept}</button>
+            <button type="button" onClick={() => choose(true)} className="q-cc-btn q-cc-yes" aria-label={t.accept}>
+              <span className="q-cc-long">{t.accept}</span><span className="q-cc-short" aria-hidden="true">{t.acceptShort}</span>
+            </button>
           </div>
         </div>
       )}
