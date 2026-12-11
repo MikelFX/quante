@@ -1,6 +1,6 @@
-// The product-name band under the homepage hero (2026-12-11): one moving track only. A second,
-// masked "lit" track with its own animation drifted apart from the first on phones, so every name
-// was drawn twice; touch screens must not pause the band on a sticky :hover.
+// The product-name band under the homepage hero (2026-12-11): the base track and the masked "lit"
+// copy run their own animations and drifted apart on phones (every name drawn twice), so BandSync
+// keeps the lit copy on the base clock; touch screens must not pause the band on a sticky :hover.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -9,10 +9,17 @@ const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8')
 const tsx = read('app/(site)/_components/ai/ProductNames.tsx')
 const css = read('app/(site)/site.css')
 
-test('one animated track, no second lit copy', () => {
-  assert.equal((tsx.match(/className="nw-track"/g) || []).length, 1)
-  assert.equal((tsx.match(/nw-lane/g) || []).length, 1)
-  assert.ok(!/nw-lit/.test(tsx) && !/nw-lit/.test(css), 'no nw-lit layer')
+const sync = read('app/(site)/_components/ai/BandSync.tsx')
+
+test('the lit copy follows the base track', () => {
+  assert.match(tsx, /nw-lane nw-lit/)
+  assert.match(tsx, /<BandSync \/>/)
+  assert.match(sync, /^'use client'/)
+  // base = first track, lit = second; the lit one gets the base one's time
+  assert.match(sync, /tracks\[0\]\.getAnimations\(\)\[0\]/)
+  assert.match(sync, /b\.currentTime = ta/)
+  assert.match(sync, /IntersectionObserver/)
+  assert.match(sync, /clearInterval/)
 })
 
 test('hover pauses the band only where there is a real hover', () => {

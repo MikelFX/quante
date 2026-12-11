@@ -2,12 +2,15 @@ import type { CSSProperties, ReactNode } from 'react'
 import { InView } from '@ad/ui'
 import { aiProductNames } from '@/content/assetra/ai'
 import { productNameFontVars } from './product-name-fonts'
+import { BandSync } from './BandSync'
 
 /**
  * The products we have built, as names only, each in its own typeface (owner, 2026-12-04), right
- * under the hero: a band through which the names slowly ride in from the side. ONE moving track
- * (2026-12-11): a second, masked "lit" copy of the track used to run its own animation on top, and
- * on phones (iOS Safari) the two drifted apart, so every name was drawn twice, offset. Pointing at a name stops the band and plays that product's own little
+ * under the hero: a glass band through which the names slowly ride in from the side, lighting up
+ * as they pass the middle (a second, masked "lit" copy of the track). The two tracks run their own
+ * CSS animations, and Safari on phones lets them drift apart when the band is paused off screen —
+ * every name was drawn twice, offset (2026-12-11) — so `BandSync` keeps the lit copy on the base
+ * track's clock. Pointing at a name stops the band and plays that product's own little
  * scene (owner, 2026-12-04): BRANKA turns Quante green letter by letter, the tail of the Q in Qads
  * runs under the word and back, Kapsa drops tiny gold coins, El. Sklad gets packed into a box (and
  * unpacked on leaving), QuanteCode types lines of code, Qails sends little e-mails, a magnifier
@@ -77,11 +80,11 @@ function art(font: Font, name: string): ReactNode {
 
 export function ProductNames() {
   const { label, items } = aiProductNames
-  const track = (
+  const track = (lit: boolean) => (
     <ul className="nw-track">
       {Array.from({ length: RUNS }, (_, run) =>
         items.map((p) => {
-          const real = run === 0
+          const real = !lit && run === 0
           const external = /^https?:\/\//.test(p.href)
           return (
             <li key={`${run}-${p.name}`} className={real ? undefined : 'nw-dup'} aria-hidden={real ? undefined : true}>
@@ -107,7 +110,9 @@ export function ProductNames() {
         <span className="nw-c" aria-hidden="true">{String(items.length).padStart(2, '0')}</span>
       </div>
       <div className="nw-band rv">
-        <div className="nw-lane">{track}</div>
+        <div className="nw-lane">{track(false)}</div>
+        <div className="nw-lane nw-lit" aria-hidden="true">{track(true)}</div>
+        <BandSync />
       </div>
     </InView>
   )
