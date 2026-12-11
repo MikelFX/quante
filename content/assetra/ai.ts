@@ -78,24 +78,33 @@ export const aiAudience = {
   ] satisfies { kind: Object3DKind; title: string; text: string }[],
 }
 
+/**
+ * The ideas list is also the way into an inquiry (owner 2026-12-11): every idea opens the savings
+ * calculator (`IdeasCalc.tsx`, maths in `lib/assetra/ideas.ts`) and sends the visitor to the lead
+ * form with the idea and the result filled in. `save` = the share of today's time the AI usually
+ * takes over — an honest ESTIMATE for the calculator, shown as such, never a promise. `hours` is
+ * only the starting value of the hours field.
+ */
 export const aiIdeas = {
   label: 'Nápady',
   title: 'Co firmy chtějí nejčastěji',
-  sub: 'Pro inspiraci. Když tu svůj nápad nevidíte, napište nám ho: zkusíme zautomatizovat cokoliv, co nám zadáte.',
+  sub: 'Klikněte na nápad a spočítejte si, kolik hodin by vám mohl ušetřit. Když tu ten svůj nevidíte, napište nám ho: zkusíme zautomatizovat cokoliv, co nám zadáte.',
   items: [
-    'Odpovědi na dotazy zákazníků 24/7',
-    'Vytěžení faktur a objednávek',
-    'Chat nad firemními dokumenty',
-    'Návrhy nabídek a e-mailů',
-    'Třídění a kvalifikace poptávek',
-    'Popisky produktů do e-shopu',
-    'Shrnutí schůzek a hovorů',
-    'Reporty z prodejních dat',
-    'Překlady a lokalizace',
-    'Reklamní videa a fotky',
-    'Kontrola smluv a dokumentů',
-    'Interní asistent pro zaměstnance',
-  ],
+    { title: 'Odpovědi na dotazy zákazníků 24/7', what: 'Asistent odpoví na běžné dotazy z webu, e-mailu nebo chatu a složité předá člověku.', task: 'odpovídání na dotazy zákazníků', hours: 10, save: [40, 60] },
+    { title: 'Vytěžení faktur a objednávek', what: 'AI přečte faktury a objednávky z e-mailu či PDF a údaje zapíše do vašeho systému.', task: 'přepisování faktur a objednávek', hours: 8, save: [60, 80] },
+    { title: 'Chat nad firemními dokumenty', what: 'Zeptáte se vlastními slovy a dostanete odpověď s odkazem na konkrétní dokument.', task: 'hledání v dokumentech a směrnicích', hours: 4, save: [20, 40] },
+    { title: 'Návrhy nabídek a e-mailů', what: 'AI připraví první verzi nabídky nebo odpovědi podle vašich podkladů a ceníku.', task: 'psaní nabídek a e-mailů', hours: 6, save: [30, 50] },
+    { title: 'Třídění a kvalifikace poptávek', what: 'Každá poptávka dostane štítek, prioritu a shrnutí a jde rovnou správnému člověku.', task: 'třídění a čtení poptávek', hours: 5, save: [50, 70] },
+    { title: 'Popisky produktů do e-shopu', what: 'Z parametrů a fotek vzniknou popisky ve vašem tónu, připravené ke kontrole.', task: 'psaní popisků produktů', hours: 6, save: [60, 80] },
+    { title: 'Shrnutí schůzek a hovorů', what: 'Ze záznamu vznikne zápis s úkoly a termíny, který odejde všem účastníkům.', task: 'psaní zápisů ze schůzek', hours: 3, save: [50, 70] },
+    { title: 'Reporty z prodejních dat', what: 'Report se sestaví sám z vašich dat a AI k němu napíše, co se změnilo a proč.', task: 'skládání reportů', hours: 4, save: [50, 70] },
+    { title: 'Překlady a lokalizace', what: 'Texty, produkty a dokumenty přeložené s vaším slovníkem pojmů, člověk je jen zkontroluje.', task: 'překlady', hours: 5, save: [50, 70] },
+    { title: 'Reklamní videa a fotky', what: 'Z fotky produktu vzniknou reklamní fotky a krátká videa pro sociální sítě.', task: 'přípravu reklamních fotek a videí', hours: 6, save: [40, 60] },
+    { title: 'Kontrola smluv a dokumentů', what: 'AI projde smlouvu, označí rizika a chybějící body a navrhne úpravy.', task: 'čtení a kontrolu smluv', hours: 4, save: [30, 50] },
+    { title: 'Interní asistent pro zaměstnance', what: 'Zaměstnanci se zeptají na postupy, systémy a pravidla a nemusí shánět kolegu.', task: 'odpovídání na interní dotazy', hours: 3, save: [20, 40] },
+  ] satisfies { title: string; what: string; task: string; hours: number; save: [number, number] }[],
+  /** „Váš nápad“: the visitor describes it; the estimate is the widest, most careful range. */
+  own: { title: 'Váš nápad', what: 'Napište, co by AI měla dělat. Spočítáme to s vámi na konzultaci zdarma.', task: 'tuhle práci', hours: 5, save: [20, 50] as [number, number] },
 }
 
 /**

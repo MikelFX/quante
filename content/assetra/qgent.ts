@@ -86,7 +86,8 @@ export function buildQgentKnowledge() {
       what: aiHero.lead,
       services: aiServices.items.map((s) => ({ name: s.title, what: s.text, includes: s.features })),
       forWhom: aiAudience.items.map((a) => `${a.title}: ${a.text}`),
-      commonIdeas: aiIdeas.items,
+      commonIdeas: aiIdeas.items.map((i) => `${i.title}: ${i.what}`),
+      ideasCalculator: 'U každého nápadu na hlavní stránce (sekce Nápady) je kalkulačka: návštěvník zadá hodiny týdně a počet lidí a uvidí odhad ušetřených hodin za měsíc; výsledek pošle s poptávkou.',
       ownProducts: aiBuilt.items.map((b) => `${b.title}: ${b.text}`),
       branka: {
         what: `${aiBranka.title}: ${aiBranka.kicker}. ${aiBranka.lead}`,

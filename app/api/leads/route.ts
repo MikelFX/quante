@@ -10,7 +10,7 @@
 import { createHash } from 'node:crypto'
 import { NextResponse } from 'next/server'
 import { isBot } from '@/lib/assetra/bot'
-import { checkLead, leadEmailHtml, leadSubject } from '@/lib/assetra/lead'
+import { checkLead, leadEmailHtml, leadSource, leadSubject } from '@/lib/assetra/lead'
 import { isValidEmail, sendEmail } from '@/lib/email-templates'
 import { getClientIp, rateLimit } from '@/lib/rate-limit'
 import { supabaseAdmin } from '@/lib/supabase/admin'
@@ -67,8 +67,8 @@ export async function POST(request: Request) {
   const { data, error } = await supabaseAdmin
     .from('leads')
     .insert({
-      // Prefilled by Qgent after the visitor confirmed it (they still submit the form themselves).
-      source: (body as { via?: unknown } | null)?.via === 'qgent' ? 'qgent' : 'web',
+      // Prefilled by Qgent or the ideas calculator (the visitor still submits the form themselves).
+      source: leadSource((body as { via?: unknown } | null)?.via),
       name: lead.jmeno,
       contact: lead.kontakt,
       need: lead.potreba,
