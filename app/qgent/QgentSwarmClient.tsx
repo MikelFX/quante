@@ -27,6 +27,7 @@ import { buildProjectUrl, decidePollAction, isJobStuck, phaseToStatusText, type 
 import { SwarmStage, type StagePage } from './SwarmStage'
 import { BuildStage, type BuildInfo } from './BuildStage'
 import { AgentDot } from './AgentCursor'
+import { ChatGptAdsPanel } from './ChatGptAdsPanel'
 import '../qads/qads.css'
 import '../qads/qads-liquid.css'
 import '../qscan/qscan.css'
@@ -68,6 +69,8 @@ export function QgentSwarmClient({ locale = 'en' }: { locale?: QuanteLang } = {}
   const [selected, setSelected] = useState<string | null>(null)
   const [filter, setFilter] = useState<'all' | 'open' | 'yes'>('all')
   const [copied, setCopied] = useState(false)
+  // ChatGPT Ads readiness (free, runs next to the review): the address and a counter that restarts it
+  const [adsCheck, setAdsCheck] = useState<{ url: string; run: number }>({ url: '', run: 0 })
 
   // build
   const [info, setInfo] = useState<BuildInfo | null>(null)
@@ -131,6 +134,7 @@ export function QgentSwarmClient({ locale = 'en' }: { locale?: QuanteLang } = {}
     setSelected(null); setBuilt(null); setInfo(null)
     setPhase('reviewing')
     setStatusText('Scanning page…')
+    setAdsCheck((c) => ({ url, run: c.run + 1 }))
     toStage()
     try {
       const res = await fetch('/api/qgent/swarm', {
@@ -287,7 +291,7 @@ export function QgentSwarmClient({ locale = 'en' }: { locale?: QuanteLang } = {}
 
   const reset = () => {
     abortRef.current?.abort()
-    setPhase('idle'); setPage(null); setFindings([]); setRevealed(new Set()); setInfo(null); setBuilt(null); setError(null)
+    setPhase('idle'); setAdsCheck({ url: '', run: 0 }); setPage(null); setFindings([]); setRevealed(new Set()); setInfo(null); setBuilt(null); setError(null)
   }
 
   const reviewCost = agency ? 'included' : `${CREDIT_COSTS.qgent_swarm} cr`
@@ -417,6 +421,7 @@ export function QgentSwarmClient({ locale = 'en' }: { locale?: QuanteLang } = {}
               </aside>
             </div>
           )}
+          {showReview && <ChatGptAdsPanel key={adsCheck.run} url={adsCheck.url} run={adsCheck.run} locale={locale} />}
 
           {showBuild && (
             <>
