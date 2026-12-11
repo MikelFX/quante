@@ -682,6 +682,13 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 - „Probrat projekt“ (`PackageCta.tsx`) scrolls to the lead form and only fills it: `pickNeed()` (`qgent/prefill.ts`, event `lead:pick-need`) picks the package's `need` (must be in `LEAD_NEEDS`) and starts the message unless the visitor already wrote one. Nothing is sent.
 - The website is Czech only (no English AssetraDigital pages; `/en` is Quante). The Qgent knowledge (`ai.pricing`, rerun `npm run qgent:knowledge` after a change), the agent Markdown page and the catalog (`ai-solutions.price.indicative`) carry the same packages. Styles `.ad .ai-pk` in site.css + the price size in hrana.css. Tested in `__tests__/assetra-packages.test.mjs`.
 
+## 13zo. AI ideas → inquiry + savings calculator (2026-12-11)
+
+- Owner: „Seznam nápadů proměnit v klikací poptávku… kalkulačka úspory hodin“. On assetradigital.agency/ (section `#napady`) every one of the 12 ideas and „Váš nápad“ is a button (`IdeasCalc.tsx`) that opens one calculator pane next to the list (under it on phones): hours a week for one person, people, optional Kč/hour → hours a month saved, working days, Kč. Maths + the hand-off text are pure in `lib/assetra/ideas.ts` (hours × people × 52/12 × share).
+- Each idea's `save: [lo, hi]` (`content/assetra/ai.ts`) is an ESTIMATE of the share of time AI usually takes over, printed as such („Odhad, ne slib“), never above 80 % (test). Never type a price or deadline for our AI work there.
+- „Poslat poptávku s tímto nápadem“ sends nothing itself: `offerPrefill({ potreba: 'AI řešení', zprava, via: 'napad' })` fills the existing lead form in #kontakt; the visitor adds a contact and submits → `POST /api/leads`, stored with `source = 'napad'` (`leadSource()`). No new channel.
+- The website is Czech only (no /en for AssetraDigital), so the calculator is Czech. Picked idea = accent edge; the one filled accent in the section is the send button. Styles at the end of `hrana.css` (`.ix-*`). Tested in `__tests__/assetra-ideas.test.mjs`.
+
 ## 14. Security & guardrails
 
 - All Claude calls server-side; API key never reaches the client.

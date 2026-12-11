@@ -1,5 +1,5 @@
-// Hand-off from the Qgent panel to the homepage lead form. Used only after the visitor clicked
-// „Vyplnit formulář“ in the panel. The form may not be mounted yet (another page), so the values
+// Hand-off to the homepage lead form — from the Qgent panel (after the visitor clicked „Vyplnit
+// formulář“) or from the ideas calculator („Poslat poptávku s tímto nápadem“, via 'napad'). The form may not be mounted yet (another page), so the values
 // also wait in sessionStorage until <LeadForm> picks them up. Nothing is sent anywhere — the
 // visitor still submits the form themselves.
 
@@ -10,6 +10,10 @@ export interface LeadPrefill {
   jmeno: string
   kontakt: string
   potreba: string
+  /** The message field (ideas calculator: the idea + the estimate). */
+  zprava?: string
+  /** Who filled it in; the lead is stored with this source. Default 'qgent'. */
+  via?: 'qgent' | 'napad'
 }
 
 export function offerPrefill(p: LeadPrefill) {
@@ -26,7 +30,13 @@ export function takePrefill(): LeadPrefill | null {
     if (!raw) return null
     sessionStorage.removeItem(KEY)
     const v = JSON.parse(raw) as Partial<LeadPrefill>
-    return { jmeno: String(v.jmeno ?? ''), kontakt: String(v.kontakt ?? ''), potreba: String(v.potreba ?? '') }
+    return {
+      jmeno: String(v.jmeno ?? ''),
+      kontakt: String(v.kontakt ?? ''),
+      potreba: String(v.potreba ?? ''),
+      zprava: String(v.zprava ?? '').slice(0, 4000),
+      via: v.via === 'napad' ? 'napad' : 'qgent',
+    }
   } catch {
     return null
   }

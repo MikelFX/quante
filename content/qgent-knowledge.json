@@ -85,19 +85,20 @@
       "Jednotlivci: Máte nápad na aplikaci nebo nástroj? Probereme ho a postavíme."
     ],
     "commonIdeas": [
-      "Odpovědi na dotazy zákazníků 24/7",
-      "Vytěžení faktur a objednávek",
-      "Chat nad firemními dokumenty",
-      "Návrhy nabídek a e-mailů",
-      "Třídění a kvalifikace poptávek",
-      "Popisky produktů do e-shopu",
-      "Shrnutí schůzek a hovorů",
-      "Reporty z prodejních dat",
-      "Překlady a lokalizace",
-      "Reklamní videa a fotky",
-      "Kontrola smluv a dokumentů",
-      "Interní asistent pro zaměstnance"
+      "Odpovědi na dotazy zákazníků 24/7: Asistent odpoví na běžné dotazy z webu, e-mailu nebo chatu a složité předá člověku.",
+      "Vytěžení faktur a objednávek: AI přečte faktury a objednávky z e-mailu či PDF a údaje zapíše do vašeho systému.",
+      "Chat nad firemními dokumenty: Zeptáte se vlastními slovy a dostanete odpověď s odkazem na konkrétní dokument.",
+      "Návrhy nabídek a e-mailů: AI připraví první verzi nabídky nebo odpovědi podle vašich podkladů a ceníku.",
+      "Třídění a kvalifikace poptávek: Každá poptávka dostane štítek, prioritu a shrnutí a jde rovnou správnému člověku.",
+      "Popisky produktů do e-shopu: Z parametrů a fotek vzniknou popisky ve vašem tónu, připravené ke kontrole.",
+      "Shrnutí schůzek a hovorů: Ze záznamu vznikne zápis s úkoly a termíny, který odejde všem účastníkům.",
+      "Reporty z prodejních dat: Report se sestaví sám z vašich dat a AI k němu napíše, co se změnilo a proč.",
+      "Překlady a lokalizace: Texty, produkty a dokumenty přeložené s vaším slovníkem pojmů, člověk je jen zkontroluje.",
+      "Reklamní videa a fotky: Z fotky produktu vzniknou reklamní fotky a krátká videa pro sociální sítě.",
+      "Kontrola smluv a dokumentů: AI projde smlouvu, označí rizika a chybějící body a navrhne úpravy.",
+      "Interní asistent pro zaměstnance: Zaměstnanci se zeptají na postupy, systémy a pravidla a nemusí shánět kolegu."
     ],
+    "ideasCalculator": "U každého nápadu na hlavní stránce (sekce Nápady) je kalkulačka: návštěvník zadá hodiny týdně a počet lidí a uvidí odhad ušetřených hodin za měsíc; výsledek pošle s poptávkou.",
     "ownProducts": [
       "Quante: AI vytvoří celý e-shop podle zadání. Úpravy v chatu, kód si stáhnete.",
       "Qgent: 20 AI agentů najednou projde váš e-shop a navrhne úpravy, nebo z něj postaví nový. Na tomhle webu odpovídá na vaše dotazy.",

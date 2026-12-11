@@ -905,6 +905,52 @@
   .ad.hr .pz-bar-x { top: 50%; transform: translateY(-50%); width: 40px; height: 40px; }
 }
 
+/* „Nápady“ on the homepage (2026-12-11, owner: „Seznam nápadů proměnit v klikací poptávku“): every
+   idea is a plate you press, the calculator is one pane next to the list (under it on phones).
+   The picked idea carries the accent on its edge; the only filled accent here is „Poslat poptávku“. */
+.ad.hr .ix { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(16px, 2.4vw, 32px); align-items: start; margin-top: clamp(40px, 5vw, 64px); }
+.ad.hr .ix .ix-list { margin: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ad.hr .ix .ix-list li { padding: 0; min-height: 0; }
+.ad.hr .ix-i {
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 14px 16px;
+  border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  transition: box-shadow .25s ease, color .25s ease;
+}
+.ad.hr .ix-i b { flex: none; font: 500 11px/1 var(--mono); letter-spacing: .08em; color: var(--fg3); }
+.ad.hr .ix-i span { flex: 1; }
+.ad.hr .ix-i i { flex: none; font: 500 11px/1 var(--mono); font-style: normal; color: var(--fg3); white-space: nowrap; }
+.ad.hr .ix-list [data-on] .ix-i { box-shadow: inset 3px 0 0 var(--go); }
+.ad.hr .ix-list [data-on] .ix-i :is(b, i) { color: var(--goText); }
+.ad.hr .ix-list li:not([data-on]) .ix-i:hover i { color: var(--fg2); }
+.ad.hr .ix-calc { position: sticky; top: 96px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: clamp(22px, 2.6vw, 34px); --fn: clamp(34px, 18%, 120px); }
+.ad.hr .ix-k { margin: 0; font: 500 11px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--fg3); }
+.ad.hr .ix-t { margin: 0; font: 650 clamp(22px, 2vw, 28px)/1.15 var(--disp); color: var(--fg); }
+.ad.hr .ix-what { margin: 0; color: var(--fg2); font-size: 15px; line-height: 1.5; }
+.ad.hr .ix-own { width: 100%; }
+.ad.hr .ix-in { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.ad.hr .ix-in .fl input, .ad.hr .ix-own input { min-height: 48px; padding: 12px 14px; border-radius: 0; border-color: transparent; background: var(--gz-well); box-shadow: var(--gz-well-in); font-variant-numeric: tabular-nums; }
+.ad.hr .ix-in .fl small { font-size: 12px; line-height: 1.35; color: var(--fg3); }
+.ad.hr .ix-out { width: 100%; padding: 16px 18px; background: var(--gz-chip); box-shadow: var(--gz-chip-in); }
+.ad.hr .ix-big { margin: 0; color: var(--fg2); font-size: 15px; line-height: 1.4; }
+.ad.hr .ix-big strong { display: block; margin-bottom: 2px; font: 650 clamp(34px, 3.4vw, 48px)/1.05 var(--disp); color: var(--goText); font-variant-numeric: tabular-nums; }
+.ad.hr .ix-sub { margin: 8px 0 0; color: var(--fg2); font-size: 14px; line-height: 1.5; }
+.ad.hr .ix-sub strong { color: var(--fg); font-weight: 600; white-space: nowrap; }
+.ad.hr .ix-note, .ad.hr .ix-fine { margin: 0; font: 500 12px/1.5 var(--mono); color: var(--fg3); }
+.ad.hr .ix-calc .btn { margin-top: 2px; }
+@media (max-width: 900px) {
+  .ad.hr .ix { grid-template-columns: minmax(0, 1fr); }
+  .ad.hr .ix-calc { position: relative; top: auto; scroll-margin-top: 84px; }
+}
+@media (max-width: 560px) {
+  .ad.hr .ix .ix-list { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .ad.hr .ix-i { min-height: 56px; padding: 10px 14px; font-size: 14px; }
+  .ad.hr .ix-in { grid-template-columns: 1fr 1fr; }
+  .ad.hr .ix-in .fl:last-child { grid-column: 1 / -1; }
+  .ad.hr .ix-calc .btn { width: 100%; justify-content: center; }
+}
+/* the mirrored strip light stays in the corner, clear of the percentages and the fields */
+.ad.hr .ix .ix-list li.glass { --fn: 18px; --fa-g: 4px; --fa-w: 2px; }
+.ad.hr .ix .ix-calc.glass { --fn: 44px; --fa-g: 5px; --fa-w: 3px; }
 /* Homepage „Orientační ceny“ (2026-12-11): the „Hrana“ price size; the link to the web & e-shop prices
    is something to click, so it takes the accent. */
 .ad.hr .ai-pk .price b { font-size: clamp(46px, 4.4vw, 64px); }

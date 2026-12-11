@@ -11,6 +11,7 @@ import { elSklad, elSkladScreen } from '@/content/assetra/el-sklad'
 import { docThink, docThinkScreen } from '@/content/assetra/docthink'
 import { LoopVideo } from './LoopVideo'
 import { Object3D } from './Object3D'
+import { IdeasCalc } from './IdeasCalc'
 import { PackageCta } from './PackageCta'
 
 // Homepage (AI solutions, 2026-10-26). Same building blocks as the web & e-shop page
@@ -147,15 +148,7 @@ export function AiIdeas() {
           </div>
           <ParticleZone shapes={['?', '@sphere', '!']} />
         </div>
-        <ul className="ai-ideas">
-          {aiIdeas.items.map((t, i) => (
-            <li key={t} className="glass rv" style={delay(0.04 * i)}><b>{String(i + 1).padStart(2, '0')}</b>{t}</li>
-          ))}
-          <li className="ai-more rv" style={delay(0.04 * aiIdeas.items.length)}>
-            <b>+</b>Váš nápad
-            <Button href={'#' + cta.target} variant="plain">Napsat nám</Button>
-          </li>
-        </ul>
+        <IdeasCalc />
       </div>
     </InView>
   )

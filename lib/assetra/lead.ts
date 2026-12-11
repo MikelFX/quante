@@ -12,6 +12,12 @@ export interface LeadInput {
   zprava: string
 }
 
+/** Where the lead came from (stored in leads.source): the plain form, the form Qgent filled in, or
+ *  the form the ideas calculator filled in. Anything else is the plain form. */
+export function leadSource(via: unknown): 'web' | 'qgent' | 'napad' {
+  return via === 'qgent' || via === 'napad' ? via : 'web'
+}
+
 export type LeadCheck =
   | { ok: true; lead: LeadInput; contactEmail: string | null; spam: false }
   | { ok: true; spam: true }
