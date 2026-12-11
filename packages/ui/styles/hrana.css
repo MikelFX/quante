@@ -904,3 +904,8 @@
   .ad.hr .pz-bar-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ad.hr .pz-bar-x { top: 50%; transform: translateY(-50%); width: 40px; height: 40px; }
 }
+
+/* Homepage „Orientační ceny“ (2026-12-11): the „Hrana“ price size; the link to the web & e-shop prices
+   is something to click, so it takes the accent. */
+.ad.hr .ai-pk .price b { font-size: clamp(46px, 4.4vw, 64px); }
+.ad.hr .ai-pk .pk-ws .btn { color: var(--goText); }

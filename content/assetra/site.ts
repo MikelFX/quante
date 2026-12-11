@@ -25,8 +25,9 @@ export const contact = {
 /** Homepage (AI) sections by id; Web & Eshop and Quante have their own pages. */
 export const nav: { id?: string; href?: string; label: string; num: string }[] = [
   { id: 'sluzby', label: 'Služby', num: '01' },
-  { id: 'pro-koho', label: 'Pro koho', num: '02' },
-  { href: '/web-eshop', label: 'Web & Eshop', num: '05' },
+  { id: 'ceny', label: 'Ceny', num: '02' },
+  { id: 'pro-koho', label: 'Pro koho', num: '03' },
+  { href: '/web-eshop', label: 'Web & Eshop', num: '07' },
 ]
 
 export const cta = { label: 'Domluvit konzultaci', target: 'kontakt' } as const

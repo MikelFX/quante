@@ -50,7 +50,11 @@ test('catalog prices are the ones the code charges', () => {
   // unknown facts stay null, never invented
   assert.equal(c.organization.companyId, null)
   assert.equal(c.contact.email, 'info@assetradigital.agency') // published by the owner 2026-11-07
-  assert.equal(c.offerings.find((o) => o.id === 'ai-solutions').price.currency, null)
+  // AI work: a quote after the consultation, with the homepage's indicative packages (owner 2026-12-11)
+  const ai = c.offerings.find((o) => o.id === 'ai-solutions').price
+  assert.equal(ai.model, 'quote')
+  assert.equal(ai.currency, 'CZK')
+  assert.ok(ai.indicative.length >= 2 && ai.indicative.every((p) => /^od \d/.test(p.priceFrom)))
   // every Quante module, with its real status
   for (const m of modules) assert.equal(c.offerings.find((o) => o.id === `quante-${m.slug}`).status, m.status === 'live' ? 'available' : 'in-development')
 })

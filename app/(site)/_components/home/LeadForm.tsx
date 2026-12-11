@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Button, ChipGroup, Field, TextArea } from '@ad/ui'
 import { contactSection } from '@/content/assetra/site'
-import { PREFILL_EVENT, takePrefill, type LeadPrefill } from '../qgent/prefill'
+import { PICK_NEED_EVENT, PREFILL_EVENT, takePrefill, type LeadPrefill, type NeedPick } from '../qgent/prefill'
 
 type State = '' | 'sending' | 'done' | 'error'
 
@@ -38,6 +38,19 @@ export function LeadForm() {
     apply(takePrefill())
     window.addEventListener(PREFILL_EVENT, onPrefill)
     return () => window.removeEventListener(PREFILL_EVENT, onPrefill)
+  }, [])
+
+  // A package card's „Probrat projekt“ picks the need and starts the message (never overwrites one).
+  useEffect(() => {
+    const onPick = (e: Event) => {
+      const p = (e as CustomEvent<NeedPick>).detail
+      if (!p) return
+      if ((contactSection.needs as string[]).includes(p.potreba)) setPotreba(p.potreba)
+      if (p.zprava) setZprava((z) => (z.trim() ? z : p.zprava))
+      setState((s) => (s === 'done' ? s : ''))
+    }
+    window.addEventListener(PICK_NEED_EVENT, onPick)
+    return () => window.removeEventListener(PICK_NEED_EVENT, onPick)
   }, [])
 
   const submit = async (e: FormEvent) => {

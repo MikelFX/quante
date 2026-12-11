@@ -60,7 +60,9 @@ ${list(k.ai.ownProducts)}
 
 ${k.ai.process.map((s) => `${s.step}. **${s.title}**: ${s.text}`).join('\n')}
 
-## Cena
+## Orientační ceny
+
+${k.ai.pricing.map((p) => `### ${p.package}: ${p.priceFrom}\n\n${p.what} Prototyp ${p.prototype}.\n\n${list(p.includes)}`).join('\n\n')}
 
 ${k.ai.note}
 
