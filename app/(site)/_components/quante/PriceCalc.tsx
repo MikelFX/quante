@@ -59,8 +59,17 @@ export function PriceCalc({ locale = 'cs', promoPercent = 0 }: { locale?: Locale
   const packId = r.pack?.id ?? null
   useEffect(() => {
     const cards = document.querySelectorAll<HTMLElement>('[data-pack]')
+    // The label goes on the pack's own tag („Balíček“ / „Nejčastější“), inside the card: an outline
+    // or a label above the card collided with the offer ribbon (owner 2026-12-11).
     cards.forEach((el) => {
-      if (el.dataset.pack === packId) { el.dataset.picked = ''; el.dataset.pickedLabel = c.picked } else delete el.dataset.picked
+      const tag = el.querySelector<HTMLElement>('.plh > span')
+      if (el.dataset.pack === packId) {
+        el.dataset.picked = ''
+        if (tag) tag.dataset.pickedLabel = c.picked
+      } else {
+        delete el.dataset.picked
+        if (tag) delete tag.dataset.pickedLabel
+      }
     })
   }, [packId, c.picked])
 
