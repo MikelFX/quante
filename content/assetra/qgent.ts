@@ -3,7 +3,7 @@
 // by `npm run qgent:knowledge`; a test fails when the JSON is out of date. Unknown facts stay null —
 // the assistant must say they are clarified at the consultation, never guess.
 
-import { aiAudience, aiBranka, aiBuilt, aiHero, aiIdeas, aiServices, aiSteps } from './ai'
+import { aiAudience, aiBranka, aiBuilt, aiHero, aiIdeas, aiPackages, aiServices, aiSteps } from './ai'
 import { company, contact, contract, legalPages, pricing, services, steps, work } from './site'
 import { modules, quanteFlow, quanteIntro } from './modules'
 import { kapsa } from './kapsa'
@@ -15,6 +15,7 @@ import { LEAD_NEEDS } from '../../lib/assetra/lead'
 /** Places the assistant may scroll to (navigate tool) — section id on a page. */
 export const QGENT_SECTIONS = {
   'ai-sluzby': { page: '/', id: 'sluzby', title: 'AI služby: integrace, systémy kolem AI, CRM, asistenti, automatizace, software' },
+  'ai-ceny': { page: '/', id: 'ceny', title: 'Orientační ceny AI řešení a softwaru: balíčky s cenou od a dobou prototypu' },
   'pro-koho': { page: '/', id: 'pro-koho', title: 'Pro koho: firmy, agentury, startupy, jednotlivci' },
   napady: { page: '/', id: 'napady', title: 'Co firmy chtějí nejčastěji (nápady)' },
   postaveno: { page: '/', id: 'postaveno', title: 'Naše vlastní AI produkty' },
@@ -134,8 +135,14 @@ export function buildQgentKnowledge() {
       },
       automateAnything: aiBranka.automate.text,
       process: aiSteps.steps.map((s, i) => ({ step: i + 1, title: s.title, text: s.text })),
-      pricing: null,
-      note: 'Ceny ani termíny AI řešení a softwaru na webu nejsou: každý projekt nacení po konzultaci podle rozsahu. Seznam nápadů je jen inspirace, ne hotové produkty.',
+      pricing: aiPackages.items.map((p) => ({
+        package: p.name,
+        what: p.what,
+        priceFrom: `od ${p.from} Kč (orientačně)`,
+        prototype: p.prototype,
+        includes: p.includes,
+      })),
+      note: `Balíčky jsou orientační: ${aiPackages.fine} Přesnou cenu a termín asistent neslibuje ani neodhaduje, ty jsou až v nabídce po konzultaci. Seznam nápadů je jen inspirace, ne hotové produkty.`,
     },
     agency: {
       page: '/web-eshop',
@@ -200,7 +207,7 @@ export function buildQgentKnowledge() {
       'IČO a právní forma (firma zatím není založená)',
       'telefon',
       'do kdy se ozveme',
-      'cena a termín AI řešení a softwaru na míru (nacení se po konzultaci)',
+      'přesná cena a termín AI řešení a softwaru na míru (na webu jsou jen orientační balíčky, nabídka po konzultaci)',
       'cena správy při jednorázové platbě a hodinová sazba',
       'jestli jsou ceny s DPH, nebo bez',
       'obchodní podmínky, ochrana osobních údajů a vzorová smlouva (texty se připravují)',
