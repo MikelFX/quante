@@ -1,4 +1,4 @@
-// Qgent → ChatGPT Ads readiness (CLAUDE.md §13zp): reads a store's catalog the way OpenAI's feed
+// Qgent → ChatGPT Ads readiness (CLAUDE.md §13zq): reads a store's catalog the way OpenAI's feed
 // needs it and checks what ChatGPT Ads asks for. Server-only. Network only through the Qscan
 // fetcher (public hosts, no rebinding, size + time caps, no cookies). Free: no model call.
 //

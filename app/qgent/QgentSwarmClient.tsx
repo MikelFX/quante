@@ -28,6 +28,8 @@ import { SwarmStage, type StagePage } from './SwarmStage'
 import { BuildStage, type BuildInfo } from './BuildStage'
 import { AgentDot } from './AgentCursor'
 import { ChatGptAdsPanel } from './ChatGptAdsPanel'
+import { MobileReport } from './MobileReport'
+import type { MobileReport as MobileReportData } from '@/lib/mobile-speed'
 import '../qads/qads.css'
 import '../qads/qads-liquid.css'
 import '../qscan/qscan.css'
@@ -65,6 +67,7 @@ export function QgentSwarmClient({ locale = 'en' }: { locale?: QuanteLang } = {}
   const [streamDone, setStreamDone] = useState(false)
   const [summary, setSummary] = useState('')
   const [reviewNote, setReviewNote] = useState<string | null>(null)
+  const [mobile, setMobile] = useState<{ report: MobileReportData | null; reason: string | null } | null>(null)
   const [decisions, setDecisions] = useState<Record<string, Decision>>({})
   const [selected, setSelected] = useState<string | null>(null)
   const [filter, setFilter] = useState<'all' | 'open' | 'yes'>('all')
@@ -130,7 +133,7 @@ export function QgentSwarmClient({ locale = 'en' }: { locale?: QuanteLang } = {}
     abortRef.current?.abort()
     const ctrl = new AbortController()
     abortRef.current = ctrl
-    setPage(null); setFindings([]); setRevealed(new Set()); setStreamDone(false); setSummary(''); setReviewNote(null)
+    setPage(null); setFindings([]); setRevealed(new Set()); setStreamDone(false); setSummary(''); setReviewNote(null); setMobile(null)
     setSelected(null); setBuilt(null); setInfo(null)
     setPhase('reviewing')
     setStatusText('Scanning page…')
@@ -158,6 +161,8 @@ export function QgentSwarmClient({ locale = 'en' }: { locale?: QuanteLang } = {}
         } else if (ev.t === 'finding') {
           const f = ev.finding as SwarmFinding
           setFindings((list) => [...list, f])
+        } else if (ev.t === 'speed') {
+          setMobile({ report: (ev.report as MobileReportData | null) ?? null, reason: typeof ev.reason === 'string' ? ev.reason : null })
         } else if (ev.t === 'done') {
           setSummary(String(ev.summary ?? ''))
           if (ev.aiError) setReviewNote(String(ev.aiError))
@@ -374,6 +379,7 @@ export function QgentSwarmClient({ locale = 'en' }: { locale?: QuanteLang } = {}
                     ))}
                   </div>
                 </header>
+                {(mobile || (page && !streamDone)) && <MobileReport report={mobile?.report ?? null} reason={mobile?.reason ?? null} waiting={!mobile && !streamDone} />}
                 {summary && <p className="qg-summary">{summary}</p>}
                 {reviewNote && <p className="qg-note">{reviewNote}</p>}
                 <ol className="qg-list" ref={listRef}>

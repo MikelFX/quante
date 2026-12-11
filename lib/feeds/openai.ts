@@ -1,4 +1,4 @@
-// ChatGPT Ads readiness (Qgent, 2026-12-11, CLAUDE.md §13zp): a store's catalog turned into OpenAI's
+// ChatGPT Ads readiness (Qgent, 2026-12-11, CLAUDE.md §13zq): a store's catalog turned into OpenAI's
 // product feed, the problems that would get rows rejected, and a short checklist of what ChatGPT
 // Ads needs (market, feed, identifiers, pixel, conversion events, agent chats). Pure — the tests
 // load this file directly; lib/qgent/chatgpt-ads.ts does the fetching. Client-safe (the /qgent

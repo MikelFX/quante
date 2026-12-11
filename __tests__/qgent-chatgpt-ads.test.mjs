@@ -1,4 +1,4 @@
-// Qgent → ChatGPT Ads readiness (lib/feeds/openai.ts, CLAUDE.md §13zp): reading products from a
+// Qgent → ChatGPT Ads readiness (lib/feeds/openai.ts, CLAUDE.md §13zq): reading products from a
 // Google feed, Shopify and JSON-LD, the OpenAI feed rows and the problems that keep a product out,
 // CSV / JSONL, the store's policies, pixel and country, and the CS + EN checklist.
 import { test } from 'node:test'
@@ -184,7 +184,9 @@ test('wiring: route is signed-in + free, panel builds the download from the rows
   assert.match(panel, /\/api\/qgent\/chatgpt-ads/)
   assert.match(src('app/qgent/QgentSwarmClient.tsx'), /<ChatGptAdsPanel /)
   const css = src('app/qgent/qgent.css')
-  const block = css.slice(css.indexOf('ChatGPT Ads readiness')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[^*]*\*\//, '')
+  const start = css.indexOf('ChatGPT Ads readiness')
+  const end = css.indexOf('/*', start + 30)
+  const block = css.slice(start, end > 0 ? end : undefined).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[^*]*\*\//, '')
   for (const m of block.matchAll(/^([^@\s/][^{]*)\{/gm)) assert.match(m[1].trim(), /^\.qg-oa/, m[1])
   assert.doesNotMatch(block, /#[0-9a-f]{3,8}\b/i, 'no hex colours')
 })

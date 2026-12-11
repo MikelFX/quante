@@ -1,6 +1,6 @@
 'use client'
 
-// /qgent → „ChatGPT Ads readiness“ (CLAUDE.md §13zp). Runs next to the agents' review (free, no
+// /qgent → „ChatGPT Ads readiness“ (CLAUDE.md §13zq). Runs next to the agents' review (free, no
 // model): the store's catalog as OpenAI's product feed, what would get products rejected, a short
 // checklist (market, HTTPS, feed, identifiers, policies, pixel, conversions, agent chats) and the
 // feed itself as a CSV / JSONL download built here from the rows (lib/feeds/openai.ts).

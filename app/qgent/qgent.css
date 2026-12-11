@@ -220,7 +220,7 @@
   .qg .qg-pin, .qg .qg-list > li, .qg .qg-part-b { animation: none !important; }
 }
 
-/* ── ChatGPT Ads readiness (ChatGptAdsPanel.tsx, CLAUDE.md §13zp) ─────── */
+/* ── ChatGPT Ads readiness (ChatGptAdsPanel.tsx, CLAUDE.md §13zq) ─────── */
 .qg-oa { max-width: 1280px; margin: 16px auto 0; scroll-margin-top: 112px; }
 .qg-oa-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
 .qg-oa-h h2 { margin: 4px 0 0; font: 700 clamp(20px, 2.4vw, 26px)/1.15 var(--q-sans); color: var(--q-fg); letter-spacing: -.01em; }
@@ -266,3 +266,18 @@
 .qg-oa .qg-row-b .qz-go { order: -1; }
 @media (max-width: 900px) { .qg-oa-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (pointer: coarse) { .qg-oa-how summary { min-height: 44px; } }
+/* Phone speed report (§13zp): Lighthouse mobile via PageSpeed Insights, above the findings. */
+.qg-mob { padding: 12px 16px; border-bottom: 1px solid var(--q-line); }
+.qg-mob-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin: 0 0 10px; font: 600 13px/1.3 var(--q-sans); color: var(--q-fg); }
+.qg-mob-h span { font: 500 11px/1.3 var(--q-mono); color: var(--q-fg3); }
+.qg-mob-w { margin: 0; font: 400 13px/1.5 var(--q-sans); color: var(--q-fg3); }
+.qg-mob-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0; }
+.qg-mob-grid div { display: grid; gap: 2px; padding: 8px 9px; border-radius: 10px; border: 1px solid var(--q-line); background: rgb(var(--q-ink-rgb) / .025); min-width: 0; }
+.qg-mob-grid dt { font: 600 10.5px/1.2 var(--q-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--q-fg3); }
+.qg-mob-grid dd { margin: 0; font: 600 15px/1.2 var(--q-mono); color: var(--q-fg); white-space: nowrap; }
+.qg-mob-grid span { font: 500 11px/1.2 var(--q-sans); color: var(--q-fg3); }
+.qg-mob-grid [data-r="needs"] span { color: var(--q-warn-text); }
+.qg-mob-grid [data-r="poor"] span { color: var(--q-danger-text); }
+.qg-mob-f { margin: 8px 0 0; font: 400 12px/1.5 var(--q-sans); color: var(--q-fg3); }
+.qg-mob-f a { color: var(--q-fg2); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 420px) { .qg-mob-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

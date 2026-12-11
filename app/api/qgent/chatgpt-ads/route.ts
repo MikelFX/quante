@@ -1,4 +1,4 @@
-// POST /api/qgent/chatgpt-ads — ChatGPT Ads readiness of a store (/qgent, CLAUDE.md §13zp).
+// POST /api/qgent/chatgpt-ads — ChatGPT Ads readiness of a store (/qgent, CLAUDE.md §13zq).
 // Body { url, rights: true }. Signed-in users only, free (no model call, nothing stored, nothing on
 // the site changes). Answers the OpenAI product feed rows (the browser builds the CSV / JSONL
 // download from them), every problem per product, and the readiness checklist in CS + EN.
