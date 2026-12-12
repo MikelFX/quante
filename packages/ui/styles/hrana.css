@@ -925,6 +925,15 @@
   .ad.hr .stagew .toast { width: 30%; left: 2%; right: auto; top: auto; bottom: 1%; }
   .ad.hr .stagew .fc { display: none; }
 }
+/* The sample shop looks like a real one (owner 2026-12-12: „ta třetí fotka … by taky mohla vypadat víc reálné“): a photo
+   banner (Blender, our made-up roastery) and the orders phone as a device — titanium rim, black bezel, island, glare. */
+.ad.hr .stagew .sh-hero { min-height: 14.5cqw; align-items: flex-end; background: linear-gradient(90deg, rgb(14 11 9 / .94) 0 26%, rgb(14 11 9 / .55) 46%, rgb(14 11 9 / 0) 68%), url(/web-eshop/zrno-banner.webp) 72% 58% / cover, #1a1511; }
+.ad.hr .stagew .sh-hero b { max-width: 42%; text-shadow: 0 .2cqw 1.2cqw rgb(0 0 0 / .45); }
+.ad.hr .stagew .ph { padding: .34cqw; border: 0; border-radius: 3.7cqw; background: linear-gradient(140deg, #a7a39c, #4a4743 18%, #8d8984 38%, #2e2c2a 62%, #9b968f 84%, #5a5651);
+  box-shadow: 0 4cqw 7cqw -3cqw rgb(0 0 0 / .75), 0 1.2cqw 2cqw -1cqw rgb(0 0 0 / .6), inset 0 0 0 .08cqw rgb(255 255 255 / .25); }
+.ad.hr .stagew .ph-s { position: relative; border: .75cqw solid #040405; border-radius: 3.35cqw; padding-top: 3.6cqw; background: linear-gradient(180deg, #121014, #0b0a0c); }
+.ad.hr .stagew .ph-s::before { content: ""; position: absolute; top: .55cqw; left: 50%; width: 27%; height: 1.3cqw; transform: translateX(-50%); border-radius: 99px; background: #000; box-shadow: inset .5cqw 0 0 -.3cqw #0c1a2a; }
+.ad.hr .stagew .ph::after { content: ""; position: absolute; inset: .34cqw; border-radius: 3.35cqw; pointer-events: none; background: linear-gradient(118deg, rgb(255 255 255 / .13) 0, rgb(255 255 255 / .04) 28%, rgb(255 255 255 / 0) 29%, rgb(255 255 255 / 0) 100%); }
 /* Services: one detailed pane per service — words on one side, a picture or a sample panel on the other */
 .ad.hr .svx { display: grid; gap: 22px; margin-top: clamp(36px, 4.5vw, 60px); }
 .ad.hr .svx-i { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(24px, 3.4vw, 52px); align-items: center; padding: clamp(22px, 3vw, 44px); }

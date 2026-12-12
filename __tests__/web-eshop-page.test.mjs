@@ -33,6 +33,11 @@ test('the sample shop shows our product photos, not drawn bags', () => {
     assert.match(stage, new RegExp(`/web-eshop/kava-${i}\\.webp`))
     assert.ok(existsSync(new URL(`../public/web-eshop/kava-${i}.webp`, import.meta.url)))
   }
+  // the shop's banner is a photo too, and the orders phone is drawn as a device (rim, bezel, island)
+  const css = read('packages/ui/styles/hrana.css')
+  assert.match(css, /\.stagew \.sh-hero \{[^}]*url\(\/web-eshop\/zrno-banner\.webp\)/)
+  assert.ok(existsSync(new URL('../public/web-eshop/zrno-banner.webp', import.meta.url)))
+  assert.match(css, /\.stagew \.ph-s::before \{/)
 })
 
 test('pictures of made-up businesses say so', () => {
