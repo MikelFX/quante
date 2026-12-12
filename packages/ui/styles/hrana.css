@@ -905,6 +905,78 @@
   .ad.hr .pz-bar-x { top: 50%; transform: translateY(-50%); width: 40px; height: 40px; }
 }
 
+/* Web & Eshop (/web-eshop), reworked 2026-12-12 (owner: „více propracovanou… detailní“). The sample shop in the
+   hero shows real product photos (our Blender packshots); on phones the stage shows the shop larger, cropped at
+   the right edge, with the orders phone over it, instead of a tiny whole shop above an empty field. */
+.ad.hr .dev .tile { height: auto; aspect-ratio: 1 / 1; padding: 0; overflow: hidden; background: #e6ddd0; border-radius: 0; }
+.ad.hr .dev .tile img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
+.ad.hr .dev .pt:hover .tile img { transform: scale(1.05); }
+.ad.hr .stagew .dev { aspect-ratio: 1200 / 750; }
+@media (min-width: 641px) {
+  .ad.hr .stagew .fc.f1 { top: 37%; left: -4%; }
+  .ad.hr .stagew .fc.f2 { left: 3%; bottom: 3%; }
+}
+@media (max-width: 640px) {
+  .ad.hr .stagew { overflow: clip; padding-bottom: 28px; }
+  .ad.hr .stagew .tilt { animation: none; transform: none; }
+  .ad.hr .stagew .dev { width: 172%; max-width: none; margin: 0; aspect-ratio: 1200 / 690; }
+  .ad.hr .stagew .dev > .br { width: 82%; }
+  .ad.hr .stagew .ph { width: 20%; left: 36%; right: auto; bottom: 0; }
+  .ad.hr .stagew .toast { width: 30%; left: 2%; right: auto; top: auto; bottom: 1%; }
+  .ad.hr .stagew .fc { display: none; }
+}
+/* Services: one detailed pane per service — words on one side, a picture or a sample panel on the other */
+.ad.hr .svx { display: grid; gap: 22px; margin-top: clamp(36px, 4.5vw, 60px); }
+.ad.hr .svx-i { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(24px, 3.4vw, 52px); align-items: center; padding: clamp(22px, 3vw, 44px); }
+.ad.hr .svx-i.rev .svx-t { order: 2; }
+.ad.hr .svx-i.glass { --fn: 60px; }
+.ad.hr .svx-h { display: flex; align-items: baseline; gap: 14px; }
+.ad.hr .svx-n { font: 500 13px/1 var(--mono); color: var(--fg3); letter-spacing: .08em; }
+.ad.hr .svx-h h3 { margin: 0; font: 650 clamp(30px, 3.2vw, 44px)/1.05 var(--disp); letter-spacing: -.02em; color: var(--fg); }
+.ad.hr .svx-l { margin: 16px 0 0; max-width: 52ch; color: var(--fg2); font-size: clamp(15px, 1.25vw, 17px); line-height: 1.6; }
+.ad.hr .svx-f { list-style: none; margin: 22px 0 0; padding: 0; display: grid; }
+.ad.hr .svx-f li { display: grid; grid-template-columns: minmax(118px, auto) minmax(0, 1fr); gap: 4px 16px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 14.5px; line-height: 1.45; }
+.ad.hr .svx-f li:last-child { border-bottom: 1px solid var(--line); }
+.ad.hr .svx-f b { font-weight: 650; color: var(--fg); }
+.ad.hr .svx-f span { color: var(--fg2); }
+.ad.hr .svx-g { margin-top: 20px; }
+.ad.hr .svx-g small, .ad.hr .svx-care small { display: block; font: 500 11px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--fg3); }
+.ad.hr .svx-g ul { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.ad.hr .svx-g li { padding: 8px 12px; font-size: 13.5px; color: var(--fg); background: var(--gz-chip); box-shadow: var(--gz-chip-in); }
+.ad.hr .svx-g li::before { content: "✓"; margin-right: 7px; color: var(--goText); font-weight: 700; }
+.ad.hr .svx-v { display: grid; gap: 14px; min-width: 0; }
+.ad.hr .svx-ph { position: relative; margin: 0; overflow: hidden; background: #2a221c; box-shadow: 0 16px 30px -16px rgb(0 0 0 / .7), 0 40px 70px -40px rgb(0 0 0 / .85);
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px)); }
+.ad.hr .svx-ph img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 11; object-fit: cover; }
+.ad.hr .svx-ph figcaption { position: absolute; left: 30px; bottom: 10px; padding: 5px 9px; font: 500 11px/1.2 var(--mono); color: #f1ece4; background: rgb(20 16 12 / .62); }
+[data-theme="light"] .ad.hr .svx-ph { box-shadow: 0 14px 26px -14px rgb(44 34 84 / .3), 0 40px 70px -40px rgb(44 34 84 / .42); }
+.ad.hr .svx-flow { display: grid; gap: 12px; padding: 16px; background: var(--gz-well); box-shadow: var(--gz-well-in); }
+.ad.hr .svx-flow .log { margin: 0; }
+.ad.hr .svx-care { display: grid; gap: 16px; padding: clamp(16px, 2vw, 24px); background: var(--gz-well); box-shadow: var(--gz-well-in); }
+.ad.hr .svx-care-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ad.hr .svx-care .live { font-size: clamp(20px, 2vw, 26px); }
+.ad.hr .svx-care-up .bars { margin-top: 10px; height: 56px; }
+.ad.hr .svx-care-k { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ad.hr .svx-care-k li { padding: 12px 14px; background: var(--gz-chip); box-shadow: var(--gz-chip-in); }
+.ad.hr .svx-care-k b { display: block; margin-top: 6px; font: 600 15px/1.2 var(--sans); color: var(--fg); }
+.ad.hr .svx-care-r .chk { margin-top: 10px; }
+@media (max-width: 900px) {
+  .ad.hr .svx-i { grid-template-columns: minmax(0, 1fr); }
+  .ad.hr .svx-i .svx-v { order: -1; }
+  .ad.hr .svx-i.rev .svx-t { order: 0; }
+}
+@media (max-width: 560px) {
+  .ad.hr .svx-i { padding: 18px; gap: 20px; }
+  .ad.hr .svx-f li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .ad.hr .svx-care-k { grid-template-columns: minmax(0, 1fr); }
+  .ad.hr .svx-care-k li { display: flex; justify-content: space-between; align-items: baseline; }
+  .ad.hr .svx-care-k b { margin: 0; }
+  .ad.hr .svx-ph figcaption { left: 26px; }
+}
+@media (max-width: 560px) {
+  .ad.hr .svx-flow .pipe { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .ad.hr .svx-flow .pl { display: none; }
+}
 /* „Nápady“ on the homepage (2026-12-11, owner: „Seznam nápadů proměnit v klikací poptávku“): every
    idea is a plate you press, the calculator is one pane next to the list (under it on phones).
    The picked idea carries the accent on its edge; the only filled accent here is „Poslat poptávku“. */

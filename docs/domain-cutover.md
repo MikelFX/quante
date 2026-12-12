@@ -10,7 +10,7 @@ Stav k 2026-10-10: **přepnuto.** Web běží na **assetradigital.agency**, apli
 - [ ] **Doplněné placeholdery na webu** (`content/assetra/site.ts`): IČO, sídlo, rejstřík, telefon, e-mail,
       doba odpovědi, cena správy, hodinová sazba, DPH, texty obchodních podmínek / ochrany osobních údajů /
       vzorové smlouvy. Bez nich web ukazuje viditelné `[doplnit]`. Po změně spustit `npm run qgent:knowledge`.
-- [ ] **Harwo**: souhlas klienta se zveřejněním (`work.approved`), jinak zůstává jako „návrh“.
+- [x] **Harwo**: ukázka odstraněna z webu (2026-12-12, vlastník).
 
 ## 1. Rozdělení domén (`lib/domains.ts`)
 

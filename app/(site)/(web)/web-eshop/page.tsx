@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { hero } from '@/content/assetra/site'
 import { siteShare } from '../../_components/seo'
-import { Contact, Contract, Hero, Paths, PricingSection, Process, Quante, Services, Work } from '../../_components/home/sections'
+import { Contact, Contract, Hero, Paths, PricingSection, Process, Quante, Services } from '../../_components/home/sections'
 
 // Web & Eshop — the former homepage (until 2026-10-26), unchanged: websites and e-shops built
 // for a monthly fee, or yourself in Quante.
@@ -20,7 +20,6 @@ export default function WebShopPage() {
       <Contract />
       <PricingSection />
       <Process />
-      <Work />
       <Quante />
       <Contact />
     </>
