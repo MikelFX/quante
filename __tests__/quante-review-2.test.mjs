@@ -59,11 +59,15 @@ test('/start: every word in both languages, the same keys, no English left in Cz
 })
 
 test('tool pages share the Quante header (one nav, CS/EN switch kept in the cookie)', () => {
-  for (const f of ['app/qads/QadsGeneratorClient.tsx', 'app/qscan/QscanClient.tsx', 'app/qgent/QgentSwarmClient.tsx']) {
+  for (const f of ['app/qscan/QscanClient.tsx', 'app/qgent/QgentSwarmClient.tsx']) {
     const src = read(f)
     assert.ok(src.includes('<QuanteTopNav'), f)
     assert.ok(!src.includes('<PublicNav'), f)
   }
+  // /qads sits inside the Hrana root itself (§13zs), so it renders the header directly.
+  const qads = read('app/qads/QadsGeneratorClient.tsx')
+  assert.ok(qads.includes('<QuanteHeader') && qads.includes('<LangMemo'))
+  assert.ok(!qads.includes('<PublicNav'))
   const header = read('app/(site)/_components/quante/QuanteHeader.tsx')
   assert.ok(header.includes('langCookieString'))
   for (const id of ['moduly', 'cenik', 'obchody']) assert.ok(header.includes(`to('${id}')`), id)

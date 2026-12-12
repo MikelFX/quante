@@ -22,15 +22,21 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useUser } from '@clerk/nextjs'
 import { ArrowRight, AtSign, ChevronDown, Image as ImageIcon, ImagePlus, Plus, SlidersHorizontal, Video, X } from 'lucide-react'
-import { QuanteTopNav } from '@/components/public/QuanteTopNav'
+import '@ad/ui/styles/assetra.css'
+import '../(site)/site.css'
+import { QuanteHeader } from '../(site)/_components/quante/QuanteHeader'
+import { LangMemo } from '../(site)/_components/quante/LangMemo'
 import type { QuanteLang } from '@/lib/quante-lang'
-import { SiteFooter } from '@/components/SiteFooter'
+import { QuanteFooter } from '../(site)/_components/quante/QuanteFooter'
+import { PromoBar } from '../(site)/_components/quante/PromoBar'
+import { HranaLight } from '../(site)/_components/HranaLight'
+import { isCreditPromoActive } from '@/lib/credit-packs'
 import { QADS_STYLES, type QadsStyleId } from '@/lib/qads/styles'
 import { computeGeneratorCost, type HiggsfieldOutputKind, type VideoQuality } from '@/lib/qads/pricing'
 import { AGENCY_FAIR_USE, CREDIT_COSTS } from '@/lib/config'
 import { QadsCommunityWall } from './QadsCommunityWall'
 import { QadsStyleGallery, STYLE_THUMB, useStill } from './QadsShowcase'
-import { QadsHeroPhoto, QadsHeroSub, QadsModelStrip } from './QadsHome'
+import { QadsHeroChecks, QadsHeroPhoto, QadsHeroSub, QadsHowItWorks, QadsModelStrip } from './QadsHome'
 import { QadsTiktoker } from './QadsTiktoker'
 import { QadsPlan } from './QadsPlan'
 import { traitsFromParam, traitsToParam, type CharacterTraits } from '@/lib/qads/tiktoker'
@@ -39,13 +45,11 @@ import type { MusicBed, VoiceLanguage } from '@/lib/qads/voice/model'
 import { useQadsVoices, VoiceOptions } from './QadsVoice'
 import { HistoryPanel, ResultsPanel, ResultsPending, type Format, type GenerationDetail, type GenerationSummary, type Language } from './QadsResults'
 import { Field, Seg } from './QadsKit'
-import { LiquidStage } from './liquid/LiquidStage'
-import { QadsBackdrop } from './QadsBackdrop'
-import { QadsGlassLight } from './QadsGlassLight'
 import './qads.css'
 import './qads-panels.css'
-import './qads-liquid.css'
 import './qads-home.css'
+import '@ad/ui/styles/hrana.css'
+import './qads-hrana.css'
 
 // ─── Types ──────────────────────────────────────────────────────────
 
@@ -142,6 +146,7 @@ const TIKTOKER_DRAFT_KEY = 'qads:tiktoker:v1'
 
 export function QadsGeneratorClient({ locale = 'en' }: { locale?: QuanteLang } = {}) {
   const { isSignedIn, isLoaded } = useUser()
+  const cs = locale === 'cs'
   const [form, setForm] = useState<FormState>(DEFAULT_FORM)
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
@@ -585,35 +590,42 @@ export function QadsGeneratorClient({ locale = 'en' }: { locale?: QuanteLang } =
 
   // ─── Render ──
   return (
-    <div className="qnt-public qp-dark qz qzl" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      {/* Qads' own studio behind the page: light, rays, glass cubes (owner 2026-12-07). */}
-      <QadsBackdrop />
-      <QadsGlassLight />
-      <QuanteTopNav locale={locale} />
+    // „Hrana“ in glass (owner 2026-12-12: „teď do té samé grafiky UI uděláme i Qads“): the look of the
+    // Quante pages — .ad.hr is the studio and the glass (packages/ui/styles/hrana.css), .ad-q its green,
+    // .qzh the Qads panels in it (qads-hrana.css). CLAUDE.md §13zs.
+    <div className="ad hr qz-root" id="top" lang={locale}>
+    <div className="ad-q qnt-public qp-dark qz qzh" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <HranaLight />
+      <PromoBar locale={locale} initial={isCreditPromoActive()} />
+      {/* the Quante overview's own bar, in the visitor's language (lib/quante-lang.ts) */}
+      <QuanteHeader locale={locale} />
+      <LangMemo lang={locale} />
 
       <main ref={mainRef} style={{ flex: 1, padding: '0 1.25rem', width: '100%' }}>
         {/* The homepage hero (owner 2026-12-09): the presenter of our own Qads ad behind the headline, the
             models under it, the live composer on top of the photo and the models' strip below. */}
         <div className="qh" data-mode={mode}>
-        <QadsHeroPhoto />
+        <QadsHeroPhoto locale={locale} />
         <header className="qz-hero">
-          {/* Liquid metal (app/qads/liquid): the wordmark, the claim under it. Both are real text;
-              the wordmark is decoration, the claim is the page's heading. */}
-          <LiquidStage scene="hero" className="qz-stage">
-            <p className="qz-word" data-liquid data-liquid-shear="0.2" aria-hidden="true">Qads</p>
-            {locale === 'cs'
-              ? (mode === 'ads'
-                ? <h1 className="qz-h1" data-liquid>Reklama z <em>jedné fotky.</em></h1>
-                : mode === 'plan'
-                  ? <h1 className="qz-h1" data-liquid>Další reklamy, <em>naplánované.</em></h1>
-                  : <h1 className="qz-h1" data-liquid>Váš produkt <em>v podání tvůrce.</em></h1>)
-              : (mode === 'ads'
-                ? <h1 className="qz-h1" data-liquid>An ad from <em>one photo.</em></h1>
-                : mode === 'plan'
-                  ? <h1 className="qz-h1" data-liquid>Your next ads, <em>planned.</em></h1>
-                  : <h1 className="qz-h1" data-liquid>Your product, <em>told by a creator.</em></h1>)}
-          </LiquidStage>
-          <QadsHeroSub locale={locale} />
+          {/* On phones the words sit on a slab of smoked glass with the cut over the photo (owner 2026-12-12, pinned
+              on the plain centred words: „takový generický“); from 1000 px the slab is clear and the words stand free. */}
+          <div className="qh-slab glass hr-edge">
+          {/* The product's name as the kicker, the claim as the page's heading — plain text, polished. */}
+          <p className="qz-word"><span className="qz-word-px" aria-hidden="true" />Qads<span className="qz-word-by">{locale === 'cs' ? 'reklamy od Quante' : 'ads by Quante'}</span></p>
+          {locale === 'cs'
+            ? (mode === 'ads'
+              ? <h1 className="qz-h1">Reklama z <em>jedné fotky.</em></h1>
+              : mode === 'plan'
+                ? <h1 className="qz-h1">Další reklamy, <em>naplánované.</em></h1>
+                : <h1 className="qz-h1">Váš produkt <em>v podání tvůrce.</em></h1>)
+            : (mode === 'ads'
+              ? <h1 className="qz-h1">An ad from <em>one photo.</em></h1>
+              : mode === 'plan'
+                ? <h1 className="qz-h1">Your next ads, <em>planned.</em></h1>
+                : <h1 className="qz-h1">Your product, <em>told by a creator.</em></h1>)}
+        <QadsHeroSub locale={locale} />
+        {mode === 'ads' && <QadsHeroChecks locale={locale} />}
+          </div>
         </header>
 
         <div ref={switchRef} className="qt-switch three" role="tablist" aria-label={locale === 'cs' ? 'Co vytvořit' : 'What to make'}>
@@ -652,7 +664,7 @@ export function QadsGeneratorClient({ locale = 'en' }: { locale?: QuanteLang } =
         {/* ── Composer: one obvious start (the photo), an optional line of text, one button ── */}
         <section
           ref={boxRef}
-          className={'qz-box' + (dragOver ? ' drag' : '')}
+          className={'qz-box glass hr-edge spot' + (dragOver ? ' drag' : '')}
           aria-label="Create an ad"
           onDragOver={e => { e.preventDefault(); setDragOver(true) }}
           onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragOver(false) }}
@@ -661,8 +673,8 @@ export function QadsGeneratorClient({ locale = 'en' }: { locale?: QuanteLang } =
           {form.photos.length === 0 ? (
             <button type="button" className="qz-drop" onClick={addPhoto} disabled={uploading}>
               <span className="qz-drop-ic" aria-hidden="true"><ImagePlus /></span>
-              <span className="qz-drop-t">{uploading ? 'Uploading…' : 'Add a product photo'}</span>
-              <span className="qz-drop-s">or drag it here</span>
+              <span className="qz-drop-t">{uploading ? (cs ? 'Nahrávám…' : 'Uploading…') : (cs ? 'Přidejte fotku produktu' : 'Add a product photo')}</span>
+              <span className="qz-drop-s">{cs ? 'nebo ji sem přetáhněte' : 'or drag it here'}</span>
             </button>
           ) : (
             <div className="qz-att">
@@ -721,7 +733,9 @@ export function QadsGeneratorClient({ locale = 'en' }: { locale?: QuanteLang } =
               rows={1}
               maxLength={2000}
               value={form.brief}
-              placeholder={form.productName ? 'Anything to add? (optional)' : 'Describe the ad (optional)'}
+              placeholder={cs
+                ? (form.productName ? 'Chcete něco doplnit? (nepovinné)' : 'Popište reklamu (nepovinné)')
+                : (form.productName ? 'Anything to add? (optional)' : 'Describe the ad (optional)')}
               onChange={e => onBriefChange(e.currentTarget)}
               onKeyDown={e => {
                 if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
@@ -749,7 +763,7 @@ export function QadsGeneratorClient({ locale = 'en' }: { locale?: QuanteLang } =
             </div>
             <div className="qz-seg" role="group" aria-label="Output">
               <button type="button" aria-pressed={wantsVideo} onClick={() => toggleOutput('video')}><Video aria-hidden="true" />Video</button>
-              <button type="button" aria-pressed={form.outputTypes.includes('image')} onClick={() => toggleOutput('image')}><ImageIcon aria-hidden="true" />Photo</button>
+              <button type="button" aria-pressed={form.outputTypes.includes('image')} onClick={() => toggleOutput('image')}><ImageIcon aria-hidden="true" />{cs ? 'Fotka' : 'Photo'}</button>
             </div>
             <button type="button" className="qz-b qz-set" aria-expanded={showOptions} aria-controls="qz-opts" onClick={() => setShowOptions(v => !v)}>
               <SlidersHorizontal aria-hidden="true" />
@@ -759,9 +773,9 @@ export function QadsGeneratorClient({ locale = 'en' }: { locale?: QuanteLang } =
             </button>
 
             <button type="button" className="qz-go" disabled={(isSignedIn && !canSubmit) || submitting} onClick={() => void handleSubmit()} title={isLoaded && !isSignedIn ? 'Sign in and generate' : undefined}>
-              {submitting ? 'Starting…' : 'Generate'}
+              {submitting ? (cs ? 'Spouštím…' : 'Starting…') : (cs ? 'Vytvořit' : 'Generate')}
               {isLoaded && !isSignedIn && !submitting && <span className="vh"> (sign in first)</span>}
-              <span className="cr">{agency ? 'Included' : `${cost.totalCredits} cr`}</span>
+              <span className="cr">{agency ? (cs ? 'V ceně' : 'Included') : cs ? `${cost.totalCredits} kr.` : `${cost.totalCredits} cr`}</span>
               <span className="ar" aria-hidden="true"><ArrowRight /></span>
             </button>
           </div>
@@ -837,16 +851,20 @@ export function QadsGeneratorClient({ locale = 'en' }: { locale?: QuanteLang } =
 
         <p className="qz-under">
           {agency
-            ? `Included in Agency · ${AGENCY_FAIR_USE.qadsVideoSecondsPerDay} s of video, ${AGENCY_FAIR_USE.qadsPhotosPerDay} photos a day`
+            ? (cs
+              ? `V ceně Agency · ${AGENCY_FAIR_USE.qadsVideoSecondsPerDay} s videa a ${AGENCY_FAIR_USE.qadsPhotosPerDay} fotek denně`
+              : `Included in Agency · ${AGENCY_FAIR_USE.qadsVideoSecondsPerDay} s of video, ${AGENCY_FAIR_USE.qadsPhotosPerDay} photos a day`)
             : isLoaded && !isSignedIn && starterCovers
-              ? `${CREDIT_COSTS.welcome_grant} credits free to start`
+              ? (cs ? `${CREDIT_COSTS.welcome_grant} kreditů zdarma na začátek` : `${CREDIT_COSTS.welcome_grant} credits free to start`)
               : isSignedIn && balance !== null
-                ? <>Balance {balance} cr · <Link href="/billing">Top up</Link></>
+                ? (cs
+                  ? <>Zůstatek {balance} kr. · <Link href="/billing">Dobít</Link></>
+                  : <>Balance {balance} cr · <Link href="/billing">Top up</Link></>)
                 : null}
         </p>
         {(uploadError || submitError) && <p className="qz-err" role="alert">{uploadError ?? submitError}</p>}
         </>)}
-        <QadsModelStrip />
+        <QadsModelStrip locale={locale} />
         </div>
 
         {/* ── Results ── */}
@@ -871,8 +889,11 @@ export function QadsGeneratorClient({ locale = 'en' }: { locale?: QuanteLang } =
               : null}
         </section>
 
+        {mode === 'ads' && <QadsHowItWorks locale={locale} />}
+
         {mode === 'ads' && (
           <QadsStyleGallery
+            locale={locale}
             current={form.style}
             onUseStyle={pickStyle}
             onCharacter={() => { switchMode('tiktoker'); window.scrollTo({ top: 0, behavior: 'smooth' }) }}
@@ -880,12 +901,13 @@ export function QadsGeneratorClient({ locale = 'en' }: { locale?: QuanteLang } =
         )}
       </main>
 
-      <QadsCommunityWall />
+      <QadsCommunityWall locale={locale} />
 
       {/* History sits under the wall; picking a past generation opens it in the results above. */}
       {isSignedIn && history.length > 0 && (
         <section className="qz-history" aria-label="Your generations">
           <HistoryPanel
+            locale={locale}
             history={history}
             activeGenerationId={activeGenerationId}
             onSelect={(id) => {
@@ -900,7 +922,8 @@ export function QadsGeneratorClient({ locale = 'en' }: { locale?: QuanteLang } =
       {askShare && <ShareConsent onAnswer={(share) => void startGeneration(share)} onCancel={() => setAskShare(false)} />}
       {shareAsk && <ShareConsent onAnswer={(share) => shareAsk(share)} onCancel={() => shareAsk(null)} />}
 
-      <SiteFooter />
+      <QuanteFooter locale={locale} />
+    </div>
     </div>
   )
 }
@@ -952,7 +975,7 @@ function ShareConsent({ onAnswer, onCancel }: { onAnswer: (share: boolean) => vo
   const keep = <button ref={lastShared ? undefined : firstRef} type="button" className="qz-b qz-consent-no" onClick={() => onAnswer(false)}>Keep private</button>
   return (
     <div className="qz-consent" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onCancel() }}>
-      <div className="qz-consent-box" role="dialog" aria-modal="true" aria-labelledby="qz-consent-h" aria-describedby="qz-consent-p">
+      <div className="qz-consent-box glass" role="dialog" aria-modal="true" aria-labelledby="qz-consent-h" aria-describedby="qz-consent-p">
         <button type="button" className="qz-consent-x" onClick={onCancel} aria-label="Cancel"><X aria-hidden="true" /></button>
         <p className="qz-consent-k">Community library</p>
         <h2 id="qz-consent-h">Share this ad with the Qads community?</h2>

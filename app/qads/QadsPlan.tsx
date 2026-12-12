@@ -218,7 +218,7 @@ export function QadsPlan({
 
   if (signedIn && stores.length === 0) {
     return (
-      <section className="qz-box qn" aria-label="Growth plan">
+      <section className="qz-box glass qn" aria-label="Growth plan">
         <div className="qn-empty">
           <span className="qn-empty-ic" aria-hidden="true"><Store /></span>
           <p className="qn-empty-h">A plan starts from a store.</p>
@@ -234,7 +234,7 @@ export function QadsPlan({
 
   return (
     <>
-      <section className="qz-box qn" aria-label="Growth plan">
+      <section className="qz-box glass qn" aria-label="Growth plan">
         <div className="qn-grid">
           <div className="qn-form">
             <p className="qn-lead"><Sparkles aria-hidden="true" />Who to target, what works for your competitors, the ads to make and when to post them.</p>

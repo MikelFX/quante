@@ -32,6 +32,13 @@ export function AnnouncementBanner() {
     }
   }, [])
 
+  // /qads carries the Quante pages' own offer strip (PromoBar) while the offer runs: there the bar
+  // is not drawn and takes no room (its sticky nav reads --banner-h), also after a client navigation.
+  const ownStrip = promo && pathname === '/qads'
+  useEffect(() => {
+    if (visible) document.documentElement.style.setProperty('--banner-h', ownStrip ? '0px' : `${BANNER_H_PX}px`)
+  }, [visible, ownStrip])
+
   function dismiss() {
     setVisible(false)
     localStorage.setItem(key, '1')
@@ -40,6 +47,7 @@ export function AnnouncementBanner() {
 
   // Quante announcement — not part of the AssetraDigital website.
   // Plnolet (age verification) is its own service: no Quante chrome on its pages.
+  if (ownStrip) return null
   if (!visible || isSiteRoute(pathname) || pathname?.startsWith('/plnolet')) return null
 
   return (

@@ -47,7 +47,7 @@ export function Field({ label, hint, children, htmlFor }: { label: ReactNode; hi
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), video[controls], [tabindex]:not([tabindex="-1"])'
 
-/** The studio dialog. Rendered into <body> inside a `.qz.qzl` wrapper so the Qads styles (and its glass look) apply. */
+/** The studio dialog. Rendered into <body> inside `.ad.hr` + `.qz.qzh` wrappers so the Qads styles and the „Hrana“ glass apply (qads-hrana.css). */
 export function Sheet({ label, onClose, children, className }: { label: string; onClose: () => void; children: ReactNode; className?: string }) {
   const boxRef = useRef<HTMLDivElement | null>(null)
   const titleId = useId()
@@ -82,15 +82,15 @@ export function Sheet({ label, onClose, children, className }: { label: string; 
 
   if (typeof document === 'undefined') return null
   return createPortal(
-    <div className="qz qzl qy-layer">
+    <div className="ad hr qy-root"><div className="ad-q qz qzh qy-layer">
       <div className="qy-veil" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
-        <div ref={boxRef} className={'qy-sheet' + (className ? ' ' + className : '')} role="dialog" aria-modal="true" aria-labelledby={titleId}>
+        <div ref={boxRef} className={'qy-sheet glass' + (className ? ' ' + className : '')} role="dialog" aria-modal="true" aria-labelledby={titleId}>
           <span id={titleId} className="vh">{label}</span>
           <button type="button" className="qy-x" onClick={onClose} aria-label="Close"><X aria-hidden="true" /></button>
           {children}
         </div>
       </div>
-    </div>,
+    </div></div>,
     document.body,
   )
 }

@@ -480,15 +480,17 @@ test('with animations off nothing rises, runs, shines or leans', () => {
 })
 
 test('the headings stay real text, with a chrome fallback and a way out for every special case', () => {
-  // real text in the DOM: the claim is the page's h1, the wordmark only repeats the product's name
-  assert.match(client, /<h1 className="qz-h1" data-liquid>/)
-  assert.match(client, /<p className="qz-word" data-liquid[^>]*aria-hidden="true">Qads<\/p>/)
+  // /qads itself is plain „Hrana“ type since 2026-12-12 (qads-hrana.css): real text, no liquid stage
+  assert.match(client, /<h1 className="qz-h1">/)
+  assert.doesNotMatch(client, /data-liquid|LiquidStage/)
   for (const [file, re] of [
-    ['../app/qads/QadsShowcase.tsx', /<LiquidStage><h2 id="qx-gal-h" className="qx-gal-h" data-liquid>/],
-    ['../app/qads/QadsCommunityWall.tsx', /<LiquidStage><h2 id="qz-wall-h" data-liquid>/],
-    ['../app/qads/QadsResults.tsx', /<LiquidStage><h2 data-liquid>\{detail\.generation\.productName\}<\/h2><\/LiquidStage>/],
-    ['../app/qads/QadsResults.tsx', /<LiquidStage><h2 data-liquid>Your ads<\/h2><\/LiquidStage>/],
-  ]) assert.match(read(file), re)
+    ['../app/qads/QadsShowcase.tsx', /<h2 id="qx-gal-h" className="qx-gal-h">\{cs \? 'Vyberte styl' : 'Explore styles'\}<\/h2>/],
+    ['../app/qads/QadsCommunityWall.tsx', /<h2 id="qz-wall-h">\{cs \? 'Vytvořeno v Qads' : 'Made with Qads'\}<\/h2>/],
+    ['../app/qads/QadsResults.tsx', /<h2>\{detail\.generation\.productName\}<\/h2>/],
+    ['../app/qads/QadsResults.tsx', /<h2>\{cs \? 'Vaše reklamy' : 'Your ads'\}<\/h2>/],
+  ]) { assert.match(read(file), re); assert.doesNotMatch(read(file), /LiquidStage/, file) }
+  // the sister pages keep their liquid headings, as real text
+  assert.match(read('../app/qscan/QscanClient.tsx'), /<LiquidStage className="qz-stage"><h1 className="qz-h1" data-liquid="">/)
   // the canvas is decoration
   assert.match(read('../app/qads/liquid/LiquidStage.tsx'), /<canvas ref=\{canvas\} className="qlq-c" aria-hidden="true" \/>/)
   assert.match(read('../app/qads/QadsBackdrop.tsx'), /className="qz-studio" aria-hidden="true"/)
@@ -501,7 +503,8 @@ test('the headings stay real text, with a chrome fallback and a way out for ever
   assert.doesNotMatch(css, /html\[data-qlq\] \.qz \.qlq \[data-liquid\]/)
   assert.match(read('../app/qads/liquid/LiquidStage.tsx'), /data-scene=\{scene\}/)
   // the promise is made before first paint, only where it can be kept, and withdraws itself
-  assert.match(read('../app/qads/page.tsx'), /dangerouslySetInnerHTML=\{\{ __html: LIQUID_PROMISE_SCRIPT \}\}/)
+  // (/qads no longer pours: its page makes no promise that would hide a heading)
+  assert.doesNotMatch(read('../app/qads/page.tsx'), /LIQUID_PROMISE_SCRIPT/)
   assert.match(LIQUID_PROMISE_SCRIPT, /WebGL2RenderingContext/)
   assert.match(LIQUID_PROMISE_SCRIPT, /prefers-reduced-motion: reduce/)
   assert.match(LIQUID_PROMISE_SCRIPT, /dataset\.motion!=='off'/)
@@ -626,8 +629,9 @@ test('WebGL is asked for in one place, which refuses software renderers', () => 
 })
 
 test('/qads and its sister pages wear the look, and nothing in it names a supplier', () => {
-  assert.match(client, /className="qnt-public qp-dark qz qzl"/)
-  assert.match(read('../app/qads/QadsKit.tsx'), /className="qz qzl qy-layer"/)
+  // /qads itself wears „Hrana“ since 2026-12-12 (__tests__/qads-hrana.test.mjs)
+  assert.match(client, /className="ad-q qnt-public qp-dark qz qzh"/)
+  assert.match(read('../app/qads/QadsKit.tsx'), /className="ad-q qz qzh qy-layer"/)
   // since 2026-12-07 (owner: „předělat celý quante a assetra“) /qscan, /qgent and /start too
   for (const [file, cls] of [['../app/qscan/QscanClient.tsx', 'qs'], ['../app/qgent/QgentSwarmClient.tsx', 'qs qg'], ['../app/start/StartClient.tsx', 'qo']]) {
     const text = read(file)

@@ -1,7 +1,6 @@
 import { cookies, headers } from 'next/headers'
 import { LANG_COOKIE, pickLang } from '@/lib/quante-lang'
 import { QadsGeneratorClient } from './QadsGeneratorClient'
-import { LIQUID_PROMISE_SCRIPT } from './liquid/promise'
 import { buildMetadata } from '@/lib/seo'
 
 export const metadata = buildMetadata({
@@ -13,11 +12,7 @@ export const metadata = buildMetadata({
 
 export default async function QadsPage() {
   return (
-    <>
-      {/* Before first paint: the liquid headings will pour in, so their CSS fallback must not flash. */}
-      <script dangerouslySetInnerHTML={{ __html: LIQUID_PROMISE_SCRIPT }} />
-      <QadsGeneratorClient locale={await pageLocale()} />
-    </>
+    <QadsGeneratorClient locale={await pageLocale()} />
   )
 }
 
