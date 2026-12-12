@@ -35,7 +35,8 @@ function grainImage(): Promise<string | null> {
   return new Promise((done) => canvas.toBlob((b) => done(b ? URL.createObjectURL(b) : null)))
 }
 
-export function QadsCommunityWall() {
+export function QadsCommunityWall({ locale = 'en' }: { locale?: 'cs' | 'en' } = {}) {
+  const cs = locale === 'cs'
   const sectionRef = useRef<HTMLElement | null>(null)
   const stageRef = useRef<HTMLDivElement | null>(null)
   const maskRef = useRef<HTMLDivElement | null>(null)
@@ -237,9 +238,11 @@ export function QadsCommunityWall() {
       <div ref={stageRef} className="qz-wall-stage">
         {/* (its liquid heading is drawn ahead of time and simply fades in with the header) */}
         <header ref={headRef} className="qz-wall-head">
-          <p className="qz-wall-kicker">Community library</p>
-          <h2 id="qz-wall-h">Made with Qads</h2>
-          <p className="qz-wall-sub">Ads people made from a single product photo{shared.length ? ` — ${shared.length} shared so far` : ''}.</p>
+          <p className="qz-wall-kicker"><span className="lbl"><b>03</b>{cs ? 'Komunita' : 'Community library'}</span></p>
+          <h2 id="qz-wall-h">{cs ? 'Vytvořeno v Qads' : 'Made with Qads'}</h2>
+          <p className="qz-wall-sub">{cs
+            ? `Reklamy, které lidé udělali z jediné fotky produktu${shared.length ? `, sdílených zatím ${shared.length}` : ''}.`
+            : `Ads people made from a single product photo${shared.length ? ` — ${shared.length} shared so far` : ''}.`}</p>
         </header>
         <div ref={maskRef} className="qz-wall-mask">
           <div ref={viewRef} className="qz-wall-view">

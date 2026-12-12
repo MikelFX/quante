@@ -83,23 +83,23 @@
 .ad.hr .qzh :is(.qr-spin, .qc-spin, .qr-ring, .qv-pulse, .qy-dot) { border-radius: 50%; }
 
 /* ── type: Archivo at normal width, sentence case, polished ──────────── */
-.ad.hr .qzh :is(.qz-h1, .qx-gal-h, .qz-wall-head h2, .qr-head h2, .qr-hist-h h2) {
+.ad.hr .qzh :is(.qz-h1, .qx-gal-h, .qh-sec-h, .qz-wall-head h2, .qr-head h2, .qr-hist-h h2) {
   font-family: var(--disp); font-stretch: 100%; font-weight: 800; text-transform: none; letter-spacing: -.025em;
   text-wrap: balance; text-shadow: none; filter: none; -webkit-text-stroke: 0;
   padding-bottom: .14em; margin-bottom: -.14em;
   background: var(--gz-type); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
 }
 /* the words a visitor should look at: polished green */
-.ad.hr .qzh .qz-h1 em {
+.ad.hr .qzh :is(.qz-h1, .qh-sec-h) em {
   font-style: normal; padding-bottom: .14em;
   background: linear-gradient(180deg, color-mix(in srgb, var(--goText) 56%, #fff) 12%, var(--goText) 52%, color-mix(in srgb, var(--goText) 80%, #000) 100%);
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
 }
-[data-theme="light"] .ad.hr .qzh .qz-h1 em {
+[data-theme="light"] .ad.hr .qzh :is(.qz-h1, .qh-sec-h) em {
   background-image: linear-gradient(180deg, color-mix(in srgb, var(--goText) 84%, #fff) 8%, var(--goText) 48%, color-mix(in srgb, var(--goText) 70%, #000) 100%);
 }
 .ad.hr .qzh .qz-h1 { margin-top: clamp(16px, 2vw, 22px); font-size: clamp(40px, 11vw, 64px); line-height: 1; }
-.ad.hr .qzh .qx-gal-h, .ad.hr .qzh .qz-wall-head h2 { font-size: clamp(32px, 4.2vw, 58px); line-height: 1.04; }
+.ad.hr .qzh :is(.qx-gal-h, .qh-sec-h), .ad.hr .qzh .qz-wall-head h2 { font-size: clamp(32px, 4.2vw, 58px); line-height: 1.04; }
 .ad.hr .qzh .qr-head h2 { font-size: clamp(28px, 3.4vw, 44px); line-height: 1.04; }
 .ad.hr .qzh .qr-hist-h h2 { font-size: clamp(26px, 2.6vw, 34px); line-height: 1.04; }
 /* the kicker over the claim: ■ QADS —— REKLAMY OD QUANTE (the label of the Quante hero) */
@@ -138,7 +138,7 @@
 }
 .ad.hr .qzh :is(.qz-b, .qx-filters button):hover { color: var(--fg); box-shadow: var(--gz-chip-in), 0 0 0 1px var(--line2); }
 /* what is picked: a plate */
-.ad.hr .qzh :is(.qz-b[aria-pressed="true"], .qz-b[aria-expanded="true"], .qz-seg button[aria-pressed="true"], .qx-filters button[aria-pressed="true"], .qz-share-toggle[aria-pressed="true"]) {
+.ad.hr .qzh :is(.qz-b[aria-pressed="true"], .qz-b[aria-expanded="true"], .qz-seg button[aria-pressed="true"], .qx-filters button[aria-pressed="true"]) {
   background: var(--qh-on); color: var(--qh-on-ink); box-shadow: none; border-color: transparent;
 }
 .ad.hr .qzh .qz-seg button { color: var(--fg2); }
@@ -173,8 +173,8 @@
 /* ── style gallery: glass cards, the picked one has a green edge ──────── */
 .ad.hr .qzh .qx-card.glass { box-shadow: var(--gz-shadow); }
 .ad.hr .qzh .qx-card.glass:hover { box-shadow: var(--gz-shadow-on); }
-.ad.hr .qzh .qx-card.cur { box-shadow: 0 0 0 1px var(--go), var(--gz-shadow); }
-.ad.hr .qzh .qx-card.cur::before { --hr-e: var(--go); --hr-eh: var(--go); }
+.ad.hr .qzh .qx-card.qx-on { box-shadow: 0 0 0 1px var(--go), var(--gz-shadow); }
+.ad.hr .qzh .qx-card.qx-on::before { --hr-e: var(--go); --hr-eh: var(--go); }
 .ad.hr .qzh .qx-media { background: var(--gz-well); }
 .ad.hr .qzh .qx-media::after { background: linear-gradient(0deg, rgb(var(--q-bg-rgb) / .5), transparent); }
 .ad.hr .qzh .qx-kind { background: var(--gz-opaque); }
@@ -195,9 +195,117 @@
 .ad.hr .qzh :is(.qn-card, .qn-head) { border-color: transparent; background: var(--gz-chip); box-shadow: var(--gz-chip-in); }
 .ad.hr .qzh :is(.qc-stage) { border-right-color: var(--line); }
 
+/* ── details (owner 2026-12-12: „musíš to víc doladit a dopracovat víc detailů“) ── */
+/* section labels ■ 01 —— JAK TO FUNGUJE, the same as on the Quante pages */
+.ad.hr .qzh .lbl { margin: 0 0 16px; }
+.ad.hr .qzh .lbl b { color: var(--fg2); }
+/* the hero's ticks: what one Generate gives */
+.ad.hr .qzh .qh-checks { display: flex; flex-wrap: wrap; gap: 10px 20px; max-width: 560px; margin: 20px 0 0; padding: 0; list-style: none; }
+.ad.hr .qzh .qh-checks li { display: inline-flex; align-items: center; gap: 9px; font: 500 13.5px/1.3 var(--sans); color: var(--fg2); }
+.ad.hr .qzh .qh-checks i { flex: none; display: grid; place-items: center; width: 18px; height: 18px; background: var(--gz-chip); box-shadow: var(--gz-chip-in); color: var(--goText); }
+.ad.hr .qzh .qh-checks svg { width: 12px; height: 12px; stroke-width: 3; }
+@media (max-width: 999px) { .ad.hr .qzh .qh-checks { justify-content: center; margin-inline: auto; gap: 8px 16px; } }
+/* what the photo is, on the photo */
+.ad.hr .qzh .qh-cap {
+  position: absolute; z-index: 2; left: 16px; top: 16px; margin: 0; display: inline-flex; align-items: center; gap: 10px;
+  padding: 9px 13px; background: var(--gz-opaque); box-shadow: inset 0 0 0 1px var(--gz-rim), inset 0 1px 0 var(--gz-hi), var(--gz-shadow);
+  font: 500 12.5px/1.2 var(--sans); color: var(--fg2); white-space: nowrap;
+}
+.ad.hr .qzh .qh-cap b { font: 700 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--fg); }
+.ad.hr .qzh .qh-cap small { padding-left: 10px; border-left: 1px solid var(--line2); font: 600 11px/1 var(--mono); color: var(--fg3); }
+.ad.hr .qzh .qh-cap-px { flex: none; width: 7px; height: 7px; background: var(--pix); animation: ad-hr-px 7s steps(1) infinite; }
+@media (min-width: 1000px) {
+  .ad.hr .qzh .qh-cap { left: auto; top: auto; right: max(24px, calc(50vw - 640px)); bottom: 21%; }
+}
+@media (max-width: 420px) { .ad.hr .qzh .qh-cap > span:not(.qh-cap-px) { display: none; } }
+/* Character and Plan lay their wide panel over the photo: the caption would peek out under it */
+.ad.hr .qzh .qh:not([data-mode="ads"]) .qh-cap { display: none; }
+/* phones: the filters scroll sideways inside the page, never cut at its edge */
+@media (max-width: 720px) {
+  .ad.hr .qzh .qx-gal-head { flex-direction: column; align-items: stretch; }
+  .ad.hr .qzh .qx-filters { margin: 0; padding: 0; flex-wrap: wrap; overflow: visible; }
+}
+/* the models' strip gets its name */
+.ad.hr .qzh .qh-models-h { display: flex; align-items: center; justify-content: center; gap: 14px; margin: clamp(30px, 4vw, 48px) 0 0; font: 600 11px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--fg3); }
+.ad.hr .qzh .qh-models-h::before, .ad.hr .qzh .qh-models-h::after { content: ""; width: 48px; height: 1px; background: var(--line2); }
+.ad.hr .qzh .qh-models-wrap .qh-models { margin-top: 16px; }
+/* how it works: four panes of glass, each with a small picture of its step */
+.ad.hr .qzh .qh-how { max-width: 1100px; margin: clamp(56px, 7vw, 96px) auto 0; }
+.ad.hr .qzh .qh-sec-head { margin-bottom: clamp(22px, 3vw, 34px); }
+.ad.hr .qzh .qh-sec-h { margin: 0; }
+.ad.hr .qzh .qh-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.ad.hr .qzh .qh-step { display: flex; flex-direction: column; padding: 14px 14px 22px; box-shadow: var(--gz-shadow); }
+.ad.hr .qzh .qh-step-pic { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; margin-bottom: 18px; overflow: hidden; background: var(--gz-well); box-shadow: var(--gz-well-in); }
+.ad.hr .qzh .qh-step-n { display: flex; align-items: center; gap: 10px; padding: 0 4px; font: 600 11.5px/1 var(--mono); letter-spacing: .08em; color: var(--fg3); }
+.ad.hr .qzh .qh-step-n::before { content: ""; flex: none; width: 6px; height: 6px; background: var(--fg3); }
+.ad.hr .qzh .qh-step-n::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.ad.hr .qzh .qh-step:last-child .qh-step-n::before { background: var(--go); }
+.ad.hr .qzh .qh-step h3 { margin: 14px 4px 6px; font: 700 19px/1.2 var(--disp); letter-spacing: -.01em; color: var(--fg); }
+.ad.hr .qzh .qh-step p { margin: 0 4px; font: 400 14.5px/1.55 var(--sans); color: var(--fg2); }
+/* step 1: the drop well */
+.ad.hr .qzh .qp-drop { display: grid; justify-items: center; gap: 9px; width: 76%; padding: 16px 0 14px; border: 1px dashed var(--line2); }
+.ad.hr .qzh .qp-drop-ic { display: grid; place-items: center; width: 38px; height: 38px; background: var(--gz-chip); box-shadow: var(--gz-chip-in); color: var(--fg); }
+.ad.hr .qzh .qp-drop-ic svg { width: 17px; height: 17px; }
+.ad.hr .qzh .qp-drop-t { font: 500 12.5px/1 var(--sans); color: var(--fg2); }
+.ad.hr .qzh .qp-slots { display: flex; gap: 6px; }
+.ad.hr .qzh .qp-slots i { width: 14px; height: 14px; border: 1px solid var(--line2); }
+.ad.hr .qzh .qp-slots i.on { border-color: transparent; background: var(--fg2); }
+/* step 2: the script being written */
+.ad.hr .qzh .qp-script { display: grid; gap: 14px; width: 80%; }
+.ad.hr .qzh .qp-row { display: grid; grid-template-columns: 48px 1fr; align-items: center; row-gap: 6px; }
+.ad.hr .qzh .qp-row b { font: 600 10px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--fg3); }
+.ad.hr .qzh .qp-row i { grid-column: 2; display: block; height: 6px; background: var(--line2); }
+.ad.hr .qzh .qp-row.go b { color: var(--goText); }
+.ad.hr .qzh .qp-row.go i { position: relative; background: color-mix(in srgb, var(--goText) 55%, transparent); }
+.ad.hr .qzh .qp-row.go i:last-child::after { content: ""; position: absolute; left: calc(100% + 4px); top: -4px; width: 2px; height: 14px; background: var(--fg); animation: ad-hr-px 2.2s steps(1) infinite; }
+/* step 3: a frame of our own Qads ad, preview and final */
+.ad.hr .qzh .qp-video { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 14px; row-gap: 8px; align-items: center; }
+.ad.hr .qzh .qp-video img { grid-row: 1 / 3; display: block; width: auto; height: clamp(96px, 11vw, 136px); aspect-ratio: 9 / 16; object-fit: cover; box-shadow: 0 0 0 1px var(--line2), 0 12px 24px -12px rgb(0 0 0 / .7); }
+.ad.hr .qzh .qp-q { display: grid; gap: 4px; padding: 8px 11px; background: var(--gz-chip); box-shadow: var(--gz-chip-in); font: 500 11px/1 var(--sans); color: var(--fg3); }
+.ad.hr .qzh .qp-q b { font: 700 13px/1 var(--mono); color: var(--fg); }
+.ad.hr .qzh .qp-q:first-of-type { align-self: end; }
+.ad.hr .qzh .qp-q.fin { align-self: start; box-shadow: var(--gz-chip-in), inset 0 0 0 1px color-mix(in srgb, var(--go) 70%, transparent); }
+.ad.hr .qzh .qp-q.fin b { color: var(--goText); }
+/* step 4: voice, music, captions */
+.ad.hr .qzh .qp-done { display: grid; justify-items: start; gap: 12px; width: 82%; }
+.ad.hr .qzh .qp-wave { display: flex; align-items: flex-end; gap: 3px; width: 100%; height: 40px; }
+.ad.hr .qzh .qp-wave i { flex: 1; min-height: 3px; background: linear-gradient(180deg, var(--fg), var(--fg3)); }
+.ad.hr .qzh .qp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ad.hr .qzh .qp-chips span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; background: var(--gz-chip); box-shadow: var(--gz-chip-in); font: 500 12px/1 var(--sans); color: var(--fg); }
+.ad.hr .qzh .qp-chips svg { width: 13px; height: 13px; color: var(--fg2); }
+.ad.hr .qzh .qp-mp4 { font: 600 10px/1 var(--mono); letter-spacing: 0; white-space: nowrap; color: var(--fg3); }
+@media (max-width: 1000px) { .ad.hr .qzh .qh-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+  .ad.hr .qzh .qh-steps { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .ad.hr .qzh .qh-step-pic { aspect-ratio: 2 / 1; }
+}
+/* the gallery: label, title, one line on what a style is, numbered cards */
+.ad.hr .qzh .qx-gal-sub { max-width: 34em; margin: 14px 0 0; font: 400 clamp(15px, 1.2vw, 16.5px)/1.55 var(--sans); color: var(--fg2); }
+.ad.hr .qzh .qx-n { display: flex; align-items: center; gap: 10px; width: 100%; margin-bottom: 10px; font: 600 11px/1 var(--mono); letter-spacing: .08em; color: var(--fg3); }
+.ad.hr .qzh .qx-n::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.ad.hr .qzh .qx-body { padding: 16px 18px 18px; }
+.ad.hr .qzh .qx-body h3 { font: 700 18px/1.25 var(--disp); color: var(--fg); }
+.ad.hr .qzh .qx-body p { color: var(--fg2); }
+.ad.hr .qzh .qx-cur { border-radius: 0; background: var(--go); color: var(--goInk); }
+/* the community wall's label sits centred over its title */
+.ad.hr .qzh .qz-wall-kicker { display: flex; justify-content: center; }
+.ad.hr .qzh .qz-wall-kicker .lbl { margin: 0 0 10px; }
+.ad.hr .qzh .qz-wall-sub { color: var(--fg2); }
+/* the library: a share is a chip with a green pixel, never a white plate */
+.ad.hr .qzh .qr-hist-k { margin-bottom: 14px; }
+.ad.hr .qzh .qz-share-toggle { display: inline-flex; align-items: center; gap: 7px; color: var(--fg2); }
+.ad.hr .qzh .qz-share-toggle::before { content: ""; width: 6px; height: 6px; background: var(--fg3); }
+.ad.hr .qzh .qz-share-toggle[aria-pressed="true"] { color: var(--fg); }
+.ad.hr .qzh .qz-share-toggle[aria-pressed="true"]::before { background: var(--go); }
+.ad.hr .qzh .qr-hist li { border-radius: 0; }
+.ad.hr .qzh .qr-hist li.on { border-color: color-mix(in srgb, var(--go) 50%, transparent); }
+.ad.hr .qzh .qr-hist-ic { background: var(--gz-chip); box-shadow: var(--gz-chip-in); color: var(--fg2); }
+
 /* ── motion ─────────────────────────────────────────────────────────────── */
-[data-motion="off"] .ad.hr .qzh .qz-word-px, [data-motion="off"] .ad.hr .qzh .qz-box.flash { animation: none; }
-@media (prefers-reduced-motion: reduce) { .ad.hr .qzh .qz-word-px, .ad.hr .qzh .qz-box.flash { animation: none; } }
+[data-motion="off"] .ad.hr .qzh :is(.qz-word-px, .qz-box.flash, .qh-cap-px), [data-motion="off"] .ad.hr .qzh .qp-row.go i:last-child::after { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ad.hr .qzh :is(.qz-word-px, .qz-box.flash, .qh-cap-px), .ad.hr .qzh .qp-row.go i:last-child::after { animation: none; }
+}
 
 /* ── phones and touch: no live blur on anything that scrolls (hrana.css drops it on the panes) ── */
 @media (pointer: coarse), (max-width: 760px) {

@@ -196,7 +196,7 @@ html[data-qlq] .qz .qlq[data-scene="hero"] [data-liquid], html[data-qlq] .qz .ql
 .qz.qzl .qx-card { box-shadow: var(--lq-pane-shadow); }
 .qz.qzl .qx-card:hover { border-color: transparent; }
 .qz.qzl .qx-card[data-lit] { transform: perspective(1100px) rotateX(calc(var(--lq-ty, 0) * -2.2deg)) rotateY(calc(var(--lq-tx, 0) * 2.2deg)) translateY(-6px); }
-.qz.qzl .qx-card.cur { border-color: rgb(var(--q-acc-rgb) / .7); box-shadow: 0 0 0 4px rgb(var(--q-acc-rgb) / .12), var(--lq-pane-shadow); }
+.qz.qzl .qx-card.qx-on { border-color: rgb(var(--q-acc-rgb) / .7); box-shadow: 0 0 0 4px rgb(var(--q-acc-rgb) / .12), var(--lq-pane-shadow); }
 .qz.qzl .qx-use:hover {
   background: var(--lq-mint);
   box-shadow: inset 0 1px 0 rgb(var(--q-lq-edge) / .65), 0 10px 26px -12px rgb(var(--q-acc-rgb) / .9);

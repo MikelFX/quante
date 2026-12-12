@@ -644,12 +644,14 @@ function ItemStudio({ item, copy, generationId, voice, editOffer, voicedUrl, voi
 
 // ─── History ────────────────────────────────────────────────────────────
 
-export function HistoryPanel({ history, activeGenerationId, onSelect, onShared }: {
+export function HistoryPanel({ history, activeGenerationId, onSelect, onShared, locale = 'en' }: {
+  locale?: 'cs' | 'en'
   history: GenerationSummary[]
   activeGenerationId: string | null
   onSelect: (id: string) => void
   onShared: (id: string, share: boolean) => void
 }) {
+  const cs = locale === 'cs'
   const [busy, setBusy] = useState<string | null>(null)
   const toggleShare = async (g: GenerationSummary) => {
     if (busy) return
@@ -665,8 +667,9 @@ export function HistoryPanel({ history, activeGenerationId, onSelect, onShared }
   }
   return (
     <div className="qr-hist glass spot">
+      <p className="lbl qr-hist-k"><b>04</b>{cs ? 'Vaše knihovna' : 'Your library'}</p>
       <div className="qr-hist-h">
-        <h2>Your ads</h2>
+        <h2>{cs ? 'Vaše reklamy' : 'Your ads'}</h2>
         <span>{history.length}</span>
       </div>
       <ul>
@@ -679,13 +682,13 @@ export function HistoryPanel({ history, activeGenerationId, onSelect, onShared }
                 <span className="qr-hist-ic" aria-hidden="true">{g.outputTypes.includes('video') ? <Film /> : <ImageIcon />}</span>
                 <span className="qr-hist-t">
                   <b>{g.productName}</b>
-                  <small>{new Date(g.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} · {STYLE_LABEL[g.style] ?? g.style} · {g.formats.join(', ')}</small>
+                  <small>{new Date(g.createdAt).toLocaleDateString(cs ? 'cs-CZ' : 'en-GB', { day: 'numeric', month: 'short' })} · {STYLE_LABEL[g.style] ?? g.style} · {g.formats.join(', ')}</small>
                 </span>
-                <span className="qr-hist-p" aria-label={`${g.itemCounts.completed} of ${g.itemCounts.total} ready`}>
+                <span className="qr-hist-p" aria-label={cs ? `hotovo ${g.itemCounts.completed} z ${g.itemCounts.total}` : `${g.itemCounts.completed} of ${g.itemCounts.total} ready`}>
                   <span className="qr-ring" style={{ ['--p' as string]: pct }} aria-hidden="true" />
                   {g.itemCounts.completed}/{g.itemCounts.total}
                 </span>
-                <span className="qr-hist-c">{g.totalCredits} cr</span>
+                <span className="qr-hist-c">{g.totalCredits} {cs ? 'kr.' : 'cr'}</span>
               </button>
               <button
                 type="button"
@@ -693,16 +696,20 @@ export function HistoryPanel({ history, activeGenerationId, onSelect, onShared }
                 aria-pressed={!!g.shareCommunity}
                 disabled={busy === g.id}
                 onClick={() => void toggleShare(g)}
-                title={g.shareCommunity ? 'On the community wall — click to take it down' : 'Private — click to share on the community wall'}
+                title={cs
+                  ? (g.shareCommunity ? 'Na komunitní zdi, kliknutím ji stáhnete' : 'Soukromá, kliknutím ji sdílíte na komunitní zeď')
+                  : (g.shareCommunity ? 'On the community wall — click to take it down' : 'Private — click to share on the community wall')}
               >
-                {g.shareCommunity ? 'Shared' : 'Private'}
+                {cs ? (g.shareCommunity ? 'Sdíleno' : 'Soukromé') : (g.shareCommunity ? 'Shared' : 'Private')}
               </button>
             </li>
           )
         })}
       </ul>
       <p className="qr-hist-n">
-        Older campaigns from the Studio (before the new generator) live in the <Link href="/dashboard">Dashboard</Link>.
+        {cs
+          ? <>Starší kampaně ze Studia (před novým generátorem) najdete na <Link href="/dashboard">Dashboardu</Link>.</>
+          : <>Older campaigns from the Studio (before the new generator) live in the <Link href="/dashboard">Dashboard</Link>.</>}
       </p>
     </div>
   )

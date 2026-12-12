@@ -484,10 +484,10 @@ test('the headings stay real text, with a chrome fallback and a way out for ever
   assert.match(client, /<h1 className="qz-h1">/)
   assert.doesNotMatch(client, /data-liquid|LiquidStage/)
   for (const [file, re] of [
-    ['../app/qads/QadsShowcase.tsx', /<h2 id="qx-gal-h" className="qx-gal-h">Explore styles<\/h2>/],
-    ['../app/qads/QadsCommunityWall.tsx', /<h2 id="qz-wall-h">Made with Qads<\/h2>/],
+    ['../app/qads/QadsShowcase.tsx', /<h2 id="qx-gal-h" className="qx-gal-h">\{cs \? 'Vyberte styl' : 'Explore styles'\}<\/h2>/],
+    ['../app/qads/QadsCommunityWall.tsx', /<h2 id="qz-wall-h">\{cs \? 'Vytvořeno v Qads' : 'Made with Qads'\}<\/h2>/],
     ['../app/qads/QadsResults.tsx', /<h2>\{detail\.generation\.productName\}<\/h2>/],
-    ['../app/qads/QadsResults.tsx', /<h2>Your ads<\/h2>/],
+    ['../app/qads/QadsResults.tsx', /<h2>\{cs \? 'Vaše reklamy' : 'Your ads'\}<\/h2>/],
   ]) { assert.match(read(file), re); assert.doesNotMatch(read(file), /LiquidStage/, file) }
   // the sister pages keep their liquid headings, as real text
   assert.match(read('../app/qscan/QscanClient.tsx'), /<LiquidStage className="qz-stage"><h1 className="qz-h1" data-liquid="">/)

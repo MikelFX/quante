@@ -17,9 +17,14 @@ export interface WallMedia {
 }
 
 const P = '/qads/community/'
+const D = '/qads/demo/'
 
 export const COMMUNITY_SEED: WallMedia[] = [
   { id: 'seed-v-keyboard', kind: 'video', src: P + 'video-keyboard.mp4', poster: P + 'video-keyboard.webp', label: 'Cinematic video · 9:16' },
   { id: 'seed-v-wheel', kind: 'video', src: P + 'video-wheel.mp4', poster: P + 'video-wheel.webp', label: 'Studio video · 9:16' },
   { id: 'seed-p-keyboard', kind: 'image', src: P + 'photo-keyboard.webp', label: 'Cinematic photo · 9:16' },
+  // the owner's two Character ads for Branka (PR #34, public/qads/demo — already light 432 px loops),
+  // so the wall shows more than two products (2026-12-12, „dopracovat víc detailů“)
+  { id: 'seed-v-branka-lock', kind: 'video', src: D + 'branka-zamek.mp4', poster: D + 'branka-zamek.webp', label: 'Character video · 9:16' },
+  { id: 'seed-v-branka-app', kind: 'video', src: D + 'branka-aplikace.mp4', poster: D + 'branka-aplikace.webp', label: 'UGC video · 9:16' },
 ]

@@ -41,6 +41,16 @@ const CHARACTER_MEDIA: Media = { kind: 'video', src: D + 'branka-zamek.mp4', pos
 
 type Filter = 'all' | 'video' | 'image' | 'character'
 
+/** Czech words for the gallery (the style ids, labels and prompts stay in lib/qads/styles.ts). */
+const STYLE_CS: Record<string, { label: string; text: string }> = {
+  packshot: { label: 'Studiový packshot', text: 'Čistý studiový záběr na jednoduchém pozadí, nic neruší.' },
+  lifestyle: { label: 'Lifestyle', text: 'Produkt ve skutečném prostředí, přirozené světlo, ruce v záběru.' },
+  ugc: { label: 'UGC / autentické', text: 'Vypadá, jako by to natočil zákazník na mobil, trochu živelně.' },
+  cinematic: { label: 'Filmové', text: 'Světlo jako ve filmu, hluboké stíny, prémiová nálada.' },
+  minimal: { label: 'Minimal / editorial', text: 'Vzdušná kompozice, hodně prázdného místa, jeden barevný akcent.' },
+  character: { label: 'Character', text: 'AI tvůrce drží váš produkt a mluví o něm, se synchronizovanými rty.' },
+}
+
 const REDUCE = '(prefers-reduced-motion: reduce)'
 function subscribeMotion(cb: () => void) {
   const obs = new MutationObserver(cb)
@@ -100,11 +110,13 @@ export function QadsHeroFan({ leaving = false }: { leaving?: boolean }) {
   )
 }
 
-export function QadsStyleGallery({ current, onUseStyle, onCharacter }: {
+export function QadsStyleGallery({ current, onUseStyle, onCharacter, locale = 'en' }: {
   current: QadsStyleId
   onUseStyle: (id: QadsStyleId) => void
   onCharacter: () => void
+  locale?: 'cs' | 'en'
 }) {
+  const cs = locale === 'cs'
   const still = useStill()
   const [filter, setFilter] = useState<Filter>('all')
   const [hover, setHover] = useState<string | null>(null)
@@ -136,18 +148,24 @@ export function QadsStyleGallery({ current, onUseStyle, onCharacter }: {
   }, [filter])
 
   const cards = [
-    ...QADS_STYLES.map(s => ({ id: s.id as string, label: s.label, text: s.description, media: STYLE_MEDIA[s.id], character: false })),
-    { id: 'character', label: 'Character', text: 'An AI creator holds your product and talks about it, lip-synced.', media: CHARACTER_MEDIA, character: true },
-  ].filter(c => filter === 'all' || (filter === 'character' ? c.character : !c.character && c.media.kind === filter))
+    ...QADS_STYLES.map(s => ({ id: s.id as string, label: cs ? STYLE_CS[s.id].label : s.label, text: cs ? STYLE_CS[s.id].text : s.description, media: STYLE_MEDIA[s.id], character: false })),
+    { id: 'character', label: 'Character', text: cs ? STYLE_CS.character.text : 'An AI creator holds your product and talks about it, lip-synced.', media: CHARACTER_MEDIA, character: true },
+  ].map((c, n) => ({ ...c, n })).filter(c => filter === 'all' || (filter === 'character' ? c.character : !c.character && c.media.kind === filter))
 
   const playing = (id: string) => !still && (touch ? inView.includes(id) : hover === id)
 
   return (
     <section className={'qx-gal' + (still ? ' still' : '') + (armed ? ' armed' : '')} aria-labelledby="qx-gal-h">
       <div className="qx-gal-head">
-        <h2 id="qx-gal-h" className="qx-gal-h">Explore styles</h2>
-        <div className="qx-filters" role="group" aria-label="Show">
-          {([['all', 'All', Sparkles], ['video', 'Video', Video], ['image', 'Photo', ImageIcon], ['character', 'Character', UserRound]] as const).map(([id, label, Icon]) => (
+        <div className="qx-gal-title">
+          <p className="lbl"><b>02</b>{cs ? 'Styly' : 'Styles'}</p>
+          <h2 id="qx-gal-h" className="qx-gal-h">{cs ? 'Vyberte styl' : 'Explore styles'}</h2>
+          <p className="qx-gal-sub">{cs
+            ? 'Každý styl je hotové zadání pro světlo, kameru a prostředí. Klikněte a composer nahoře se nastaví.'
+            : 'Each style is a ready brief for light, camera and setting. Click one and the composer above is set.'}</p>
+        </div>
+        <div className="qx-filters" role="group" aria-label={cs ? 'Zobrazit' : 'Show'}>
+          {([['all', cs ? 'Vše' : 'All', Sparkles], ['video', 'Video', Video], ['image', cs ? 'Fotka' : 'Photo', ImageIcon], ['character', 'Character', UserRound]] as const).map(([id, label, Icon]) => (
             <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}><Icon aria-hidden="true" />{label}</button>
           ))}
         </div>
@@ -157,17 +175,18 @@ export function QadsStyleGallery({ current, onUseStyle, onCharacter }: {
           <article
             key={c.id}
             data-id={c.id}
-            className={'qx-card glass spot' + (!c.character && current === c.id ? ' cur' : '')}
-            style={{ ['--d' as string]: `${(i % 3) * 70}ms` }}
+            className={'qx-card glass spot' + (!c.character && current === c.id ? ' qx-on' : '')}
+            style={{ ['--qx-d' as string]: `${(i % 3) * 70}ms` }}
             onMouseEnter={() => setHover(c.id)}
             onMouseLeave={() => setHover(h => (h === c.id ? null : h))}
           >
             <div className="qx-media" style={{ aspectRatio: c.media.ratio }}>
               <Clip media={c.media} on={playing(c.id)} />
-              <span className="qx-kind">{c.media.kind === 'video' ? <><Video aria-hidden="true" />Video</> : <><ImageIcon aria-hidden="true" />Photo</>}</span>
-              {!c.character && current === c.id && <span className="qx-cur">Selected</span>}
+              <span className="qx-kind">{c.media.kind === 'video' ? <><Video aria-hidden="true" />Video</> : <><ImageIcon aria-hidden="true" />{cs ? 'Fotka' : 'Photo'}</>}</span>
+              {!c.character && current === c.id && <span className="qx-cur">{cs ? 'Vybráno' : 'Selected'}</span>}
             </div>
             <div className="qx-body">
+              <span className="qx-n" aria-hidden="true">{String(c.n + 1).padStart(2, '0')}</span>
               <h3>{c.label}</h3>
               <p>{c.text}</p>
               <button
@@ -175,7 +194,7 @@ export function QadsStyleGallery({ current, onUseStyle, onCharacter }: {
                 className="qx-use"
                 onClick={() => (c.character ? onCharacter() : onUseStyle(c.id as QadsStyleId))}
               >
-                {c.character ? 'Make a Character ad' : 'Use this style'}<ArrowUpRight aria-hidden="true" />
+                {c.character ? (cs ? 'Vytvořit Character reklamu' : 'Make a Character ad') : (cs ? 'Použít tento styl' : 'Use this style')}<ArrowUpRight aria-hidden="true" />
               </button>
             </div>
           </article>

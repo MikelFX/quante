@@ -23,7 +23,7 @@ test('/qads is a Hrana page: studio + glass root, Quante green, the Quante bar, 
   for (const gone of ['QadsBackdrop', 'QadsGlassLight', 'LiquidStage', 'qads-liquid.css', 'data-liquid', 'SiteFooter']) assert.ok(!client.includes(gone), gone)
   assert.doesNotMatch(read('../app/qads/page.tsx'), /LIQUID_PROMISE_SCRIPT/)
   // the presenter of our own Qads ad stays the hero
-  assert.match(client, /<QadsHeroPhoto \/>/)
+  assert.match(client, /<QadsHeroPhoto locale=\{locale\} \/>/)
 })
 
 test('the big panes are glass; the composer is the one pane with the cut', () => {
@@ -86,8 +86,35 @@ test('smooth on phones: nothing widens or zooms the page, no live blur of our ow
   // cards rise in, never fade (a fading pane flashes clear before its blur arrives)
   assert.match(css, /\.qx-gal\.armed:not\(\.still\) \.qx-card:not\(\.in\) \{ opacity: 1; \}/)
   // motion off / reduced: the blinking pixel and the flash stop
-  assert.match(css, /\[data-motion="off"\] \.ad\.hr \.qzh \.qz-word-px/)
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.ad\.hr \.qzh \.qz-word-px/)
+  assert.match(css, /\[data-motion="off"\] \.ad\.hr \.qzh :is\(\.qz-word-px, \.qz-box\.flash, \.qh-cap-px\)/)
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\n\s*\.ad\.hr \.qzh :is\(\.qz-word-px, \.qz-box\.flash, \.qh-cap-px\)/)
+})
+
+test('no Qads class or inline variable collides with the Hrana stylesheet', () => {
+  // hrana.css hides `.cur` (the website cursor) and reads `--d` as the bevel of every pane: the picked
+  // style card used to vanish (class `cur`) and the style cards lost their glass (inline `--d: 70ms`)
+  const hidden = read('../packages/ui/styles/hrana.css').match(/([^{}]*)\{ display: none !important; \}/)[1]
+  for (const f of ['QadsShowcase.tsx', 'QadsResults.tsx', 'QadsGeneratorClient.tsx', 'QadsHome.tsx', 'QadsCommunityWall.tsx', 'QadsKit.tsx', 'QadsTiktoker.tsx', 'QadsPlan.tsx']) {
+    const src = read('../app/qads/' + f)
+    for (const m of hidden.matchAll(/\.ad\.hr \.([a-z-]+)(?=[,\s]|$)/g)) {
+      assert.ok(!new RegExp(`className=\\{?['"\`][^'"\`]*(?<![-\\w])${m[1]}(?![-\\w])`).test(src) && !src.includes(`' ${m[1]}'`), `${f} uses .${m[1]}`)
+    }
+    for (const v of ['--c', '--d', '--fn', '--mx', '--my']) assert.ok(!src.includes(`['${v}' as string]`), `${f} sets ${v} inline`)
+  }
+  assert.match(read('../app/qads/QadsShowcase.tsx'), /' qx-on'/)
+})
+
+test('the details: ticks, the photo caption, how it works, numbered sections, Czech words', () => {
+  const home = read('../app/qads/QadsHome.tsx')
+  for (const t of ['qh-checks', 'qh-cap', 'qh-how', 'qh-steps', 'qh-models-h']) assert.ok(home.includes(`className="${t}"`), t)
+  assert.ok(home.includes('Záběr z reklamy vytvořené v Qads'))
+  for (const n of ['01', '02', '03', '04']) {
+    const all = home + read('../app/qads/QadsShowcase.tsx') + read('../app/qads/QadsCommunityWall.tsx') + read('../app/qads/QadsResults.tsx')
+    assert.ok(all.includes(`<b>${n}</b>`), n)
+  }
+  // no price typed into the steps
+  assert.ok(!/\d+\s*(kr|cr|Kč|credits?)\b/.test(home))
+  for (const c of ['qh-checks', 'qh-cap', 'qh-step', 'qp-video', 'qx-n', 'qz-share-toggle']) assert.ok(css.includes('.ad.hr .qzh .' + c), c)
 })
 
 test('the holiday offer shows once: the page’s own strip, the app banner steps aside on /qads', () => {

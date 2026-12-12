@@ -36,7 +36,7 @@ import { computeGeneratorCost, type HiggsfieldOutputKind, type VideoQuality } fr
 import { AGENCY_FAIR_USE, CREDIT_COSTS } from '@/lib/config'
 import { QadsCommunityWall } from './QadsCommunityWall'
 import { QadsStyleGallery, STYLE_THUMB, useStill } from './QadsShowcase'
-import { QadsHeroPhoto, QadsHeroSub, QadsModelStrip } from './QadsHome'
+import { QadsHeroChecks, QadsHeroPhoto, QadsHeroSub, QadsHowItWorks, QadsModelStrip } from './QadsHome'
 import { QadsTiktoker } from './QadsTiktoker'
 import { QadsPlan } from './QadsPlan'
 import { traitsFromParam, traitsToParam, type CharacterTraits } from '@/lib/qads/tiktoker'
@@ -146,6 +146,7 @@ const TIKTOKER_DRAFT_KEY = 'qads:tiktoker:v1'
 
 export function QadsGeneratorClient({ locale = 'en' }: { locale?: QuanteLang } = {}) {
   const { isSignedIn, isLoaded } = useUser()
+  const cs = locale === 'cs'
   const [form, setForm] = useState<FormState>(DEFAULT_FORM)
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
@@ -604,7 +605,7 @@ export function QadsGeneratorClient({ locale = 'en' }: { locale?: QuanteLang } =
         {/* The homepage hero (owner 2026-12-09): the presenter of our own Qads ad behind the headline, the
             models under it, the live composer on top of the photo and the models' strip below. */}
         <div className="qh" data-mode={mode}>
-        <QadsHeroPhoto />
+        <QadsHeroPhoto locale={locale} />
         <header className="qz-hero">
           {/* The product's name as the kicker, the claim as the page's heading — plain text, polished. */}
           <p className="qz-word"><span className="qz-word-px" aria-hidden="true" />Qads<span className="qz-word-by">{locale === 'cs' ? 'reklamy od Quante' : 'ads by Quante'}</span></p>
@@ -620,6 +621,7 @@ export function QadsGeneratorClient({ locale = 'en' }: { locale?: QuanteLang } =
                 ? <h1 className="qz-h1">Your next ads, <em>planned.</em></h1>
                 : <h1 className="qz-h1">Your product, <em>told by a creator.</em></h1>)}
         <QadsHeroSub locale={locale} />
+        {mode === 'ads' && <QadsHeroChecks locale={locale} />}
         </header>
 
         <div ref={switchRef} className="qt-switch three" role="tablist" aria-label={locale === 'cs' ? 'Co vytvořit' : 'What to make'}>
@@ -667,8 +669,8 @@ export function QadsGeneratorClient({ locale = 'en' }: { locale?: QuanteLang } =
           {form.photos.length === 0 ? (
             <button type="button" className="qz-drop" onClick={addPhoto} disabled={uploading}>
               <span className="qz-drop-ic" aria-hidden="true"><ImagePlus /></span>
-              <span className="qz-drop-t">{uploading ? 'Uploading…' : 'Add a product photo'}</span>
-              <span className="qz-drop-s">or drag it here</span>
+              <span className="qz-drop-t">{uploading ? (cs ? 'Nahrávám…' : 'Uploading…') : (cs ? 'Přidejte fotku produktu' : 'Add a product photo')}</span>
+              <span className="qz-drop-s">{cs ? 'nebo ji sem přetáhněte' : 'or drag it here'}</span>
             </button>
           ) : (
             <div className="qz-att">
@@ -727,7 +729,9 @@ export function QadsGeneratorClient({ locale = 'en' }: { locale?: QuanteLang } =
               rows={1}
               maxLength={2000}
               value={form.brief}
-              placeholder={form.productName ? 'Anything to add? (optional)' : 'Describe the ad (optional)'}
+              placeholder={cs
+                ? (form.productName ? 'Chcete něco doplnit? (nepovinné)' : 'Popište reklamu (nepovinné)')
+                : (form.productName ? 'Anything to add? (optional)' : 'Describe the ad (optional)')}
               onChange={e => onBriefChange(e.currentTarget)}
               onKeyDown={e => {
                 if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
@@ -755,7 +759,7 @@ export function QadsGeneratorClient({ locale = 'en' }: { locale?: QuanteLang } =
             </div>
             <div className="qz-seg" role="group" aria-label="Output">
               <button type="button" aria-pressed={wantsVideo} onClick={() => toggleOutput('video')}><Video aria-hidden="true" />Video</button>
-              <button type="button" aria-pressed={form.outputTypes.includes('image')} onClick={() => toggleOutput('image')}><ImageIcon aria-hidden="true" />Photo</button>
+              <button type="button" aria-pressed={form.outputTypes.includes('image')} onClick={() => toggleOutput('image')}><ImageIcon aria-hidden="true" />{cs ? 'Fotka' : 'Photo'}</button>
             </div>
             <button type="button" className="qz-b qz-set" aria-expanded={showOptions} aria-controls="qz-opts" onClick={() => setShowOptions(v => !v)}>
               <SlidersHorizontal aria-hidden="true" />
@@ -765,9 +769,9 @@ export function QadsGeneratorClient({ locale = 'en' }: { locale?: QuanteLang } =
             </button>
 
             <button type="button" className="qz-go" disabled={(isSignedIn && !canSubmit) || submitting} onClick={() => void handleSubmit()} title={isLoaded && !isSignedIn ? 'Sign in and generate' : undefined}>
-              {submitting ? 'Starting…' : 'Generate'}
+              {submitting ? (cs ? 'Spouštím…' : 'Starting…') : (cs ? 'Vytvořit' : 'Generate')}
               {isLoaded && !isSignedIn && !submitting && <span className="vh"> (sign in first)</span>}
-              <span className="cr">{agency ? 'Included' : `${cost.totalCredits} cr`}</span>
+              <span className="cr">{agency ? (cs ? 'V ceně' : 'Included') : cs ? `${cost.totalCredits} kr.` : `${cost.totalCredits} cr`}</span>
               <span className="ar" aria-hidden="true"><ArrowRight /></span>
             </button>
           </div>
@@ -843,16 +847,20 @@ export function QadsGeneratorClient({ locale = 'en' }: { locale?: QuanteLang } =
 
         <p className="qz-under">
           {agency
-            ? `Included in Agency · ${AGENCY_FAIR_USE.qadsVideoSecondsPerDay} s of video, ${AGENCY_FAIR_USE.qadsPhotosPerDay} photos a day`
+            ? (cs
+              ? `V ceně Agency · ${AGENCY_FAIR_USE.qadsVideoSecondsPerDay} s videa a ${AGENCY_FAIR_USE.qadsPhotosPerDay} fotek denně`
+              : `Included in Agency · ${AGENCY_FAIR_USE.qadsVideoSecondsPerDay} s of video, ${AGENCY_FAIR_USE.qadsPhotosPerDay} photos a day`)
             : isLoaded && !isSignedIn && starterCovers
-              ? `${CREDIT_COSTS.welcome_grant} credits free to start`
+              ? (cs ? `${CREDIT_COSTS.welcome_grant} kreditů zdarma na začátek` : `${CREDIT_COSTS.welcome_grant} credits free to start`)
               : isSignedIn && balance !== null
-                ? <>Balance {balance} cr · <Link href="/billing">Top up</Link></>
+                ? (cs
+                  ? <>Zůstatek {balance} kr. · <Link href="/billing">Dobít</Link></>
+                  : <>Balance {balance} cr · <Link href="/billing">Top up</Link></>)
                 : null}
         </p>
         {(uploadError || submitError) && <p className="qz-err" role="alert">{uploadError ?? submitError}</p>}
         </>)}
-        <QadsModelStrip />
+        <QadsModelStrip locale={locale} />
         </div>
 
         {/* ── Results ── */}
@@ -877,8 +885,11 @@ export function QadsGeneratorClient({ locale = 'en' }: { locale?: QuanteLang } =
               : null}
         </section>
 
+        {mode === 'ads' && <QadsHowItWorks locale={locale} />}
+
         {mode === 'ads' && (
           <QadsStyleGallery
+            locale={locale}
             current={form.style}
             onUseStyle={pickStyle}
             onCharacter={() => { switchMode('tiktoker'); window.scrollTo({ top: 0, behavior: 'smooth' }) }}
@@ -886,12 +897,13 @@ export function QadsGeneratorClient({ locale = 'en' }: { locale?: QuanteLang } =
         )}
       </main>
 
-      <QadsCommunityWall />
+      <QadsCommunityWall locale={locale} />
 
       {/* History sits under the wall; picking a past generation opens it in the results above. */}
       {isSignedIn && history.length > 0 && (
         <section className="qz-history" aria-label="Your generations">
           <HistoryPanel
+            locale={locale}
             history={history}
             activeGenerationId={activeGenerationId}
             onSelect={(id) => {
