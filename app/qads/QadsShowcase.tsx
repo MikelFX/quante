@@ -10,7 +10,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { ArrowUpRight, Image as ImageIcon, Play, Sparkles, UserRound, Video } from 'lucide-react'
 import { QADS_STYLES, type QadsStyleId } from '@/lib/qads/styles'
-import { LiquidStage } from './liquid/LiquidStage'
 
 type Media = { kind: 'video' | 'image'; src: string; poster?: string; ratio: string }
 
@@ -146,7 +145,7 @@ export function QadsStyleGallery({ current, onUseStyle, onCharacter }: {
   return (
     <section className={'qx-gal' + (still ? ' still' : '') + (armed ? ' armed' : '')} aria-labelledby="qx-gal-h">
       <div className="qx-gal-head">
-        <LiquidStage><h2 id="qx-gal-h" className="qx-gal-h" data-liquid>Explore styles</h2></LiquidStage>
+        <h2 id="qx-gal-h" className="qx-gal-h">Explore styles</h2>
         <div className="qx-filters" role="group" aria-label="Show">
           {([['all', 'All', Sparkles], ['video', 'Video', Video], ['image', 'Photo', ImageIcon], ['character', 'Character', UserRound]] as const).map(([id, label, Icon]) => (
             <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}><Icon aria-hidden="true" />{label}</button>
@@ -158,7 +157,7 @@ export function QadsStyleGallery({ current, onUseStyle, onCharacter }: {
           <article
             key={c.id}
             data-id={c.id}
-            className={'qx-card' + (!c.character && current === c.id ? ' cur' : '')}
+            className={'qx-card glass spot' + (!c.character && current === c.id ? ' cur' : '')}
             style={{ ['--d' as string]: `${(i % 3) * 70}ms` }}
             onMouseEnter={() => setHover(c.id)}
             onMouseLeave={() => setHover(h => (h === c.id ? null : h))}

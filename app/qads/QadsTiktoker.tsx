@@ -215,7 +215,7 @@ export function QadsTiktoker({
   }
 
   return (
-    <section className="qz-box qc" aria-label="Character video">
+    <section className="qz-box glass qc" aria-label="Character video">
       <div className="qc-grid">
         <CharacterStage
           mode={stage}

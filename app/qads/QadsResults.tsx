@@ -20,7 +20,6 @@ import { Stage, type StageFormat } from './QadsStage'
 import { useQadsVoices, useVoiceDraft, VoiceStatus, VoiceStudio, type VoiceoverView } from './QadsVoice'
 import { EditStudio, type EditPoint } from './QadsEditor'
 import { AdLinkRow, AdLinkStudio, salesLine, useAdSales, type SalesView } from './QadsAdLink'
-import { LiquidStage } from './liquid/LiquidStage'
 
 export type Format = '9:16' | '4:5' | '1:1' | '16:9'
 export type Language = 'cs' | 'en' | 'sk' | 'de'
@@ -130,7 +129,7 @@ export function ResultsPending() {
         </div>
       </header>
       <div className="qr-grid">
-        {[0, 1, 2].map(i => <div key={i} className="qr-card ghost"><div className="qr-media" style={{ aspectRatio: i === 1 ? '4 / 5' : '9 / 16' }}><div className="qr-wait" /></div></div>)}
+        {[0, 1, 2].map(i => <div key={i} className="qr-card glass ghost"><div className="qr-media" style={{ aspectRatio: i === 1 ? '4 / 5' : '9 / 16' }}><div className="qr-wait" /></div></div>)}
       </div>
     </div>
   )
@@ -163,7 +162,7 @@ export function ResultsPanel({ detail, activeGenerationId, agency, onItemRegener
       <header className="qr-head">
         <div className="qr-head-t">
           <p className="qr-k">{style}{detail.generation.videoDurationSeconds ? ` · ${detail.generation.videoDurationSeconds} s` : ''}</p>
-          <LiquidStage><h2 data-liquid>{detail.generation.productName}</h2></LiquidStage>
+          <h2>{detail.generation.productName}</h2>
           <div className={'qr-prog' + (running ? ' run' : '')}><span style={{ width: `${Math.max(running ? 6 : 0, pct)}%` }} /></div>
           <p className="qr-sub">
             {completedCount} of {detail.items.length} ready{running ? ' · still generating' : ''}
@@ -360,7 +359,7 @@ function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, edi
   ]
 
   return (
-    <article className={'qr-card' + (done ? '' : failed ? ' failed' : ' busy')}>
+    <article className={'qr-card glass' + (done ? '' : failed ? ' failed' : ' busy')}>
       <div className="qr-media" style={{ aspectRatio: item.format.replace(':', ' / ') }}>
         {done && mediaUrl ? (
           item.kind === 'video'
@@ -665,9 +664,9 @@ export function HistoryPanel({ history, activeGenerationId, onSelect, onShared }
     setBusy(null)
   }
   return (
-    <div className="qr-hist">
+    <div className="qr-hist glass spot">
       <div className="qr-hist-h">
-        <LiquidStage><h2 data-liquid>Your ads</h2></LiquidStage>
+        <h2>Your ads</h2>
         <span>{history.length}</span>
       </div>
       <ul>
