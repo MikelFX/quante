@@ -122,12 +122,19 @@ const WAVE = [22, 48, 30, 66, 40, 82, 56, 34, 70, 44, 92, 60, 38, 74, 50, 28, 62
 export function QadsHeroSub({ locale = 'en' }: { locale?: 'cs' | 'en' }) {
   const names = [...QADS_MODEL_HEADLINE]
   const last = names.pop()
+  // the claim first, then the models as a line of spec chips (they used to open one long generic sentence)
   return (
-    <p className="qh-sub">
-      {locale === 'cs'
-        ? `${names.join(', ')} a ${last} na jednom místě. Přidejte fotku produktu a za pár minut máte hotovou reklamu s hlasem a titulky.`
-        : `${names.join(', ')} and ${last} in one place. Add a product photo and get a finished ad, with voice and captions, in minutes.`}
-    </p>
+    <>
+      <p className="qh-sub">
+        {locale === 'cs'
+          ? 'Přidejte fotku produktu. Za pár minut máte hotovou reklamu s hlasem, hudbou a titulky, bez natáčení a bez agentury.'
+          : 'Add a product photo. In minutes you have a finished ad with voice, music and captions, with no shoot and no agency.'}
+      </p>
+      <p className="qh-stack" aria-label={locale === 'cs' ? `Modely: ${names.join(', ')} a ${last}` : `Models: ${names.join(', ')} and ${last}`}>
+        <span aria-hidden="true">{locale === 'cs' ? 'Na jednom místě' : 'In one place'}</span>
+        {[...names, last].map(n => <b key={n} aria-hidden="true">{n}</b>)}
+      </p>
+    </>
   )
 }
 

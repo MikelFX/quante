@@ -117,6 +117,19 @@ test('the details: ticks, the photo caption, how it works, numbered sections, Cz
   for (const c of ['qh-checks', 'qh-cap', 'qh-step', 'qp-video', 'qx-n', 'qz-share-toggle']) assert.ok(css.includes('.ad.hr .qzh .' + c), c)
 })
 
+test('owner pins: a clean composer corner and a hero that is not generic on phones', () => {
+  // „tenhle roh“: the photo well takes the pane's cut and its margin no longer collapses through the pane
+  assert.match(css, /\.ad\.hr \.qzh \.qz-box\.glass \{ display: flow-root;/)
+  assert.match(css, /\.ad\.hr \.qzh \.qz-drop \{[^}]*--qd-k:[^}]*clip-path: polygon\(/)
+  assert.match(css, /\.ad\.hr \.qzh \.qz-drop::after \{[^}]*rotate\(45deg\)/)
+  // „takový generický“: on phones the words sit on a glass slab with the cut; the models are named as chips
+  const client = read('../app/qads/QadsGeneratorClient.tsx')
+  assert.ok(client.includes('className="qh-slab glass hr-edge"'))
+  const home = read('../app/qads/QadsHome.tsx')
+  assert.ok(home.includes('className="qh-stack"') && home.includes('QADS_MODEL_HEADLINE'))
+  assert.match(css, /@media \(min-width: 1000px\) \{ \.ad\.hr \.qzh \.qh-slab\.glass::before \{ content: none; \} \}/)
+})
+
 test('the holiday offer shows once: the page’s own strip, the app banner steps aside on /qads', () => {
   const banner = read('../components/AnnouncementBanner.tsx')
   assert.match(banner, /const ownStrip = promo && pathname === '\/qads'/)

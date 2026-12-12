@@ -607,6 +607,9 @@ export function QadsGeneratorClient({ locale = 'en' }: { locale?: QuanteLang } =
         <div className="qh" data-mode={mode}>
         <QadsHeroPhoto locale={locale} />
         <header className="qz-hero">
+          {/* On phones the words sit on a slab of smoked glass with the cut over the photo (owner 2026-12-12, pinned
+              on the plain centred words: „takový generický“); from 1000 px the slab is clear and the words stand free. */}
+          <div className="qh-slab glass hr-edge">
           {/* The product's name as the kicker, the claim as the page's heading — plain text, polished. */}
           <p className="qz-word"><span className="qz-word-px" aria-hidden="true" />Qads<span className="qz-word-by">{locale === 'cs' ? 'reklamy od Quante' : 'ads by Quante'}</span></p>
           {locale === 'cs'
@@ -622,6 +625,7 @@ export function QadsGeneratorClient({ locale = 'en' }: { locale?: QuanteLang } =
                 : <h1 className="qz-h1">Your product, <em>told by a creator.</em></h1>)}
         <QadsHeroSub locale={locale} />
         {mode === 'ads' && <QadsHeroChecks locale={locale} />}
+          </div>
         </header>
 
         <div ref={switchRef} className="qt-switch three" role="tablist" aria-label={locale === 'cs' ? 'Co vytvořit' : 'What to make'}>
