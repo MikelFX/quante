@@ -151,7 +151,7 @@ export function LiveStores({ locale = 'cs' }: { locale?: Locale }) {
               {s.id !== 'hlina' && <Speed id={s.id} locale={locale} label={c.speed} />}
               <div className="q-ls-acts">
                 {s.url && <a className="q-ls-go" href={s.url} target="_blank" rel="noopener noreferrer">{c.open}<span aria-hidden="true">↗</span></a>}
-                <a className={s.url ? 'q-ls-go sec' : 'q-ls-go'} href={startWith(s.brief)}>{c.build}<span aria-hidden="true">→</span></a>
+                <a className={s.url ? 'q-ls-go alt' : 'q-ls-go'} href={startWith(s.brief)}>{c.build}<span aria-hidden="true">→</span></a>
               </div>
             </div>
           </article>

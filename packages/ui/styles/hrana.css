@@ -324,6 +324,37 @@
   --hr-e: color-mix(in srgb, var(--gz-hi) 46%, var(--gz-rim)); --hr-fa: var(--gz-facet-on); --hr-lt: var(--gz-light);
 }
 .ad.hr :is(.hero > .w.hin, .mod-top .sh2):hover::before { --hr-lt: var(--gz-light); }
+/* the studio light caught inside a card (owner 2026-12-12: „dobrý modul… dal bych ho všude“ — it was born
+   by accident, a link that carried the section class and drew the section's rays inside the store card):
+   a tall strip in the lower right of every big pane (`.glass.spot`, the store cards), the section's 45° rays, beam, glows
+   and grid, fading up and down; behind the words, above the pane. `.card::after` is hidden above, hence !important. */
+.ad.hr :is(.glass.spot, .glass.q-ls-card)::after {
+  content: ""; display: block !important; position: absolute; z-index: -1; pointer-events: none;
+  right: 12%; bottom: 0; width: clamp(120px, 40%, 200px); height: min(300px, 62%);
+  inset-inline-start: auto; inset-block-start: auto; border-radius: 0; opacity: 1; transform: none; transition: none;
+  background:
+    linear-gradient(45deg, transparent calc(24% - .5px), var(--gz-ray) 0 calc(24% + .5px), transparent 0),
+    linear-gradient(45deg, transparent 24%, var(--gz-beam) 24%, transparent 37%),
+    linear-gradient(45deg, transparent calc(71% - .5px), var(--gz-ray) 0 calc(71% + .5px), transparent 0),
+    radial-gradient(36% 48% at 88% 32%, var(--gz-l2), transparent 72%),
+    radial-gradient(32% 42% at 6% 80%, var(--gz-l1), transparent 72%),
+    repeating-linear-gradient(90deg, var(--gz-grid) 0 1px, transparent 1px 96px),
+    repeating-linear-gradient(0deg, var(--gz-grid) 0 1px, transparent 1px 96px);
+  -webkit-mask: linear-gradient(transparent, #000 16%, #000 84%, transparent); mask: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+}
+/* every other card mirrors it: the strip on the left, the rays of the even sections */
+.ad.hr :is(.glass.spot, .glass.q-ls-card):nth-child(even)::after {
+  right: auto; left: 12%;
+  background:
+    linear-gradient(45deg, transparent calc(33% - .5px), var(--gz-ray) 0 calc(33% + .5px), transparent 0),
+    linear-gradient(45deg, transparent calc(78% - .5px), var(--gz-ray) 0 calc(78% + .5px), transparent 0),
+    linear-gradient(45deg, transparent 66%, var(--gz-beam) 78%, transparent 78%),
+    radial-gradient(36% 48% at 10% 30%, var(--gz-l2), transparent 72%),
+    radial-gradient(32% 42% at 94% 82%, var(--gz-l3), transparent 72%),
+    repeating-linear-gradient(90deg, var(--gz-grid) 0 1px, transparent 1px 96px),
+    repeating-linear-gradient(0deg, var(--gz-grid) 0 1px, transparent 1px 96px);
+}
+@media (forced-colors: active) { .ad.hr :is(.glass.spot, .glass.q-ls-card)::after { display: none !important; } }
 .ad.hr .checks li.glass { box-shadow: none; padding: 6px 0; background: none; font-size: 14px; }
 .ad.hr .checks li.glass::before { content: none; }
 
@@ -820,6 +851,7 @@
   [data-theme="light"] .ad.hr .ql { background: var(--gz-page-hi); }
 }
 @media (prefers-reduced-transparency: reduce) {
+  .ad.hr :is(.glass.spot, .glass.q-ls-card)::after { display: none !important; }
   .ad.hr .glass:not(.nav)::before, .ad.hr .btn.gl::before, .ad.hr :is(.hero > .w.hin, .mod-top .sh2)::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .ad.hr .glass:not(.nav), .ad.hr .btn.gl, .ad.hr :is(.hero > .w.hin, .mod-top .sh2) { --gz-smoke: var(--gz-solid); }
   .ad.hr .nav { --gz-bar: var(--gz-page); }

@@ -166,3 +166,13 @@ test('the English Quante pages show the offer once (their header has its own str
   for (const p of ['/', '/quante', '/quante/qads', '/en', '/en/qads', '/web-eshop']) assert.equal(isSiteRoute(p), true, p)
   for (const p of ['/dashboard', '/qads', '/english', '/start']) assert.equal(isSiteRoute(p), false, p)
 })
+
+test('the studio light inside every big card (owner 2026-12-12: „dal bych ho všude“)', () => {
+  // the strip sits on every big pane — the cards with `.spot` and the store cards — behind the words
+  assert.match(body, /\.ad\.hr :is\(\.glass\.spot, \.glass\.q-ls-card\)::after \{[^}]*display: block !important;[^}]*position: absolute; z-index: -1;/)
+  assert.match(body, /\.ad\.hr :is\(\.glass\.spot, \.glass\.q-ls-card\):nth-child\(even\)::after \{/)
+  // it was born from a link that carried the section class `sec`; no element but a section may carry it now
+  const stores = read('app/(site)/_components/quante/LiveStores.tsx')
+  assert.doesNotMatch(stores, /q-ls-go sec/)
+  assert.match(stores, /q-ls-go alt/)
+})
