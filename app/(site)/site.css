@@ -459,7 +459,7 @@
 .ad .q-ls-acts{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:auto}
 .ad .q-ls-go{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:auto;font-weight:600;color:var(--accText)}
 .ad .q-ls-acts .q-ls-go{margin-top:0}
-.ad .q-ls-go.sec{color:var(--fg)}
+.ad .q-ls-go.alt{color:var(--fg)}
 .ad .q-ls-go span{transition:transform .3s}
 .ad .q-ls-go:hover span{transform:translateX(4px)}
 .ad .q-ls-go:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
