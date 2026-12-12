@@ -357,30 +357,48 @@
     "services": [
       {
         "name": "Firemní web",
+        "what": "Web, který jasně řekne, co děláte, a přivede poptávky. Vlastní design podle vaší značky, rychlý v počítači i v mobilu.",
         "includes": [
-          "Rychlý",
-          "Funguje v mobilu",
-          "Vlastní design",
-          "Formulář",
-          "Základ SEO"
+          "Vlastní design: navrhneme vzhled podle vaší značky, žádná koupená šablona",
+          "Funguje v mobilu: stránky se přizpůsobí telefonu, tabletu i velkému monitoru",
+          "Rychlý: vlastní kód bez zbytečných doplňků, stránky se načítají hned",
+          "Formulář: poptávka z webu přijde rovnou k vám",
+          "Základ SEO: titulky, popisy a struktura stránek, aby vás našly vyhledávače"
+        ],
+        "youGet": [
+          "Návrh vzhledu ke schválení",
+          "Web na vaší doméně",
+          "Kód a data předáme"
         ]
       },
       {
         "name": "E-shop",
+        "what": "Obchod napojený na české platby, dopravu a fakturaci. Zákazník zaplatí, faktura se vystaví a štítek pro dopravce je připravený, bez přepisování mezi systémy.",
         "includes": [
-          "Doprava Zásilkovna, PPL",
-          "Platby Comgate, QR, dobírka",
-          "Vlastní administrace",
-          "Faktury přes Fakturoid"
+          "Platby: Comgate, QR platba a dobírka, peníze jdou rovnou na váš účet",
+          "Doprava: Zásilkovna a PPL, štítek se připraví k objednávce",
+          "Faktury: přes Fakturoid, k zaplacené objednávce automaticky",
+          "Vlastní administrace: objednávky, produkty a zákazníci na jednom místě"
+        ],
+        "youGet": [
+          "Návrh obchodu ke schválení",
+          "Napojené platby, doprava a faktury",
+          "Kód a data předáme"
         ]
       },
       {
         "name": "Správa a hosting",
+        "what": "Po spuštění se o web staráme my. Hosting, zálohy a aktualizace jsou v paušálu a drobné úpravy uděláme na požádání.",
         "includes": [
-          "Hosting",
-          "Zálohy",
-          "Aktualizace",
-          "Drobné úpravy"
+          "Hosting: web běží na rychlé infrastruktuře s certifikátem SSL",
+          "Zálohy: pravidelné zálohy webu i dat",
+          "Aktualizace: udržujeme kód a doplňky aktuální a bezpečné",
+          "Drobné úpravy: nový text, fotka nebo produkt, stačí napsat"
+        ],
+        "youGet": [
+          "Hlídání dostupnosti",
+          "Úpravy na přání v ceně paušálu",
+          "Jeden kontakt na nás"
         ]
       }
     ],
@@ -448,18 +466,7 @@
         "title": "Spuštění a správa",
         "text": "Spustíme na vaší doméně a dál se o web staráme."
       }
-    ],
-    "work": {
-      "name": "Harwo",
-      "description": "Zmenšený návrh e-shopu pro velkoobchod s potravinami.",
-      "details": [
-        "Vzhled: Přírodní",
-        "Katalog: Kategorie",
-        "Objednávka: S IČO",
-        "Filtr: Chlazené a mražené"
-      ],
-      "status": "návrh; zveřejnění čeká na souhlas klienta, nepředstavovat jako hotový e-shop"
-    }
+    ]
   },
   "quante": {
     "what": "Celý e-shop na jednom místě: vygenerovat, upravit, propagovat a spravovat.",
@@ -716,11 +723,6 @@
         "key": "postup",
         "page": "/web-eshop",
         "title": "Jak probíhá spolupráce na webu nebo e-shopu"
-      },
-      {
-        "key": "prace",
-        "page": "/web-eshop",
-        "title": "Ukázka práce: návrh e-shopu Harwo"
       },
       {
         "key": "quante",

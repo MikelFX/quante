@@ -4,7 +4,7 @@
 // the assistant must say they are clarified at the consultation, never guess.
 
 import { aiAudience, aiBranka, aiBuilt, aiHero, aiIdeas, aiPackages, aiServices, aiSteps } from './ai'
-import { company, contact, contract, legalPages, pricing, services, steps, work } from './site'
+import { company, contact, contract, legalPages, pricing, services, steps } from './site'
 import { modules, quanteFlow, quanteIntro } from './modules'
 import { kapsa } from './kapsa'
 import { elSklad } from './el-sklad'
@@ -25,7 +25,6 @@ export const QGENT_SECTIONS = {
   smlouva: { page: '/web-eshop', id: 'smlouva', title: 'Pravidla ve smlouvě (weby a e-shopy)' },
   cenik: { page: '/web-eshop', id: 'cenik', title: 'Ceník webů a e-shopů na míru' },
   postup: { page: '/web-eshop', id: 'postup', title: 'Jak probíhá spolupráce na webu nebo e-shopu' },
-  prace: { page: '/web-eshop', id: 'prace', title: 'Ukázka práce: návrh e-shopu Harwo' },
   quante: { page: '/web-eshop', id: 'quante', title: 'Quante na stránce Web & Eshop' },
   'quante-moduly': { page: '/quante', id: 'moduly', title: 'Moduly Quante krok za krokem: Qscan, Generate, Qdit, Qgent, Qads, Qails' },
   'quante-cenik': { page: '/quante', id: 'cenik', title: 'Ceník Quante: kredity, hosting, Agency, kalkulačka' },
@@ -150,7 +149,9 @@ export function buildQgentKnowledge() {
       what: 'Weby a e-shopy na míru bez vstupní investice. Klient platí měsíční paušál, ve kterém je hosting, správa a drobné úpravy. Klientské weby běží na Vercelu, každý e-shop má vlastní administraci.',
       services: services.items.map((s) => ({
         name: s.title,
-        includes: s.features.map((f) => [f.b, f.t].filter(Boolean).join(' ')),
+        what: s.lead,
+        includes: s.features.map((f) => `${f.b}: ${f.t}`),
+        youGet: s.get,
       })),
       contractRules: contract.rules.map((r) => r.title),
       pricing: {
@@ -171,12 +172,6 @@ export function buildQgentKnowledge() {
         note: 'Ceny jsou z ceníku na webu. Jiné ceny, slevy ani individuální nabídky asistent neuvádí — ty jsou až na konzultaci.',
       },
       process: steps.steps.map((s, i) => ({ step: i + 1, title: s.title, text: s.text })),
-      work: {
-        name: work.title,
-        description: work.sub,
-        details: work.spec.map((s) => `${s.dt}: ${s.dd}`),
-        status: work.approved ? 'zveřejněno se souhlasem klienta' : 'návrh; zveřejnění čeká na souhlas klienta, nepředstavovat jako hotový e-shop',
-      },
     },
     quante: {
       what: quanteIntro.sub,

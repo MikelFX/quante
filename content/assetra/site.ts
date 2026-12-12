@@ -1,5 +1,6 @@
-// AssetraDigital website copy, taken 1:1 from design/assetradigital-design-v2.dc.html. Since
-// 2026-10-26 this is the Web & Eshop page (/web-eshop); the homepage copy is ai.ts.
+// AssetraDigital website copy, first taken from design/assetradigital-design-v2.dc.html. Since
+// 2026-10-26 this is the Web & Eshop page (/web-eshop); the homepage copy is ai.ts. The services
+// were reworked in detail on 2026-12-12 (owner); the sample client project was removed then.
 // This file is data, not markup: the pages render it and the Qgent knowledge base is built
 // from it. Anything we do not know yet is `null` and renders as a visible [placeholder] —
 // never invent company data, prices, contacts or promises.
@@ -66,10 +67,53 @@ export const paths = [
 export const services = {
   label: 'Služby',
   title: 'Co pro vás uděláme',
+  sub: 'Tři služby, které do sebe zapadají: web nebo e-shop navrhneme a postavíme na míru a pak se o něj staráme.',
   items: [
-    { title: 'Firemní web', features: [{ b: 'Rychlý' }, { t: 'Funguje v mobilu' }, { t: 'Vlastní design' }, { t: 'Formulář' }, { t: 'Základ SEO' }] },
-    { title: 'E-shop', features: [{ b: 'Doprava', t: 'Zásilkovna, PPL' }, { b: 'Platby', t: 'Comgate, QR, dobírka' }, { t: 'Vlastní administrace' }, { t: 'Faktury přes Fakturoid' }] },
-    { title: 'Správa a hosting', features: [{ b: 'Hosting' }, { t: 'Zálohy' }, { t: 'Aktualizace' }, { t: 'Drobné úpravy' }] },
+    {
+      id: 'web',
+      title: 'Firemní web',
+      lead: 'Web, který jasně řekne, co děláte, a přivede poptávky. Vlastní design podle vaší značky, rychlý v počítači i v mobilu.',
+      features: [
+        { b: 'Vlastní design', t: 'navrhneme vzhled podle vaší značky, žádná koupená šablona' },
+        { b: 'Funguje v mobilu', t: 'stránky se přizpůsobí telefonu, tabletu i velkému monitoru' },
+        { b: 'Rychlý', t: 'vlastní kód bez zbytečných doplňků, stránky se načítají hned' },
+        { b: 'Formulář', t: 'poptávka z webu přijde rovnou k vám' },
+        { b: 'Základ SEO', t: 'titulky, popisy a struktura stránek, aby vás našly vyhledávače' },
+      ],
+      get: ['Návrh vzhledu ke schválení', 'Web na vaší doméně', 'Kód a data předáme'],
+      img: { src: '/web-eshop/web-zarizeni', alt: 'Ukázkový web truhlářství na notebooku a v mobilu', w: 1600, h: 1100 },
+    },
+    {
+      id: 'eshop',
+      title: 'E-shop',
+      lead: 'Obchod napojený na české platby, dopravu a fakturaci. Zákazník zaplatí, faktura se vystaví a štítek pro dopravce je připravený, bez přepisování mezi systémy.',
+      features: [
+        { b: 'Platby', t: 'Comgate, QR platba a dobírka, peníze jdou rovnou na váš účet' },
+        { b: 'Doprava', t: 'Zásilkovna a PPL, štítek se připraví k objednávce' },
+        { b: 'Faktury', t: 'přes Fakturoid, k zaplacené objednávce automaticky' },
+        { b: 'Vlastní administrace', t: 'objednávky, produkty a zákazníci na jednom místě' },
+      ],
+      get: ['Návrh obchodu ke schválení', 'Napojené platby, doprava a faktury', 'Kód a data předáme'],
+      img: { src: '/web-eshop/eshop-objednavka', alt: 'Zabalená objednávka s fakturou a štítkem pro dopravce, vedle balíčky kávy z ukázkového obchodu', w: 1600, h: 1100 },
+      flow: [
+        { k: 'košík', v: 'Objednávka', log: 'objednávka #2044 · 1 590 Kč' },
+        { k: 'platba', v: 'Comgate', log: 'zaplaceno přes Comgate' },
+        { k: 'faktura', v: 'Fakturoid', log: 'faktura vystavená ve Fakturoidu' },
+        { k: 'štítek', v: 'Zásilkovna', log: 'štítek Zásilkovny připravený' },
+      ],
+    },
+    {
+      id: 'sprava',
+      title: 'Správa a hosting',
+      lead: 'Po spuštění se o web staráme my. Hosting, zálohy a aktualizace jsou v paušálu a drobné úpravy uděláme na požádání.',
+      features: [
+        { b: 'Hosting', t: 'web běží na rychlé infrastruktuře s certifikátem SSL' },
+        { b: 'Zálohy', t: 'pravidelné zálohy webu i dat' },
+        { b: 'Aktualizace', t: 'udržujeme kód a doplňky aktuální a bezpečné' },
+        { b: 'Drobné úpravy', t: 'nový text, fotka nebo produkt, stačí napsat' },
+      ],
+      get: ['Hlídání dostupnosti', 'Úpravy na přání v ceně paušálu', 'Jeden kontakt na nás'],
+    },
   ],
 }
 
@@ -113,20 +157,6 @@ export const steps = {
     { hash: '9c2f7d1', title: 'Nabídka a návrh', text: 'Pevná cena, jasný rozsah a návrh vzhledu.' },
     { hash: 'e07a3b5', title: 'Stavba', text: 'Postavíme web na míru ve vlastním kódu.' },
     { hash: 'f1d9c84', title: 'Spuštění a správa', text: 'Spustíme na vaší doméně a dál se o web staráme.' },
-  ],
-}
-
-export const work = {
-  label: 'Ukázka práce',
-  title: 'Harwo',
-  sub: 'Zmenšený návrh e-shopu pro velkoobchod s potravinami.',
-  /** Shown only as a design draft until Harwo agrees to publication. */
-  approved: false,
-  spec: [
-    { dt: 'Vzhled', dd: 'Přírodní' },
-    { dt: 'Katalog', dd: 'Kategorie' },
-    { dt: 'Objednávka', dd: 'S IČO' },
-    { dt: 'Filtr', dd: 'Chlazené a mražené' },
   ],
 }
 

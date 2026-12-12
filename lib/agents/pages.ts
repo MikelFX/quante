@@ -91,7 +91,7 @@ function webPage(rt: AgentRuntime): AgentPage {
 
 ## Co děláme
 
-${k.agency.services.map((s) => `### ${s.name}\n\n${list(s.includes)}`).join('\n\n')}
+${k.agency.services.map((s) => `### ${s.name}\n\n${s.what}\n\n${list(s.includes)}\n\nDostanete: ${s.youGet.join(', ')}.`).join('\n\n')}
 
 ## Ceník
 
@@ -110,12 +110,6 @@ ${list(k.agency.contractRules)}
 ## Jak spolupráce probíhá
 
 ${k.agency.process.map((s) => `${s.step}. **${s.title}**: ${s.text}`).join('\n')}
-
-## Ukázka práce
-
-**${k.agency.work.name}**: ${k.agency.work.description} (${k.agency.work.status})
-
-${list(k.agency.work.details)}
 
 ## Kontakt
 

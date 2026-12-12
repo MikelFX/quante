@@ -3,17 +3,18 @@
 import { useEffect, useState } from 'react'
 import { useMotionAllowed } from '@ad/ui'
 
-// The hero's sample shop: a browser with a coffee e-shop, a phone with today's orders and a
+// The hero's sample shop: a browser with a coffee e-shop (product photos rendered in Blender), a phone with today's orders and a
 // "paid" notification. Every 3.6 s a new order arrives (design: renderVals() tick).
 
 const NAMES = ['Jana N.', 'Tomáš K.', 'Petra V.', 'Martin H.', 'Eva S.', 'Lukáš B.']
 const AMOUNTS = [1290, 658, 2180, 947, 1590, 329]
 const STATES: [string, string][] = [['Zaplaceno', 'o-s ok'], ['Zabaleno', 'o-s'], ['Odesláno', 'o-s'], ['Doručeno', 'o-s']]
+// Product photos: our own Blender packshots (public/web-eshop/kava-N.webp, 2026-12-12), a made-up roastery.
 const BAGS = [
-  { n: 'Etiopie Guji', pr: '329 Kč', c: '#b4532a' },
-  { n: 'Kolumbie Huila', pr: '299 Kč', c: '#5f7d5c' },
-  { n: 'Keňa AA', pr: '359 Kč', c: '#2f3d5e' },
-  { n: 'Brazílie Cerrado', pr: '279 Kč', c: '#c19a5b' },
+  { n: 'Etiopie Guji', pr: '329 Kč', img: '/web-eshop/kava-0.webp' },
+  { n: 'Kolumbie Huila', pr: '299 Kč', img: '/web-eshop/kava-1.webp' },
+  { n: 'Keňa AA', pr: '359 Kč', img: '/web-eshop/kava-2.webp' },
+  { n: 'Brazílie Cerrado', pr: '279 Kč', img: '/web-eshop/kava-3.webp' },
 ]
 
 // Same output on the server and in every browser (no locale data involved): 18 420 Kč.
@@ -52,7 +53,7 @@ export function HeroStage() {
               <div className="sh-g">
                 {BAGS.map((p) => (
                   <div className="pt" key={p.n}>
-                    <div className="tile"><div className="bag" style={{ backgroundColor: p.c }} /></div>
+                    <div className="tile"><img src={p.img} alt="" width={480} height={480} decoding="async" /></div>
                     <b>{p.n}</b>
                     <span>{p.pr}</span>
                     <span className="add">Do košíku</span>
