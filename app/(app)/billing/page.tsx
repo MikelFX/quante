@@ -12,7 +12,6 @@ import { AgencyUpgradeButton } from './AgencyUpgradeButton'
 import { quanteHref } from '@/lib/domains'
 import { ensureWelcomeGrant } from '@/app/api/credits/welcome-grant'
 import { getBalance } from '@/lib/credits'
-import { LiquidHeading } from '@ad/ui/liquid'
 
 interface LedgerEntry {
   id: string
@@ -106,7 +105,7 @@ export default async function BillingPage({ searchParams }: Props) {
         {/* Page header */}
         <div style={{ marginBottom: 4 }}>
           <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.07em', color: 'var(--q-fg4)', margin: '0 0 8px' }}>billing</p>
-          <LiquidHeading as="h1" className="q-h1">Credits &amp; <em>Billing</em></LiquidHeading>
+          <h1 className="q-h1">Credits &amp; <em>Billing</em></h1>
         </div>
 
         {params.agency_success && (
@@ -224,7 +223,7 @@ export default async function BillingPage({ searchParams }: Props) {
       {/* Page header */}
       <div style={{ marginBottom: 4 }}>
         <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.07em', color: 'var(--q-fg4)', margin: '0 0 8px' }}>billing</p>
-        <LiquidHeading as="h1" className="q-h1">Credits &amp; <em>Billing</em></LiquidHeading>
+        <h1 className="q-h1">Credits &amp; <em>Billing</em></h1>
       </div>
 
       {/* Notifications */}

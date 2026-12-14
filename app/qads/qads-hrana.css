@@ -13,42 +13,8 @@
    Every selector starts with `.ad.hr .qz.qzh` / `.ad.hr .qzh` (or the light theme / motion prefixes);
    colours are tokens, literals only inside the token blocks. Tested in __tests__/qads-hrana.test.mjs. */
 
-/* ── tokens: the Qads panels' --q-* in Hrana values ───────────────────── */
-.ad.hr .qz.qzh {
-  --q-bg: var(--gz-page); --q-bg-rgb: 12 11 17; --q-ink-rgb: 244 242 246;
-  --q-s1: rgb(23 22 31 / .8); --q-s2: #1b1a23; --q-s3: #24232d;
-  --q-fg: #f4f2f6; --q-fg2: #bcb8c5; --q-fg3: #a29eac; --q-fg4: #8c8896;
-  --q-line: rgb(244 242 246 / .1); --q-line2: rgb(244 242 246 / .2);
-  --q-glass1: rgb(255 255 255 / .1); --q-glass2: rgb(255 255 255 / .03);
-  --q-glass-border: rgb(255 255 255 / .16); --q-glass-hi: rgb(255 255 255 / .2); --q-shadow: rgb(0 0 0 / .8);
-  --q-acc: #3fe3a2; --q-acc-rgb: 63 227 162; --q-acc-text: #3fe3a2; --q-acc-hi: #8af0c6; --q-acc-hover: #6becb9; --q-acc-ink: #06140e;
-  --q-acc2: #dedce8; --q-acc2-rgb: 222 220 232; --q-acc2-text: #cfccda;
-  --q-studio-c: 12 11 17; --q-lq-bar: 23 22 31 / .8; --q-lq-dense: 23 22 31 / .96;
-  --q-disp: var(--disp);
-  /* the call to action: a block of green glass, lit from above (hrana.css .btn.pri, square here) */
-  --qh-go:
-    linear-gradient(90deg, rgb(255 255 255 / .45), rgb(255 255 255 / .98)) left top / 100% 1px no-repeat,
-    linear-gradient(180deg, rgb(255 255 255 / .9), rgb(255 255 255 / .12) 75%) right bottom / 1px 100% no-repeat,
-    linear-gradient(rgb(0 0 0 / .3), rgb(0 0 0 / .3)) right bottom / 100% 1px no-repeat,
-    linear-gradient(180deg, rgb(255 255 255 / .5), rgb(255 255 255 / .06)) left top / 100% 3px no-repeat,
-    linear-gradient(0deg, rgb(0 0 0 / .2), transparent) left bottom / 100% 3px no-repeat,
-    linear-gradient(180deg, rgb(255 255 255 / .24), rgb(255 255 255 / .03) 50%, transparent 58%),
-    radial-gradient(120% 85% at 50% 128%, color-mix(in srgb, var(--go) 55%, #fff), transparent 62%),
-    linear-gradient(180deg, color-mix(in srgb, var(--go) 90%, #fff), var(--go) 46%, color-mix(in srgb, var(--go) 78%, #000));
-  /* what is picked: a plain plate, never green */
-  --qh-on: var(--fg); --qh-on-ink: var(--bg);
-}
-[data-theme="light"] .ad.hr .qz.qzh {
-  --q-bg-rgb: 227 226 234; --q-ink-rgb: 20 18 23;
-  --q-s1: rgb(250 249 253 / .86); --q-s2: #ffffff; --q-s3: #ffffff;
-  --q-fg: #141217; --q-fg2: #4c4853; --q-fg3: #5d5966; --q-fg4: #6a6672;
-  --q-line: rgb(20 18 23 / .11); --q-line2: rgb(20 18 23 / .22);
-  --q-glass1: rgb(255 255 255 / .9); --q-glass2: rgb(255 255 255 / .55);
-  --q-glass-border: rgb(26 20 48 / .12); --q-glass-hi: #ffffff; --q-shadow: rgb(44 34 84 / .3);
-  --q-acc: #0a7d55; --q-acc-rgb: 10 125 85; --q-acc-text: #0a7d55; --q-acc-hi: #0a7d55; --q-acc-hover: #0c6b4a; --q-acc-ink: #ffffff;
-  --q-acc2: #25222b; --q-acc2-rgb: 37 34 43; --q-acc2-text: #3d3946;
-  --q-studio-c: 227 226 234; --q-lq-bar: 250 249 253 / .9; --q-lq-dense: 250 249 253 / .97;
-}
+/* ── tokens: the --q-* the Qads panels paint with are in Hrana values on `.hq` (packages/ui/styles/
+   hrana-app.css, shared with the app, the wizard and the tool pages); the Qads root carries it ── */
 
 /* ── the page ───────────────────────────────────────────────────────────── */
 /* .ad.hr::before is the studio (fixed): the Qads page paints no background of its own */
@@ -83,19 +49,19 @@
 .ad.hr .qzh :is(.qr-spin, .qc-spin, .qr-ring, .qv-pulse, .qy-dot) { border-radius: 50%; }
 
 /* ── type: Archivo at normal width, sentence case, polished ──────────── */
-.ad.hr .qzh :is(.qz-h1, .qx-gal-h, .qh-sec-h, .qz-wall-head h2, .qr-head h2, .qr-hist-h h2) {
+.ad.hr .qzh :is(.qx-gal-h, .qh-sec-h, .qz-wall-head h2, .qr-head h2, .qr-hist-h h2) {
   font-family: var(--disp); font-stretch: 100%; font-weight: 800; text-transform: none; letter-spacing: -.025em;
   text-wrap: balance; text-shadow: none; filter: none; -webkit-text-stroke: 0;
   padding-bottom: .14em; margin-bottom: -.14em;
   background: var(--gz-type); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
 }
-/* the words a visitor should look at: polished green */
-.ad.hr .qzh :is(.qz-h1, .qh-sec-h) em {
+/* the words a visitor should look at: polished green (.qz-h1 em: hrana-app.css) */
+.ad.hr .qzh .qh-sec-h em {
   font-style: normal; padding-bottom: .14em;
   background: linear-gradient(180deg, color-mix(in srgb, var(--goText) 56%, #fff) 12%, var(--goText) 52%, color-mix(in srgb, var(--goText) 80%, #000) 100%);
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
 }
-[data-theme="light"] .ad.hr .qzh :is(.qz-h1, .qh-sec-h) em {
+[data-theme="light"] .ad.hr .qzh .qh-sec-h em {
   background-image: linear-gradient(180deg, color-mix(in srgb, var(--goText) 84%, #fff) 8%, var(--goText) 48%, color-mix(in srgb, var(--goText) 70%, #000) 100%);
 }
 .ad.hr .qzh .qz-h1 { margin-top: clamp(16px, 2vw, 22px); font-size: clamp(40px, 11vw, 64px); line-height: 1; }
@@ -153,13 +119,7 @@
   background: var(--qh-on); color: var(--qh-on-ink); box-shadow: none; border-color: transparent;
 }
 .ad.hr .qzh .qz-seg button { color: var(--fg2); }
-/* the call to action */
-.ad.hr .qzh .qz-go:not(:disabled) {
-  background: var(--qh-go); color: var(--goInk); box-shadow: none;
-  filter: drop-shadow(0 10px 14px color-mix(in srgb, var(--go) 26%, transparent)) drop-shadow(0 2px 3px rgb(0 0 0 / .45));
-}
-.ad.hr .qzh .qz-go:not(:disabled):hover { background: var(--qh-go); filter: drop-shadow(0 14px 20px color-mix(in srgb, var(--go) 40%, transparent)) drop-shadow(0 2px 3px rgb(0 0 0 / .45)); }
-.ad.hr .qzh .qz-go:disabled { background: var(--gz-chip); box-shadow: var(--gz-chip-in); color: var(--fg3); }
+/* the call to action (.qz-go) is green glass and a disabled one chip glass: hrana-app.css */
 .ad.hr .qzh .qz-go :is(.cr, .ar) { background: rgb(0 0 0 / .14); }
 /* the product picker and every other menu lies over words: opaque glass */
 .ad.hr .qzh :is(.qz-pop, .qr-menu) {

@@ -5,7 +5,6 @@
 // (lib/generation/batch.ts). ?b=<batchId> shows the batch's progress; the page polls it, which
 // also keeps the queue moving where the server's own chain can't (previews).
 
-import { LiquidHeading } from '@ad/ui/liquid'
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -55,7 +54,7 @@ function BatchPageInner() {
   return (
     <div className="q-page-wrap" style={{ maxWidth: 860 }}>
       <p className="ad-app-label" style={{ padding: '0 0 12px' }}>agency</p>
-      <LiquidHeading as="h1" className="q-h1">Batch generation</LiquidHeading>
+      <h1 className="q-h1">Batch generation</h1>
       <p style={{ margin: '12px 0 28px', fontSize: 14, lineHeight: 1.6, color: 'var(--q-fg3)', maxWidth: 620 }}>
         Up to {AGENCY_BATCH_SIZE} stores from one list. Every store goes through the same generator as a single one,
         {` ${AGENCY_BATCH_CONCURRENCY}`} at a time. Included in Agency — fair use {AGENCY_FAIR_USE.generationsPerDay} generations a day.
@@ -63,7 +62,7 @@ function BatchPageInner() {
 
       {plan === 'loading' ? null
         : plan === 'other' ? (
-          <div className="q-card" style={{ padding: '22px 24px' }}>
+          <div className="q-card glass" style={{ padding: '22px 24px' }}>
             <p style={{ margin: '0 0 12px', fontSize: 14, color: 'var(--q-fg)' }}>Batch generation is part of the Agency plan.</p>
             <Link href="/billing#agency" className="q-btn">See Agency in Billing</Link>
           </div>
@@ -118,7 +117,7 @@ function BatchForm() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       {rows.map((r, i) => (
-        <div key={i} className="q-card" style={{ padding: '16px 18px', display: 'grid', gap: 10 }}>
+        <div key={i} className="q-card glass" style={{ padding: '16px 18px', display: 'grid', gap: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <span style={label}>Store {i + 1}</span>
             {rows.length > 1 && (
@@ -137,7 +136,7 @@ function BatchForm() {
       ))}
 
       {paste !== null && (
-        <div className="q-card" style={{ padding: '16px 18px', display: 'grid', gap: 10 }}>
+        <div className="q-card glass" style={{ padding: '16px 18px', display: 'grid', gap: 10 }}>
           <span style={label}>Paste a list — one store per paragraph, a blank line between stores</span>
           <textarea aria-label="List of store briefs" rows={8} value={paste} onChange={(e) => setPaste(e.currentTarget.value)}
             style={{ ...field, resize: 'vertical' }} autoFocus />
@@ -158,7 +157,7 @@ function BatchForm() {
         )}
       </div>
 
-      <div className="q-card" style={{ padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap', marginTop: 6 }}>
+      <div className="q-card glass" style={{ padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap', marginTop: 6 }}>
         <span style={{ fontSize: 13, color: 'var(--q-fg3)' }}>
           <b style={{ color: 'var(--q-fg)', fontFamily: 'var(--q-mono)' }}>{filled.length} / {AGENCY_BATCH_SIZE}</b> stores ready to generate
         </span>
@@ -214,7 +213,7 @@ function Progress({ batchId }: { batchId: string }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div className="q-card" style={{ padding: '16px 18px' }} aria-live="polite">
+      <div className="q-card glass" style={{ padding: '16px 18px' }} aria-live="polite">
         <p style={{ margin: 0, fontSize: 14, color: 'var(--q-fg)' }}>
           <b style={{ fontFamily: 'var(--q-mono)' }}>{counts.completed} / {jobs.length}</b> generated
           {counts.running > 0 && <> · {counts.running} in progress</>}
@@ -231,7 +230,7 @@ function Progress({ batchId }: { batchId: string }) {
       {jobs.map((j, i) => {
         const s = statusOf(j)
         return (
-          <div key={j.id} className="q-card" style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
+          <div key={j.id} className="q-card glass" style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
             <div style={{ minWidth: 0 }}>
               <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: 'var(--q-fg)' }}>{j.name || `Store ${i + 1}`}</p>
               <p style={{ margin: '3px 0 0', fontSize: 12.5, color: s.tone }}>{s.text}</p>

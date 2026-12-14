@@ -12,10 +12,7 @@ import {
   ArrowLeft, ArrowRight, Bot, Building2, CalendarDays, Check, Clapperboard, Globe, Loader2,
   Megaphone, PenLine, ScanLine, ShoppingBag, Sparkles, Store, UserRound, X,
 } from 'lucide-react'
-import { liquidFontVars } from '@ad/ui/liquid/fonts'
-import { LiquidStage } from '../qads/liquid/LiquidStage'
-import { QadsBackdrop } from '../qads/QadsBackdrop'
-import { QadsGlassLight } from '../qads/QadsGlassLight'
+import { HranaLight } from '../(site)/_components/HranaLight'
 import { ParticleMode } from '@ad/ui/particles'
 import { QuanteBrand } from '@/components/shell/QuanteBrand'
 import { CREDIT_COSTS } from '@/lib/config'
@@ -28,8 +25,10 @@ import {
   adKindsFor, destination, detailReady, goalsFor, normalizeUrl, parseAnswers, startStep,
   PERSONAS, type AdKind, type Answers, type GoalId, type PersonaId,
 } from '@/lib/onboarding/model'
+import '@ad/ui/styles/assetra.css'
 import '../qads/qads.css'
-import '../qads/qads-liquid.css'
+import '@ad/ui/styles/hrana.css'
+import '@ad/ui/styles/hrana-app.css'
 import './start.css'
 
 export interface StartStore { id: string; name: string }
@@ -186,12 +185,13 @@ export function StartClient({ signedIn, stores, initialPersona, initialGoal, ini
   const title = step === 2 ? detailTitle(answers, c) : c.titles[step]
 
   return (
-    <div className={`qnt-public qp-dark qz qzl qo ${liquidFontVars}`} lang={locale}>
+    // „Hrana“ glass, the look of the Quante pages (owner 2026-12-14, CLAUDE.md §13zu): .ad.hr is the studio
+    // of light and the glass, .ad-q Quante green, .hq the --q-* tokens in Hrana values (hrana-app.css).
+    <div className="ad hr qz-root" lang={locale}>
+    <div className="ad-q hq qnt-public qp-dark qz qo">
       <LangMemo lang={locale} />
-      {/* the liquid look of /qads (CLAUDE.md §13za): its studio instead of the dot grid */}
       <ParticleMode mode="app" />
-      <QadsBackdrop />
-      <QadsGlassLight />
+      <HranaLight />
 
       <header className="qo-top">
         <button type="button" className="qo-x" onClick={() => void skip()} aria-label={signedIn ? c.skipDashboard : c.close} disabled={!!going}>
@@ -220,14 +220,14 @@ export function StartClient({ signedIn, stores, initialPersona, initialGoal, ini
                 <ArrowLeft aria-hidden="true" />{c.back}
               </button>
             )}
-            <LiquidStage className="qo-stage"><h1 className="qo-h1" data-liquid="" tabIndex={-1} ref={headRef}>{title}</h1></LiquidStage>
+            <h1 className="qo-h1" tabIndex={-1} ref={headRef}>{title}</h1>
 
             {step === 0 && (
               <div className="qo-cards">
                 {PERSONAS.map((p) => {
                   const Icon = PERSONA_ICON[p.id]
                   return (
-                    <button key={p.id} type="button" className="qo-card" aria-pressed={answers.persona === p.id} onClick={() => pickPersona(p.id)}>
+                    <button key={p.id} type="button" className="qo-card glass" aria-pressed={answers.persona === p.id} onClick={() => pickPersona(p.id)}>
                       <span className="qo-ic" data-tone={p.id}><Icon aria-hidden="true" /></span>
                       <span className="qo-tx"><b>{c.persona[p.id].label}</b><small>{c.persona[p.id].text}</small></span>
                       <ArrowRight className="qo-ar" aria-hidden="true" />
@@ -243,7 +243,7 @@ export function StartClient({ signedIn, stores, initialPersona, initialGoal, ini
                   {goals.filter((g) => !('needsStore' in g)).map((g) => {
                     const Icon = GOAL_ICON[g.id]
                     return (
-                      <button key={g.id} type="button" className="qo-card" aria-pressed={answers.goal === g.id} onClick={() => pickGoal(g.id)}>
+                      <button key={g.id} type="button" className="qo-card glass" aria-pressed={answers.goal === g.id} onClick={() => pickGoal(g.id)}>
                         <span className="qo-ic" data-tone={g.id}><Icon aria-hidden="true" /></span>
                         <span className="qo-tx"><b>{c.goal[g.id].label}</b><small>{c.goal[g.id].text}</small><small className="qo-free">{freeNote(g.id as FreeGoal, locale)}</small></span>
                         <span className="qo-mod">{g.module}</span>
@@ -258,7 +258,7 @@ export function StartClient({ signedIn, stores, initialPersona, initialGoal, ini
                       {goals.filter((g) => 'needsStore' in g).map((g) => {
                         const Icon = GOAL_ICON[g.id]
                         return (
-                          <button key={g.id} type="button" className="qo-card" aria-pressed={answers.goal === g.id} onClick={() => pickGoal(g.id)}>
+                          <button key={g.id} type="button" className="qo-card glass" aria-pressed={answers.goal === g.id} onClick={() => pickGoal(g.id)}>
                             <span className="qo-ic" data-tone={g.id}><Icon aria-hidden="true" /></span>
                             <span className="qo-tx"><b>{c.goal[g.id].label}</b><small>{c.goal[g.id].text}</small></span>
                             <span className="qo-mod">{g.module}</span>
@@ -290,7 +290,7 @@ export function StartClient({ signedIn, stores, initialPersona, initialGoal, ini
                     {answers.adKind === 'plan' ? (
                       <StorePicker stores={stores} value={answers.projectId} onPick={(projectId) => set({ projectId })} label={c.planFor} empty={c.noStore} untitled={c.untitled} />
                     ) : (
-                      <div className="qz-box qo-box">
+                      <div className="qz-box glass qo-box">
                         <label className="qo-lab" htmlFor="qo-name">{c.product}</label>
                         <input id="qo-name" className="qo-in" value={answers.productName} maxLength={LIMITS.name} placeholder={ex.product}
                           autoComplete="off" onChange={(e) => set({ productName: e.currentTarget.value })} autoFocus />
@@ -303,7 +303,7 @@ export function StartClient({ signedIn, stores, initialPersona, initialGoal, ini
                 )}
 
                 {answers.goal === 'scan' && (
-                  <div className="qz-box qo-box">
+                  <div className="qz-box glass qo-box">
                     <label className="qo-lab" htmlFor="qo-url">{c.storeAddress}</label>
                     <div className="qo-url">
                       <Globe aria-hidden="true" />
@@ -317,7 +317,7 @@ export function StartClient({ signedIn, stores, initialPersona, initialGoal, ini
                 )}
 
                 {answers.goal === 'new' && (
-                  <div className="qz-box qo-box">
+                  <div className="qz-box glass qo-box">
                     <label className="qo-lab" htmlFor="qo-brief">{c.describe}</label>
                     <textarea id="qo-brief" className="qo-in qo-ta" rows={4} value={answers.storeBrief} maxLength={LIMITS.brief}
                       placeholder={ex.brief} onChange={(e) => set({ storeBrief: e.currentTarget.value })} autoFocus />
@@ -347,6 +347,7 @@ export function StartClient({ signedIn, stores, initialPersona, initialGoal, ini
           </div>
         )}
       </main>
+    </div>
     </div>
   )
 }

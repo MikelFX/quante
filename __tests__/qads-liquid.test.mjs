@@ -630,10 +630,10 @@ test('WebGL is asked for in one place, which refuses software renderers', () => 
 
 test('/qads and its sister pages wear the look, and nothing in it names a supplier', () => {
   // /qads itself wears „Hrana“ since 2026-12-12 (__tests__/qads-hrana.test.mjs)
-  assert.match(client, /className="ad-q qnt-public qp-dark qz qzh"/)
-  assert.match(read('../app/qads/QadsKit.tsx'), /className="ad-q qz qzh qy-layer"/)
-  // since 2026-12-07 (owner: „předělat celý quante a assetra“) /qscan, /qgent and /start too
-  for (const [file, cls] of [['../app/qscan/QscanClient.tsx', 'qs'], ['../app/qgent/QgentSwarmClient.tsx', 'qs qg'], ['../app/start/StartClient.tsx', 'qo']]) {
+  assert.match(client, /className="ad-q hq qnt-public qp-dark qz qzh"/)
+  assert.match(read('../app/qads/QadsKit.tsx'), /className="ad-q hq qz qzh qy-layer"/)
+  // since 2026-12-07 (owner: „předělat celý quante a assetra“) /qscan and /qgent too (/start left for „Hrana“ on 2026-12-14)
+  for (const [file, cls] of [['../app/qscan/QscanClient.tsx', 'qs'], ['../app/qgent/QgentSwarmClient.tsx', 'qs qg']]) {
     const text = read(file)
     assert.match(text, new RegExp('qnt-public qp-dark qz qzl ' + cls), file)
     assert.match(text, /qads-liquid\.css/, file)

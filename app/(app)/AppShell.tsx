@@ -6,10 +6,10 @@ import { UserButton } from '@clerk/nextjs'
 import { LayoutGrid, Plus, CreditCard, Settings, Store, Megaphone, ScanSearch, Bot, Boxes } from 'lucide-react'
 import { CreditPill } from '@/components/shell/CreditPill'
 import { AdMark, MotionToggle, ParticleMode, ThemeToggle } from '@ad/ui'
+import { HranaLight } from '../(site)/_components/HranaLight'
 import '@ad/ui/styles/assetra.css'
-import '@ad/ui/styles/liquid.css'
-import { LiquidStudio } from '@ad/ui/liquid'
-import { liquidFontVars } from '@ad/ui/liquid/fonts'
+import '@ad/ui/styles/hrana.css'
+import '@ad/ui/styles/hrana-app.css'
 import './app.css'
 import { quanteHref } from '@/lib/domains'
 
@@ -38,11 +38,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     // .ad gives the app the AssetraDigital surface (page background, focus ring, design classes);
     // .ad-app keeps it calm: no grain, cursor or bands, particles only in empty / loading states.
-    // .lq = the liquid look (packages/ui/liquid): mercury page titles, glass on the studio of glass
-    // cubes. Not in the Studio: its panels are opaque and its preview is the merchant's own store.
-    <div className={isStudio ? 'ad ad-app' : `ad ad-app lq ${liquidFontVars}`} style={{ display: 'flex', flexDirection: 'column', height: '100dvh' }}>
+    // .hr = „Hrana“ glass, the look of the Quante pages (owner 2026-12-14, CLAUDE.md §13zu): the studio of
+    // light behind, graphite glass, silver type, green only where one clicks; `.ad-q.hq` (display:
+    // contents) carries Quante green and the --q-* tokens in Hrana values (hrana-app.css). Not in the
+    // Studio: its panels are opaque and its preview is the merchant's own store.
+    <div className={isStudio ? 'ad ad-app' : 'ad ad-app hr'} style={{ display: 'flex', flexDirection: 'column', height: '100dvh' }}>
+    <div className={isStudio ? undefined : 'ad-q hq'} style={{ display: 'contents' }}>
       <ParticleMode mode="app" />
-      {!isStudio && <LiquidStudio />}
+      {!isStudio && <HranaLight />}
 
       {/* ── Global header ──────────────────────────────────────────────── */}
       <header className="ad-app-head">
@@ -68,12 +71,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <>
           <div style={{ flex: 1, display: 'flex', overflow: 'hidden', position: 'relative' }}>
 
-            {/* Ambient background — two calm, static glows behind all content */}
-            <div aria-hidden="true" className="ad-app-ambient">
-              <i />
-              <i />
-            </div>
-
             {/* Desktop sidebar — hidden on mobile via Tailwind */}
             <aside
               className="ad-app-side hidden lg:flex flex-col"
@@ -98,7 +95,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {/* Bottom: credits + user */}
               <div style={{
                 padding: '12px 14px 16px',
-                borderTop: '1px solid rgb(var(--q-ink-rgb) / .07)',
+                borderTop: '1px solid var(--q-line)',
                 display: 'flex', flexDirection: 'column', gap: 10,
               }}>
                 <CreditPill />
@@ -116,7 +113,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             {/* Main content — scrolls independently */}
             <main
-              className="flex-1 overflow-y-auto pb-[4.5rem] lg:pb-0"
+              className="ad-app-main flex-1 overflow-y-auto pb-[4.5rem] lg:pb-0"
               style={{ minWidth: 0, position: 'relative', zIndex: 1 }}
             >
               {children}
@@ -124,16 +121,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           {/* ── Mobile bottom nav — hidden on desktop ──────────────────── */}
-          <nav
-            className="lg:hidden flex items-stretch"
-            style={{
-              position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 40,
-              height: '4rem',
-              background: 'rgb(var(--q-bg-rgb) / .95)',
-              backdropFilter: 'blur(12px)',
-              borderTop: '1px solid rgb(var(--q-ink-rgb) / .07)',
-            }}
-          >
+          <nav className="ad-app-tabs lg:hidden flex items-stretch">
             {NAV.map(({ href, icon: Icon, label }) => {
               const active = pathname === href || (href !== '/dashboard' && pathname.startsWith(href))
               return (
@@ -144,6 +132,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </nav>
         </>
       )}
+    </div>
     </div>
   )
 }
@@ -159,51 +148,12 @@ function SidebarLink({
   active: boolean
   badge?: string
 }) {
+  // Styles in app.css (.ad-app-link): the current page is a neutral plate, never green.
   return (
-    <Link
-      href={href}
-      style={{
-        display: 'flex', alignItems: 'center', gap: 10,
-        padding: '8px 12px', borderRadius: 8,
-        textDecoration: 'none', fontSize: 13,
-        fontWeight: active ? 550 : 400,
-        color: active ? 'var(--q-acc-text)' : 'var(--q-fg3)',
-        background: active ? 'rgb(var(--q-acc-rgb) / .1)' : 'transparent',
-        transition: 'color 0.12s, background 0.12s',
-        position: 'relative',
-      }}
-      onMouseEnter={(e) => {
-        if (!active) {
-          ;(e.currentTarget as HTMLAnchorElement).style.color = 'var(--q-fg)'
-          ;(e.currentTarget as HTMLAnchorElement).style.background = 'rgb(var(--q-ink-rgb) / .05)'
-        }
-      }}
-      onMouseLeave={(e) => {
-        if (!active) {
-          ;(e.currentTarget as HTMLAnchorElement).style.color = 'var(--q-fg3)'
-          ;(e.currentTarget as HTMLAnchorElement).style.background = 'transparent'
-        }
-      }}
-    >
-      {active && (
-        <span style={{
-          position: 'absolute', left: 0, top: '50%', transform: 'translateY(-50%)',
-          width: 3, height: 16, borderRadius: '0 2px 2px 0',
-          background: 'var(--q-acc)',
-          boxShadow: '0 0 8px rgb(var(--q-acc-rgb) / .5)',
-        }} />
-      )}
+    <Link href={href} className="ad-app-link" aria-current={active ? 'page' : undefined}>
       <Icon size={15} strokeWidth={active ? 2.2 : 1.7} />
       {label}
-      {badge && (
-        <span style={{
-          marginLeft: 'auto', padding: '2px 6px', borderRadius: 99,
-          fontSize: 9.5, fontWeight: 650, letterSpacing: '.04em', textTransform: 'uppercase',
-          fontFamily: 'var(--q-mono)', color: 'var(--q-acc-text)', border: '1px solid rgb(var(--q-acc-rgb) / .35)',
-        }}>
-          {badge}
-        </span>
-      )}
+      {badge && <span className="ad-app-badge">{badge}</span>}
     </Link>
   )
 }
@@ -217,27 +167,9 @@ function BottomNavItem({
   active: boolean
 }) {
   return (
-    <Link
-      href={href}
-      style={{
-        flex: 1, display: 'flex', flexDirection: 'column',
-        alignItems: 'center', justifyContent: 'center', gap: 3,
-        textDecoration: 'none',
-        color: active ? 'var(--q-fg)' : 'var(--q-fg3)',
-        transition: 'color 0.15s',
-        position: 'relative',
-      }}
-    >
-      {active && (
-        <span style={{
-          position: 'absolute', top: 0, left: '50%', transform: 'translateX(-50%)',
-          width: 28, height: 2, borderRadius: '0 0 2px 2px',
-          background: 'var(--q-acc)',
-          boxShadow: '0 0 8px rgb(var(--q-acc-rgb) / .7)',
-        }} />
-      )}
+    <Link href={href} className="ad-app-tab" aria-current={active ? 'page' : undefined}>
       <Icon size={19} strokeWidth={active ? 2.2 : 1.6} />
-      <span style={{ fontSize: 10, fontWeight: active ? 600 : 400 }}>{label}</span>
+      <span>{label}</span>
     </Link>
   )
 }

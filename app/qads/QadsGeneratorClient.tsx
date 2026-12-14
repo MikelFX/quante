@@ -49,6 +49,7 @@ import './qads.css'
 import './qads-panels.css'
 import './qads-home.css'
 import '@ad/ui/styles/hrana.css'
+import '@ad/ui/styles/hrana-app.css'
 import './qads-hrana.css'
 
 // ─── Types ──────────────────────────────────────────────────────────
@@ -594,7 +595,7 @@ export function QadsGeneratorClient({ locale = 'en' }: { locale?: QuanteLang } =
     // Quante pages — .ad.hr is the studio and the glass (packages/ui/styles/hrana.css), .ad-q its green,
     // .qzh the Qads panels in it (qads-hrana.css). CLAUDE.md §13zs.
     <div className="ad hr qz-root" id="top" lang={locale}>
-    <div className="ad-q qnt-public qp-dark qz qzh" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div className="ad-q hq qnt-public qp-dark qz qzh" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <HranaLight />
       <PromoBar locale={locale} initial={isCreditPromoActive()} />
       {/* the Quante overview's own bar, in the visitor's language (lib/quante-lang.ts) */}

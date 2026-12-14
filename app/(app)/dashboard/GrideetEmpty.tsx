@@ -13,7 +13,7 @@ const STARTS = [
 
 export function GrideetEmpty() {
   return (
-    <section className="q-card q-empty gd-empty" aria-labelledby="gd-empty-title">
+    <section className="q-card glass q-empty gd-empty" aria-labelledby="gd-empty-title">
       <ParticleZone shapes={['@logo', 'Q']} />
       <p id="gd-empty-title" className="gd-empty-title">Nothing here yet</p>
       <p className="gd-empty-text">Everything you make — stores, products, ads, imports — will live here, grouped by brand.</p>

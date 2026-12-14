@@ -1,5 +1,4 @@
 import { auth } from '@clerk/nextjs/server'
-import { LiquidHeading } from '@ad/ui/liquid'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { MarketplaceBrowser } from './MarketplaceBrowser'
 
@@ -35,7 +34,7 @@ export default async function MarketplacePage() {
 
   return (
     <div style={{ flex: 1, overflowY: 'auto', padding: '32px 24px', maxWidth: 960, margin: '0 auto', width: '100%' }}>
-      <LiquidHeading as="h1" className="q-h1" stageClassName="q-h1-stage">Marketplace</LiquidHeading>
+      <h1 className="q-h1">Marketplace</h1>
       <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: '0 0 12px', lineHeight: 1.6 }}>
         Components and starter stores published by other Quante users. Installing adds a copy directly into one of your projects.
       </p>

@@ -4,7 +4,7 @@
 
 /* The design system's own variables (assetra.css, the website's magenta) follow the app's --q-*
    tokens here: Quante stays green (owner, 2026-10-26). Doubled class beats [data-theme] .ad. */
-.ad.ad-app.ad-app {
+.ad.ad-app.ad-app:not(.hr) {
   --bg: var(--q-bg);
   --bg2: var(--q-s1);
   --fg: var(--q-fg);
@@ -120,7 +120,7 @@
 
 /* The pixel grain behind the app's content (never over it: the Studio shows the merchant's store,
    which keeps its own look). Glass surfaces carry the same grain in their own background. */
-.ad.ad-app::after {
+.ad.ad-app:not(.hr)::after {
   content: "";
   position: fixed;
   inset: 0;
@@ -239,3 +239,69 @@
 }
 .q-interval button[aria-checked='true'] { background: var(--q-s1); color: var(--q-fg); box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
 .q-interval button span { color: var(--q-ok-text); margin-left: 4px; }
+
+/* ── „Hrana“ glass (owner 2026-12-14: „dashboard má starý design“; CLAUDE.md §13zu) ──────────────
+   Every app page but the Studio: root `.ad.ad-app.hr` (hrana.css: the studio of light, the glass
+   tokens), inside it `.ad-q.hq` (Quante green, the --q-* tokens in Hrana values: hrana-app.css).
+   The bar and the side are glass; the current page is a neutral plate; green only on what one clicks. */
+.ad.hr.ad-app { overflow-x: clip; }
+.ad.hr .hq .ad-app-head {
+  border-bottom: 0;
+  background:
+    linear-gradient(90deg, var(--gz-lo), var(--gz-rim) 50%, var(--gz-hi) 92%, var(--gz-rim)) left bottom / 100% 1px no-repeat,
+    linear-gradient(180deg, var(--gz-top), transparent 60%),
+    linear-gradient(var(--gz-bar), var(--gz-bar));
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+}
+.ad.hr .hq .ad-app-logo span { color: var(--fg); }
+.ad.hr .hq .ad-app-side {
+  border-right: 0;
+  background:
+    linear-gradient(180deg, var(--gz-rim), var(--gz-lo)) right top / 1px 100% no-repeat,
+    linear-gradient(180deg, var(--gz-top), transparent 40%),
+    var(--gz-tint),
+    linear-gradient(var(--gz-smoke), var(--gz-smoke));
+  -webkit-backdrop-filter: var(--gz-blur);
+  backdrop-filter: var(--gz-blur);
+}
+.ad.hr .hq .ad-app-link {
+  position: relative; display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 8px 12px;
+  font-size: 13px; font-weight: 400; color: var(--fg3); text-decoration: none; transition: color .12s, background .12s;
+}
+.ad.hr .hq .ad-app-link:hover { color: var(--fg); background: var(--bg2); }
+.ad.hr .hq .ad-app-link[aria-current="page"] { color: var(--fg); font-weight: 600; background: var(--gz-chip); box-shadow: var(--gz-chip-in); }
+.ad.hr .hq .ad-app-link[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: 50%; width: 3px; height: 16px; transform: translateY(-50%); background: var(--fg); }
+.ad.hr .hq .ad-app-badge {
+  margin-left: auto; padding: 3px 6px; font: 650 9.5px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase;
+  color: var(--fg2); background: var(--gz-chip); box-shadow: var(--gz-chip-in);
+}
+/* the phone's tab bar: dense glass, a lighter live blur (it stays put while the page scrolls under it) */
+.ad.hr .hq .ad-app-tabs {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; height: 4rem; padding-bottom: env(safe-area-inset-bottom);
+  background:
+    linear-gradient(90deg, var(--gz-lo), var(--gz-rim) 50%, var(--gz-hi) 92%, var(--gz-rim)) left top / 100% 1px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--gz-page) 90%, transparent), color-mix(in srgb, var(--gz-page) 90%, transparent));
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+}
+.ad.hr .hq .ad-app-tab {
+  position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-width: 0; color: var(--fg3); text-decoration: none; transition: color .15s;
+}
+.ad.hr .hq .ad-app-tab span { font-size: 10px; white-space: nowrap; }
+.ad.hr .hq .ad-app-tab[aria-current="page"] { color: var(--fg); }
+.ad.hr .hq .ad-app-tab[aria-current="page"] span { font-weight: 600; }
+.ad.hr .hq .ad-app-tab[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 50%; width: 28px; height: 2px; transform: translateX(-50%); background: var(--fg); }
+
+/* the page: titles, cards and buttons are the shared Hrana pieces (hrana-app.css, hrana.css .glass) */
+.ad.hr .hq .q-h1 { font-size: clamp(34px, 4.4vw, 54px); line-height: 1.02; margin-bottom: 8px; }
+.ad.hr .hq .q-btn { min-height: 42px; }
+@media (pointer: coarse) { .ad.hr .hq .gd-select select { padding: 0 28px 0 12px; } }
+.ad.hr .hq .q-card.glass { box-shadow: var(--gz-shadow); }
+/* dialogs float over everything: opaque glass, words never show through */
+.ad.hr .hq .gd-dialog.glass { --gz-smoke: var(--gz-opaque); }
+/* Hrana has square pixels, not pills: every corner of the app's pages is square (inline ones too),
+   except what is round on purpose (avatars, spinners: 50 %) */
+.ad.hr .hq .ad-app-main :is(button, a, input, select, textarea, [class*="gd-"], [class*="q-"]) { border-radius: 0; }
+.ad.hr .hq .ad-app-main [style*="border-radius"]:not([style*="50%"]) { border-radius: 0 !important; }
