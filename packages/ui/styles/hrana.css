@@ -876,7 +876,7 @@
 
 /* Quante overview (CLAUDE.md §13zm): the hero's two doors, the walk's rail, the calculator,
    the store showcase and the 20 agent tiles wear the edge too — square, chip glass */
-.ad.hr :is(.q-hp-modes, .q-hp-modes button, .q-hp-try button, .q-ls-traits li, .qj-k em, .qa20-src, .pc-goals button) { border-radius: 0; }
+.ad.hr :is(.q-hp-modes, .q-hp-modes button, .q-hp-try button, .q-ls-traits li, .qj-k em, .qa20-src, .pc-goals button, .ac button, .ac input) { border-radius: 0; }
 .ad.hr :is(.q-hp-try button, .q-ls-traits li, .qj-k em, .qa20-src) {
   border-color: transparent; background: var(--gz-chip); box-shadow: var(--gz-chip-in);
 }
@@ -1068,3 +1068,23 @@
    is something to click, so it takes the accent. */
 .ad.hr .ai-pk .price b { font-size: clamp(46px, 4.4vw, 64px); }
 .ad.hr .ai-pk .pk-ws .btn { color: var(--goText); }
+/* Data label on /docthink and /kapsa (2026-12-14, content/assetra/data-labels.ts, DataLabel.tsx): one pane,
+   five rows — the question in mono on the left, the short answer bold, the detail under it. The pixel in the
+   head is the only accent: something to look at, nothing to click. */
+.ad.hr .dl-lead { max-width: 62ch; margin: 0 0 clamp(22px, 2.6vw, 34px); color: var(--fg2); }
+.ad.hr .dl { padding: clamp(20px, 2.6vw, 34px) clamp(20px, 3vw, 40px); --fn: 44px; --fa-g: 5px; --fa-w: 3px; }
+.ad.hr .dl-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-bottom: 16px; border-bottom: 1px solid var(--line2); }
+.ad.hr .dl-k { display: inline-flex; align-items: center; gap: 10px; font: 500 11px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--fg3); }
+.ad.hr .dl-k i { width: 8px; height: 8px; background: var(--go); }
+.ad.hr .dl-rows { margin: 0; }
+.ad.hr .dl-row { display: grid; grid-template-columns: minmax(150px, 15rem) minmax(0, 1fr); gap: 8px 32px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.ad.hr .dl-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.ad.hr .dl-row dt { padding-top: 4px; font: 500 12px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--fg3); }
+.ad.hr .dl-row dd { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.ad.hr .dl-row dd b { font: 650 clamp(18px, 1.6vw, 22px)/1.25 var(--disp); color: var(--fg); }
+.ad.hr .dl-row dd span { max-width: 75ch; color: var(--fg2); font-size: 15px; line-height: 1.55; }
+@media (max-width: 640px) {
+  .ad.hr .dl-row { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 16px 0; }
+  .ad.hr .dl-row dt { padding-top: 0; }
+  .ad.hr .dl-row dd span { font-size: 14px; }
+}

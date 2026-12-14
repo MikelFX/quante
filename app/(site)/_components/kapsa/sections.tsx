@@ -103,7 +103,7 @@ export function KapsaFacts() {
   return (
     <InView className="sec" id="stav">
       <div className="w">
-        <SectionLabel num="04">{kapsa.facts.label}</SectionLabel>
+        <SectionLabel num="05">{kapsa.facts.label}</SectionLabel>
         <SectionTitle>{kapsa.facts.title}</SectionTitle>
         <ul className="plist">
           <li><span className="n">Stav</span><i /><b>{kapsaStatusLabel()}</b></li>
@@ -121,5 +121,5 @@ export function KapsaFacts() {
 
 /** „Chci podobné“ (fills the contact form below), our other products, and the form itself. */
 export function KapsaEnd() {
-  return <ProductClose slug="kapsa" num="05" />
+  return <ProductClose slug="kapsa" num="06" />
 }

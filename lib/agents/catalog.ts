@@ -45,6 +45,9 @@ export const AGENT_LINKS = {
   llmsFull: `${APP_ORIGIN}/llms-full.txt`,
   apiCatalog: `${APP_ORIGIN}/.well-known/api-catalog`,
   mcpCard: `${APP_ORIGIN}/.well-known/mcp/server-card.json`,
+  a2a: `${APP_ORIGIN}/api/agent/a2a`,
+  a2aCard: `${APP_ORIGIN}/.well-known/agent-card.json`,
+  aiCatalog: `${APP_ORIGIN}/.well-known/ai-catalog.json`,
   qbox: {
     page: `${APP_ORIGIN}/qbox`,
     llms: `${APP_ORIGIN}/qbox/llms.txt`,
@@ -330,13 +333,14 @@ export function agentCatalog(rt: AgentRuntime = RUNTIME_OFF) {
     },
     agentAccess: {
       mcp: { url: AGENT_LINKS.mcp, transport: 'streamable-http', auth: 'none', writes: ['request_quote (inquiry for your person, consent required)'] },
+      a2a: { url: AGENT_LINKS.a2a, card: AGENT_LINKS.a2aCard, binding: 'JSONRPC', versions: ['1.0', '0.3.0'], auth: 'none', note: 'The same free skills as the MCP server; paid reads are MCP / REST only.' },
       inquiry: `POST ${APP_ORIGIN}/api/agent/v1/inquiry`,
       qboxMcp: { url: AGENT_LINKS.qbox.mcp, transport: 'streamable-http', auth: 'Bearer qbx_… API key' },
       rest: { catalog: AGENT_LINKS.catalog, search: `${AGENT_LINKS.search}?q=…`, page: `${AGENT_LINKS.page}?url=…`, openapi: AGENT_LINKS.openapi, stats: AGENT_LINKS.stats, paid: { review: AGENT_LINKS.review, scan: AGENT_LINKS.scan, product: AGENT_LINKS.product, store: AGENT_LINKS.store, company: AGENT_LINKS.company, counterparty: AGENT_LINKS.counterparty, check: AGENT_LINKS.check, run: AGENT_LINKS.run, auth: 'Bearer qbx_… (Qbox account), or x402 per call with no account (product, store, company, counterparty, check, run, scan)' } },
       markdown: 'Every public page answers `Accept: text/markdown` with Markdown, and also at the same path + ".md" (the home page as /index.md).',
       llms: [AGENT_LINKS.llmsSite, AGENT_LINKS.llmsApp, AGENT_LINKS.llmsFull],
       community: { stats: AGENT_LINKS.stats, note: 'Public counters: agents welcomed (hashed address + User-Agent per day, nothing stored in the clear), agents that paid, paid calls, sellers once the Qbox services marketplace is live.' },
-      discovery: [AGENT_LINKS.apiCatalog, AGENT_LINKS.mcpCard],
+      discovery: [AGENT_LINKS.apiCatalog, AGENT_LINKS.mcpCard, AGENT_LINKS.a2aCard, AGENT_LINKS.aiCatalog],
     },
     unknownUntilAsked: k.unknownUntilConsultation,
   }

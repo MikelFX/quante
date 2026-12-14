@@ -1,7 +1,8 @@
 // The site MCP server: POST /api/mcp (JSON-RPC 2.0, Streamable HTTP, stateless JSON responses).
 // No key; read tools + request_quote + the paid reads (PAID_MCP_TOOLS, x402 in _meta, lib/agents/mcp.ts). GET answers 405 (no server-sent stream) with a pointer.
 import { NextResponse } from 'next/server'
-import { handleSiteRpc, type ChangelogEntry, type PaidMcpTool } from '@/lib/agents/mcp'
+import { handleSiteRpc, type PaidMcpTool } from '@/lib/agents/mcp'
+import { changelog, shops } from '@/lib/agents/site-deps'
 import { agentRuntime, qboxLlms } from '@/lib/agents/runtime'
 import { submitInquiry } from '@/lib/agents/inquiry'
 import { getClientIp } from '@/lib/rate-limit'
@@ -15,7 +16,6 @@ import { CompanyInputError, parseCompanyQuery } from '@/lib/agents/company'
 import { recordAgentVisit } from '@/lib/agents/visits-record'
 import { parseSearch } from '@/lib/agent-shops/model'
 import { SHOPS_MCP_TOOL, findProducts } from '@/lib/agent-shops/tool'
-import { RegistryUnavailable, listDirectory } from '@/lib/agent-shops/registry'
 
 export const maxDuration = 40
 
@@ -24,24 +24,6 @@ const CORS = {
   'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Accept, Mcp-Session-Id, Mcp-Protocol-Version',
   'Access-Control-Expose-Headers': 'Mcp-Session-Id',
-}
-
-async function changelog(limit: number): Promise<ChangelogEntry[]> {
-  try {
-    const { supabaseAdmin } = await import('@/lib/supabase/admin')
-    const { data } = await supabaseAdmin
-      .from('changelog_entries')
-      .select('date, title, description, slug')
-      .eq('published', true)
-      .order('date', { ascending: false })
-      .order('created_at', { ascending: false })
-      .limit(limit)
-    return (data ?? []).map((r: { date: string; title: string; description: string; slug: string | null }) => ({
-      date: r.date, title: r.title, description: r.description, url: r.slug ? `${APP_ORIGIN}/changelog#${r.slug}` : `${APP_ORIGIN}/changelog`,
-    }))
-  } catch {
-    return []
-  }
 }
 
 export async function POST(req: Request) {
@@ -64,17 +46,6 @@ export async function POST(req: Request) {
 }
 
 const inputError = (text: string) => ({ isError: true, content: [{ type: 'text', text }] })
-
-/** The free directory of agent-ready stores (null while the registry is not set up). */
-async function shops(p: { country: string | null; limit: number; offset: number }) {
-  const country = p.country && /^[A-Za-z]{2}$/.test(p.country) ? p.country.toUpperCase() : null
-  try {
-    return await listDirectory({ ...p, country })
-  } catch (e) {
-    if (e instanceof RegistryUnavailable) return null
-    throw e
-  }
-}
 
 /** A paid site tool: its input is checked first (a bad input costs nothing), then x402 over MCP. */
 async function paidTool(name: PaidMcpTool, a: Record<string, unknown>, meta: unknown, ip: string) {

@@ -1,8 +1,9 @@
 // /.well-known/* for agents (next.config.ts rewrite): api-catalog (RFC 9727), mcp.json, the MCP
-// server card, llms.txt.
+// server card, the A2A agent card, the ARD ai-catalog.json, llms.txt.
 import { hostKind } from '@/lib/domains'
 import { apiCatalog, llmsTxt, mcpIndex, mcpServerCard } from '@/lib/agents/discovery'
 import { SITE_MCP_TOOLS } from '@/lib/agents/mcp'
+import { agentCard, aiCatalog } from '@/lib/agents/a2a'
 import { agentHeaders, agentRuntime, requestHost } from '@/lib/agents/runtime'
 import { recordAgentVisit } from '@/lib/agents/visits-record'
 import { CONNECTOR_PATH, authorizationServerMetadata, protectedResourceMetadata, requestOrigin } from '@/lib/qbox/oauth'
@@ -15,6 +16,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ file: st
   switch (file) {
     case 'api-catalog': return j(apiCatalog(), 'application/linkset+json')
     case 'mcp.json': return j(mcpIndex())
+    // A2A agent card (1.0 path; agent.json = the older name) and the ARD catalog of every agent surface
+    case 'agent-card.json':
+    case 'agent.json': return j(agentCard())
+    case 'ai-catalog.json': return j(aiCatalog())
     case 'mcp/server-card.json':
     case 'mcp/server.json': return j(mcpServerCard([...SITE_MCP_TOOLS]))
     // OAuth for the Qbox MCP connector (lib/qbox/oauth.ts, RFC 9728 + RFC 8414).

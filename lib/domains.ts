@@ -22,6 +22,7 @@ export const SITE_PATHS = [
   '/docthink',
   '/produkty',
   '/produkty/:path*',
+  '/agents',
   '/obchodni-podminky',
   '/ochrana-osobnich-udaju',
   '/vzorova-smlouva',

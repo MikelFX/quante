@@ -24,6 +24,7 @@ const SITE: Entry[] = [
   { path: '/docthink',  priority: 0.6, changeFrequency: 'monthly' },
   { path: '/produkty',  priority: 0.7, changeFrequency: 'monthly' },
   ...landingProducts().map((p) => ({ path: p.path, priority: p.status === 'live' ? 0.6 : 0.4, changeFrequency: 'monthly' as const })),
+  { path: '/agents',    priority: 0.5, changeFrequency: 'monthly' },
 ]
 
 // quantecode.com/ is the Quante overview (the /quante page, next.config.ts rewrite).

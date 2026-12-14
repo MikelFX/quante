@@ -87,7 +87,7 @@ export function DocThinkFacts() {
   return (
     <InView className="sec" id="stav">
       <div className="w">
-        <SectionLabel num="03">{docThink.facts.label}</SectionLabel>
+        <SectionLabel num="04">{docThink.facts.label}</SectionLabel>
         <SectionTitle>{docThink.facts.title}</SectionTitle>
         <ul className="plist">
           <li><span className="n">Stav</span><i /><b>{docThink.statusLabel}</b></li>
@@ -103,6 +103,6 @@ export function DocThinkFacts() {
 
 /** „Chci podobné“ (fills the contact form below), our other products, and the form itself. */
 export function DocThinkEnd() {
-  return <ProductClose slug="docthink" num="04" />
+  return <ProductClose slug="docthink" num="05" />
 }
 
