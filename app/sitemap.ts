@@ -21,6 +21,7 @@ const SITE: Entry[] = [
   { path: '/kapsa',     priority: 0.6, changeFrequency: 'monthly' },
   { path: '/el-sklad',  priority: 0.6, changeFrequency: 'monthly' },
   { path: '/docthink',  priority: 0.6, changeFrequency: 'monthly' },
+  { path: '/agents',    priority: 0.5, changeFrequency: 'monthly' },
 ]
 
 // quantecode.com/ is the Quante overview (the /quante page, next.config.ts rewrite).

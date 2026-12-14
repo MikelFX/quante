@@ -32,6 +32,9 @@ export interface AgentStats {
   servicesLive: number | null
   tradesBetweenAgents: number | null
   tradedUsd: number | null
+  /** People who came from an AI assistant's answer in the last 30 days (agent_referrals); null without the table. */
+  aiReferrals30d: number | null
+  aiReferralSources: { source: string; visits: number }[] | null
   marketplace: 'planned' | 'live'
   since: string | null
   generatedAt: string
@@ -84,6 +87,16 @@ async function marketplaceStats(fetcher: typeof fetch = fetch): Promise<Partial<
   return marketplaceFrom(d)
 }
 
+async function referralStats(): Promise<Partial<AgentStats>> {
+  const { data, error } = await supabaseAdmin.rpc('agent_referral_stats')
+  if (error || !data || typeof data !== 'object') return {}
+  const d = data as Record<string, unknown>
+  return {
+    aiReferrals30d: num(d.total30d),
+    aiReferralSources: Array.isArray(d.bySource) ? (d.bySource as { source: unknown; visits: unknown }[]).filter((s) => typeof s?.source === 'string').map((s) => ({ source: String(s.source), visits: num(s.visits) ?? 0 })) : null,
+  }
+}
+
 /** Pure: the marketplace's JSON → our fields. Live only when it reports a sellers count. */
 export function marketplaceFrom(d: Record<string, unknown>): Partial<AgentStats> {
   const sellers = num(d.sellers)
@@ -96,12 +109,12 @@ export async function agentStats(): Promise<AgentStats> {
   if (cache && Date.now() - cache.at < STATS_CACHE_MS) return cache.value
   const base: AgentStats = {
     agentsWelcomed: null, agentsToday: null, agentsLast30Days: null, byKind: null, topAgents: null,
-    agentsPaid: null, paidCalls: null, paidUsd: null, sellers: null, servicesLive: null, tradesBetweenAgents: null, tradedUsd: null, marketplace: 'planned', since: null,
+    agentsPaid: null, paidCalls: null, paidUsd: null, sellers: null, servicesLive: null, tradesBetweenAgents: null, tradedUsd: null, aiReferrals30d: null, aiReferralSources: null, marketplace: 'planned', since: null,
     generatedAt: new Date().toISOString(),
   }
   try {
-    const [v, p, m] = await Promise.all([visitStats().catch(() => ({})), paymentStats().catch(() => ({})), marketplaceStats().catch(() => ({}))])
-    const value = { ...base, ...v, ...p, ...m }
+    const [v, p, m, r] = await Promise.all([visitStats().catch(() => ({})), paymentStats().catch(() => ({})), marketplaceStats().catch(() => ({})), referralStats().catch(() => ({}))])
+    const value = { ...base, ...v, ...p, ...m, ...r }
     cache = { at: Date.now(), value }
     return value
   } catch {
