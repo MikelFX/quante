@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { docThink } from '@/content/assetra/docthink'
 import { siteShare } from '../../_components/seo'
+import { DataLabelSection } from '../../_components/DataLabel'
+import { docThinkData } from '@/content/assetra/data-labels'
 import { DocThinkEnd, DocThinkFacts, DocThinkFeatures, DocThinkHero, DocThinkSteps } from '../../_components/docthink/sections'
 
 // DocThink: our AI contract check (content/assetra/docthink.ts). Its page on the AssetraDigital website;
@@ -19,6 +21,7 @@ export default function DocThinkPage() {
       <DocThinkHero />
       <DocThinkSteps />
       <DocThinkFeatures />
+      <DataLabelSection label={docThinkData} num="03" />
       <DocThinkFacts />
       <DocThinkEnd />
     </>

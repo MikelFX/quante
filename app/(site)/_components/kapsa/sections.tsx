@@ -102,7 +102,7 @@ export function KapsaFacts() {
   return (
     <InView className="sec" id="stav">
       <div className="w">
-        <SectionLabel num="04">{kapsa.facts.label}</SectionLabel>
+        <SectionLabel num="05">{kapsa.facts.label}</SectionLabel>
         <SectionTitle>{kapsa.facts.title}</SectionTitle>
         <ul className="plist">
           <li><span className="n">Stav</span><i /><b>{kapsaStatusLabel()}</b></li>
