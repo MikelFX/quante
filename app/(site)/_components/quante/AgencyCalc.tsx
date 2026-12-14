@@ -1,0 +1,242 @@
+'use client'
+import { useId, useMemo, useState } from 'react'
+import { quanteApp, type Locale } from '@/content/assetra/modules'
+import { approxCzk, usd, usdEn } from '@/content/assetra/quante-pricing'
+import { AGENCY_FAIR_USE, AGENCY_MONTHLY_USD, HOSTING_MONTHLY_USD } from '@/lib/config'
+import { MONTH_LIMITS, MONTH_PRESETS, agencyCalc, breakEvenUnits, cleanMonth, type MonthInput } from '@/lib/agency-calc'
+import { CALC_SECONDS } from '@/lib/quante-calc'
+
+// „Kdy se vyplatí Agency“ (owner 2026-12-14): a month of work priced with credits + hosting against
+// the Agency plan, and where the two meet. Every number from lib/agency-calc.ts, which reads the
+// charging code. Neutral colours: the one accent action of this screen is Agency's own order button.
+type Field = 'stores' | 'edits' | 'photos' | 'videos' | 'reviews' | 'hosted'
+const FIELDS: Field[] = ['stores', 'edits', 'photos', 'videos', 'reviews', 'hosted']
+const STEP: Record<Field, number> = { stores: 1, edits: 10, photos: 8, videos: 1, reviews: 1, hosted: 1 }
+
+const plural = (n: number, one: string, few: string, many: string) => (n === 1 ? one : n >= 2 && n <= 4 ? few : many)
+
+const COPY = {
+  cs: {
+    title: 'Kdy se vyplatí Agency?',
+    sub: 'Zadejte, kolik toho za měsíc uděláte. Spočítáme cenu s kredity a hostingem a porovnáme ji s Agency.',
+    presets: { freelancer: 'Freelancer', studio: 'Malé studio', agency: 'Agentura' },
+    presetsLabel: 'Typický měsíc',
+    fields: {
+      stores: ['Nové e-shopy', 'vygenerované nebo převedené'],
+      edits: ['Úpravy v chatu', '1 kredit za úpravu'],
+      photos: ['Reklamní fotky', 'Qads'],
+      videos: ['Reklamní videa', 'Qads, každé zvlášť'],
+      reviews: ['Kontroly 20 agenty', 'Qgent'],
+      hosted: ['E-shopy na hostingu', ''],
+    } as Record<Field, [string, string]>,
+    hostingHint: (usdM: string) => `${usdM} USD měsíčně za obchod`,
+    perMonth: 'za měsíc',
+    seconds: 'Délka',
+    quality: 'Kvalita',
+    preview: 'Náhled 720p',
+    final: 'Finál 1080p',
+    less: (l: string) => `Méně: ${l}`,
+    more: (l: string) => `Více: ${l}`,
+    creditsWay: 'Kredity + hosting',
+    agencyWay: 'Agency',
+    credits: (n: number) => `${n.toLocaleString('cs-CZ').replace(/\s/g, ' ')} ${plural(n, 'kredit', 'kredity', 'kreditů')}`,
+    hosting: (n: number) => `hosting ${n} ${plural(n, 'obchodu', 'obchodů', 'obchodů')}`,
+    packs: 'balíčky',
+    yearly: (p: string) => `ročně vychází na ${p} USD měsíčně`,
+    agencyIncl: 'vše výše v ceně, fair use',
+    nothing: 'Zadejte, co za měsíc děláte.',
+    creditsWin: (d: string) => `Teď vám vyjdou levněji kredity, o ${d} USD měsíčně.`,
+    agencyWin: (d: string) => `Agency vám ušetří ${d} USD měsíčně.`,
+    equal: 'Obě cesty vyjdou stejně.',
+    factor: (f: string) => `Agency se vám vyplatí, až budete dělat zhruba ${f}× víc než teď.`,
+    factorAgency: 'Bod zvratu máte za sebou.',
+    breakTitle: (usdA: string) => `Agency za ${usdA} USD odpovídá měsíčně třeba`,
+    breakUnits: {
+      finalVideos: (n: number) => `${n} finálním 5s videím`,
+      stores: (n: number) => `${n} novým e-shopům`,
+      hosted: (n: number) => `${n} obchodům na hostingu`,
+    },
+    or: 'nebo',
+    fair: (what: string) => `Pozor: tolik ${what} přesahuje fair use Agency (${AGENCY_FAIR_USE.generationsPerDay} e-shopů, ${AGENCY_FAIR_USE.qadsVideoSecondsPerDay} s videa a ${AGENCY_FAIR_USE.qadsPhotosPerDay} fotek denně).`,
+    fairWhat: { generations: 'e-shopů', videoSeconds: 'sekund videa', photos: 'fotek' },
+    buyCredits: 'Koupit kredity',
+    fine: 'Kredity počítáme nejlevnější kombinací balíčků bez časově omezené akce, hosting měsíční. Ceny v USD, Kč orientačně.',
+    approx: (u: number) => ` ≈ ${approxCzk(u)}`,
+  },
+  en: {
+    title: 'When does Agency pay off?',
+    sub: 'Enter how much you do in a month. We price it with credits and hosting and compare it with Agency.',
+    presets: { freelancer: 'Freelancer', studio: 'Small studio', agency: 'Agency' },
+    presetsLabel: 'A typical month',
+    fields: {
+      stores: ['New stores', 'generated or moved'],
+      edits: ['Chat edits', '1 credit each'],
+      photos: ['Ad photos', 'Qads'],
+      videos: ['Ad videos', 'Qads, one each'],
+      reviews: ['Reviews by 20 agents', 'Qgent'],
+      hosted: ['Stores on hosting', ''],
+    } as Record<Field, [string, string]>,
+    hostingHint: (usdM: string) => `${usdM} USD a month per store`,
+    perMonth: 'a month',
+    seconds: 'Length',
+    quality: 'Quality',
+    preview: 'Preview 720p',
+    final: 'Final 1080p',
+    less: (l: string) => `Fewer: ${l}`,
+    more: (l: string) => `More: ${l}`,
+    creditsWay: 'Credits + hosting',
+    agencyWay: 'Agency',
+    credits: (n: number) => `${n.toLocaleString('en-US')} ${n === 1 ? 'credit' : 'credits'}`,
+    hosting: (n: number) => `hosting for ${n} ${n === 1 ? 'store' : 'stores'}`,
+    packs: 'packs',
+    yearly: (p: string) => `paid yearly: ${p} USD a month`,
+    agencyIncl: 'all of the above included, fair use',
+    nothing: 'Enter what you do in a month.',
+    creditsWin: (d: string) => `Credits are cheaper for you now, by ${d} USD a month.`,
+    agencyWin: (d: string) => `Agency saves you ${d} USD a month.`,
+    equal: 'Both ways cost the same.',
+    factor: (f: string) => `Agency pays off once you do about ${f}× more than now.`,
+    factorAgency: 'You are past the break-even point.',
+    breakTitle: (usdA: string) => `Agency at ${usdA} USD equals, per month, e.g.`,
+    breakUnits: {
+      finalVideos: (n: number) => `${n} final 5 s videos`,
+      stores: (n: number) => `${n} new stores`,
+      hosted: (n: number) => `${n} stores on hosting`,
+    },
+    or: 'or',
+    fair: (what: string) => `Note: that many ${what} is over Agency's fair use (${AGENCY_FAIR_USE.generationsPerDay} stores, ${AGENCY_FAIR_USE.qadsVideoSecondsPerDay} s of video and ${AGENCY_FAIR_USE.qadsPhotosPerDay} photos a day).`,
+    fairWhat: { generations: 'stores', videoSeconds: 'seconds of video', photos: 'photos' },
+    buyCredits: 'Buy credits',
+    fine: 'Credits are priced as the cheapest mix of packs without the time-limited offer; hosting monthly. Prices in USD.',
+    approx: () => '',
+  },
+}
+
+const BREAK = breakEvenUnits()
+
+export function AgencyCalc({ locale = 'cs' }: { locale?: Locale }) {
+  const c = COPY[locale]
+  const id = useId()
+  const [input, setInput] = useState<MonthInput>(cleanMonth(MONTH_PRESETS[1].input))
+  const [preset, setPreset] = useState<string | null>(MONTH_PRESETS[1].id)
+  const r = useMemo(() => agencyCalc(input), [input])
+  const money = (cents: number) => (locale === 'en' ? usdEn(cents) : usd(cents))
+  const whole = (cents: number) => (locale === 'en' ? Math.round(cents / 100).toLocaleString('en-US') : Math.round(cents / 100).toLocaleString('cs-CZ').replace(/\s/g, ' '))
+  const set = (patch: Partial<MonthInput>) => {
+    setPreset(null)
+    setInput((v) => cleanMonth({ ...v, ...patch }))
+  }
+  const max = Math.max(r.creditsWayCents, r.agencyMonthlyCents, 1)
+  const empty = r.creditsWayCents === 0
+  const factor = r.breakEvenFactor
+  const factorText = factor == null ? '' : factor >= 10 ? String(Math.round(factor)) : factor.toFixed(1).replace('.', locale === 'cs' ? ',' : '.')
+
+  return (
+    <section className="ac glass" aria-labelledby={`${id}-h`}>
+      <div className="ac-head">
+        <h3 id={`${id}-h`}>{c.title}</h3>
+        <p>{c.sub}</p>
+      </div>
+
+      <div className="ac-in">
+        <div className="ac-presets" role="group" aria-label={c.presetsLabel}>
+          {MONTH_PRESETS.map((p) => (
+            <button key={p.id} type="button" aria-pressed={preset === p.id} onClick={() => { setInput(cleanMonth(p.input)); setPreset(p.id) }}>
+              {c.presets[p.id]}
+            </button>
+          ))}
+        </div>
+        <div className="ac-rows">
+          {FIELDS.map((f) => {
+            const [label, hint0] = c.fields[f]
+            const hint = f === 'hosted' ? c.hostingHint(money(Math.round(HOSTING_MONTHLY_USD * 100))) : hint0
+            const v = input[f]
+            return (
+              <div className="ac-row" key={f}>
+                <label htmlFor={`${id}-${f}`}>
+                  <span>{label}</span>
+                  <small>{hint}</small>
+                </label>
+                <div className="ac-step">
+                  <button type="button" aria-label={c.less(label)} onClick={() => set({ [f]: v - STEP[f] })} disabled={v <= 0}>−</button>
+                  <input
+                    id={`${id}-${f}`}
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    max={MONTH_LIMITS[f]}
+                    value={v}
+                    onChange={(e) => set({ [f]: e.target.value })}
+                  />
+                  <button type="button" aria-label={c.more(label)} onClick={() => set({ [f]: v + STEP[f] })} disabled={v >= MONTH_LIMITS[f]}>+</button>
+                </div>
+                {f === 'videos' && v > 0 && (
+                  <div className="ac-video">
+                    <div className="ac-seg" role="group" aria-label={c.seconds}>
+                      {CALC_SECONDS.map((s) => (
+                        <button key={s} type="button" aria-pressed={input.videoSeconds === s} onClick={() => set({ videoSeconds: s })}>{s} s</button>
+                      ))}
+                    </div>
+                    <div className="ac-seg" role="group" aria-label={c.quality}>
+                      <button type="button" aria-pressed={input.videoQuality === 'preview'} onClick={() => set({ videoQuality: 'preview' })}>{c.preview}</button>
+                      <button type="button" aria-pressed={input.videoQuality === 'final'} onClick={() => set({ videoQuality: 'final' })}>{c.final}</button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      </div>
+
+      <div className="ac-out" aria-live="polite">
+        {empty ? (
+          <p className="ac-verdict">{c.nothing}</p>
+        ) : (
+          <>
+            <div className={r.cheaper === 'credits' ? 'ac-bar ac-win' : 'ac-bar'}>
+              <div className="ac-bar-h">
+                <span>{c.creditsWay}</span>
+                <b>{money(r.creditsWayCents)} USD<small>{c.approx(r.creditsWayCents / 100)}</small></b>
+              </div>
+              <div className="ac-track"><i style={{ width: `${(r.creditsWayCents / max) * 100}%` }} /></div>
+              <p className="ac-detail">
+                {r.credits > 0 && <>{c.credits(r.credits)} → {c.packs} {r.mix.items.map((m) => `${m.count}× ${m.label}`).join(' + ')} ({money(r.mix.priceCents)} USD)</>}
+                {r.credits > 0 && r.hostingCents > 0 && ' + '}
+                {r.hostingCents > 0 && <>{c.hosting(input.hosted)} ({money(r.hostingCents)} USD)</>}
+              </p>
+            </div>
+            <div className={r.cheaper === 'agency' ? 'ac-bar ac-win' : 'ac-bar'}>
+              <div className="ac-bar-h">
+                <span>{c.agencyWay}</span>
+                <b>{money(r.agencyMonthlyCents)} USD<small>{c.approx(r.agencyMonthlyCents / 100)}</small></b>
+              </div>
+              <div className="ac-track"><i style={{ width: `${(r.agencyMonthlyCents / max) * 100}%` }} /></div>
+              <p className="ac-detail">{c.agencyIncl} · {c.yearly(money(r.agencyYearlyMonthCents))}</p>
+            </div>
+
+            <p className="ac-verdict">
+              <strong>
+                {r.cheaper === 'credits' ? c.creditsWin(money(-r.agencySavesCents)) : r.cheaper === 'agency' ? c.agencyWin(money(r.agencySavesCents)) : c.equal}
+              </strong>{' '}
+              {r.cheaper === 'credits' ? c.factor(factorText) : c.factorAgency}
+            </p>
+            {r.overFairUse.length > 0 && (
+              <p className="ac-fair">{c.fair(r.overFairUse.map((k) => c.fairWhat[k]).join(', '))}</p>
+            )}
+            {r.cheaper === 'credits' && <a className="ac-go" href={quanteApp.billing}>{c.buyCredits} →</a>}
+          </>
+        )}
+        <div className="ac-break">
+          <p>{c.breakTitle(whole(AGENCY_MONTHLY_USD * 100))}</p>
+          <ul>
+            {BREAK.map((b, i) => (
+              <li key={b.key}>{i > 0 && <em>{c.or} </em>}{c.breakUnits[b.key](b.count)}</li>
+            ))}
+          </ul>
+        </div>
+        <p className="ac-fine">{c.fine}</p>
+      </div>
+    </section>
+  )
+}

@@ -876,7 +876,7 @@
 
 /* Quante overview (CLAUDE.md §13zm): the hero's two doors, the walk's rail, the calculator,
    the store showcase and the 20 agent tiles wear the edge too — square, chip glass */
-.ad.hr :is(.q-hp-modes, .q-hp-modes button, .q-hp-try button, .q-ls-traits li, .qj-k em, .qa20-src, .pc-goals button) { border-radius: 0; }
+.ad.hr :is(.q-hp-modes, .q-hp-modes button, .q-hp-try button, .q-ls-traits li, .qj-k em, .qa20-src, .pc-goals button, .ac button, .ac input) { border-radius: 0; }
 .ad.hr :is(.q-hp-try button, .q-ls-traits li, .qj-k em, .qa20-src) {
   border-color: transparent; background: var(--gz-chip); box-shadow: var(--gz-chip-in);
 }

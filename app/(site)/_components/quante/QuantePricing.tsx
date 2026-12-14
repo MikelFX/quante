@@ -6,6 +6,7 @@ import {
 } from '@/content/assetra/quante-pricing'
 import { moduleHref } from '@/content/assetra/modules'
 import { PriceCalc } from './PriceCalc'
+import { AgencyCalc } from './AgencyCalc'
 import { PriceTableToggle } from './PriceTableToggle'
 import { FREE_VIDEO_SECONDS } from '@/lib/free-credits'
 import { isCreditPromoActive } from '@/lib/credit-packs'
@@ -99,6 +100,9 @@ export function QuantePricing({ num = '03', locale = 'cs' }: { num?: string; loc
         </div>
         <AgencyCta locale={locale} />
       </article>
+
+      {/* When Agency pays off (owner 2026-12-14): a month with credits + hosting against Agency. */}
+      <AgencyCalc locale={locale} />
 
       {/* Every price once, grouped by module (owner 2026-12-10: a dense table, not 16 title rows); folded on phones (2026-12-11). */}
       <PriceTableToggle label={t.priceTableAll}>
