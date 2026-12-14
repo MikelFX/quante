@@ -67,8 +67,9 @@ test('hrana-app.css: scoped to .hq, literals only in its two token blocks, every
 })
 
 test('the Hrana blocks of app.css and start.css read tokens only', () => {
-  for (const [f, from] of [['app/(app)/app.css', '/* ── „Hrana“ glass'], ['start.css', '/* ── „Hrana“ glass']]) {
-    const text = read(f === 'start.css' ? 'app/start/start.css' : f)
+  for (const f of ['app/(app)/app.css', 'app/start/start.css', 'app/qscan/qscan.css', 'app/qgent/qgent.css', 'app/qbox/qbox.css']) {
+    const from = '/* ── „Hrana“ glass'
+    const text = read(f)
     const block = strip(text.slice(at(text, from)))
     assert.doesNotMatch(block, /#[0-9a-f]{3,8}\b/i, f)
     assert.doesNotMatch(block, /rgba?\(\d/, f)
@@ -78,9 +79,38 @@ test('the Hrana blocks of app.css and start.css read tokens only', () => {
   }
 })
 
-test('nothing in the app or the wizard still pours mercury', () => {
+test('nothing in the app, the wizard or the tool pages still pours mercury', () => {
   const walk = (d) => readdirSync(join(root, d)).flatMap((n) => { const p = join(d, n); return statSync(join(root, p)).isDirectory() ? walk(p) : [p] })
-  for (const f of [...walk('app/(app)'), ...walk('app/start')].filter((f) => /\.tsx?$/.test(f) && !f.includes('/project/'))) {
-    assert.doesNotMatch(read(f), /@ad\/ui\/liquid|LiquidStage|QadsBackdrop|data-liquid/, f)
+  for (const f of ['app/(app)', 'app/start', 'app/qscan', 'app/qgent', 'app/qbox', 'app/agent-shops', 'app/(marketing)', 'app/login', 'app/signup'].flatMap(walk).filter((f) => /\.tsx?$/.test(f) && !f.includes('/project/'))) {
+    assert.doesNotMatch(read(f), /@ad\/ui\/liquid|LiquidStage|QadsBackdrop|data-liquid|ParticleMode mode="site"|qads-liquid\.css|qp-bg-grid/, f)
   }
+})
+
+test('part 2 (owner: „Projdi úplně všechny stránky“): /qscan, /qgent, /qbox, /agent-shops, sign-in, legal pages', () => {
+  for (const [f, cls] of [
+    ['app/qscan/QscanClient.tsx', 'qs'], ['app/qgent/QgentSwarmClient.tsx', 'qs qg'],
+    ['app/qbox/QboxClient.tsx', 'qb'], ['app/agent-shops/page.tsx', 'qb'],
+  ]) {
+    const c = read(f)
+    assert.match(c, new RegExp('<div className="ad hr qz-root">\\n\\s*<div className="ad-q hq qnt-public qp-dark qz ' + cls + '"'), f)
+    assert.match(c, /<HranaLight \/>/, f)
+    assert.match(c, /<QuanteTopNav locale=\{locale\} \/>/, f)
+    assert.ok(at(c, "import '@ad/ui/styles/hrana.css'") < at(c, "import '@ad/ui/styles/hrana-app.css'"), f)
+    assert.doesNotMatch(c, /PublicNav/, f)
+  }
+  for (const f of ['app/qscan/QscanClient.tsx', 'app/qgent/QgentSwarmClient.tsx']) assert.match(read(f), /<h1 className="qz-h1">/, f)
+  assert.match(read('app/qscan/QscanClient.tsx'), /className="qz-box glass qs-box"/)
+  for (const f of ['app/qbox/QboxClient.tsx', 'app/qbox/QboxDocs.tsx', 'app/agent-shops/page.tsx']) assert.doesNotMatch(read(f), /className="qb-card(?! glass)/, f)
+  const auth = read('app/qbox/authorize/page.tsx')
+  assert.match(auth, /<div className="ad-q hq qnt-public qp-dark qz qb"/)
+  assert.match(auth, /className="qb-card glass"/)
+  assert.match(auth, /className="qz-b">Cancel/)
+  for (const f of ['app/login/page.tsx', 'app/signup/page.tsx']) {
+    const c = read(f)
+    assert.match(c, /<div className="ad hr qz-root">\n\s*<div className="ad-q hq qnt-public qp-dark"/, f)
+    assert.match(c, /<HranaLight \/>/, f)
+  }
+  assert.match(read('app/(marketing)/layout.tsx'), /<div className="ad-q hq qnt-public qp-dark qlg"/)
+  // sign-in has square corners like everything else in Hrana
+  assert.doesNotMatch(read('components/auth/QuanteClerk.tsx'), /borderRadius: '(?!0px)/)
 })

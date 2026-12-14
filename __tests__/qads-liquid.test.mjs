@@ -489,8 +489,8 @@ test('the headings stay real text, with a chrome fallback and a way out for ever
     ['../app/qads/QadsResults.tsx', /<h2>\{detail\.generation\.productName\}<\/h2>/],
     ['../app/qads/QadsResults.tsx', /<h2>\{cs \? 'Vaše reklamy' : 'Your ads'\}<\/h2>/],
   ]) { assert.match(read(file), re); assert.doesNotMatch(read(file), /LiquidStage/, file) }
-  // the sister pages keep their liquid headings, as real text
-  assert.match(read('../app/qscan/QscanClient.tsx'), /<LiquidStage className="qz-stage"><h1 className="qz-h1" data-liquid="">/)
+  // the sister pages /qscan and /qgent are plain „Hrana“ type too since 2026-12-14 (__tests__/hrana-app.test.mjs)
+  for (const f of ['../app/qscan/QscanClient.tsx', '../app/qgent/QgentSwarmClient.tsx']) assert.doesNotMatch(read(f), /data-liquid|LiquidStage/, f)
   // the canvas is decoration
   assert.match(read('../app/qads/liquid/LiquidStage.tsx'), /<canvas ref=\{canvas\} className="qlq-c" aria-hidden="true" \/>/)
   assert.match(read('../app/qads/QadsBackdrop.tsx'), /className="qz-studio" aria-hidden="true"/)
@@ -632,13 +632,11 @@ test('/qads and its sister pages wear the look, and nothing in it names a suppli
   // /qads itself wears „Hrana“ since 2026-12-12 (__tests__/qads-hrana.test.mjs)
   assert.match(client, /className="ad-q hq qnt-public qp-dark qz qzh"/)
   assert.match(read('../app/qads/QadsKit.tsx'), /className="ad-q hq qz qzh qy-layer"/)
-  // since 2026-12-07 (owner: „předělat celý quante a assetra“) /qscan and /qgent too (/start left for „Hrana“ on 2026-12-14)
+  // /qscan and /qgent wore it 2026-12-07 … 2026-12-14; now „Hrana“ like the rest (CLAUDE.md §13zu)
   for (const [file, cls] of [['../app/qscan/QscanClient.tsx', 'qs'], ['../app/qgent/QgentSwarmClient.tsx', 'qs qg']]) {
     const text = read(file)
-    assert.match(text, new RegExp('qnt-public qp-dark qz qzl ' + cls), file)
-    assert.match(text, /qads-liquid\.css/, file)
-    assert.match(text, /<QadsBackdrop \/>/, file)
-    assert.match(text, /data-liquid=""/, file)
+    assert.match(text, new RegExp('className="ad-q hq qnt-public qp-dark qz ' + cls + '"'), file)
+    assert.doesNotMatch(text, /qads-liquid\.css|<QadsBackdrop|\bqzl\b/, file)
   }
   for (const [name, text] of [...liquidFiles, ['qads-liquid.css', css], ['QadsBackdrop.tsx', read('../app/qads/QadsBackdrop.tsx')], ['QadsGlassLight.tsx', read('../app/qads/QadsGlassLight.tsx')]]) {
     assert.doesNotMatch(text, /eleven|seedance|\bwan\b|kling|runway/i, `${name}`)

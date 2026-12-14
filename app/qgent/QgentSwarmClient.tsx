@@ -15,11 +15,7 @@ import { ArrowRight, Check, ClipboardCopy, Globe, Hammer, Loader2, RotateCcw, Sc
 import { QuanteTopNav } from '@/components/public/QuanteTopNav'
 import type { QuanteLang } from '@/lib/quante-lang'
 import { SiteFooter } from '@/components/SiteFooter'
-import { liquidFontVars } from '@ad/ui/liquid/fonts'
-import { LiquidStage } from '../qads/liquid/LiquidStage'
-import { QadsBackdrop } from '../qads/QadsBackdrop'
-import { QadsGlassLight } from '../qads/QadsGlassLight'
-import { ParticleMode } from '@ad/ui/particles'
+import { HranaLight } from '../(site)/_components/HranaLight'
 import { CREDIT_COSTS } from '@/lib/config'
 import { SWARM_AGENTS, agentIndex } from '@/lib/qgent/swarm/agents'
 import { acceptedBrief, type SwarmFinding } from '@/lib/qgent/swarm/model'
@@ -30,8 +26,10 @@ import { AgentDot } from './AgentCursor'
 import { ChatGptAdsPanel } from './ChatGptAdsPanel'
 import { MobileReport } from './MobileReport'
 import type { MobileReport as MobileReportData } from '@/lib/mobile-speed'
+import '@ad/ui/styles/assetra.css'
 import '../qads/qads.css'
-import '../qads/qads-liquid.css'
+import '@ad/ui/styles/hrana.css'
+import '@ad/ui/styles/hrana-app.css'
 import '../qscan/qscan.css'
 import './qgent.css'
 
@@ -305,24 +303,23 @@ export function QgentSwarmClient({ locale = 'en' }: { locale?: QuanteLang } = {}
   const showReview = !showBuild && (phase === 'reviewing' || phase === 'reviewed')
 
   return (
-    <div className={`qnt-public qp-dark qz qzl qs qg ${liquidFontVars}`} style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      {/* the liquid look of /qads (CLAUDE.md §13za): its studio instead of the dot grid */}
-      <ParticleMode mode="app" />
-      <QadsBackdrop />
-      <QadsGlassLight />
+    <div className="ad hr qz-root">
+    <div className="ad-q hq qnt-public qp-dark qz qs qg" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      {/* „Hrana“ glass like /qads and the Quante pages (CLAUDE.md §13zu) */}
+      <HranaLight />
       <QuanteTopNav locale={locale} />
 
       <main style={{ flex: 1, padding: '0 1.25rem', width: '100%' }}>
         <header className="qz-hero">
           <p className="qg-kicker"><span className="qg-dots" aria-hidden="true">{SWARM_AGENTS.slice(0, 6).map((a, i) => <AgentDot key={a.id} index={i} />)}</span>Qgent × 20 agents</p>
-          <LiquidStage className="qz-stage"><h1 className="qz-h1" data-liquid="">Twenty agents. <em>One store.</em></h1></LiquidStage>
+          <h1 className="qz-h1">Twenty agents. <em>One store.</em></h1>
           <p className="qz-sub qs-sub">
             Paste your e-shop’s address. Twenty specialist agents go through it live and show what they would change — you
             keep what you want. Or let them build you a new store from the old one, right in front of you.
           </p>
         </header>
 
-        <form className="qz-box qs-box" onSubmit={(e) => void (mode === 'review' ? review(e) : build(e))} aria-label="Send the agents">
+        <form className="qz-box glass qs-box" onSubmit={(e) => void (mode === 'review' ? review(e) : build(e))} aria-label="Send the agents">
           <div className="qg-modes" role="radiogroup" aria-label="What should the agents do">
             <button type="button" role="radio" aria-checked={mode === 'review'} onClick={() => setMode('review')} disabled={busy}>
               <ScanSearch aria-hidden="true" />Review my store
@@ -433,7 +430,7 @@ export function QgentSwarmClient({ locale = 'en' }: { locale?: QuanteLang } = {}
             <>
               <BuildStage info={info} filesDone={filesDone} writing={writing} finished={phase === 'built'} statusText={statusText} accepted={accepted.length} />
               {phase === 'built' && built && (
-                <article className="qs-card qs-done qg-built" ref={builtRef}>
+                <article className="qs-card glass qs-done qg-built" ref={builtRef}>
                   <p className="qs-k">Ready</p>
                   <h2>Your new store is built.</h2>
                   <p className="qs-lead">
@@ -460,6 +457,7 @@ export function QgentSwarmClient({ locale = 'en' }: { locale?: QuanteLang } = {}
       </main>
 
       <SiteFooter />
+    </div>
     </div>
   )
 }

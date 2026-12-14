@@ -1,4 +1,6 @@
+import { cookies, headers } from 'next/headers'
 import { QboxClient } from './QboxClient'
+import { LANG_COOKIE, pickLang } from '@/lib/quante-lang'
 import { buildMetadata } from '@/lib/seo'
 import { isOpenAccess } from '@/lib/qbox/model'
 
@@ -9,6 +11,8 @@ export const metadata = buildMetadata({
   path: '/qbox',
 })
 
-export default function QboxPage() {
-  return <QboxClient open={isOpenAccess(process.env)} />
+export default async function QboxPage() {
+  const [jar, head] = await Promise.all([cookies(), headers()])
+  const locale = pickLang({ cookie: jar.get(LANG_COOKIE)?.value, acceptLanguage: head.get('accept-language') })
+  return <QboxClient open={isOpenAccess(process.env)} locale={locale} />
 }

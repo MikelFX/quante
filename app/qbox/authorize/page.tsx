@@ -6,7 +6,10 @@ import type { Metadata } from 'next'
 import { QboxNotSetUpError, betaMember } from '@/lib/qbox/store'
 import { AUTHORIZE_PATH, oauthSecret, parseAuthorize } from '@/lib/qbox/oauth'
 import { QBOX_PRICING } from '@/lib/qbox/limits'
+import '@ad/ui/styles/assetra.css'
 import '../../qads/qads.css'
+import '@ad/ui/styles/hrana.css'
+import '@ad/ui/styles/hrana-app.css'
 import '../qbox.css'
 
 export const dynamic = 'force-dynamic'
@@ -16,8 +19,10 @@ type Search = Record<string, string | string[] | undefined>
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="qnt-public qp-dark qz qb" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: '24px 16px' }}>
-      <main className="qb-card" style={{ width: '100%', maxWidth: 460 }}>{children}</main>
+    <div className="ad hr qz-root">
+      <div className="ad-q hq qnt-public qp-dark qz qb" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: '24px 16px' }}>
+        <main className="qb-card glass" style={{ width: '100%', maxWidth: 460 }}>{children}</main>
+      </div>
     </div>
   )
 }
@@ -63,7 +68,7 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
       <form method="post" action="/api/qbox/oauth/authorize" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
         {Object.entries(q).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
         <button type="submit" name="decision" value="allow" className="qz-go">Allow</button>
-        <button type="submit" name="decision" value="deny" className="qz-go" style={{ background: 'transparent', color: 'var(--q-fg)', border: '1px solid var(--q-line2)' }}>Cancel</button>
+        <button type="submit" name="decision" value="deny" className="qz-b">Cancel</button>
       </form>
     </Shell>
   )
