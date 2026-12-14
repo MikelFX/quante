@@ -29,6 +29,8 @@ export const nav: { id?: string; href?: string; label: string; num: string }[] =
   { id: 'ceny', label: 'Ceny', num: '02' },
   { id: 'pro-koho', label: 'Pro koho', num: '03' },
   { href: '/web-eshop', label: 'Web & Eshop', num: '07' },
+  // Owner 2026-12-14: the page for AI agents must be in the menu so everyone finds it.
+  { href: '/agents', label: 'Pro AI agenty', num: '08' },
 ]
 
 export const cta = { label: 'Domluvit konzultaci', target: 'kontakt' } as const
