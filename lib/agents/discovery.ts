@@ -71,6 +71,7 @@ export function robotsTxt(origin: string, kind: Kind): string {
 #   llms.txt        ${origin}/llms.txt   (full text: ${AGENT_LINKS.llmsFull})
 #   JSON catalog    ${AGENT_LINKS.catalog}   (every product and price, from the billing code)
 #   MCP server      ${AGENT_LINKS.mcp}   (Streamable HTTP, no key)
+#   A2A agent       ${AGENT_LINKS.a2aCard}   (agent card with skills, JSON-RPC, no key)
 #   Ask for a quote POST ${APP_ORIGIN}/api/agent/v1/inquiry   (for your person, with their consent)
 #   Markdown        any page with "Accept: text/markdown", or the path + ".md"
 #   API catalog     ${AGENT_LINKS.apiCatalog}
@@ -118,6 +119,7 @@ ${modulesList}`
 - [JSON catalog](${AGENT_LINKS.catalog}): every product, price and status in one object
 - [Agent numbers](${AGENT_LINKS.stats}): how many agents we have welcomed, how many paid, paid calls (public JSON, no key)
 - [MCP server](${AGENT_LINKS.mcp}): get_catalog, list_pages, read_page, search_site, get_changelog, get_contact, request_quote (no key); lookup_product, profile_store, check_company, verify_counterparty, check_store, find_products (paid per call, x402); list_agent_shops (free)
+- [A2A agent card](${AGENT_LINKS.a2aCard}): the same free skills over A2A (JSON-RPC 1.0 and 0.3, no key) · [AI catalog](${AGENT_LINKS.aiCatalog}): every agent surface of this site
 - [Agent-ready stores](${AGENT_LINKS.agentShopSpec}): stores that describe themselves at /.well-known/agent-shop.json (catalog, quote, order, MCP) — free directory ${AGENT_LINKS.shopsDirectory}, product search across all of them $${agentToolUsd('shops').toFixed(2)} (GET ${AGENT_LINKS.shops}?q=…)
 - [OpenAPI](${AGENT_LINKS.openapi}) · [API catalog](${AGENT_LINKS.apiCatalog}) · [Full text](${AGENT_LINKS.llmsFull})
 - Paid tools for agents ([OpenAPI](${AGENT_LINKS.openapi})): product page to product JSON $${agentToolUsd('product').toFixed(2)} (GET ${AGENT_LINKS.product}?url=…), store profile (contacts, company ids, payments, shipping, policies) $${agentToolUsd('store').toFixed(2)} (GET ${AGENT_LINKS.store}?url=…), company check in ARES + VIES $${agentToolUsd('company').toFixed(2)} (GET ${AGENT_LINKS.company}?ico=…&vat=…), counterparty check — can I safely pay this Czech company: ARES + VIES + unreliable VAT payer + published bank accounts $${agentToolUsd('counterparty').toFixed(2)} (GET ${AGENT_LINKS.counterparty}?ico=…&account=…), quick store check by rules $${agentToolUsd('check').toFixed(2)} (GET ${AGENT_LINKS.check}?url=…), run Python / JavaScript / shell once in a sandbox with no network $${agentToolUsd('run').toFixed(2)} (POST ${AGENT_LINKS.run}), store scan to JSON $${agentToolUsd('scan').toFixed(2)}, store review by 20 agents $${agentToolUsd('review').toFixed(2)}; pay per call over x402 with no account (all but review; charged only when it works) or from a Qbox account
@@ -167,6 +169,11 @@ export function apiCatalog() {
       {
         anchor: AGENT_LINKS.mcp,
         'service-desc': [{ href: AGENT_LINKS.mcpCard, type: 'application/json' }],
+        'service-doc': [{ href: `${SITE_ORIGIN}/agents.md`, type: 'text/markdown' }],
+      },
+      {
+        anchor: AGENT_LINKS.a2a,
+        'service-desc': [{ href: AGENT_LINKS.a2aCard, type: 'application/json' }],
         'service-doc': [{ href: `${SITE_ORIGIN}/agents.md`, type: 'text/markdown' }],
       },
       {
