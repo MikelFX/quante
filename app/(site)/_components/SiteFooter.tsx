@@ -54,6 +54,8 @@ export function SiteFooter() {
           <nav className="ftl" aria-labelledby="ft-dokumenty">
             <p className="ftk" id="ft-dokumenty">Dokumenty</p>
             {legalPages.map((p) => <Link key={p.slug} href={'/' + p.slug}>{p.title}</Link>)}
+            {/* The page for AI agents and the people who send them (owner 2026-12-14: he couldn't find it). */}
+            <Link href="/agents">Pro AI agenty</Link>
           </nav>
         </div>
       </div>
