@@ -39,7 +39,7 @@ Pay per call over x402 (USDC on Base), no account; nothing is charged when the c
 **Short description:** Product data for shopping, price-watch and comparison agents. Send a product URL, get
 normalized JSON read from the page's own structured data (schema.org JSON-LD, microdata, OpenGraph).
 Works with any x402 client (v1 and v2) or as the MCP tool `lookup_product`. Sites that block bots get
-an honest error; nothing is stored. By Quante (AssetraDigital s.r.o., Czech Republic).
+an honest error; nothing is stored. By Quante, a product of AssetraDigital (Czech Republic).
 
 **Tags:** ecommerce, product-data, prices, shopping, scraping, x402, mcp
 
@@ -52,3 +52,34 @@ an honest error; nothing is stored. By Quante (AssetraDigital s.r.o., Czech Repu
 **Run code, one line:** Run a Python, JavaScript or shell snippet once in a fresh sandbox with no network and get stdout, stderr and the exit code. $0.02 per call over x402, no account.
 
 **Tags (store / company):** lead-generation, enrichment, kyb, company-data, vat, eu, x402, mcp
+
+## The site agent (A2A + MCP, free) — where it is listed (2026-12-14)
+
+The free side of the agent layer: A2A card `https://quantecode.com/.well-known/agent-card.json`
+(endpoint `POST https://quantecode.com/api/agent/a2a`, 7 skills, lib/agents/a2a.ts), MCP server
+`https://quantecode.com/api/mcp`, ARD catalog `https://quantecode.com/.well-known/ai-catalog.json`,
+human page `https://assetradigital.agency/agents`.
+
+**Before any listing:** Vercel → project → Firewall → custom rule, action **Bypass**, Request Path
+starts with `/.well-known/`, `/api/agent/`, `/api/mcp`, `/llms` (one rule, several conditions joined
+with OR). Without it the Security Checkpoint answers part of the bots with a 403 page (measured
+2026-12-14: ~40 % from a cloud address), and directories record us as broken.
+
+**Check live after merge** (each should be 200 and JSON / text):
+
+```
+curl -s https://quantecode.com/.well-known/agent-card.json | jq '.skills | length'   # 7
+curl -s https://assetradigital.agency/.well-known/agent-card.json | jq .url
+curl -s https://quantecode.com/.well-known/ai-catalog.json | jq '.entries | length'   # 4
+curl -s -X POST https://quantecode.com/api/agent/a2a -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"SendMessage","params":{"message":{"messageId":"t","role":"ROLE_USER","parts":[{"text":"kolik stojí kredity"}]}}}' | jq .result.message.parts[0].text
+curl -s -H 'Accept: text/html' https://assetradigital.agency/agents | grep -o '<h1[^>]*>[^<]*'   # human page
+curl -s https://assetradigital.agency/agents | head -3                                       # Markdown for agents
+```
+
+| # | Where | What to do | Account |
+|---|---|---|---|
+| 1 | **agenttru.st** | Automatic: it re-checks every 7 days and reads the A2A card + ai-catalog.json. Skills then show on https://agenttru.st/agent/quantecode.com and /agent/assetradigital.agency. To speed it up: their contact page, ask for a re-check of both hosts. Bronze is the ceiling on Vercel DNS (silver needs DNSSEC + TLSA). | none |
+| 2 | **Official MCP Registry** | As above (`docs/agents/server.json`). | GitHub |
+| 3 | **Smithery, Glama, mcp.so, PulseMCP** | Add the remote MCP server; the A2A card URL can go into the description. | each site |
+| 4 | **Google Cloud Agent Registry**, **AWS AgentCore** | Only inside a customer's own cloud project (not public directories): paste the A2A card JSON when a client wants us in their registry. | client's |

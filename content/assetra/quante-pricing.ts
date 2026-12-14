@@ -4,7 +4,7 @@
 
 import { AGENCY_ANNUAL_USD, AGENCY_BATCH_SIZE, AGENCY_FAIR_USE, AGENCY_MONTHLY_USD, CREDIT_COSTS, HOSTING_ANNUAL_USD, HOSTING_MONTHLY_USD, QSCAN_DAILY_SCANS, USD_CZK_APPROX, annualSavingsPercent } from '@/lib/config'
 import { CREDIT_PACKS, CREDIT_PROMO, packStandardCredits, type CreditPack } from '@/lib/credit-packs'
-import { QADS_GENERATOR_CREDIT_COSTS as QADS, TIKTOKER_LAUNCH, characterCredits, computeTiktokerCost } from '@/lib/qads/pricing'
+import { QADS_EDIT_CREDITS, QADS_GENERATOR_CREDIT_COSTS as QADS, TIKTOKER_LAUNCH, characterCredits, computeTiktokerCost } from '@/lib/qads/pricing'
 import { QADS_VOICE_CREDITS } from '@/lib/qads/voice/model'
 import { freeCredits } from '@/lib/free-credits'
 import type { ModuleSlug } from './modules'
@@ -295,8 +295,27 @@ export function quantePriceTable(locale: 'cs' | 'en'): PriceGroup[] {
   const n = (x: number) => (en ? String(x) : String(x).replace('.', ','))
   const cr = (x: number) => (en ? creditsEn(x) : kredity(x))
   const preview5 = Math.ceil(QADS.videoPreviewPerSecond * 5)
+  const E = QADS_EDIT_CREDITS
+  // Every action that debits credits is in this table once (owner 2026-12-14: the Terms print this
+  // same table, so the pricing and the Terms can never say different things —
+  // __tests__/terms-pricing.test.mjs checks every CREDIT_COSTS key that is charged).
   return [
-    { slug: 'generate', name: 'Quante Generate', rows: rows('generate').filter((r) => !/^Hosting/.test(r.label)) },
+    {
+      slug: 'generate',
+      name: 'Quante Generate',
+      rows: [
+        ...rows('generate').filter((r) => !/^Hosting/.test(r.label)),
+        en
+          ? { label: 'Code download with the admin panel', value: `${cr(CREDIT_COSTS.export_admin)} per store` }
+          : { label: 'Stažení kódu i s administrací', value: `${cr(CREDIT_COSTS.export_admin)} za obchod` },
+        en
+          ? { label: 'Older section-based stores', value: `redo a section ${cr(CREDIT_COSTS.section)}, custom component ${cr(CREDIT_COSTS.custom_component)}` }
+          : { label: 'Starší obchody ze sekcí', value: `nová sekce ${cr(CREDIT_COSTS.section)}, vlastní komponenta ${cr(CREDIT_COSTS.custom_component)}` },
+        en
+          ? { label: 'Listing a store in the registry for AI agents', value: `${cr(CREDIT_COSTS.agent_shop_listing)} once per store` }
+          : { label: 'Zápis obchodu do registru pro AI agenty', value: `${cr(CREDIT_COSTS.agent_shop_listing)} jednou za obchod` },
+      ],
+    },
     { slug: 'qscan', name: 'Qscan', rows: rows('qscan').slice(0, 1) },
     { slug: 'qdit', name: 'Qdit', rows: rows('qdit') },
     { slug: 'qgent', name: 'Qgent', rows: rows('qgent').filter((r) => !/^(Nový e-shop|A new store)/.test(r.label)) },
@@ -312,6 +331,15 @@ export function quantePriceTable(locale: 'cs' | 'en'): PriceGroup[] {
           ? { label: 'Voice-over with captions', value: `${cr(QADS_VOICE_CREDITS)} per video` }
           : { label: 'Namluvení s titulky', value: `${cr(QADS_VOICE_CREDITS)} za video` },
         ...rows('qads').slice(2),
+        en
+          ? { label: 'Ad plan (Qads Plan)', value: `${cr(CREDIT_COSTS.qads_plan)} per plan` }
+          : { label: 'Plán reklam (Qads Plan)', value: `${cr(CREDIT_COSTS.qads_plan)} za plán` },
+        en
+          ? { label: 'Edit: text, logo, cut, AI photo change', value: `${cr(Math.max(E.basic, E.aiImage))} per edit` }
+          : { label: 'Úprava: text, logo, střih, AI změna fotky', value: `${cr(Math.max(E.basic, E.aiImage))} za úpravu` },
+        en
+          ? { label: 'AI change inside a video', value: `draft (480p) ${cr(E.aiVideoDraftPerSecond)} a second, 1080p final ${cr(E.aiVideoFinalPerSecond)} a second (4–30 s)` }
+          : { label: 'AI změna přímo ve videu', value: `koncept (480p) ${cr(E.aiVideoDraftPerSecond)} za sekundu, finál 1080p ${cr(E.aiVideoFinalPerSecond)} za sekundu (4–30 s)` },
       ],
     },
     {
@@ -320,12 +348,15 @@ export function quantePriceTable(locale: 'cs' | 'en'): PriceGroup[] {
       rows: en
         ? [
             { label: 'Store hosting', value: `${HOSTING_MONTHLY_USD} USD a month or ${HOSTING_ANNUAL_USD} USD a year (save ${annualSavingsPercent(HOSTING_MONTHLY_USD, HOSTING_ANNUAL_USD)}%), first month free` },
-            { label: 'Agency', value: `${AGENCY_MONTHLY_USD} USD a month: unlimited stores, generation, edits and Qads without credits (fair use)` },
+            { label: 'Agency', value: `${AGENCY_MONTHLY_USD} USD a month or ${thousandsEn(AGENCY_ANNUAL_USD)} USD a year: unlimited stores, generation, edits and Qads without credits (fair use)` },
           ]
         : [
             { label: 'Hosting obchodu', value: `${n(HOSTING_MONTHLY_USD)} USD měsíčně, nebo ${HOSTING_ANNUAL_USD} USD ročně (ušetříte ${annualSavingsPercent(HOSTING_MONTHLY_USD, HOSTING_ANNUAL_USD)} %), první měsíc zdarma` },
-            { label: 'Agency', value: `${AGENCY_MONTHLY_USD} USD měsíčně: neomezeně obchodů, generování, úpravy a Qads bez kreditů (fair use)` },
+            { label: 'Agency', value: `${AGENCY_MONTHLY_USD} USD měsíčně, nebo ${thousandsCs(AGENCY_ANNUAL_USD)} USD ročně: neomezeně obchodů, generování, úpravy a Qads bez kreditů (fair use)` },
           ],
     },
   ]
 }
+
+const thousandsEn = (x: number) => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+const thousandsCs = (x: number) => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')

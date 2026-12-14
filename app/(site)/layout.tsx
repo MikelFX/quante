@@ -12,6 +12,7 @@ import { OffscreenPause } from './_components/OffscreenPause'
 import { HranaLight } from './_components/HranaLight'
 import { SectionSizes } from './_components/SectionSizes'
 import { ShineThrottle } from './_components/ShineThrottle'
+import { AiReferral } from './_components/AiReferral'
 import { siteOgImage } from './_components/seo'
 
 // The website has its own host (lib/domains.ts): canonical and share URLs resolve against it.
@@ -33,6 +34,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <SectionSizes />
       <OffscreenPause />
       <ShineThrottle />
+      <AiReferral />
     </div>
   )
 }
