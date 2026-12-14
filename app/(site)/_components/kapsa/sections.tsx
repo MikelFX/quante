@@ -1,7 +1,8 @@
 import { Button, Card, CheckList, InView, Pill, SectionLabel, SectionTitle, Sub, Timeline, Todo, delay } from '@ad/ui'
-import { cta, company } from '@/content/assetra/site'
+import { company } from '@/content/assetra/site'
 import { kapsa, kapsaStatusLabel } from '@/content/assetra/kapsa'
 import { Phone } from '../ai/sections'
+import { ProductClose } from '../products/sections'
 
 // /kapsa: Kapsa, our AI personal-finance app (content/assetra/kapsa.ts). A product of
 // AssetraDigital with its own app, so this page lives on the website, not among the Quante modules.
@@ -118,24 +119,7 @@ export function KapsaFacts() {
   )
 }
 
+/** „Chci podobné“ (fills the contact form below), our other products, and the form itself. */
 export function KapsaEnd() {
-  const { similar, more } = kapsa.end
-  return (
-    <InView className="paths-sec mod-end">
-      <div className="w paths">
-        <Card reveal delaySec={0.1} className="path">
-          <span className="lbl">{similar.label}</span>
-          <h2>{similar.title}</h2>
-          <p>{similar.text}</p>
-          <Button href={'/#' + cta.target} variant="pri" arrow>{similar.cta}</Button>
-        </Card>
-        <Card reveal delaySec={0.2} className="path">
-          <span className="lbl">{more.label}</span>
-          <h2>{more.title}</h2>
-          <p>{more.text}</p>
-          <Button href="/#postaveno">{more.cta}</Button>
-        </Card>
-      </div>
-    </InView>
-  )
+  return <ProductClose slug="kapsa" num="05" />
 }

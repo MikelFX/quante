@@ -15,7 +15,11 @@ import { uiCopy } from './quante/ui-copy'
  *  header passes them; quantecode.com stays Quante only (owner, 2026-11-04). */
 export type OwnProduct = { name: string; href: string; short: string; badge?: string; dev?: boolean }
 
-export function ProductsMenu({ locale = 'cs', own }: { locale?: Locale; own?: { label: string; items: OwnProduct[] } }) {
+/** On the website, Quante modules with a landing of their own here (content/assetra/products.ts) link to it. */
+type PageFor = Partial<Record<string, string>>
+const linksFor = (locale: Locale, pageFor?: PageFor) => productLinks(locale).map((p) => ({ ...p, href: pageFor?.[p.slug] ?? p.href }))
+
+export function ProductsMenu({ locale = 'cs', own, pageFor }: { locale?: Locale; own?: { label: string; items: OwnProduct[] }; pageFor?: PageFor }) {
   const t = uiCopy(locale)
   const [open, setOpen] = useState(false)
   const id = useId()
@@ -52,7 +56,7 @@ export function ProductsMenu({ locale = 'cs', own }: { locale?: Locale; own?: { 
       <div className="pm-p glass" id={id} hidden={!open}>
         <p className="pm-k">{t.productsOfQuante}</p>
         <ul className="pm-g">
-          {productLinks(locale).map((p) => (
+          {linksFor(locale, pageFor).map((p) => (
             <li key={p.slug}>
               <Link className={'pm-i' + (p.dev ? ' pm-dev' : '')} href={p.href} onClick={close}>
                 <span className="pm-n">
@@ -92,7 +96,7 @@ export function ProductsMenu({ locale = 'cs', own }: { locale?: Locale; own?: { 
 }
 
 /** The products at the top of the phone menu: compact, two columns, Qgent's highlight included. */
-export function ProductsMenuList({ close, locale = 'cs', own }: { close: () => void; locale?: Locale; own?: { label: string; items: OwnProduct[] } }) {
+export function ProductsMenuList({ close, locale = 'cs', own, pageFor }: { close: () => void; locale?: Locale; own?: { label: string; items: OwnProduct[] }; pageFor?: PageFor }) {
   const t = uiCopy(locale)
   return (
     <nav className="pm-m" aria-label={t.products}>
@@ -101,7 +105,7 @@ export function ProductsMenuList({ close, locale = 'cs', own }: { close: () => v
         <li>
           <Link href={quanteHome('', locale)} onClick={close}><b>Quante</b><span className="pm-t">{t.allLabel}</span></Link>
         </li>
-        {productLinks(locale).map((p) => (
+        {linksFor(locale, pageFor).map((p) => (
           <li key={p.slug}>
             <Link href={p.href} onClick={close} className={p.dev ? 'pm-dev' : undefined}>
               <b>{p.name}</b>

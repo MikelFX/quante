@@ -6,7 +6,8 @@
 import { modules, quanteFlow } from '@/content/assetra/modules'
 import { buildQgentKnowledge } from '@/content/assetra/qgent'
 import { APP_ORIGIN, SITE_ORIGIN, hostKind } from '@/lib/domains'
-import { AGENT_MODULE_SLUGS as MODULE_SLUGS, agentPageId } from './page-ids'
+import { AGENT_MODULE_SLUGS as MODULE_SLUGS, AGENT_PRODUCT_SLUGS, agentPageId } from './page-ids'
+import { productBySlug, products, productsIndex } from '@/content/assetra/products'
 import { AGENT_LINKS, agentCatalog, moduleUrl, RUNTIME_OFF, type AgentRuntime } from './catalog'
 import { agentToolUsd } from './paid-price'
 import { AGENT_SHOPS_PAGE, agentShopsMarkdown } from '@/lib/agent-shops/spec'
@@ -76,6 +77,7 @@ ${k.contact.howToReachUs} Formulář: ${SITE_ORIGIN}/#kontakt. Telefon: ${nul(k.
 - [Kapsa: AI kouč osobních financí](${SITE_ORIGIN}/kapsa.md)
 - [El. Sklad: skladový systém se čtečkou čárových kódů](${SITE_ORIGIN}/el-sklad.md)
 - [DocThink: AI kontrola smluv](${SITE_ORIGIN}/docthink.md)
+- [Naše produkty](${SITE_ORIGIN}/produkty.md)
 - [Quante: e-shop s AI, který si uděláte sami](${APP_ORIGIN}/index.md)
 - [Pro AI agenty](${SITE_ORIGIN}/agents.md)
 ${footer(rt)}`
@@ -191,6 +193,47 @@ ${footer(rt)}`
   return { id: 'docthink', title, url: `${SITE_ORIGIN}${k.page}`, md: `${SITE_ORIGIN}${k.page}.md`, markdown: md }
 }
 
+function productsPage(rt: AgentRuntime): AgentPage {
+  const title = productsIndex.label
+  const md = `# ${title}
+
+> ${productsIndex.sub}
+
+${products.map((p) => `- [${p.name}](${SITE_ORIGIN}${p.path}.md) (${p.kind}${p.status === 'dev' ? ', ve vývoji' : ''}): ${p.short}`).join('\n')}
+
+Chcete něco podobného? Napište nám přes formulář: ${SITE_ORIGIN}/produkty#kontakt.
+${footer(rt)}`
+  return { id: 'produkty', title, url: `${SITE_ORIGIN}/produkty`, md: `${SITE_ORIGIN}/produkty.md`, markdown: md }
+}
+
+function productPage(slug: string, rt: AgentRuntime): AgentPage | null {
+  const p = productBySlug(slug)
+  const l = p?.landing
+  if (!p || !l) return null
+  const title = `${l.title}: ${l.tag}`
+  const md = `# ${title}
+
+> ${l.promise}
+
+${l.lead}
+
+Stav: ${p.status === 'dev' ? 've vývoji' : 'k dispozici'}. Produkt AssetraDigital.${l.tryIt ? ` ${l.tryIt.title}: ${l.tryIt.href}` : ''}
+
+## Co umí
+
+${l.features.map((f) => `- **${f.title}**: ${f.text}`).join('\n')}
+${l.note ? `\n${l.note}\n` : ''}
+## Pro koho
+
+${l.audience.map((a) => `- **${a.title}**: ${a.text}`).join('\n')}
+
+## Chcete něco podobného?
+
+${p.end.text} Formulář: ${SITE_ORIGIN}${p.path}#kontakt.
+${footer(rt)}`
+  return { id: `produkt:${slug}`, title, url: `${SITE_ORIGIN}${p.path}`, md: `${SITE_ORIGIN}${p.path}.md`, markdown: md }
+}
+
 function quantePage(rt: AgentRuntime): AgentPage {
   const k = buildQgentKnowledge()
   const c = agentCatalog(rt).quantePricing
@@ -286,6 +329,8 @@ export function agentPage(id: string, rt: AgentRuntime = RUNTIME_OFF, qboxLlms =
   if (id === 'kapsa') return kapsaPage(rt)
   if (id === 'el-sklad') return elSkladPage(rt)
   if (id === 'docthink') return docThinkPage(rt)
+  if (id === 'produkty') return productsPage(rt)
+  if (id.startsWith('produkt:')) return productPage(id.slice(8), rt)
   if (id === 'quante') return quantePage(rt)
   if (id === 'agents') return agentsPage(rt)
   if (id === 'qbox') return qboxPage(rt, qboxLlms)
@@ -296,7 +341,7 @@ export function agentPage(id: string, rt: AgentRuntime = RUNTIME_OFF, qboxLlms =
 
 /** Every page, in reading order. */
 export function agentPages(rt: AgentRuntime = RUNTIME_OFF, qboxLlms = ''): AgentPage[] {
-  const ids = ['agents', 'ai', 'web-eshop', 'kapsa', 'el-sklad', 'docthink', 'quante', ...MODULE_SLUGS.map((s) => `module:${s}`), 'qbox', 'agent-shops']
+  const ids = ['agents', 'ai', 'web-eshop', 'kapsa', 'el-sklad', 'docthink', 'produkty', ...AGENT_PRODUCT_SLUGS.map((s) => `produkt:${s}`), 'quante', ...MODULE_SLUGS.map((s) => `module:${s}`), 'qbox', 'agent-shops']
   return ids.map((id) => agentPage(id, rt, qboxLlms)).filter((p): p is AgentPage => !!p)
 }
 

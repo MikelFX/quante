@@ -1,7 +1,8 @@
 import { Button, Card, CheckList, InView, Pill, SectionLabel, SectionTitle, Sub, Timeline, delay } from '@ad/ui'
-import { cta, company } from '@/content/assetra/site'
+import { company } from '@/content/assetra/site'
 import { docThink, docThinkScreen } from '@/content/assetra/docthink'
 import { Phone } from '../ai/sections'
+import { ProductClose } from '../products/sections'
 
 // /docthink: DocThink, our AI contract check (content/assetra/docthink.ts). A product of AssetraDigital
 // outside Quante, so this page lives on the website like /kapsa and /el-sklad, with the same building
@@ -9,7 +10,6 @@ import { Phone } from '../ai/sections'
 // "similar for your company" card leads to the contact form. Screens are the real app, dark theme only
 // (that is how the app looks by default), so they stay dark in the website's light theme too.
 
-const contactHref = '/#' + cta.target
 const appHost = docThink.appUrl.replace(/^https?:\/\//, '')
 
 export function DocThinkHero() {
@@ -101,25 +101,8 @@ export function DocThinkFacts() {
   )
 }
 
+/** „Chci podobné“ (fills the contact form below), our other products, and the form itself. */
 export function DocThinkEnd() {
-  const { similar, more } = docThink.end
-  return (
-    <InView className="paths-sec mod-end">
-      <div className="w paths">
-        <Card reveal delaySec={0.1} className="path">
-          <span className="lbl">{similar.label}</span>
-          <h2>{similar.title}</h2>
-          <p>{similar.text}</p>
-          <Button href={contactHref} variant="pri" arrow>{similar.cta}</Button>
-        </Card>
-        <Card reveal delaySec={0.2} className="path">
-          <span className="lbl">{more.label}</span>
-          <h2>{more.title}</h2>
-          <p>{more.text}</p>
-          <Button href="/#postaveno">{more.cta}</Button>
-        </Card>
-      </div>
-    </InView>
-  )
+  return <ProductClose slug="docthink" num="04" />
 }
 

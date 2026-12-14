@@ -933,3 +933,11 @@ html[data-motion="off"] .ad .q-ls-page,html[data-motion="off"] .ad .q-ls-phone{t
 .ad .q-ls-speed dt{font:600 11px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg2)}
 .ad .q-ls-speed dd{margin:0;font:500 13px/1.2 var(--mono);color:var(--fg2)}
 .ad .q-ls-speed dd b{font-weight:700;font-size:15px;color:var(--fg)}
+
+/* /produkty/<slug> „Ukázka“: the homepage showcase stage, kept to the width it was drawn for */
+.ad .pd-sample{max-width:680px;margin:40px auto 0}
+.ad .pd-sample + .pr-steps{margin-top:56px}
+.ad .pd-kind{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg3);margin:-4px 0 8px}
+.ad .pd-card .btn{margin-top:auto}
+.ad .pd-card{display:flex;flex-direction:column;gap:10px}
+.ad .pd-st.dev{color:var(--fg3)}

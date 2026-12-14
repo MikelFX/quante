@@ -12,10 +12,11 @@ export interface LeadInput {
   zprava: string
 }
 
-/** Where the lead came from (stored in leads.source): the plain form, the form Qgent filled in, or
- *  the form the ideas calculator filled in. Anything else is the plain form. */
-export function leadSource(via: unknown): 'web' | 'qgent' | 'napad' {
-  return via === 'qgent' || via === 'napad' ? via : 'web'
+/** Where the lead came from (stored in leads.source): the plain form, the form Qgent filled in, the
+ *  form the ideas calculator filled in, or the form a product page's „Chci podobné“ started.
+ *  Anything else is the plain form. */
+export function leadSource(via: unknown): 'web' | 'qgent' | 'napad' | 'produkt' {
+  return via === 'qgent' || via === 'napad' || via === 'produkt' ? via : 'web'
 }
 
 export type LeadCheck =

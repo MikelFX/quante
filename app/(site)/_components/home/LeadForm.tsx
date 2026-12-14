@@ -18,7 +18,7 @@ export function LeadForm() {
   const [shownAt] = useState(() => Date.now())
   const [state, setState] = useState<State>('')
   const [error, setError] = useState('')
-  const [via, setVia] = useState<'' | 'qgent' | 'napad'>('')
+  const [via, setVia] = useState<'' | 'qgent' | 'napad' | 'produkt'>('')
 
   // Qgent hands over name / contact / need after the visitor confirmed it in the panel —
   // either right now (event) or before this page was open (sessionStorage).
@@ -53,7 +53,17 @@ export function LeadForm() {
       if (!p) return
       if ((contactSection.needs as string[]).includes(p.potreba)) setPotreba(p.potreba)
       if (p.zprava) setZprava((z) => (z.trim() ? z : p.zprava))
+      if (p.via) setVia(p.via)
       setState((s) => (s === 'done' ? s : ''))
+      // „Chci podobné“ starts the message: the visitor goes on writing where it ends.
+      if (p.via) {
+        requestAnimationFrame(() => {
+          const box = document.querySelector<HTMLTextAreaElement>('.frm textarea[name="zprava"]')
+          if (!box) return
+          box.focus({ preventScroll: true })
+          box.setSelectionRange(box.value.length, box.value.length)
+        })
+      }
     }
     window.addEventListener(PICK_NEED_EVENT, onPick)
     return () => window.removeEventListener(PICK_NEED_EVENT, onPick)

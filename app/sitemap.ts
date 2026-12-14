@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { headers } from 'next/headers'
 import { modules } from '@/content/assetra/modules'
+import { landingProducts } from '@/content/assetra/products'
 import { APP_ORIGIN, SITE_ORIGIN, hostKind } from '@/lib/domains'
 
 // Sitemap per host (lib/domains.ts): assetradigital.agency lists the AssetraDigital website (Czech),
@@ -21,6 +22,8 @@ const SITE: Entry[] = [
   { path: '/kapsa',     priority: 0.6, changeFrequency: 'monthly' },
   { path: '/el-sklad',  priority: 0.6, changeFrequency: 'monthly' },
   { path: '/docthink',  priority: 0.6, changeFrequency: 'monthly' },
+  { path: '/produkty',  priority: 0.7, changeFrequency: 'monthly' },
+  ...landingProducts().map((p) => ({ path: p.path, priority: p.status === 'live' ? 0.6 : 0.4, changeFrequency: 'monthly' as const })),
 ]
 
 // quantecode.com/ is the Quante overview (the /quante page, next.config.ts rewrite).

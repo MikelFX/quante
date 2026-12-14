@@ -724,6 +724,12 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 - **Owner's pins (same day):** „tenhle roh“ — the composer's photo well poked through the pane's 45° cut: `.qz-box.glass` is `display: flow-root` (the well's margin used to collapse through the pane) and `.qz-drop` takes the cut (`clip-path` + a dashed diagonal `::after`, `--qd-k`). „takový generický“ (the hero words on a phone) — below 1000 px the kicker, headline, subtitle and ticks sit on a glass slab with the cut (`.qh-slab glass hr-edge`, left-aligned, ticks 2 × 2; on a computer the slab draws no pane), the subtitle says what you get, and the models are named as chips (`.qh-stack` from `QADS_MODEL_HEADLINE`).
 - Tested in `__tests__/qads-hrana.test.mjs` (root, panes, scoping, literals only in the token blocks, every `var()` defined, nothing that blurs on scroll, the offer once, no colliding names, the details, the owner's pins).
 
+## 13zt. A page for every product on assetradigital.agency (2026-12-14)
+
+- Owner: „Dej každému produktu vlastní landing s CTA ‚chci podobné‘ a předvyplněným formulářem.“ One list `content/assetra/products.ts` (QuanteCode, Qgent, Qads, Qails, Kapsa, El. Sklad, DocThink, Branka): page path, need (a `LEAD_NEEDS` chip), the first line of the „Chci podobné“ message. Quante's products and Branka have a landing at `/produkty/<slug>` (`app/(site)/(web)/produkty/[slug]`, data `landing`, facts only from modules.ts / ai.ts), `/produkty` lists all; Kapsa, El. Sklad and DocThink keep their pages. `/produkty*` is a website path (SITE_PATHS), in the sitemap and the agent pages (`AGENT_PRODUCT_SLUGS`, `produkt:<slug>`).
+- The product strip, the homepage showcase cards, the „Produkty“ menu (`pageFor={ASSETRA_MODULE_PAGES}` on the website only) and the footer lead to these pages; the pages link on to quantecode.com / Branka's own site as „Vyzkoušet“.
+- „Chci podobné“ (`products/SimilarCta.tsx`) scrolls to the contact form on the same page and fills it via `pickNeed({…, via: 'produkt'})`: the need + the first line of the message (never over a message the visitor wrote); nothing is sent by the click; the lead is stored with source `produkt`. Every page with the button renders `<Contact />` (`ProductClose` on /kapsa, /el-sklad, /docthink). Tested in `__tests__/product-pages.test.mjs`.
+
 ## 14. Security & guardrails
 
 - All Claude calls server-side; API key never reaches the client.
