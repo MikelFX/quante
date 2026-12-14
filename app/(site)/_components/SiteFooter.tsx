@@ -5,21 +5,25 @@ import { productLinks, quanteHome } from '@/content/assetra/modules'
 import { kapsa, kapsaStatusLabel } from '@/content/assetra/kapsa'
 import { elSklad } from '@/content/assetra/el-sklad'
 import { docThink } from '@/content/assetra/docthink'
+import { ASSETRA_MODULE_PAGES, productBySlug } from '@/content/assetra/products'
 import { uiCopy } from './quante/ui-copy'
 
 type FooterProduct = { label: string; href: string; badge?: string; dev?: boolean }
 
 // Two groups, the same headings as the „Produkty“ menu (owner 2026-12-05: Quante's Q products apart from the rest).
-// Quante: the overview + every module with its highlight (content/assetra/modules.ts; the pages are on quantecode.com).
+// Quante: the overview + every module with its highlight (content/assetra/modules.ts); a module with a landing
+// on this website (content/assetra/products.ts) links to it, the rest to quantecode.com.
 const quanteProducts: FooterProduct[] = [
   { label: 'Quante', href: quanteHome() },
-  ...productLinks().map((p) => ({ label: p.name, href: p.href, badge: p.badge, dev: p.dev })),
+  ...productLinks().map((p) => ({ label: p.name, href: ASSETRA_MODULE_PAGES[p.slug] ?? p.href, badge: p.badge, dev: p.dev })),
 ]
 // Our own apps outside Quante with a page on this website (content/assetra/kapsa.ts, el-sklad.ts, docthink.ts).
 const otherProducts: FooterProduct[] = [
   { label: kapsa.name, href: kapsa.path, badge: kapsa.status === 'dev' ? kapsaStatusLabel() : undefined, dev: kapsa.status === 'dev' },
   { label: elSklad.name, href: elSklad.path },
   { label: docThink.name, href: docThink.path },
+  { label: productBySlug('branka')!.name, href: productBySlug('branka')!.path },
+  { label: 'Všechny produkty', href: '/produkty' },
 ]
 const productGroups = [
   { id: 'ft-quante', title: uiCopy('cs').productsOfQuante, items: quanteProducts },

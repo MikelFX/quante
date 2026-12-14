@@ -49,7 +49,7 @@ export function clearPrefill() {
 }
 
 /**
- * A package card's button (homepage „Orientační ceny“) picks the need and a first line of the
+ * A package card's button („Probrat projekt“) or a product page's „Chci podobné“ (homepage „Orientační ceny“) picks the need and a first line of the
  * message in the lead form on the same page. Only fills fields — the visitor still submits.
  */
 export const PICK_NEED_EVENT = 'lead:pick-need'
@@ -57,6 +57,8 @@ export const PICK_NEED_EVENT = 'lead:pick-need'
 export interface NeedPick {
   potreba: string
   zprava: string
+  /** „Chci podobné“ on a product page: the lead is stored with source 'produkt'. */
+  via?: 'produkt'
 }
 
 export function pickNeed(p: NeedPick) {

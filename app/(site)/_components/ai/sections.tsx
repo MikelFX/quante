@@ -13,6 +13,8 @@ import { LoopVideo } from './LoopVideo'
 import { Object3D } from './Object3D'
 import { IdeasCalc } from './IdeasCalc'
 import { PackageCta } from './PackageCta'
+import { SimilarCta } from '../products/SimilarCta'
+import { productBySlug } from '@/content/assetra/products'
 
 // Homepage (AI solutions, 2026-10-26). Same building blocks as the web & e-shop page
 // (../home/sections.tsx); every service has its own glossy 3D object.
@@ -173,64 +175,14 @@ export function AiBuilt() {
         </div>
       </InView>
       <Product item={quante} className="ad-q">
-        <div className="pr-stage">
-          <div className="glow" aria-hidden="true" />
-          <Browser url={productScreens.quante.url} className="pr-win">
-            <LoopVideo
-              src={productScreens.quante.video}
-              poster={productScreens.quante.poster}
-              label="Quante Studio: zadání v chatu, sestavení obchodu a hotový e-shop"
-            />
-          </Browser>
-          <span className="pr-float pr-log glass" aria-hidden="true">
-            <Image src={productScreens.quante.steps[1].src} alt="" width={1280} height={620} sizes="260px" />
-          </span>
-          <span className="pr-badge glass" aria-hidden="true"><i />Nasazeno</span>
-        </div>
-        <ul className="pr-steps">
-          {productScreens.quante.steps.map((st, i) => (
-            <li key={st.src} className="rv" style={delay(0.08 * i)}>
-              <Browser className="pr-mini">
-                <Image src={st.src} alt={`Quante Studio: ${st.caption}`} width={1280} height={620} sizes="(max-width: 900px) 92vw, 380px" />
-              </Browser>
-              <b>{st.caption}</b>
-              <span>{st.text}</span>
-            </li>
-          ))}
-        </ul>
+        <QuanteStage />
+        <QuanteSteps />
       </Product>
       <Product item={qgent} reverse>
-        <div className="pr-stage pr-qg">
-          <div className="glow" aria-hidden="true" />
-          <span className="pr-chat glass">
-            <Image src={productScreens.qgent.src} alt={productScreens.qgent.alt} width={615} height={915} sizes="(max-width: 900px) 70vw, 330px" />
-          </span>
-          <div className="pr-find glass" aria-hidden="true">
-            <small><i />Qgent · návrh</small>
-            <b>{productScreens.qgent.finding.title}</b>
-            <code>{productScreens.qgent.finding.edit}</code>
-            <span className="pr-acts"><span className="ok">Potvrdit</span><span>Upravit</span></span>
-          </div>
-          <span className="pr-badge pr-undo glass" aria-hidden="true">↺ Změnu jde vrátit</span>
-        </div>
+        <QgentStage />
       </Product>
       <Product item={qads} className="ad-q">
-        <div className="pr-stage pr-qa">
-          <div className="glow" aria-hidden="true" />
-          <Browser url={productScreens.qads.url} className="pr-win">
-            <Image src={productScreens.qads.composer} alt="Qads: nahrání fotky produktu a tlačítko Generate" width={1400} height={693} sizes="(max-width: 900px) 92vw, 600px" />
-          </Browser>
-          {productScreens.qads.ads.map((ad, i) => (
-            <span key={ad.video} className={cx('pr-ad glass', i === 0 ? 'a1' : 'a2')}>
-              <LoopVideo src={ad.video} poster={ad.poster} label={`Reklama vytvořená v Qads (${ad.label})`} />
-              <em>{ad.label}</em>
-            </span>
-          ))}
-          <span className="pr-ad pr-sq glass">
-            <Image src={productScreens.qads.photo.src} alt="Reklamní fotka vytvořená v Qads" width={1080} height={1080} sizes="150px" />
-            <em>{productScreens.qads.photo.label}</em>
-          </span>
-        </div>
+        <QadsStage />
       </Product>
       <AiKapsa />
       <AiElSklad />
@@ -358,6 +310,81 @@ function AiDocThink() {
   )
 }
 
+/** The product stages of the homepage showcase, also the „Ukázka“ of the product pages (/produkty/<slug>). */
+export function QuanteStage() {
+  return (
+    <div className="pr-stage">
+      <div className="glow" aria-hidden="true" />
+      <Browser url={productScreens.quante.url} className="pr-win">
+        <LoopVideo
+          src={productScreens.quante.video}
+          poster={productScreens.quante.poster}
+          label="Quante Studio: zadání v chatu, sestavení obchodu a hotový e-shop"
+        />
+      </Browser>
+      <span className="pr-float pr-log glass" aria-hidden="true">
+        <Image src={productScreens.quante.steps[1].src} alt="" width={1280} height={620} sizes="260px" />
+      </span>
+      <span className="pr-badge glass" aria-hidden="true"><i />Nasazeno</span>
+    </div>
+  )
+}
+
+export function QuanteSteps() {
+  return (
+    <ul className="pr-steps">
+      {productScreens.quante.steps.map((st, i) => (
+        <li key={st.src} className="rv" style={delay(0.08 * i)}>
+          <Browser className="pr-mini">
+            <Image src={st.src} alt={`Quante Studio: ${st.caption}`} width={1280} height={620} sizes="(max-width: 900px) 92vw, 380px" />
+          </Browser>
+          <b>{st.caption}</b>
+          <span>{st.text}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+export function QgentStage() {
+  return (
+    <div className="pr-stage pr-qg">
+      <div className="glow" aria-hidden="true" />
+      <span className="pr-chat glass">
+        <Image src={productScreens.qgent.src} alt={productScreens.qgent.alt} width={615} height={915} sizes="(max-width: 900px) 70vw, 330px" />
+      </span>
+      <div className="pr-find glass" aria-hidden="true">
+        <small><i />Qgent · návrh</small>
+        <b>{productScreens.qgent.finding.title}</b>
+        <code>{productScreens.qgent.finding.edit}</code>
+        <span className="pr-acts"><span className="ok">Potvrdit</span><span>Upravit</span></span>
+      </div>
+      <span className="pr-badge pr-undo glass" aria-hidden="true">↺ Změnu jde vrátit</span>
+    </div>
+  )
+}
+
+export function QadsStage() {
+  return (
+    <div className="pr-stage pr-qa">
+      <div className="glow" aria-hidden="true" />
+      <Browser url={productScreens.qads.url} className="pr-win">
+        <Image src={productScreens.qads.composer} alt="Qads: nahrání fotky produktu a tlačítko Generate" width={1400} height={693} sizes="(max-width: 900px) 92vw, 600px" />
+      </Browser>
+      {productScreens.qads.ads.map((ad, i) => (
+        <span key={ad.video} className={cx('pr-ad glass', i === 0 ? 'a1' : 'a2')}>
+          <LoopVideo src={ad.video} poster={ad.poster} label={`Reklama vytvořená v Qads (${ad.label})`} />
+          <em>{ad.label}</em>
+        </span>
+      ))}
+      <span className="pr-ad pr-sq glass">
+        <Image src={productScreens.qads.photo.src} alt="Reklamní fotka vytvořená v Qads" width={1080} height={1080} sizes="150px" />
+        <em>{productScreens.qads.photo.label}</em>
+      </span>
+    </div>
+  )
+}
+
 /** One product showcase: text on one side, its screens on the other; extra rows below. */
 function Product({ item, reverse, className, children }: {
   item: (typeof aiBuilt.items)[number]; reverse?: boolean; className?: string; children: ReactNode
@@ -415,6 +442,23 @@ export function Phone({ src, dark, alt, className }: { src: string; dark?: strin
   )
 }
 
+/** Four more Branka screens under the stage (homepage showcase and /produkty/branka). */
+export function BrankaShots() {
+  return (
+    <ul className="br-shots">
+      {aiBranka.screens.map((sc, i) => (
+        <li key={sc.src} className="rv" style={delay(0.06 * i)}>
+          <Phone src={sc.src} alt={`Branka: ${sc.caption}`} />
+          <b>{sc.caption}</b>
+          <span>{sc.text}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+const branka = productBySlug('branka')!
+
 export function AiBranka() {
   return (
     <InView className="sec" id="branka">
@@ -427,8 +471,8 @@ export function AiBranka() {
             <p className="br-lead rv" style={delay(0.14)}>{aiBranka.lead}</p>
             <ul className="feat rv" style={delay(0.2)}>{aiBranka.features.map((f) => <li key={f}>{f}</li>)}</ul>
             <div className="ctas rv" style={delay(0.26)}>
-              <Button href={aiBranka.href} variant="pri" arrow>{aiBranka.cta}</Button>
-              <Button href={'#' + cta.target}>Chci něco podobného</Button>
+              <Button href={branka.path} variant="pri" arrow>Více o Brance</Button>
+              <SimilarCta need={branka.need} message={branka.similar} label="Chci něco podobného" variant="gl" arrow={false} />
             </div>
           </div>
           <div className="br-stage rv" style={delay(0.15)}>
@@ -438,15 +482,7 @@ export function AiBranka() {
             ))}
           </div>
         </div>
-        <ul className="br-shots">
-          {aiBranka.screens.map((sc, i) => (
-            <li key={sc.src} className="rv" style={delay(0.06 * i)}>
-              <Phone src={sc.src} alt={`Branka: ${sc.caption}`} />
-              <b>{sc.caption}</b>
-              <span>{sc.text}</span>
-            </li>
-          ))}
-        </ul>
+        <BrankaShots />
         <Card reveal className="br-auto">
           <div>
             <h3>{aiBranka.automate.title}</h3>

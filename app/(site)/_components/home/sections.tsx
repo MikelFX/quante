@@ -235,12 +235,12 @@ export function Quante() {
   )
 }
 
-export function Contact() {
+export function Contact({ num = '06' }: { num?: string }) {
   return (
     <InView className="sec" id="kontakt">
       <div className="w ct">
         <div>
-          <SectionLabel num="06">{contactSection.label}</SectionLabel>
+          <SectionLabel num={num}>{contactSection.label}</SectionLabel>
           <h2 className="big ttl">{contactSection.title[0]} <em>{contactSection.title[1]}</em></h2>
           <p className="sub rv" style={delay(0.15)}>
             Konzultace je zdarma. Ozveme se do {contact.responseTime ?? <Todo>[doba]</Todo>}.

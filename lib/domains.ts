@@ -20,6 +20,8 @@ export const SITE_PATHS = [
   '/kapsa',
   '/el-sklad',
   '/docthink',
+  '/produkty',
+  '/produkty/:path*',
   '/agents',
   '/obchodni-podminky',
   '/ochrana-osobnich-udaju',

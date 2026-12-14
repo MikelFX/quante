@@ -1,0 +1,31 @@
+'use client'
+
+import { Button } from '@ad/ui'
+import { pickNeed } from '../qgent/prefill'
+
+/**
+ * „Chci podobné“ on a product (owner 2026-12-14): scrolls to the contact form on the same page and
+ * fills it in — the need and the first line of the message naming the product; the visitor writes on
+ * and submits it themselves. The lead is stored with source 'produkt'. Every page that shows this
+ * button also renders <Contact /> (#kontakt). Nothing is sent by the click.
+ */
+export function SimilarCta({ need, message, label = 'Chci podobné', variant = 'pri', arrow = true, beam }: {
+  need: string
+  message: string
+  label?: string
+  variant?: 'pri' | 'gl'
+  arrow?: boolean
+  beam?: boolean
+}) {
+  return (
+    <Button
+      href="#kontakt"
+      variant={variant}
+      arrow={arrow}
+      beam={beam}
+      onClick={() => pickNeed({ potreba: need, zprava: message, via: 'produkt' })}
+    >
+      {label}
+    </Button>
+  )
+}

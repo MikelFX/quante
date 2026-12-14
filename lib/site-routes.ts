@@ -3,7 +3,7 @@
 const EXACT = ['/'] as const
 // '/en' = the English Quante pages: their header carries its own offer strip (PromoBar), so the app's banner
 // would show the same offer twice.
-export const SITE_ROUTE_PREFIXES = ['/design', '/web-eshop', '/kapsa', '/el-sklad', '/docthink', '/agents', '/quante', '/en', '/obchodni-podminky', '/ochrana-osobnich-udaju', '/vzorova-smlouva'] as const
+export const SITE_ROUTE_PREFIXES = ['/design', '/web-eshop', '/kapsa', '/el-sklad', '/docthink', '/agents', '/produkty', '/quante', '/en', '/obchodni-podminky', '/ochrana-osobnich-udaju', '/vzorova-smlouva'] as const
 
 export function isSiteRoute(pathname: string | null): boolean {
   if (!pathname) return false

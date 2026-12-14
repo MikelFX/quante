@@ -4,7 +4,6 @@
 // Describes what we build, never invented facts: no client names here. The only prices and
 // deadlines are the indicative packages in `aiPackages` (owner, 2026-12-11).
 
-import { quanteHref } from '@/lib/domains'
 
 /** Glossy 3D objects drawn by app/(site)/_components/ai/Object3D.tsx. */
 export type Object3DKind = 'core' | 'plug' | 'crm' | 'chat' | 'flow' | 'grid' | 'shop' | 'bars' | 'tiles' | 'spark' | 'person'
@@ -127,8 +126,8 @@ export const aiBuilt = {
       kicker: 'AI, která postaví celý e-shop',
       lead: 'Popíšete obchod a Quante ho postaví: napíše kód e-shopu, nasadí ho na Vercel a hlídá, aby se sestavil. Když build selže, přečte chybu a opraví se sám.',
       features: ['Zadání v chatu', 'Kód pro každý obchod zvlášť', 'Sestaví a opraví se sám', 'Úpravy větou', 'Vlastní administrace', 'Kód si stáhnete jako ZIP'],
-      href: quanteHref('/quante'),
-      cta: 'Prohlédnout Quante',
+      href: '/produkty/quantecode',
+      cta: 'Více o Quante',
     },
     {
       id: 'qgent',
@@ -138,8 +137,8 @@ export const aiBuilt = {
       kicker: '20 AI agentů pro váš e-shop',
       lead: 'Zadáte adresu e-shopu a dvacet agentů ho projde vrstvu po vrstvě: nadpisy, texty, ceny, dopravu, SEO, mobil i právní minimum. Návrhy přijmete, nebo odmítnete, a z přijatých vám agenti postaví nový obchod. Na tomhle webu odpovídá návštěvníkům.',
       features: ['20 specialistů naráz, živě po vrstvách', 'Každý návrh přijmete, nebo odmítnete', 'Nový e-shop podle starého', 'Ve Studiu i úpravy kódu po potvrzení'],
-      href: quanteHref('/quante/qgent'),
-      cta: 'Detail Qgent',
+      href: '/produkty/qgent',
+      cta: 'Více o Qgentu',
     },
     {
       id: 'qads',
@@ -149,8 +148,8 @@ export const aiBuilt = {
       kicker: 'Reklama z jedné fotky',
       lead: 'Nahrajete fotku produktu a Qads z ní udělá reklamní fotky a krátká videa pro sítě. Hotové soubory si stáhnete a použijete, kde chcete.',
       features: ['9:16, 4:5, 1:1 i 16:9', 'Pět stylů od packshotu po film', 'Videa v 1080p, 4 až 30 sekund', 'Reklamní texty ve čtyřech jazycích', 'Stažení jako ZIP'],
-      href: quanteHref('/quante/qads'),
-      cta: 'Detail Qads',
+      href: '/produkty/qads',
+      cta: 'Více o Qads',
     },
   ] satisfies {
     id: 'quante' | 'qgent' | 'qads'; kind: Object3DKind; title: string; text: string
@@ -189,19 +188,20 @@ export const productScreens = {
 
 /**
  * Names of the products we have built, right under the homepage hero (owner, 2026-12-04: "no icons,
- * just the names, each in a different font"). Every name links to its product page. `font` picks
+ * just the names, each in a different font"). Every name links to its own page on this website
+ * (owner 2026-12-14; content/assetra/products.ts). `font` picks
  * the face in `ProductNames.tsx`; `kind` is the short word read out with the name.
  */
 export const aiProductNames = {
   label: 'Naše produkty',
   items: [
-    { name: 'QuanteCode', kind: 'AI e-shopy', href: quanteHref('/quante'), font: 'mono' },
+    { name: 'QuanteCode', kind: 'AI e-shopy', href: '/produkty/quantecode', font: 'mono' },
     { name: 'Kapsa', kind: 'Osobní finance', href: '/kapsa', font: 'fraunces' },
-    { name: 'Qails', kind: 'E-maily obchodů', href: quanteHref('/quante/qails'), font: 'instrument' },
-    { name: 'Qads', kind: 'AI reklamy', href: quanteHref('/quante/qads'), font: 'bricolage' },
+    { name: 'Qails', kind: 'E-maily obchodů', href: '/produkty/qails', font: 'instrument' },
+    { name: 'Qads', kind: 'AI reklamy', href: '/produkty/qads', font: 'bricolage' },
     { name: 'El. Sklad', kind: 'Sklad v mobilu', href: '/el-sklad', font: 'shoulders' },
     { name: 'DocThink', kind: 'Kontrola smluv', href: '/docthink', font: 'cormorant' },
-    { name: 'BRANKA', kind: 'Fitka a kurty', href: 'https://branka-site.vercel.app', font: 'unbounded' },
+    { name: 'BRANKA', kind: 'Fitka a kurty', href: '/produkty/branka', font: 'unbounded' },
   ] satisfies {
     name: string; kind: string; href: string
     font: 'mono' | 'fraunces' | 'instrument' | 'bricolage' | 'shoulders' | 'cormorant' | 'unbounded'

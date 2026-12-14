@@ -1,16 +1,20 @@
 import Image from 'next/image'
 import { Button, Card, CheckList, InView, Pill, SectionLabel, SectionTitle, Sub, Timeline, delay } from '@ad/ui'
-import { cta, company } from '@/content/assetra/site'
+import { company } from '@/content/assetra/site'
 import { elSklad, elSkladScreen } from '@/content/assetra/el-sklad'
 import { Phone } from '../ai/sections'
 import { ElSkladTour } from './ElSkladTour'
+import { ProductClose } from '../products/sections'
+import { SimilarCta } from '../products/SimilarCta'
+import { productBySlug } from '@/content/assetra/products'
+
+const similar = productBySlug('el-sklad')!
 
 // /el-sklad: El. Sklad, our warehouse app with a barcode scanner (content/assetra/el-sklad.ts). A product
 // of AssetraDigital outside Quante, so this page lives on the website like /kapsa. Same building blocks
 // as the Kapsa page; only the phone tour (ElSkladTour, .et-* in site.css) is new. No app link and no price:
 // it is set up for each warehouse, so every CTA leads to the contact form.
 
-const contactHref = '/#' + cta.target
 
 export function ElSkladHero() {
   return (
@@ -23,7 +27,7 @@ export function ElSkladHero() {
             <Sub>{elSklad.hero.promise}</Sub>
             <p className="lead rv" style={delay(0.15)}>{elSklad.hero.lead}</p>
             <div className="ctas rv" style={delay(0.2)}>
-              <Button href={contactHref} variant="pri" beam arrow>{elSklad.hero.cta}</Button>
+              <SimilarCta need={similar.need} message={similar.similar} label={elSklad.hero.cta} beam />
               <Button href={'#' + elSklad.hero.secondaryCta.target}>{elSklad.hero.secondaryCta.label}</Button>
             </div>
             <CheckList className="rv" delaySec={0.25} items={elSklad.hero.checks} />
@@ -127,24 +131,7 @@ export function ElSkladFacts() {
   )
 }
 
+/** „Chci podobné“ (fills the contact form below), our other products, and the form itself. */
 export function ElSkladEnd() {
-  const { similar, more } = elSklad.end
-  return (
-    <InView className="paths-sec mod-end">
-      <div className="w paths">
-        <Card reveal delaySec={0.1} className="path">
-          <span className="lbl">{similar.label}</span>
-          <h2>{similar.title}</h2>
-          <p>{similar.text}</p>
-          <Button href={contactHref} variant="pri" arrow>{similar.cta}</Button>
-        </Card>
-        <Card reveal delaySec={0.2} className="path">
-          <span className="lbl">{more.label}</span>
-          <h2>{more.title}</h2>
-          <p>{more.text}</p>
-          <Button href="/#postaveno">{more.cta}</Button>
-        </Card>
-      </div>
-    </InView>
-  )
+  return <ProductClose slug="el-sklad" num="06" />
 }

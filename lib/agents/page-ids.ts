@@ -7,6 +7,9 @@ type Kind = ReturnType<typeof hostKind>
 /** Quante module slugs with a page (content/assetra/modules.ts; a test keeps them equal). */
 export const AGENT_MODULE_SLUGS = ['generate', 'qscan', 'qgent', 'qdit', 'qads', 'qails'] as const
 const MODULE_SLUGS: readonly string[] = AGENT_MODULE_SLUGS
+/** Our products with a landing at /produkty/<slug> on the website (content/assetra/products.ts; a test keeps them equal). */
+export const AGENT_PRODUCT_SLUGS = ['quantecode', 'qgent', 'qads', 'qails', 'branka'] as const
+const PRODUCT_SLUGS: readonly string[] = AGENT_PRODUCT_SLUGS
 /** App tools that are also Quante modules: their page is the module's. */
 const TOOL_PAGES: Record<string, string> = { qads: 'qads', qscan: 'qscan', qgent: 'qgent' }
 
@@ -25,6 +28,9 @@ export function agentPageId(pathname: string, kind: Kind): string | null {
   if (site && p === '/kapsa') return 'kapsa'
   if (site && p === '/el-sklad') return 'el-sklad'
   if (site && p === '/docthink') return 'docthink'
+  if (site && p === '/produkty') return 'produkty'
+  const prod = /^\/produkty\/([a-z-]+)$/.exec(p)
+  if (site && prod && PRODUCT_SLUGS.includes(prod[1])) return `produkt:${prod[1]}`
   // /en and /en/<modul> are the English Quante pages: agents get the same Markdown page.
   if (app && (p === '/quante' || p === '/en')) return 'quante'
   const mod = /^\/(?:quante|en)\/([a-z]+)$/.exec(p)
