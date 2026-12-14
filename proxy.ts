@@ -4,7 +4,7 @@ import { APP_ORIGIN, SITE_ORIGIN, isClerkFreePage } from '@/lib/domains'
 import { afterSignInPath, redirectParam } from '@/lib/auth/after-sign-in'
 import { hostKind } from '@/lib/domains'
 import { agentPageId } from '@/lib/agents/page-ids'
-import { wantsMarkdown } from '@/lib/agents/negotiate'
+import { prefersHtml, wantsMarkdown } from '@/lib/agents/negotiate'
 
 const isProtectedRoute = createRouteMatcher([
   '/dashboard(.*)',
@@ -100,7 +100,8 @@ function markdownRewrite(req: NextRequest): NextResponse | null {
   if (req.method !== 'GET' && req.method !== 'HEAD') return null
   const path = req.nextUrl.pathname
   if (path.startsWith('/api/') || path.startsWith('/_next/')) return null
-  const explicit = path.endsWith('.md') || path === '/agents'
+  // /agents: a browser gets the human page (app/(site)/(web)/agents), every other client the Markdown
+  const explicit = path.endsWith('.md') || (path === '/agents' && !prefersHtml(req.headers.get('accept')))
   if (!explicit && !wantsMarkdown(req.headers.get('accept'))) return null
   if (!agentPageId(path, hostKind(req.headers.get('x-forwarded-host') ?? req.headers.get('host')))) return null
   const url = req.nextUrl.clone()
