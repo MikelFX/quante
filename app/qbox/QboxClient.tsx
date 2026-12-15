@@ -8,11 +8,15 @@ import { QboxAgentNumbers } from './QboxAgentNumbers'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useUser } from '@clerk/nextjs'
 import { Check, KeyRound, Loader2, Trash2, Wallet } from 'lucide-react'
-import { PublicNav } from '@/components/public/PublicNav'
+import { QuanteTopNav } from '@/components/public/QuanteTopNav'
+import type { QuanteLang } from '@/lib/quante-lang'
 import { SiteFooter } from '@/components/SiteFooter'
-import { ParticleMode } from '@ad/ui/particles'
+import { HranaLight } from '../(site)/_components/HranaLight'
 import { CodeTabs, CopyBtn, Pricing, Services } from './QboxDocs'
+import '@ad/ui/styles/assetra.css'
 import '../qads/qads.css'
+import '@ad/ui/styles/hrana.css'
+import '@ad/ui/styles/hrana-app.css'
 import './qbox.css'
 
 interface Key { id: string; name: string; prefix: string; created_at: string; last_used_at: string | null }
@@ -30,7 +34,7 @@ interface State {
   keys?: Key[]
 }
 
-export function QboxClient({ open }: { open: boolean }) {
+export function QboxClient({ open, locale }: { open: boolean; locale: QuanteLang }) {
   const { isSignedIn, isLoaded } = useUser()
   const [state, setState] = useState<State | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -98,9 +102,11 @@ export function QboxClient({ open }: { open: boolean }) {
   const loading = !isLoaded || (isSignedIn && !state && !error)
 
   return (
-    <div className="qnt-public qp-dark qz qb" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <ParticleMode mode="site" />
-      <PublicNav />
+    <div className="ad hr qz-root">
+    <div className="ad-q hq qnt-public qp-dark qz qb" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      {/* „Hrana“ glass like the Quante pages (CLAUDE.md §13zu) */}
+      <HranaLight />
+      <QuanteTopNav locale={locale} />
 
       <main style={{ flex: 1, padding: '0 1.25rem', width: '100%' }}>
         <header className="qz-hero">
@@ -116,7 +122,7 @@ export function QboxClient({ open }: { open: boolean }) {
           {loading && <p className="qb-muted"><Loader2 className="qb-spin" aria-hidden="true" /> Loading…</p>}
 
           {isLoaded && !isSignedIn && (
-            <div className="qb-card">
+            <div className="qb-card glass">
               {open ? (
                 <>
                   <h2>Get an API key</h2>
@@ -134,11 +140,11 @@ export function QboxClient({ open }: { open: boolean }) {
           )}
 
           {state && !state.setUp && (
-            <div className="qb-card"><h2>Almost ready</h2><p className="qb-muted">The beta opens in the next few days. Come back soon.</p></div>
+            <div className="qb-card glass"><h2>Almost ready</h2><p className="qb-muted">The beta opens in the next few days. Come back soon.</p></div>
           )}
 
           {state?.setUp && !state.member && (
-            <div className="qb-card">
+            <div className="qb-card glass">
               {state.waitlisted ? (
                 <>
                   <h2><Check className="qb-ok" aria-hidden="true" /> You are on the list</h2>
@@ -160,7 +166,7 @@ export function QboxClient({ open }: { open: boolean }) {
           {state?.member && state.limits && state.usage && (
             <>
               {state.tier === 'paid' && (
-                <div className="qb-card">
+                <div className="qb-card glass">
                   <h2><Wallet aria-hidden="true" /> Balance</h2>
                   {state.paidSetUp === false ? (
                     <p className="qb-muted">Paid access is being set up. Come back soon.</p>
@@ -187,7 +193,7 @@ export function QboxClient({ open }: { open: boolean }) {
                 <div><b>{state.limits.maxTimeoutMinutes} min</b><span>longest sandbox</span></div>
               </div>
 
-              <div className="qb-card">
+              <div className="qb-card glass">
                 <h2><KeyRound aria-hidden="true" /> API keys</h2>
                 {newKey && (
                   <div className="qb-new" role="status">
@@ -231,6 +237,7 @@ export function QboxClient({ open }: { open: boolean }) {
       </main>
 
       <SiteFooter />
+    </div>
     </div>
   )
 }

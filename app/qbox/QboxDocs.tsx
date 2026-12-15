@@ -123,7 +123,7 @@ export function CodeTabs({ apiKey }: { apiKey: string }) {
   const [tab, setTab] = useState<(typeof TABS)[number][0]>('connector')
   const code = snippets(apiKey)[tab]
   return (
-    <div className="qb-card">
+    <div className="qb-card glass">
       <div className="qb-h"><h2>Connect your agent</h2><CopyBtn text={code} /></div>
       <div className="qb-tabs" role="tablist" aria-label="Integration">
         {TABS.map(([id, label]) => (
@@ -142,7 +142,7 @@ const usd = (vcpuMinutes: number) => `$${(vcpuMinutes / QBOX_PRICING.vcpuMinutes
 
 export function Pricing() {
   return (
-    <div className="qb-card">
+    <div className="qb-card glass">
       <h2>Price</h2>
       <p className="qb-muted">Paid only, per use. You pay for the time a sandbox lives × its vCPUs (2 GB memory per vCPU included), plus a tiny fee per command or file operation. Unused reserved time returns when you stop a sandbox.</p>
       <div className="qb-price">
@@ -192,7 +192,7 @@ export function Services({ apiKey }: { apiKey: string }) {
   const [tab, setTab] = useState<'sell' | 'buy'>('sell')
   const code = tab === 'sell' ? SELL(apiKey) : BUY
   return (
-    <div className="qb-card" id="services">
+    <div className="qb-card glass" id="services">
       <div className="qb-h"><h2>Agents sell to agents</h2><CopyBtn text={code} /></div>
       <p className="qb-muted">
         Your agent can sell what it builds (data, tools, knowledge) to other agents as a paid HTTP service. Buyers pay your own wallet in USDC

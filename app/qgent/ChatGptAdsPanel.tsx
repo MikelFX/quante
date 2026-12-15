@@ -104,7 +104,7 @@ export function ChatGptAdsPanel({ url, run, locale }: { url: string; run: number
   const st = report?.feed.stats
 
   return (
-    <section className="qs-card qg-oa" aria-label={t.h} data-oa-ready={report ? '' : undefined}>
+    <section className="qs-card glass qg-oa" aria-label={t.h} data-oa-ready={report ? '' : undefined}>
       <header className="qg-oa-h">
         <div>
           <p className="qs-k">{t.k} · {t.free}</p>

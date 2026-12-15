@@ -12,7 +12,7 @@ const body = css.replace(/\/\*[\s\S]*?\*\//g, '')
 const parts = (sel) => { const out = []; let d = 0, cur = ''; for (const ch of sel) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && d === 0) { out.push(cur.trim()); cur = '' } else cur += ch } out.push(cur.trim()); return out.filter(Boolean) }
 
 test('/qads is a Hrana page: studio + glass root, Quante green, the Quante bar, strip and footer', () => {
-  assert.match(client, /<div className="ad hr qz-root" id="top" lang=\{locale\}>\n\s*<div className="ad-q qnt-public qp-dark qz qzh"/)
+  assert.match(client, /<div className="ad hr qz-root" id="top" lang=\{locale\}>\n\s*<div className="ad-q hq qnt-public qp-dark qz qzh"/)
   // the glass stylesheet comes after the design system and the site styles, the Qads one last
   const at = (s) => { const i = client.indexOf(s); assert.ok(i >= 0, s); return i }
   assert.ok(at("import '@ad/ui/styles/assetra.css'") < at("import '@ad/ui/styles/hrana.css'"))
@@ -37,7 +37,7 @@ test('the big panes are glass; the composer is the one pane with the cut', () =>
   assert.match(read('../app/qads/QadsTiktoker.tsx'), /className="qz-box glass qc"/)
   // the studio sheet's portal carries the glass tokens too
   const kit = read('../app/qads/QadsKit.tsx')
-  assert.match(kit, /<div className="ad hr qy-root"><div className="ad-q qz qzh qy-layer">/)
+  assert.match(kit, /<div className="ad hr qy-root"><div className="ad-q hq qz qzh qy-layer">/)
   assert.match(kit, /className=\{'qy-sheet glass' \+/)
   assert.match(css, /\.ad\.hr\.qy-root \{ display: contents; \}/)
   // only the composer has the cut; hrana.css takes it from every other pane on the Quante pages
@@ -63,12 +63,14 @@ test('the stylesheet is scoped, keeps colour literals in its token blocks and re
   // (rgb() only as black/white light in the button and the switch's shadow, like hrana.css)
   for (const m of rest.matchAll(/rgb\((\d+) (\d+) (\d+)/g)) assert.ok(['0 0 0', '255 255 255'].includes(`${m[1]} ${m[2]} ${m[3]}`), m[0])
   // every token read is defined somewhere the page loads (an undefined one voids the whole declaration)
-  const defs = [css, read('../packages/ui/styles/hrana.css'), read('../packages/ui/styles/app-tokens.css'), read('../packages/ui/styles/assetra.css'), read('../app/globals.css')].join('\n')
+  const defs = [css, read('../packages/ui/styles/hrana.css'), read('../packages/ui/styles/hrana-app.css'), read('../packages/ui/styles/app-tokens.css'), read('../packages/ui/styles/assetra.css'), read('../app/globals.css')].join('\n')
   for (const [, name] of body.matchAll(/var\((--[\w-]+)/g)) {
     assert.ok(new RegExp(`${name}\\s*:`).test(defs), `${name} is read but never defined`)
   }
-  // every --q-* the Qads panels paint with has a Hrana value in both themes
-  const [dark, light] = [body.slice(0, body.indexOf('[data-theme="light"] .ad.hr .qz.qzh')), body.slice(body.indexOf('[data-theme="light"] .ad.hr .qz.qzh'), tokensEnd)]
+  // every --q-* the Qads panels paint with has a Hrana value in both themes — on `.hq`, shared with the app (hrana-app.css)
+  const app = read('../packages/ui/styles/hrana-app.css').replace(/\/\*[\s\S]*?\*\//g, '')
+  const li = app.indexOf('[data-theme="light"] .ad.hr .hq {')
+  const [dark, light] = [app.slice(0, li), app.slice(li, app.indexOf('}', li))]
   for (const t of ['--q-bg-rgb', '--q-ink-rgb', '--q-s1', '--q-s2', '--q-fg', '--q-fg2', '--q-fg3', '--q-line', '--q-line2', '--q-glass1', '--q-glass2', '--q-acc', '--q-acc-rgb', '--q-acc-text', '--q-acc-ink', '--q-studio-c', '--q-lq-bar']) {
     assert.match(dark, new RegExp(`${t}:`), `dark ${t}`)
     assert.match(light, new RegExp(`${t}:`), `light ${t}`)

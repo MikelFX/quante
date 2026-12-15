@@ -82,7 +82,7 @@ export function Sheet({ label, onClose, children, className }: { label: string; 
 
   if (typeof document === 'undefined') return null
   return createPortal(
-    <div className="ad hr qy-root"><div className="ad-q qz qzh qy-layer">
+    <div className="ad hr qy-root"><div className="ad-q hq qz qzh qy-layer">
       <div className="qy-veil" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
         <div ref={boxRef} className={'qy-sheet glass' + (className ? ' ' + className : '')} role="dialog" aria-modal="true" aria-labelledby={titleId}>
           <span id={titleId} className="vh">{label}</span>

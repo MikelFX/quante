@@ -99,7 +99,7 @@ function ConfirmDialog({ ask, onClose }: { ask: Ask; onClose: () => void }) {
   }, [busy, onClose])
   return (
     <div className="gd-modal" role="presentation" onClick={() => { if (!busy) onClose() }}>
-      <div className="gd-dialog q-card" role="dialog" aria-modal="true" aria-label="Confirm" onClick={(e) => e.stopPropagation()}>
+      <div className="gd-dialog q-card glass" role="dialog" aria-modal="true" aria-label="Confirm" onClick={(e) => e.stopPropagation()}>
         <p>{ask.text}</p>
         <div className="gd-dialog-actions">
           <button type="button" className="q-btn q-btn-gl" onClick={onClose} disabled={busy}>Cancel</button>
@@ -151,7 +151,7 @@ function DeleteStoreDialog({ store, onClose, onDeleted }: {
   return (
     <div className="gd-modal" role="presentation" onClick={() => { if (!busy) onClose() }}>
       <form
-        className="gd-dialog q-card" role="dialog" aria-modal="true" aria-labelledby="gd-del-title"
+        className="gd-dialog q-card glass" role="dialog" aria-modal="true" aria-labelledby="gd-del-title"
         onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); void run() }}
       >
         <h2 id="gd-del-title" className="gd-dialog-h">Delete “{store.name}”?</h2>
@@ -202,7 +202,7 @@ function AssignDialog({ assign, stores, onClose, onDone }: {
   }
   return (
     <div className="gd-modal" role="presentation" onClick={() => { if (!busy) onClose() }}>
-      <div className="gd-dialog q-card" role="dialog" aria-modal="true" aria-label="Assign to a store" onClick={(e) => e.stopPropagation()}>
+      <div className="gd-dialog q-card glass" role="dialog" aria-modal="true" aria-label="Assign to a store" onClick={(e) => e.stopPropagation()}>
         {stores.length === 0 ? (
           <p>You have no store to assign it to yet.</p>
         ) : (
@@ -407,7 +407,7 @@ export function GrideetClient({ groups, page, pages, total, filters, isAgency, c
 
       {/* ── Brands ── */}
       {visible.length === 0 ? (
-        <div className="q-card gd-none">
+        <div className="q-card glass gd-none">
           <p>Nothing matches these filters.</p>
           <button type="button" className="q-btn q-btn-gl" onClick={() => { setQ(''); setParams({ q: null, module: null, kind: null, status: null }) }}>Show everything</button>
         </div>
@@ -500,7 +500,7 @@ function BrandCard({ g, open, onToggle, capped, isAgency, selected, onSelect, on
   const t = g.meta.theme
 
   return (
-    <article className={`gd-brand q-card${open ? ' gd-open' : ''}${selected ? ' gd-selected' : ''}`} aria-label={g.name}>
+    <article className={`gd-brand q-card glass${open ? ' gd-open' : ''}${selected ? ' gd-selected' : ''}`} aria-label={g.name}>
       <div className="gd-brand-top">
         {/* Store preview: its own colours and logo / first product photo (config.design, data/products.ts). */}
         {store ? (

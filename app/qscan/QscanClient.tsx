@@ -16,15 +16,13 @@ import { ArrowRight, Check, Code2, Download, Globe, Layers, Loader2, RotateCcw, 
 import { QuanteTopNav } from '@/components/public/QuanteTopNav'
 import type { QuanteLang } from '@/lib/quante-lang'
 import { SiteFooter } from '@/components/SiteFooter'
-import { liquidFontVars } from '@ad/ui/liquid/fonts'
-import { LiquidStage } from '../qads/liquid/LiquidStage'
-import { QadsBackdrop } from '../qads/QadsBackdrop'
-import { QadsGlassLight } from '../qads/QadsGlassLight'
-import { ParticleMode } from '@ad/ui/particles'
+import { HranaLight } from '../(site)/_components/HranaLight'
 import { CREDIT_COSTS, HOSTING_ANNUAL_USD, HOSTING_MONTHLY_USD } from '@/lib/config'
 import { buildProjectUrl, decidePollAction, isJobStuck, phaseToStatusText, type JobStatusPayload } from '@/lib/generation-poll'
+import '@ad/ui/styles/assetra.css'
 import '../qads/qads.css'
-import '../qads/qads-liquid.css'
+import '@ad/ui/styles/hrana.css'
+import '@ad/ui/styles/hrana-app.css'
 import './qscan.css'
 
 interface ScanSummary {
@@ -324,23 +322,22 @@ export function QscanClient({ locale = 'en' }: { locale?: QuanteLang } = {}) {
   const cost = CREDIT_COSTS.generate
 
   return (
-    <div className={`qnt-public qp-dark qz qzl qs ${liquidFontVars}`} style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      {/* the liquid look of /qads (CLAUDE.md §13za): its studio instead of the dot grid */}
-      <ParticleMode mode="app" />
-      <QadsBackdrop />
-      <QadsGlassLight />
+    <div className="ad hr qz-root">
+    <div className="ad-q hq qnt-public qp-dark qz qs" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      {/* „Hrana“ glass like /qads and the Quante pages (CLAUDE.md §13zu) */}
+      <HranaLight />
       <QuanteTopNav locale={locale} />
 
       <main style={{ flex: 1, padding: '0 1.25rem', width: '100%' }}>
         <header className="qz-hero">
-          <LiquidStage className="qz-stage"><h1 className="qz-h1" data-liquid="">Your store, <em>rebuilt.</em></h1></LiquidStage>
+          <h1 className="qz-h1">Your store, <em>rebuilt.</em></h1>
           <p className="qz-sub qs-sub">
             Paste the address of your e-shop or website. Qscan takes the products, photos, videos and copy and
             builds a new, far better-looking store in Quante.
           </p>
         </header>
 
-        <form className="qz-box qs-box" onSubmit={(e) => void startScan(e)} aria-label="Scan a store">
+        <form className="qz-box glass qs-box" onSubmit={(e) => void startScan(e)} aria-label="Scan a store">
           <div className="qs-field">
             <Globe className="qs-globe" aria-hidden="true" />
             <label htmlFor="qs-url" className="vh">Store address</label>
@@ -392,7 +389,7 @@ export function QscanClient({ locale = 'en' }: { locale?: QuanteLang } = {}) {
           )}
 
           {s && stage !== 'scanning' && (
-            <article className="qs-card">
+            <article className="qs-card glass">
               <header className="qs-card-h">
                 <div className="qs-brand">
                   {s.brand.logo
@@ -475,7 +472,7 @@ export function QscanClient({ locale = 'en' }: { locale?: QuanteLang } = {}) {
           )}
 
           {stage === 'built' && built && (
-            <article className="qs-card qs-done">
+            <article className="qs-card glass qs-done">
               <p className="qs-k">Ready</p>
               <h2>Your new store is built.</h2>
               <p className="qs-lead">
@@ -520,6 +517,7 @@ export function QscanClient({ locale = 'en' }: { locale?: QuanteLang } = {}) {
       </main>
 
       <SiteFooter />
+    </div>
     </div>
   )
 }

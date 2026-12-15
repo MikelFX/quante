@@ -281,3 +281,14 @@
 .qg-mob-f { margin: 8px 0 0; font: 400 12px/1.5 var(--q-sans); color: var(--q-fg3); }
 .qg-mob-f a { color: var(--q-fg2); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 420px) { .qg-mob-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ── „Hrana“ glass (owner 2026-12-14; CLAUDE.md §13zu) — the rest is in qscan.css (`.hq.qs`).
+   Square chrome; the drawn store inside the stage keeps its own shapes (it is a picture of a store). */
+.ad.hr .hq.qg :is(.qg-modes button, .qg-roster li, .qg-stage, .qg-panel, .qg-filter button, .qg-f-a button, .qg-mini, .qg-panel-h h2 span, .qg-oa-list li, .qg-oa-feed, .qg-mob-grid div, .qg-oa-iss li, .qg-url) { border-radius: 0; }
+.ad.hr .hq.qg .qg-modes button[aria-checked="true"] { background: var(--fg); border-color: transparent; color: var(--bg); }
+.ad.hr .hq.qg :is(.qg-roster li, .qg-oa-list li, .qg-mob-grid div) { border: 0; background: var(--gz-chip); box-shadow: var(--gz-chip-in); }
+.ad.hr .hq.qg :is(.qg-stage, .qg-panel) { border: 0; background: var(--gz-solid); box-shadow: var(--gz-shadow); }
+.ad.hr .hq.qg .qg-oa-feed { border: 0; background: var(--gz-chip); box-shadow: var(--gz-chip-in); }
+.ad.hr .hq.qg .qg-filter button[aria-selected="true"] { background: var(--fg); color: var(--bg); }
+.ad.hr .hq.qg .qg-list > li[data-sel] { background: var(--gz-chip); }
+.ad.hr .hq.qg :is(.qg-oa-score b, .qg-oa-link) { color: var(--fg); }

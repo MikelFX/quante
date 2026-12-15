@@ -2,15 +2,20 @@
 // /.well-known/agent-shop.json format is, how an agent buys, how a store gets listed, and the stores
 // listed so far. Its Markdown for agents is lib/agent-shops/spec.ts (/agent-shops.md).
 import Link from 'next/link'
-import { PublicNav } from '@/components/public/PublicNav'
+import { cookies, headers } from 'next/headers'
+import { QuanteTopNav } from '@/components/public/QuanteTopNav'
+import { LANG_COOKIE, pickLang } from '@/lib/quante-lang'
 import { SiteFooter } from '@/components/SiteFooter'
-import { ParticleMode } from '@ad/ui/particles'
+import { HranaLight } from '../(site)/_components/HranaLight'
 import { buildMetadata } from '@/lib/seo'
 import { CREDIT_COSTS } from '@/lib/config'
 import { agentToolUsd } from '@/lib/agents/paid-price'
 import { DOC_EXAMPLE } from '@/lib/agent-shops/spec'
 import { listDirectory } from '@/lib/agent-shops/registry'
+import '@ad/ui/styles/assetra.css'
 import '../qads/qads.css'
+import '@ad/ui/styles/hrana.css'
+import '@ad/ui/styles/hrana-app.css'
 import '../qbox/qbox.css'
 
 export const revalidate = 300
@@ -32,12 +37,15 @@ async function directory(): Promise<Directory | null> {
 }
 
 export default async function AgentShopsPage() {
-  const dir = await directory()
+  const [dir, jar, head] = await Promise.all([directory(), cookies(), headers()])
+  const locale = pickLang({ cookie: jar.get(LANG_COOKIE)?.value, acceptLanguage: head.get('accept-language') })
   const example = JSON.stringify({ agentShop: DOC_EXAMPLE.agentShop, shop: DOC_EXAMPLE.shop, catalog: DOC_EXAMPLE.catalog, ordering: DOC_EXAMPLE.ordering, interfaces: DOC_EXAMPLE.interfaces }, null, 2)
   return (
-    <div className="qnt-public qp-dark qz qb" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <ParticleMode mode="site" />
-      <PublicNav />
+    <div className="ad hr qz-root">
+    <div className="ad-q hq qnt-public qp-dark qz qb" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      {/* „Hrana“ glass like the Quante pages (CLAUDE.md §13zu) */}
+      <HranaLight />
+      <QuanteTopNav locale={locale} />
       <main style={{ flex: 1, padding: '0 1.25rem', width: '100%' }}>
         <header className="qz-hero">
           <p className="qb-eyebrow"><span className="qb-dot" aria-hidden="true" />Open format · registry</p>
@@ -49,7 +57,7 @@ export default async function AgentShopsPage() {
         </header>
 
         <section className="qb-wrap">
-          <div className="qb-card">
+          <div className="qb-card glass">
             <h2>For stores</h2>
             <p className="qb-muted">
               Every store built with Quante is agent-ready once it is published — nothing to install. List it so agents find it:
@@ -60,7 +68,7 @@ export default async function AgentShopsPage() {
             <p className="qb-muted"><Link href="/dashboard" className="q-btn">Open the Dashboard</Link></p>
           </div>
 
-          <div className="qb-card">
+          <div className="qb-card glass">
             <h2>For agents</h2>
             <p className="qb-muted">
               Read the store&apos;s description, quote the basket, then order with your person&apos;s consent — over HTTP or the
@@ -71,7 +79,7 @@ export default async function AgentShopsPage() {
             <pre className="qb-muted" style={{ overflowX: 'auto', margin: 0 }}><code>{example}</code></pre>
           </div>
 
-          <div className="qb-card">
+          <div className="qb-card glass">
             <h2>Listed stores{dir ? ` (${dir.total})` : ''}</h2>
             {!dir && <p className="qb-muted">The registry opens soon.</p>}
             {dir && dir.shops.length === 0 && <p className="qb-muted">No store is listed yet — yours can be the first.</p>}
@@ -90,6 +98,7 @@ export default async function AgentShopsPage() {
         </section>
       </main>
       <SiteFooter />
+    </div>
     </div>
   )
 }

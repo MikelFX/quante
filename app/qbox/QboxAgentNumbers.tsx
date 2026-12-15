@@ -42,7 +42,7 @@ export function QboxAgentNumbers() {
   ]
   const top = s?.topAgents?.filter((t) => t.agent !== 'browser').slice(0, 5) ?? []
   return (
-    <div className="qb-card qb-agents" aria-live="polite">
+    <div className="qb-card glass qb-agents" aria-live="polite">
       <h2>Agents at Quante</h2>
       <dl className="qb-stats qb-stats4">
         {items.map((it) => (

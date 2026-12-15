@@ -162,7 +162,7 @@ export default async function ChangelogPage() {
                   {formatDay(entry.date)}
                 </div>
 
-                <div className="qp-glass" style={{
+                <div className="qp-glass glass" style={{
                   padding: '18px 20px',
                 }}>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>

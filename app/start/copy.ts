@@ -137,8 +137,8 @@ export const START_COPY: Record<QuanteLang, StartCopy> = {
     titles: ['Co vás nejlépe vystihuje?', 'Co chcete udělat jako první?'],
     detail: {
       ads: 'Co má reklama prodávat?',
-      scan: 'Kde je váš e-shop teď?',
-      new: 'Co bude váš e-shop prodávat?',
+      scan: 'Kde je váš e‑shop teď?',
+      new: 'Co bude váš e‑shop prodávat?',
       edit: 'Který obchod chcete upravit?',
       review: 'Který obchod má Qgent zkontrolovat?',
     },
