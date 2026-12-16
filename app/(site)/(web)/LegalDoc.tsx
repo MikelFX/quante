@@ -39,7 +39,7 @@ export function LegalDoc({ doc: d0 }: { doc: LegalDocument }) {
         <article className="doc-body doc-legal glass rv">
           {doc.effective && <p className="doc-meta">{t('Účinné od')} {fill(doc.effective)}</p>}
           {doc.sections.map((s, i) => (
-            <section key={s.h}>
+            <section key={s.h} id={d0.sections[i]?.id}>
               <h2>{doc.signatures ? s.h : `${i + 1}. ${s.h}`}</h2>
               {s.p?.map((t, j) => <p key={j}>{fill(t)}</p>)}
               {s.ol && <ol>{s.ol.map((t, j) => <li key={j}>{fill(t)}</li>)}</ol>}

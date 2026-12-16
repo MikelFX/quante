@@ -11,7 +11,7 @@ import { modules } from '@/content/assetra/modules'
 import { kapsa } from '@/content/assetra/kapsa'
 import { elSklad } from '@/content/assetra/el-sklad'
 import { docThink } from '@/content/assetra/docthink'
-import { company, contact, pricing as webPricing } from '@/content/assetra/site'
+import { company, contact, pricing as webPricing, subscriptionTotal } from '@/content/assetra/site'
 import { moduleCosts } from '@/content/assetra/quante-pricing'
 import { AGENCY_BATCH_SIZE, AGENCY_FAIR_USE, AGENCY_MONTHLY_USD, CREDIT_COSTS, HOSTING_ANNUAL_USD, QSCAN_DAILY_SCANS } from '@/lib/config'
 import { CREDIT_PACKS } from '@/lib/credit-packs'
@@ -167,7 +167,7 @@ export function agentCatalog(rt: AgentRuntime = RUNTIME_OFF) {
           subscription: {
             upfront: czk(webPricing.subscription.upfront.replace(/\s*Kč$/, '')),
             minimumMonths: webPricing.subscription.minMonths,
-            plans: webPricing.subscription.plans.map((p) => ({ name: p.name, perMonth: czk(p.monthly), includes: p.includes })),
+            plans: webPricing.subscription.plans.map((p) => ({ name: p.name, perMonth: czk(p.monthly), totalForMinimum: czk(subscriptionTotal(p.monthly)), includes: p.includes })),
           },
           oneOff: {
             webFrom: czk(webPricing.oneOff.web),

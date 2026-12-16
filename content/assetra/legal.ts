@@ -7,7 +7,7 @@
 
 import { company, contact, pricing } from './site'
 
-export type LegalSection = { h: string; p?: string[]; ol?: string[]; ul?: string[]; after?: string[] }
+export type LegalSection = { h: string; id?: string; p?: string[]; ol?: string[]; ul?: string[]; after?: string[] }
 export type LegalDocument = { slug: string; title: string; lead: string; effective: string; sections: LegalSection[]; signatures?: boolean }
 
 /** Values for the {{key}} tokens; null = not known yet → placeholder with the label. */
@@ -82,6 +82,7 @@ export const terms: LegalDocument = {
     },
     {
       h: 'Paušál',
+      id: 'pausal', // linked from the pricing on /web-eshop
       ol: [
         'U paušálu objednatel neplatí za stavbu díla nic předem. Měsíční platba zahrnuje stavbu díla a správu v rozsahu podle smlouvy.',
         'Paušál se sjednává na minimální dobu {{minMonths}} měsíců od spuštění díla. Po jejím uplynutí trvá na dobu neurčitou a obě strany jej mohou vypovědět s výpovědní dobou 1 měsíc.',
