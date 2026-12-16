@@ -26,7 +26,7 @@ import {
   offerLang,
   offerUrl,
 } from '@/lib/quante/qscan-offer'
-import { appHref, isQuantePath } from '@/lib/domains'
+import { appHref, hostKind, isQuantePath } from '@/lib/domains'
 import { CONSENT_CHANGED_EVENT, CONSENT_KEY, parseConsent, pixelAllowed } from '@/lib/marketing-pixel'
 
 type View = 'hidden' | 'bar' | 'open'
@@ -44,7 +44,12 @@ function consentPending(pathname: string): boolean {
 
 export function QscanOffer() {
   const pathname = usePathname() ?? '/'
-  return isQuantePath(pathname) ? <Offer pathname={pathname} /> : null
+  // quantecode.com/ is the Quante overview, rewritten from /quante: the browser's path is '/', which on
+  // the website host is the AssetraDigital homepage — so the host decides (known only in the browser).
+  const [appRoot, setAppRoot] = useState(false)
+  useEffect(() => { setAppRoot(hostKind(location.hostname) === 'app') }, [])
+  const quante = isQuantePath(pathname) || (pathname === '/' && appRoot)
+  return quante ? <Offer pathname={pathname} /> : null
 }
 
 function Offer({ pathname }: { pathname: string }) {
