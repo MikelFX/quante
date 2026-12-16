@@ -2,6 +2,7 @@ import { AD_MARK_PATH, AD_MARK_PIXEL, AD_MARK_VIEWBOX } from '../mark'
 import { HRANA_MARK_PATH, HRANA_MARK_VIEWBOX, HRANA_PATH, HRANA_SQUARE, HRANA_SQUARES, HRANA_VIEWBOX } from '../hrana'
 import { LiquidChars, LiquidHeading } from '../liquid/LiquidHeading'
 import Link from 'next/link'
+import { Fragment } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 
 // Server-safe building blocks. Class names are the design's own (.btn, .glass, .lbl …) and are
@@ -111,7 +112,9 @@ export function Button({ children, href, variant = 'gl', beam, magnetic = true, 
   const cls = cx('btn', variant !== 'plain' && variant, beam && 'beam', magnetic && 'mag', className)
   const inner = (
     <>
-      <span className="t"><span>{children}</span><span aria-hidden="true">{children}</span></span>
+      {/* The copy that rolls in is drawn by CSS (`::before`, attr(data-t)) and is not page text:
+          the label was read twice, „Začít zdarmaZačít zdarma“ (owner 2026-12-16). */}
+      <span className="t"><span>{children}</span><span aria-hidden="true" data-t={children} /></span>
       {arrow && <i className="ar" aria-hidden="true">↗</i>}
     </>
   )
@@ -177,12 +180,18 @@ export function CharHeading({ text, className = 'h1', start = 0.12, step = 0.022
   let n = 0
   return (
     <h1 className={className} aria-label={text}>
-      {text.split(' ').map((word, wi) => (
-        <span className="wd" aria-hidden="true" key={wi}>
-          {word.split('').map((ch, ci) => (
-            <span key={ci} className={highlight.includes(word) ? 'c hl' : 'c'} style={{ animationDelay: (start + n++ * step).toFixed(3) + 's' }}>{ch}</span>
-          ))}
-        </span>
+      {/* A real space between the words (`.ws`, no width of its own: the gap is the word's margin) so
+          the page text reads „Celý e-shop na jednom místě“, not „Celýe-shopnajednommístě“ (owner
+          2026-12-16); screen readers get the aria-label. */}
+      {text.split(' ').map((word, wi, words) => (
+        <Fragment key={wi}>
+          <span className="wd" aria-hidden="true">
+            {word.split('').map((ch, ci) => (
+              <span key={ci} className={highlight.includes(word) ? 'c hl' : 'c'} style={{ animationDelay: (start + n++ * step).toFixed(3) + 's' }}>{ch}</span>
+            ))}
+          </span>
+          {wi < words.length - 1 && <span className="ws" aria-hidden="true">{' '}</span>}
+        </Fragment>
       ))}
     </h1>
   )

@@ -103,7 +103,8 @@ test('every page has Markdown, page ids follow the host', () => {
   assert.equal(P.agentPageFor('https://assetradigital.agency/')?.id, 'ai')
   assert.equal(P.agentPageFor('web-eshop')?.id, 'web-eshop')
   // unknown facts render as visible placeholders, not guesses
-  assert.match(P.agentPage('ai').markdown, /zatím nezveřejněno/)
+  assert.match(P.agentPage('web-eshop').markdown, /zatím nezveřejněno/)
+  assert.match(P.agentPage('ai').markdown, /Telefon: \+420 608 492 555\./) // owner 2026-12-16
 })
 
 test('robots.txt welcomes AI agents, keeps the private app out, lets agents reach the agent API', () => {

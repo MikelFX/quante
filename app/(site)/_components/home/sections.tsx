@@ -246,8 +246,8 @@ export function Contact({ num = '06' }: { num?: string }) {
             Konzultace je zdarma. Ozveme se do {contact.responseTime ?? <Todo>[doba]</Todo>}.
           </p>
           <dl className="cl rv" style={delay(0.25)}>
-            <div className="glass"><dt>Telefon</dt><dd>{contact.phone ?? <Todo>[telefon]</Todo>}</dd></div>
-            <div className="glass"><dt>E-mail</dt><dd>{contact.email ?? <Todo>[e-mail]</Todo>}</dd></div>
+            <div className="glass"><dt>Telefon</dt><dd>{contact.phone ? <a href={'tel:' + contact.phone.replace(/\s+/g, '')}>{contact.phone}</a> : <Todo>[telefon]</Todo>}</dd></div>
+            <div className="glass"><dt>E-mail</dt><dd>{contact.email ? <a href={'mailto:' + contact.email}>{contact.email}</a> : <Todo>[e-mail]</Todo>}</dd></div>
           </dl>
           <ParticleZone className="pz-l" shapes={['@', 'AHOJ']} />
         </div>
