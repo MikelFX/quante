@@ -57,7 +57,7 @@ const SAME = new Set(['El. Sklad', 'Michal Svoboda', 'Švermova 441/12, 273 43 B
 const isWords = (s) => I.looksLikeText(s) || /^[A-ZÁ-Ž][a-zá-ž]{2,}$/.test(I.norm(s))
 
 test('every Czech text in the website content has a translation', () => {
-  const AREAS = ['ai', 'site', 'products', 'kapsa', 'el-sklad', 'docthink', 'agents', 'data-labels', 'legal']
+  const AREAS = ['ai', 'site', 'products', 'kapsa', 'el-sklad', 'el-sklad-studie', 'docthink', 'agents', 'data-labels', 'legal']
   const missing = new Set()
   const walk = (v, key, depth = 0) => {
     if (depth > 12 || v == null) return
@@ -177,7 +177,9 @@ test('every website page is pre-rendered in each language under one public addre
   assert.match(layout, /<WebLangProvider lang=\{lang\}>/)
   assert.match(layout, /setWebLang\(lang\)/)
   for (const p of D.WEB_LANG_PATHS) {
-    const dir = p === '/' ? '' : p.replace('/:path*', '/[slug]')
+    // '/x/:path*' = a [slug] page or named subpages (/el-sklad/pripadova-studie)
+    const sub = { '/el-sklad/:path*': '/el-sklad/pripadova-studie' }[p]
+    const dir = p === '/' ? '' : sub ?? p.replace('/:path*', '/[slug]')
     const file = `${base}${dir}/page.tsx`
     assert.ok(existsSync(new URL(file, ROOT)), file)
     const src = read(file)

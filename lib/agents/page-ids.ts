@@ -27,6 +27,7 @@ export function agentPageId(pathname: string, kind: Kind): string | null {
   if (site && p === '/web-eshop') return 'web-eshop'
   if (site && p === '/kapsa') return 'kapsa'
   if (site && p === '/el-sklad') return 'el-sklad'
+  if (site && p === '/el-sklad/pripadova-studie') return 'el-sklad-studie'
   if (site && p === '/docthink') return 'docthink'
   if (site && p === '/produkty') return 'produkty'
   const prod = /^\/produkty\/([a-z-]+)$/.exec(p)

@@ -19,6 +19,7 @@ export const SITE_PATHS = [
   '/web-eshop',
   '/kapsa',
   '/el-sklad',
+  '/el-sklad/:path*',
   '/docthink',
   '/produkty',
   '/produkty/:path*',

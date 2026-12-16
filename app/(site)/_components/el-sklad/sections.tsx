@@ -4,6 +4,7 @@ import { company } from '@/content/assetra/site'
 import { elSklad as ELSKLAD_RAW, elSkladScreen } from '@/content/assetra/el-sklad'
 import { Phone } from '../ai/sections'
 import { ElSkladTour } from './ElSkladTour'
+import { StudyTeaser } from './study-parts'
 import { ProductClose } from '../products/sections'
 import { SimilarCta } from '../products/SimilarCta'
 import { productBySlug } from '@/content/assetra/products'
@@ -133,6 +134,7 @@ export function ElSkladFacts() {
           <li><span className="n">{t('Cena')}</span><i /><b>{t('Po konzultaci')}</b></li>
         </ul>
         <p className="fine">{elSklad.facts.note} {tf('{name} je produkt {company}', { name: elSklad.name, company: company.name })}.</p>
+        <StudyTeaser />
       </div>
     </InView>
   )
