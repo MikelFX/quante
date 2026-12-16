@@ -48,7 +48,7 @@ test('every selector is scoped to .ad.hr and every keyframe is prefixed ad-', ()
   for (const block of body.split('}')) {
     const sel = block.split('{')[0].trim()
     if (!sel || sel.startsWith('@') || /^(from|to|\d+%)/.test(sel) || !block.includes('{')) continue
-    for (const part of sel.split(/,(?![^(]*\))/)) assert.match(part.trim(), /^((\[data-theme="light"\] )?\.ad\.hr\b|:where\(\.ad\.hr\) )/, part)
+    for (const part of sel.split(/,(?![^(]*\))/)) assert.match(part.trim(), /^((\[data-theme="light"\] |:root:not\(\[data-theme="light"\]\) )?\.ad\.hr\b|:where\(\.ad\.hr\) )/, part)
   }
   for (const k of body.matchAll(/@keyframes\s+([\w-]+)/g)) assert.match(k[1], /^ad-/)
 })
@@ -176,4 +176,16 @@ test('the studio light inside every big card (owner 2026-12-12: „dal bych ho v
   const stores = read('app/(site)/_components/quante/LiveStores.tsx')
   assert.doesNotMatch(stores, /q-ls-go sec/)
   assert.match(stores, /q-ls-go alt/)
+})
+
+// Owner 2026-12-16: the light Quante pages must look like the light assetradigital.agency — the plain-glass
+// rules of the third Quante review (no cut, no mirrored strip light) apply to the dark theme only.
+test('Quante panes drop the cut only in the dark theme', () => {
+  const plain = body.match(/^(.*)\.ad\.hr \.ad-q :is\(\.glass, \.btn, \.q-hp\):not\(\.nav\):not\(\.hr-edge\) \{ --c: 0px/m)
+  assert.ok(plain, 'the plain-glass rule exists')
+  assert.equal(plain[1], ':root:not([data-theme="light"]) ')
+  for (const sel of ['.ad.hr .ad-q .nav::before {', '.ad.hr .ad-q .hero .q-hp { --c: 0px']) {
+    assert.ok(body.includes(':root:not([data-theme="light"]) ' + sel), sel)
+  }
+  assert.match(body, /\[data-theme="light"\] \.ad\.hr \.pz-bar-in \{[^}]*var\(--gz-solid\)/)
 })
