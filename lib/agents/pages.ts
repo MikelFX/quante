@@ -3,7 +3,8 @@
 // The proxy serves it for `Accept: text/markdown` and for "<path>.md"; /api/agent/v1/page and the
 // site MCP server read it too. Tested in __tests__/agents.test.mjs.
 
-import { modules, quanteFlow } from '@/content/assetra/modules'
+import { AGENCY_PAGE, modules, quanteFlow } from '@/content/assetra/modules'
+import { agencyFeatures, quanteOffers, quantePricing } from '@/content/assetra/quante-pricing'
 import { buildQgentKnowledge } from '@/content/assetra/qgent'
 import { APP_ORIGIN, SITE_ORIGIN, hostKind } from '@/lib/domains'
 import { AGENT_MODULE_SLUGS as MODULE_SLUGS, AGENT_PRODUCT_SLUGS, agentPageId } from './page-ids'
@@ -260,9 +261,37 @@ ${c.creditPacks.map((p) => `- ${p.credits} kreditů za ${p.priceUsd} USD (${p.pe
 ${list(k.quante.pricing.costs)}
 
 - Hosting: ${k.quante.pricing.hosting}
-- Agency: ${k.quante.pricing.agency}
+- Agency: ${k.quante.pricing.agency} Podrobně: ${APP_ORIGIN}${AGENCY_PAGE.cs}.md
 ${footer(rt)}`
   return { id: 'quante', title: 'Quante', url: `${APP_ORIGIN}/`, md: `${APP_ORIGIN}/index.md`, markdown: md }
+}
+
+/** quantecode.com/quante/pro-agentury (English /en/for-agencies): the Agency plan (owner 2026-12-16). */
+function agencyPage(rt: AgentRuntime): AgentPage {
+  const a = quantePricing.agency
+  const o = quanteOffers
+  const url = `${APP_ORIGIN}${AGENCY_PAGE.cs}`
+  const md = `# Quante pro agentury: Agency
+
+> Měsíční tarif Quante pro agentury a studia, které staví a spravují e-shopy pro víc klientů. Součást [Quante](${APP_ORIGIN}/index.md).
+
+## Cena (USD, karta přes Stripe)
+
+- Měsíčně: ${a.monthlyUsd} USD
+- Ročně: ${o.agencyAnnualUsd} USD (${o.agencyMonthsFree} měsíce zdarma, ušetříte ${o.agencySaveUsd} USD, ${o.agencySavePct} %)
+- Objednává se v aplikaci v Billingu: ${APP_ORIGIN}/billing#agency
+
+## Co obsahuje
+
+${agencyFeatures('cs').map((f) => `- **${f.title}**: ${f.text}`).join('\n')}
+
+Fair use: ${a.fairUse}.
+
+## Kdy se nevyplatí
+
+S jedním nebo dvěma obchody vyjdou levněji kredity (ceník: ${APP_ORIGIN}/#cenik). Kalkulačka na stránce porovná měsíc s kredity a hostingem s Agency.
+${footer(rt)}`
+  return { id: 'agency', title: 'Quante pro agentury', url, md: `${url}.md`, markdown: md }
 }
 
 function modulePage(slug: string, rt: AgentRuntime): AgentPage | null {
@@ -332,6 +361,7 @@ export function agentPage(id: string, rt: AgentRuntime = RUNTIME_OFF, qboxLlms =
   if (id === 'produkty') return productsPage(rt)
   if (id.startsWith('produkt:')) return productPage(id.slice(8), rt)
   if (id === 'quante') return quantePage(rt)
+  if (id === 'agency') return agencyPage(rt)
   if (id === 'agents') return agentsPage(rt)
   if (id === 'qbox') return qboxPage(rt, qboxLlms)
   if (id === 'agent-shops') return agentShopsPage(rt)
@@ -341,7 +371,7 @@ export function agentPage(id: string, rt: AgentRuntime = RUNTIME_OFF, qboxLlms =
 
 /** Every page, in reading order. */
 export function agentPages(rt: AgentRuntime = RUNTIME_OFF, qboxLlms = ''): AgentPage[] {
-  const ids = ['agents', 'ai', 'web-eshop', 'kapsa', 'el-sklad', 'docthink', 'produkty', ...AGENT_PRODUCT_SLUGS.map((s) => `produkt:${s}`), 'quante', ...MODULE_SLUGS.map((s) => `module:${s}`), 'qbox', 'agent-shops']
+  const ids = ['agents', 'ai', 'web-eshop', 'kapsa', 'el-sklad', 'docthink', 'produkty', ...AGENT_PRODUCT_SLUGS.map((s) => `produkt:${s}`), 'quante', 'agency', ...MODULE_SLUGS.map((s) => `module:${s}`), 'qbox', 'agent-shops']
   return ids.map((id) => agentPage(id, rt, qboxLlms)).filter((p): p is AgentPage => !!p)
 }
 

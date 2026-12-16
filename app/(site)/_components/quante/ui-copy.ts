@@ -75,7 +75,12 @@ const CS = {
   hostingValue: (usd: number) => `${usd} USD ročně, první měsíc zdarma`,
   agencyValue: (usd: number, summary: string) => `${usd} USD měsíčně · ${summary}`,
   orderAgency: 'Objednat Agency',
-  pricingFine: (fair: string) => `Kredity za generování a úpravy se strhávají předem. Když se obchod nepodaří sestavit ani po pěti automatických opravách, vrátí se. Fair use u Agency: ${fair}.`,
+  pricingFine: 'Kredity za generování a úpravy se strhávají předem. Když se obchod nepodaří sestavit ani po pěti automatických opravách, vrátí se.',
+  // The one line that leads from the credit pricing to the Agency page (owner 2026-12-16).
+  agencyLine: 'Stavíte obchody pro klienty?',
+  agencyLineText: 'Agency je měsíční tarif bez kreditů pro agentury a studia.',
+  agencyLineCta: 'Pro agentury',
+  navAgency: 'Pro agentury',
   // discounts (2026-12-05) — numbers come from quante-pricing.ts
   promoTag: (pct: number) => `+${pct} % kreditů zdarma`,
   promoName: 'Vánoční akce',
@@ -168,7 +173,11 @@ const EN: UiCopy = {
   hostingValue: (usd: number) => `${usd} USD a year, first month free`,
   agencyValue: (usd: number, summary: string) => `${usd} USD a month · ${summary}`,
   orderAgency: 'Get Agency',
-  pricingFine: (fair: string) => `Credits for generation and edits are charged up front. If a store still won’t build after five automatic fixes, they come back. Agency fair use: ${fair}.`,
+  pricingFine: 'Credits for generation and edits are charged up front. If a store still won’t build after five automatic fixes, they come back.',
+  agencyLine: 'Building stores for clients?',
+  agencyLineText: 'Agency is a monthly plan without credits for agencies and studios.',
+  agencyLineCta: 'For agencies',
+  navAgency: 'For agencies',
   // discounts (2026-12-05) — numbers come from quante-pricing.ts
   promoTag: (pct: number) => `+${pct}% free credits`,
   promoName: 'Holiday offer',

@@ -2,7 +2,7 @@
 // lib/credit-packs.ts (what Stripe sells), lib/config.ts (what each action debits, hosting,
 // Agency) and lib/qads/pricing.ts (Qads). Prices are USD, as Stripe charges them.
 
-import { AGENCY_ANNUAL_USD, AGENCY_BATCH_SIZE, AGENCY_FAIR_USE, AGENCY_MONTHLY_USD, CREDIT_COSTS, HOSTING_ANNUAL_USD, HOSTING_MONTHLY_USD, QSCAN_DAILY_SCANS, USD_CZK_APPROX, annualSavingsPercent } from '@/lib/config'
+import { AGENCY_ANNUAL_USD, AGENCY_BATCH_CONCURRENCY, AGENCY_BATCH_SIZE, AGENCY_FAIR_USE, AGENCY_MONTHLY_USD, CREDIT_COSTS, HOSTING_ANNUAL_USD, HOSTING_MONTHLY_USD, QSCAN_DAILY_SCANS, USD_CZK_APPROX, annualSavingsPercent } from '@/lib/config'
 import { CREDIT_PACKS, CREDIT_PROMO, packStandardCredits, type CreditPack } from '@/lib/credit-packs'
 import { QADS_EDIT_CREDITS, QADS_GENERATOR_CREDIT_COSTS as QADS, TIKTOKER_LAUNCH, characterCredits, computeTiktokerCost } from '@/lib/qads/pricing'
 import { QADS_VOICE_CREDITS } from '@/lib/qads/voice/model'
@@ -289,7 +289,9 @@ export function moduleCostsEn(slug: ModuleSlug): { label: string; value: string 
 // voice-over, and the plans. Numbers only from the charging code.
 export interface PriceGroup { slug: ModuleSlug | 'plans'; name: string; rows: { label: string; value: string }[] }
 
-export function quantePriceTable(locale: 'cs' | 'en'): PriceGroup[] {
+/** `agency: false` leaves the Agency row out (the overview's pricing, owner 2026-12-16: Agency has
+ *  its own page); the Terms print the whole table. */
+export function quantePriceTable(locale: 'cs' | 'en', { agency = true }: { agency?: boolean } = {}): PriceGroup[] {
   const en = locale === 'en'
   const rows = (slug: ModuleSlug) => (en ? moduleCostsEn(slug) : moduleCosts(slug))
   const n = (x: number) => (en ? String(x) : String(x).replace('.', ','))
@@ -348,11 +350,11 @@ export function quantePriceTable(locale: 'cs' | 'en'): PriceGroup[] {
       rows: en
         ? [
             { label: 'Store hosting', value: `${HOSTING_MONTHLY_USD} USD a month or ${HOSTING_ANNUAL_USD} USD a year (save ${annualSavingsPercent(HOSTING_MONTHLY_USD, HOSTING_ANNUAL_USD)}%), first month free` },
-            { label: 'Agency', value: `${AGENCY_MONTHLY_USD} USD a month or ${thousandsEn(AGENCY_ANNUAL_USD)} USD a year: unlimited stores, generation, edits and Qads without credits (fair use)` },
+            ...(agency ? [{ label: 'Agency', value: `${AGENCY_MONTHLY_USD} USD a month or ${thousandsEn(AGENCY_ANNUAL_USD)} USD a year: unlimited stores, generation, edits and Qads without credits (fair use)` }] : []),
           ]
         : [
             { label: 'Hosting obchodu', value: `${n(HOSTING_MONTHLY_USD)} USD měsíčně, nebo ${HOSTING_ANNUAL_USD} USD ročně (ušetříte ${annualSavingsPercent(HOSTING_MONTHLY_USD, HOSTING_ANNUAL_USD)} %), první měsíc zdarma` },
-            { label: 'Agency', value: `${AGENCY_MONTHLY_USD} USD měsíčně, nebo ${thousandsCs(AGENCY_ANNUAL_USD)} USD ročně: neomezeně obchodů, generování, úpravy a Qads bez kreditů (fair use)` },
+            ...(agency ? [{ label: 'Agency', value: `${AGENCY_MONTHLY_USD} USD měsíčně, nebo ${thousandsCs(AGENCY_ANNUAL_USD)} USD ročně: neomezeně obchodů, generování, úpravy a Qads bez kreditů (fair use)` }] : []),
           ],
     },
   ]
@@ -360,3 +362,29 @@ export function quantePriceTable(locale: 'cs' | 'en'): PriceGroup[] {
 
 const thousandsEn = (x: number) => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 const thousandsCs = (x: number) => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')
+
+// ── The Agency page (quantecode.com/quante/pro-agentury, /en/for-agencies; owner 2026-12-16) ──
+// What Agency includes, line for line the app's list (lib/agency-plan.ts) — every line true in code
+// (__tests__/agency-plan.test.mjs). Numbers only from lib/config.ts.
+export function agencyFeatures(locale: 'cs' | 'en'): { title: string; text: string }[] {
+  const F = AGENCY_FAIR_USE
+  return locale === 'en'
+    ? [
+        { title: 'Unlimited stores', text: 'No project limit. One account for every client store.' },
+        { title: 'Batch generation', text: `Up to ${AGENCY_BATCH_SIZE} stores from one list of briefs, ${AGENCY_BATCH_CONCURRENCY} at a time.` },
+        { title: 'Generation without credits', text: `New stores cost no credits. Fair use ${F.generationsPerDay} generations a day.` },
+        { title: 'Edits without credits', text: 'Chat, visual editor and Qgent edits, image actions, insights and the agent-registry listing.' },
+        { title: 'Qads included', text: `Ad photos and videos without credits. Fair use ${F.qadsVideoSecondsPerDay} seconds of video and ${F.qadsPhotosPerDay} photos a day.` },
+        { title: 'White-label bulk export', text: `Up to ${AGENCY_BATCH_SIZE} stores in one ZIP, without Quante branding. The code is your client’s.` },
+        { title: 'Hosting included', text: 'Production hosting for every store, no per-store hosting fee.' },
+      ]
+    : [
+        { title: 'Neomezeně obchodů', text: 'Žádný limit projektů. Jeden účet pro obchody všech klientů.' },
+        { title: 'Hromadné generování', text: `Až ${AGENCY_BATCH_SIZE} obchodů z jednoho seznamu zadání, ${AGENCY_BATCH_CONCURRENCY} najednou.` },
+        { title: 'Generování bez kreditů', text: `Nové obchody nestojí kredity. Fair use ${F.generationsPerDay} generování denně.` },
+        { title: 'Úpravy bez kreditů', text: 'Úpravy v chatu, ve vizuálním editoru i od Qgentu, práce s obrázky, přehledy a zápis do registru pro AI agenty.' },
+        { title: 'Qads v ceně', text: `Reklamní fotky a videa bez kreditů. Fair use ${F.qadsVideoSecondsPerDay} sekund videa a ${F.qadsPhotosPerDay} fotek denně.` },
+        { title: 'Hromadný export bez značky', text: `Až ${AGENCY_BATCH_SIZE} obchodů v jednom ZIPu, bez značky Quante. Kód patří vašemu klientovi.` },
+        { title: 'Hosting v ceně', text: 'Ostrý hosting pro každý obchod, bez poplatku za hosting obchodu.' },
+      ]
+}
