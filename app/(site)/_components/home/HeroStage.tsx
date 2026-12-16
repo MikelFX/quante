@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useMotionAllowed } from '@ad/ui'
+import { useWebT } from '@/content/assetra/i18n/client'
 
 // The hero's sample shop: a browser with a coffee e-shop (product photos rendered in Blender), a phone with today's orders and a
 // "paid" notification. Every 3.6 s a new order arrives (design: renderVals() tick).
@@ -21,6 +22,7 @@ const BAGS = [
 const kc = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' Kč'
 
 export function HeroStage() {
+  const { t: tr } = useWebT()
   const [t, setT] = useState(0)
   const motion = useMotionAllowed()
 
@@ -46,17 +48,17 @@ export function HeroStage() {
             <div className="sh">
               <div className="sh-h">
                 <span className="sh-logo">zrno.</span>
-                <span className="sh-nav"><span>Káva</span><span>Příslušenství</span><span>O nás</span></span>
-                <span className="cart">Košík<b>{2 + (t % 3)}</b></span>
+                <span className="sh-nav"><span>{tr('Káva')}</span><span>{tr('Příslušenství')}</span><span>{tr('O nás')}</span></span>
+                <span className="cart">{tr('Košík')}<b>{2 + (t % 3)}</b></span>
               </div>
-              <div className="sh-hero"><b>Výběrová káva z malé pražírny</b><span>Nakupovat</span></div>
+              <div className="sh-hero"><b>{tr('Výběrová káva z malé pražírny')}</b><span>{tr('Nakupovat')}</span></div>
               <div className="sh-g">
                 {BAGS.map((p) => (
                   <div className="pt" key={p.n}>
                     <div className="tile"><img src={p.img} alt="" width={480} height={480} decoding="async" /></div>
-                    <b>{p.n}</b>
+                    <b>{tr(p.n)}</b>
                     <span>{p.pr}</span>
-                    <span className="add">Do košíku</span>
+                    <span className="add">{tr('Do košíku')}</span>
                   </div>
                 ))}
               </div>
@@ -64,8 +66,8 @@ export function HeroStage() {
           </div>
           <div className="ph">
             <div className="ph-s">
-              <div className="ph-t">Objednávky<small>dnes</small></div>
-              <div className="ph-k"><small>Tržby dnes</small><b>{kc(total)}</b></div>
+              <div className="ph-t">{tr('Objednávky')}<small>{tr('dnes')}</small></div>
+              <div className="ph-k"><small>{tr('Tržby dnes')}</small><b>{kc(total)}</b></div>
               {STATES.map(([st, sc], r) => {
                 const no = 2041 + t - r
                 return (
@@ -73,7 +75,7 @@ export function HeroStage() {
                     <span className="o-n">#{no}</span>
                     <span>{NAMES[no % 6]}</span>
                     <span className="o-a">{kc(AMOUNTS[no % 6])}</span>
-                    <span className={sc}>{st}</span>
+                    <span className={sc}>{tr(st)}</span>
                   </div>
                 )
               })}
@@ -81,11 +83,11 @@ export function HeroStage() {
           </div>
           <div className={'toast t' + par}>
             <i>✓</i>
-            <div><b>Objednávka #{latest} zaplacena</b><small>{kc(AMOUNTS[latest % 6])} · Comgate</small></div>
+            <div><b>{tr('Objednávka #{n} zaplacena').replace('{n}', String(latest))}</b><small>{kc(AMOUNTS[latest % 6])} · Comgate</small></div>
           </div>
-          <div className="fc f1 glass"><i /><div>Comgate<small>platba přijata</small></div></div>
-          <div className="fc f2 glass"><i /><div>Zásilkovna<small>štítek vytvořen</small></div></div>
-          <div className="fc f3 glass"><i /><div>Fakturoid<small>faktura vystavena</small></div></div>
+          <div className="fc f1 glass"><i /><div>Comgate<small>{tr('platba přijata')}</small></div></div>
+          <div className="fc f2 glass"><i /><div>Zásilkovna<small>{tr('štítek vytvořen')}</small></div></div>
+          <div className="fc f3 glass"><i /><div>Fakturoid<small>{tr('faktura vystavena')}</small></div></div>
         </div>
       </div>
     </div>

@@ -1,8 +1,9 @@
 import { Button, Card, CheckList, InView, Pill, SectionLabel, SectionTitle, Sub, Timeline, delay } from '@ad/ui'
 import { company } from '@/content/assetra/site'
-import { docThink, docThinkScreen } from '@/content/assetra/docthink'
+import { docThink as DOCTHINK_RAW, docThinkScreen } from '@/content/assetra/docthink'
 import { Phone } from '../ai/sections'
 import { ProductClose } from '../products/sections'
+import { L, t, tf } from '@/content/assetra/i18n'
 
 // /docthink: DocThink, our AI contract check (content/assetra/docthink.ts). A product of AssetraDigital
 // outside Quante, so this page lives on the website like /kapsa and /el-sklad, with the same building
@@ -10,15 +11,16 @@ import { ProductClose } from '../products/sections'
 // "similar for your company" card leads to the contact form. Screens are the real app, dark theme only
 // (that is how the app looks by default), so they stay dark in the website's light theme too.
 
-const appHost = docThink.appUrl.replace(/^https?:\/\//, '')
+const appHost = DOCTHINK_RAW.appUrl.replace(/^https?:\/\//, '')
 
 export function DocThinkHero() {
+  const docThink = L(DOCTHINK_RAW)
   return (
     <InView className="sec mod-top" initial>
       <div className="w">
         <div className="sh2">
           <div>
-            <Pill badge={docThink.statusLabel}>{docThink.hero.tag}</Pill>
+            <Pill badge={t(docThink.statusLabel)}>{docThink.hero.tag}</Pill>
             <SectionTitle as="h1">{docThink.name}</SectionTitle>
             <Sub>{docThink.hero.promise}</Sub>
             <p className="lead rv" style={delay(0.15)}>{docThink.hero.lead}</p>
@@ -31,7 +33,7 @@ export function DocThinkHero() {
           {/* the app itself stands on the pane: the three screens of the homepage showcase */}
           <div className="br-stage mod-stage rv" style={delay(0.15)}>
             {docThink.showcase.stage.map((id, i) => {
-              const p = docThinkScreen(id)
+              const p = L(docThinkScreen(id))
               return <Phone key={id} src={p.src} alt={`DocThink: ${p.title}. ${p.text}`} className={['l', 'c', 'r'][i]} />
             })}
           </div>
@@ -42,6 +44,7 @@ export function DocThinkHero() {
 }
 
 export function DocThinkSteps() {
+  const docThink = L(DOCTHINK_RAW)
   return (
     <InView className="sec" id={docThink.hero.secondaryCta.target}>
       <div className="w">
@@ -57,13 +60,14 @@ export function DocThinkSteps() {
             </li>
           ))}
         </ul>
-        <p className="fine mod-note rv">{docThink.showcase.example}, skutečné obrazovky aplikace.</p>
+        <p className="fine mod-note rv">{docThink.showcase.example}, {t('skutečné obrazovky aplikace.')}</p>
       </div>
     </InView>
   )
 }
 
 export function DocThinkFeatures() {
+  const docThink = L(DOCTHINK_RAW)
   return (
     <InView className="sec" id="co-umi">
       <div className="w">
@@ -84,18 +88,19 @@ export function DocThinkFeatures() {
 }
 
 export function DocThinkFacts() {
+  const docThink = L(DOCTHINK_RAW)
   return (
     <InView className="sec" id="stav">
       <div className="w">
         <SectionLabel num="04">{docThink.facts.label}</SectionLabel>
         <SectionTitle>{docThink.facts.title}</SectionTitle>
         <ul className="plist">
-          <li><span className="n">Stav</span><i /><b>{docThink.statusLabel}</b></li>
-          <li><span className="n">Aplikace</span><i /><b><a href={docThink.appUrl}>{appHost}</a></b></li>
-          <li><span className="n">Zařízení</span><i /><b>Mobil, tablet, počítač</b></li>
-          <li><span className="n">Cena</span><i /><b>{docThink.facts.price}</b></li>
+          <li><span className="n">{t('Stav')}</span><i /><b>{t(docThink.statusLabel)}</b></li>
+          <li><span className="n">{t('Aplikace')}</span><i /><b><a href={docThink.appUrl}>{appHost}</a></b></li>
+          <li><span className="n">{t('Zařízení')}</span><i /><b>{t('Mobil, tablet, počítač')}</b></li>
+          <li><span className="n">{t('Cena')}</span><i /><b>{docThink.facts.price}</b></li>
         </ul>
-        <p className="fine">{docThink.facts.note} {docThink.name} je produkt {company.name}.</p>
+        <p className="fine">{docThink.facts.note} {tf('{name} je produkt {company}', { name: docThink.name, company: company.name })}.</p>
       </div>
     </InView>
   )

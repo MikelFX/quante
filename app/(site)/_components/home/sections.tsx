@@ -3,16 +3,22 @@ import {
   BinaryStrip, Button, Card, CharHeading, CheckList, InView, ParticleZone, Pill, SectionLabel, SectionTitle,
   StackCards, Sub, Tapes, Timeline, Todo, delay,
 } from '@ad/ui'
-import { contact, contactSection, contract, cta, hero, paths, services, steps } from '@/content/assetra/site'
-import { modules, quanteIntro } from '@/content/assetra/modules'
+import * as SITE from '@/content/assetra/site'
+import { modulesFor, quanteIntroFor } from '@/content/assetra/modules'
+import { L, t, tf } from '@/content/assetra/i18n'
+import { webLang } from '@/lib/web-lang'
 import { ModuleCard } from '../quante/ModuleCard'
 import { HeroStage } from './HeroStage'
 import { LeadForm } from './LeadForm'
 import { Pricing } from './Pricing'
 
-// Homepage sections, markup 1:1 with design/assetradigital-design-v2.dc.html.
+// Homepage sections, markup 1:1 with design/assetradigital-design-v2.dc.html. Words in the page's
+// language (content/assetra/i18n).
+
+const c = () => L({ ...SITE })
 
 export function Hero() {
+  const { hero, cta } = c()
   return (
     <InView className="hero" id="uvod" initial>
       <div className="hgrid" aria-hidden="true" />
@@ -32,9 +38,9 @@ export function Hero() {
         <ParticleZone className="orb rv" style={delay(0.2)} shapes={['@logo', '@sphere', '@torus', '@cube']} />
       </div>
       <HeroStage />
-      <BinaryStrip text="ASSETRA DIGITAL/WEB/E-SHOP/0 KC PREDEM/" />
+      <BinaryStrip text={t('ASSETRA DIGITAL/WEB/E-SHOP/0 KC PREDEM/')} />
       <Tapes
-        label={'Napojení: ' + hero.integrations.map((i) => i.n).join(', ')}
+        label={tf('Napojení: {list}', { list: hero.integrations.map((i) => i.n).join(', ') })}
         words={hero.tapeWords}
         items={hero.integrations}
       />
@@ -44,8 +50,9 @@ export function Hero() {
 
 /** The two ways in, side by side (not in the design file; built from its own components). */
 export function Paths() {
+  const { paths } = c()
   return (
-    <InView className="paths-sec" aria-label="Dvě cesty">
+    <InView className="paths-sec" aria-label={t('Dvě cesty')}>
       <div className="w paths">
         {paths.map((p, i) => (
           <Card key={p.kicker} reveal delaySec={0.1 * (i + 1)} className="path">
@@ -76,7 +83,7 @@ function Still({ img }: { img: { src: string; alt: string; w: number; h: number 
         loading="lazy"
         decoding="async"
       />
-      <figcaption>Ilustrační ukázka · vymyšlená firma</figcaption>
+      <figcaption>{t('Ilustrační ukázka · vymyšlená firma')}</figcaption>
     </figure>
   )
 }
@@ -106,24 +113,24 @@ function CareBoard() {
   return (
     <div className="svx-care">
       <div className="svx-care-h">
-        <small>Ukázka přehledu správy</small>
-        <div className="live"><i />Web je online</div>
+        <small>{t('Ukázka přehledu správy')}</small>
+        <div className="live"><i />{t('Web je online')}</div>
       </div>
       <div className="svx-care-up">
-        <small>Dostupnost, posledních 30 dní</small>
+        <small>{t('Dostupnost, posledních 30 dní')}</small>
         <div className="bars" aria-hidden="true">{BARS.map((i) => <i key={i} style={{ animationDelay: i * 30 + 'ms' }} />)}</div>
       </div>
       <ul className="svx-care-k">
-        <li><small>Záloha</small><b>dnes 03:00</b></li>
-        <li><small>Certifikát SSL</small><b>platný</b></li>
-        <li><small>Aktualizace</small><b>aktuální</b></li>
+        <li><small>{t('Záloha')}</small><b>{t('dnes 03:00')}</b></li>
+        <li><small>{t('Certifikát SSL')}</small><b>{t('platný')}</b></li>
+        <li><small>{t('Aktualizace')}</small><b>{t('aktuální')}</b></li>
       </ul>
       <div className="svx-care-r">
-        <small>Vaše požadavky</small>
+        <small>{t('Vaše požadavky')}</small>
         <ul className="chk">
-          <li>Nová fotka na úvodní stránce<b>✓ hotovo</b></li>
-          <li>Úprava otevírací doby<b>✓ hotovo</b></li>
-          <li>Nový produkt v katalogu<b>v práci</b></li>
+          <li>{t('Nová fotka na úvodní stránce')}<b>{t('✓ hotovo')}</b></li>
+          <li>{t('Úprava otevírací doby')}<b>{t('✓ hotovo')}</b></li>
+          <li>{t('Nový produkt v katalogu')}<b>{t('v práci')}</b></li>
         </ul>
       </div>
     </div>
@@ -131,6 +138,7 @@ function CareBoard() {
 }
 
 export function Services() {
+  const { services } = c()
   const [web, shop, care] = services.items
   const visual = {
     [web.id]: <Still img={web.img!} />,
@@ -157,7 +165,7 @@ export function Services() {
                   {s.features.map((f) => <li key={f.b}><b>{f.b}</b><span>{f.t}</span></li>)}
                 </ul>
                 <div className="svx-g">
-                  <small>Co dostanete</small>
+                  <small>{t('Co dostanete')}</small>
                   <ul>{s.get.map((g) => <li key={g}>{g}</li>)}</ul>
                 </div>
               </div>
@@ -171,6 +179,7 @@ export function Services() {
 }
 
 export function Contract() {
+  const { contract } = c()
   return (
     <InView className="sec" id="smlouva">
       <div className="w">
@@ -192,13 +201,14 @@ export function PricingSection() {
   return (
     <InView className="sec" id="cenik">
       <div className="w">
-        <Pricing />
+        <Pricing pricing={L(SITE.pricing)} />
       </div>
     </InView>
   )
 }
 
 export function Process() {
+  const { steps } = c()
   return (
     <InView className="sec" id="postup">
       <div className="w">
@@ -216,6 +226,8 @@ export function Process() {
 }
 
 export function Quante() {
+  const lang = webLang()
+  const quanteIntro = quanteIntroFor(lang)
   return (
     <InView className="sec" id="quante">
       <div className="w">
@@ -228,7 +240,7 @@ export function Quante() {
           <ParticleZone shapes={['Q', 'ADS', 'AGENT']} />
         </div>
         <div className="prods">
-          {modules.map((m, i) => <ModuleCard key={m.slug} m={m} i={i} />)}
+          {modulesFor(lang).map((m, i) => <ModuleCard key={m.slug} m={m} i={i} locale={lang} />)}
         </div>
       </div>
     </InView>
@@ -236,6 +248,7 @@ export function Quante() {
 }
 
 export function Contact({ num = '06' }: { num?: string }) {
+  const { contact, contactSection } = c()
   return (
     <InView className="sec" id="kontakt">
       <div className="w ct">
@@ -243,15 +256,15 @@ export function Contact({ num = '06' }: { num?: string }) {
           <SectionLabel num={num}>{contactSection.label}</SectionLabel>
           <h2 className="big ttl">{contactSection.title[0]} <em>{contactSection.title[1]}</em></h2>
           <p className="sub rv" style={delay(0.15)}>
-            Konzultace je zdarma. Ozveme se do {contact.responseTime ?? <Todo>[doba]</Todo>}.
+            {t('Konzultace je zdarma. Ozveme se do')} {contact.responseTime ?? <Todo>[doba]</Todo>}.
           </p>
           <dl className="cl rv" style={delay(0.25)}>
-            <div className="glass"><dt>Telefon</dt><dd>{contact.phone ? <a href={'tel:' + contact.phone.replace(/\s+/g, '')}>{contact.phone}</a> : <Todo>[telefon]</Todo>}</dd></div>
+            <div className="glass"><dt>{t('Telefon')}</dt><dd>{contact.phone ? <a href={'tel:' + contact.phone.replace(/\s+/g, '')}>{contact.phone}</a> : <Todo>[telefon]</Todo>}</dd></div>
             <div className="glass"><dt>E-mail</dt><dd>{contact.email ? <a href={'mailto:' + contact.email}>{contact.email}</a> : <Todo>[e-mail]</Todo>}</dd></div>
           </dl>
           <ParticleZone className="pz-l" shapes={['@', 'AHOJ']} />
         </div>
-        <LeadForm />
+        <LeadForm needs={SITE.contactSection.needs.map((v) => ({ value: v, label: t(v) }))} />
       </div>
     </InView>
   )

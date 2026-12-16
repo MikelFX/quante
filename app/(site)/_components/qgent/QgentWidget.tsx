@@ -1,7 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { useRouter } from 'next/navigation'
+import { usePublicPathname as usePathname } from '@/components/usePublicPathname'
+import { useWebT } from '@/content/assetra/i18n/client'
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { AdMark, ParticleZone, useMotionAllowed } from '@ad/ui'
 import { QGENT_QUICK_PROMPTS } from '@/content/assetra/qgent'
@@ -38,6 +40,7 @@ const narrow = () => window.matchMedia('(max-width: 640px)').matches
 const plain = (t: string) => t.split('**').join('').split('__').join('')
 
 export function QgentWidget() {
+  const { lang, t } = useWebT()
   const router = useRouter()
   const pathname = usePathname()
   const motion = useMotionAllowed()
@@ -170,12 +173,12 @@ export function QgentWidget() {
       const res = await fetch('/api/qgent/public', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionId: session.current, page: path.current, messages: history }),
+        body: JSON.stringify({ sessionId: session.current, page: path.current, messages: history, lang }),
         signal: ctrl.signal,
       })
       if (!res.ok || !res.body) {
         const data = (await res.json().catch(() => ({}))) as { error?: string }
-        throw new Error(data.error || FALLBACK)
+        throw new Error(t(data.error || FALLBACK))
       }
       const reader = res.body.getReader()
       const dec = new TextDecoder()
@@ -205,13 +208,13 @@ export function QgentWidget() {
             if (a.type === 'navigate') goTo(a.page, a.anchor)
             else if (a.type === 'openPage') goTo(a.path)
           } else if (ev.type === 'error') {
-            failed = ev.message || FALLBACK
+            failed = t(ev.message || FALLBACK)
           }
         }
       }
     } catch (err) {
       if (ctrl.signal.aborted) return
-      failed = err instanceof Error && err.message ? err.message : FALLBACK
+      failed = err instanceof Error && err.message ? err.message : t(FALLBACK)
     } finally {
       if (abort.current === ctrl) abort.current = null
       setBusy(false)
@@ -263,7 +266,7 @@ export function QgentWidget() {
     <div className="qg">
       <button ref={fab} type="button" className="qg-fab glass" aria-expanded={open} aria-controls="qg-panel" hidden={open} onClick={openPanel}>
         <AdMark className="mark qg-mark" />
-        <span>Zeptat se</span>
+        <span>{t('Zeptat se')}</span>
       </button>
 
       {open && (
@@ -271,13 +274,13 @@ export function QgentWidget() {
           <header className="qg-head">
             <div className="qg-top">
               <ParticleZone className="qg-pz" floating shapes={busy ? ['AGENT'] : ['@logo']} />
-              <button type="button" className="ib qg-x" aria-label="Zavřít asistenta" onClick={close}>
+              <button type="button" className="ib qg-x" aria-label={t('Zavřít asistenta')} onClick={close}>
                 <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
               </button>
             </div>
             <div className="qg-ttl">
               <h2 id="qg-title">Qgent</h2>
-              <p>Asistent AssetraDigital. Odpovídá z obsahu webu.</p>
+              <p>{t('Asistent AssetraDigital. Odpovídá z obsahu webu.')}</p>
             </div>
           </header>
 
@@ -285,13 +288,13 @@ export function QgentWidget() {
             {!items.length && (
               <div className="qg-b a">
                 <small>Qgent</small>
-                Dobrý den. Poradím s weby a e-shopy od AssetraDigital i s Quante. Na co se chcete zeptat?
+                {t('Dobrý den. Poradím s weby a e-shopy od AssetraDigital i s Quante. Na co se chcete zeptat?')}
               </div>
             )}
             {items.map((it) =>
               it.role === 'user' ? (
                 <div key={it.id} className="qg-b u">
-                  <span className="vh">Vy: </span>
+                  <span className="vh">{t('Vy:')} </span>
                   {it.text}
                 </div>
               ) : (
@@ -301,7 +304,7 @@ export function QgentWidget() {
                     <span className="qg-dots" aria-hidden="true"><i /><i /><i /></span>
                   ) : null}
                   {it.error && (
-                    <Link className="qg-link" href="/#kontakt" onClick={() => narrow() && close()}>Formulář poptávky</Link>
+                    <Link className="qg-link" href="/#kontakt" onClick={() => narrow() && close()}>{t('Formulář poptávky')}</Link>
                   )}
                   {it.actions.map((a, i) =>
                     a.type === 'prefillLead' ? (
@@ -318,39 +321,39 @@ export function QgentWidget() {
             )}
           </div>
           <p className="vh" aria-live="polite">{announce}</p>
-          {busy && <p className="vh" role="status">Qgent píše odpověď</p>}
+          {busy && <p className="vh" role="status">{t('Qgent píše odpověď')}</p>}
 
           {!items.length && (
-            <div className="qg-chips" role="group" aria-label="Časté otázky">
+            <div className="qg-chips" role="group" aria-label={t('Časté otázky')}>
               {QGENT_QUICK_PROMPTS.map((q) => (
-                <button key={q} type="button" onClick={() => void send(q)} disabled={busy}>{q}</button>
+                <button key={q} type="button" onClick={() => void send(t(q))} disabled={busy}>{t(q)}</button>
               ))}
             </div>
           )}
 
           <form className="qg-in" onSubmit={submit}>
-            <label className="vh" htmlFor="qg-field">Zpráva pro asistenta Qgent</label>
+            <label className="vh" htmlFor="qg-field">{t('Zpráva pro asistenta Qgent')}</label>
             <textarea
               ref={field}
               id="qg-field"
               rows={Math.min(4, Math.max(1, input.split('\n').length))}
               maxLength={MAX_INPUT}
-              placeholder="Napište dotaz…"
+              placeholder={t('Napište dotaz…')}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={onFieldKey}
             />
-            <button type="submit" className="qg-send" disabled={busy || !input.trim()} aria-label="Odeslat zprávu">
+            <button type="submit" className="qg-send" disabled={busy || !input.trim()} aria-label={t('Odeslat zprávu')}>
               <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </button>
           </form>
           <p className="qg-fine">
-            Odpovídá AI, může se splést. Konverzaci uchováme 30 dní bez e-mailů a telefonů.{' '}
-            <Link href="/ochrana-osobnich-udaju">Ochrana osobních údajů</Link>
+            {t('Odpovídá AI, může se splést. Konverzaci uchováme 30 dní bez e-mailů a telefonů.')}{' '}
+            <Link href="/ochrana-osobnich-udaju">{t('Ochrana osobních údajů')}</Link>
             {items.length > 0 && (
               <>
                 {' · '}
-                <button type="button" className="qg-reset" onClick={restart}>Začít znovu</button>
+                <button type="button" className="qg-reset" onClick={restart}>{t('Začít znovu')}</button>
               </>
             )}
           </p>
@@ -361,14 +364,15 @@ export function QgentWidget() {
 }
 
 function PrefillOffer({ action, state, onAnswer }: { action: Extract<QgentAction, { type: 'prefillLead' }>; state: Offer; onAnswer: (ok: boolean) => void }) {
+  const { t } = useWebT()
   const rows = [
-    ['Jméno', action.jmeno],
-    ['Kontakt', action.kontakt],
-    ['Potřebujete', action.potreba],
+    [t('Jméno'), action.jmeno],
+    [t('Kontakt'), action.kontakt],
+    [t('Potřebujete'), action.potreba && t(action.potreba)],
   ].filter(([, v]) => v)
   return (
     <div className="qg-offer">
-      <p className="qg-offer-q">Předvyplnit formulář poptávky?</p>
+      <p className="qg-offer-q">{t('Předvyplnit formulář poptávky?')}</p>
       {rows.length > 0 && (
         <dl>
           {rows.map(([k, v]) => (
@@ -379,16 +383,16 @@ function PrefillOffer({ action, state, onAnswer }: { action: Extract<QgentAction
       {state === 'offered' ? (
         <>
           <div className="qg-acts">
-            <button type="button" className="ok" onClick={() => onAnswer(true)}>Vyplnit formulář</button>
-            <button type="button" onClick={() => onAnswer(false)}>Ne, díky</button>
+            <button type="button" className="ok" onClick={() => onAnswer(true)}>{t('Vyplnit formulář')}</button>
+            <button type="button" onClick={() => onAnswer(false)}>{t('Ne, díky')}</button>
           </div>
           <p className="qg-offer-n">
-            Formulář jen vyplníme, odešlete ho sami. Údaje použijeme jen k odpovědi na poptávku.{' '}
-            <Link href="/ochrana-osobnich-udaju">Ochrana osobních údajů</Link>
+            {t('Formulář jen vyplníme, odešlete ho sami. Údaje použijeme jen k odpovědi na poptávku.')}{' '}
+            <Link href="/ochrana-osobnich-udaju">{t('Ochrana osobních údajů')}</Link>
           </p>
         </>
       ) : (
-        <p className="qg-offer-n">{state === 'filled' ? 'Formulář je vyplněný. Zkontrolujte ho a odešlete.' : 'Dobře, nic nevyplňuji.'}</p>
+        <p className="qg-offer-n">{t(state === 'filled' ? 'Formulář je vyplněný. Zkontrolujte ho a odešlete.' : 'Dobře, nic nevyplňuji.')}</p>
       )}
     </div>
   )

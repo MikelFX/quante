@@ -3,14 +3,14 @@
 // e-shopu, které rovnou spustí sken zdarma a pošle člověka do produktu“). The AssetraDigital website
 // has no floating offer at all: only the Qgent assistant's „Zeptat se“ button floats there.
 //
-// Pure rules: where it shows, its copy (cs/en), the address check and the hand-off to /qscan.
+// Pure rules: where it shows, its copy (cs/en/de/ru), the address check and the hand-off to /qscan.
 // The hand-off goes through sessionStorage, never the address bar: a link can only fill the field on
 // /qscan (?url=), it can never start a scan or tick the rights box for someone.
 // Component: app/(site)/_components/qscan-offer/QscanOffer.tsx. Tested in __tests__/qscan-offer.test.mjs.
 
 import { normalizeScanUrl } from '../qscan/net.ts'
 
-export type OfferLang = 'cs' | 'en'
+export type OfferLang = 'cs' | 'en' | 'de' | 'ru'
 
 /** localStorage: 'closed' once the visitor closed it with × (it never comes back by itself). */
 export const QSCAN_OFFER_SEEN_KEY = 'q:qscan-offer:v1'
@@ -25,9 +25,11 @@ export const QSCAN_OFFER_SCROLL = 0.75
 /** …and not sooner than this after arrival. */
 export const QSCAN_OFFER_DELAY_MS = 1600
 
-/** Only the Quante product pages carry it — never the AssetraDigital website (owner 2026-12-16). */
-export function offerLang(pathname: string): OfferLang {
-  return pathname === '/en' || pathname.startsWith('/en/') ? 'en' : 'cs'
+/** The bar speaks the page's language (`<html lang>`, set from ?lang= / the q_lang cookie before
+ *  paint, owner 2026-12-16: one address, the visitor picks cs / en / de / ru); anything else is Czech. */
+export function offerLang(htmlLang: string | null | undefined): OfferLang {
+  const l = (htmlLang ?? '').slice(0, 2).toLowerCase()
+  return l === 'en' || l === 'de' || l === 'ru' ? l : 'cs'
 }
 
 /** The address as Qscan will read it, or null when it is not a public web address. */
@@ -88,5 +90,37 @@ export const OFFER_COPY = {
     fold: 'Hide',
     errUrl: 'Please type your store’s address, e.g. yourstore.com.',
     errRights: 'Please confirm the store is yours or that you may use its content.',
+  },
+  de: {
+    region: 'Qscan: kostloser Shop-Scan',
+    kicker: 'Qscan · kostenlos',
+    title: 'Wie könnte Ihr Shop aussehen?',
+    lead: 'Qscan liest Produkte, Fotos und Texte Ihres Shops. Daraus bauen Sie in Quante einen neuen Shop.',
+    label: 'Adresse Ihres Shops',
+    placeholder: 'ihr-shop.de',
+    go: 'Kostenlos scannen',
+    goShort: 'Scannen',
+    rights: 'Der Shop gehört mir, oder ich darf seine Inhalte verwenden.',
+    note: 'Der Scan ist kostenlos. Ein neuer Shop kostet erst nach dem Scan, wenn Sie ihn möchten.',
+    close: 'Schließen',
+    fold: 'Ausblenden',
+    errUrl: 'Bitte geben Sie die Adresse Ihres Shops ein, z. B. ihr-shop.de.',
+    errRights: 'Bitte bestätigen Sie, dass der Shop Ihnen gehört oder Sie seine Inhalte verwenden dürfen.',
+  },
+  ru: {
+    region: 'Qscan: бесплатное сканирование магазина',
+    kicker: 'Qscan · бесплатно',
+    title: 'Каким мог бы быть ваш магазин?',
+    lead: 'Qscan прочитает товары, фото и тексты вашего магазина. Из них вы соберёте в Quante новый магазин.',
+    label: 'Адрес вашего магазина',
+    placeholder: 'vash-magazin.ru',
+    go: 'Сканировать бесплатно',
+    goShort: 'Сканировать',
+    rights: 'Магазин мой, или я вправе использовать его содержимое.',
+    note: 'Сканирование бесплатно. Новый магазин стоит денег только после сканирования, если вы его захотите.',
+    close: 'Закрыть',
+    fold: 'Скрыть',
+    errUrl: 'Укажите, пожалуйста, адрес магазина, например vash-magazin.ru.',
+    errRights: 'Подтвердите, пожалуйста, что магазин ваш или что вы вправе использовать его содержимое.',
   },
 } as const

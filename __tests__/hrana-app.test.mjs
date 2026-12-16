@@ -94,7 +94,7 @@ test('part 2 (owner: „Projdi úplně všechny stránky“): /qscan, /qgent, /q
     const c = read(f)
     assert.match(c, new RegExp('<div className="ad hr qz-root">\\n\\s*<div className="ad-q hq qnt-public qp-dark qz ' + cls + '"'), f)
     assert.match(c, /<HranaLight \/>/, f)
-    assert.match(c, /<QuanteTopNav locale=\{locale\} \/>/, f)
+    assert.match(c, /<QuanteTopNav locale=\{(?:locale|navLang)\} \/>/, f)
     assert.ok(at(c, "import '@ad/ui/styles/hrana.css'") < at(c, "import '@ad/ui/styles/hrana-app.css'"), f)
     assert.doesNotMatch(c, /PublicNav/, f)
   }

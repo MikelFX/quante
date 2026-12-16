@@ -1,5 +1,5 @@
 import { cookies, headers } from 'next/headers'
-import { LANG_COOKIE, pickLang } from '@/lib/quante-lang'
+import { LANG_COOKIE, pickSiteLang, toQuanteLang } from '@/lib/quante-lang'
 import { QgentSwarmClient } from './QgentSwarmClient'
 import { buildMetadata } from '@/lib/seo'
 
@@ -10,12 +10,16 @@ export const metadata = buildMetadata({
   path: '/qgent',
 })
 
-export default async function QgentPage() {
-  return <QgentSwarmClient locale={await pageLocale()} />
+type Search = Promise<Record<string, string | string[] | undefined>>
+
+export default async function QgentPage({ searchParams }: { searchParams: Search }) {
+  return <QgentSwarmClient {...await pageLocale(await searchParams)} />
 }
 
 /** The visitor's Quante language (lib/quante-lang.ts) for the shared Quante header. */
-async function pageLocale() {
+async function pageLocale(q: Record<string, string | string[] | undefined>) {
   const [jar, head] = await Promise.all([cookies(), headers()])
-  return pickLang({ cookie: jar.get(LANG_COOKIE)?.value, acceptLanguage: head.get('accept-language') })
+  const navLang = pickSiteLang({ query: Array.isArray(q.lang) ? q.lang[0] : q.lang, cookie: jar.get(LANG_COOKIE)?.value, acceptLanguage: head.get('accept-language') })
+  // The header, offer strip and footer speak all four languages; the tool itself cs / en (de, ru → en).
+  return { navLang, locale: toQuanteLang(navLang) }
 }

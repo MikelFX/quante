@@ -30,7 +30,7 @@ const FILES = [
   'content/assetra/el-sklad-studie.ts',
   'app/(site)/_components/el-sklad/study.tsx',
   'app/(site)/_components/el-sklad/study-parts.tsx',
-  'app/(site)/(web)/el-sklad/pripadova-studie/page.tsx',
+  'app/(site)/(web)/l/[lang]/el-sklad/pripadova-studie/page.tsx',
 ]
 
 test('the customer is never named: not in the copy, the code, the agent page or a picture name', () => {

@@ -39,17 +39,51 @@ export const freeCredits = {
   reviewCost: CREDIT_COSTS.qgent_swarm,
 } as const
 
+import { ruCredits, ruPlural } from './site-lang'
+export { ruPlural }
+
 export type FreeGoal = 'new' | 'scan' | 'ads' | 'qgent'
-export type FreeLocale = 'cs' | 'en'
+export type FreeLocale = 'cs' | 'en' | 'de' | 'ru'
 
 const kr = (n: number) => (n === 1 ? '1 kredit' : n >= 2 && n <= 4 ? `${n} kredity` : `${n} kreditů`)
 const cr = (n: number) => (n === 1 ? '1 credit' : `${n} credits`)
 const upravy = (n: number) => (n === 1 ? '1 úprava' : n >= 2 && n <= 4 ? `${n} úpravy` : `${n} úprav`)
 const fotek = (n: number) => (n === 1 ? '1 fotka' : n >= 2 && n <= 4 ? `${n} fotky` : `${n} fotek`)
 
+const ruCr = ruCredits
+const deCr = (n: number) => (n === 1 ? '1 Credit' : `${n} Credits`)
+
 /** One line for a goal card: what the free credits buy there. */
 export function freeNote(goal: FreeGoal, locale: FreeLocale, f: typeof freeCredits = freeCredits): string {
   const s = FREE_VIDEO_SECONDS
+  if (locale === 'de') {
+    switch (goal) {
+      case 'new':
+        return f.store.fits
+          ? `Ihre ${deCr(f.credits)} gratis reichen für den Shop (${f.store.cost})${f.store.edits ? ` und ${f.store.edits} ${f.store.edits === 1 ? 'Änderung' : 'Änderungen'} im Chat` : ''}.`
+          : `Ein Shop kostet ${deCr(f.store.cost)}; Sie starten mit ${f.credits} gratis.`
+      case 'scan':
+        return `Der Scan ist kostenlos. Der Aufbau des neuen Shops kostet ${f.store.cost} Ihrer ${f.credits} Gratis-Credits.`
+      case 'ads':
+        return `Ihre ${deCr(f.credits)} gratis reichen für ${f.photos} ${f.photos === 1 ? 'Werbefoto' : 'Werbefotos'}${f.preview.fits ? ` oder eine ${s}-s-Videovorschau (${f.preview.cost})` : ''}.${f.final.fits ? '' : ` Nicht für ein finales 1080p-Video: ${s} s kosten ${f.final.cost}.`}`
+      case 'qgent':
+        return `Eine Prüfung kostet ${deCr(f.reviewCost)}: Ihre ${f.credits} gratis reichen für ${f.reviews}.`
+    }
+  }
+  if (locale === 'ru') {
+    switch (goal) {
+      case 'new':
+        return f.store.fits
+          ? `Из ${f.credits} бесплатных кредитов: магазин (${f.store.cost})${f.store.edits ? ` и ${f.store.edits} ${ruPlural(f.store.edits, 'правка', 'правки', 'правок')} в чате` : ''}.`
+          : `Магазин стоит ${ruCr(f.store.cost)}, бесплатно у вас ${f.credits}.`
+      case 'scan':
+        return `Скан бесплатный. Построение нового магазина займёт ${f.store.cost} из ваших ${f.credits} бесплатных кредитов.`
+      case 'ads':
+        return `Из ${f.credits} бесплатных кредитов: ${f.photos} ${ruPlural(f.photos, 'рекламное фото', 'рекламных фото', 'рекламных фото')}${f.preview.fits ? ` или ${s}-секундное превью видео (${f.preview.cost})` : ''}.${f.final.fits ? '' : ` На финальное видео 1080p не хватит: ${s} с стоят ${f.final.cost}.`}`
+      case 'qgent':
+        return `Проверка стоит ${ruCr(f.reviewCost)}: бесплатных хватит на ${f.reviews}.`
+    }
+  }
   if (locale === 'en') {
     switch (goal) {
       case 'new':

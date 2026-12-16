@@ -2,8 +2,7 @@ import Link from 'next/link'
 import { Button, SectionLabel, SectionTitle, SlotNumber, Sub } from '@ad/ui'
 import { quanteApp, type Locale } from '@/content/assetra/modules'
 import {
-  creditsEn, czkRate, kredity, promoFirstDayCs, promoFirstDayEn, promoLastDayCs, promoLastDayEn,
-  quanteFree, quanteOffers, quantePriceTable, quantePricing, quantePricingEn,
+  creditsFor, czkRate, promoDays, quanteFree, quanteOffers, quantePriceTable, quantePricingFor,
 } from '@/content/assetra/quante-pricing'
 import { agencyHref, moduleHref } from '@/content/assetra/modules'
 import { PriceCalc } from './PriceCalc'
@@ -19,8 +18,8 @@ import { uiCopy } from './ui-copy'
  *  Discounts (2026-12-05) are real only: the permanent pack bonus, the holiday offer with its
  *  fixed end (shown only while it runs). No invented "was" prices. */
 export function QuantePricing({ num = '03', locale = 'cs' }: { num?: string; locale?: Locale }) {
-  const p = locale === 'en' ? quantePricingEn : quantePricing
-  const credits = locale === 'en' ? creditsEn : kredity
+  const p = quantePricingFor(locale)
+  const credits = creditsFor(locale)
   const t = uiCopy(locale)
   const o = quanteOffers
   const promoNow = isCreditPromoActive()
@@ -115,7 +114,7 @@ export function QuantePricing({ num = '03', locale = 'cs' }: { num?: string; loc
       <p className="fine">{t.pricingFine}</p>
       {locale === 'cs' && <p className="fine">{t.czkFine(czkRate.rate, czkRate.asOf)}</p>}
       <PromoGate initial={promoNow}>
-        <p className="fine">{locale === 'en' ? t.promoFine(promoFirstDayEn(), promoLastDayEn()) : t.promoFine(promoFirstDayCs(), promoLastDayCs())}</p>
+        <p className="fine">{t.promoFine(...promoDays(locale))}</p>
       </PromoGate>
     </>
   )

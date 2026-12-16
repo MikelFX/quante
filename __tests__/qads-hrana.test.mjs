@@ -18,7 +18,7 @@ test('/qads is a Hrana page: studio + glass root, Quante green, the Quante bar, 
   assert.ok(at("import '@ad/ui/styles/assetra.css'") < at("import '@ad/ui/styles/hrana.css'"))
   assert.ok(at("import '../(site)/site.css'") < at("import '@ad/ui/styles/hrana.css'"))
   assert.ok(at("import '@ad/ui/styles/hrana.css'") < at("import './qads-hrana.css'"))
-  for (const s of ['<HranaLight />', '<PromoBar locale={locale} initial={isCreditPromoActive()} />', '<QuanteHeader locale={locale} />', '<QuanteFooter locale={locale} />']) at(s)
+  for (const s of ['<HranaLight />', '<PromoBar locale={navLang} initial={isCreditPromoActive()} />', '<QuanteHeader locale={navLang} />', '<QuanteFooter locale={navLang} />']) at(s)
   // no mercury, no cubes on /qads
   for (const gone of ['QadsBackdrop', 'QadsGlassLight', 'LiquidStage', 'qads-liquid.css', 'data-liquid', 'SiteFooter']) assert.ok(!client.includes(gone), gone)
   assert.doesNotMatch(read('../app/qads/page.tsx'), /LIQUID_PROMISE_SCRIPT/)

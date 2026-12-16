@@ -15,7 +15,7 @@ export interface NavLink {
  * Floating glass navigation pill with a scroll-progress line (CSS scroll timeline), theme
  * switch, and a full-screen menu below 1080 px. Escape closes the menu and returns focus.
  */
-export function FloatingNav({ links, cta, homeHref = '/', actions, logo, extra, menuLead, label = 'Hlavní menu', toolsInMenu = false, toolsLabel = 'Nastavení' }: {
+export function FloatingNav({ links, cta, homeHref = '/', actions, logo, extra, menuLead, label = 'Hlavní menu', toolsInMenu = false, toolsLabel = 'Nastavení', lang = 'cs' }: {
   links: NavLink[]
   /** `variant: 'gl'` keeps the bar's call to action clear glass (the Quante pages: one accent per screen). */
   cta: { href: string; label: string; variant?: 'pri' | 'gl' }
@@ -32,6 +32,8 @@ export function FloatingNav({ links, cta, homeHref = '/', actions, logo, extra, 
    *  so the bar keeps the logo with its wordmark (the Quante pages, owner 2026-12-11). */
   toolsInMenu?: boolean
   toolsLabel?: string
+  /** The language of the theme switch's label. */
+  lang?: 'cs' | 'en' | 'de' | 'ru'
 }) {
   const [open, setOpen] = useState(false)
   const burger = useRef<HTMLButtonElement>(null)
@@ -62,7 +64,7 @@ export function FloatingNav({ links, cta, homeHref = '/', actions, logo, extra, 
         </nav>
         <Button href={cta.href} variant={cta.variant ?? 'pri'} beam={(cta.variant ?? 'pri') === 'pri'}>{cta.label}</Button>
         {actions}
-        <ThemeToggle />
+        <ThemeToggle lang={lang} />
         <button ref={burger} className="ib mb" type="button" aria-label="Menu" aria-expanded={open} aria-controls="ad-menu" onClick={() => setOpen((o) => !o)}>
           <span />
         </button>
@@ -80,7 +82,7 @@ export function FloatingNav({ links, cta, homeHref = '/', actions, logo, extra, 
         {toolsInMenu && (
           <div className="menu-tools" role="group" aria-label={toolsLabel}>
             {actions}
-            <ThemeToggle />
+            <ThemeToggle lang={lang} />
           </div>
         )}
       </div>

@@ -50,10 +50,10 @@ test('landings: /produkty/<slug>, every page file exists, the agents know the sa
     assert.equal(agentPageId(p.path, 'site'), 'produkt:' + p.slug)
   }
   for (const p of products.filter((x) => !x.landing)) {
-    assert.ok(existsSync(new URL(`app/(site)/(web)${p.path}/page.tsx`, ROOT)), `${p.slug}: own page`)
+    assert.ok(existsSync(new URL(`app/(site)/(web)/l/[lang]${p.path}/page.tsx`, ROOT)), `${p.slug}: own page`)
   }
-  assert.ok(existsSync(new URL('app/(site)/(web)/produkty/[slug]/page.tsx', ROOT)))
-  assert.ok(existsSync(new URL('app/(site)/(web)/produkty/page.tsx', ROOT)))
+  assert.ok(existsSync(new URL('app/(site)/(web)/l/[lang]/produkty/[slug]/page.tsx', ROOT)))
+  assert.ok(existsSync(new URL('app/(site)/(web)/l/[lang]/produkty/page.tsx', ROOT)))
   assert.ok(SITE_PATHS.includes('/produkty') && SITE_PATHS.includes('/produkty/:path*'), 'website host only')
   assert.equal(agentPageId('/produkty', 'site'), 'produkty')
   assert.match(read('app/sitemap.ts'), /landingProducts\(\)/)
@@ -64,7 +64,7 @@ test('the strip, the showcase cards, the menu and the footer lead to our own pag
   for (const n of aiProductNames.items) assert.ok(paths.has(n.href), `strip: ${n.name} → ${n.href}`)
   for (const b of aiBuilt.items) assert.ok(paths.has(b.href), `showcase: ${b.title} → ${b.href}`)
   for (const href of Object.values(ASSETRA_MODULE_PAGES)) assert.ok(paths.has(href))
-  assert.match(read('app/(site)/_components/SiteHeader.tsx'), /pageFor=\{ASSETRA_MODULE_PAGES\}/)
+  assert.match(read('app/(site)/_components/SiteHeader.tsx'), /pageFor(=\{|: )ASSETRA_MODULE_PAGES/)
   assert.match(read('app/(site)/_components/SiteFooter.tsx'), /ASSETRA_MODULE_PAGES\[p\.slug\]/)
   assert.match(read('app/(site)/_components/SiteHeader.tsx'), /branka/)
   assert.doesNotMatch(read('content/assetra/ai.ts'), /href: 'https:\/\/branka-site[^']*', font/, 'Branka in the strip goes to its page here')

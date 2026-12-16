@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 import { withBotId } from 'botid/next/config';
-import { APP_HOST_PATTERN, APP_ORIGIN, APP_PATHS, PLNOLET_PATHS, QUANTE_EN_PATHS, SITE_HOST_PATTERN, SITE_ORIGIN, SITE_PATHS } from './lib/domains';
+import { APP_HOST_PATTERN, APP_ORIGIN, APP_PATHS, PLNOLET_PATHS, SITE_HOST_PATTERN, SITE_ORIGIN, SITE_PATHS } from './lib/domains';
 
 // Baseline security headers for every platform response. Deliberately NO script-src
 // CSP yet: Clerk, Stripe and Supabase need an allowlist rolled out in Report-Only
@@ -33,6 +33,21 @@ function hostRedirects(paths: readonly string[], host: string, origin: string) {
     const sources = p.endsWith('/:path*') ? [p.slice(0, -'/:path*'.length), p.slice(0, -1) + '+'] : [p]
     return sources.map((source) => ({ source, has, destination: origin + source, permanent: true }))
   })
+}
+
+// quantecode.com/en(/…) → the same Quante page in English. On the app host the overview is "/", on the
+// website host it moves across, elsewhere (previews, localhost) it is /quante.
+function legacyEnRedirects() {
+  const where = [
+    { has: [{ type: 'host' as const, value: APP_HOST_PATTERN }], origin: '', home: '/' },
+    { has: [{ type: 'host' as const, value: SITE_HOST_PATTERN }], origin: APP_ORIGIN, home: '/' },
+    { has: undefined, origin: '', home: '/quante' },
+  ]
+  return where.flatMap(({ has, origin, home }) => [
+    { source: '/en', destination: `${origin}${home}?lang=en`, statusCode: 301 as const },
+    { source: '/en/for-agencies', destination: `${origin}/quante/pro-agentury?lang=en`, statusCode: 301 as const },
+    { source: '/en/:modul', destination: `${origin}/quante/:modul?lang=en`, statusCode: 301 as const },
+  ].map((r) => (has ? { ...r, has } : r)))
 }
 
 // The C2PA library's native binary (lib/qads/provenance/c2pa.ts).
@@ -72,15 +87,16 @@ const nextConfig: NextConfig = {
       // Agents (lib/agents): every page points at the machine-readable layer (RFC 8288 Link).
       { source: '/((?!api/|_next/).*)', headers: [{ key: 'Link', value: AGENT_LINK_HEADER }] },
       // The page's language for crawlers that don't run the root layout's lang script (lib/domains.ts
-      // pageLang): the website and the Quante pages are Czech, /en English.
-      ...['/', ...SITE_PATHS.filter((p) => !p.startsWith('/og')), '/quante', '/quante/:path*', ...PLNOLET_PATHS].map((source) => ({ source, headers: [{ key: 'Content-Language', value: 'cs' }] })),
-      ...QUANTE_EN_PATHS.map((source) => ({ source, headers: [{ key: 'Content-Language', value: 'en' }] })),
+      // pageLang): the design reference and Plnolet are Czech. The website and Quante pages follow the
+      // visitor's language (lib/site-lang.ts): proxy.ts sends their Content-Language with the variant.
+      ...['/design', ...PLNOLET_PATHS].map((source) => ({ source, headers: [{ key: 'Content-Language', value: 'cs' }] })),
     ]
   },
   async rewrites() {
     return {
-      // quantecode.com/ shows the Quante overview (app/(site)/(quante)/quante); the URL stays "/".
-      beforeFiles: [{ source: '/', has: [{ type: 'host', value: APP_HOST_PATTERN }], destination: '/quante' }],
+      // quantecode.com/ shows the Quante overview; the URL stays "/". proxy.ts renders it in the
+      // visitor's language (lib/site-lang.ts); this is only the Czech fallback.
+      beforeFiles: [{ source: '/', has: [{ type: 'host', value: APP_HOST_PATTERN }], destination: '/l/cs/quante' }],
       // The agent layer (lib/agents, owner 2026-11-05): same files on both hosts, served by /api/agent/*.
       afterFiles: [
         { source: '/robots.txt', destination: '/api/agent/robots' },
@@ -107,9 +123,10 @@ const nextConfig: NextConfig = {
       { source: '/quante', has: [{ type: 'host', value: SITE_HOST_PATTERN }], destination: APP_ORIGIN + '/', permanent: true },
       { source: '/quante/:path+', has: [{ type: 'host', value: SITE_HOST_PATTERN }], destination: APP_ORIGIN + '/quante/:path+', permanent: true },
       { source: '/quante', has: [{ type: 'host', value: APP_HOST_PATTERN }], destination: '/', permanent: true },
-      // The English Quante pages (quantecode.com/en, /en/<modul>) live on quantecode.com too.
-      { source: '/en', has: [{ type: 'host', value: SITE_HOST_PATTERN }], destination: APP_ORIGIN + '/en', permanent: true },
-      { source: '/en/:path+', has: [{ type: 'host', value: SITE_HOST_PATTERN }], destination: APP_ORIGIN + '/en/:path+', permanent: true },
+      // The former English Quante pages (lib/domains.ts LEGACY_EN_PATHS, until 2026-12-16): one address
+      // for every language now (lib/site-lang.ts) — the same page with ?lang=en, which also remembers
+      // English. Permanent, so links and search results move over.
+      ...legacyEnRedirects(),
       // Qads moved out of the Studio (was /project/:id/ads/...) and into a
       // standalone generator at /qads that doesn't tie to a specific project.
       // 308 (permanent, preserves method) rather than 307 so search engines +

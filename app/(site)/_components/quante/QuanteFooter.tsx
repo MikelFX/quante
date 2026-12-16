@@ -14,6 +14,8 @@ const docs = [
   { label: 'Refund', href: appHref('/refund') },
 ]
 
+const COOKIE_SETTINGS: Record<Locale, string> = { cs: 'Nastavení cookies', en: 'Cookie settings', de: 'Cookie-Einstellungen', ru: 'Настройки cookie' }
+
 /** Footer of the Quante pages (quantecode.com): every product, the app, the documents, and that
  *  Quante is a product of AssetraDigital (company data from content/assetra/site.ts). */
 export function QuanteFooter({ locale = 'cs' }: { locale?: Locale }) {
@@ -52,7 +54,7 @@ export function QuanteFooter({ locale = 'cs' }: { locale?: Locale }) {
           <nav className="ftl" aria-labelledby="ft-dokumenty">
             <p className="ftk" id="ft-dokumenty">{t.footerDocs}</p>
             {docs.map((d) => <a key={d.href} href={d.href}>{d.label}</a>)}
-            <ConsentSettingsLink label={locale === 'cs' ? 'Nastavení cookies' : 'Cookie settings'} />
+            <ConsentSettingsLink label={COOKIE_SETTINGS[locale]} />
           </nav>
         </div>
       </div>

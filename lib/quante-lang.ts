@@ -6,13 +6,17 @@
 // shared Quante header on /qads, /qscan, /qgent) read it, so the language holds through sign-up:
 // Clerk's sign-up runs on the same host and leaves the cookie alone. Pure: no I/O.
 
+import { isSiteLang, type SiteLang } from './site-lang'
+
 export type QuanteLang = 'cs' | 'en'
 
 export const LANG_COOKIE = 'q_lang'
 /** A year: the choice stays until the visitor switches. */
 export const LANG_COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 
-export const asLang = (v: unknown): QuanteLang | null => (v === 'cs' || v === 'en' ? v : null)
+/** cs / en; German and Russian (the website's languages since 2026-12-16, lib/site-lang.ts) read the
+ *  app pages in English until those pages are translated too. */
+export const asLang = (v: unknown): QuanteLang | null => (v === 'cs' || v === 'en' ? v : v === 'de' || v === 'ru' ? 'en' : null)
 
 /**
  * The language for an app page: `?lang=` in the address, then the cookie, then the browser's
@@ -25,6 +29,24 @@ export function pickLang({ query, cookie, acceptLanguage }: { query?: unknown; c
   if (c) return c
   const first = (acceptLanguage ?? '').split(',')[0]?.trim().toLowerCase() ?? ''
   return /^(cs|sk)\b/.test(first) ? 'cs' : 'en'
+}
+
+/** All four languages (lib/site-lang.ts) for the app pages that are translated into all of them:
+ *  /start, the shared Quante header on the tool pages, the consent bar and the announcement bar
+ *  (2026-12-16). Same order as pickLang; the browser's language only ever picks Czech. */
+export function pickSiteLang({ query, cookie, acceptLanguage }: { query?: unknown; cookie?: unknown; acceptLanguage?: string | null }): SiteLang {
+  if (isSiteLang(query)) return query
+  if (isSiteLang(cookie)) return cookie
+  return pickLang({ acceptLanguage })
+}
+
+/** A four-language choice for a page that speaks only Czech and English (German, Russian → English). */
+export const toQuanteLang = (l: SiteLang): QuanteLang => (l === 'cs' ? 'cs' : 'en')
+
+/** The remembered language with German and Russian kept (null when none). */
+export function siteLangFromCookie(cookie: string): SiteLang | null {
+  const m = /(?:^|;\s*)q_lang=(cs|en|de|ru)(?:;|$)/.exec(cookie)
+  return m ? (m[1] as SiteLang) : null
 }
 
 /** The cookie as a `document.cookie` assignment (client side). */
@@ -45,6 +67,6 @@ export function isToolPath(pathname: string): boolean {
 
 /** The remembered language out of a Cookie header / document.cookie, or null. */
 export function langFromCookie(cookie: string): QuanteLang | null {
-  const m = /(?:^|;\s*)q_lang=(cs|en)(?:;|$)/.exec(cookie)
-  return m ? (m[1] as QuanteLang) : null
+  const m = /(?:^|;\s*)q_lang=(cs|en|de|ru)(?:;|$)/.exec(cookie)
+  return m ? asLang(m[1]) : null
 }

@@ -2,7 +2,8 @@
 
 import Image from 'next/image'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { elSklad } from '@/content/assetra/el-sklad'
+import type { ElSkladStep } from '@/content/assetra/el-sklad'
+import { useWebT } from '@/content/assetra/i18n/client'
 
 // The phone tour on /el-sklad (owner, 2026-12-03: "uděláno na mobile jako prohlídka"): one real screen
 // of the app per step, in a phone, with the steps beside it (below it on phones). It moves on by itself
@@ -12,12 +13,12 @@ import { elSklad } from '@/content/assetra/el-sklad'
 // website's theme (.br-dk / .br-lt in site.css).
 
 const STEP_MS = 5200
-const steps = elSklad.tour.steps
-
 const still = () =>
   document.documentElement.dataset.motion === 'off' || window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export function ElSkladTour() {
+/** `steps` come translated from the page (content/assetra/el-sklad.ts `tour.steps`). */
+export function ElSkladTour({ steps }: { steps: readonly ElSkladStep[] }) {
+  const { t, tf } = useWebT()
   const [at, setAt] = useState(0)
   const [playing, setPlaying] = useState(false)
   const root = useRef<HTMLDivElement>(null)
@@ -43,7 +44,7 @@ export function ElSkladTour() {
     if (!playing) return
     const t = window.setTimeout(() => setAt((i) => (i + 1) % steps.length), STEP_MS)
     return () => window.clearTimeout(t)
-  }, [playing, at])
+  }, [playing, at, steps.length])
 
   // Phones: the steps are one scrolling row of chips; keep the current one in view (the row only, never the page).
   useEffect(() => {
@@ -72,7 +73,7 @@ export function ElSkladTour() {
         <div
           className="br-ph et-ph"
           role="img"
-          aria-label={`El. Sklad, krok ${at + 1} z ${steps.length}: ${cur.title}`}
+          aria-label={tf('El. Sklad, krok {n} z {total}: {title}', { n: at + 1, total: steps.length, title: cur.title })}
           onTouchStart={(e) => { touch.current = e.touches[0].clientX }}
           onTouchEnd={(e) => {
             const x0 = touch.current; touch.current = null
@@ -89,9 +90,9 @@ export function ElSkladTour() {
           ))}
         </div>
         <div className="et-nav">
-          <button type="button" className="et-arr" onClick={() => go(at - 1)} aria-label="Předchozí krok">‹</button>
+          <button type="button" className="et-arr" onClick={() => go(at - 1)} aria-label={t('Předchozí krok')}>‹</button>
           <span className="et-count" aria-live="polite">{String(at + 1).padStart(2, '0')} / {String(steps.length).padStart(2, '0')}</span>
-          <button type="button" className="et-arr" onClick={() => go(at + 1)} aria-label="Další krok">›</button>
+          <button type="button" className="et-arr" onClick={() => go(at + 1)} aria-label={t('Další krok')}>›</button>
         </div>
       </div>
       <ol className="et-steps" ref={list}>

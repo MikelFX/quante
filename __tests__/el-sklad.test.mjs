@@ -22,7 +22,7 @@ test('the original customer is never named', () => {
     'content/assetra/el-sklad.ts',
     'app/(site)/_components/el-sklad/sections.tsx',
     'app/(site)/_components/el-sklad/ElSkladTour.tsx',
-    'app/(site)/(web)/el-sklad/page.tsx',
+    'app/(site)/(web)/l/[lang]/el-sklad/page.tsx',
   ]
   for (const f of files) assert.doesNotMatch(read(f).replace(/^\/\/.*$/gm, ''), /imco/i, f)
   for (const f of readdirSync(new URL('public/el-sklad/', ROOT))) assert.doesNotMatch(f, /imco/i)

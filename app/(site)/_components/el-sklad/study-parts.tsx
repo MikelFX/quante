@@ -1,10 +1,12 @@
 import { Button, delay } from '@ad/ui'
-import { elSkladStudy as s, type StudyMetric } from '@/content/assetra/el-sklad-studie'
+import { elSkladStudy, type StudyMetric } from '@/content/assetra/el-sklad-studie'
+import { L } from '@/content/assetra/i18n'
 
 // Pieces of the El. Sklad case study that the homepage showcase uses too (kept apart from study.tsx,
 // which imports from ai/sections, so the homepage does not import it back).
 
-export function StudyMetrics({ items = s.metrics, className = '', glass = true }: { items?: StudyMetric[]; className?: string; glass?: boolean }) {
+export function StudyMetrics({ items, className = '', glass = true }: { items?: StudyMetric[]; className?: string; glass?: boolean }) {
+  items ??= L(elSkladStudy.metrics)
   return (
     <dl className={`cs-nums ${className}`.trim()}>
       {items.map((m, i) => (
@@ -19,6 +21,7 @@ export function StudyMetrics({ items = s.metrics, className = '', glass = true }
 
 /** The homepage strip inside the El. Sklad showcase: the figures + a link to the study. */
 export function StudyTeaser() {
+  const s = L(elSkladStudy)
   return (
     <div className="cs-teaser glass rv">
       <div>

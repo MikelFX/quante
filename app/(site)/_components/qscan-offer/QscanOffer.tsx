@@ -13,8 +13,8 @@
 //   - Esc / a click elsewhere folds the note; × hides it for good (localStorage);
 //   - transform / opacity only; motion off / reduced motion = no movement.
 
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react'
-import { usePathname } from 'next/navigation'
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from 'react'
+import { usePublicPathname } from '@/components/usePublicPathname'
 import {
   OFFER_COPY,
   QSCAN_GO_KEY,
@@ -43,7 +43,7 @@ function consentPending(pathname: string): boolean {
 }
 
 export function QscanOffer() {
-  const pathname = usePathname() ?? '/'
+  const pathname = usePublicPathname() ?? '/'
   // quantecode.com/ is the Quante overview, rewritten from /quante: the browser's path is '/', which on
   // the website host is the AssetraDigital homepage — so the host decides (known only in the browser).
   const [appRoot, setAppRoot] = useState(false)
@@ -52,8 +52,11 @@ export function QscanOffer() {
   return quante ? <Offer pathname={pathname} /> : null
 }
 
+const noSub = () => () => {}
+
 function Offer({ pathname }: { pathname: string }) {
-  const lang = offerLang(pathname)
+  // the page's <html lang>, set before paint from ?lang= / the q_lang cookie (lib/lang-script.ts)
+  const lang = useSyncExternalStore(noSub, () => offerLang(document.documentElement.lang), () => offerLang(null))
   const t = OFFER_COPY[lang]
   const [view, setView] = useState<View>('hidden')
   const [url, setUrl] = useState('')

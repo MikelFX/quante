@@ -2,6 +2,7 @@
 
 import { Button } from '@ad/ui'
 import { pickNeed } from '../qgent/prefill'
+import { useWebT } from '@/content/assetra/i18n/client'
 
 /**
  * „Chci podobné“ on a product (owner 2026-12-14): scrolls to the contact form on the same page and
@@ -9,7 +10,7 @@ import { pickNeed } from '../qgent/prefill'
  * and submits it themselves. The lead is stored with source 'produkt'. Every page that shows this
  * button also renders <Contact /> (#kontakt). Nothing is sent by the click.
  */
-export function SimilarCta({ need, message, label = 'Chci podobné', variant = 'pri', arrow = true, beam }: {
+export function SimilarCta({ need, message, label, variant = 'pri', arrow = true, beam }: {
   need: string
   message: string
   label?: string
@@ -17,6 +18,7 @@ export function SimilarCta({ need, message, label = 'Chci podobné', variant = '
   arrow?: boolean
   beam?: boolean
 }) {
+  const { t } = useWebT()
   return (
     <Button
       href="#kontakt"
@@ -25,7 +27,7 @@ export function SimilarCta({ need, message, label = 'Chci podobné', variant = '
       beam={beam}
       onClick={() => pickNeed({ potreba: need, zprava: message, via: 'produkt' })}
     >
-      {label}
+      {label ?? t('Chci podobné')}
     </Button>
   )
 }

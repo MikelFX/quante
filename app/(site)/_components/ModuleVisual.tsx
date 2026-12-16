@@ -1,6 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react'
 import type { Locale, QuanteModule } from '@/content/assetra/modules'
 import { MV_EN } from './module-visual-en'
+import { MV_DE } from './module-visual-de'
+import { MV_RU } from './module-visual-ru'
 import { LoopVideo } from './ai/LoopVideo'
 
 /*
@@ -21,7 +23,8 @@ import { LoopVideo } from './ai/LoopVideo'
 
 /** The mini-UIs' words in the page's language (English: ./module-visual-en.ts, keyed by the Czech). */
 type Tx = (cs: string) => string
-const txFor = (locale: Locale): Tx => (locale === 'en' ? (s) => MV_EN[s] ?? s : (s) => s)
+const MV: Partial<Record<Locale, Record<string, string>>> = { en: MV_EN, de: MV_DE, ru: MV_RU }
+const txFor = (locale: Locale): Tx => { const d = MV[locale]; return d ? (s) => d[s] ?? s : (s) => s }
 
 type Vars = CSSProperties & { [k: `--${string}`]: string | number }
 const sc = (s: number): Vars => ({ '--s': s })
@@ -261,7 +264,7 @@ const MugPhoto = ({ className }: { className?: string }) => (
 export function ModuleVisual({ slug, locale = 'cs', story = false }: { slug: QuanteModule['slug']; locale?: Locale; story?: boolean }) {
   const tx = txFor(locale)
   /** typed() needs the length of the text that types in: the English one, or the tuned Czech count. */
-  const tn = (cs: string, n: number) => (locale === 'en' ? tx(cs).length : n)
+  const tn = (cs: string, n: number) => (locale !== 'cs' ? tx(cs).length : n)
   switch (slug) {
     case 'generate':
       return (
@@ -650,7 +653,7 @@ export function ModuleVisual({ slug, locale = 'cs', story = false }: { slug: Qua
               <span><small>{tx('Háček')}</small>{tx('Ráno začíná v hlíně')}</span>
               <span><small>{tx('Titulek')}</small>{tx('Hrnek Mlha, ručně točený')}</span>
               <span><small>{tx('Výzva')}</small>{tx('Koupit za 390 Kč')}</span>
-              <b>{locale === 'en' ? 'EN' : 'CS'}</b>
+              <b>{locale.toUpperCase()}</b>
             </div>
             {['TikTok', 'Reels', 'Shorts'].map((t, i) => (
               <span key={t} className="mv-tab mv-i" style={box(13 + i * 4.6, 11.6, 4.2, 1.9, at(0.8 + i * 0.15))}>{t}</span>
@@ -740,7 +743,7 @@ export function ModuleVisual({ slug, locale = 'cs', story = false }: { slug: Qua
                     <span><small>{tx('Háček')}</small>{ad.hook}</span>
                     <span><small>{tx('Titulek')}</small>{ad.title}</span>
                     <span><small>{tx('Výzva')}</small>{ad.cta}</span>
-                    <b>{locale === 'en' ? 'EN' : 'CS'}</b>
+                    <b>{locale.toUpperCase()}</b>
                   </div>
                   {['TikTok', 'Reels', 'Shorts'].map((t, i) => (
                     <span key={t} className="mv-tab mv-i" style={box(13 + i * 4.6, 11.6, 4.2, 1.9, at(0.8 + i * 0.15))}>{t}</span>

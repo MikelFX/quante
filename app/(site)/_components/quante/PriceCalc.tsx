@@ -2,6 +2,7 @@
 import { useEffect, useId, useMemo, useState } from 'react'
 import { quanteApp, type Locale } from '@/content/assetra/modules'
 import { approxCzk, usd, usdEn } from '@/content/assetra/quante-pricing'
+import { ruCredits } from '@/lib/site-lang'
 import { CALC_GOALS, DEFAULT_GOALS, goalCalc, type CalcGoalId } from '@/lib/quante-calc'
 
 // „Co chci udělat“ (owner 2026-12-11): pick what you want to do, get one answer — the credits added
@@ -44,6 +45,42 @@ const COPY = {
     times: (n: number) => `${n} × `,
     cta: 'Buy credits',
     picked: 'Enough for you',
+  },
+  de: {
+    title: 'Was möchten Sie tun?',
+    goals: {
+      store: 'Ein neuer Shop', move: 'Alten Shop umziehen', edits: '10 Änderungen im Chat', review: 'Prüfung durch 20 Agenten',
+      photos: '8 Werbefotos', preview: 'Videovorschau 5 s', final: 'Finales 5-s-Video, 1080p',
+    } as Record<CalcGoalId, string>,
+    short: {
+      store: 'Shop', move: 'Umzug', edits: '10 Änderungen', review: 'Prüfung', photos: '8 Fotos', preview: 'Videovorschau', final: 'finales 5-s-Video',
+    } as Record<CalcGoalId, string>,
+    credits: (n: number) => (n === 1 ? '1 Credit' : `${n} Credits`),
+    free: (n: number) => `${n} gratis bei der Registrierung`,
+    freeCovers: 'Das decken Ihre Gratis-Credits, Sie kaufen nichts.',
+    nothing: 'Wählen Sie, was Sie tun möchten.',
+    suits: 'Es reicht:',
+    times: (n: number) => `${n} × `,
+    cta: 'Credits kaufen',
+    picked: 'Reicht Ihnen',
+  },
+  ru: {
+    title: 'Что вы хотите сделать?',
+    goals: {
+      store: 'Новый интернет-магазин', move: 'Перенести старый магазин', edits: '10 правок в чате', review: 'Проверка 20 агентами',
+      photos: '8 рекламных фото', preview: 'Превью видео 5 с', final: 'Финальное видео 5 с, 1080p',
+    } as Record<CalcGoalId, string>,
+    short: {
+      store: 'магазин', move: 'перенос', edits: '10 правок', review: 'проверка', photos: '8 фото', preview: 'превью видео', final: 'финальное видео 5 с',
+    } as Record<CalcGoalId, string>,
+    credits: (n: number) => ruCredits(n),
+    free: (n: number) => `${n} бесплатно после регистрации`,
+    freeCovers: 'Это покроют бесплатные кредиты, ничего покупать не нужно.',
+    nothing: 'Выберите, что вы хотите сделать.',
+    suits: 'Хватит пакета',
+    times: (n: number) => `${n} × `,
+    cta: 'Купить кредиты',
+    picked: 'Вам хватит',
   },
 }
 

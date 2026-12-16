@@ -3,6 +3,7 @@ import { InView } from '@ad/ui'
 import { aiProductNames } from '@/content/assetra/ai'
 import { productNameFontVars } from './product-name-fonts'
 import { BandSync } from './BandSync'
+import { L } from '@/content/assetra/i18n'
 
 /**
  * The products we have built, as names only, each in its own typeface (owner, 2026-12-04), right
@@ -81,7 +82,7 @@ function art(font: Font, name: string): ReactNode {
 }
 
 export function ProductNames() {
-  const { label, items } = aiProductNames
+  const { label, items } = L(aiProductNames)
   const track = (lit: boolean) => (
     <ul className="nw-track">
       {Array.from({ length: RUNS }, (_, run) =>

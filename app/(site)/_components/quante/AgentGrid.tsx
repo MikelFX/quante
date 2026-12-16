@@ -21,6 +21,22 @@ const COPY = {
     ai: 'AI',
     fine: 'Findings labelled check are the exact words of the rules Qgent runs for free. The six agents labelled AI read the page through the model; their line is an example of a typical finding.',
   },
+  de: {
+    lbl: 'Agenten',
+    title: 'Zwanzig Agenten, jeder mit einer Aufgabe',
+    sub: 'Sie gehen den Shop gleichzeitig durch, jeder seine eigene Schicht. Jede Kachel zeigt, worauf der Agent achtet, und einen Befund, mit dem er zurückkommt.',
+    rule: 'Prüfung',
+    ai: 'KI',
+    fine: 'Befunde mit dem Etikett Prüfung sind die genauen Texte der Regeln, die Qgent kostenlos ausführt. Die sechs Agenten mit dem Etikett KI lesen die Seite über das Modell; ihr Satz ist ein Beispiel für einen typischen Befund.',
+  },
+  ru: {
+    lbl: 'агентов',
+    title: 'Двадцать агентов, у каждого своя задача',
+    sub: 'Они проходят магазин одновременно, каждый свой слой. На плитке видно, за чем следит агент, и находка, с которой он возвращается.',
+    rule: 'проверка',
+    ai: 'ИИ',
+    fine: 'Находки с меткой «проверка» — это точные тексты правил, которые Qgent запускает бесплатно. Шесть агентов с меткой «ИИ» читают страницу через модель; их фраза — пример типичной находки.',
+  },
 } as const
 
 export function AgentGrid({ locale = 'cs' }: { locale?: Locale }) {

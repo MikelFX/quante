@@ -3,9 +3,10 @@ import { headers } from 'next/headers'
 import { AGENCY_PAGE, modules } from '@/content/assetra/modules'
 import { landingProducts } from '@/content/assetra/products'
 import { APP_ORIGIN, SITE_ORIGIN, hostKind } from '@/lib/domains'
+import { SITE_LANGS, langUrl } from '@/lib/site-lang'
 
-// Sitemap per host (lib/domains.ts): assetradigital.agency lists the AssetraDigital website (Czech),
-// quantecode.com the Quante product pages (overview at /, /quante/<modul>) and the public tools
+// Sitemap per host (lib/domains.ts): assetradigital.agency lists the AssetraDigital website (cs/en/de/ru via ?lang=),
+// quantecode.com the Quante product pages (overview at /, /quante/<modul>, each in cs/en/de/ru via ?lang=) and the public tools
 // (Qads, Qscan, Qgent), changelog, legal.
 // Previews and localhost list both, on their own origin. The old English marketing pages redirect
 // (next.config.ts) and are not listed; the AssetraDigital document pages stay out until they have
@@ -32,11 +33,7 @@ const SITE: Entry[] = [
 const APP: Entry[] = [
   { path: '/',          priority: 1.0, changeFrequency: 'monthly' },
   ...modules.map((m) => ({ path: '/quante/' + m.slug, priority: m.status === 'live' ? 0.8 : 0.5, changeFrequency: 'monthly' as const })),
-  { path: AGENCY_PAGE.cs, priority: 0.6, changeFrequency: 'monthly' },
-  // English Quante pages (hreflang pairs with the Czech ones above)
-  { path: '/en',        priority: 0.9, changeFrequency: 'monthly' },
-  ...modules.map((m) => ({ path: '/en/' + m.slug, priority: m.status === 'live' ? 0.7 : 0.4, changeFrequency: 'monthly' as const })),
-  { path: AGENCY_PAGE.en, priority: 0.5, changeFrequency: 'monthly' },
+  { path: AGENCY_PAGE, priority: 0.6, changeFrequency: 'monthly' },
   { path: '/qgent',     priority: 0.7, changeFrequency: 'monthly' },
   { path: '/qads',      priority: 0.7, changeFrequency: 'monthly' },
   { path: '/qscan',     priority: 0.7, changeFrequency: 'monthly' },
@@ -48,6 +45,8 @@ const APP: Entry[] = [
   { path: '/refund',    priority: 0.2, changeFrequency: 'yearly'  },
   { path: '/cookies',   priority: 0.2, changeFrequency: 'yearly'  },
 ]
+
+const AGENCY_INDEX = APP.findIndex((e) => e.path === AGENCY_PAGE)
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const h = await headers()
@@ -61,9 +60,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // No lastModified: "now" on every request is a date Google learns to ignore; a wrong one is worse
   // than none.
-  return entries.map(([origin, { path, priority, changeFrequency }]) => ({
-    url: new URL(path, origin).toString(),
-    changeFrequency,
-    priority,
-  }))
+  // The website and Quante pages follow the visitor's language (owner 2026-12-16: one address,
+  // ?lang= for each language so Google finds all four): every language is its own entry with the
+  // hreflang set. The app's own tools (/qads, /qgent, …) are not translated yet.
+  const ownLang = new Set(APP.slice(AGENCY_INDEX + 1).map((e) => e.path))
+  return entries.flatMap(([origin, { path, priority, changeFrequency }]) => {
+    const follows = !ownLang.has(path)
+    if (!follows) return [{ url: new URL(path, origin).toString(), changeFrequency, priority }]
+    const languages = Object.fromEntries(SITE_LANGS.map((l) => [l, new URL(langUrl(path, l), origin).toString()]))
+    return SITE_LANGS.map((l) => ({
+      url: languages[l],
+      changeFrequency,
+      priority: l === 'cs' ? priority : Math.round(priority * 0.9 * 10) / 10,
+      alternates: { languages: { ...languages, 'x-default': languages.cs } },
+    }))
+  })
 }

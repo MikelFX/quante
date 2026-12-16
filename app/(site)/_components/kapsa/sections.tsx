@@ -1,8 +1,9 @@
 import { Button, Card, CheckList, InView, Pill, SectionLabel, SectionTitle, Sub, Timeline, Todo, delay } from '@ad/ui'
 import { company } from '@/content/assetra/site'
-import { kapsa, kapsaStatusLabel } from '@/content/assetra/kapsa'
+import { kapsa as KAPSA_RAW, kapsaStatusLabel } from '@/content/assetra/kapsa'
 import { Phone } from '../ai/sections'
 import { ProductClose } from '../products/sections'
+import { L, t, tf } from '@/content/assetra/i18n'
 
 // /kapsa: Kapsa, our AI personal-finance app (content/assetra/kapsa.ts). A product of
 // AssetraDigital with its own app, so this page lives on the website, not among the Quante modules.
@@ -11,22 +12,24 @@ import { ProductClose } from '../products/sections'
 
 /** Hero CTA: the Kapsa app once its address is known, a visible placeholder until then. */
 function AppCta() {
+  const kapsa = L(KAPSA_RAW)
   if (kapsa.appUrl) return <Button href={kapsa.appUrl} variant="pri" beam arrow>{kapsa.hero.cta}</Button>
   return (
     <>
       <Button variant="pri" disabled>{kapsa.hero.cta}</Button>
-      <Todo>[adresa aplikace Kapsa]</Todo>
+      <Todo>[{t('adresa aplikace Kapsa')}]</Todo>
     </>
   )
 }
 
 export function KapsaHero() {
+  const kapsa = L(KAPSA_RAW)
   return (
     <InView className="sec mod-top" initial>
       <div className="w">
         <div className="sh2">
           <div>
-            <Pill badge={kapsaStatusLabel()}>{kapsa.hero.tag}</Pill>
+            <Pill badge={t(kapsaStatusLabel())}>{kapsa.hero.tag}</Pill>
             <SectionTitle as="h1">{kapsa.name}</SectionTitle>
             <Sub>{kapsa.hero.promise}</Sub>
             <p className="lead rv" style={delay(0.15)}>{kapsa.hero.lead}</p>
@@ -49,6 +52,7 @@ export function KapsaHero() {
 }
 
 export function KapsaFeatures() {
+  const kapsa = L(KAPSA_RAW)
   return (
     <InView className="sec" id={kapsa.hero.secondaryCta.target}>
       <div className="w">
@@ -69,6 +73,7 @@ export function KapsaFeatures() {
 }
 
 export function KapsaSteps() {
+  const kapsa = L(KAPSA_RAW)
   return (
     <InView className="sec" id="jak-funguje">
       <div className="w">
@@ -81,6 +86,7 @@ export function KapsaSteps() {
 }
 
 export function KapsaHonest() {
+  const kapsa = L(KAPSA_RAW)
   return (
     <InView className="sec" id="na-rovinu">
       <div className="w">
@@ -100,21 +106,22 @@ export function KapsaHonest() {
 }
 
 export function KapsaFacts() {
+  const kapsa = L(KAPSA_RAW)
   return (
     <InView className="sec" id="stav">
       <div className="w">
         <SectionLabel num="05">{kapsa.facts.label}</SectionLabel>
         <SectionTitle>{kapsa.facts.title}</SectionTitle>
         <ul className="plist">
-          <li><span className="n">Stav</span><i /><b>{kapsaStatusLabel()}</b></li>
+          <li><span className="n">{t('Stav')}</span><i /><b>{t(kapsaStatusLabel())}</b></li>
           <li>
-            <span className="n">Aplikace</span><i />
-            <b>{kapsa.appUrl ? <a href={kapsa.appUrl}>{kapsa.appUrl.replace(/^https?:\/\//, '')}</a> : <Todo>[adresa aplikace]</Todo>}</b>
+            <span className="n">{t('Aplikace')}</span><i />
+            <b>{kapsa.appUrl ? <a href={kapsa.appUrl}>{kapsa.appUrl.replace(/^https?:\/\//, '')}</a> : <Todo>[{t('adresa aplikace')}]</Todo>}</b>
           </li>
           {/* the price line waits for a price (owner 2026-12-16: no [placeholder] left on the website) */}
-          {kapsa.price && <li><span className="n">Cena</span><i /><b>{kapsa.price}</b></li>}
+          {kapsa.price && <li><span className="n">{t('Cena')}</span><i /><b>{kapsa.price}</b></li>}
         </ul>
-        <p className="fine">{kapsa.status === 'dev' ? kapsa.facts.note + ' ' : ''}{kapsa.name} je produkt {company.name}</p>
+        <p className="fine">{kapsa.status === 'dev' ? kapsa.facts.note + ' ' : ''}{tf('{name} je produkt {company}', { name: kapsa.name, company: company.name })}</p>
       </div>
     </InView>
   )

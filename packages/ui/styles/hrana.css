@@ -1026,6 +1026,24 @@
   .ad.hr .dl-row dt { padding-top: 0; }
   .ad.hr .dl-row dd span { font-size: 14px; }
 }
+
+/* The language switch (app/(site)/_components/LangSwitch.tsx, owner 2026-12-16): EN / CS / DE / RU
+   on every page. In the bar a small menu under the code of the current language; in the phone menu
+   the four languages in a row. */
+.ad.hr .q-lang-dd { position: relative; display: flex; }
+.ad.hr .q-lang-dd > .q-lang { width: auto; min-width: 46px; padding: 0 10px; border-radius: 0; }
+.ad.hr .q-lang-list { position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; margin: 0; padding: 6px; list-style: none; min-width: 168px; display: grid; gap: 2px; background: var(--gz-opaque); border: 1px solid var(--gz-rim); box-shadow: var(--gz-shadow); }
+.ad.hr .q-lang-list[hidden] { display: none; }
+.ad.hr .q-lang-list a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; color: var(--fg); text-decoration: none; }
+.ad.hr .q-lang-list a b { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; width: 22px; }
+.ad.hr .q-lang-list a:hover, .ad.hr .q-lang-list a:focus-visible { background: var(--line); }
+.ad.hr .q-lang-list a[aria-current] { box-shadow: inset 2px 0 0 var(--go); }
+.ad.hr .menu-tools .q-lang-dd > .q-lang { display: none; }
+.ad.hr .menu-tools .q-lang-list, .ad.hr .menu-tools .q-lang-list[hidden] { position: static; display: flex; min-width: 0; padding: 0; gap: 6px; background: none; border: 0; box-shadow: none; }
+.ad.hr .menu-tools .q-lang-list a { min-width: 46px; justify-content: center; padding: 0 10px; border: 1px solid var(--line); }
+.ad.hr .menu-tools .q-lang-list a span { display: none; }
+.ad.hr .menu-tools .q-lang-list a[aria-current] { border-color: var(--fg); box-shadow: none; }
+.ad.hr .menu-tools { flex-wrap: wrap; }
 /* El. Sklad case study (2026-12-16, content/assetra/el-sklad-studie.ts, el-sklad/study*.tsx): figures as
    small panes (key numbers take the accent: something to look at), before → after rows, one quote, and the
    strip that leads to the study from the homepage showcase and /el-sklad. Inside the strip the figures are

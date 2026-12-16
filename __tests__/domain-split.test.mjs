@@ -30,7 +30,9 @@ function routes() {
     .filter((f) => /[\\/](page\.tsx|route\.tsx?)$/.test(f))
     .map((f) => {
       const parts = relative(app, f).split(sep).slice(0, -1)
-      const url = parts.filter((s) => !/^\(.*\)$/.test(s))
+      const url0 = parts.filter((s) => !/^\(.*\)$/.test(s))
+      // /l/<lang>/… are the pre-rendered language variants of a public page (lib/site-lang.ts, proxy.ts)
+      const url = url0[0] === 'l' && url0[1] === '[lang]' ? url0.slice(2) : url0
       return { file: relative(ROOT, f), seg: url[0] ?? '', site: parts[0] === '(site)' }
     })
     .filter((r) => r.seg !== 'api')
@@ -52,7 +54,7 @@ test('every route belongs to exactly one host', () => {
 
 test('quantecode.com is the Quante products: its root is the overview, assetradigital.agency sends them across', async () => {
   const cfg = readFileSync(join(ROOT, 'next.config.ts'), 'utf8')
-  assert.match(cfg, /beforeFiles: \[\{ source: '\/', has: \[\{ type: 'host', value: APP_HOST_PATTERN \}\], destination: '\/quante' \}\]/)
+  assert.match(cfg, /beforeFiles: \[\{ source: '\/', has: \[\{ type: 'host', value: APP_HOST_PATTERN \}\], destination: '\/l\/cs\/quante' \}\]/)
   assert.match(cfg, /source: '\/quante', has: \[\{ type: 'host', value: SITE_HOST_PATTERN \}\], destination: APP_ORIGIN \+ '\/'/)
   assert.match(cfg, /source: '\/quante\/:path\+', has: \[\{ type: 'host', value: SITE_HOST_PATTERN \}\], destination: APP_ORIGIN \+ '\/quante\/:path\+'/)
   assert.match(cfg, /source: '\/quante', has: \[\{ type: 'host', value: APP_HOST_PATTERN \}\], destination: '\/'/)

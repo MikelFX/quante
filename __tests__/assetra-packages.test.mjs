@@ -50,7 +50,7 @@ test('no VAT, company or invented-promise wording (VAT undecided, no company yet
 })
 
 test('the homepage renders the section right after the services, and the nav links to it', () => {
-  const page = read('app/(site)/(web)/page.tsx')
+  const page = read('app/(site)/(web)/l/[lang]/page.tsx')
   assert.ok(page.indexOf('<AiServices />') < page.indexOf('<AiPackages />'))
   assert.ok(page.indexOf('<AiPackages />') < page.indexOf('<AiAudience />'))
   const sections = read('app/(site)/_components/ai/sections.tsx')

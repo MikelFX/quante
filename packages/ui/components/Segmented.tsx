@@ -24,16 +24,20 @@ export function Segmented<T extends string>({ options, value, onChange, label, c
 }
 
 /** Single-choice chips (Co potřebujete). */
-export function ChipGroup({ legend, options, value, onChange }: { legend: string; options: string[]; value: string; onChange: (v: string) => void }) {
+/** Options are values, or `{ value, label }` when the words shown differ from the value sent (a translated page). */
+export function ChipGroup({ legend, options, value, onChange }: { legend: string; options: (string | { value: string; label: string })[]; value: string; onChange: (v: string) => void }) {
   return (
     <fieldset className="fs">
       <legend>{legend}</legend>
       <div className="chips">
-        {options.map((o) => (
-          <button key={o} type="button" className={o === value ? 'chip on' : 'chip'} aria-pressed={o === value} onClick={() => onChange(o)}>
-            {o}
-          </button>
-        ))}
+        {options.map((opt) => {
+          const o = typeof opt === 'string' ? opt : opt.value
+          return (
+            <button key={o} type="button" className={o === value ? 'chip on' : 'chip'} aria-pressed={o === value} onClick={() => onChange(o)}>
+              {typeof opt === 'string' ? opt : opt.label}
+            </button>
+          )
+        })}
       </div>
     </fieldset>
   )

@@ -1,6 +1,7 @@
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
 import { NextResponse, type NextFetchEvent, type NextRequest } from 'next/server'
-import { APP_ORIGIN, SITE_ORIGIN, isClerkFreePage } from '@/lib/domains'
+import { APP_ORIGIN, SITE_ORIGIN, followsLang, isClerkFreePage } from '@/lib/domains'
+import { LANG_COOKIE, LANG_COOKIE_MAX_AGE, LANG_PREFIX, asSiteLang, chooseLang, fromVariantPath, langUrl, variantPath } from '@/lib/site-lang'
 import { afterSignInPath, redirectParam } from '@/lib/auth/after-sign-in'
 import { hostKind } from '@/lib/domains'
 import { agentPageId } from '@/lib/agents/page-ids'
@@ -113,12 +114,50 @@ function markdownRewrite(req: NextRequest): NextResponse | null {
   return NextResponse.rewrite(url, { request: { headers } })
 }
 
+/**
+ * One address for every language (lib/site-lang.ts, owner 2026-12-16): a page in the visitor's
+ * language (followsLang) is rewritten to its pre-rendered variant /l/<lang>/<path> — `?lang=` first,
+ * then the q_lang cookie, else Czech. A valid `?lang=` also becomes the remembered choice. A direct
+ * request for a variant path goes to its public address.
+ */
+function langRewrite(req: NextRequest): NextResponse | null {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return null
+  const path = req.nextUrl.pathname
+  if (path === LANG_PREFIX || path.startsWith(LANG_PREFIX + '/')) {
+    const v = fromVariantPath(path)
+    const url = req.nextUrl.clone()
+    url.pathname = v?.path ?? '/'
+    url.search = ''
+    // an explicit ?lang= wins over the variant's own language (a link built on the variant's path)
+    const lang = asSiteLang(req.nextUrl.searchParams.get('lang')) ?? v?.lang
+    return NextResponse.redirect(new URL(v && lang ? langUrl(v.path, lang) : '/', url), 308)
+  }
+  const host = hostKind(req.headers.get('x-forwarded-host') ?? req.headers.get('host'))
+  if (!followsLang(path, host)) return null
+  const asked = asSiteLang(req.nextUrl.searchParams.get('lang'))
+  const remembered = asSiteLang(req.cookies.get(LANG_COOKIE)?.value)
+  const lang = chooseLang(asked, remembered)
+  const url = req.nextUrl.clone()
+  // quantecode.com/ is the Quante overview (app/(site)/(quante)/l/[lang]/quante); the website's
+  // pages are app/(site)/(web)/l/[lang]/…
+  url.pathname = variantPath(path === '/' && host === 'app' ? '/quante' : path, lang)
+  const res = NextResponse.rewrite(url)
+  res.headers.set('Content-Language', lang)
+  if (asked && asked !== remembered) {
+    res.cookies.set(LANG_COOKIE, asked, { path: '/', maxAge: LANG_COOKIE_MAX_AGE, sameSite: 'lax', secure: req.nextUrl.protocol === 'https:' })
+  }
+  return res
+}
+
 /** The root of the app host (quantecode.com/), which is not the website's homepage. */
 export function proxy(req: NextRequest, ev: NextFetchEvent) {
   // Agents (lib/agents): a page asked for as Markdown (`Accept: text/markdown`, "<path>.md", or
   // /agents) is answered by /api/agent/v1/page — same content as the HTML, no Clerk.
   const md = markdownRewrite(req)
   if (md) return md
+  // The visitor's language (lib/site-lang.ts): these pages never use Clerk either.
+  const lang = langRewrite(req)
+  if (lang) return lang
   // The app/(site) pages — the AssetraDigital website and the Quante product pages, including
   // quantecode.com/ (the Quante overview, owner 2026-11-04) — never use Clerk (lib/domains.ts,
   // components/auth/QuanteClerk.tsx): skip it there — no session lookup, no handshake redirect.

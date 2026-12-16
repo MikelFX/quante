@@ -57,7 +57,7 @@ test('the brand is set before the first paint: website pages magenta, quantecode
 test('the website and the Quante pages wear „Hrana“ (hrana-look.test.mjs), the app too since 2026-12-14 (hrana-app.test.mjs)', () => {
   const site = read('app/(site)/layout.tsx')
   assert.doesNotMatch(site, /LiquidStudio|liquid\.css/, 'the website left the liquid look on 2026-12-10')
-  assert.match(read('app/(site)/(web)/layout.tsx'), /<LiquidBrand brand="ad" \/>/)
+  assert.match(read('app/(site)/(web)/l/[lang]/layout.tsx'), /<LiquidBrand brand="ad" \/>/)
   assert.match(read('app/(site)/(quante)/layout.tsx'), /<LiquidBrand brand="q" \/>/)
   const shell = read('app/(app)/AppShell.tsx')
   assert.doesNotMatch(shell, /LiquidStudio|liquid\.css/, 'the app left the liquid look on 2026-12-14')

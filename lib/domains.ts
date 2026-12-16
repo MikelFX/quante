@@ -33,14 +33,24 @@ export const SITE_PATHS = [
 ] as const
 
 /**
+ * The website pages shown in the visitor's language (app/(site)/(web)/l/[lang], owner 2026-12-16):
+ * every SITE_PATHS page except the design reference and the share cards.
+ */
+export const WEB_LANG_PATHS = SITE_PATHS.filter((p) => p !== '/design' && !p.startsWith('/og'))
+
+/**
  * Quante's product pages (app/(site)/(quante), Czech, no Clerk) live on the app host: quantecode.com/
  * is the Quante overview (next.config.ts rewrites it to /quante, and /quante there 308s to /), the
  * module pages are quantecode.com/quante/<modul>. assetradigital.agency sends them across
  * (owner 2026-11-04: quantecode.com is the domain of the Quante products only).
  */
-export const QUANTE_PATHS = ['/quante', '/quante/:path*', '/en', '/en/:path*'] as const
-/** The English Quante pages (owner 2026-11-07): quantecode.com/en and /en/<modul>. */
-export const QUANTE_EN_PATHS = ['/en', '/en/:path*'] as const
+export const QUANTE_PATHS = ['/quante', '/quante/:path*'] as const
+/**
+ * The former English Quante pages (2026-11-07 → 2026-12-16): quantecode.com/en, /en/<modul>,
+ * /en/for-agencies. Since 2026-12-16 every page has one address for every language (lib/site-lang.ts);
+ * these 301 to the same page with `?lang=en` (next.config.ts), so old links and search results land.
+ */
+export const LEGACY_EN_PATHS = ['/en', '/en/:path*'] as const
 
 /**
  * Plnolet, age verification for e-shops (owner 2026-11-25, lib/plnolet): its page, the merchant
@@ -90,14 +100,23 @@ export function isQuantePath(pathname: string): boolean {
 }
 
 /**
- * The language of a page, from its path alone (both hosts, previews, localhost): the website and the
- * Quante pages are Czech, /en(/…) English, the app (its own English pages) English. The root layout
- * is shared and static, so <html lang> is set from this before the first paint (LANG_SCRIPT) and the
- * same rule sends Content-Language (next.config.ts) for crawlers that do not run scripts.
+ * The language of a page that does not follow the visitor's choice, from its path alone: the website
+ * and Plnolet are Czech, the app (its own English pages) English. Pages that follow the choice
+ * (followsLang: the Quante pages) take it from `?lang=` / the cookie (lib/site-lang.ts) — proxy.ts
+ * sends their Content-Language, LANG_SCRIPT their <html lang>; for them this answers the default.
  */
 export function pageLang(pathname: string): 'cs' | 'en' {
-  if (matches(QUANTE_EN_PATHS, pathname)) return 'en'
   return pathname === '/' || isSitePath(pathname) || isQuantePath(pathname) || matches(PLNOLET_PATHS, pathname) ? 'cs' : 'en'
+}
+
+/**
+ * True for a page shown in the visitor's language (EN / CS / DE / RU, lib/site-lang.ts): the Quante
+ * pages, quantecode.com/ included (the overview, rewritten from /quante), and the AssetraDigital
+ * website pages (WEB_LANG_PATHS) on its own host.
+ */
+export function followsLang(pathname: string, host: 'site' | 'app' | 'shared'): boolean {
+  if (pathname === '/') return true
+  return isQuantePath(pathname) || (host !== 'app' && matches(WEB_LANG_PATHS, pathname))
 }
 
 /** Pages rendered by app/(site) — the website and the Quante product pages. proxy.ts skips Clerk on

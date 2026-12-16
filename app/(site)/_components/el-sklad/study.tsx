@@ -1,6 +1,7 @@
 import { Button, InView, Pill, SectionLabel, SectionTitle, Sub, Timeline, delay } from '@ad/ui'
-import { elSklad, elSkladScreen } from '@/content/assetra/el-sklad'
-import { elSkladStudy as s } from '@/content/assetra/el-sklad-studie'
+import { elSklad as EL_SKLAD, elSkladScreen } from '@/content/assetra/el-sklad'
+import { elSkladStudy } from '@/content/assetra/el-sklad-studie'
+import { L, t } from '@/content/assetra/i18n'
 import { StudyMetrics } from './study-parts'
 import { Phone } from '../ai/sections'
 import { ProductClose } from '../products/sections'
@@ -8,7 +9,6 @@ import { SimilarCta } from '../products/SimilarCta'
 import { productBySlug } from '@/content/assetra/products'
 import type { ReactElement } from 'react'
 
-const similar = productBySlug('el-sklad')!
 
 // /el-sklad/pripadova-studie: El. Sklad in a real warehouse (content/assetra/el-sklad-studie.ts). Sections
 // without confirmed content (problem, results, quote) are not rendered, never a placeholder. Styles .cs-*
@@ -17,22 +17,25 @@ const similar = productBySlug('el-sklad')!
 const n = (k: number) => String(k).padStart(2, '0')
 
 function StudyHero() {
+  const s = L(elSkladStudy)
+  const elSklad = L(EL_SKLAD)
+  const similar = productBySlug('el-sklad')!
   return (
     <InView className="sec mod-top" initial>
       <div className="w">
         <div className="sh2">
           <div>
-            <Pill badge={elSklad.statusLabel}>{s.label} · {s.client}</Pill>
+            <Pill badge={t(elSklad.statusLabel)}>{s.label} · {s.client}</Pill>
             <SectionTitle as="h1">{s.title}</SectionTitle>
             <Sub>{s.lead}</Sub>
             <div className="ctas rv" style={delay(0.2)}>
-              <SimilarCta need={similar.need} message={similar.similar} label={elSklad.hero.cta} beam />
-              <Button href={elSklad.path}>Více o El. Skladu</Button>
+              <SimilarCta need={similar.need} message={t(similar.similar)} label={elSklad.hero.cta} beam />
+              <Button href={elSklad.path}>{t('Více o El. Skladu')}</Button>
             </div>
           </div>
           <div className="br-stage mod-stage rv" style={delay(0.15)}>
             {s.built.screens.map((id, i) => {
-              const p = elSkladScreen(id)
+              const p = L(elSkladScreen(id))
               return <Phone key={id} src={p.src} dark={p.dark} alt={`El. Sklad: ${p.title}. ${p.text}`} className={['l', 'c', 'r'][i]} />
             })}
           </div>
@@ -44,6 +47,7 @@ function StudyHero() {
 }
 
 export function ElSkladStudyPage() {
+  const s = L(elSkladStudy)
   const sections: { id: string; el: (num: string) => ReactElement }[] = []
   if (s.problem.text) {
     sections.push({ id: 'vychozi-stav', el: (num) => (
@@ -85,8 +89,8 @@ export function ElSkladStudyPage() {
               {s.results.items.map((r, i) => (
                 <li key={r.title} className="glass rv" style={delay(0.06 * i)}>
                   <b>{r.title}</b>
-                  <span className="cs-b"><i>Před</i>{r.before}</span>
-                  <span className="cs-a"><i>Teď</i>{r.after}</span>
+                  <span className="cs-b"><i>{t('Před')}</i>{r.before}</span>
+                  <span className="cs-a"><i>{t('Teď')}</i>{r.after}</span>
                 </li>
               ))}
             </ul>
@@ -106,7 +110,7 @@ export function ElSkladStudyPage() {
       <StudyHero />
       {sections.map((x, i) => x.el(n(i + 1)))}
       <InView className="sec cs-src">
-        <div className="w"><p className="fine">{s.results.note} Obrazovky ukazují aplikaci s ukázkovými daty, ne data zákazníka.</p></div>
+        <div className="w"><p className="fine">{s.results.note} {t('Obrazovky ukazují aplikaci s ukázkovými daty, ne data zákazníka.')}</p></div>
       </InView>
       <ProductClose slug="el-sklad" num={n(sections.length + 1)} />
     </>

@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { Button, Card, InView, Pill, SectionLabel, SectionTitle, Sub, delay } from '@ad/ui'
 import { quanteApp, quanteHome, type Locale } from '@/content/assetra/modules'
-import { agencyFeatures, approxCzk, quanteOffers, quantePricing, quantePricingEn } from '@/content/assetra/quante-pricing'
+import { agencyFeatures, approxCzk, quanteOffers, quantePricingFor } from '@/content/assetra/quante-pricing'
+import { NUMBER_LOCALE, ruPlural } from '@/lib/site-lang'
 import { appHref, siteHref } from '@/lib/domains'
 import { AgencyCalc } from './AgencyCalc'
 import { uiCopy } from './ui-copy'
@@ -80,14 +81,82 @@ const COPY = {
     customTitle: 'Rather have it built?',
     customText: 'We design, build and run the stores for you.',
   },
+  de: {
+    back: '← Quante-Preise',
+    tag: 'Für Agenturen und Studios',
+    title: 'Agency: Kunden-Shops ohne Credits',
+    lead: 'Ein Monatstarif für alle, die Onlineshops für viele Kunden bauen und betreuen. Generierung, Änderungen, Werbung und Hosting, ohne Credits zu zählen.',
+    toPricing: 'Credit-Preise',
+    monthly: 'Monatlich',
+    perMonth: 'USD pro Monat',
+    yearly: 'Jährlich',
+    perYear: 'USD pro Jahr',
+    monthsFree: (n: number) => `${n} Monate gratis`,
+    save: (usd: string, pct: number) => `Sie sparen ${usd} USD (${pct} %) gegenüber monatlicher Zahlung.`,
+    priceNote: 'Bezahlt wird in USD per Karte über Stripe. Kündigen können Sie jederzeit unter Billing.',
+    incLbl: 'Was enthalten ist',
+    incTitle: 'Alles, was eine Agentur braucht',
+    fair: (fair: string) => `„Ohne Credits“ gilt im Rahmen des Fair Use: ${fair}. Details in den`,
+    terms: 'Nutzungsbedingungen',
+    whoLbl: 'Für wen',
+    whoTitle: 'Für wen sich Agency eignet',
+    who: [
+      { title: 'Agenturen und Studios', text: 'Sie bauen Shops für Kunden, und jeden Monat kommen neue hinzu. Ein Konto, Stapel-Generierung und Export ohne Quante-Branding.' },
+      { title: 'Unternehmen mit mehreren Marken', text: 'Jede Marke hat ihren eigenen Shop und ihre eigene Werbung. Das Hosting aller Shops ist inklusive.' },
+      { title: 'Viel Werbung', text: 'Jeden Monat Dutzende Werbevideos und -fotos in Qads, ohne Credits für jedes einzelne.' },
+    ],
+    notFor: 'Ein oder zwei Shops? Mit Credits fahren Sie günstiger.',
+    notForLink: 'Credit-Preise',
+    calcLbl: 'Wann es sich lohnt',
+    calcTitle: 'Rechnen Sie Ihren Monat durch',
+    calcSub: 'Der Rechner vergleicht Credits plus Hosting mit Agency. Die Preise kommen direkt aus der Abrechnung.',
+    endTitle: 'Agency bestellen',
+    endText: 'Bestellt wird in der App unter Billing, monatlich oder jährlich. Sind Sie nicht angemeldet, meldet die App Sie zuerst an.',
+    customTitle: 'Lieber maßgeschneidert?',
+    customText: 'Wir entwerfen, bauen und betreuen die Shops für Sie.',
+  },
+  ru: {
+    back: '← Цены Quante',
+    tag: 'Для агентств и студий',
+    title: 'Agency: магазины для клиентов без кредитов',
+    lead: 'Один месячный тариф для тех, кто создаёт и ведёт интернет-магазины для многих клиентов. Генерация, правки, реклама и хостинг без подсчёта кредитов.',
+    toPricing: 'Цены на кредиты',
+    monthly: 'Помесячно',
+    perMonth: 'USD в месяц',
+    yearly: 'За год',
+    perYear: 'USD в год',
+    monthsFree: (n: number) => `${n} ${ruPlural(n, 'месяц', 'месяца', 'месяцев')} бесплатно`,
+    save: (usd: string, pct: number) => `Экономия ${usd} USD (${pct} %) по сравнению с помесячной оплатой.`,
+    priceNote: 'Оплата в USD картой через Stripe. Отменить можно в любой момент в разделе Billing.',
+    incLbl: 'Что входит',
+    incTitle: 'Всё, что нужно агентству',
+    fair: (fair: string) => `«Без кредитов» действует в рамках fair use: ${fair}. Подробности в`,
+    terms: 'условиях использования',
+    whoLbl: 'Для кого',
+    whoTitle: 'Кому подойдёт Agency',
+    who: [
+      { title: 'Агентства и студии', text: 'Вы делаете магазины для клиентов, и каждый месяц их становится больше. Один аккаунт, пакетная генерация и экспорт без бренда Quante.' },
+      { title: 'Компании с несколькими брендами', text: 'У каждого бренда свой магазин и своя реклама. Хостинг всех магазинов включён.' },
+      { title: 'Много рекламы', text: 'Десятки рекламных видео и фото в Qads каждый месяц, без списания кредитов за каждое.' },
+    ],
+    notFor: 'Один или два магазина? С кредитами выйдет дешевле.',
+    notForLink: 'Цены на кредиты',
+    calcLbl: 'Когда окупается',
+    calcTitle: 'Посчитайте свой месяц',
+    calcSub: 'Калькулятор сравнивает кредиты с хостингом и Agency. Цены берутся прямо из биллинга.',
+    endTitle: 'Подключить Agency',
+    endText: 'Оформляется в приложении в разделе Billing, помесячно или за год. Если вы не вошли, приложение сначала попросит войти.',
+    customTitle: 'Нужно под ключ?',
+    customText: 'Мы спроектируем, создадим и будем вести магазины за вас.',
+  },
 }
 
-const thousands = (n: number, locale: Locale) => n.toLocaleString(locale === 'en' ? 'en-US' : 'cs-CZ').replace(/[\s  ]/g, ' ')
+const thousands = (n: number, locale: Locale) => n.toLocaleString(NUMBER_LOCALE[locale]).replace(/[\s  ]/g, ' ')
 
 export function AgencyPage({ locale = 'cs' }: { locale?: Locale }) {
   const c = COPY[locale]
   const t = uiCopy(locale)
-  const p = locale === 'en' ? quantePricingEn : quantePricing
+  const p = quantePricingFor(locale)
   const o = quanteOffers
   const kc = (usd: number) => (locale === 'cs' ? <span className="agp-kc">{t.approx}&nbsp;{approxCzk(usd)}</span> : null)
   return (
@@ -135,7 +204,7 @@ export function AgencyPage({ locale = 'cs' }: { locale?: Locale }) {
               </Card>
             ))}
           </div>
-          <p className="fine mod-note rv">{c.fair(p.agency.fairUse)} <a href={appHref(locale === 'en' ? '/terms?lang=en' : '/terms')}>{c.terms}</a>.</p>
+          <p className="fine mod-note rv">{c.fair(p.agency.fairUse)} <a href={appHref(locale === 'cs' ? '/terms' : `/terms?lang=${locale}`)}>{c.terms}</a>.</p>
         </div>
       </InView>
 

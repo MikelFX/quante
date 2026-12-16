@@ -36,6 +36,28 @@ const COPY = {
     failed: 'Build failed',
     done: '✓ Build done · the HLÍNA store is live',
   },
+  de: {
+    lbl: 'Selbstreparierender Build',
+    title: 'Lässt sich ein Shop nicht bauen, repariert Quante ihn',
+    text: (fixes: number) => `Quante liest den Fehler, korrigiert den Code und baut den Shop erneut, bis zu ${fixes}-mal und kostenlos. Klappt es trotzdem nicht, bekommen Sie die Credits für den Aufbau zurück. Vorlagen-Baukästen haben nichts Vergleichbares, weil sie keinen Code schreiben.`,
+    sample: 'Ein Beispiellauf am Shop HLÍNA',
+    status: { build: 'Baue…', fail: 'Build fehlgeschlagen', fix: 'Repariere', ok: 'Shop ist live' } as Record<Phase, string>,
+    fixLine: (fixes: number) => `Korrektur 1 / ${fixes} · gratis`,
+    read: '→ Quante liest den Fehler: Das Feld heißt price, nicht cena',
+    failed: 'Build fehlgeschlagen',
+    done: '✓ Build fertig · der Shop HLÍNA ist live',
+  },
+  ru: {
+    lbl: 'Сборка, которая чинит себя сама',
+    title: 'Если магазин не собирается, Quante его исправит',
+    text: (fixes: number) => `Quante читает ошибку, исправляет код и собирает магазин заново, до ${fixes} раз и бесплатно. Если не получится и так, кредиты за построение вернутся. У конструкторов на шаблонах такого нет, потому что они не пишут код.`,
+    sample: 'Пример сборки магазина HLÍNA',
+    status: { build: 'Собираю…', fail: 'Сборка упала', fix: 'Исправляю', ok: 'Магазин работает' } as Record<Phase, string>,
+    fixLine: (fixes: number) => `исправление 1 / ${fixes} · бесплатно`,
+    read: '→ Quante читает ошибку: поле называется price, а не cena',
+    failed: 'Сборка упала',
+    done: '✓ Сборка готова · магазин HLÍNA работает',
+  },
 }
 
 /** The run, in ms from the start; the phase changes at the marked lines. */

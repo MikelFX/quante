@@ -8,6 +8,7 @@
 // closed. The reply streams as NDJSON:
 //   {"type":"text","delta":"…"} · {"type":"action",…} · {"type":"done"} · {"type":"error","message":"…"}
 
+import { asSiteLang } from '@/lib/site-lang'
 import { createHash } from 'node:crypto'
 import { isBot } from '@/lib/assetra/bot'
 import type Anthropic from '@anthropic-ai/sdk'
@@ -67,11 +68,12 @@ export async function POST(request: Request) {
   const rl = rateLimit(`qgent:${ip}`, BURST, 60_000)
   if (!rl.allowed) return json({ error: MSG.busy }, 429)
 
-  const body = (await request.json().catch(() => null)) as { sessionId?: unknown; messages?: unknown; page?: unknown } | null
+  const body = (await request.json().catch(() => null)) as { sessionId?: unknown; messages?: unknown; page?: unknown; lang?: unknown } | null
   const sessionId = typeof body?.sessionId === 'string' && UUID_RE.test(body.sessionId) ? body.sessionId.toLowerCase() : null
   const history = sanitizeHistory(body?.messages)
   if (!sessionId || !history) return json({ error: MSG.bad }, 400)
   const page = sanitizePage(body?.page)
+  const lang = asSiteLang(body?.lang) ?? undefined
 
   const cap = capUsd()
   const admit = await supabaseAdmin.rpc('qgent_public_admit', {
@@ -94,7 +96,7 @@ export async function POST(request: Request) {
 
   const messages: Anthropic.MessageParam[] = history.map((t, i) => ({
     role: t.role,
-    content: t.role === 'user' ? wrapVisitorMessage(t.text, i === history.length - 1 ? page : undefined) : t.text,
+    content: t.role === 'user' ? wrapVisitorMessage(t.text, i === history.length - 1 ? page : undefined, i === history.length - 1 ? lang : undefined) : t.text,
   }))
 
   const encoder = new TextEncoder()

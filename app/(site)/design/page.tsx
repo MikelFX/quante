@@ -6,6 +6,7 @@ import {
 import { glass, ease, radii, tokenLabels, tokens, type TokenName } from '@ad/ui/tokens'
 import { FormDemo } from './DesignInteractive'
 import { Pricing } from '../_components/home/Pricing'
+import { pricing } from '@/content/assetra/site'
 import s from './design.module.css'
 
 export const metadata: Metadata = {
@@ -198,7 +199,7 @@ export default function DesignPage() {
 
         <InView className="sec">
           <div className="w">
-            <Pricing ctaHref="#formular" />
+            <Pricing pricing={pricing} ctaHref="#formular" />
           </div>
         </InView>
 

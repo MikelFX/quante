@@ -4,7 +4,7 @@ import { tokens } from '@ad/ui/tokens'
 import { APP_ORIGIN } from '@/lib/domains'
 import { AGENT_TILES, agentHue } from '@/lib/qgent/swarm/tiles'
 
-// Share image of /quante/qgent and /en/qgent (owner 2026-12-10): the 20 agent tiles of the page
+// Share image of /quante/qgent (Czech and the other languages) (owner 2026-12-10): the 20 agent tiles of the page
 // (lib/qgent/swarm/tiles.ts), each in its agent's colour — Quante's mint turned by agentHue, as on
 // the /qgent stage.
 const t = tokens.dark

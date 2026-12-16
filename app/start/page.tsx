@@ -8,7 +8,7 @@ import { cookies, headers } from 'next/headers'
 import { buildMetadata } from '@/lib/seo'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { LIMITS, asBrief, asGoal, asPersona, normalizeUrl } from '@/lib/onboarding/model'
-import { LANG_COOKIE, pickLang } from '@/lib/quante-lang'
+import { LANG_COOKIE, pickSiteLang } from '@/lib/quante-lang'
 import { readSaved } from '@/lib/onboarding/server'
 import { StartClient, type StartStore } from './StartClient'
 
@@ -26,7 +26,7 @@ export default async function StartPage({ searchParams }: { searchParams: Search
   const { userId } = await auth()
   // The language of the Quante page the visitor came from (lib/quante-lang.ts), kept through sign-up.
   const [jar, head] = await Promise.all([cookies(), headers()])
-  const locale = pickLang({ query: one(q.lang), cookie: jar.get(LANG_COOKIE)?.value, acceptLanguage: head.get('accept-language') })
+  const locale = pickSiteLang({ query: one(q.lang), cookie: jar.get(LANG_COOKIE)?.value, acceptLanguage: head.get('accept-language') })
   // A store address from the website's hero („Mám e-shop“): only a real address, only for Qscan.
   const rawUrl = (one(q.url) ?? '').slice(0, LIMITS.url)
   const initialUrl = asGoal(one(q.goal)) === 'scan' && normalizeUrl(rawUrl) ? rawUrl.trim() : ''

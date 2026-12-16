@@ -38,14 +38,16 @@ test('stores: HLÍNA + five generated stores, each with a light desktop + phone 
       assert.ok(existsSync(f), `${id}-${kind}`)
       assert.ok(statSync(f).size < 60_000, `${id}-${kind} stays light for the phone score`)
     }
-    // both languages describe the store
-    assert.equal(src.split(`id: '${id}', name:`).length - 1, 2, `${id} in cs + en`)
+    // every language describes the store (cs, en, de, ru)
+    assert.equal(src.split(`id: '${id}', name:`).length - 1, 4, `${id} in cs + en + de + ru`)
   }
   for (const n of ['Mamut', 'Kōen', 'Ardmore & Black']) assert.ok(src.includes(n))
   // pictures load lazily; the fine print names every one of our test stores, in both languages
   assert.equal((src.match(/loading="lazy"/g) ?? []).length, 2)
   assert.ok(src.includes('Axiom, Maison Sève, Mamut, Kōen a Ardmore & Black jsou naše testovací obchody'))
   assert.ok(src.includes('Axiom, Maison Sève, Mamut, Kōen and Ardmore & Black are our own test stores'))
+  assert.ok(src.includes('Axiom, Maison Sève, Mamut, Kōen und Ardmore & Black sind unsere eigenen Test-Shops'))
+  assert.ok(src.includes('Axiom, Maison Sève, Mamut, Kōen и Ardmore & Black — наши собственные тестовые магазины'))
   // the module the owner likes stays: glass card with the studio strip, open + build like it
   assert.match(src, /className="q-ls-card q-ls-show glass"/)
   assert.ok(src.includes("'Otevřít obchod'") && src.includes("'Postavit podobný'"))
@@ -124,9 +126,10 @@ test('news: read from changelog_entries (published, newest first), never fails t
   assert.match(ui, /lang=\{n\.lang !== locale \? n\.lang : undefined\}/)
   const ov = read('app/(site)/_components/quante/QuanteOverview.tsx')
   assert.match(ov, /<QuanteNews locale=\{locale\} num="04" \/>/)
-  for (const p of ['app/(site)/(quante)/quante/page.tsx', 'app/(site)/(quante)/en/page.tsx']) assert.match(read(p), /export const revalidate = 600/)
+  assert.match(read('app/(site)/(quante)/l/[lang]/quante/page.tsx'), /export const revalidate = 600/)
   const admin = read('app/api/admin/changelog/route.ts')
-  for (const p of ['/changelog', '/quante', '/en']) assert.ok(admin.includes(`revalidatePath('${p}')`))
+  assert.ok(admin.includes(`revalidatePath('/changelog')`))
+  assert.ok(admin.includes(`revalidatePath('/l/[lang]/quante', 'page')`), 'every language of the overview')
   assert.match(read('supabase/migration-changelog-cs.sql'), /add column if not exists title_cs text;[\s\S]*add column if not exists summary_cs text;/)
 })
 

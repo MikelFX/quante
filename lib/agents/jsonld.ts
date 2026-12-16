@@ -17,7 +17,7 @@ function organization() {
     logo: { '@type': 'ImageObject', '@id': `${SITE_ORIGIN}/#logo`, url: `${SITE_ORIGIN}/logo.png`, contentUrl: `${SITE_ORIGIN}/logo.png`, width: 512, height: 512, caption: 'AssetraDigital' },
     image: { '@id': `${SITE_ORIGIN}/#logo` },
     areaServed: 'CZ',
-    knowsLanguage: ['cs', 'en'],
+    knowsLanguage: ['cs', 'en', 'de', 'ru'],
     ...(c.organization.companyId ? { identifier: c.organization.companyId } : {}),
     ...(c.contact.email ? { email: c.contact.email } : {}),
     ...(c.contact.phone ? { telephone: c.contact.phone } : {}),
@@ -48,7 +48,7 @@ export function quanteJsonLd() {
     '@graph': [
       organization(),
       // Site name in Google results for quantecode.com (it reads WebSite on the home page).
-      { '@type': 'WebSite', '@id': `${APP_ORIGIN}/#website`, url: `${APP_ORIGIN}/`, name: 'Quante', alternateName: 'quantecode.com', inLanguage: 'cs', publisher: { '@id': ORG_ID } },
+      { '@type': 'WebSite', '@id': `${APP_ORIGIN}/#website`, url: `${APP_ORIGIN}/`, name: 'Quante', alternateName: 'quantecode.com', inLanguage: ['cs', 'en', 'de', 'ru'], publisher: { '@id': ORG_ID } },
       {
         '@type': 'SoftwareApplication',
         '@id': `${APP_ORIGIN}/#quante`,

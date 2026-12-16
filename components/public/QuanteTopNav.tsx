@@ -7,9 +7,9 @@ import '@ad/ui/styles/assetra.css'
 import '../../app/(site)/site.css'
 import { QuanteHeader } from '../../app/(site)/_components/quante/QuanteHeader'
 import { LangMemo } from '../../app/(site)/_components/quante/LangMemo'
-import type { QuanteLang } from '@/lib/quante-lang'
+import type { SiteLang } from '@/lib/site-lang'
 
-export function QuanteTopNav({ locale }: { locale: QuanteLang }) {
+export function QuanteTopNav({ locale }: { locale: SiteLang }) {
   return (
     <div className="ad ad-q ad-bar" lang={locale}>
       <QuanteHeader locale={locale} />

@@ -80,9 +80,21 @@ export function fmt(n: number): string {
   return dec ? `${grouped},${dec}` : grouped
 }
 
-/** The Czech word after a number of working days (the range's last number decides). */
-export function daysWord(n: number): string {
-  if (!Number.isInteger(n)) return 'pracovního dne'
+type IdeaLang = 'cs' | 'en' | 'de' | 'ru'
+
+/** The word after a number of working days (the range's last number decides). Czech by default. */
+export function daysWord(n: number, lang: IdeaLang = 'cs'): string {
+  const whole = Number.isInteger(n)
+  if (lang === 'en') return whole && n === 1 ? 'working day' : 'working days'
+  if (lang === 'de') return whole && n === 1 ? 'Arbeitstag' : 'Arbeitstage'
+  if (lang === 'ru') {
+    if (!whole) return 'рабочего дня'
+    const m10 = n % 10, m100 = n % 100
+    if (m10 === 1 && m100 !== 11) return 'рабочий день'
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'рабочих дня'
+    return 'рабочих дней'
+  }
+  if (!whole) return 'pracovního dne'
   if (n === 1) return 'pracovní den'
   if (n >= 2 && n <= 4) return 'pracovní dny'
   return 'pracovních dní'
@@ -101,7 +113,17 @@ export interface IdeaMessageInput {
   people: number
   rate?: number
   result: Savings
+  /** the language of the page the visitor fills the form on (default Czech) */
+  lang?: IdeaLang
 }
+
+const MSG: Record<IdeaLang, { idea: string; own: string; today: string; people: (n: number) => string; month: string; est: string; time: string; at: string; ask: string; cur: string }> = {
+  cs: { idea: 'Nápad', own: 'Co by AI měla dělat', today: 'Dnes', people: (n) => (n === 1 ? 'člověk' : n < 5 ? 'lidé' : 'lidí'), month: 'měsíčně', est: 'Odhad úspory z kalkulačky', time: 'času', at: 'při', ask: 'Doplňte prosím, jak to u vás dnes probíhá:', cur: 'Kč' },
+  en: { idea: 'Idea', own: 'What the AI should do', today: 'Today', people: (n) => (n === 1 ? 'person' : 'people'), month: 'a month', est: 'Savings estimate from the calculator', time: 'of the time', at: 'at', ask: 'Please add how this works at your company today:', cur: 'CZK' },
+  de: { idea: 'Idee', own: 'Was die KI tun soll', today: 'Heute', people: (n) => (n === 1 ? 'Person' : 'Personen'), month: 'pro Monat', est: 'Geschätzte Ersparnis laut Rechner', time: 'der Zeit', at: 'bei', ask: 'Bitte ergänzen Sie, wie das bei Ihnen heute abläuft:', cur: 'CZK' },
+  ru: { idea: 'Идея', own: 'Что должен делать ИИ', today: 'Сейчас', people: (n) => { const a = n % 10, b = n % 100; return a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'человека' : 'человек' }, month: 'в месяц', est: 'Оценка экономии по калькулятору', time: 'времени', at: 'при', ask: 'Пожалуйста, опишите, как это устроено у вас сейчас:', cur: 'крон' },
+}
+const WEEK: Record<IdeaLang, string> = { cs: 'týdně', en: 'a week', de: 'pro Woche', ru: 'в неделю' }
 
 /**
  * The text the lead form's message field is filled with. The visitor sees and can edit it before
@@ -109,13 +131,14 @@ export interface IdeaMessageInput {
  */
 export function ideaMessage(m: IdeaMessageInput): string {
   const r = m.result
-  const lines = [`Nápad: ${m.idea}`]
+  const w = MSG[m.lang ?? 'cs']
+  const lines = [`${w.idea}: ${m.idea}`]
   const own = (m.own ?? '').replace(/\s+/g, ' ').trim().slice(0, 600)
-  if (own) lines.push(`Co by AI měla dělat: ${own}`)
-  lines.push(`Dnes: ${fmt(m.hoursPerWeek)} h týdně × ${fmt(m.people)} ${m.people === 1 ? 'člověk' : m.people < 5 ? 'lidé' : 'lidí'} (≈ ${fmt(r.hoursNow)} h měsíčně)`)
-  let est = `Odhad úspory z kalkulačky: ${range(r.hoursLo, r.hoursHi)} h měsíčně (${r.saveLo}–${r.saveHi} % času)`
-  if (r.czkLo != null && r.czkHi != null && m.rate) est += `, ≈ ${range(r.czkLo, r.czkHi)} Kč měsíčně při ${fmt(m.rate)} Kč/h`
+  if (own) lines.push(`${w.own}: ${own}`)
+  lines.push(`${w.today}: ${fmt(m.hoursPerWeek)} h ${WEEK[m.lang ?? 'cs']} × ${fmt(m.people)} ${w.people(m.people)} (≈ ${fmt(r.hoursNow)} h ${w.month})`)
+  let est = `${w.est}: ${range(r.hoursLo, r.hoursHi)} h ${w.month} (${r.saveLo}–${r.saveHi} % ${w.time})`
+  if (r.czkLo != null && r.czkHi != null && m.rate) est += `, ≈ ${range(r.czkLo, r.czkHi)} ${w.cur} ${w.month} ${w.at} ${fmt(m.rate)} ${w.cur}/h`
   lines.push(est)
-  lines.push('', 'Doplňte prosím, jak to u vás dnes probíhá:')
+  lines.push('', w.ask)
   return lines.join('\n').slice(0, 4000)
 }
