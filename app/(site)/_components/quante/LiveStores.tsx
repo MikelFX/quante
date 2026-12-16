@@ -62,6 +62,11 @@ const COPY = {
     prev: 'Předchozí obchody',
     next: 'Další obchody',
     speed: 'Rychlost na mobilu',
+    measureMine: 'Změřit můj obchod',
+    measureH: 'Změřte svůj obchod zdarma',
+    measureText: 'Stejné měření jako u obchodů výše: Google Lighthouse na simulovaném telefonu. Stačí adresa a přihlášení, nic se na vašem webu nemění.',
+    measureLabel: 'Adresa vašeho obchodu',
+    measureBtn: 'Změřit zdarma',
     speedHow: (date: string, v: string, runs: number) => `Rychlost na mobilu jsme změřili ${date} nástrojem Google Lighthouse ${v} v mobilním profilu (simulovaný běžný telefon na pomalém 4G), medián z ${runs} měření úvodní stránky. Skóre je ze 100; LCP je čas, kdy se ukáže hlavní obsah (dobré do 2,5 s), CLS jak moc stránka při načítání poskočí (dobré do 0,1). HLÍNA nemá vlastní adresu, proto ji neměříme. Stejné měření pro váš obchod udělá Qgent.`,
     fine: 'Axiom, Maison Sève, Mamut, Kōen a Ardmore & Black jsou naše testovací obchody: každý celý vygenerovalo Quante ze zadání na pár vět, včetně textů a produktů. HLÍNA je ukázka, na které výše procházíme moduly. Nejsou to obchody zákazníků; ty sem přibývají z veřejného registru, do kterého je zapsali jejich majitelé.',
     showcase: [
@@ -87,6 +92,11 @@ const COPY = {
     prev: 'Previous stores',
     next: 'More stores',
     speed: 'Speed on a phone',
+    measureMine: 'Measure my store',
+    measureH: 'Measure your store for free',
+    measureText: 'The same test as the stores above: Google Lighthouse on a simulated phone. Just the address and a sign-in, nothing on your site changes.',
+    measureLabel: 'Your store’s address',
+    measureBtn: 'Measure for free',
     speedHow: (date: string, v: string, runs: number) => `We measured speed on a phone on ${date} with Google Lighthouse ${v} in its mobile profile (a simulated mid-range phone on slow 4G), the median of ${runs} runs of the home page. The score is out of 100; LCP is when the main content appears (good under 2.5 s), CLS how much the page jumps while loading (good under 0.1). HLÍNA has no address of its own, so it is not measured. Qgent runs the same check on your store.`,
     fine: 'Axiom, Maison Sève, Mamut, Kōen and Ardmore & Black are our own test stores: Quante generated all of each from a brief of a few sentences, texts and products included. HLÍNA is the sample we walk through the modules above. They are not customers’ stores; those arrive here from the public registry their owners listed them in.',
     showcase: [
@@ -112,6 +122,11 @@ const COPY = {
     prev: 'Vorherige Shops',
     next: 'Weitere Shops',
     speed: 'Geschwindigkeit auf dem Smartphone',
+    measureMine: 'Meinen Shop messen',
+    measureH: 'Messen Sie Ihren Shop kostenlos',
+    measureText: 'Derselbe Test wie bei den Shops oben: Google Lighthouse auf einem simulierten Smartphone. Nur die Adresse und eine Anmeldung, an Ihrer Website ändert sich nichts.',
+    measureLabel: 'Adresse Ihres Shops',
+    measureBtn: 'Kostenlos messen',
     speedHow: (date: string, v: string, runs: number) => `Die Geschwindigkeit auf dem Smartphone haben wir am ${date} mit Google Lighthouse ${v} im mobilen Profil gemessen (ein simuliertes Mittelklasse-Smartphone mit langsamem 4G), Median aus ${runs} Messungen der Startseite. Der Score geht bis 100; LCP ist der Moment, in dem der Hauptinhalt erscheint (gut unter 2,5 s), CLS, wie stark die Seite beim Laden springt (gut unter 0,1). HLÍNA hat keine eigene Adresse und wird daher nicht gemessen. Dieselbe Messung macht Qgent für Ihren Shop.`,
     fine: 'Axiom, Maison Sève, Mamut, Kōen und Ardmore & Black sind unsere eigenen Test-Shops: Quante hat jeden vollständig aus einem Briefing von wenigen Sätzen generiert, samt Texten und Produkten. HLÍNA ist das Beispiel, an dem wir oben die Module durchgehen. Es sind keine Shops von Kunden; diese kommen aus dem öffentlichen Register hinzu, in das ihre Inhaber sie eingetragen haben.',
     showcase: [
@@ -137,6 +152,11 @@ const COPY = {
     prev: 'Предыдущие магазины',
     next: 'Следующие магазины',
     speed: 'Скорость на телефоне',
+    measureMine: 'Измерить мой магазин',
+    measureH: 'Измерьте свой магазин бесплатно',
+    measureText: 'Тот же тест, что и у магазинов выше: Google Lighthouse на симулированном телефоне. Нужны только адрес и вход, на вашем сайте ничего не меняется.',
+    measureLabel: 'Адрес вашего магазина',
+    measureBtn: 'Измерить бесплатно',
     speedHow: (date: string, v: string, runs: number) => `Скорость на телефоне мы измерили ${date} инструментом Google Lighthouse ${v} в мобильном профиле (симуляция обычного телефона на медленном 4G), медиана ${runs} замеров главной страницы. Оценка из 100; LCP — момент, когда появляется основное содержимое (хорошо до 2,5 с), CLS — насколько страница прыгает при загрузке (хорошо до 0,1). У HLÍNA нет своего адреса, поэтому её не измеряем. Такой же замер для вашего магазина сделает Qgent.`,
     fine: 'Axiom, Maison Sève, Mamut, Kōen и Ardmore & Black — наши собственные тестовые магазины: каждый целиком сгенерировал Quante по заданию в несколько предложений, вместе с текстами и товарами. HLÍNA — пример, на котором мы выше проходим модули. Это не магазины клиентов; те добавляются из публичного реестра, куда их внесли владельцы.',
     showcase: [
@@ -174,7 +194,7 @@ const DATE = (iso: string, locale: Locale) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString(NUMBER_LOCALE[locale], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
 /** Measured, never typed: content/assetra/store-speed.ts comes from scripts/store-speed.mjs. */
-function Speed({ id, locale, label }: { id: LiveId; locale: Locale; label: string }) {
+function Speed({ id, locale, label, mine }: { id: LiveId; locale: Locale; label: string; mine: string }) {
   const m = (STORE_SPEED.stores as Partial<Record<LiveId, (typeof STORE_SPEED.stores)['axiom']>>)[id]
   if (!m) return null
   return (
@@ -182,6 +202,7 @@ function Speed({ id, locale, label }: { id: LiveId; locale: Locale; label: strin
       <div><dt>{label}</dt><dd><b>{m.score}</b>/100</dd></div>
       <div><dt>LCP</dt><dd>{seconds(m.lcp, locale === 'en' ? 'en' : 'cs')}</dd></div>
       <div><dt>CLS</dt><dd>{clsText(m.cls, locale === 'en' ? 'en' : 'cs')}</dd></div>
+      <div className="q-ls-mine"><a href="#zmerit-obchod">{mine}<span aria-hidden="true"> ↓</span></a></div>
     </dl>
   )
 }
@@ -254,7 +275,7 @@ export function LiveStores({ locale = 'cs' }: { locale?: Locale }) {
               </div>
               <p>{s.text}</p>
               <ul className="q-ls-traits">{s.traits.map((t) => <li key={t}>{t}</li>)}</ul>
-              {s.id !== 'hlina' && <Speed id={s.id} locale={locale} label={c.speed} />}
+              {s.id !== 'hlina' && <Speed id={s.id} locale={locale} label={c.speed} mine={c.measureMine} />}
               <div className="q-ls-acts">
                 {s.url && <a className="q-ls-go" href={s.url} target="_blank" rel="noopener noreferrer">{c.open}<span aria-hidden="true">↗</span></a>}
                 <a className={s.url ? 'q-ls-go alt' : 'q-ls-go'} href={startWith(s.brief)}>{c.build}<span aria-hidden="true">→</span></a>
@@ -276,6 +297,21 @@ export function LiveStores({ locale = 'cs' }: { locale?: Locale }) {
           </article>
         ))}
       </div>
+      {/* The measured scores above are proof; this turns them into a lead (owner 2026-12-16): the same
+          Lighthouse test for the visitor's own store, free, on /qgent (mode=speed starts it by itself). */}
+      <form id="zmerit-obchod" data-qso-aside="" className="q-ls-measure glass" action={quanteApp.qgent} method="get">
+        <div className="q-ls-measure-t">
+          <h3>{c.measureH}</h3>
+          <p>{c.measureText}</p>
+        </div>
+        <input type="hidden" name="mode" value="speed" />
+        <label className="vh" htmlFor="q-ls-url">{c.measureLabel}</label>
+        <div className="q-ls-measure-f">
+          <input id="q-ls-url" name="url" type="text" inputMode="url" autoComplete="url" autoCapitalize="off" spellCheck={false}
+            placeholder={locale === 'cs' ? 'mujobchod.cz' : 'yourstore.com'} maxLength={2048} required />
+          <button type="submit" className="btn pri q-ls-measure-go">{c.measureBtn}<span aria-hidden="true">→</span></button>
+        </div>
+      </form>
       <p className="fine q-ls-hint">{c.scroll}</p>
       <p className="fine">{c.fine} {c.speedHow(DATE(STORE_SPEED.measured, locale), STORE_SPEED.lighthouse, STORE_SPEED.stores.axiom.runs)}</p>
     </>

@@ -1092,3 +1092,24 @@
 .ad.hr .pterms .pterms-src { margin: 18px 0 0; font: 500 12.5px/1.5 var(--mono); color: var(--fg3); }
 .ad.hr .pterms .pterms-src a { color: var(--goText); text-decoration: underline; text-underline-offset: 3px; }
 .ad.hr .doc-legal section[id] { scroll-margin-top: 110px; }
+
+/* „Změřte svůj obchod zdarma“ under the sample stores' measured scores (owner 2026-12-16):
+   the address goes to /qgent?mode=speed — the same Lighthouse test, free. */
+.ad.hr .q-ls-mine a { font: 600 12px/1.2 var(--mono); color: var(--goText); text-decoration: none; }
+.ad.hr .q-ls-mine a:hover { text-decoration: underline; }
+.ad.hr .q-ls-measure { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 14px 28px; align-items: center; margin: 22px 0 0; padding: 22px 24px; scroll-margin-top: 110px; }
+.ad.hr .q-ls-measure-t h3 { margin: 0 0 6px; font-size: 19px; line-height: 1.25; color: var(--fg); }
+.ad.hr .q-ls-measure-t p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--fg2); }
+.ad.hr .q-ls-measure-f { display: flex; gap: 8px; min-width: 0; }
+.ad.hr .q-ls-measure-f input {
+  flex: 1; min-width: 0; height: 46px; margin: 0; padding: 0 14px; border: 0; border-radius: 0; outline: none;
+  background: var(--gz-well); box-shadow: var(--gz-well-in); font: 500 16px/1.2 var(--sans); color: var(--fg);
+}
+.ad.hr .q-ls-measure-f input:focus { box-shadow: var(--gz-well-in), 0 0 0 1.5px var(--go); }
+.ad.hr .q-ls-measure-f input::placeholder { color: var(--fg3); }
+.ad.hr .q-ls-measure .btn.q-ls-measure-go { flex: none; min-height: 46px; padding: 0 18px; gap: 8px; display: inline-flex; align-items: center; white-space: nowrap; }
+@media (max-width: 760px) {
+  .ad.hr .q-ls-measure { grid-template-columns: 1fr; padding: 18px 16px; }
+  .ad.hr .q-ls-measure-f { flex-direction: column; }
+  .ad.hr .q-ls-measure .btn.q-ls-measure-go { justify-content: center; }
+}

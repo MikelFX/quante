@@ -16,10 +16,10 @@ const DOMAINS_KEY = 'quante_banner_v1_dismissed'
 const BANNER_H_PX = 40
 
 const PROMO_WORDS = {
-  cs: { credits: 'kreditů', long: 'Vánoční akce na každý balíček kreditů, cena stejná ·', buy: 'Koupit →' },
-  en: { credits: 'credits', long: 'Holiday offer on every credit pack, same price ·', buy: 'Buy credits →' },
-  de: { credits: 'Credits', long: 'Weihnachtsaktion auf jedes Credit-Paket, gleicher Preis ·', buy: 'Kaufen →' },
-  ru: { credits: 'кредитов', long: 'Новогодняя акция на каждый пакет кредитов, цена та же ·', buy: 'Купить →' },
+  cs: { credits: 'kreditů navíc', long: 'Vánoční akce na každý balíček kreditů, cena stejná ·', buy: 'Koupit →' },
+  en: { credits: 'extra credits', long: 'Holiday offer on every credit pack, same price ·', buy: 'Buy credits →' },
+  de: { credits: 'Credits extra', long: 'Weihnachtsaktion auf jedes Credit-Paket, gleicher Preis ·', buy: 'Kaufen →' },
+  ru: { credits: 'кредитов сверху', long: 'Новогодняя акция на каждый пакет кредитов, цена та же ·', buy: 'Купить →' },
 } as const
 
 export function AnnouncementBanner() {

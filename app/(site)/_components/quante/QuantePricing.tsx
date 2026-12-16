@@ -70,9 +70,9 @@ export function QuantePricing({ num = '03', locale = 'cs' }: { num?: string; loc
                 <span>
                   <s>{pack.standard}</s> → <strong>{pack.promoTotal}</strong> {t.creditsWord}
                 </span>
-                <em className="pz-chip">{t.promoMore(pack.promoBonus)}</em>
+                <em className="pz-chip">{t.promoMore(pack.promoBonus, o.promo.percent, pack.baseCredits)}</em>
               </PromoGate>
-              {pack.bonus ? <em className="pz-chip pz-chip-ok">{t.bonusForever(pack.bonus)}</em> : null}
+              {pack.bonus ? <em className="pz-chip pz-chip-ok">{t.bonusIncl(pack.bonus)}</em> : null}
             </div>
             <div className="price">
               <b><SlotNumber value={pack.price} base={0.1 * (i + 1)} /></b>

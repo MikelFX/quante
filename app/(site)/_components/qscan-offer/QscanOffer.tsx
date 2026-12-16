@@ -98,6 +98,21 @@ function Offer({ pathname }: { pathname: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // One floating field at a time: the bar steps aside while a page form of its own kind is on screen
+  // (the „Změřte svůj obchod zdarma“ form under the sample stores' scores, #zmerit-obchod).
+  const [aside, setAside] = useState(false)
+  useEffect(() => {
+    const own = document.querySelectorAll('[data-qso-aside]')
+    if (!own.length || typeof IntersectionObserver === 'undefined') return
+    const seen = new Set<Element>()
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target) }
+      setAside(seen.size > 0)
+    })
+    own.forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [pathname])
+
   const fold = useCallback(() => setView((v) => (v === 'open' ? 'bar' : v)), [])
   const dismiss = () => {
     setView('hidden')
@@ -153,10 +168,10 @@ function Offer({ pathname }: { pathname: string }) {
     <form
       ref={rootRef}
       className="ad-q qso"
-      data-view={view}
+      data-view={view === 'bar' && aside ? 'hidden' : view}
       role="region"
       aria-label={t.region}
-      inert={view === 'hidden'}
+      inert={view === 'hidden' || (view === 'bar' && aside)}
       onSubmit={submit}
       noValidate
       style={kb ? ({ ['--qso-kb' as string]: `${kb}px` } as React.CSSProperties) : undefined}
