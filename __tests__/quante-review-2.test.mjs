@@ -123,9 +123,11 @@ test('Qgent: a tile for every agent in order, rule findings quote the checks', (
   for (const p of ['app/(site)/(quante)/quante/[modul]/page.tsx', 'app/(site)/(quante)/en/[modul]/page.tsx']) assert.ok(read(p).includes('qgentOgImage'), p)
 })
 
-test('audit panel never opens by itself on a computer either', () => {
-  const src = read('app/(site)/_components/audit/AuditOffer.tsx')
-  assert.ok(!/matchMedia\([^)]*min-width[^)]*\)[^;]*'open'/.test(src))
+test('the Qscan bar (in place of the audit panel) never opens its note by itself', () => {
+  const src = read('app/(site)/_components/qscan-offer/QscanOffer.tsx')
+  const show = src.slice(src.indexOf('const show = () =>'), src.indexOf('const check ='))
+  assert.match(show, /'bar'/)
+  assert.doesNotMatch(show, /'open'/)
 })
 
 test('tool pages: the consent bar and the announcement bar speak the remembered language', async () => {

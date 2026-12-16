@@ -102,9 +102,10 @@ test('presets: a freelancer stays on credits, an agency month is cheaper with Ag
   assert.equal(by.agency.cheaper, 'agency')
 })
 
-test('the calculator is on the pricing, in both languages, with no typed prices', () => {
-  const pricing = read('app/(site)/_components/quante/QuantePricing.tsx')
-  assert.match(pricing, /<AgencyCalc locale=\{locale\} \/>/)
+test('the calculator is on the Agency page (not the credit pricing), in both languages, with no typed prices', () => {
+  // Owner 2026-12-16: Agency moved apart from the credit pricing to its own page.
+  assert.match(read('app/(site)/_components/quante/AgencyPage.tsx'), /<AgencyCalc locale=\{locale\} \/>/)
+  assert.doesNotMatch(read('app/(site)/_components/quante/QuantePricing.tsx'), /AgencyCalc|pz-agency glass|AgencyCta/)
   const ui = read('app/(site)/_components/quante/AgencyCalc.tsx')
   assert.match(ui, /cs: \{/)
   assert.match(ui, /en: \{/)

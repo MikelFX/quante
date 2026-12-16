@@ -207,7 +207,7 @@
 .ad.hr .lead { color: var(--fg2); }
 .ad.hr .sub { color: var(--fg2); font-size: clamp(16.5px, 1.3vw, 19px); }
 .ad.hr [data-in="true"] .ttl, .ad.hr .ttl { clip-path: none; transform: none; animation: none; }
-.ad.hr :is(.path h2, .qg-ttl h2, .au-h, .ai-txt h3, .ai-card h3, .ai-ws h2, .br-auto h3, .qst-card h3, .q-ls-body h3, .pz-agency h3, .pz-free li b, .giant, .ph-k b) {
+.ad.hr :is(.path h2, .qg-ttl h2, .ai-txt h3, .ai-card h3, .ai-ws h2, .br-auto h3, .qst-card h3, .q-ls-body h3, .pz-agency h3, .pz-free li b, .giant, .ph-k b) {
   font-stretch: 100%; font-weight: 800; text-transform: none; letter-spacing: -.02em; line-height: 1.05;
 }
 .ad.hr .ai-txt h3 { font-size: clamp(28px, 3vw, 42px); }
@@ -216,7 +216,6 @@
 .ad.hr .br-auto h3 { font-size: clamp(26px, 2.8vw, 40px); }
 .ad.hr .q-ls-body h3 { font-size: 26px; }
 .ad.hr .qg-ttl h2 { font-size: 22px; }
-.ad.hr .au-h { font-size: 25px; line-height: 1.1; }
 .ad.hr :is(.ch h3, .sc h3, .plh h3, .pb h3, .plist .n, .price b, .zero b, .sc .n, .live, .q-ls-mark, .pst h3) {
   font-stretch: 100%; text-transform: none; letter-spacing: -.02em;
 }
@@ -577,7 +576,6 @@
 @media (max-width: 640px) { .ad.hr .fc.f1 { left: 2%; } }
 [data-theme="light"] .ad.hr :is(.hw, .dev > .br) { box-shadow: 0 14px 26px -14px rgb(44 34 84 / .3), 0 44px 80px -40px rgb(44 34 84 / .42); }
 .ad.hr .pr-undo { top: 22%; }
-.ad.hr .ql, .ad.hr .ql-go, .ad.hr .ql-x { border-radius: 0; }
 .ad.hr .q-ls-tag.live::before { border-radius: 0; box-shadow: none; background: var(--go); }
 .ad.hr .pr-find.glass { --fn: 40px; }
 [data-theme="light"] .ad.hr .sc { --gz-shadow: 0 5px 8px -5px rgb(44 34 84 / .2), 0 14px 24px -16px rgb(44 34 84 / .26), 0 30px 54px -30px rgb(44 34 84 / .34); }
@@ -601,8 +599,8 @@
 .ad.hr ::selection { background: var(--go); color: var(--goInk); }
 .ad.hr :is(a, button, input, textarea, select, summary, [tabindex], [role]):focus-visible { outline-color: var(--go); }
 /* click: links and arrows that lead somewhere */
-.ad.hr :is(.qst-go, .q-ls-go, .ql-go, .pm-p .pm-f a, .qg-go, .qg-link, .au-pill-ar, .q-new span) { color: var(--goText); }
-.ad.hr :is(.frm-note a, .mod-back, .ftl a, .au-ct a, .lk a, .pr-jump a):hover { color: var(--goText); }
+.ad.hr :is(.qst-go, .q-ls-go, .pm-p .pm-f a, .qg-go, .qg-link, .q-new span) { color: var(--goText); }
+.ad.hr :is(.frm-note a, .mod-back, .ftl a, .lk a, .pr-jump a):hover { color: var(--goText); }
 .ad.hr :is(.lk a, .pr-jump a, .q-new, .qg-chips button, .et-arr):hover { border-color: transparent; box-shadow: inset 0 0 0 1px var(--go); }
 /* click: small buttons and what is switched on */
 .ad.hr :is(.qg-send, .qg-acts button.ok, a.mc-go, .chip.on, .seg-i, .pz-bar-cta:hover) {
@@ -638,64 +636,11 @@
 .ad.hr .qg-b.err { box-shadow: var(--gz-well-in), 0 0 0 1px #f0a73a; }
 .ad.hr .qg-dots i { border-radius: 0; }
 .ad.hr :is(.qg-chips button, .qg-acts button) { border-radius: 0; border-color: transparent; background: var(--gz-chip); box-shadow: var(--gz-chip-in); }
-.ad.hr :is(.qg-in, .au-in) { border-radius: 0; border-color: transparent; background: var(--gz-well); box-shadow: var(--gz-well-in); }
-.ad.hr :is(.qg-in, .au-in):focus-within { border-color: transparent; background: var(--gz-well); box-shadow: var(--gz-well-in), 0 0 0 1.5px var(--go); }
-.ad.hr .au-f[data-bad="true"] .au-in { box-shadow: var(--gz-well-in), 0 0 0 1.5px #f0a73a; }
+.ad.hr .qg-in { border-radius: 0; border-color: transparent; background: var(--gz-well); box-shadow: var(--gz-well-in); }
+.ad.hr .qg-in:focus-within { border-color: transparent; background: var(--gz-well); box-shadow: var(--gz-well-in), 0 0 0 1.5px var(--go); }
 .ad.hr .qg-send { border-radius: 0; }
 /* nothing to send yet: a plain plate; it turns accent with the first letter */
 .ad.hr .qg-in .qg-send[disabled] { color: var(--fg3); background: var(--gz-chip); box-shadow: var(--gz-chip-in); }
-
-.ad.hr .au { --au-smoke: color-mix(in srgb, var(--gz-page) 80%, transparent); }
-[data-theme="light"] .ad.hr .au { --au-smoke: color-mix(in srgb, var(--gz-page-hi) 88%, transparent); }
-.ad.hr .au-px { background: var(--go); }
-.ad.hr :is(.au-x, .au-pill-go, .au-grab, .au-err) { border-radius: 0; }
-.ad.hr .au-glow { display: none; }
-.ad.hr .au-pill, .ad.hr .au-card {
-  border: 0; border-radius: 0;
-  -webkit-backdrop-filter: blur(28px) saturate(160%); backdrop-filter: blur(28px) saturate(160%);
-}
-/* the folded offer: one plate */
-.ad.hr .au-pill {
-  background:
-    linear-gradient(90deg, var(--gz-rim), var(--gz-hi)) left top / 100% 1px no-repeat,
-    linear-gradient(180deg, var(--gz-hi), var(--gz-lo)) right top / 1px 100% no-repeat,
-    linear-gradient(180deg, var(--gz-rim), var(--gz-lo)) left top / 1px 100% no-repeat,
-    linear-gradient(90deg, var(--gz-lo), var(--gz-rim)) left bottom / 100% 1px no-repeat,
-    linear-gradient(225deg, var(--gz-facet-lo) 0, var(--gz-facet) 20.5px, var(--gz-facet-edge) 20.5px 22px, transparent 22px),
-    linear-gradient(180deg, var(--gz-top), transparent 60%),
-    linear-gradient(var(--au-smoke), var(--au-smoke));
-  box-shadow: var(--gz-shadow);
-}
-/* the card: a square pane (it scrolls on a low screen, so its glass is painted on the card itself, not on a ::before) */
-.ad.hr .au-card {
-  background:
-    linear-gradient(90deg, var(--gz-rim) 6%, var(--gz-hi) 84%) left top / 100% 1px no-repeat,
-    linear-gradient(180deg, var(--gz-hi) 10%, var(--gz-rim) 60%, var(--gz-lo)) right top / 1px 100% no-repeat,
-    linear-gradient(90deg, var(--gz-lo), var(--gz-rim)) left bottom / 100% 1px no-repeat,
-    linear-gradient(180deg, var(--gz-rim), var(--gz-lo)) left top / 1px 100% no-repeat,
-    linear-gradient(225deg, var(--gz-facet-lo) 0, var(--gz-facet) 50.5px, var(--gz-facet-edge) 50.5px 52px, transparent 52px),
-    linear-gradient(225deg, transparent 60px, var(--gz-facet-2) 0 64px, transparent 0),
-    linear-gradient(180deg, var(--gz-top), transparent 44%),
-    radial-gradient(85% 90% at 0 100%, var(--gz-glow), transparent 72%),
-    var(--gz-tint),
-    linear-gradient(var(--au-smoke), var(--au-smoke));
-  box-shadow: var(--gz-shadow-on);
-}
-/* a floating piece filters its backdrop only while it is shown: a hidden one (opacity 0, or parked below the screen)
-   still costs a live blur in every frame on some browsers (Safari) */
-.ad.hr .au:not([data-view="teaser"]) .au-pill, .ad.hr .au:not([data-view="open"]) :is(.au-card, .au-scrim), .ad.hr .ql:not([data-open="true"]) {
-  -webkit-backdrop-filter: none; backdrop-filter: none;
-}
-.ad.hr .au-k { color: var(--fg2); }
-.ad.hr .au-box { border-radius: 0; border-color: transparent; background: var(--gz-well); box-shadow: var(--gz-well-in); }
-.ad.hr .au-c input:checked + .au-box { background: var(--go); box-shadow: inset 0 1px 0 rgb(255 255 255 / .5); }
-.ad.hr .au-box svg { stroke: var(--goInk); }
-.ad.hr .au-c input:focus-visible + .au-box { outline-color: var(--go); }
-.ad.hr .au-c[data-bad="true"] .au-box { box-shadow: var(--gz-well-in), 0 0 0 1.5px #f0a73a; }
-.ad.hr .au-check i { background: var(--go); }
-@media (max-width: 720px) {
-  .ad.hr .au-card, .ad.hr .au[data-typing="true"] .au-card { border-radius: 0; }
-}
 
 /* ── the Quante hero prompt: a console of glass ───────────────────────── */
 .ad.hr .q-hp { --c: 18px; padding: 20px; }
@@ -842,13 +787,6 @@
   .ad.hr .nav { --gz-bar: rgb(12 11 17 / .8); }
   [data-theme="light"] .ad.hr .nav { --gz-bar: rgb(240 239 246 / .92); }
   .ad.hr .nav::before { -webkit-backdrop-filter: blur(14px) saturate(150%); backdrop-filter: blur(14px) saturate(150%); }
-  /* the folded offer and the Qads strip stay on screen while the page scrolls under them: no live blur, and as they
-     lie over words, an opaque plate (a see-through one let the buttons under it ghost through) */
-  .ad.hr .au { --au-smoke: var(--gz-page); }
-  [data-theme="light"] .ad.hr .au { --au-smoke: var(--gz-page-hi); }
-  .ad.hr .au-pill, .ad.hr .ql { -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .ad.hr .ql { background: var(--gz-page); }
-  [data-theme="light"] .ad.hr .ql { background: var(--gz-page-hi); }
 }
 @media (prefers-reduced-transparency: reduce) {
   .ad.hr :is(.glass.spot, .glass.q-ls-card)::after { display: none !important; }

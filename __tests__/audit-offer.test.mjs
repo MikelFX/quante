@@ -91,32 +91,13 @@ test('admin updates: known statuses only, sample link https only', () => {
   assert.equal(A.parseAuditUpdate({ id }).ok, false)
 })
 
-test('wiring: BotID protects the route, the layout mounts the panel, the route never mails the visitor', () => {
+test('wiring: BotID protects the route (kept for the requests already stored), the route never mails the visitor', () => {
   assert.match(read('instrumentation-client.ts'), /path: '\/api\/audit', method: 'POST'/)
   assert.match(read('app/api/audit/route.ts'), /isBot\('audit'\)/)
-  assert.match(read('app/(site)/layout.tsx'), /<AuditOffer \/>/)
+  // the floating panel is gone (owner 2026-12-16): Qscan on the Quante pages, nothing on the website
+  assert.doesNotMatch(read('app/(site)/layout.tsx'), /AuditOffer/)
   const route = read('app/api/audit/route.ts')
   // the only sendEmail goes to LEAD_NOTIFY_EMAIL; the visitor is only ever Reply-To
   assert.equal((route.match(/sendEmail\(/g) ?? []).length, 1)
   assert.match(route, /sendEmail\(\s*to,/)
-})
-
-test('audit-offer.css: every rule under .ad, keyframes prefixed ad-au-, no hex colours except the shared warning', () => {
-  const css = read('app/(site)/audit-offer.css').replace(/\/\*[\s\S]*?\*\//g, '')
-  for (const m of css.matchAll(/(^|[{}])\s*([^{}@]+?)\s*\{/g)) {
-    for (const s of m[2].split(',').map((x) => x.trim())) {
-      if (/^(from|to|\d+(\.\d+)?%)$/.test(s)) continue
-      assert.ok(s.includes('.ad'), `unscoped selector: ${s}`)
-    }
-  }
-  for (const m of css.matchAll(/@keyframes\s+([\w-]+)/g)) assert.match(m[1], /^ad-au-/)
-  const hexes = new Set(css.match(/#[0-9a-f]{3,8}\b/gi) ?? [])
-  assert.deepEqual([...hexes].filter((h) => h.toLowerCase() !== '#f0a73a'), [])
-})
-
-test('the panel never opens by itself, on a computer either (owner 2026-12-10)', () => {
-  const src = readFileSync(new URL('../app/(site)/_components/audit/AuditOffer.tsx', import.meta.url), 'utf8')
-  const show = src.slice(src.indexOf('const show = () =>'), src.indexOf('const schedule ='))
-  assert.match(show, /'teaser'/)
-  assert.doesNotMatch(show, /'open'/)
 })

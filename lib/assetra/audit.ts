@@ -1,10 +1,12 @@
-// „Bezplatný audit + ukázka“ — the slide-in offer on assetradigital.agency and the Quante pages on
+// „Bezplatný audit + ukázka“ — formerly a slide-in offer on assetradigital.agency and the Quante pages on
 // quantecode.com (owner, 2026-12-01: „zašlete nám váš web nebo eShop a my vám obratem zašleme, jak by
 // mohl vypadat lépe“). A visitor leaves the address of their web or e-shop and an e-mail; we store
 // the request (table audit_requests, supabase/migration-audit-requests.sql), e-mail AssetraDigital,
 // and the owner builds a sample in Quante and sends it back by hand.
 //
-// Pure rules: copy (cs/en), where the panel may appear, input validation, the notification e-mail.
+// The floating panel was replaced on 2026-12-16 by the Qscan bar on the Quante pages (lib/quante/qscan-offer.ts)
+// and nothing on the website; POST /api/audit + Admin → Free audits stay for the requests already stored.
+// Pure rules: copy (cs/en), input validation, the notification e-mail.
 // Tested in __tests__/audit-offer.test.mjs. The panel is app/(site)/_components/audit/AuditOffer.tsx,
 // the endpoint app/api/audit/route.ts.
 

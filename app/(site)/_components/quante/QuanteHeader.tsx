@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation'
 import { HranaMark, FloatingNav, MotionToggle, SmartLink } from '@ad/ui'
-import { otherLocalePath, quanteApp, quanteHome, type Locale } from '@/content/assetra/modules'
+import { agencyHref, otherLocalePath, quanteApp, quanteHome, type Locale } from '@/content/assetra/modules'
 import { isQuantePath, quanteHref } from '@/lib/domains'
 import { langCookieString } from '@/lib/quante-lang'
 import { ProductsMenu, ProductsMenuList } from '../ProductsMenu'
@@ -40,6 +40,7 @@ export function QuanteHeader({ locale = 'cs' }: { locale?: Locale }) {
         { href: to('moduly'), label: t.navFlow, num: '01' },
         { href: to('cenik'), label: t.navPricing, num: '02' },
         { href: to('obchody'), label: t.navStores, num: '03' },
+        { href: agencyHref(locale), label: t.navAgency, num: '04' },
       ]}
       extra={<ProductsMenu locale={locale} />}
       menuLead={(close) => <ProductsMenuList close={close} locale={locale} />}

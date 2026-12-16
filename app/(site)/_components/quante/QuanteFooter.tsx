@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { HranaMark, BinaryStrip, GiantWordmark, InView, ParticleZone } from '@ad/ui'
 import { company } from '@/content/assetra/site'
-import { productLinks, quanteApp, quanteHome, type Locale } from '@/content/assetra/modules'
+import { agencyHref, productLinks, quanteApp, quanteHome, type Locale } from '@/content/assetra/modules'
 import { appHref, siteHref } from '@/lib/domains'
 import { uiCopy } from './ui-copy'
 import { ConsentSettingsLink } from '@/components/consent/MarketingConsent'
@@ -34,6 +34,7 @@ export function QuanteFooter({ locale = 'cs' }: { locale?: Locale }) {
             <a href={quanteApp.start}>{t.startFree}</a>
             <a href={quanteApp.dashboard}>{t.footerDashboard}</a>
             <Link href={quanteHome('#cenik', locale)}>{t.navPricing}</Link>
+            <Link href={agencyHref(locale)}>{t.navAgency}</Link>
             <a href={siteHref('/web-eshop#kontakt')}>{t.footerCustom}</a>
             <a href={appHref('/qbox')}>{t.footerQbox}</a>
             <a href={appHref('/agent-shops')}>{t.footerAgentShops}</a>
