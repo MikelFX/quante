@@ -1,12 +1,13 @@
 import Image from 'next/image'
 import { Button, Card, CheckList, InView, Pill, SectionLabel, SectionTitle, Sub, Timeline, delay } from '@ad/ui'
 import { company } from '@/content/assetra/site'
-import { elSklad, elSkladScreen } from '@/content/assetra/el-sklad'
+import { elSklad as ELSKLAD_RAW, elSkladScreen } from '@/content/assetra/el-sklad'
 import { Phone } from '../ai/sections'
 import { ElSkladTour } from './ElSkladTour'
 import { ProductClose } from '../products/sections'
 import { SimilarCta } from '../products/SimilarCta'
 import { productBySlug } from '@/content/assetra/products'
+import { L, t, tf } from '@/content/assetra/i18n'
 
 const similar = productBySlug('el-sklad')!
 
@@ -17,17 +18,18 @@ const similar = productBySlug('el-sklad')!
 
 
 export function ElSkladHero() {
+  const elSklad = L(ELSKLAD_RAW)
   return (
     <InView className="sec mod-top" initial>
       <div className="w">
         <div className="sh2">
           <div>
-            <Pill badge={elSklad.statusLabel}>{elSklad.hero.tag}</Pill>
+            <Pill badge={t(elSklad.statusLabel)}>{elSklad.hero.tag}</Pill>
             <SectionTitle as="h1">{elSklad.name}</SectionTitle>
             <Sub>{elSklad.hero.promise}</Sub>
             <p className="lead rv" style={delay(0.15)}>{elSklad.hero.lead}</p>
             <div className="ctas rv" style={delay(0.2)}>
-              <SimilarCta need={similar.need} message={similar.similar} label={elSklad.hero.cta} beam />
+              <SimilarCta need={similar.need} message={t(similar.similar)} label={elSklad.hero.cta} beam />
               <Button href={'#' + elSklad.hero.secondaryCta.target}>{elSklad.hero.secondaryCta.label}</Button>
             </div>
             <CheckList className="rv" delaySec={0.25} items={elSklad.hero.checks} />
@@ -35,7 +37,7 @@ export function ElSkladHero() {
           {/* the app itself stands on the pane: the three screens of the homepage showcase */}
           <div className="br-stage mod-stage rv" style={delay(0.15)}>
             {elSklad.showcase.stage.map((id, i) => {
-              const p = elSkladScreen(id)
+              const p = L(elSkladScreen(id))
               return <Phone key={id} src={p.src} dark={p.dark} alt={`El. Sklad: ${p.title}. ${p.text}`} className={['l', 'c', 'r'][i]} />
             })}
           </div>
@@ -46,21 +48,23 @@ export function ElSkladHero() {
 }
 
 export function ElSkladTourSection() {
-  const t = elSklad.tour
+  const elSklad = L(ELSKLAD_RAW)
+  const tour = elSklad.tour
   return (
     <InView className="sec" id={elSklad.hero.secondaryCta.target}>
       <div className="w">
-        <SectionLabel num="01">{t.label}</SectionLabel>
-        <SectionTitle>{t.title}</SectionTitle>
-        <Sub>{t.sub}</Sub>
-        <div className="rv" style={delay(0.1)}><ElSkladTour /></div>
-        <p className="fine mod-note rv">{t.auto} {elSklad.install}</p>
+        <SectionLabel num="01">{tour.label}</SectionLabel>
+        <SectionTitle>{tour.title}</SectionTitle>
+        <Sub>{tour.sub}</Sub>
+        <div className="rv" style={delay(0.1)}><ElSkladTour steps={tour.steps} /></div>
+        <p className="fine mod-note rv">{tour.auto} {elSklad.install}</p>
       </div>
     </InView>
   )
 }
 
 export function ElSkladFeatures() {
+  const elSklad = L(ELSKLAD_RAW)
   return (
     <InView className="sec" id="co-umi">
       <div className="w">
@@ -80,6 +84,7 @@ export function ElSkladFeatures() {
 }
 
 export function ElSkladOffice() {
+  const elSklad = L(ELSKLAD_RAW)
   const o = elSklad.office
   return (
     <InView className="sec" id="kancelar">
@@ -103,6 +108,7 @@ export function ElSkladOffice() {
 }
 
 export function ElSkladSteps() {
+  const elSklad = L(ELSKLAD_RAW)
   return (
     <InView className="sec" id="jak-funguje">
       <div className="w">
@@ -115,17 +121,18 @@ export function ElSkladSteps() {
 }
 
 export function ElSkladFacts() {
+  const elSklad = L(ELSKLAD_RAW)
   return (
     <InView className="sec" id="stav">
       <div className="w">
         <SectionLabel num="05">{elSklad.facts.label}</SectionLabel>
         <SectionTitle>{elSklad.facts.title}</SectionTitle>
         <ul className="plist">
-          <li><span className="n">Stav</span><i /><b>{elSklad.statusLabel}</b></li>
-          <li><span className="n">Zařízení</span><i /><b>Mobil, tablet, počítač</b></li>
-          <li><span className="n">Cena</span><i /><b>Po konzultaci</b></li>
+          <li><span className="n">{t('Stav')}</span><i /><b>{t(elSklad.statusLabel)}</b></li>
+          <li><span className="n">{t('Zařízení')}</span><i /><b>{t('Mobil, tablet, počítač')}</b></li>
+          <li><span className="n">{t('Cena')}</span><i /><b>{t('Po konzultaci')}</b></li>
         </ul>
-        <p className="fine">{elSklad.facts.note} {elSklad.name} je produkt {company.name}.</p>
+        <p className="fine">{elSklad.facts.note} {tf('{name} je produkt {company}', { name: elSklad.name, company: company.name })}.</p>
       </div>
     </InView>
   )

@@ -158,7 +158,7 @@ export function AiIdeas() {
           </div>
           <ParticleZone shapes={['?', '@sphere', '!']} />
         </div>
-        <IdeasCalc />
+        <IdeasCalc aiIdeas={aiIdeas} ctaTarget={CTA.target} />
       </div>
     </InView>
   )

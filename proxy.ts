@@ -138,8 +138,9 @@ function langRewrite(req: NextRequest): NextResponse | null {
   const remembered = asSiteLang(req.cookies.get(LANG_COOKIE)?.value)
   const lang = chooseLang(asked, remembered)
   const url = req.nextUrl.clone()
-  // quantecode.com/ is the Quante overview (app/(site)/(quante)/l/[lang]/quante)
-  url.pathname = variantPath(path === '/' ? '/quante' : path, lang)
+  // quantecode.com/ is the Quante overview (app/(site)/(quante)/l/[lang]/quante); the website's
+  // pages are app/(site)/(web)/l/[lang]/…
+  url.pathname = variantPath(path === '/' && host === 'app' ? '/quante' : path, lang)
   const res = NextResponse.rewrite(url)
   res.headers.set('Content-Language', lang)
   if (asked && asked !== remembered) {

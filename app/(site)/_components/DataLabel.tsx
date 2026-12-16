@@ -1,5 +1,6 @@
 import { InView, SectionLabel, SectionTitle } from '@ad/ui'
 import { checkedLabel, type DataLabel } from '@/content/assetra/data-labels'
+import { t, tf } from '@/content/assetra/i18n'
 
 // The data label (content/assetra/data-labels.ts): what a product stores, for how long, how it is
 // erased, who sees it and where it goes. `DataLabelCard` is the pane alone, so any page (a product's
@@ -8,10 +9,10 @@ import { checkedLabel, type DataLabel } from '@/content/assetra/data-labels'
 
 export function DataLabelCard({ label }: { label: DataLabel }) {
   return (
-    <div className="dl glass rv" role="group" aria-label={`Datový štítek: ${label.product}`}>
+    <div className="dl glass rv" role="group" aria-label={tf('Datový štítek: {product}', { product: label.product })}>
       <div className="dl-head">
-        <span className="dl-k"><i aria-hidden="true" />Datový štítek · {label.product}</span>
-        <span className="dl-k">Podle kódu aplikace · {checkedLabel(label.checked)}</span>
+        <span className="dl-k"><i aria-hidden="true" />{t('Datový štítek')} · {label.product}</span>
+        <span className="dl-k">{t('Podle kódu aplikace')} · {checkedLabel(label.checked)}</span>
       </div>
       <dl className="dl-rows">
         {label.rows.map((r) => (
@@ -32,7 +33,7 @@ export function DataLabelSection({ label, num, id = 'data' }: { label: DataLabel
   return (
     <InView className="sec" id={id}>
       <div className="w">
-        <SectionLabel num={num}>Vaše data</SectionLabel>
+        <SectionLabel num={num}>{t('Vaše data')}</SectionLabel>
         <SectionTitle>{label.title}</SectionTitle>
         <p className="lead dl-lead rv">{label.lead}</p>
         <DataLabelCard label={label} />

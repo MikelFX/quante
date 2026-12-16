@@ -8,10 +8,13 @@ import { OG_LOCALE, SITE_LANGS, langAlternates, langUrl, type SiteLang } from '@
 
 export const siteOgImage = { url: '/og', width: 1200, height: 630, alt: 'Assetra Digital — AI řešení a software na míru' }
 
-export function siteShare({ path, title, description, type }: { path: string; title: string; description: string; type?: 'website' }): Metadata {
+/** Every website page has one address for all four languages (lib/site-lang.ts): the canonical of a
+ *  language carries `?lang=`, every language is sent as hreflang (x-default = the plain address). */
+export function siteShare({ path, title, description, type, lang = 'cs' }: { path: string; title: string; description: string; type?: 'website'; lang?: SiteLang }): Metadata {
+  const url = langUrl(path, lang)
   return {
-    alternates: { canonical: path },
-    openGraph: { ...(type ? { type } : {}), locale: 'cs_CZ', siteName: 'Assetra Digital', url: path, title, description, images: [siteOgImage] },
+    alternates: { canonical: url, languages: langAlternates(path) },
+    openGraph: { ...(type ? { type } : {}), locale: OG_LOCALE[lang], alternateLocale: SITE_LANGS.filter((l) => l !== lang).map((l) => OG_LOCALE[l]), siteName: 'Assetra Digital', url, title, description, images: [siteOgImage] },
     twitter: { card: 'summary_large_image', title, description, images: [siteOgImage.url] },
   }
 }

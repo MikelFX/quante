@@ -122,7 +122,7 @@ test('one address per page: ?lang= for every language but Czech, hreflang for al
 test('the proxy renders the chosen language under the same address and remembers an explicit choice', () => {
   const proxy = read('proxy.ts')
   assert.match(proxy, /const lang = chooseLang\(asked, remembered\)/)
-  assert.match(proxy, /variantPath\(path === '\/' \? '\/quante' : path, lang\)/)
+  assert.match(proxy, /variantPath\(path === '\/' && host === 'app' \? '\/quante' : path, lang\)/)
   assert.match(proxy, /NextResponse\.rewrite\(url\)/)
   assert.match(proxy, /Content-Language', lang/)
   assert.match(proxy, /res\.cookies\.set\(LANG_COOKIE, asked/)
@@ -132,7 +132,12 @@ test('the proxy renders the chosen language under the same address and remembers
   assert.doesNotMatch(proxy + read('lib/site-lang.ts'), /x-vercel-ip-country|geo\.country|cf-ipcountry/i)
   assert.equal(D.followsLang('/quante/qads', 'app'), true)
   assert.equal(D.followsLang('/', 'app'), true)
-  assert.equal(D.followsLang('/', 'site'), false)
+  // the AssetraDigital website follows the choice too (its own host), the app's tools not yet
+  assert.equal(D.followsLang('/', 'site'), true)
+  assert.equal(D.followsLang('/web-eshop', 'site'), true)
+  assert.equal(D.followsLang('/produkty/qads', 'shared'), true)
+  assert.equal(D.followsLang('/web-eshop', 'app'), false)
+  assert.equal(D.followsLang('/design', 'site'), false)
   assert.equal(D.followsLang('/qads', 'app'), false)
   // every language is pre-rendered
   const app = fileURLToPath(new URL('app/(site)/(quante)/l/[lang]/quante/', ROOT))
@@ -153,7 +158,7 @@ test('the switcher: four plain links in the bar and the phone menu, works withou
   for (const [l, name] of [['cs', 'Čeština'], ['en', 'English'], ['de', 'Deutsch'], ['ru', 'Русский']]) assert.equal(L.LANG_NAMES[l].label, name)
 })
 
-test('page language: website Czech, Quante pages by the choice, the app English', () => {
+test('page language: website and Quante pages by the choice, the app English', () => {
   for (const p of ['/', '/web-eshop', '/obchodni-podminky', '/quante', '/quante/qads']) assert.equal(D.pageLang(p), 'cs', p)
   for (const p of ['/qads', '/qbox', '/dashboard', '/terms']) assert.equal(D.pageLang(p), 'en', p)
   // the pre-paint script: ?lang=, then the cookie, else Czech on the Quante pages; the path elsewhere
@@ -167,8 +172,10 @@ test('page language: website Czech, Quante pages by the choice, the app English'
   assert.equal(run('/quante/qads', { cookie: 'a=1; q_lang=ru' }), 'ru')
   assert.equal(run('/quante/qads', { search: '?lang=en', cookie: 'q_lang=ru' }), 'en')
   assert.equal(run('/quante/qads', { search: '?lang=pl', cookie: 'q_lang=xx' }), 'cs')
-  assert.equal(run('/', { hostname: 'assetradigital.agency', search: '?lang=de' }), 'cs')
-  for (const p of ['/web-eshop', '/qads', '/dashboard', '/design']) assert.equal(run(p, { hostname: 'assetradigital.agency' }), D.pageLang(p), p)
+  assert.equal(run('/', { hostname: 'assetradigital.agency', search: '?lang=de' }), 'de')
+  assert.equal(run('/web-eshop', { hostname: 'assetradigital.agency', cookie: 'q_lang=ru' }), 'ru')
+  assert.equal(run('/kapsa', { hostname: 'assetradigital.agency' }), 'cs')
+  for (const p of ['/qads', '/dashboard', '/design']) assert.equal(run(p, { hostname: 'assetradigital.agency' }), D.pageLang(p), p)
   assert.match(read('app/layout.tsx'), /LANG_SCRIPT/)
 })
 

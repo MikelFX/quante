@@ -50,7 +50,7 @@ test('one floating piece per site: Qscan bar only on the Quante pages, Qgent alo
   const offer = read('app/(site)/_components/qscan-offer/QscanOffer.tsx')
   assert.match(offer, /isQuantePath\(pathname\) \|\| \(pathname === '\/' && appRoot\)/, 'quantecode.com/ (the rewritten overview) too')
   assert.match(offer, /hostKind\(location\.hostname\) === 'app'/)
-  assert.match(read('app/(site)/(web)/layout.tsx'), /<QgentWidget \/>/)
+  assert.match(read('app/(site)/(web)/l/[lang]/layout.tsx'), /<QgentWidget \/>/)
   // no other component under (site) floats itself on the page
   assert.doesNotMatch(read('app/(site)/site.css'), /\.ql\b|ad-ql-/)
   assert.doesNotMatch(read('packages/ui/styles/hrana.css'), /\.au-|\.au\b|\.ql\b/)

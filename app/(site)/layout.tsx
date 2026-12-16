@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 /** The AssetraDigital website surface: Czech, the look „Hrana“ in glass (packages/ui/styles/hrana.css: panes of polished glass with the logo's 45° cut over a studio of light, the accent only where a visitor should click or look; no mercury, particles or grain; owner 2026-12-10, CLAUDE.md §13zl), one floating piece per site (owner 2026-12-16): the Qgent assistant's button on the website pages ((web)/layout.tsx), the Qscan address bar on the Quante pages (QscanOffer, renders nothing elsewhere). */
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="ad hr" id="top" lang="cs">
+    <div className="ad hr" id="top">
       {children}
       <QscanOffer />
       <HranaLight />

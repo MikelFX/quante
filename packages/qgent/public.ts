@@ -72,9 +72,14 @@ export function sanitizePage(raw: unknown): string {
 const TAG_RE = /<\s*\/?\s*(zprava_navstevnika|znalosti|kontext)[^>]*>/gi
 
 /** The visitor's words wrapped as data for the model, with the page they are on. */
-export function wrapVisitorMessage(text: string, page?: string): string {
+const LANG_NAME: Record<string, string> = { en: 'angličtina', de: 'němčina', ru: 'ruština' }
+
+/** `lang` = the language the visitor picked on the website (cs / en / de / ru); answers follow it. */
+export function wrapVisitorMessage(text: string, page?: string, lang?: string): string {
   const body = text.replace(TAG_RE, '')
-  const ctx = page ? `<kontext>Návštěvník je teď na stránce ${page}</kontext>\n` : ''
+  const where = page ? `Návštěvník je teď na stránce ${page}` : ''
+  const said = lang && LANG_NAME[lang] ? `Návštěvník si na webu zvolil jazyk: ${LANG_NAME[lang]}. Odpovídej v něm, pokud sám nepíše jiným jazykem.` : ''
+  const ctx = where || said ? `<kontext>${[where, said].filter(Boolean).join('. ')}</kontext>\n` : ''
   return `${ctx}<zprava_navstevnika>\n${body}\n</zprava_navstevnika>`
 }
 

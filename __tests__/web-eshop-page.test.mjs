@@ -7,7 +7,7 @@ import { readFileSync, existsSync } from 'node:fs'
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8')
 
 test('the Harwo sample is gone from the page, its data and the assistant', () => {
-  const page = read('app/(site)/(web)/web-eshop/page.tsx')
+  const page = read('app/(site)/(web)/l/[lang]/web-eshop/page.tsx')
   assert.doesNotMatch(page, /Work/)
   assert.doesNotMatch(read('app/(site)/_components/home/sections.tsx'), /Harwo|harwo|export function Work/)
   for (const f of ['content/assetra/site.ts', 'content/assetra/qgent.ts', 'packages/qgent/public.ts', 'content/qgent-knowledge.json', 'lib/agents/pages.ts']) {

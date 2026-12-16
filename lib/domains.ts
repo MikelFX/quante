@@ -32,6 +32,12 @@ export const SITE_PATHS = [
 ] as const
 
 /**
+ * The website pages shown in the visitor's language (app/(site)/(web)/l/[lang], owner 2026-12-16):
+ * every SITE_PATHS page except the design reference and the share cards.
+ */
+export const WEB_LANG_PATHS = SITE_PATHS.filter((p) => p !== '/design' && !p.startsWith('/og'))
+
+/**
  * Quante's product pages (app/(site)/(quante), Czech, no Clerk) live on the app host: quantecode.com/
  * is the Quante overview (next.config.ts rewrites it to /quante, and /quante there 308s to /), the
  * module pages are quantecode.com/quante/<modul>. assetradigital.agency sends them across
@@ -104,10 +110,12 @@ export function pageLang(pathname: string): 'cs' | 'en' {
 
 /**
  * True for a page shown in the visitor's language (EN / CS / DE / RU, lib/site-lang.ts): the Quante
- * pages, quantecode.com/ included (the overview, rewritten from /quante).
+ * pages, quantecode.com/ included (the overview, rewritten from /quante), and the AssetraDigital
+ * website pages (WEB_LANG_PATHS) on its own host.
  */
 export function followsLang(pathname: string, host: 'site' | 'app' | 'shared'): boolean {
-  return isQuantePath(pathname) || (pathname === '/' && host === 'app')
+  if (pathname === '/') return true
+  return isQuantePath(pathname) || (host !== 'app' && matches(WEB_LANG_PATHS, pathname))
 }
 
 /** Pages rendered by app/(site) — the website and the Quante product pages. proxy.ts skips Clerk on

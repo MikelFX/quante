@@ -38,8 +38,8 @@ test('no company data, no invented promises', () => {
 })
 
 test('both product pages show their label', () => {
-  assert.match(read('app/(site)/(web)/docthink/page.tsx'), /<DataLabelSection label=\{docThinkData\}/)
-  assert.match(read('app/(site)/(web)/kapsa/page.tsx'), /<DataLabelSection label=\{kapsaData\}/)
+  assert.match(read('app/(site)/(web)/l/[lang]/docthink/page.tsx'), /<DataLabelSection label=\{L\(docThinkData\)\}/)
+  assert.match(read('app/(site)/(web)/l/[lang]/kapsa/page.tsx'), /<DataLabelSection label=\{L\(kapsaData\)\}/)
   const comp = read('app/(site)/_components/DataLabel.tsx')
   assert.match(comp, /export function DataLabelCard/)
   assert.match(comp, /<dl /)

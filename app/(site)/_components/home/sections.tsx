@@ -201,7 +201,7 @@ export function PricingSection() {
   return (
     <InView className="sec" id="cenik">
       <div className="w">
-        <Pricing />
+        <Pricing pricing={L(SITE.pricing)} />
       </div>
     </InView>
   )

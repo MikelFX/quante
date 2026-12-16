@@ -87,10 +87,9 @@ const nextConfig: NextConfig = {
       // Agents (lib/agents): every page points at the machine-readable layer (RFC 8288 Link).
       { source: '/((?!api/|_next/).*)', headers: [{ key: 'Link', value: AGENT_LINK_HEADER }] },
       // The page's language for crawlers that don't run the root layout's lang script (lib/domains.ts
-      // pageLang): the website and Plnolet are Czech. The Quante pages follow the visitor's language
-      // (lib/site-lang.ts): proxy.ts sends their Content-Language with the variant it renders.
-      ...[...SITE_PATHS.filter((p) => !p.startsWith('/og') && p !== '/'), ...PLNOLET_PATHS].map((source) => ({ source, headers: [{ key: 'Content-Language', value: 'cs' }] })),
-      { source: '/', has: [{ type: 'host' as const, value: SITE_HOST_PATTERN }], headers: [{ key: 'Content-Language', value: 'cs' }] },
+      // pageLang): the design reference and Plnolet are Czech. The website and Quante pages follow the
+      // visitor's language (lib/site-lang.ts): proxy.ts sends their Content-Language with the variant.
+      ...['/design', ...PLNOLET_PATHS].map((source) => ({ source, headers: [{ key: 'Content-Language', value: 'cs' }] })),
     ]
   },
   async rewrites() {

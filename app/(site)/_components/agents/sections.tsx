@@ -1,10 +1,11 @@
 import { Button, Card, CheckList, InView, Pill, SectionLabel, SectionTitle } from '@ad/ui'
-import { agentsPage as c } from '@/content/assetra/agents'
+import { agentsPage as C_RAW } from '@/content/assetra/agents'
 import { agentCard } from '@/lib/agents/a2a'
 import { AGENT_LINKS } from '@/lib/agents/catalog'
 import { contentSignals } from '@/lib/agents/signals'
 import { APP_ORIGIN, SITE_ORIGIN } from '@/lib/domains'
 import { AgentsNumbers } from './AgentsNumbers'
+import { L, t, tf } from '@/content/assetra/i18n'
 
 // assetradigital.agency/agents: the agent layer explained for people (content/assetra/agents.ts).
 // Skills come from the A2A card, doors from AGENT_LINKS, the AI policy from robots.txt's
@@ -25,6 +26,7 @@ export const AGENT_DOORS = [
 ] as const
 
 export function AgentsHero() {
+  const c = L(C_RAW)
   return (
     <InView className="sec mod-top" initial>
       <div className="w">
@@ -63,7 +65,7 @@ function CardPreview() {
   return (
     <div style={{ minWidth: 0, alignSelf: 'center' }}>
     <Card className="rv" as="div">
-      <pre aria-label="Ukázka vizitky agenta" style={{ margin: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontFamily: 'var(--font-mono, ui-monospace, monospace)', fontSize: 13, lineHeight: 1.6, color: 'var(--fg2)' }}>
+      <pre aria-label={t('Ukázka vizitky agenta')} style={{ margin: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontFamily: 'var(--font-mono, ui-monospace, monospace)', fontSize: 13, lineHeight: 1.6, color: 'var(--fg2)' }}>
         {lines.join('\n')}
       </pre>
     </Card>
@@ -72,6 +74,7 @@ function CardPreview() {
 }
 
 export function AgentsSkills() {
+  const c = L(C_RAW)
   const skills = agentCard().skills
   return (
     <InView className="sec" id="co-umi">
@@ -80,11 +83,11 @@ export function AgentsSkills() {
         <SectionTitle>{c.skills.title}</SectionTitle>
         <div className="bento">
           {skills.map((s, i) => {
-            const t = c.skills.items[s.id]
+            const it = c.skills.items[s.id]
             return (
               <Card key={s.id} className="w4" reveal delaySec={0.06 * ((i % 3) + 1)}>
-                <div className="ch"><h3>{t.title}</h3><span>{String(i + 1).padStart(2, '0')}</span></div>
-                <p className="mod-text">{t.text}</p>
+                <div className="ch"><h3>{it.title}</h3><span>{String(i + 1).padStart(2, '0')}</span></div>
+                <p className="mod-text">{it.text}</p>
               </Card>
             )
           })}
@@ -96,6 +99,7 @@ export function AgentsSkills() {
 }
 
 export function AgentsDoors() {
+  const c = L(C_RAW)
   return (
     <InView className="sec" id="vchody">
       <div className="w">
@@ -103,7 +107,7 @@ export function AgentsDoors() {
         <SectionTitle>{c.doors.title}</SectionTitle>
         <p className="lead rv">{c.doors.lead}</p>
         <div className="bento">
-          {AGENT_DOORS.map((d, i) => (
+          {L(AGENT_DOORS).map((d, i) => (
             <Card key={d.url} className="w4" reveal delaySec={0.05 * ((i % 3) + 1)}>
               <div className="ch"><h3>{d.name}</h3></div>
               <p className="mod-text">{d.what}</p>
@@ -117,6 +121,7 @@ export function AgentsDoors() {
 }
 
 export function AgentsPolicy() {
+  const c = L(C_RAW)
   const sig = contentSignals()
   return (
     <InView className="sec" id="pravidla">
@@ -129,7 +134,7 @@ export function AgentsPolicy() {
             const v = sig[p.signal]
             return (
               <Card key={p.signal} className="w4" reveal delaySec={0.06 * (i + 1)}>
-                <div className="ch"><h3>{p.k}</h3><span>{v === true ? 'Ano' : v === false ? 'Ne' : 'Neuvedeno'}</span></div>
+                <div className="ch"><h3>{p.k}</h3><span>{t(v === true ? 'Ano' : v === false ? 'Ne' : 'Neuvedeno')}</span></div>
                 <p className="mod-text">{p.t}</p>
               </Card>
             )
@@ -142,6 +147,7 @@ export function AgentsPolicy() {
 }
 
 export function AgentsNumbersSection() {
+  const c = L(C_RAW)
   return (
     <InView className="sec" id="cisla">
       <div className="w">
@@ -155,6 +161,7 @@ export function AgentsNumbersSection() {
 }
 
 export function AgentsEnd() {
+  const c = L(C_RAW)
   return (
     <InView className="sec">
       <div className="w">
