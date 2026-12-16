@@ -187,6 +187,7 @@ export function AiBuilt() {
       <AiKapsa />
       <AiElSklad />
       <AiDocThink />
+      <AiBranka />
     </>
   )
 }
@@ -459,13 +460,14 @@ export function BrankaShots() {
 
 const branka = productBySlug('branka')!
 
-export function AiBranka() {
+/** Branka is one of the products (owner 2026-12-16): no section number of its own, it closes the
+ *  products block like Kapsa, El. Sklad and DocThink. */
+function AiBranka() {
   return (
-    <InView className="sec" id="branka">
+    <InView className="sec pr" id="branka">
       <div className="w">
         <div className="br-grid">
           <div className="br-txt">
-            <SectionLabel num="06">{aiBranka.label}</SectionLabel>
             <p className="br-kick rv">{aiBranka.kicker}</p>
             <div className="rv" style={delay(0.08)}><h2 className="br-h">{aiBranka.title}</h2></div>
             <p className="br-lead rv" style={delay(0.14)}>{aiBranka.lead}</p>
@@ -501,7 +503,7 @@ export function AiWebShop() {
       <div className="w">
         <Card reveal className="ai-ws">
           <div>
-            <SectionLabel num="07" reveal={false}>{aiWebShop.label}</SectionLabel>
+            <SectionLabel num="06" reveal={false}>{aiWebShop.label}</SectionLabel>
             <h2>{aiWebShop.title}</h2>
             <p>{aiWebShop.text}</p>
             <Button href={aiWebShop.href} variant="pri" arrow>{aiWebShop.cta}</Button>
@@ -519,7 +521,7 @@ export function AiProcess() {
       <div className="w">
         <div className="sh2">
           <div>
-            <SectionLabel num="08">{aiSteps.label}</SectionLabel>
+            <SectionLabel num="07">{aiSteps.label}</SectionLabel>
             <SectionTitle>{aiSteps.title}</SectionTitle>
           </div>
           <ParticleZone shapes={['01', '02', '03', '04']} />
