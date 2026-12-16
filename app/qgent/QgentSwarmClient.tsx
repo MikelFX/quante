@@ -11,7 +11,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { useUser } from '@clerk/nextjs'
-import { ArrowRight, Check, ClipboardCopy, Globe, Hammer, Loader2, RotateCcw, ScanSearch, X } from 'lucide-react'
+import { ArrowRight, Check, ClipboardCopy, Gauge, Globe, Hammer, Loader2, RotateCcw, ScanSearch, X } from 'lucide-react'
 import { QuanteTopNav } from '@/components/public/QuanteTopNav'
 import type { QuanteLang } from '@/lib/quante-lang'
 import type { SiteLang } from '@/lib/site-lang'
@@ -34,8 +34,8 @@ import '@ad/ui/styles/hrana-app.css'
 import '../qscan/qscan.css'
 import './qgent.css'
 
-type Mode = 'review' | 'build'
-type Phase = 'idle' | 'reviewing' | 'reviewed' | 'reading' | 'building' | 'built'
+type Mode = 'review' | 'build' | 'speed'
+type Phase = 'idle' | 'reviewing' | 'reviewed' | 'reading' | 'building' | 'built' | 'measuring' | 'measured'
 type Decision = 'yes' | 'no'
 
 const DRAFT_KEY = 'qgent:swarm:url:v1'
@@ -81,6 +81,9 @@ export function QgentSwarmClient({ locale = 'en', navLang = locale }: { locale?:
   const [statusText, setStatusText] = useState('')
   const [built, setBuilt] = useState<{ studioUrl: string; previewUrl: string | null } | null>(null)
 
+  // free phone-speed check (mode 'speed'): one Lighthouse mobile run, nothing else
+  const [autoSpeed, setAutoSpeed] = useState(false)
+
   const abortRef = useRef<AbortController | null>(null)
   const stageRef = useRef<HTMLDivElement | null>(null)
   const listRef = useRef<HTMLOListElement | null>(null)
@@ -99,6 +102,9 @@ export function QgentSwarmClient({ locale = 'en', navLang = locale }: { locale?:
         const draft = sessionStorage.getItem(DRAFT_KEY)
         if (draft) { setUrl(draft); sessionStorage.removeItem(DRAFT_KEY) } else if (q.get('url')) setUrl(q.get('url')!.slice(0, 2048))
         if (q.get('mode') === 'build') setMode('build')
+        // ?mode=speed&url= comes from the overview's „Měřit můj obchod zdarma“ form under the sample
+        // stores' scores: a free measurement that changes nothing, so it starts by itself once signed in.
+        if (q.get('mode') === 'speed') { setMode('speed'); if (q.get('url') || draft) setAutoSpeed(true) }
       } catch {}
     }, 0)
     return () => clearTimeout(t)
@@ -107,14 +113,14 @@ export function QgentSwarmClient({ locale = 'en', navLang = locale }: { locale?:
   const accepted = useMemo(() => findings.filter((f) => decisions[f.id] === 'yes'), [findings, decisions])
   const shown = useMemo(() => findings.filter((f) => revealed.has(f.id)), [findings, revealed])
   const listed = shown.filter((f) => (filter === 'open' ? !decisions[f.id] : filter === 'yes' ? decisions[f.id] === 'yes' : true))
-  const busy = phase === 'reviewing' || phase === 'reading' || phase === 'building'
+  const busy = phase === 'reviewing' || phase === 'reading' || phase === 'building' || phase === 'measuring'
 
   const onReveal = useCallback((id: string) => setRevealed((r) => (r.has(id) ? r : new Set(r).add(id))), [])
   const toStage = () => requestAnimationFrame(() => stageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
 
   const signIn = () => {
     try { sessionStorage.setItem(DRAFT_KEY, url) } catch {}
-    window.location.href = `/login?redirect_url=${encodeURIComponent(`/qgent${mode === 'build' ? '?mode=build' : ''}`)}`
+    window.location.href = `/login?redirect_url=${encodeURIComponent(`/qgent${mode === 'review' ? '' : `?mode=${mode}`}`)}`
   }
 
   function guard(): boolean {
@@ -125,6 +131,38 @@ export function QgentSwarmClient({ locale = 'en', navLang = locale }: { locale?:
     setNeedsCredits(false)
     return true
   }
+
+  async function measure(e?: FormEvent) {
+    e?.preventDefault()
+    if (!url.trim() || busy) return
+    if (isLoaded && !isSignedIn) { signIn(); return }
+    setError(null)
+    abortRef.current?.abort()
+    const ctrl = new AbortController()
+    abortRef.current = ctrl
+    setMobile(null); setPage(null); setBuilt(null); setInfo(null)
+    setPhase('measuring')
+    toStage()
+    try {
+      const res = await fetch('/api/qgent/speed', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }), signal: ctrl.signal,
+      })
+      const d = await res.json().catch(() => null)
+      if (!res.ok) { setError(d?.error ?? 'The measurement could not start. Please try again.'); setPhase('idle'); return }
+      setMobile({ report: (d?.report as MobileReportData | null) ?? null, reason: typeof d?.reason === 'string' ? d.reason : null })
+      setPhase('measured')
+    } catch {
+      if (!ctrl.signal.aborted) { setError('The connection dropped. Please try again.'); setPhase('idle') }
+    }
+  }
+
+  // started from the overview's link: run the free measurement once, as soon as we know who it is
+  useEffect(() => {
+    if (!autoSpeed || !isLoaded || !url.trim()) return
+    setAutoSpeed(false)
+    if (isSignedIn) void measure()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoSpeed, isLoaded, isSignedIn, url])
 
   async function review(e?: FormEvent) {
     e?.preventDefault()
@@ -302,6 +340,7 @@ export function QgentSwarmClient({ locale = 'en', navLang = locale }: { locale?:
   const buildCost = agency ? 'included' : `${CREDIT_COSTS.generate} cr`
   const showBuild = phase === 'reading' || phase === 'building' || phase === 'built'
   const showReview = !showBuild && (phase === 'reviewing' || phase === 'reviewed')
+  const showSpeed = phase === 'measuring' || phase === 'measured'
 
   return (
     <div className="ad hr qz-root">
@@ -320,13 +359,16 @@ export function QgentSwarmClient({ locale = 'en', navLang = locale }: { locale?:
           </p>
         </header>
 
-        <form className="qz-box glass qs-box" onSubmit={(e) => void (mode === 'review' ? review(e) : build(e))} aria-label="Send the agents">
+        <form className="qz-box glass qs-box" onSubmit={(e) => void (mode === 'review' ? review(e) : mode === 'speed' ? measure(e) : build(e))} aria-label="Send the agents">
           <div className="qg-modes" role="radiogroup" aria-label="What should the agents do">
             <button type="button" role="radio" aria-checked={mode === 'review'} onClick={() => setMode('review')} disabled={busy}>
               <ScanSearch aria-hidden="true" />Review my store
             </button>
             <button type="button" role="radio" aria-checked={mode === 'build'} onClick={() => setMode('build')} disabled={busy}>
               <Hammer aria-hidden="true" />Build a new one from it
+            </button>
+            <button type="button" role="radio" aria-checked={mode === 'speed'} onClick={() => setMode('speed')} disabled={busy}>
+              <Gauge aria-hidden="true" />Phone speed · free
             </button>
           </div>
           <div className="qs-field">
@@ -338,21 +380,23 @@ export function QgentSwarmClient({ locale = 'en', navLang = locale }: { locale?:
               onChange={(e) => setUrl(e.currentTarget.value)}
             />
             <button type="submit" className="qz-go qs-go" disabled={!url.trim() || busy}>
-              {busy ? (phase === 'reviewing' ? 'Reviewing…' : 'Building…') : mode === 'review' ? 'Send the agents' : 'Build it'}
-              <span className="cr">{mode === 'review' ? reviewCost : buildCost}</span>
+              {busy ? (phase === 'reviewing' ? 'Reviewing…' : phase === 'measuring' ? 'Measuring…' : 'Building…') : mode === 'review' ? 'Send the agents' : mode === 'speed' ? 'Measure it' : 'Build it'}
+              <span className="cr">{mode === 'review' ? reviewCost : mode === 'speed' ? 'free' : buildCost}</span>
               <span className="ar">{busy ? <Loader2 className="qs-spin" /> : <ArrowRight />}</span>
             </button>
           </div>
-          <label className="qs-rights">
+          {mode !== 'speed' && <label className="qs-rights">
             <input type="checkbox" checked={rights} onChange={(e) => setRights(e.currentTarget.checked)} />
             <span>The store is mine, or I have the right to use its content.</span>
-          </label>
+          </label>}
         </form>
 
         <p className="qz-under">
           {mode === 'review'
             ? 'Nothing on your site changes. You decide on every suggestion.'
-            : 'A normal Quante generation from a Qscan of your store — usually 2–4 minutes.'}
+            : mode === 'speed'
+              ? 'Google Lighthouse on a simulated mid-range phone — the same test as our sample stores’ scores. Free, about 30 seconds, nothing on your site changes.'
+              : 'A normal Quante generation from a Qscan of your store — usually 2–4 minutes.'}
           {isLoaded && !isSignedIn ? ' Sign in to start.' : ''}
         </p>
         {error && (
@@ -424,6 +468,23 @@ export function QgentSwarmClient({ locale = 'en', navLang = locale }: { locale?:
                 )}
               </aside>
             </div>
+          )}
+          {showSpeed && (
+            <article className="qs-card glass qg-speed" data-testid="speed-only">
+              <p className="qs-k">Phone speed · free</p>
+              <MobileReport report={mobile?.report ?? null} reason={mobile?.reason ?? null} waiting={phase === 'measuring'} />
+              {phase === 'measured' && (
+                <>
+                  <p className="qs-lead">Want to know what slows it down — and what else to fix? The 20 agents go through the whole page, speed included, and you keep only the changes you want.</p>
+                  <div className="qg-row-b">
+                    <button type="button" className="qz-go" onClick={() => { setMode('review'); setPhase('idle'); if (rights) void review(); else setError('Tick the box first: the store is yours, or you may use its content.') }}>
+                      Send the 20 agents<span className="cr">{reviewCost}</span><span className="ar"><ScanSearch /></span>
+                    </button>
+                    <button type="button" className="qz-b" onClick={() => void measure()}><RotateCcw aria-hidden="true" />Measure again</button>
+                  </div>
+                </>
+              )}
+            </article>
           )}
           {showReview && <ChatGptAdsPanel key={adsCheck.run} url={adsCheck.url} run={adsCheck.run} locale={locale} />}
 

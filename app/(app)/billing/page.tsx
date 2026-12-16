@@ -306,7 +306,7 @@ export default async function BillingPage({ searchParams }: Props) {
         <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.07em', color: 'var(--q-fg4)', marginBottom: 16 }}>Buy credits</p>
         {isCreditPromoActive() && (
           <div className="q-promo-note">
-            <b>Holiday offer: +{CREDIT_PROMO.percent} % credits on every pack.</b>
+            <b>Holiday offer: every pack gets {CREDIT_PROMO.percent} % of its base credits on top.</b>
             <span>Same price, more credits. <PromoCountdown endsAt={CREDIT_PROMO.endsAt} locale="en" /></span>
           </div>
         )}

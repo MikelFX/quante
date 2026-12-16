@@ -2,7 +2,7 @@
 
 // /qgent → „ChatGPT Ads readiness“ (CLAUDE.md §13zq). Runs next to the agents' review (free, no
 // model): the store's catalog as OpenAI's product feed, what would get products rejected, a short
-// checklist (market, HTTPS, feed, identifiers, policies, pixel, conversions, agent chats) and the
+// checklist (business profile, market, HTTPS, feed, identifiers, policies, pixel, conversions, agent chats) and the
 // feed itself as a CSV / JSONL download built here from the rows (lib/feeds/openai.ts).
 
 import { useEffect, useMemo, useState } from 'react'
@@ -33,7 +33,7 @@ const T = {
     csv: 'Stáhnout CSV', jsonl: 'JSONL',
     where: 'Kam ho vložit', steps: ['ads.openai.com → Tools → Feeds → vytvořit feed', 'Nahrát CSV, nebo zadat jeho HTTPS adresu, nebo poslat přes SFTP', 'Kampaň typu Product Feed; zkontrolovat Upload History'],
     note: 'Feed je podle specifikace OpenAI (developers.openai.com/commerce/specs/feed, ověřeno 11. 12. 2026), jeden řádek na produkt, varianty zatím ne. Položky v Ads Manageru vyprší po 2 týdnech — stahujte ho znovu. Organické nákupy v ChatGPT (mimo reklamy) zatím jen USA, Kanada a Mexiko.',
-    again: 'Zkusit znovu', more: (n: number) => `a dalších ${n}`,
+    again: 'Zkusit znovu', how: 'Návod OpenAI', more: (n: number) => `a dalších ${n}`,
     status: { ok: 'Hotovo', warn: 'Doplnit', fail: 'Chybí', todo: 'Ověřte', info: 'Tip' },
   },
   en: {
@@ -46,7 +46,7 @@ const T = {
     csv: 'Download CSV', jsonl: 'JSONL',
     where: 'Where to put it', steps: ['ads.openai.com → Tools → Feeds → create a feed', 'Upload the CSV, give its HTTPS address, or send it over SFTP', 'A Product Feed campaign; check Upload History'],
     note: 'Built to OpenAI’s spec (developers.openai.com/commerce/specs/feed, checked 11 Dec 2026), one row per product, no variants yet. Items in Ads Manager expire after 2 weeks — download it again. Organic shopping in ChatGPT (outside ads) is US, Canada and Mexico only so far.',
-    again: 'Try again', more: (n: number) => `and ${n} more`,
+    again: 'Try again', how: 'OpenAI’s guide', more: (n: number) => `and ${n} more`,
     status: { ok: 'Done', warn: 'To fix', fail: 'Missing', todo: 'Check', info: 'Tip' },
   },
 } as const
@@ -126,7 +126,7 @@ export function ChatGptAdsPanel({ url, run, locale }: { url: string; run: number
                   <span className="qg-oa-ic" aria-hidden="true"><Icon /></span>
                   <div>
                     <p className="qg-oa-t">{i.title}<em>{t.status[i.status]}</em></p>
-                    <p className="qg-oa-w">{i.why}</p>
+                    <p className="qg-oa-w">{i.why}{i.href && <> <a href={i.href} target="_blank" rel="noopener noreferrer">{t.how} ↗</a></>}</p>
                   </div>
                 </li>
               )

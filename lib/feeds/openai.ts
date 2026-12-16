@@ -431,7 +431,7 @@ export function storeCountry(url: string, currency: string | null, lang: string)
 // ── the readiness checklist ─────────────────────────────────────────────────────────────────
 
 export type CheckStatus = 'ok' | 'warn' | 'fail' | 'todo' | 'info'
-export type CheckId = 'market' | 'https' | 'feed' | 'quality' | 'identifiers' | 'policies' | 'pixel' | 'conversions' | 'chat'
+export type CheckId = 'business' | 'market' | 'https' | 'feed' | 'quality' | 'identifiers' | 'policies' | 'pixel' | 'conversions' | 'chat'
 
 export interface ReadinessInput {
   https: boolean
@@ -443,7 +443,11 @@ export interface ReadinessInput {
   policies: { privacy: string | null; terms: string | null; returns: string | null }
 }
 
-export interface ReadinessItem { id: CheckId; status: CheckStatus; title: string; why: string }
+export interface ReadinessItem { id: CheckId; status: CheckStatus; title: string; why: string; href?: string }
+
+/** OpenAI's own guide to the business profile in ChatGPT (Business Hub) — checked 16 Dec 2026. */
+export const BUSINESS_HUB_HELP = 'https://help.openai.com/en/articles/20001635-setting-up-your-business-on-chatgpt'
+const HREF: Partial<Record<CheckId, string>> = { business: BUSINESS_HUB_HELP }
 
 type Words = { title: string; why: string }
 type Copy = Record<OaiLang, (x: ReadinessInput) => Words>
@@ -451,6 +455,15 @@ type Copy = Record<OaiLang, (x: ReadinessInput) => Words>
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0)
 
 const COPY: Record<CheckId, Record<'ok' | 'bad', Copy>> = {
+  // Can't be seen from outside, so always „check yourself“ (owner 2026-12-16: OpenAI asks advertisers
+  // to finish setting up their business). Checked against help.openai.com 16 Dec 2026.
+  business: {
+    ok: { cs: () => ({ title: '', why: '' }), en: () => ({ title: '', why: '' }) },
+    bad: {
+      cs: () => ({ title: 'Firemní profil v ChatGPT (ověřte sami)', why: 'V ChatGPT → Business Hub si firmu přihlaste: název, web, kategorie, popis, podmínky doručení a vrácení, telefon a e-mail firmy. Web ověříte záznamem DNS TXT nebo meta značkou. Do profilu pak můžete připojit tento feed (CSV nebo jeho HTTPS adresu). Právní název musí odpovídat registraci firmy.' }),
+      en: () => ({ title: 'Business profile in ChatGPT (check yourself)', why: 'Claim the business in ChatGPT → Business Hub: name, website, category, description, delivery and return policy, business phone and e-mail. Verify the website with a DNS TXT record or a meta tag. You can then connect this feed to the profile (CSV or its HTTPS address). The legal name must match the business’s registration.' }),
+    },
+  },
   market: {
     ok: {
       cs: (x) => ({ title: `Trh ${x.country}: ChatGPT Ads tu běží`, why: 'Reklamy v ChatGPT jsou od srpna 2026 v 31 evropských zemích, samoobslužně přes ads.openai.com.' }),
@@ -527,6 +540,7 @@ export function readiness(x: ReadinessInput, lang: OaiLang): ReadinessItem[] {
   const st = x.feed.stats
   const markets: readonly string[] = [...ADS_EU_MARKETS, ...ADS_OTHER_MARKETS]
   const decide: Array<[CheckId, CheckStatus]> = [
+    ['business', 'todo'],
     ['market', x.country && markets.includes(x.country) ? 'ok' : 'warn'],
     ['https', x.https ? 'ok' : 'fail'],
     ['feed', st.rows > 0 ? 'ok' : 'fail'],
@@ -537,7 +551,7 @@ export function readiness(x: ReadinessInput, lang: OaiLang): ReadinessItem[] {
     ['conversions', 'todo'],
     ['chat', 'info'],
   ]
-  return decide.map(([id, status]) => ({ id, status, ...COPY[id][status === 'ok' ? 'ok' : 'bad'][lang](x) }))
+  return decide.map(([id, status]) => ({ id, status, ...COPY[id][status === 'ok' ? 'ok' : 'bad'][lang](x), ...(HREF[id] ? { href: HREF[id] } : {}) }))
 }
 
 /** "5 / 7" — how many of the checks that can be told from outside are done. */

@@ -292,3 +292,8 @@
 .ad.hr .hq.qg .qg-filter button[aria-selected="true"] { background: var(--fg); color: var(--bg); }
 .ad.hr .hq.qg .qg-list > li[data-sel] { background: var(--gz-chip); }
 .ad.hr .hq.qg :is(.qg-oa-score b, .qg-oa-link) { color: var(--fg); }
+
+/* Free phone-speed check (mode „Phone speed“, linked from the overview's sample stores' scores) */
+.ad.hr .qz.qg .qg-speed { max-width: 720px; margin: 16px auto 0; scroll-margin-top: 112px; }
+.ad.hr .qz.qg .qg-speed .qg-mob { border-bottom: 0; padding: 12px 0; }
+.ad.hr .qz.qg .qg-speed .qg-row-b { margin-top: 12px; }

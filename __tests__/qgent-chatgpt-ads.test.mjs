@@ -149,7 +149,7 @@ test('the checklist in CS and EN: same items, honest statuses', () => {
   const cs = O.readiness(input, 'cs')
   const en = O.readiness(input, 'en')
   assert.deepEqual(cs.map((i) => i.id), en.map((i) => i.id))
-  assert.deepEqual(cs.map((i) => i.id), ['market', 'https', 'feed', 'quality', 'identifiers', 'policies', 'pixel', 'conversions', 'chat'])
+  assert.deepEqual(cs.map((i) => i.id), ['business', 'market', 'https', 'feed', 'quality', 'identifiers', 'policies', 'pixel', 'conversions', 'chat'])
   const by = Object.fromEntries(cs.map((i) => [i.id, i]))
   assert.equal(by.market.status, 'ok')
   assert.equal(by.feed.status, 'ok')
@@ -158,6 +158,9 @@ test('the checklist in CS and EN: same items, honest statuses', () => {
   assert.match(by.pixel.title, /Quante/)
   assert.equal(by.conversions.status, 'todo', 'conversions can’t be seen from outside')
   assert.equal(by.chat.status, 'info')
+  assert.equal(by.business.status, 'todo', 'the ChatGPT business profile can’t be seen from outside')
+  assert.match(by.business.href, /^https:\/\/help\.openai\.com\//)
+  assert.match(by.business.why, /Business Hub/)
   for (const i of [...cs, ...en]) assert.ok(i.title && i.why, i.id)
   assert.deepEqual(O.readinessScore(en), { done: 5, of: 6 })
 
