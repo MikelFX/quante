@@ -112,6 +112,7 @@ export function llmsTxt(kind: Kind, rt: AgentRuntime = RUNTIME_OFF): string {
   const quante = `## Quante (${APP_ORIGIN})
 
 - [Quante: přehled a ceník](${by('quante').md}): AI e-shop builder. E-shop z textového zadání, úpravy na stránce, reklamy, kontrola 20 agenty. Kredity v USD.
+- [Quante pro agentury](${by('agency').md}): tarif Agency bez kreditů pro agentury a studia, měsíčně nebo ročně.
 ${modulesList}`
   const agents = `## For agents
 

@@ -1,25 +1,23 @@
+import Link from 'next/link'
 import { Button, SectionLabel, SectionTitle, SlotNumber, Sub } from '@ad/ui'
 import { quanteApp, type Locale } from '@/content/assetra/modules'
 import {
-  approxCzk, creditsEn, czkRate, kredity, promoFirstDayCs, promoFirstDayEn, promoLastDayCs, promoLastDayEn,
+  creditsEn, czkRate, kredity, promoFirstDayCs, promoFirstDayEn, promoLastDayCs, promoLastDayEn,
   quanteFree, quanteOffers, quantePriceTable, quantePricing, quantePricingEn,
 } from '@/content/assetra/quante-pricing'
-import { moduleHref } from '@/content/assetra/modules'
+import { agencyHref, moduleHref } from '@/content/assetra/modules'
 import { PriceCalc } from './PriceCalc'
-import { AgencyCalc } from './AgencyCalc'
 import { PriceTableToggle } from './PriceTableToggle'
 import { FREE_VIDEO_SECONDS } from '@/lib/free-credits'
 import { isCreditPromoActive } from '@/lib/credit-packs'
 import { PromoCountdown } from '@/components/promo/PromoCountdown'
 import { PromoGate } from '@/components/promo/PromoGate'
-import { AgencyCta } from './AgencyCta'
 import { uiCopy } from './ui-copy'
 
-const thousands = (n: number, locale: Locale) => n.toLocaleString(locale === 'en' ? 'en-US' : 'cs-CZ').replace(/[\s\u00a0\u202f]/g, '\u00a0')
-
-/** Quante pricing: credit packs, what things cost, hosting and Agency — all read from the code.
+/** Quante pricing: credit packs, what things cost and hosting — all read from the code. Agency lives
+ *  on its own page (AgencyPage.tsx); here only a line leads there.
  *  Discounts (2026-12-05) are real only: the permanent pack bonus, the holiday offer with its
- *  fixed end (shown only while it runs) and the yearly Agency price. No invented "was" prices. */
+ *  fixed end (shown only while it runs). No invented "was" prices. */
 export function QuantePricing({ num = '03', locale = 'cs' }: { num?: string; locale?: Locale }) {
   const p = locale === 'en' ? quantePricingEn : quantePricing
   const credits = locale === 'en' ? creditsEn : kredity
@@ -27,8 +25,6 @@ export function QuantePricing({ num = '03', locale = 'cs' }: { num?: string; loc
   const o = quanteOffers
   const promoNow = isCreditPromoActive()
   const f = quanteFree
-  // Approximate Kč next to USD: on the Czech pages only (an English reader thinks in USD).
-  const kc = (usdAmount: number) => (locale === 'cs' ? <span className="pz-kc"> ({t.approx}&nbsp;{approxCzk(usdAmount)})</span> : null)
   return (
     <>
       <SectionLabel num={num}>{t.pricingLbl}</SectionLabel>
@@ -91,23 +87,17 @@ export function QuantePricing({ num = '03', locale = 'cs' }: { num?: string; loc
         ))}
       </div>
 
-      <article className="pz-agency glass spot">
-        <div>
-          <span className="pz-save">−{o.agencySavePct} %</span>
-          <h3>{t.agencyYearTitle}</h3>
-          <p className="pz-agency-price">{t.agencyYear(thousands(o.agencyAnnualUsd, locale), o.agencyMonthsFree)}{kc(o.agencyAnnualUsd)}</p>
-          <p className="pz-agency-vs">{t.agencyVsMonthly(p.agency.monthlyUsd)} · <strong style={{ whiteSpace: 'nowrap' }}>{t.agencySave(thousands(o.agencySaveUsd, locale))}</strong></p>
-        </div>
-        <AgencyCta locale={locale} />
-      </article>
-
-      {/* When Agency pays off (owner 2026-12-14): a month with credits + hosting against Agency. */}
-      <AgencyCalc locale={locale} />
+      {/* Agency has its own page (owner 2026-12-16: the pricing jumped from a 9.99 USD pack straight to
+          699 USD a month and scared newcomers) — here only one quiet line leads there. */}
+      <p className="pz-agency-line">
+        <b>{t.agencyLine}</b> <span>{t.agencyLineText}</span>{' '}
+        <Link href={agencyHref(locale)}>{t.agencyLineCta}<span aria-hidden="true"> →</span></Link>
+      </p>
 
       {/* Every price once, grouped by module (owner 2026-12-10: a dense table, not 16 title rows); folded on phones (2026-12-11). */}
       <PriceTableToggle label={t.priceTableAll}>
         <div className="qpt" role="table" aria-label={t.priceTableLabel}>
-          {quantePriceTable(locale).map((g) => (
+          {quantePriceTable(locale, { agency: false }).map((g) => (
             <div className="qpt-g" role="rowgroup" key={g.slug}>
               <div className="qpt-h" role="row">
                 <span role="columnheader">{g.slug === 'plans' ? g.name : <a href={moduleHref({ slug: g.slug }, locale)}>{g.name}</a>}</span>
@@ -122,7 +112,7 @@ export function QuantePricing({ num = '03', locale = 'cs' }: { num?: string; loc
           ))}
         </div>
       </PriceTableToggle>
-      <p className="fine">{t.pricingFine(p.agency.fairUse)}</p>
+      <p className="fine">{t.pricingFine}</p>
       {locale === 'cs' && <p className="fine">{t.czkFine(czkRate.rate, czkRate.asOf)}</p>}
       <PromoGate initial={promoNow}>
         <p className="fine">{locale === 'en' ? t.promoFine(promoFirstDayEn(), promoLastDayEn()) : t.promoFine(promoFirstDayCs(), promoLastDayCs())}</p>

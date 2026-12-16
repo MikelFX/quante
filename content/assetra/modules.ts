@@ -304,8 +304,15 @@ export function modulesStatusLine(locale: Locale = 'cs'): string {
   return `${CS_LIVE[live] ?? `${live} modulů funguje`}${live ? ` a můžete ${live === 1 ? 'ho' : 'je'} používat hned.` : '.'}${devText}`
 }
 
+/** The Agency page (owner 2026-12-16: Agency apart from the credit pricing, so a newcomer is not
+ *  met with 699 USD a month): quantecode.com/quante/pro-agentury, English /en/for-agencies. */
+export const AGENCY_PAGE = { cs: '/quante/pro-agentury', en: '/en/for-agencies' } as const
+export const agencyHref = (locale: Locale = 'cs') => quanteHref(AGENCY_PAGE[locale])
+
 /** The same Quante page in the other language: / ↔ /en, /quante/<slug> ↔ /en/<slug>. */
 export function otherLocalePath(pathname: string, locale: Locale): string {
+  const bare = pathname.replace(/\/+$/, '')
+  if (bare === AGENCY_PAGE[locale]) return AGENCY_PAGE[locale === 'en' ? 'cs' : 'en']
   const slug = (locale === 'en' ? /^\/en\/([a-z]+)\/?$/ : /^\/quante\/([a-z]+)\/?$/).exec(pathname)?.[1]
   const m = slug ? moduleBySlug(slug) : undefined
   if (locale === 'en') return m ? '/quante/' + m.slug : '/quante'

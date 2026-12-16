@@ -33,6 +33,8 @@ export function agentPageId(pathname: string, kind: Kind): string | null {
   if (site && prod && PRODUCT_SLUGS.includes(prod[1])) return `produkt:${prod[1]}`
   // /en and /en/<modul> are the English Quante pages: agents get the same Markdown page.
   if (app && (p === '/quante' || p === '/en')) return 'quante'
+  // The Agency page (owner 2026-12-16), both languages (content/assetra/modules.ts AGENCY_PAGE).
+  if (app && (p === '/quante/pro-agentury' || p === '/en/for-agencies')) return 'agency'
   const mod = /^\/(?:quante|en)\/([a-z]+)$/.exec(p)
   if (app && mod && MODULE_SLUGS.includes(mod[1])) return `module:${mod[1]}`
   const tool = /^\/([a-z]+)$/.exec(p)
