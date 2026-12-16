@@ -17,7 +17,7 @@ type FooterProduct = { label: string; href: string; badge?: string; dev?: boolea
 // on this website (content/assetra/products.ts) links to it, the rest to quantecode.com.
 const quanteProducts = (): FooterProduct[] => [
   { label: 'Quante', href: quanteHome() },
-  ...productLinks().map((p) => ({ label: p.name, href: ASSETRA_MODULE_PAGES[p.slug] ?? p.href, badge: p.badge && t(p.badge), dev: p.dev })),
+  ...productLinks(webLang()).map((p) => ({ label: p.name, href: ASSETRA_MODULE_PAGES[p.slug] ?? p.href, badge: p.badge, dev: p.dev })),
 ]
 // Our own apps outside Quante with a page on this website (content/assetra/kapsa.ts, el-sklad.ts, docthink.ts).
 const otherProducts = (): FooterProduct[] => [

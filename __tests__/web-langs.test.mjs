@@ -52,7 +52,9 @@ test('every row has all four languages and keeps its {slots}', () => {
 })
 
 /** Names and addresses: the same in every language. */
-const SAME = new Set(['El. Sklad', 'Michal Svoboda', 'Švermova 441/12, 273 43 Buštěhrad', 'Zásilkovna', 'Video 9:16'])
+const SAME = new Set(['El. Sklad', 'Michal Svoboda', 'Švermova 441/12, 273 43 Buštěhrad', 'Zásilkovna', 'Video 9:16', 'Branka', 'Quante', 'Qgent', 'Qads', 'Qails', 'Kapsa', 'Comgate', 'Fakturoid', 'Software', 'Build', 'Character', 'Hosting'])
+/** A single capitalised word (a nav label, a card title) is words too, even without diacritics. */
+const isWords = (s) => I.looksLikeText(s) || /^[A-ZÁ-Ž][a-zá-ž]{2,}$/.test(I.norm(s))
 
 test('every Czech text in the website content has a translation', () => {
   const AREAS = ['ai', 'site', 'products', 'kapsa', 'el-sklad', 'docthink', 'agents', 'data-labels', 'legal']
@@ -61,7 +63,7 @@ test('every Czech text in the website content has a translation', () => {
     if (depth > 12 || v == null) return
     if (typeof v === 'string') {
       if (key !== null && I.KEEP_KEYS.has(key)) return
-      if (I.looksLikeText(v) && !SERVER.de.has(I.norm(v)) && !SAME.has(I.norm(v))) missing.add(I.norm(v))
+      if (isWords(v) && !SERVER.de.has(I.norm(v)) && !SAME.has(I.norm(v))) missing.add(I.norm(v))
       return
     }
     if (Array.isArray(v)) return v.forEach((x) => walk(x, key, depth + 1))
@@ -102,6 +104,15 @@ function componentKeys() {
     const visit = (n) => {
       if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && ['t', 'tf', 'tr'].includes(n.expression.text) && n.arguments[0]) {
         for (const k of lits(n.arguments[0], [])) out.push({ k, client, f })
+      }
+      // L({ … }) with words written right in the component: every text property counts as a key
+      if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === 'L' && n.arguments[0] && ts.isObjectLiteralExpression(n.arguments[0])) {
+        for (const pr of n.arguments[0].properties) {
+          if (!ts.isPropertyAssignment(pr)) continue
+          const name = pr.name.getText(sf)
+          if (I.KEEP_KEYS.has(name)) continue
+          for (const k of lits(pr.initializer, [])) if (I.looksLikeText(k)) out.push({ k, client, f })
+        }
       }
       ts.forEachChild(n, visit)
     }

@@ -32,6 +32,7 @@ export function SiteHeader({ lang }: { lang: SiteLang }) {
         formPaths: ['/web-eshop', '/produkty', kapsa.path, elSklad.path, docThink.path],
         label: t('Hlavní menu', lang),
         toolsLabel: t('Jazyk a zobrazení', lang),
+        logoLabel: t('Assetra Digital, úvod', lang),
       }}
     />
   )

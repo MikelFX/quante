@@ -1,6 +1,6 @@
 'use client'
 
-import { FloatingNav, MotionToggle } from '@ad/ui'
+import { FloatingNav, Logo, MotionToggle } from '@ad/ui'
 import { usePublicPathname } from '@/components/usePublicPathname'
 import type { SiteLang } from '@/lib/site-lang'
 import { LangSwitch } from './LangSwitch'
@@ -15,6 +15,8 @@ export type SiteNavData = {
   formPaths: string[]
   label: string
   toolsLabel: string
+  /** the logo link's accessible name */
+  logoLabel: string
 }
 
 /** The website's floating nav (browser part of SiteHeader): in-page anchors on the homepage, /#section
@@ -28,6 +30,7 @@ export function SiteHeaderNav({ lang, d }: { lang: SiteLang; d: SiteNavData }) {
   return (
     <FloatingNav
       homeHref={home ? '#top' : '/'}
+      logo={<Logo href={home ? '#top' : '/'} label={d.logoLabel} />}
       label={d.label}
       links={d.nav.map((l) => ({ href: l.href ?? to(l.id ?? ''), label: l.label, num: l.num }))}
       cta={{ href: home || ownForm ? '#' + d.cta.target : to(d.cta.target), label: d.cta.label }}

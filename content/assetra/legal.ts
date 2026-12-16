@@ -160,7 +160,7 @@ export const terms: LegalDocument = {
         'Spotřebitel může od smlouvy uzavřené na dálku odstoupit bez udání důvodu do 14 dní od jejího uzavření. Odstoupení stačí poslat e-mailem na {{email}}.',
         'Pokud spotřebitel výslovně požádá, aby poskytovatel začal s plněním před uplynutím lhůty k odstoupení, a poté odstoupí, uhradí poměrnou část ceny za plnění poskytnuté do odstoupení.',
         'Spotřebitel nemůže odstoupit od smlouvy o službách, které byly s jeho výslovným souhlasem před uplynutím lhůty zcela splněny.',
-        'K mimosoudnímu řešení spotřebitelských sporů je příslušná Česká obchodní inspekce, Štěpánská 567/15, 120 00 Praha 2, www.coi.cz.',
+        'K mimosoudnímu řešení spotřebitelských sporů je příslušná Česká obchodní inspekce, Gorazdova 1969/24, 120 00 Praha 2, www.coi.cz.',
       ],
     },
     {

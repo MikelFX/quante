@@ -5,7 +5,7 @@ import { AGENT_LINKS } from '@/lib/agents/catalog'
 import { contentSignals } from '@/lib/agents/signals'
 import { APP_ORIGIN, SITE_ORIGIN } from '@/lib/domains'
 import { AgentsNumbers } from './AgentsNumbers'
-import { L, t, tf } from '@/content/assetra/i18n'
+import { L, t } from '@/content/assetra/i18n'
 
 // assetradigital.agency/agents: the agent layer explained for people (content/assetra/agents.ts).
 // Skills come from the A2A card, doors from AGENT_LINKS, the AI policy from robots.txt's
