@@ -1,0 +1,104 @@
+/* ── „Qscan zdarma“ (QscanOffer.tsx, owner 2026-12-16) ─────────────────────────────────────────────
+   One slim bar of glass at the bottom-left of the Quante pages: the address field + „Skenovat zdarma“.
+   The note with the rights box rises above it while the visitor types. Square „Hrana“ glass, the
+   Quante green (`.ad-q` → --go) only on the button and the ticked box. Every selector under .ad.hr,
+   keyframes ad-qso-*. Only transform / opacity move. Loaded after hrana.css. */
+
+.ad.hr .qso {
+  --qso-side: calc(20px + env(safe-area-inset-left));
+  --qso-bottom: calc(20px + env(safe-area-inset-bottom));
+  --qso-smoke: var(--gz-opaque); /* it lies over words: opaque glass (§13zl) */
+  --qso-spring: cubic-bezier(.16, 1, .3, 1);
+  position: fixed; z-index: 71; left: var(--qso-side); bottom: calc(var(--qso-bottom) + var(--qso-kb, 0px));
+  width: min(470px, calc(100vw - 40px)); margin: 0;
+  opacity: 0; transform: translateY(calc(100% + 32px)); pointer-events: none;
+  transition: opacity .3s cubic-bezier(.4, 0, .6, 1), transform .4s cubic-bezier(.4, 0, .6, 1);
+}
+
+.ad.hr .qso:not([data-view="hidden"]) { opacity: 1; transform: none; pointer-events: auto; transition: opacity .5s var(--ease), transform .9s var(--qso-spring); }
+.ad.hr .qso [inert] { pointer-events: none; }
+
+/* the glass of both plates: rim lines, top light and an opaque smoke — it lies over words, and with nothing to see
+   through, no live blur (it would be recomputed in every frame while the page scrolls under it) */
+.ad.hr :is(.qso-bar, .qso-more) {
+  background:
+    linear-gradient(90deg, var(--gz-rim), var(--gz-hi)) left top / 100% 1px no-repeat,
+    linear-gradient(180deg, var(--gz-hi), var(--gz-lo)) right top / 1px 100% no-repeat,
+    linear-gradient(180deg, var(--gz-rim), var(--gz-lo)) left top / 1px 100% no-repeat,
+    linear-gradient(90deg, var(--gz-lo), var(--gz-rim)) left bottom / 100% 1px no-repeat,
+    linear-gradient(180deg, var(--gz-top), transparent 60%),
+    linear-gradient(var(--qso-smoke), var(--qso-smoke));
+  box-shadow: var(--gz-shadow);
+}
+
+/* ── the bar ─────────────────────────────────────────────────────────────── */
+.ad.hr .qso-bar { position: relative; display: flex; align-items: center; gap: 6px; padding: 6px; }
+.ad.hr .qso-in {
+  flex: 1; min-width: 0; display: flex; align-items: center; min-height: 44px; padding: 0 12px; cursor: text;
+  background: var(--gz-well); box-shadow: var(--gz-well-in); transition: box-shadow .25s;
+}
+.ad.hr .qso-in:focus-within { box-shadow: var(--gz-well-in), 0 0 0 1.5px var(--go); }
+.ad.hr .qso-in[data-bad="true"] { box-shadow: var(--gz-well-in), 0 0 0 1.5px #f0a73a; }
+.ad.hr .qso-in i { flex: none; font: 500 13px/1 var(--mono); font-style: normal; color: var(--fg3); }
+.ad.hr .qso-in input {
+  flex: 1; min-width: 0; height: 42px; margin: 0; padding: 0 0 0 1px; border: 0; background: none; outline: none;
+  font: 500 16px/1.2 var(--sans); color: var(--fg);
+}
+.ad.hr .qso-in input::placeholder { color: var(--fg3); opacity: .9; }
+
+.ad.hr .qso .btn.qso-go { flex: none; min-height: 44px; padding: 0 16px; gap: 8px; display: inline-flex; align-items: center; font-size: 14px; white-space: nowrap; }
+.ad.hr .qso .btn.qso-go[disabled] { cursor: default; opacity: .85; }
+.ad.hr .qso-go-s { display: none; }
+.ad.hr .qso-ar { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: square; transition: transform .35s var(--ease); }
+.ad.hr .qso .btn.qso-go:hover .qso-ar { transform: translateX(2px); }
+
+.ad.hr .qso-x {
+  flex: none; display: grid; place-items: center; width: 36px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 0;
+  background: none; color: var(--fg3); cursor: pointer; transition: color .2s, background .2s;
+}
+.ad.hr .qso-x:hover { color: var(--fg); background: var(--gz-chip); }
+.ad.hr .qso-x svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: square; }
+.ad.hr .qso :focus-visible { outline: 2px solid var(--go); outline-offset: 2px; }
+.ad.hr .qso .qso-in input:focus-visible { outline: none; }
+
+/* ── the note above the bar (rises while the visitor types) ─────────────── */
+.ad.hr .qso-more {
+  position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); padding: 12px 16px 14px;
+  opacity: 0; transform: translateY(10px); visibility: hidden;
+  transition: opacity .2s, transform .25s, visibility 0s .25s;
+}
+.ad.hr .qso[data-view="open"] .qso-more { opacity: 1; transform: none; visibility: visible; transition: opacity .4s var(--ease), transform .7s var(--qso-spring), visibility 0s; }
+.ad.hr .qso-head { display: flex; align-items: center; gap: 10px; margin: -4px -10px 6px 0; }
+.ad.hr .qso-head .qso-x { height: 36px; }
+.ad.hr .qso-px { flex: none; width: 8px; height: 8px; background: var(--pix, var(--go)); }
+.ad.hr .qso-k { flex: 1; font: 600 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--fg2); }
+.ad.hr .qso-h { margin: 0 0 6px; font: 750 19px/1.2 var(--sans); letter-spacing: -.01em; color: var(--fg); text-wrap: balance; }
+.ad.hr .qso-lead { margin: 0 0 12px; font: 500 13.5px/1.5 var(--sans); color: var(--fg2); text-wrap: pretty; }
+
+.ad.hr .qso-c { position: relative; display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font: 500 13px/1.45 var(--sans); color: var(--fg); }
+.ad.hr .qso-c input { position: absolute; width: 20px; height: 20px; margin: 0; opacity: 0; }
+.ad.hr .qso-box { flex: none; display: grid; place-items: center; width: 20px; height: 20px; background: var(--gz-well); box-shadow: var(--gz-well-in); transition: background .2s; }
+.ad.hr .qso-box svg { width: 13px; height: 13px; fill: none; stroke: var(--goInk); stroke-width: 2.2; stroke-linecap: square; stroke-dasharray: 16; stroke-dashoffset: 16; transition: stroke-dashoffset .3s var(--ease); }
+.ad.hr .qso-c input:checked + .qso-box { background: var(--go); box-shadow: inset 0 1px 0 rgb(255 255 255 / .5); }
+.ad.hr .qso-c input:checked + .qso-box svg { stroke-dashoffset: 0; }
+.ad.hr .qso-c input:focus-visible + .qso-box { outline: 2px solid var(--go); outline-offset: 2px; }
+.ad.hr .qso-c[data-bad="true"] .qso-box { box-shadow: var(--gz-well-in), 0 0 0 1.5px #f0a73a; }
+.ad.hr .qso-note { margin: 10px 0 0; font: 500 11.5px/1.45 var(--sans); color: var(--fg3); }
+.ad.hr .qso-note[data-err="true"] { color: var(--fg); padding-left: 10px; box-shadow: inset 2px 0 0 #f0a73a; animation: ad-qso-in .3s var(--ease) both; }
+@keyframes ad-qso-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 720px) {
+  .ad.hr .qso { --qso-side: calc(8px + env(safe-area-inset-left)); --qso-bottom: calc(8px + env(safe-area-inset-bottom)); width: calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)); }
+  .ad.hr .qso-in { padding: 0 10px; }
+  .ad.hr .qso-in i { display: none; }
+  .ad.hr .qso .btn.qso-go { padding: 0 12px; }
+  .ad.hr .qso-go-l { display: none; }
+  .ad.hr .qso-go-s { display: inline; }
+  .ad.hr .qso-x { width: 32px; }
+  .ad.hr .qso-h { font-size: 17px; }
+  .ad.hr .qso-lead { font-size: 13px; margin-bottom: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ad.hr .qso, .ad.hr .qso-more, .ad.hr .qso-note[data-err="true"] { transition: none !important; animation: none !important; }
+}
+[data-motion="off"] .ad.hr .qso, [data-motion="off"] .ad.hr .qso-more { transition: none !important; }
