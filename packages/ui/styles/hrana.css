@@ -827,16 +827,20 @@
    nevyčnívá“). The 45° cut and its corner light only where one decides — the hero, the 190 pack and
    the closing call to action (`.hr-edge`); every other pane is plain glass. One green action a
    screen: what used to be green for show (tags, ribbons, the bar's button, the picked door) is
-   neutral. */
-.ad.hr .ad-q :is(.glass, .btn, .q-hp):not(.nav):not(.hr-edge) { --c: 0px; --fn: 0px; --fa-g: 0px; --fa-w: 0px; --sl: 0px; }
+   neutral.
+   Light theme (owner 2026-12-16: „v quante je světlý režim jiný a divný a hnusný než v assetradigital“):
+   without the cut and its mirrored strip light a light pane is a flat grey box, so in the light theme
+   the Quante pages keep every pane exactly as on assetradigital.agency — only the accent differs.
+   Hence the plain-glass rules below are dark-only (`:root:not([data-theme="light"])`). */
+:root:not([data-theme="light"]) .ad.hr .ad-q :is(.glass, .btn, .q-hp):not(.nav):not(.hr-edge) { --c: 0px; --fn: 0px; --fa-g: 0px; --fa-w: 0px; --sl: 0px; }
 /* …and the bar is a plain pane on the Quante pages (no facet in its corner). */
-.ad.hr .ad-q .nav::before {
+:root:not([data-theme="light"]) .ad.hr .ad-q .nav::before {
   background:
     linear-gradient(90deg, var(--gz-lo), var(--gz-rim) 50%, var(--gz-hi) 92%, var(--gz-rim)) left bottom / 100% 1px no-repeat,
     linear-gradient(180deg, var(--gz-top), transparent 60%),
     linear-gradient(var(--gz-bar), var(--gz-bar));
 }
-.ad.hr .ad-q .hero .q-hp { --c: 0px; --fn: 0px; --fa-g: 0px; --fa-w: 0px; }
+:root:not([data-theme="light"]) .ad.hr .ad-q .hero .q-hp { --c: 0px; --fn: 0px; --fa-g: 0px; --fa-w: 0px; }
 .ad.hr .ad-q .hr-edge.plan { --c: var(--cut); --fn: clamp(34px, 23%, 190px); }
 .ad.hr .ad-q :is(.q-new b, .pz-bar-tag, .pz-ribbon, .pz-save) {
   color: var(--fg); background: var(--gz-chip); box-shadow: var(--gz-chip-in);
@@ -847,6 +851,12 @@
 .ad.hr .ad-q .pz-chip-ok { color: var(--fg); }
 .ad.hr .ad-q [data-pack][data-picked] .plh > span[data-picked-label] { background: var(--fg); border-color: var(--fg); color: var(--bg); box-shadow: none; }
 .ad.hr .ad-q .q-br { border-color: var(--gz-rim); }
+/* the offer strip in the light theme: the older stylesheet tints it with --acc, which is dark silver
+   here (a grey box with a dark frame) — a light pane like the bar instead */
+[data-theme="light"] .ad.hr .pz-bar-in {
+  background: linear-gradient(180deg, var(--gz-top), transparent 70%), var(--gz-solid);
+  border-color: var(--gz-rim); box-shadow: var(--gz-shadow);
+}
 
 /* the bar on phones: the logo keeps its wordmark, the switches live in the menu */
 .ad.hr .menu-tools { display: none; }
