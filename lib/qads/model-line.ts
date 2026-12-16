@@ -1,5 +1,4 @@
-// The models Qads really renders with, as the /qads hero names them (subtitle + the strip under
-// the composer). Every entry points at the slug the code sends, so a model that leaves pricing.ts
+// The models Qads really renders with, as the /qads page names them (the strip under the composer). Every entry points at the slug the code sends, so a model that leaves pricing.ts
 // leaves the page too (__tests__/qads-home.test.mjs). The voice provider is never named here
 // (white-label, CLAUDE.md §13u).
 
@@ -24,5 +23,3 @@ export const QADS_MODEL_LINE: QadsModel[] = [
   { slug: 'claude', name: 'Claude', does: 'scripts, prompts and ad copy', kind: 'text' },
 ]
 
-/** The hero's subtitle names the first four. */
-export const QADS_MODEL_HEADLINE = ['Seedance 2.5', 'Wan 3.0', 'Higgsfield', 'Qwen Image 3', 'Claude'] as const

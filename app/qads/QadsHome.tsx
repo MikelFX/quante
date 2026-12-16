@@ -8,8 +8,8 @@
 // stops off screen.
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { AudioLines, Captions, Check, Clapperboard, Image as ImageIcon, ImagePlus, Music2, PenLine, Sparkles, UserRound } from 'lucide-react'
-import { QADS_MODEL_HEADLINE, QADS_MODEL_LINE, type QadsModel } from '@/lib/qads/model-line'
+import { AudioLines, Captions, Clapperboard, Image as ImageIcon, ImagePlus, Music2, PenLine, Sparkles, UserRound } from 'lucide-react'
+import { QADS_MODEL_LINE, type QadsModel } from '@/lib/qads/model-line'
 
 /** The character of our own Qads ad (a Character video Qads made): full bleed on phones, a tall
  *  panel beside the words on wider screens. */
@@ -29,18 +29,6 @@ export function QadsHeroPhoto({ locale = 'en' }: { locale?: 'cs' | 'en' }) {
   )
 }
 
-/** What one Generate gives, as the Quante hero's ticks — only what the code does (§13u, §13v, §13x, §13zc). */
-export function QadsHeroChecks({ locale = 'en' }: { locale?: 'cs' | 'en' }) {
-  const items = locale === 'cs'
-    ? ['9:16, 4:5, 1:1 i 16:9', 'Hlas, hudba a titulky', 'Levný náhled 720p, finál 1080p', 'Soubory označené jako AI']
-    : ['9:16, 4:5, 1:1 and 16:9', 'Voice, music and captions', 'Cheap 720p preview, 1080p final', 'Files marked as AI-made']
-  return (
-    <ul className="qh-checks">
-      {items.map(t => <li key={t}><i aria-hidden="true"><Check /></i>{t}</li>)}
-    </ul>
-  )
-}
-
 /** Four steps from a photo to a finished ad, each with a small picture of that step. Only what the
  *  code does: Claude sees the photos and writes the scene, the copy and the narrator's line sized to
  *  the clip (§13u); a cheap preview, then the 1080p final (§13v); voice, music, captions and the
@@ -49,16 +37,16 @@ export function QadsHowItWorks({ locale = 'en' }: { locale?: 'cs' | 'en' }) {
   const cs = locale === 'cs'
   const steps = cs
     ? [
-        { t: 'Fotka produktu', p: 'Nahrajte 1 až 4 fotky. Žádné nové focení, stačí fotka, kterou už máte.' },
-        { t: 'Scéna, text a hlas', p: 'Claude se na fotky podívá a napíše scénu, text reklamy a větu pro hlas přesně na délku klipu.' },
-        { t: 'Video', p: 'Nejdřív levný náhled v 720p. Když se vám líbí, jedním klikem necháte stejné zadání vyrobit ve finálním 1080p.' },
-        { t: 'Hotová reklama', p: 'Na přání přidáme hlas, hudbu, titulky a výzvu k akci. Stáhnete MP4 ve formátech, které si vyberete.' },
+        { t: 'Fotka produktu', p: 'Stačí 1 až 4 fotky, které už máte.' },
+        { t: 'Scéna, text a hlas', p: 'Claude z fotek napíše scénu, text a větu pro hlas.' },
+        { t: 'Video', p: 'Levný náhled v 720p, pak jedním klikem finál v 1080p.' },
+        { t: 'Hotová reklama', p: 'Hlas, hudba a titulky. MP4 v 9:16, 4:5, 1:1 i 16:9.' },
       ]
     : [
-        { t: 'A product photo', p: 'Add 1 to 4 photos. No new shoot, the one you already have will do.' },
-        { t: 'Scene, copy and voice', p: 'Claude looks at the photos and writes the scene, the ad copy and a narrator line sized to the clip.' },
-        { t: 'Video', p: 'A cheap 720p preview first. When you like it, one click renders the same brief as the 1080p final.' },
-        { t: 'A finished ad', p: 'Voice, music, captions and a call to action on request. Download the MP4 in the formats you picked.' },
+        { t: 'A product photo', p: '1 to 4 photos you already have.' },
+        { t: 'Scene, copy and voice', p: 'Claude writes the scene, the copy and the voice line from them.' },
+        { t: 'Video', p: 'A cheap 720p preview, then the 1080p final in one click.' },
+        { t: 'A finished ad', p: 'Voice, music and captions. MP4 in 9:16, 4:5, 1:1 and 16:9.' },
       ]
   return (
     <section className="qh-how" aria-labelledby="qh-how-h">
@@ -118,24 +106,16 @@ const STEP_PIC: ((cs: boolean) => ReactNode)[] = [
 ]
 const WAVE = [22, 48, 30, 66, 40, 82, 56, 34, 70, 44, 92, 60, 38, 74, 50, 28, 62, 36, 54, 26]
 
-/** "Seedance 2.5, Wan 3.0, Higgsfield, Qwen Image 3 and Claude in one place." */
-export function QadsHeroSub({ locale = 'en' }: { locale?: 'cs' | 'en' }) {
-  const names = [...QADS_MODEL_HEADLINE]
-  const last = names.pop()
-  // the claim first, then the models as a line of spec chips (they used to open one long generic sentence)
-  return (
-    <>
-      <p className="qh-sub">
-        {locale === 'cs'
-          ? 'Přidejte fotku produktu. Za pár minut máte hotovou reklamu s hlasem, hudbou a titulky, bez natáčení a bez agentury.'
-          : 'Add a product photo. In minutes you have a finished ad with voice, music and captions, with no shoot and no agency.'}
-      </p>
-      <p className="qh-stack" aria-label={locale === 'cs' ? `Modely: ${names.join(', ')} a ${last}` : `Models: ${names.join(', ')} and ${last}`}>
-        <span aria-hidden="true">{locale === 'cs' ? 'Na jednom místě' : 'In one place'}</span>
-        {[...names, last].map(n => <b key={n} aria-hidden="true">{n}</b>)}
-      </p>
-    </>
-  )
+/** One short sentence under the headline (owner 2026-12-16: „čistý a hezký vzhled a ne tolik textu“) —
+ *  the models are named once, in the strip under the composer. */
+export function QadsHeroSub({ locale = 'en', mode = 'ads' }: { locale?: 'cs' | 'en'; mode?: 'ads' | 'tiktoker' | 'plan' }) {
+  const cs = locale === 'cs'
+  const text = mode === 'plan'
+    ? (cs ? 'Kdo kupuje, co zkusit a kdy to zveřejnit.' : 'Who buys, what to try and when to post it.')
+    : mode === 'tiktoker'
+      ? (cs ? 'AI tvůrce představí váš produkt ve videu 9:16.' : 'An AI creator presents your product in a 9:16 video.')
+      : (cs ? 'Nahrajte fotku produktu. Za pár minut máte hotové video.' : 'Add a product photo. A finished video in minutes.')
+  return <p className="qh-sub">{text}</p>
 }
 
 const ICON: Record<QadsModel['kind'], typeof Clapperboard> = {
