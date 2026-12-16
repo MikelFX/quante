@@ -163,7 +163,7 @@ test('page language: website and Quante pages by the choice, the app English', (
   for (const p of ['/qads', '/qbox', '/dashboard', '/terms']) assert.equal(D.pageLang(p), 'en', p)
   // the pre-paint script: ?lang=, then the cookie, else Czech on the Quante pages; the path elsewhere
   const run = (pathname, { search = '', cookie = '', hostname = 'quantecode.com' } = {}) => {
-    const el = { lang: 'en' }
+    const el = { lang: 'en', setAttribute() {} }
     new Function('location', 'document', LANG_SCRIPT)({ pathname, search, hostname }, { documentElement: el, cookie })
     return el.lang
   }
@@ -175,7 +175,10 @@ test('page language: website and Quante pages by the choice, the app English', (
   assert.equal(run('/', { hostname: 'assetradigital.agency', search: '?lang=de' }), 'de')
   assert.equal(run('/web-eshop', { hostname: 'assetradigital.agency', cookie: 'q_lang=ru' }), 'ru')
   assert.equal(run('/kapsa', { hostname: 'assetradigital.agency' }), 'cs')
-  for (const p of ['/qads', '/dashboard', '/design']) assert.equal(run(p, { hostname: 'assetradigital.agency' }), D.pageLang(p), p)
+  for (const p of ['/dashboard', '/design']) assert.equal(run(p, { hostname: 'assetradigital.agency' }), D.pageLang(p), p)
+  // the tool pages follow the choice too (2026-12-16: /qads opened English after a Czech homepage)
+  assert.equal(run('/qads'), 'cs')
+  assert.equal(run('/qads', { cookie: 'q_lang=de' }), 'de')
   assert.match(read('app/layout.tsx'), /LANG_SCRIPT/)
 })
 

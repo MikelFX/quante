@@ -9,6 +9,7 @@ import { ThemeScript } from '@ad/ui/ThemeScript'
 import { adFontVars } from '@ad/ui/fonts'
 import { BRAND_SCRIPT, LANG_SCRIPT } from '@/lib/lang-script'
 import { MarketingConsent } from '@/components/consent/MarketingConsent'
+import { LangCarry } from '@/components/LangCarry'
 import './globals.css'
 import '@ad/ui/styles/app-tokens.css'
 
@@ -60,6 +61,7 @@ export default function RootLayout({
         <SpeedInsights />
         {/* ChatGPT Ads pixel, quantecode.com only, after marketing consent (lib/marketing-pixel.ts) */}
         <MarketingConsent />
+        <LangCarry />
       </body>
     </html>
   )
