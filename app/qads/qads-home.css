@@ -36,7 +36,7 @@
   }
   .qz .qh-photo img { height: 100%; margin-top: 0; object-position: 50% 12%; }
   .qz .qh-photo::after { background: linear-gradient(90deg, rgb(var(--q-studio-c) / .6) 0%, transparent 40%), linear-gradient(180deg, transparent 60%, rgb(var(--q-studio-c) / .8) 100%); }
-  .qz .qh .qz-hero { padding-top: clamp(56px, 11vh, 130px); text-align: left; max-width: 620px; }
+  .qz .qh .qz-hero { padding-top: clamp(40px, 7vh, 90px); text-align: left; max-width: 620px; }
   .qz .qh-sub { margin-left: 0; padding: 0; max-width: 520px; }
   .qz .qh[data-mode="ads"] > .qt-switch, .qz .qh[data-mode="ads"] > .qz-box,
   .qz .qh[data-mode="ads"] > .qz-under, .qz .qh[data-mode="ads"] > .qz-err { margin-left: 0; max-width: 640px; text-align: left; }

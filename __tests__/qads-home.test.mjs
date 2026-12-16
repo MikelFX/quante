@@ -27,9 +27,6 @@ test('only models Qads really sends are named, and never the voice provider', ()
   assert.match(pricing, /slug: 'higgsfield\/seedance-2\.5-reference-to-video'/)
   assert.match(pricing, /slug: 'higgsfield\/wan-3\.0-reference-to-video'/)
   assert.match(pricing, /slug: 'alibaba\/qwen-image-3-edit'/)
-  // the subtitle names only models from the line
-  const headline = line.match(/QADS_MODEL_HEADLINE = \[([^\]]+)\]/)[1].match(/'([^']+)'/g).map((s) => s.slice(1, -1))
-  for (const n of headline) assert.ok(line.includes(`name: '${n}`), n)
   for (const f of [line, home, css]) assert.doesNotMatch(f, /eleven/i)
 })
 
@@ -37,7 +34,7 @@ test('the hero: photo behind, headline + models, the live composer, the strip', 
   const i = (s) => { const at = client.indexOf(s); assert.ok(at > 0, s); return at }
   assert.ok(i('<div className="qh" data-mode={mode}>') < i('<QadsHeroPhoto locale={locale} />'))
   assert.ok(i('<QadsHeroPhoto locale={locale} />') < i('<header className="qz-hero">'))
-  assert.ok(i('<QadsHeroSub locale={locale} />') < i('className="qt-switch three"'))
+  assert.ok(i('<QadsHeroSub locale={locale} mode={mode} />') < i('className="qt-switch three"'))
   assert.ok(i('className="qt-switch three"') < i('className={\'qz-box glass hr-edge spot\''))
   assert.ok(i('className={\'qz-box glass hr-edge spot\'') < i('<QadsModelStrip locale={locale} />'))
   // the composer still prices Generate from the charging code

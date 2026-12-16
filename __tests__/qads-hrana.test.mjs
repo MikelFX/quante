@@ -108,7 +108,7 @@ test('no Qads class or inline variable collides with the Hrana stylesheet', () =
 
 test('the details: ticks, the photo caption, how it works, numbered sections, Czech words', () => {
   const home = read('../app/qads/QadsHome.tsx')
-  for (const t of ['qh-checks', 'qh-cap', 'qh-how', 'qh-steps', 'qh-models-h']) assert.ok(home.includes(`className="${t}"`), t)
+  for (const t of ['qh-cap', 'qh-how', 'qh-steps', 'qh-models-h']) assert.ok(home.includes(`className="${t}"`), t)
   assert.ok(home.includes('Záběr z reklamy vytvořené v Qads'))
   for (const n of ['01', '02', '03', '04']) {
     const all = home + read('../app/qads/QadsShowcase.tsx') + read('../app/qads/QadsCommunityWall.tsx') + read('../app/qads/QadsResults.tsx')
@@ -116,7 +116,7 @@ test('the details: ticks, the photo caption, how it works, numbered sections, Cz
   }
   // no price typed into the steps
   assert.ok(!/\d+\s*(kr|cr|Kč|credits?)\b/.test(home))
-  for (const c of ['qh-checks', 'qh-cap', 'qh-step', 'qp-video', 'qx-n', 'qz-share-toggle']) assert.ok(css.includes('.ad.hr .qzh .' + c), c)
+  for (const c of ['qh-cap', 'qh-step', 'qp-video', 'qx-n', 'qz-share-toggle']) assert.ok(css.includes('.ad.hr .qzh .' + c), c)
 })
 
 test('owner pins: a clean composer corner and a hero that is not generic on phones', () => {
@@ -124,12 +124,21 @@ test('owner pins: a clean composer corner and a hero that is not generic on phon
   assert.match(css, /\.ad\.hr \.qzh \.qz-box\.glass \{ display: flow-root;/)
   assert.match(css, /\.ad\.hr \.qzh \.qz-drop \{[^}]*--qd-k:[^}]*clip-path: polygon\(/)
   assert.match(css, /\.ad\.hr \.qzh \.qz-drop::after \{[^}]*rotate\(45deg\)/)
-  // „takový generický“: on phones the words sit on a glass slab with the cut; the models are named as chips
+})
+
+test('owner 2026-12-16: a clean hero, not so much text, no panes on panes', () => {
   const client = read('../app/qads/QadsGeneratorClient.tsx')
-  assert.ok(client.includes('className="qh-slab glass hr-edge"'))
   const home = read('../app/qads/QadsHome.tsx')
-  assert.ok(home.includes('className="qh-stack"') && home.includes('QADS_MODEL_HEADLINE'))
-  assert.match(css, /@media \(min-width: 1000px\) \{ \.ad\.hr \.qzh \.qh-slab\.glass::before \{ content: none; \} \}/)
+  const hero = client.slice(client.indexOf('<header className="qz-hero">'), client.indexOf('</header>'))
+  // kicker, headline, one sentence — no slab, no model chips, no ticks in the hero
+  for (const gone of ['qh-slab', 'QadsHeroChecks', 'qh-stack', 'qh-checks']) assert.ok(!hero.includes(gone) && !home.includes(`className="${gone}"`), gone)
+  const sub = home.slice(home.indexOf('export function QadsHeroSub'), home.indexOf('const ICON'))
+  assert.equal((sub.match(/<p /g) ?? []).length, 1)
+  for (const m of sub.matchAll(/'([^']{12,})'/g)) assert.ok(m[1].length <= 64, m[1])
+  // the models are named once, in the strip under the composer
+  assert.ok(client.includes('<QadsModelStrip locale={locale} />'))
+  // on phones the four steps are rows of one list, not four panes
+  assert.match(css, /\.ad\.hr \.qzh \.qh-step\.glass::before, \.ad\.hr \.qzh \.qh-step\.glass::after \{ content: none; \}/)
 })
 
 test('the holiday offer shows once: the page’s own strip, the app banner steps aside on /qads', () => {

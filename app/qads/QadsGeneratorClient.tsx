@@ -37,7 +37,7 @@ import { computeGeneratorCost, type HiggsfieldOutputKind, type VideoQuality } fr
 import { AGENCY_FAIR_USE, CREDIT_COSTS } from '@/lib/config'
 import { QadsCommunityWall } from './QadsCommunityWall'
 import { QadsStyleGallery, STYLE_THUMB, useStill } from './QadsShowcase'
-import { QadsHeroChecks, QadsHeroPhoto, QadsHeroSub, QadsHowItWorks, QadsModelStrip } from './QadsHome'
+import { QadsHeroPhoto, QadsHeroSub, QadsHowItWorks, QadsModelStrip } from './QadsHome'
 import { QadsTiktoker } from './QadsTiktoker'
 import { QadsPlan } from './QadsPlan'
 import { traitsFromParam, traitsToParam, type CharacterTraits } from '@/lib/qads/tiktoker'
@@ -609,9 +609,8 @@ export function QadsGeneratorClient({ locale = 'en', navLang = locale }: { local
         <div className="qh" data-mode={mode}>
         <QadsHeroPhoto locale={locale} />
         <header className="qz-hero">
-          {/* On phones the words sit on a slab of smoked glass with the cut over the photo (owner 2026-12-12, pinned
-              on the plain centred words: „takový generický“); from 1000 px the slab is clear and the words stand free. */}
-          <div className="qh-slab glass hr-edge">
+          {/* Owner 2026-12-16: „čistý a hezký vzhled a ne tolik textu a sekcí na sebe“ — kicker, headline, one
+              sentence; no slab, no chips, no ticks. The models are named once, in the strip under the composer. */}
           {/* The product's name as the kicker, the claim as the page's heading — plain text, polished. */}
           <p className="qz-word"><span className="qz-word-px" aria-hidden="true" />Qads<span className="qz-word-by">{locale === 'cs' ? 'reklamy od Quante' : 'ads by Quante'}</span></p>
           {locale === 'cs'
@@ -625,9 +624,7 @@ export function QadsGeneratorClient({ locale = 'en', navLang = locale }: { local
               : mode === 'plan'
                 ? <h1 className="qz-h1">Your next ads, <em>planned.</em></h1>
                 : <h1 className="qz-h1">Your product, <em>told by a creator.</em></h1>)}
-        <QadsHeroSub locale={locale} />
-        {mode === 'ads' && <QadsHeroChecks locale={locale} />}
-          </div>
+          <QadsHeroSub locale={locale} mode={mode} />
         </header>
 
         <div ref={switchRef} className="qt-switch three" role="tablist" aria-label={locale === 'cs' ? 'Co vytvořit' : 'What to make'}>
