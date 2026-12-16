@@ -4,7 +4,7 @@
 // the assistant must say they are clarified at the consultation, never guess.
 
 import { aiAudience, aiBranka, aiBuilt, aiHero, aiIdeas, aiPackages, aiServices, aiSteps } from './ai'
-import { company, contact, contract, legalPages, pricing, services, steps } from './site'
+import { company, contact, contract, legalPages, pricing, services, steps, subscriptionTotal } from './site'
 import { modules, quanteFlow, quanteIntro } from './modules'
 import { kapsa } from './kapsa'
 import { elSklad } from './el-sklad'
@@ -158,8 +158,11 @@ export function buildQgentKnowledge() {
         subscription: {
           upfront: pricing.subscription.upfront,
           minimumMonths: pricing.subscription.minMonths,
-          plans: pricing.subscription.plans.map((p) => ({ name: p.name, perMonthCzk: p.monthly, includes: p.includes })),
+          plans: pricing.subscription.plans.map((p) => ({ name: p.name, perMonthCzk: p.monthly, totalForMinimumCzk: subscriptionTotal(p.monthly), includes: p.includes })),
           note: 'Bez vstupní investice; hosting, správa, zálohy a drobné úpravy jsou v měsíční ceně.',
+          afterMinimum: 'Po minimální době běží předplatné dál měsíc po měsíci; obě strany ho mohou vypovědět s výpovědní dobou 1 měsíc.',
+          earlyEnd: 'Kdo skončí před koncem minimální doby, doplatí zbývající měsíce, nejvýš ale rozdíl mezi jednorázovou cenou díla ve smlouvě a už zaplacenými platbami (neplatí, když smlouvu poruší AssetraDigital).',
+          codeBuyout: 'Po uhrazení všech plateb předá AssetraDigital do 30 dní zdrojový kód, data a přístupy; odkup kódu = doplatek podle předchozího pravidla.',
         },
         oneOff: {
           webFromCzk: pricing.oneOff.web,

@@ -151,6 +151,15 @@ export const pricing = {
   vat: null as string | null, // „Ceny jsou uvedeny [bez DPH / s DPH]“
 }
 
+/**
+ * What the whole minimum term of a plan costs: monthly × months, as „23 760“ (owner 2026-12-16:
+ * „uveď celkovou cenu za 24 měsíců“). Never typed into copy — always computed from `pricing`.
+ */
+export function subscriptionTotal(monthly: string, months: number = pricing.subscription.minMonths): string {
+  const n = Number(monthly.replace(/\D/g, '')) * months
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
+}
+
 export const steps = {
   label: 'Postup',
   title: 'Jak spolupráce probíhá',

@@ -416,6 +416,7 @@
           {
             "name": "Web",
             "perMonthCzk": "990",
+            "totalForMinimumCzk": "23 760",
             "includes": [
               "Návrh a stavba na míru",
               "Hosting, správa a zálohy",
@@ -425,6 +426,7 @@
           {
             "name": "E-shop",
             "perMonthCzk": "2 490",
+            "totalForMinimumCzk": "59 760",
             "includes": [
               "Návrh a stavba na míru",
               "Doprava, platby a faktury napojené",
@@ -433,7 +435,10 @@
             ]
           }
         ],
-        "note": "Bez vstupní investice; hosting, správa, zálohy a drobné úpravy jsou v měsíční ceně."
+        "note": "Bez vstupní investice; hosting, správa, zálohy a drobné úpravy jsou v měsíční ceně.",
+        "afterMinimum": "Po minimální době běží předplatné dál měsíc po měsíci; obě strany ho mohou vypovědět s výpovědní dobou 1 měsíc.",
+        "earlyEnd": "Kdo skončí před koncem minimální doby, doplatí zbývající měsíce, nejvýš ale rozdíl mezi jednorázovou cenou díla ve smlouvě a už zaplacenými platbami (neplatí, když smlouvu poruší AssetraDigital).",
+        "codeBuyout": "Po uhrazení všech plateb předá AssetraDigital do 30 dní zdrojový kód, data a přístupy; odkup kódu = doplatek podle předchozího pravidla."
       },
       "oneOff": {
         "webFromCzk": "14 900",

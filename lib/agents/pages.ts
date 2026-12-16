@@ -101,7 +101,9 @@ ${k.agency.services.map((s) => `### ${s.name}\n\n${s.what}\n\n${list(s.includes)
 
 **Předplatné** (předem ${p.subscription.upfront}, minimálně ${p.subscription.minimumMonths} měsíců):
 
-${p.subscription.plans.map((pl) => `- **${pl.name}**: ${pl.perMonthCzk} Kč měsíčně (${pl.includes.join(', ')})`).join('\n')}
+${p.subscription.plans.map((pl) => `- **${pl.name}**: ${pl.perMonthCzk} Kč měsíčně, celkem ${pl.totalForMinimumCzk} Kč za ${p.subscription.minimumMonths} měsíců (${pl.includes.join(', ')})`).join('\n')}
+
+${p.subscription.afterMinimum} ${p.subscription.earlyEnd} ${p.subscription.codeBuyout}
 
 **Jednorázově**: web od ${p.oneOff.webFromCzk} Kč, e-shop od ${p.oneOff.eshopFromCzk} Kč. Správa měsíčně od ${nul(p.oneOff.managementPerMonthFromCzk, 'cena')}, hodinová sazba ${nul(p.oneOff.hourlyRateCzk, 'sazba')}. ${p.oneOff.note}
 
