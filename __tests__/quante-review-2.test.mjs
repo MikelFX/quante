@@ -33,8 +33,9 @@ const { SWARM_AGENTS } = await import('../lib/qgent/swarm/agents.ts')
 test('language: query, then the cookie the Quante pages set, then the browser', () => {
   assert.equal(L.pickLang({ query: 'en', cookie: 'cs', acceptLanguage: 'cs' }), 'en')
   assert.equal(L.pickLang({ cookie: 'cs', acceptLanguage: 'en-US' }), 'cs')
-  assert.equal(L.pickLang({ acceptLanguage: 'sk-SK,en;q=0.5' }), 'cs')
-  assert.equal(L.pickLang({ acceptLanguage: 'de-DE' }), 'en')
+  // never guessed from the browser (owner 2026-12-16): no choice = Czech, like quantecode.com/
+  assert.equal(L.pickLang({ acceptLanguage: 'en-US,en;q=0.9' }), 'cs')
+  assert.equal(L.pickLang({ acceptLanguage: 'de-DE' }), 'cs')
   assert.equal(L.pickLang({ query: 'xx', cookie: 'yy' }), L.pickLang({}))
   // German and Russian (the Quante pages' languages since 2026-12-16) read the app in English for now
   assert.equal(L.pickLang({ query: 'de', acceptLanguage: 'cs' }), 'en')
@@ -52,7 +53,11 @@ test('language: query, then the cookie the Quante pages set, then the browser', 
   assert.equal(L.pickSiteLang({ query: 'de', cookie: 'cs' }), 'de')
   assert.equal(L.pickSiteLang({ cookie: 'ru', acceptLanguage: 'cs' }), 'ru')
   assert.equal(L.pickSiteLang({ query: 'xx', acceptLanguage: 'cs-CZ' }), 'cs')
-  assert.equal(L.pickSiteLang({ acceptLanguage: 'de-DE' }), 'en')
+  assert.equal(L.pickSiteLang({ acceptLanguage: 'en-US' }), 'cs')
+  // <html lang> on the tool pages follows the choice too, and links to the other domain carry it
+  const S = read('lib/lang-script.ts')
+  assert.ok(S.includes('TOOL_PATHS') && S.includes('data-lang-picked'))
+  assert.ok(read('app/layout.tsx').includes('<LangCarry />'))
   assert.equal(L.toQuanteLang('de'), 'en')
   assert.equal(L.siteLangFromCookie('a=1; q_lang=ru'), 'ru')
   for (const f of ['app/qads/page.tsx', 'app/qscan/page.tsx', 'app/qgent/page.tsx']) {

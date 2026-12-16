@@ -19,25 +19,22 @@ export const LANG_COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 export const asLang = (v: unknown): QuanteLang | null => (v === 'cs' || v === 'en' ? v : v === 'de' || v === 'ru' ? 'en' : null)
 
 /**
- * The language for an app page: `?lang=` in the address, then the cookie, then the browser's
- * Accept-Language (Czech or Slovak first → Czech), else English (the app's own language).
+ * The language for an app page that speaks Czech and English: `?lang=`, then the cookie, else Czech —
+ * the same default as the Quante pages and the website (owner 2026-12-16: the language is picked by
+ * hand, never guessed from the country or the browser; quantecode.com/ opened in Czech while /qads
+ * guessed English from the browser). German and Russian read these pages in English.
  */
-export function pickLang({ query, cookie, acceptLanguage }: { query?: unknown; cookie?: unknown; acceptLanguage?: string | null }): QuanteLang {
-  const q = asLang(query)
-  if (q) return q
-  const c = asLang(cookie)
-  if (c) return c
-  const first = (acceptLanguage ?? '').split(',')[0]?.trim().toLowerCase() ?? ''
-  return /^(cs|sk)\b/.test(first) ? 'cs' : 'en'
+export function pickLang({ query, cookie }: { query?: unknown; cookie?: unknown; acceptLanguage?: string | null }): QuanteLang {
+  return asLang(query) ?? asLang(cookie) ?? 'cs'
 }
 
 /** All four languages (lib/site-lang.ts) for the app pages that are translated into all of them:
  *  /start, the shared Quante header on the tool pages, the consent bar and the announcement bar
- *  (2026-12-16). Same order as pickLang; the browser's language only ever picks Czech. */
-export function pickSiteLang({ query, cookie, acceptLanguage }: { query?: unknown; cookie?: unknown; acceptLanguage?: string | null }): SiteLang {
+ *  (2026-12-16). `?lang=` → cookie → Czech, exactly like the Quante pages (chooseLang). */
+export function pickSiteLang({ query, cookie }: { query?: unknown; cookie?: unknown; acceptLanguage?: string | null }): SiteLang {
   if (isSiteLang(query)) return query
   if (isSiteLang(cookie)) return cookie
-  return pickLang({ acceptLanguage })
+  return 'cs'
 }
 
 /** A four-language choice for a page that speaks only Czech and English (German, Russian → English). */
