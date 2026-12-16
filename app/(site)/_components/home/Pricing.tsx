@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Button, ParticleZone, SectionLabel, SectionTitle, Segmented, SlotNumber, Todo } from '@ad/ui'
+import { Button, ParticleZone, SectionLabel, SectionTitle, Segmented, SlotNumber } from '@ad/ui'
 import { pricing } from '@/content/assetra/site'
 
 /** Ceník: subscription (0 Kč upfront) vs one-off; prices spin in like a slot machine. */
@@ -44,12 +44,13 @@ export function Pricing({ ctaHref = '#kontakt', num = '03' }: { ctaHref?: string
           <ul className="plist">
             <li><span className="n">Web</span><i /><b>od <SlotNumber value={oneOff.web} base={0.1} /> Kč</b></li>
             <li><span className="n">E-shop</span><i /><b>od <SlotNumber value={oneOff.eshop} base={0.2} /> Kč</b></li>
-            <li><span className="n">Správa</span><i /><b>od {oneOff.management ?? <Todo>[cena]</Todo>} měsíčně</b></li>
-            <li><span className="n">Práce navíc</span><i /><b>{oneOff.hourly ?? <Todo>[sazba]</Todo>} za hodinu</b></li>
+            {oneOff.management && <li><span className="n">Správa</span><i /><b>od {oneOff.management} měsíčně</b></li>}
+            {oneOff.hourly && <li><span className="n">Práce navíc</span><i /><b>{oneOff.hourly} za hodinu</b></li>}
           </ul>
         </div>
       )}
-      <p className="fine">Ceny jsou uvedeny {pricing.vat ?? <Todo>[bez DPH / s DPH]</Todo>}.</p>
+      {/* no VAT wording until VAT is decided (owner 2026-12-16: no [placeholder] left on the website) */}
+      {pricing.vat && <p className="fine">Ceny jsou uvedeny {pricing.vat}.</p>}
     </>
   )
 }

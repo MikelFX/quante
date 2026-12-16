@@ -111,7 +111,8 @@ export function KapsaFacts() {
             <span className="n">Aplikace</span><i />
             <b>{kapsa.appUrl ? <a href={kapsa.appUrl}>{kapsa.appUrl.replace(/^https?:\/\//, '')}</a> : <Todo>[adresa aplikace]</Todo>}</b>
           </li>
-          <li><span className="n">Cena</span><i /><b>{kapsa.price ?? <Todo>[cena]</Todo>}</b></li>
+          {/* the price line waits for a price (owner 2026-12-16: no [placeholder] left on the website) */}
+          {kapsa.price && <li><span className="n">Cena</span><i /><b>{kapsa.price}</b></li>}
         </ul>
         <p className="fine">{kapsa.status === 'dev' ? kapsa.facts.note + ' ' : ''}{kapsa.name} je produkt {company.name}</p>
       </div>

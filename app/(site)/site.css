@@ -635,6 +635,7 @@ html[data-motion="off"] .ad .q-ls-page,html[data-motion="off"] .ad .q-ls-phone{t
 .ad .nw-fx>i,.ad .nw-box>i,.ad .nw-tail,.ad .nw-caret{position:absolute;display:block;font-style:normal}
 .ad .nw-lit{transition:opacity .45s var(--ease)}
 .ad .nw-q{position:relative;display:inline-block}
+.ad .nw-q::before{content:attr(data-o)}
 /* Qads: an O plus a tail drawn like Bricolage's (a short stroke on the baseline, out to the right). */
 .ad .nw-tail{left:.02em;bottom:.025em;width:.66em;height:.16em;border-radius:.01em .05em .05em .01em;background:currentColor;transform-origin:0 50%}
 .ad .nw-coin,.ad .nw-mail,.ad .nw-code,.ad .nw-caret,.ad .nw-box{opacity:0}

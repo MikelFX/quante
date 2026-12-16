@@ -19,6 +19,7 @@ import { siteOgImage } from './_components/seo'
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
   title: { default: 'Assetra Digital', template: '%s · Assetra Digital' },
+  applicationName: 'Assetra Digital',
   openGraph: { locale: 'cs_CZ', siteName: 'Assetra Digital', images: [siteOgImage] },
   twitter: { card: 'summary_large_image', images: [siteOgImage.url] },
 }

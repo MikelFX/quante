@@ -39,9 +39,9 @@ test('the knowledge base holds nothing that must not be on the website', () => {
   const k = JSON.parse(text)
   // Placeholders on the site stay unknown for the assistant.
   assert.equal(k.company.ico, null)
-  assert.equal(k.contact.phone, null)
+  assert.equal(k.contact.phone, '+420 608 492 555') // published by the owner 2026-12-16
   assert.equal(k.contact.email, 'info@assetradigital.agency') // published by the owner 2026-11-07
-  assert.equal(k.contact.responseTime, null)
+  assert.equal(k.contact.responseTime, '24 hodin') // owner 2026-12-16
   assert.equal(k.agency.pricing.vat, null)
   assert.equal(k.agency.pricing.oneOff.hourlyRateCzk, null)
   assert.equal(k.agency.pricing.oneOff.managementPerMonthFromCzk, null)
@@ -68,7 +68,7 @@ test('every section the assistant can scroll to exists on its page', () => {
   const webShop = read('app/(site)/_components/home/sections.tsx')
   // the homepage = AI sections + the shared contact section
   const pages = {
-    '/': read('app/(site)/_components/ai/sections.tsx') + (read('app/(site)/(web)/page.tsx').includes('<Contact />') ? webShop.slice(webShop.indexOf('export function Contact')) : ''),
+    '/': read('app/(site)/_components/ai/sections.tsx') + (/<Contact[ />]/.test(read('app/(site)/(web)/page.tsx')) ? webShop.slice(webShop.indexOf('export function Contact')) : ''),
     '/web-eshop': webShop,
     '/quante': read('app/(site)/_components/quante/QuanteOverview.tsx'),
   }

@@ -18,9 +18,9 @@ export const company = {
 }
 
 export const contact = {
-  phone: null as string | null, // [telefon]
+  phone: '+420 608 492 555' as string | null, // owner 2026-12-16
   email: 'info@assetradigital.agency' as string | null,
-  responseTime: null as string | null, // „Ozveme se do [doba]“
+  responseTime: '24 hodin' as string | null, // „Ozveme se do 24 hodin“ (owner 2026-12-16)
 }
 
 /** Homepage (AI) sections by id; Web & Eshop and Quante have their own pages. */
