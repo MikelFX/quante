@@ -9,6 +9,7 @@ import { aiAudience, aiBranka, aiBuilt, aiHero, aiIdeas, aiPackages, aiServices,
 import { kapsa, kapsaStatusLabel } from '@/content/assetra/kapsa'
 import { elSklad, elSkladScreen } from '@/content/assetra/el-sklad'
 import { docThink, docThinkScreen } from '@/content/assetra/docthink'
+import { StudyTeaser } from '../el-sklad/study-parts'
 import { LoopVideo } from './LoopVideo'
 import { Object3D } from './Object3D'
 import { IdeasCalc } from './IdeasCalc'
@@ -273,6 +274,7 @@ function AiElSklad() {
           })}
         </ul>
         <p className="fine br-note rv">{sc.example}. {elSklad.install}</p>
+        <StudyTeaser />
       </div>
     </InView>
   )
