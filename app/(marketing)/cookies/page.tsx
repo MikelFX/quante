@@ -52,6 +52,13 @@ const COOKIES = [
     purpose: 'Remembers whether you read Quante in Czech or English, so the onboarding and the Quante header stay in your language through sign-up. The value is just "cs" or "en".',
   },
   {
+    name: 'q:qscan-offer:v1 / qscan:go:v1',
+    type: 'Functional / preference',
+    storage: 'localStorage / sessionStorage',
+    duration: 'Persistent until cleared / until the tab is closed',
+    purpose: 'The first remembers that you closed the free Qscan bar on the Quante pages (the value is just "closed"). The second carries the store address you typed into that bar to the Qscan page for the time of one visit, so the scan can start after you sign in.',
+  },
+  {
     name: 'q:consent:v1',
     type: 'Strictly necessary',
     storage: 'localStorage',

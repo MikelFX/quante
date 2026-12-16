@@ -7,7 +7,9 @@
 // Studio, host it with us (monthly / yearly, /api/hosting/subscribe) or take the code (/api/export).
 //
 // Signed out, the address is kept in sessionStorage across sign-in and the visitor clicks once
-// more. A running build is kept in sessionStorage too, so a reload picks the polling back up.
+// more. The „Qscan zdarma“ bar on the Quante pages (QscanOffer) hands over an address with the
+// rights already confirmed (sessionStorage QSCAN_GO_KEY, never the address bar): then the scan
+// starts by itself, after sign-in when the visitor is signed out. A running build is kept in sessionStorage too, so a reload picks the polling back up.
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import Link from 'next/link'
@@ -18,6 +20,7 @@ import type { QuanteLang } from '@/lib/quante-lang'
 import { SiteFooter } from '@/components/SiteFooter'
 import { HranaLight } from '../(site)/_components/HranaLight'
 import { CREDIT_COSTS, HOSTING_ANNUAL_USD, HOSTING_MONTHLY_USD } from '@/lib/config'
+import { QSCAN_GO_KEY, QSCAN_GO_SIGNIN_KEY, parseGo } from '@/lib/quante/qscan-offer'
 import { buildProjectUrl, decidePollAction, isJobStuck, phaseToStatusText, type JobStatusPayload } from '@/lib/generation-poll'
 import '@ad/ui/styles/assetra.css'
 import '../qads/qads.css'
@@ -74,6 +77,7 @@ export function QscanClient({ locale = 'en' }: { locale?: QuanteLang } = {}) {
   const { isSignedIn, isLoaded } = useUser()
   const [url, setUrl] = useState('')
   const [rights, setRights] = useState(false)
+  const [autoGo, setAutoGo] = useState(false)
   const [stage, setStage] = useState<Stage>('idle')
   const [step, setStep] = useState(0)
   const [scan, setScan] = useState<Scan | null>(null)
@@ -285,8 +289,14 @@ export function QscanClient({ locale = 'en' }: { locale?: QuanteLang } = {}) {
   useEffect(() => {
     const t = setTimeout(() => {
       try {
+        const go = parseGo(sessionStorage.getItem(QSCAN_GO_KEY), Date.now())
+        if (!go) { sessionStorage.removeItem(QSCAN_GO_KEY); sessionStorage.removeItem(QSCAN_GO_SIGNIN_KEY) }
         const draft = sessionStorage.getItem(DRAFT_KEY)
-        if (draft) {
+        if (go && !sessionStorage.getItem(RUN_KEY)) {
+          setUrl(go.url)
+          setRights(true)
+          setAutoGo(true)
+        } else if (draft) {
           setUrl(draft)
           sessionStorage.removeItem(DRAFT_KEY)
         } else {
@@ -308,6 +318,25 @@ export function QscanClient({ locale = 'en' }: { locale?: QuanteLang } = {}) {
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // The hand-off from the Quante pages: scan at once when signed in, else sign in first (the hand-off
+  // waits in sessionStorage and this runs again when the visitor comes back).
+  useEffect(() => {
+    if (!autoGo || !isLoaded) return
+    setAutoGo(false)
+    if (!isSignedIn) {
+      // Only once: a visitor who comes back from the sign-in page without signing in stays here
+      // (fields filled), instead of being sent there again — the back button must work.
+      try {
+        if (sessionStorage.getItem(QSCAN_GO_SIGNIN_KEY)) return
+        sessionStorage.setItem(QSCAN_GO_SIGNIN_KEY, '1')
+      } catch {}
+      return signIn()
+    }
+    try { sessionStorage.removeItem(QSCAN_GO_KEY); sessionStorage.removeItem(QSCAN_GO_SIGNIN_KEY) } catch {}
+    void startScan()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoGo, isLoaded, isSignedIn])
 
   const reset = () => {
     setStage('idle')

@@ -238,7 +238,7 @@ export const privacy: LegalDocument = {
       ul: [
         'Web nepoužívá reklamní ani sledovací cookies a nesdílí údaje s reklamními sítěmi, proto se vás na souhlas s cookies neptá.',
         'Návštěvnost a rychlost webu měříme službami Vercel Web Analytics a Speed Insights. Ty nepoužívají cookies a pracují jen se souhrnnými údaji, ze kterých nelze určit konkrétního návštěvníka. Právním základem je náš oprávněný zájem na fungování a zlepšování webu.',
-        'V úložišti vašeho prohlížeče ukládáme jen to, co je potřeba pro funkce, které sami používáte: zvolený vzhled (světlý / tmavý), vypnuté animace a zavřenou nabídku auditu trvale, rozepsanou konverzaci s asistentem a předvyplnění formuláře jen do zavření okna. Tyto údaje k nám neodcházejí a můžete je kdykoli smazat v nastavení prohlížeče.',
+        'V úložišti vašeho prohlížeče ukládáme jen to, co je potřeba pro funkce, které sami používáte: zvolený vzhled (světlý / tmavý) a vypnuté animace trvale, rozepsanou konverzaci s asistentem a předvyplnění formuláře jen do zavření okna. Tyto údaje k nám neodcházejí a můžete je kdykoli smazat v nastavení prohlížeče.',
         'Formuláře a asistent jsou chráněny službou Vercel BotID, která v prohlížeči neviditelně ověřuje, že je neodesílá robot.',
       ],
     },
