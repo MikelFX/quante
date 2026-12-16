@@ -5,6 +5,7 @@ import { quanteApp, type Locale } from '@/content/assetra/modules'
 import { StorePreview } from '../ModuleVisual'
 import { STORE_SPEED } from '@/content/assetra/store-speed'
 import { clsText, seconds } from '@/lib/mobile-speed'
+import { NUMBER_LOCALE, ruPlural } from '@/lib/site-lang'
 
 // The overview: "stores built in Quante". Owner 2026-12-10: three sample stores in one layout
 // said the opposite of what Quante is; 2026-12-11: „jedna tmavá technická a jedna luxusní ukázka
@@ -97,6 +98,56 @@ const COPY = {
       { id: 'ardmore', name: 'Ardmore & Black', url: SHOWCASE_URL.ardmore, text: 'Highland single malt Scotch whisky. A dark store with an age check at the door and four bottles shown like a library.', traits: ['Dark', 'Age check', 'GBP'], brief: 'Single malt Scotch whisky from an old Highland distillery, four bottles including a 1994 vintage. A dark, distinguished store that asks your age at the door.' },
     ] as readonly Showcase[],
   },
+  de: {
+    made: 'In Quante generiert',
+    sample: 'Beispiel',
+    live: 'Live-Shop',
+    products: (n: number) => (n === 1 ? '1 Produkt' : `${n} Produkte`),
+    open: 'Shop öffnen',
+    build: 'So einen bauen',
+    shot: (name: string) => `Der Shop ${name} am Computer`,
+    phone: (name: string) => `Der Shop ${name} auf dem Smartphone`,
+    scroll: 'Fahren Sie mit der Maus über ein Bild, um durch die ganze Seite zu scrollen. Den Streifen bewegen Sie mit den Pfeilen oder durch Ziehen.',
+    strip: 'Mit Quante gebaute Shops',
+    prev: 'Vorherige Shops',
+    next: 'Weitere Shops',
+    speed: 'Geschwindigkeit auf dem Smartphone',
+    speedHow: (date: string, v: string, runs: number) => `Die Geschwindigkeit auf dem Smartphone haben wir am ${date} mit Google Lighthouse ${v} im mobilen Profil gemessen (ein simuliertes Mittelklasse-Smartphone mit langsamem 4G), Median aus ${runs} Messungen der Startseite. Der Score geht bis 100; LCP ist der Moment, in dem der Hauptinhalt erscheint (gut unter 2,5 s), CLS, wie stark die Seite beim Laden springt (gut unter 0,1). HLÍNA hat keine eigene Adresse und wird daher nicht gemessen. Dieselbe Messung macht Qgent für Ihren Shop.`,
+    fine: 'Axiom, Maison Sève, Mamut, Kōen und Ardmore & Black sind unsere eigenen Test-Shops: Quante hat jeden vollständig aus einem Briefing von wenigen Sätzen generiert, samt Texten und Produkten. HLÍNA ist das Beispiel, an dem wir oben die Module durchgehen. Es sind keine Shops von Kunden; diese kommen aus dem öffentlichen Register hinzu, in das ihre Inhaber sie eingetragen haben.',
+    showcase: [
+      { id: 'hlina', name: 'HLÍNA', url: null, text: 'Handgedrehte Keramik aus dem tschechischen Hochland. Ein heller, ruhiger Shop mit großen Fotos und Preisen in Kronen.', traits: ['Hell', 'Ruhig', 'CZK'], brief: 'Handgedrehte Keramik aus unserer eigenen Werkstatt. Für Menschen, die ein ruhiges Zuhause und Dinge für viele Jahre lieben.' },
+      { id: 'axiom', name: 'Axiom', url: SHOWCASE_URL.axiom, text: 'Gaming-Tastaturen und -Mäuse. Ein dunkler, technischer Shop mit Datenblatt zu jedem Produkt.', traits: ['Dunkel', 'Monospace', 'USD'], brief: 'Gaming-Tastaturen und -Mäuse für Spieler, die um jede Millisekunde kämpfen. Ein dunkler, technischer Shop mit Datenblättern.' },
+      { id: 'seve', name: 'Maison Sève', url: SHOWCASE_URL.seve, text: 'Parfums aus einem Atelier in Grasse. Ein luxuriöser Shop mit luftiger Serifenschrift und einem Probierset.', traits: ['Luxuriös', 'Serifenschrift', 'EUR'], brief: 'Von Hand gemischte Parfums aus einem kleinen Atelier in der Provence, sechs Düfte und ein Probierset. Für Menschen, die einen Duft wollen, keine Marke.' },
+      { id: 'mamut', name: 'Mamut', url: SHOWCASE_URL.mamut, text: 'Holzspielzeug aus Brünn. Ein warmer, verspielter Shop mit bunten Kacheln und Humor in jeder Zeile.', traits: ['Verspielt', 'Warme Farben', 'EUR'], brief: 'Holzspielzeug aus unserer Werkstatt in Brünn für Familien mit kleinen Kindern. Ein verspielter, warmer Shop mit Humor, keine sterile Perfektion.' },
+      { id: 'koen', name: 'Kōen', url: SHOWCASE_URL.koen, text: 'Ein einziges handgeschmiedetes Kochmesser aus einer Schmiede in Sakai. Japanischer Minimalismus, viel Weißraum und Daten wie im Katalog.', traits: ['Minimalistisch', 'Ein Produkt', 'USD'], brief: 'Ein handgeschmiedetes japanisches Kochmesser von einem Schmied aus Sakai. Ein minimalistischer Shop für ein Produkt, viel Weißraum und genaue Daten.' },
+      { id: 'ardmore', name: 'Ardmore & Black', url: SHOWCASE_URL.ardmore, text: 'Schottischer Single Malt Whisky aus den Highlands. Ein dunkler Shop mit Alterskontrolle am Eingang und vier Flaschen wie in einer Bibliothek.', traits: ['Dunkel', 'Alterskontrolle', 'GBP'], brief: 'Schottischer Single Malt Whisky aus einer alten Brennerei in den Highlands, vier Flaschen inklusive Jahrgang 1994. Ein dunkler, vornehmer Shop, der am Eingang nach dem Alter fragt.' },
+    ] as readonly Showcase[],
+  },
+  ru: {
+    made: 'Сгенерирован в Quante',
+    sample: 'Пример',
+    live: 'Работающий магазин',
+    products: (n: number) => `${n} ${ruPlural(n, 'товар', 'товара', 'товаров')}`,
+    open: 'Открыть магазин',
+    build: 'Построить похожий',
+    shot: (name: string) => `Магазин ${name} на компьютере`,
+    phone: (name: string) => `Магазин ${name} на телефоне`,
+    scroll: 'Наведите мышь на снимок, чтобы пролистать всю страницу. Ленту двигайте стрелками или перетаскиванием.',
+    strip: 'Магазины, построенные в Quante',
+    prev: 'Предыдущие магазины',
+    next: 'Следующие магазины',
+    speed: 'Скорость на телефоне',
+    speedHow: (date: string, v: string, runs: number) => `Скорость на телефоне мы измерили ${date} инструментом Google Lighthouse ${v} в мобильном профиле (симуляция обычного телефона на медленном 4G), медиана ${runs} замеров главной страницы. Оценка из 100; LCP — момент, когда появляется основное содержимое (хорошо до 2,5 с), CLS — насколько страница прыгает при загрузке (хорошо до 0,1). У HLÍNA нет своего адреса, поэтому её не измеряем. Такой же замер для вашего магазина сделает Qgent.`,
+    fine: 'Axiom, Maison Sève, Mamut, Kōen и Ardmore & Black — наши собственные тестовые магазины: каждый целиком сгенерировал Quante по заданию в несколько предложений, вместе с текстами и товарами. HLÍNA — пример, на котором мы выше проходим модули. Это не магазины клиентов; те добавляются из публичного реестра, куда их внесли владельцы.',
+    showcase: [
+      { id: 'hlina', name: 'HLÍNA', url: null, text: 'Керамика ручной работы с Чешско-Моравской возвышенности. Светлый, спокойный магазин с большими фото и ценами в кронах.', traits: ['Светлый', 'Спокойный', 'CZK'], brief: 'Керамика ручной работы из нашей мастерской. Для тех, кто любит спокойный дом и вещи на годы.' },
+      { id: 'axiom', name: 'Axiom', url: SHOWCASE_URL.axiom, text: 'Игровые клавиатуры и мыши. Тёмный технический магазин с характеристиками у каждого товара.', traits: ['Тёмный', 'Моноширинный шрифт', 'USD'], brief: 'Игровые клавиатуры и мыши для тех, кто борется за каждую миллисекунду. Тёмный технический магазин с характеристиками.' },
+      { id: 'seve', name: 'Maison Sève', url: SHOWCASE_URL.seve, text: 'Духи из мастерской в Грасе. Роскошный магазин с воздушной типографикой, шрифтом с засечками и пробным набором.', traits: ['Роскошный', 'С засечками', 'EUR'], brief: 'Духи ручного смешивания из маленькой мастерской в Провансе, шесть ароматов и пробный набор. Для тех, кому нужен аромат, а не бренд.' },
+      { id: 'mamut', name: 'Mamut', url: SHOWCASE_URL.mamut, text: 'Деревянные игрушки из Брно. Тёплый, игривый магазин с яркими плитками и юмором в каждой строке.', traits: ['Игривый', 'Тёплые цвета', 'EUR'], brief: 'Деревянные игрушки из нашей мастерской в Брно для семей с маленькими детьми. Игривый, тёплый магазин с юмором, без стерильного совершенства.' },
+      { id: 'koen', name: 'Kōen', url: SHOWCASE_URL.koen, text: 'Один кованый вручную поварской нож из кузницы в Сакаи. Японский минимализм, много белого пространства и характеристики как в каталоге.', traits: ['Минималистичный', 'Один товар', 'USD'], brief: 'Один японский поварской нож ручной ковки от кузнеца из Сакаи. Минималистичный магазин одного товара, много белого пространства и точные характеристики.' },
+      { id: 'ardmore', name: 'Ardmore & Black', url: SHOWCASE_URL.ardmore, text: 'Шотландский односолодовый виски из старой винокурни в Хайленде. Тёмный магазин с проверкой возраста на входе и четырьмя бутылками, как в библиотеке.', traits: ['Тёмный', 'Проверка возраста', 'GBP'], brief: 'Шотландский односолодовый виски из старой винокурни в Хайленде, четыре бутылки, включая винтаж 1994 года. Тёмный, благородный магазин, который на входе спрашивает возраст.' },
+    ] as readonly Showcase[],
+  },
 } as const
 
 /** How many registry stores the section adds after ours. */
@@ -120,7 +171,7 @@ export function cleanShop(raw: unknown): Shop | null {
 }
 
 const DATE = (iso: string, locale: Locale) =>
-  new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale === 'cs' ? 'cs-CZ' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString(NUMBER_LOCALE[locale], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
 /** Measured, never typed: content/assetra/store-speed.ts comes from scripts/store-speed.mjs. */
 function Speed({ id, locale, label }: { id: LiveId; locale: Locale; label: string }) {
@@ -129,8 +180,8 @@ function Speed({ id, locale, label }: { id: LiveId; locale: Locale; label: strin
   return (
     <dl className="q-ls-speed" aria-label={label}>
       <div><dt>{label}</dt><dd><b>{m.score}</b>/100</dd></div>
-      <div><dt>LCP</dt><dd>{seconds(m.lcp, locale)}</dd></div>
-      <div><dt>CLS</dt><dd>{clsText(m.cls, locale)}</dd></div>
+      <div><dt>LCP</dt><dd>{seconds(m.lcp, locale === 'en' ? 'en' : 'cs')}</dd></div>
+      <div><dt>CLS</dt><dd>{clsText(m.cls, locale === 'en' ? 'en' : 'cs')}</dd></div>
     </dl>
   )
 }

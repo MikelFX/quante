@@ -39,7 +39,7 @@ export function summaryOf(description: string, max = SUMMARY_MAX): string {
 const clean = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
 
 /** Rows (newest first) → what the overview shows, in the page's language where we have it. */
-export function newsItems(rows: readonly NewsRow[], locale: 'cs' | 'en', n = NEWS_COUNT): NewsItem[] {
+export function newsItems(rows: readonly NewsRow[], locale: 'cs' | 'en' | 'de' | 'ru', n = NEWS_COUNT): NewsItem[] {
   const out: NewsItem[] = []
   for (const r of rows) {
     const title = clean(r.title)
@@ -58,7 +58,7 @@ export function newsItems(rows: readonly NewsRow[], locale: 'cs' | 'en', n = NEW
 }
 
 /** Never throws: no table, no Czech columns or no database = fewer or no items (the section hides). */
-export async function loadQuanteNews(locale: 'cs' | 'en'): Promise<NewsItem[]> {
+export async function loadQuanteNews(locale: 'cs' | 'en' | 'de' | 'ru'): Promise<NewsItem[]> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return []
   const query = (cols: string) =>
     supabaseAdmin

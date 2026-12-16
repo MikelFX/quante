@@ -2,11 +2,13 @@
 
 import { setMotion, setTheme, useMotionSetting, useTheme } from '../theme'
 
-type Lang = 'cs' | 'en'
+type Lang = 'cs' | 'en' | 'de' | 'ru'
 
 const T = {
   cs: { toLight: 'Přepnout na světlý motiv', toDark: 'Přepnout na tmavý motiv', motionOff: 'Vypnout animace', motionOn: 'Zapnout animace' },
   en: { toLight: 'Switch to light theme', toDark: 'Switch to dark theme', motionOff: 'Turn animations off', motionOn: 'Turn animations on' },
+  de: { toLight: 'Zum hellen Design wechseln', toDark: 'Zum dunklen Design wechseln', motionOff: 'Animationen ausschalten', motionOn: 'Animationen einschalten' },
+  ru: { toLight: 'Включить светлую тему', toDark: 'Включить тёмную тему', motionOff: 'Выключить анимацию', motionOn: 'Включить анимацию' },
 } as const
 
 /** Light / dark switch (round glass icon button from the nav). */

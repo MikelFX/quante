@@ -8,6 +8,8 @@ import { QADS_EDIT_CREDITS, QADS_GENERATOR_CREDIT_COSTS as QADS, TIKTOKER_LAUNCH
 import { QADS_VOICE_CREDITS } from '@/lib/qads/voice/model'
 import { freeCredits } from '@/lib/free-credits'
 import type { ModuleSlug } from './modules'
+import type { SiteLang } from '@/lib/site-lang'
+import { PRICE_WORDS, agencyFeaturesIntl, costRowsIntl, moduleCostsIntl, priceTableIntl } from './quante-pricing-intl'
 
 /** 1 kredit · 2–4 kredity · 5+ kreditů */
 export function kredity(n: number) {
@@ -189,17 +191,6 @@ export const creditsEn = (n: number) => (n === 1 ? '1 credit' : `${n} credits`)
 /** 999 → "9.99" */
 export const usdEn = (cents: number) => usd(cents).replace(',', '.')
 
-const freeEn = 'free'
-const cEn = (n: number) => (n === 0 ? freeEn : creditsEn(n))
-
-function tiktokerRowsEn() {
-  const video = `${creditsEn(computeTiktokerCost(1, 15, AFTER_LAUNCH).totalCredits)} for 15 s, ${creditsEn(computeTiktokerCost(1, 10, AFTER_LAUNCH).totalCredits)} for 10 s`
-  return [
-    { label: 'AI character for Qads Character', value: creditsEn(characterCredits(AFTER_LAUNCH)) },
-    { label: 'Video with a talking AI character', value: video },
-  ]
-}
-
 export const quantePricingEn = {
   packs: CREDIT_PACKS.map((p) => {
     const o = packOffer(p)
@@ -215,74 +206,38 @@ export const quantePricingEn = {
     }
   }),
   welcomeCredits: CREDIT_COSTS.welcome_grant,
-  costs: [
-    { label: 'Generating a store', value: cEn(CREDIT_COSTS.generate) },
-    { label: 'A change in the chat', value: cEn(CREDIT_COSTS.iterate) },
-    { label: 'Automatic build fixes', value: cEn(CREDIT_COSTS.fix) },
-    { label: 'Editing by hand in Qdit', value: freeEn },
-    { label: 'AI in Qdit', value: cEn(CREDIT_COSTS.iterate) },
-    { label: 'Store review by 20 agents in Qgent', value: cEn(CREDIT_COSTS.qgent_swarm) },
-    { label: 'Store review by Qgent in the Studio', value: cEn(CREDIT_COSTS.qgent_review) },
-    { label: 'A change made by Qgent', value: `${cEn(CREDIT_COSTS.qgent_apply)}, undo free` },
-    { label: 'Ad photo in Qads', value: cEn(QADS.imagePerVariant) },
-    { label: 'Ad video in Qads', value: `${creditsEn(videoExample)} for 5 s` },
-    { label: 'Ad preparation in Qads', value: `${creditsEn(QADS.strategyPerGeneration)} per generation` },
-    ...tiktokerRowsEn(),
-    { label: 'Code download as a ZIP', value: `${cEn(CREDIT_COSTS.export)} per store, later downloads free` },
-  ],
+  costs: costRowsIntl('en'),
   hosting: { annualUsd: HOSTING_ANNUAL_USD, monthlyUsd: HOSTING_MONTHLY_USD, savePct: annualSavingsPercent(HOSTING_MONTHLY_USD, HOSTING_ANNUAL_USD), trialDays: 30 },
   agency: {
     monthlyUsd: AGENCY_MONTHLY_USD,
     annualUsd: AGENCY_ANNUAL_USD,
-    summary: `unlimited stores · batch generation of up to ${AGENCY_BATCH_SIZE} stores · generation, edits and Qads without credits (fair use) · export without Quante branding · hosting included`,
-    fairUse: `${AGENCY_FAIR_USE.generationsPerDay} store generations, ${AGENCY_FAIR_USE.qadsVideoSecondsPerDay} seconds of video and ${AGENCY_FAIR_USE.qadsPhotosPerDay} photos in Qads a day`,
+    summary: PRICE_WORDS.en.summary,
+    fairUse: PRICE_WORDS.en.fairUse,
   },
 }
 
-/** The cost rows of an English module page (same rows as moduleCosts). */
-export function moduleCostsEn(slug: ModuleSlug): { label: string; value: string }[] {
-  switch (slug) {
-    case 'generate':
-      return [
-        { label: 'Generating a store', value: cEn(CREDIT_COSTS.generate) },
-        { label: 'A change in the chat', value: cEn(CREDIT_COSTS.iterate) },
-        { label: 'Automatic build fixes', value: cEn(CREDIT_COSTS.fix) },
-        { label: 'Code download as a ZIP', value: `${cEn(CREDIT_COSTS.export)} per store, later downloads free` },
-        { label: 'Hosting', value: `${HOSTING_ANNUAL_USD} USD a year, first month free` },
-      ]
-    case 'qscan':
-      return [
-        { label: 'Scanning a store', value: `${freeEn}, up to ${QSCAN_DAILY_SCANS} scans a day` },
-        { label: 'Building the new store', value: cEn(CREDIT_COSTS.generate) },
-        { label: 'Hosting', value: `${HOSTING_MONTHLY_USD} USD a month or ${HOSTING_ANNUAL_USD} USD a year` },
-        { label: 'Code download as a ZIP', value: `${cEn(CREDIT_COSTS.export)} per store, later downloads free` },
-      ]
-    case 'qdit':
-      return [
-        { label: 'Editing by hand', value: freeEn },
-        { label: 'AI action on an element', value: `${cEn(CREDIT_COSTS.iterate)}, refunded on failure` },
-      ]
-    case 'qgent':
-      return [
-        { label: 'Store review by 20 agents', value: `${cEn(CREDIT_COSTS.qgent_swarm)}, refunded on failure` },
-        { label: 'A new store from the old one', value: cEn(CREDIT_COSTS.generate) },
-        { label: 'Code review of a store in the Studio', value: `${cEn(CREDIT_COSTS.qgent_review)}, refunded on failure` },
-        { label: 'Making a confirmed change', value: `${cEn(CREDIT_COSTS.qgent_apply)}, refunded on failure` },
-        { label: 'Rejecting or undoing a change', value: freeEn },
-      ]
-    case 'qads':
-      return [
-        { label: 'Photo', value: `${creditsEn(QADS.imagePerVariant)} each` },
-        { label: 'Video (1080p, 4–30 s)', value: Number.isInteger(QADS.videoPerSecond)
-          ? `${creditsEn(QADS.videoPerSecond)} a second (5 s = ${creditsEn(videoExample)}, 30 s = ${creditsEn(videoLongest)})`
-          : `${QADS.videoPerSecond} credits a second, rounded up (5 s = ${creditsEn(videoExample)}, 30 s = ${creditsEn(videoLongest)})` },
-        { label: 'Preparing ads and copy', value: `${creditsEn(QADS.strategyPerGeneration)} per generation` },
-        ...tiktokerRowsEn(),
-      ]
-    default:
-      return []
+/** The pricing in a language: Czech, or the same numbers in English / German / Russian words
+ *  (./quante-pricing-intl.ts). German and Russian write decimals with a comma. */
+export function quantePricingFor(lang: SiteLang): typeof quantePricingEn {
+  if (lang === 'cs') return quantePricing
+  if (lang === 'en') return quantePricingEn
+  const w = PRICE_WORDS[lang]
+  return {
+    ...quantePricingEn,
+    packs: quantePricing.packs,
+    costs: costRowsIntl(lang),
+    agency: { ...quantePricingEn.agency, summary: w.summary, fairUse: w.fairUse },
   }
 }
+
+/** The cost rows of an English module page (same rows as moduleCosts). */
+export const moduleCostsEn = (slug: ModuleSlug) => moduleCostsIntl(slug, 'en')
+
+/** A module page's cost rows in a language. */
+export const moduleCostsFor = (slug: ModuleSlug, lang: SiteLang) => (lang === 'cs' ? moduleCosts(slug) : moduleCostsIntl(slug, lang))
+
+/** "1 credit", "1 Credit", "1 кредит"… */
+export const creditsFor = (lang: SiteLang) => (lang === 'cs' ? kredity : PRICE_WORDS[lang].cr)
 
 // ── The dense price table of the overview (owner 2026-12-10: „hustá tabulka seskupená podle
 // modulů“) — the module pages' own rows (moduleCosts), each price once, plus Qads' 720p preview and
@@ -291,8 +246,9 @@ export interface PriceGroup { slug: ModuleSlug | 'plans'; name: string; rows: { 
 
 /** `agency: false` leaves the Agency row out (the overview's pricing, owner 2026-12-16: Agency has
  *  its own page); the Terms print the whole table. */
-export function quantePriceTable(locale: 'cs' | 'en', { agency = true }: { agency?: boolean } = {}): PriceGroup[] {
-  const en = locale === 'en'
+export function quantePriceTable(locale: SiteLang, { agency = true }: { agency?: boolean } = {}): PriceGroup[] {
+  if (locale !== 'cs') return priceTableIntl(locale, { agency })
+  const en = false as boolean
   const rows = (slug: ModuleSlug) => (en ? moduleCostsEn(slug) : moduleCosts(slug))
   const n = (x: number) => (en ? String(x) : String(x).replace('.', ','))
   const cr = (x: number) => (en ? creditsEn(x) : kredity(x))
@@ -366,9 +322,10 @@ const thousandsCs = (x: number) => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, '\
 // ── The Agency page (quantecode.com/quante/pro-agentury, /en/for-agencies; owner 2026-12-16) ──
 // What Agency includes, line for line the app's list (lib/agency-plan.ts) — every line true in code
 // (__tests__/agency-plan.test.mjs). Numbers only from lib/config.ts.
-export function agencyFeatures(locale: 'cs' | 'en'): { title: string; text: string }[] {
+export function agencyFeatures(locale: SiteLang): { title: string; text: string }[] {
   const F = AGENCY_FAIR_USE
-  return locale === 'en'
+  if (locale !== 'cs') return agencyFeaturesIntl(locale)
+  return locale !== 'cs'
     ? [
         { title: 'Unlimited stores', text: 'No project limit. One account for every client store.' },
         { title: 'Batch generation', text: `Up to ${AGENCY_BATCH_SIZE} stores from one list of briefs, ${AGENCY_BATCH_CONCURRENCY} at a time.` },

@@ -16,10 +16,28 @@
 //    no dates promised.
 
 import { appHref, quanteHref } from '@/lib/domains'
-import { MODULES_EN, QUANTE_FLOW_EN, QUANTE_INTRO_EN, QUANTE_START_EN, statusLineEn } from './modules-en'
+import { MODULES_EN, QUANTE_FLOW_EN, QUANTE_INTRO_EN, QUANTE_START_EN, statusLineEn, type ModuleCopy } from './modules-en'
+import { MODULES_DE, QUANTE_FLOW_DE, QUANTE_INTRO_DE, QUANTE_START_DE, statusLineDe } from './modules-de'
+import { MODULES_RU, QUANTE_FLOW_RU, QUANTE_INTRO_RU, QUANTE_START_RU, statusLineRu } from './modules-ru'
+import type { SiteLang } from '@/lib/site-lang'
 
-/** Quante pages exist in Czech (quantecode.com/) and English (quantecode.com/en, ./modules-en.ts). */
-export type Locale = 'cs' | 'en'
+/** Quante pages exist in Czech, English, German and Russian at one address each (lib/site-lang.ts);
+ *  the words of the other languages are in ./modules-en.ts, ./modules-de.ts, ./modules-ru.ts. */
+export type Locale = SiteLang
+
+type Foreign = Exclude<Locale, 'cs'>
+const COPY: Record<Foreign, {
+  modules: Record<ModuleSlug, ModuleCopy>
+  intro: { sub: string }
+  flow: Record<ModuleSlug, { title: string; text: string }>
+  start: { title: string; sub: string; goals: Record<string, { title: string; text: string }> }
+  status: (live: number, dev: string[]) => string
+  inDev: string
+}> = {
+  en: { modules: MODULES_EN, intro: QUANTE_INTRO_EN, flow: QUANTE_FLOW_EN, start: QUANTE_START_EN, status: statusLineEn, inDev: 'In development' },
+  de: { modules: MODULES_DE, intro: QUANTE_INTRO_DE, flow: QUANTE_FLOW_DE, start: QUANTE_START_DE, status: statusLineDe, inDev: 'In Entwicklung' },
+  ru: { modules: MODULES_RU, intro: QUANTE_INTRO_RU, flow: QUANTE_FLOW_RU, start: QUANTE_START_RU, status: statusLineRu, inDev: 'В разработке' },
+}
 
 export type ModuleStatus = 'live' | 'dev'
 export type ModuleSlug = 'generate' | 'qscan' | 'qgent' | 'qdit' | 'qads' | 'qails'
@@ -237,17 +255,18 @@ export const quanteFlow: { slug: ModuleSlug; title: string; text: string }[] = [
   { slug: 'qails', title: 'Komunikace', text: 'Qails sjednotí e-maily všech obchodů na jednom místě.' },
 ]
 
-/** The module page — on quantecode.com in production (lib/domains.ts quanteHref); English at /en/<slug>. */
-export const moduleHref = (m: Pick<QuanteModule, 'slug'>, locale: Locale = 'cs') =>
-  quanteHref(locale === 'en' ? '/en/' + m.slug : '/quante/' + m.slug)
-/** The Quante overview (quantecode.com/ in production, English /en), optionally at one of its sections. */
-export const quanteHome = (hash = '', locale: Locale = 'cs') => quanteHref((locale === 'en' ? '/en' : '/quante') + hash)
+/** The module page — on quantecode.com in production (lib/domains.ts quanteHref). One address for
+ *  every language (lib/site-lang.ts); `locale` is kept for the callers' sake. */
+export const moduleHref = (m: Pick<QuanteModule, 'slug'>, _locale?: Locale) => quanteHref('/quante/' + m.slug)
+/** The Quante overview (quantecode.com/ in production), optionally at one of its sections. */
+export const quanteHome = (hash = '', _locale?: Locale) => quanteHref('/quante' + hash)
 
-/** The modules in a language: the Czech data with the English words swapped in (./modules-en.ts). */
+/** The modules in a language: the Czech data with the words of that language swapped in. */
 export function modulesFor(locale: Locale): QuanteModule[] {
   if (locale === 'cs') return modules
+  const copy = COPY[locale].modules
   return modules.map((m) => {
-    const en = MODULES_EN[m.slug]
+    const en = copy[m.slug]
     return {
       ...m,
       short: en.short,
@@ -263,23 +282,23 @@ export function modulesFor(locale: Locale): QuanteModule[] {
 }
 
 export function quanteIntroFor(locale: Locale) {
-  return locale === 'en' ? { ...quanteIntro, sub: QUANTE_INTRO_EN.sub } : quanteIntro
+  return locale === 'cs' ? quanteIntro : { ...quanteIntro, sub: COPY[locale].intro.sub }
 }
 
 export function quanteFlowFor(locale: Locale) {
-  return locale === 'en' ? quanteFlow.map((f) => ({ slug: f.slug, ...QUANTE_FLOW_EN[f.slug] })) : quanteFlow
+  return locale === 'cs' ? quanteFlow : quanteFlow.map((f) => ({ slug: f.slug, ...COPY[locale].flow[f.slug] }))
 }
 
 export function quanteStartFor(locale: Locale) {
   if (locale === 'cs') return quanteStart
+  const start = COPY[locale].start
   return {
-    title: QUANTE_START_EN.title,
-    sub: QUANTE_START_EN.sub,
-    goals: quanteStart.goals.map((g) => ({ ...g, ...QUANTE_START_EN.goals[g.goal] })),
+    title: start.title,
+    sub: start.sub,
+    goals: quanteStart.goals.map((g) => ({ ...g, ...start.goals[g.goal] })),
   }
 }
 
-/** The products menu and footer list: every module with its page, short line and highlight. */
 export function productLinks(locale: Locale = 'cs') {
   return modulesFor(locale).map((m) => ({
     slug: m.slug,
@@ -287,7 +306,7 @@ export function productLinks(locale: Locale = 'cs') {
     short: m.short,
     href: moduleHref(m, locale),
     app: m.app,
-    badge: m.status === 'dev' ? (locale === 'en' ? 'In development' : 'Ve vývoji') : m.badge,
+    badge: m.status === 'dev' ? (locale === 'cs' ? 'Ve vývoji' : COPY[locale].inDev) : m.badge,
     dev: m.status === 'dev',
   }))
 }
@@ -299,22 +318,12 @@ const CS_LIVE = ['Žádný modul zatím nefunguje', 'Jeden modul funguje', 'Dva 
 export function modulesStatusLine(locale: Locale = 'cs'): string {
   const live = modules.filter((m) => m.status === 'live').length
   const dev = modules.filter((m) => m.status === 'dev').map((m) => m.name)
-  if (locale === 'en') return statusLineEn(live, dev)
+  if (locale !== 'cs') return COPY[locale].status(live, dev)
   const devText = !dev.length ? '' : dev.length === 1 ? ` ${dev[0]} je ve vývoji.` : ` ${dev.slice(0, -1).join(', ')} a ${dev[dev.length - 1]} jsou ve vývoji.`
   return `${CS_LIVE[live] ?? `${live} modulů funguje`}${live ? ` a můžete ${live === 1 ? 'ho' : 'je'} používat hned.` : '.'}${devText}`
 }
 
 /** The Agency page (owner 2026-12-16: Agency apart from the credit pricing, so a newcomer is not
- *  met with 699 USD a month): quantecode.com/quante/pro-agentury, English /en/for-agencies. */
-export const AGENCY_PAGE = { cs: '/quante/pro-agentury', en: '/en/for-agencies' } as const
-export const agencyHref = (locale: Locale = 'cs') => quanteHref(AGENCY_PAGE[locale])
-
-/** The same Quante page in the other language: / ↔ /en, /quante/<slug> ↔ /en/<slug>. */
-export function otherLocalePath(pathname: string, locale: Locale): string {
-  const bare = pathname.replace(/\/+$/, '')
-  if (bare === AGENCY_PAGE[locale]) return AGENCY_PAGE[locale === 'en' ? 'cs' : 'en']
-  const slug = (locale === 'en' ? /^\/en\/([a-z]+)\/?$/ : /^\/quante\/([a-z]+)\/?$/).exec(pathname)?.[1]
-  const m = slug ? moduleBySlug(slug) : undefined
-  if (locale === 'en') return m ? '/quante/' + m.slug : '/quante'
-  return m ? '/en/' + m.slug : '/en'
-}
+ *  met with 699 USD a month): quantecode.com/quante/pro-agentury, in every language. */
+export const AGENCY_PAGE = '/quante/pro-agentury'
+export const agencyHref = (_locale?: Locale) => quanteHref(AGENCY_PAGE)

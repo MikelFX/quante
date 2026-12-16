@@ -1,15 +1,22 @@
-import { PLNOLET_PATHS, QUANTE_EN_PATHS, QUANTE_PATHS, SITE_PATHS } from './domains'
+import { PLNOLET_PATHS, QUANTE_PATHS, SITE_PATHS } from './domains'
+import { SITE_LANGS } from './site-lang'
 
-// <html lang> for the shared, static root layout (app/layout.tsx): the same rule as pageLang() in
-// lib/domains.ts, run while <head> is parsed so screen readers, translators and rendering crawlers
-// see the page's real language. Without JS the server's lang="en" stays; next.config.ts also sends
-// Content-Language for the Czech and English public pages.
+// <html lang> for the shared, static root layout (app/layout.tsx), run while <head> is parsed so screen
+// readers, translators and rendering crawlers see the page's real language. Pages in the visitor's
+// language (lib/domains.ts followsLang: the Quante pages, quantecode.com/) take it from `?lang=` or the
+// q_lang cookie (lib/site-lang.ts chooseLang, the rule proxy.ts renders by); every other page from its
+// path (pageLang). Without JS the server's lang stays; proxy.ts / next.config.ts also send
+// Content-Language.
 const list = (l: readonly string[]) => JSON.stringify(l)
 
 export const LANG_SCRIPT =
-  '(function(){var p=location.pathname,m=function(l){return l.some(function(x){' +
-  "return x.slice(-7)==='/:path*'?p.indexOf(x.slice(0,-7)+'/')===0:p===x})};" +
-  `document.documentElement.lang=m(${list(QUANTE_EN_PATHS)})?'en':(p==='/'||m(${list(SITE_PATHS)})||m(${list(QUANTE_PATHS)})||m(${list(PLNOLET_PATHS)}))?'cs':'en'})()`
+  '(function(){var p=location.pathname,d=document.documentElement,m=function(l){return l.some(function(x){' +
+  "return x.slice(-7)==='/:path*'?p.indexOf(x.slice(0,-7)+'/')===0:p===x})},ok=function(v){return " +
+  `${list(SITE_LANGS)}.indexOf(v)>=0};` +
+  `if(m(${list(QUANTE_PATHS)})||(p==='/'&&/(^|\\.)quantecode\\.com$/.test(location.hostname))){` +
+  "var q=(/[?&]lang=([a-zA-Z]{2})(&|$)/.exec(location.search)||[])[1],c=(/(?:^|;\\s*)q_lang=([a-z]{2})(;|$)/.exec(document.cookie)||[])[1];" +
+  "q=q&&q.toLowerCase();d.lang=ok(q)?q:ok(c)?c:'cs';return}" +
+  `d.lang=(p==='/'||m(${list(SITE_PATHS)})||m(${list(PLNOLET_PATHS)}))?'cs':'en'})()`
 
 // html[data-brand] for the liquid look (packages/ui/liquid): the website's pages are AssetraDigital
 // (magenta), everything else — the Quante pages, the app — is Quante (mint). quantecode.com/ is the

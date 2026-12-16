@@ -4,6 +4,7 @@ import { Button } from '@ad/ui'
 import { quanteApp, type Locale } from '@/content/assetra/modules'
 import { appHref } from '@/lib/domains'
 import { LIMITS } from '@/lib/onboarding/model'
+import { ruCredits } from '@/lib/site-lang'
 
 // The overview's hero, right half. Two kinds of visitor, both served at the top (owner 2026-12-10:
 // „Hero mluví jen k těm, kdo e-shop nemají“): a switch „Začínám / Mám e-shop“ over one field.
@@ -58,6 +59,48 @@ const COPY = {
     note: (free: number, cost: number) => `Free: you get ${free} credits when you sign up, a store costs ${cost}.`,
     noteHave: (scan: string, review: number) => `Moving: the scan is free, ${scan}. A review by 20 agents costs ${review} credits, shown before you pay.`,
   },
+  de: {
+    modes: { new: 'Ich fange an', have: 'Ich habe einen Shop' },
+    modesLabel: 'Wo starten Sie?',
+    app: { new: 'Quante Generate', have: 'Qscan · Qgent' },
+    step: { new: 'Briefing', have: 'Adresse' },
+    question: { new: 'Was verkaufen Sie, und an wen?', have: 'Wie lautet die Adresse Ihres Shops?' },
+    placeholder: 'Z. B. handgedrehte Keramik für Menschen, die ein ruhiges Zuhause lieben.',
+    urlPh: 'ihr-shop.de',
+    tryLbl: 'Probieren Sie zum Beispiel:',
+    examples: [
+      { chip: 'Keramik', text: 'Handgedrehte Keramik aus unserer eigenen Werkstatt. Für Menschen, die ein ruhiges Zuhause und Dinge für viele Jahre lieben.' },
+      { chip: 'Gaming-Zubehör', text: 'Gaming-Tastaturen und -Mäuse für Spieler, die um jede Millisekunde kämpfen. Ein dunkler, technischer Shop mit Datenblättern.' },
+      { chip: 'Parfum', text: 'Von Hand gemischte Parfums aus einem kleinen Atelier in der Provence, sechs Düfte und ein Probierset. Für Menschen, die einen Duft wollen, keine Marke.' },
+    ],
+    submit: 'Shop erstellen',
+    convert: 'Zu Quante umziehen',
+    review: 'Mit 20 Agenten prüfen',
+    platforms: 'Shopify, WooCommerce, Shoptet oder jede Website',
+    note: (free: number, cost: number) => `Gratis: Nach der Registrierung haben Sie ${free} Credits, ein Shop kostet ${cost}.`,
+    noteHave: (scan: string, review: number) => `Umzug: Der Scan ist kostenlos, ${scan}. Eine Prüfung durch 20 Agenten kostet ${review} Credits, der Preis wird vorher angezeigt.`,
+  },
+  ru: {
+    modes: { new: 'Только начинаю', have: 'У меня есть магазин' },
+    modesLabel: 'С чего вы начинаете?',
+    app: { new: 'Quante Generate', have: 'Qscan · Qgent' },
+    step: { new: 'Задание', have: 'Адрес' },
+    question: { new: 'Что вы будете продавать и кому?', have: 'Какой адрес у вашего магазина?' },
+    placeholder: 'Например, керамику ручной работы для тех, кто любит спокойный дом.',
+    urlPh: 'vash-magazin.ru',
+    tryLbl: 'Попробуйте, например:',
+    examples: [
+      { chip: 'Керамика', text: 'Керамика ручной работы из нашей мастерской. Для тех, кто любит спокойный дом и вещи на годы.' },
+      { chip: 'Игровая периферия', text: 'Игровые клавиатуры и мыши для тех, кто борется за каждую миллисекунду. Тёмный технический магазин с характеристиками.' },
+      { chip: 'Парфюмерия', text: 'Духи ручного смешивания из маленькой мастерской в Провансе, шесть ароматов и пробный набор. Для тех, кому нужен аромат, а не бренд.' },
+    ],
+    submit: 'Создать магазин',
+    convert: 'Перенести в Quante',
+    review: 'Проверить 20 агентами',
+    platforms: 'Shopify, WooCommerce, Shoptet или любой сайт',
+    note: (free: number, cost: number) => `Бесплатно: после регистрации у вас ${ruCredits(free)}, магазин стоит ${cost}.`,
+    noteHave: (scan: string, review: number) => `Переезд: скан бесплатный, ${scan}. Проверка 20 агентами стоит ${ruCredits(review)}, цену вы увидите заранее.`,
+  },
 }
 
 /** Longest brief sent in the address (the wizard's own field takes LIMITS.brief). */
@@ -69,7 +112,12 @@ export function HeroPrompt({ locale = 'cs', freeCredits, storeCost, reviewCost }
   const [mode, setMode] = useState<Mode>('new')
   const [text, setText] = useState('')
   const [url, setUrl] = useState('')
-  const buildNote = locale === 'en' ? `building the new store takes ${storeCost} credits` : `postavení obchodu ${storeCost} kreditů`
+  const buildNote = {
+    cs: `postavení obchodu ${storeCost} kreditů`,
+    en: `building the new store takes ${storeCost} credits`,
+    de: `der Aufbau des neuen Shops kostet ${storeCost} Credits`,
+    ru: `построение нового магазина стоит ${ruCredits(storeCost)}`,
+  }[locale]
   return (
     <div className="q-hp glass rv" data-mode={mode}>
       <div className="q-hp-modes" role="tablist" aria-label={c.modesLabel}>
