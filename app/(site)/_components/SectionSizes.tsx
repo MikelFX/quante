@@ -1,6 +1,6 @@
 'use client'
 
-import { usePathname } from 'next/navigation'
+import { usePublicPathname as usePathname } from '@/components/usePublicPathname'
 import { useEffect } from 'react'
 
 /**
