@@ -10,7 +10,8 @@ import { kapsa as KAPSA, kapsaStatusLabel } from '@/content/assetra/kapsa'
 import { elSklad as EL_SKLAD, elSkladScreen } from '@/content/assetra/el-sklad'
 import { docThink as DOCTHINK, docThinkScreen } from '@/content/assetra/docthink'
 import { L, t, tf } from '@/content/assetra/i18n'
-import { StudyTeaser } from '../el-sklad/study-parts'
+import { StudyTeaser } from '../case-study/parts'
+import { elSkladStudy } from '@/content/assetra/el-sklad-studie'
 import { LoopVideo } from './LoopVideo'
 import { Object3D } from './Object3D'
 import { IdeasCalc } from './IdeasCalc'
@@ -285,7 +286,7 @@ function AiElSklad() {
           })}
         </ul>
         <p className="fine br-note rv">{sc.example}. {elSklad.install}</p>
-        <StudyTeaser />
+        <StudyTeaser study={elSkladStudy} />
       </div>
     </InView>
   )

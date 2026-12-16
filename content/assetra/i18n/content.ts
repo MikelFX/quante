@@ -634,6 +634,15 @@ export const ROWS_EL_SKLAD: readonly Row[] = [
   ["Více o El. Skladu","More about El. Sklad","Mehr über El. Sklad","Подробнее об El. Sklad"],
   ["Před","Before","Vorher","До"],
   ["Teď","Now","Jetzt","Сейчас"],
+  ["Chci podobný sklad","I want a warehouse like this","Ich möchte ein ähnliches Lager","Хочу такой же склад"],
+  ["Máte sklad, kde se pořád něco hledá a přepisuje?","Is your warehouse always searching for things and retyping them?","Wird in Ihrem Lager ständig etwas gesucht und abgetippt?","На вашем складе постоянно что-то ищут и переписывают?"],
+  ["Projdeme s vámi, jak dnes přijímáte, vychystáváte a vydáváte zboží, a ukážeme vám El. Sklad v telefonu. Co chybí, doprogramujeme.","We'll go through how you receive, pick and dispatch goods today and show you El. Sklad on a phone. Whatever is missing, we'll build.","Wir gehen mit Ihnen durch, wie Sie heute Ware annehmen, kommissionieren und ausgeben, und zeigen Ihnen El. Sklad am Handy. Was fehlt, programmieren wir dazu.","Разберём с вами, как вы сейчас принимаете, комплектуете и отгружаете товар, и покажем El. Sklad в телефоне. Чего не хватает, допрограммируем."],
+  ["Chci podobný sklad jako El. Sklad. Náš sklad (kolik lidí, jaké zboží, co nás dnes zdržuje): ","I want a warehouse app like El. Sklad. Our warehouse (how many people, what goods, what slows us down today): ","Ich möchte eine Lager-App wie El. Sklad. Unser Lager (wie viele Leute, welche Ware, was uns heute aufhält): ","Хочу складское приложение как El. Sklad. Наш склад (сколько людей, какой товар, что нас сейчас тормозит): "],
+  ["Sklady potravin a zboží s trvanlivostí a šaržemi","Food warehouses and goods with best-before dates and batches","Lebensmittellager und Ware mit Haltbarkeit und Chargen","Склады продуктов и товаров со сроками годности и партиями"],
+  ["Distribuce a velkoobchod s objednávkami z kanceláře","Distribution and wholesale with orders from the office","Distribution und Großhandel mit Bestellungen aus dem Büro","Дистрибуция и опт с заказами из офиса"],
+  ["Příjem palet, kartony s etiketami GS1, více skladů","Pallet receiving, cartons with GS1 labels, several warehouses","Paletteneingang, Kartons mit GS1-Etiketten, mehrere Lager","Приёмка поддонов, коробки с этикетками GS1, несколько складов"],
+  ["Pro vás","For you","Für Sie","Для вас"],
+  ["Hodí se hlavně pro","Best suited for","Besonders geeignet für","Лучше всего подходит для"],
   ["Obrazovky ukazují aplikaci s ukázkovými daty, ne data zákazníka.","The screens show the app with sample data, not the customer's data.","Die Bildschirme zeigen die App mit Beispieldaten, nicht mit Kundendaten.","На экранах приложение с демонстрационными данными, а не данные клиента."],
 ]
 

@@ -6,17 +6,23 @@
 // Rendered on /el-sklad/pripadova-studie, as a strip in the El. Sklad showcase on the homepage, and as
 // a Markdown page for agents (lib/agents/pages.ts).
 
-import { elSklad } from './el-sklad'
+// The shape (and how to add a study for another product) is content/assetra/case-studies.ts.
 
-export type StudyMetric = {
-  /** The figure as printed, e.g. „1 den“. */
-  value: string
-  label: string
-  /** Where it comes from, printed in the fine print: 'release' = the app's release history, 'owner' = from the operation. */
-  source: 'release' | 'owner'
+import { elSklad, elSkladScreen } from './el-sklad'
+import type { CaseStudy } from './case-studies'
+
+export type { StudyMetric } from './case-studies'
+
+const shot = (id: string) => {
+  const p = elSkladScreen(id)
+  return { src: p.src, dark: p.dark, title: p.title, text: p.text }
 }
 
 export const elSkladStudy = {
+  product: 'el-sklad',
+  productName: elSklad.name,
+  productPath: elSklad.path,
+  status: elSklad.statusLabel,
   path: '/el-sklad/pripadova-studie',
   label: 'Případová studie',
   title: 'El. Sklad ve skutečném skladu',
@@ -30,7 +36,9 @@ export const elSkladStudy = {
   metrics: [
     { value: '5 týdnů', label: 'od první verze k dnešní podobě (verze 0.18)', source: 'release' },
     { value: String(elSklad.features.items.length), label: 'hlavních funkcí, většina přibyla až za provozu', source: 'release' },
-  ] as StudyMetric[],
+  ],
+
+  shots: [shot('vychystani'), shot('prijem'), shot('pripraveno')],
 
   problem: {
     label: 'Výchozí stav',
@@ -43,7 +51,6 @@ export const elSkladStudy = {
     label: 'Co jsme postavili',
     title: 'Jedna aplikace pro sklad i kancelář',
     text: 'Kancelář zadává objednávky a příjmy na počítači, skladníci je vyřizují v telefonu skenem čárových kódů. Aplikace hlídá trvanlivost a šarže, po vychystání sama připraví štítek, dodací list i fakturu a ve 3D modelu skladu ukáže, kde stojí která paleta.',
-    screens: ['vychystani', 'prijem', 'pripraveno'],
   },
 
   /** How the app grew with the warehouse — the app's own release history (dates + versions). */
@@ -71,10 +78,24 @@ export const elSkladStudy = {
   /** A sentence from the customer, signed without a name. Only if the owner sends one. */
   quote: null as { text: string; who: string } | null,
 
+  /** For warehouses like this one: fills the contact form with the El. Sklad need and this first line. */
+  cta: {
+    label: 'Chci podobný sklad',
+    title: 'Máte sklad, kde se pořád něco hledá a přepisuje?',
+    text: 'Projdeme s vámi, jak dnes přijímáte, vychystáváte a vydáváte zboží, a ukážeme vám El. Sklad v telefonu. Co chybí, doprogramujeme.',
+    message: 'Chci podobný sklad jako El. Sklad. Náš sklad (kolik lidí, jaké zboží, co nás dnes zdržuje): ',
+    more: 'Více o El. Skladu',
+    bullets: [
+      'Sklady potravin a zboží s trvanlivostí a šaržemi',
+      'Distribuce a velkoobchod s objednávkami z kanceláře',
+      'Příjem palet, kartony s etiketami GS1, více skladů',
+    ],
+  },
+
   /** Homepage strip inside the El. Sklad showcase. */
   teaser: {
     kicker: 'Případová studie',
     title: 'Jak El. Sklad běží ve skutečném skladu',
     cta: 'Přečíst případovou studii',
   },
-}
+} satisfies CaseStudy
