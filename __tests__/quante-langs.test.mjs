@@ -127,7 +127,7 @@ test('the proxy renders the chosen language under the same address and remembers
   assert.match(proxy, /Content-Language', lang/)
   assert.match(proxy, /res\.cookies\.set\(LANG_COOKIE, asked/)
   // the internal variants are never a public address
-  assert.match(proxy, /NextResponse\.redirect\(new URL\(v \? langUrl\(v\.path, v\.lang\) : '\/', url\), 308\)/)
+  assert.match(proxy, /NextResponse\.redirect\(new URL\(v && lang \? langUrl\(v\.path, lang\) : '\/', url\), 308\)/)
   // nothing guesses the language from the country or IP
   assert.doesNotMatch(proxy + read('lib/site-lang.ts'), /x-vercel-ip-country|geo\.country|cf-ipcountry/i)
   assert.equal(D.followsLang('/quante/qads', 'app'), true)
@@ -145,6 +145,8 @@ test('the proxy renders the chosen language under the same address and remembers
 test('the switcher: four plain links in the bar and the phone menu, works without JavaScript', () => {
   const sw = read('app/(site)/_components/LangSwitch.tsx')
   assert.match(sw, /SITE_LANGS\.map/)
+  // the public address (never the pre-rendered /l/<lang>/… path) with ?lang=
+  assert.match(sw, /const path = usePublicPathname\(\)/)
   assert.match(sw, /href=\{`\$\{path\}\?lang=\$\{l\}`\}/)
   assert.match(sw, /aria-current/)
   assert.match(read('app/(site)/_components/quante/QuanteHeader.tsx'), /<LangSwitch lang=\{locale\} \/>/)

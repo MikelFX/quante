@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePublicPathname } from '@/components/usePublicPathname'
 import { domainProvider } from '@/lib/site-config'
 import { isSiteRoute } from '@/lib/site-routes'
 import { CREDIT_PROMO, isCreditPromoActive } from '@/lib/credit-packs'
@@ -18,7 +18,7 @@ const BANNER_H_PX = 40
 export function AnnouncementBanner() {
   const [visible, setVisible] = useState(false)
   const [promo, setPromo] = useState(false)
-  const pathname = usePathname()
+  const pathname = usePublicPathname()
   // The Quante tool pages speak the visitor's language (lib/quante-lang.ts); the rest of the app is English.
   const cs = useToolLang(pathname ?? '/') === 'cs'
   const key = promo ? PROMO_KEY : DOMAINS_KEY

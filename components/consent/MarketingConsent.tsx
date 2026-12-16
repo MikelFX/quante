@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import Script from 'next/script'
-import { usePathname } from 'next/navigation'
+import { usePublicPathname } from '@/components/usePublicPathname'
 import { useToolLang } from '@/components/useToolLang'
 import {
   CONSENT_CHANGED_EVENT,
@@ -54,7 +54,7 @@ function useHtmlLang(): 'cs' | 'en' | 'de' | 'ru' | null {
 }
 
 export function MarketingConsent() {
-  const pathname = usePathname() ?? '/'
+  const pathname = usePublicPathname() ?? '/'
   const toolLang = useToolLang(pathname)
   const htmlLang = useHtmlLang()
   const host = useHost()
@@ -107,7 +107,7 @@ export function MarketingConsent() {
 
 /** Footer link that opens the consent bar again (rendered only where the bar exists). */
 export function ConsentSettingsLink({ className, label }: { className?: string; label?: string }) {
-  const pathname = usePathname() ?? '/'
+  const pathname = usePublicPathname() ?? '/'
   const host = useHost()
   if (!pixelAllowed(host, pathname)) return null
   return (

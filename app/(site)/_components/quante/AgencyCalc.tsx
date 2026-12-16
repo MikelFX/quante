@@ -109,7 +109,7 @@ const COPY = {
     fairWhat: { generations: 'stores', videoSeconds: 'seconds of video', photos: 'photos' },
     buyCredits: 'Buy credits',
     fine: 'Credits are priced as the cheapest mix of packs without the time-limited offer; hosting monthly. Prices in USD.',
-    approx: (_u: number) => '',
+    approx: () => '',
   },
   de: {
     title: 'Wann lohnt sich Agency?',
@@ -156,7 +156,7 @@ const COPY = {
     fairWhat: { generations: 'Shops', videoSeconds: 'Sekunden Video', photos: 'Fotos' },
     buyCredits: 'Credits kaufen',
     fine: 'Credits rechnen wir als günstigste Kombination von Paketen ohne zeitlich begrenzte Aktion, Hosting monatlich. Preise in USD.',
-    approx: (_u: number) => '',
+    approx: () => '',
   },
   ru: {
     title: 'Когда выгоден Agency?',
@@ -203,7 +203,7 @@ const COPY = {
     fairWhat: { generations: 'магазинов', videoSeconds: 'секунд видео', photos: 'фото' },
     buyCredits: 'Купить кредиты',
     fine: 'Кредиты считаем самой дешёвой комбинацией пакетов без ограниченной по времени акции, хостинг помесячно. Цены в USD.',
-    approx: (_u: number) => '',
+    approx: () => '',
   },
 }
 

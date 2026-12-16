@@ -128,7 +128,9 @@ function langRewrite(req: NextRequest): NextResponse | null {
     const url = req.nextUrl.clone()
     url.pathname = v?.path ?? '/'
     url.search = ''
-    return NextResponse.redirect(new URL(v ? langUrl(v.path, v.lang) : '/', url), 308)
+    // an explicit ?lang= wins over the variant's own language (a link built on the variant's path)
+    const lang = asSiteLang(req.nextUrl.searchParams.get('lang')) ?? v?.lang
+    return NextResponse.redirect(new URL(v && lang ? langUrl(v.path, lang) : '/', url), 308)
   }
   const host = hostKind(req.headers.get('x-forwarded-host') ?? req.headers.get('host'))
   if (!followsLang(path, host)) return null

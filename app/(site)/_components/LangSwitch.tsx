@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useId, useRef, useState } from 'react'
-import { usePathname } from 'next/navigation'
 import { LANG_EVENT } from '@/lib/quante-lang'
+import { usePublicPathname } from '@/components/usePublicPathname'
 import { LANG_NAMES, SITE_LANGS, siteLangCookieString, type SiteLang } from '@/lib/site-lang'
 
 const LABEL: Record<SiteLang, string> = { cs: 'Jazyk', en: 'Language', de: 'Sprache', ru: 'Язык' }
@@ -17,7 +17,8 @@ const LABEL: Record<SiteLang, string> = { cs: 'Jazyk', en: 'Language', de: 'Spra
  * client-side cache serves the old language.
  */
 export function LangSwitch({ lang }: { lang: SiteLang }) {
-  const path = usePathname() ?? '/'
+  // the public address (the pre-rendered /l/<lang>/… variant reads as it, components/usePublicPathname.ts)
+  const path = usePublicPathname() ?? '/'
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const list = useId()

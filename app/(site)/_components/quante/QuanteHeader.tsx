@@ -1,6 +1,6 @@
 'use client'
 
-import { usePathname } from 'next/navigation'
+import { usePublicPathname } from '@/components/usePublicPathname'
 import { HranaMark, FloatingNav, MotionToggle, SmartLink } from '@ad/ui'
 import { agencyHref, quanteApp, quanteHome, type Locale } from '@/content/assetra/modules'
 import { LangSwitch } from '../LangSwitch'
@@ -15,7 +15,7 @@ import { uiCopy } from './ui-copy'
 const TOOLS: Record<Locale, string> = { cs: 'Jazyk a zobrazení', en: 'Language and display', de: 'Sprache und Anzeige', ru: 'Язык и отображение' }
 
 export function QuanteHeader({ locale = 'cs' }: { locale?: Locale }) {
-  const path = usePathname()
+  const path = usePublicPathname()
   const t = uiCopy(locale)
   // quantecode.com/ is the overview (rewritten to /quante); previews and localhost serve it at /quante
   const overview = path === '/' || path === '/quante'
