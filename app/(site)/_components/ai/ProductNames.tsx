@@ -49,7 +49,9 @@ function art(font: Font, name: string): ReactNode {
       return letters(name)
     case 'bricolage': { // Qads: the Q is an O with its own tail, so the tail can move
       if (!name.startsWith('Q')) return name
-      return <><span className="nw-q">O<i className="nw-tail" /></span>{name.slice(1)}</>
+      // The O is drawn by CSS (`::before`) and the real Q is in the text for readers and search
+      // engines — the page text used to say „Oads“ (owner 2026-12-16).
+      return <><span className="nw-q" data-o="O"><span className="vh">Q</span><i className="nw-tail" /></span>{name.slice(1)}</>
     }
     case 'fraunces': // Kapsa
       return <>{name}<span className="nw-fx" aria-hidden="true">{COINS.map((c, k) => (

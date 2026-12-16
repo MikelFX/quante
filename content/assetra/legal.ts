@@ -26,13 +26,19 @@ export const legalFacts: Record<string, { value: string | null; label: string }>
 // Owner 2026-11-08: no company yet — name, contact person and address only. Add the legal form,
 // IČO and registry here once the business is registered.
 const providerId = '{{name}}, {{person}}, {{seat}}'
+
+// Owner 2026-12-16: no [placeholder] may stay on the website. Proposed on a card that day — the
+// documents take effect on the day they go live, enquiries are kept at most 12 months, and the
+// VAT sentence waits until VAT is decided (pricing.vat).
+const effectiveDate = '16. 12. 2026'
+const vatSentence = pricing.vat ? ` Ceny jsou uvedeny ${pricing.vat}.` : ''
 const provider = `${providerId}, e-mail {{email}}, telefon {{phone}}`
 
 export const terms: LegalDocument = {
   slug: 'obchodni-podminky',
   title: 'Obchodní podmínky',
   lead: 'Podmínky, za kterých pro vás navrhujeme, stavíme a spravujeme AI řešení, software, weby a e-shopy.',
-  effective: '{{?datum účinnosti}}',
+  effective: effectiveDate,
   sections: [
     {
       h: 'Úvodní ustanovení',
@@ -66,7 +72,7 @@ export const terms: LegalDocument = {
     {
       h: 'Cena a platební podmínky',
       ol: [
-        'Cena je uvedena ve smlouvě nebo v nabídce a pro sjednaný rozsah je pevná. Ceny jsou uvedeny {{vat}}.',
+        `Cena je uvedena ve smlouvě nebo v nabídce a pro sjednaný rozsah je pevná.${vatSentence}`,
         'U jednorázové ceny se platí podle splátkového kalendáře ve smlouvě; není-li sjednán, uhradí objednatel 50 % ceny po uzavření smlouvy a 50 % po předání díla.',
         'Paušál se platí měsíčně předem na základě faktury. Správa sjednaná samostatně se platí stejně.',
         'Splatnost faktur je 14 dní od vystavení. Při prodlení může poskytovatel účtovat zákonný úrok z prodlení.',
@@ -171,7 +177,7 @@ export const terms: LegalDocument = {
       ol: [
         'Vztahy podle těchto podmínek se řídí právem České republiky, zejména zákonem č. 89/2012 Sb., občanský zákoník. Spory rozhodují obecné soudy České republiky.',
         'Poskytovatel může podmínky měnit. U trvajících smluv oznámí změnu objednateli alespoň 30 dní předem; objednatel, který se změnou nesouhlasí, může smlouvu vypovědět ke dni účinnosti změny.',
-        'Tyto podmínky jsou účinné od {{?datum účinnosti}}.',
+        `Tyto podmínky jsou účinné od ${effectiveDate}.`,
       ],
     },
   ],
@@ -181,7 +187,7 @@ export const privacy: LegalDocument = {
   slug: 'ochrana-osobnich-udaju',
   title: 'Ochrana osobních údajů',
   lead: 'Jaké osobní údaje o vás zpracováváme, proč, jak dlouho a jaká máte práva.',
-  effective: '{{?datum účinnosti}}',
+  effective: effectiveDate,
   sections: [
     {
       h: 'Kdo údaje zpracovává',
@@ -196,7 +202,7 @@ export const privacy: LegalDocument = {
         'Údaje: jméno a firma, telefon nebo e-mail, zvolená oblast a text zprávy. Technicky ukládáme typ prohlížeče a otisk IP adresy (zašifrovaný jednosměrnou funkcí, samotnou IP adresu neukládáme).',
         'Účel: odpovědět na poptávku a připravit nabídku; otisk IP adresy a typ prohlížeče slouží jen k ochraně formuláře před spamem a zneužitím.',
         'Právní základ: provedení opatření před uzavřením smlouvy na vaši žádost (čl. 6 odst. 1 písm. b GDPR); ochrana proti zneužití je náš oprávněný zájem (čl. 6 odst. 1 písm. f GDPR).',
-        'Doba uložení: po dobu jednání o spolupráci; pokud smlouva nevznikne, nejdéle {{?doba uložení poptávek, např. 12 měsíců}} od poslední komunikace. Pokud smlouva vznikne, platí doby pro klienty.',
+        'Doba uložení: po dobu jednání o spolupráci; pokud smlouva nevznikne, nejdéle 12 měsíců od poslední komunikace. Pokud smlouva vznikne, platí doby pro klienty.',
       ],
     },
     {
@@ -276,7 +282,7 @@ export const privacy: LegalDocument = {
     {
       h: 'Změny',
       p: [
-        'Tento dokument můžeme aktualizovat, například když začneme používat novou službu. Aktuální znění je vždy na této stránce. Účinné od {{?datum účinnosti}}.',
+        'Tento dokument můžeme aktualizovat, například když začneme používat novou službu. Aktuální znění je vždy na této stránce. Účinné od ' + effectiveDate + '.',
       ],
     },
   ],

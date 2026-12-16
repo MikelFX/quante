@@ -26,6 +26,7 @@
 .ad .btn .t{position:relative;display:block;overflow:hidden;height:1.1em;line-height:1.1}
 .ad .btn .t span{display:block;transition:transform .45s var(--ease)}
 .ad .btn .t span+span{position:absolute;left:0;top:100%}
+.ad .btn .t span[data-t]::before{content:attr(data-t)}
 .ad .btn:hover .t span{transform:translateY(-100%)}
 .ad .btn .ar{display:grid;place-items:center;width:28px;height:28px;margin-right:-12px;border-radius:50%;background:var(--accInk);color:var(--acc);font-style:normal;transition:transform .45s var(--ease)}
 .ad .btn:hover .ar{transform:rotate(-45deg)}
@@ -85,6 +86,7 @@
 .ad .pill b{padding:7px 10px;border-radius:999px;background:var(--acc);color:var(--accInk);font:700 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
 .ad .h1{margin:26px 0 24px;font-family:var(--disp);font-stretch:66%;font-weight:850;font-size:clamp(56px,8.4vw,136px);line-height:.93;letter-spacing:-.01em;text-transform:uppercase}
 .ad .h1 .wd{display:inline-block;white-space:nowrap;margin-right:.2em}
+.ad .h1 .ws{font-size:0}
 .ad .h1 .c{display:inline-block;animation:ad-chr .9s var(--ease) both}
 /* The design widened each letter with font-stretch 125 % → 66 %; scaleX gives the same look without re-laying out the headline every frame (layout shift, LCP). */
 @keyframes ad-chr{from{opacity:0;transform:translateY(.6em) rotateX(-80deg) scaleX(1.9);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}

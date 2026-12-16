@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { aiHero } from '@/content/assetra/ai'
 import { siteShare } from '../_components/seo'
-import { AiAudience, AiBranka, AiBuilt, AiHero, AiIdeas, AiPackages, AiProcess, AiServices, AiWebShop } from '../_components/ai/sections'
+import { AiAudience, AiBuilt, AiHero, AiIdeas, AiPackages, AiProcess, AiServices, AiWebShop } from '../_components/ai/sections'
 import { Contact } from '../_components/home/sections'
 import { ProductNames } from '../_components/ai/ProductNames'
 
@@ -21,10 +21,9 @@ export default function HomePage() {
       <AiAudience />
       <AiIdeas />
       <AiBuilt />
-      <AiBranka />
       <AiWebShop />
       <AiProcess />
-      <Contact />
+      <Contact num="08" />
     </>
   )
 }

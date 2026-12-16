@@ -9,6 +9,7 @@ import { jsonLdString, quanteJsonLd } from '@/lib/agents/jsonld'
 export const metadata: Metadata = {
   metadataBase: new URL(APP_ORIGIN),
   title: { default: 'Quante', template: '%s · Quante' },
+  applicationName: 'Quante',
 }
 
 /** Quante's pages: Quante's green accents inside the website design (site.css, .ad-q). Nothing of
