@@ -137,7 +137,7 @@ export function agentCatalog(rt: AgentRuntime = RUNTIME_OFF) {
       form: `${SITE_ORIGIN}/#kontakt`,
       note: k.contact.howToReachUs,
     },
-    languages: { website: 'cs', quanteApp: 'en', api: 'en' },
+    languages: { website: 'cs', quantePages: ['cs', 'en', 'de', 'ru'], quanteApp: 'en', api: 'en' },
     offerings: [
       {
         id: 'ai-solutions',

@@ -162,9 +162,9 @@ test('the picture of the assistant on the homepage is the assistant in this look
   assert.ok(statSync(file).size < 80_000, 'a small WebP')
 })
 
-test('the English Quante pages show the offer once (their header has its own strip)', async () => {
+test('the Quante pages show the offer once (their header has its own strip)', async () => {
   const { isSiteRoute } = await import('../lib/site-routes.ts')
-  for (const p of ['/', '/quante', '/quante/qads', '/en', '/en/qads', '/web-eshop']) assert.equal(isSiteRoute(p), true, p)
+  for (const p of ['/', '/quante', '/quante/qads', '/quante/pro-agentury', '/web-eshop']) assert.equal(isSiteRoute(p), true, p)
   for (const p of ['/dashboard', '/qads', '/english', '/start']) assert.equal(isSiteRoute(p), false, p)
 })
 

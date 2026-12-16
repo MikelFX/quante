@@ -62,6 +62,13 @@ export const promoLastDayCs = () => pragueDayCs(Date.parse(CREDIT_PROMO.endsAt) 
 const pragueDayEn = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Prague' })
 export const promoFirstDayEn = () => pragueDayEn(Date.parse(CREDIT_PROMO.startsAt))
 export const promoLastDayEn = () => pragueDayEn(Date.parse(CREDIT_PROMO.endsAt) - 1)
+const PROMO_DAY_LOCALE = { en: 'en-GB', de: 'de-DE', ru: 'ru-RU' } as const
+/** The offer's first and last day (Prague) in a language, fixed text. */
+export function promoDays(lang: SiteLang): [string, string] {
+  if (lang === 'cs') return [promoFirstDayCs(), promoLastDayCs()]
+  const day = (ms: number) => new Date(ms).toLocaleDateString(PROMO_DAY_LOCALE[lang], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Prague' })
+  return [day(Date.parse(CREDIT_PROMO.startsAt)), day(Date.parse(CREDIT_PROMO.endsAt) - 1)]
+}
 
 const free = 'zdarma'
 const credits = (n: number) => (n === 0 ? free : kredity(n))
@@ -319,7 +326,7 @@ export function quantePriceTable(locale: SiteLang, { agency = true }: { agency?:
 const thousandsEn = (x: number) => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 const thousandsCs = (x: number) => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')
 
-// ── The Agency page (quantecode.com/quante/pro-agentury, /en/for-agencies; owner 2026-12-16) ──
+// ── The Agency page (quantecode.com/quante/pro-agentury, every language via ?lang=; owner 2026-12-16) ──
 // What Agency includes, line for line the app's list (lib/agency-plan.ts) — every line true in code
 // (__tests__/agency-plan.test.mjs). Numbers only from lib/config.ts.
 export function agencyFeatures(locale: SiteLang): { title: string; text: string }[] {

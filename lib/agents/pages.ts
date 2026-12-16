@@ -261,16 +261,16 @@ ${c.creditPacks.map((p) => `- ${p.credits} kreditů za ${p.priceUsd} USD (${p.pe
 ${list(k.quante.pricing.costs)}
 
 - Hosting: ${k.quante.pricing.hosting}
-- Agency: ${k.quante.pricing.agency} Podrobně: ${APP_ORIGIN}${AGENCY_PAGE.cs}.md
+- Agency: ${k.quante.pricing.agency} Podrobně: ${APP_ORIGIN}${AGENCY_PAGE}.md
 ${footer(rt)}`
   return { id: 'quante', title: 'Quante', url: `${APP_ORIGIN}/`, md: `${APP_ORIGIN}/index.md`, markdown: md }
 }
 
-/** quantecode.com/quante/pro-agentury (English /en/for-agencies): the Agency plan (owner 2026-12-16). */
+/** quantecode.com/quante/pro-agentury (every language via ?lang=): the Agency plan (owner 2026-12-16). */
 function agencyPage(rt: AgentRuntime): AgentPage {
   const a = quantePricing.agency
   const o = quanteOffers
-  const url = `${APP_ORIGIN}${AGENCY_PAGE.cs}`
+  const url = `${APP_ORIGIN}${AGENCY_PAGE}`
   const md = `# Quante pro agentury: Agency
 
 > Měsíční tarif Quante pro agentury a studia, které staví a spravují e-shopy pro víc klientů. Součást [Quante](${APP_ORIGIN}/index.md).

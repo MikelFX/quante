@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { Button, Card, InView, Pill, SectionLabel, SectionTitle, Sub, delay } from '@ad/ui'
 import { moduleBySlug, moduleHref, quanteHome, type Locale, type QuanteModule } from '@/content/assetra/modules'
 import { siteHref } from '@/lib/domains'
-import { moduleCosts, moduleCostsEn } from '@/content/assetra/quante-pricing'
+import { moduleCostsFor } from '@/content/assetra/quante-pricing'
 import { ModuleVisual } from '../ModuleVisual'
 import { AgentGrid } from './AgentGrid'
 import { CursorEdit } from './CursorEdit'
@@ -17,9 +17,9 @@ import { uiCopy } from './ui-copy'
 export function ModulePage({ m, locale = 'cs' }: { m: QuanteModule; locale?: Locale }) {
   const live = m.status === 'live'
   const t = uiCopy(locale)
-  const costs = locale === 'en' ? moduleCostsEn(m.slug) : moduleCosts(m.slug)
+  const costs = moduleCostsFor(m.slug, locale)
   // Qdit and Qgent open with a cursor editing their own headline and lead (CursorEdit.tsx). Its
-  // drafts are written for the Czech copy, so the English pages show the plain hero.
+  // drafts are written for the Czech copy, so the other languages show the plain hero.
   const edit = locale === 'cs' ? cursorEditScript(m.slug, m.name, m.lead) : null
   return (
     <>

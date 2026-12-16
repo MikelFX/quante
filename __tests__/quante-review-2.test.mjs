@@ -36,14 +36,16 @@ test('language: query, then the cookie the Quante pages set, then the browser', 
   assert.equal(L.pickLang({ acceptLanguage: 'sk-SK,en;q=0.5' }), 'cs')
   assert.equal(L.pickLang({ acceptLanguage: 'de-DE' }), 'en')
   assert.equal(L.pickLang({ query: 'xx', cookie: 'yy' }), L.pickLang({}))
+  // German and Russian (the Quante pages' languages since 2026-12-16) read the app in English for now
+  assert.equal(L.pickLang({ query: 'de', acceptLanguage: 'cs' }), 'en')
+  assert.equal(L.pickLang({ cookie: 'ru', acceptLanguage: 'cs' }), 'en')
   const c = L.langCookieString('cs', true)
   assert.match(c, /^q_lang=cs; /)
   assert.match(c, /Max-Age=31536000/)
   assert.match(c, /SameSite=Lax/)
   assert.match(c, /Secure/)
-  // Both Quante layouts remember their language; the cookie is on the cookie page.
-  assert.ok(read('app/(site)/(quante)/quante/layout.tsx').includes('<LangMemo lang="cs"'))
-  assert.ok(read('app/(site)/(quante)/en/layout.tsx').includes('<LangMemo lang="en"'))
+  // The Quante layout remembers its language (every language, lib/site-lang.ts); the cookie is on the cookie page.
+  assert.ok(read('app/(site)/(quante)/l/[lang]/quante/layout.tsx').includes('<LangMemo lang={lang}'))
   assert.ok(read('app/(marketing)/cookies/page.tsx').includes('q_lang'))
   assert.ok(read('app/start/page.tsx').includes('pickLang('))
 })
@@ -58,7 +60,7 @@ test('/start: every word in both languages, the same keys, no English left in Cz
   assert.ok(!client.includes('What describes you best'))
 })
 
-test('tool pages share the Quante header (one nav, CS/EN switch kept in the cookie)', () => {
+test('tool pages share the Quante header (one nav, language switch kept in the cookie)', () => {
   for (const f of ['app/qscan/QscanClient.tsx', 'app/qgent/QgentSwarmClient.tsx']) {
     const src = read(f)
     assert.ok(src.includes('<QuanteTopNav'), f)
@@ -69,7 +71,8 @@ test('tool pages share the Quante header (one nav, CS/EN switch kept in the cook
   assert.ok(qads.includes('<QuanteHeader') && qads.includes('<LangMemo'))
   assert.ok(!qads.includes('<PublicNav'))
   const header = read('app/(site)/_components/quante/QuanteHeader.tsx')
-  assert.ok(header.includes('langCookieString'))
+  assert.ok(header.includes('<LangSwitch lang={locale} />'))
+  assert.ok(read('app/(site)/_components/LangSwitch.tsx').includes('siteLangCookieString'))
   for (const id of ['moduly', 'cenik', 'obchody']) assert.ok(header.includes(`to('${id}')`), id)
 })
 
@@ -120,7 +123,7 @@ test('Qgent: a tile for every agent in order, rule findings quote the checks', (
   // Shown on the Qgent page and as its share image in both languages.
   assert.ok(read('app/(site)/_components/quante/ModulePage.tsx').includes("m.slug === 'qgent'"))
   assert.ok(existsSync(new URL('app/(site)/og/qgent/route.tsx', ROOT)) && existsSync(new URL('app/(site)/og/qgent/en/route.tsx', ROOT)))
-  for (const p of ['app/(site)/(quante)/quante/[modul]/page.tsx', 'app/(site)/(quante)/en/[modul]/page.tsx']) assert.ok(read(p).includes('qgentOgImage'), p)
+  assert.ok(read('app/(site)/(quante)/l/[lang]/quante/[modul]/page.tsx').includes('qgentOgImageFor(lang)'))
 })
 
 test('the Qscan bar (in place of the audit panel) never opens its note by itself', () => {
@@ -135,7 +138,8 @@ test('tool pages: the consent bar and the announcement bar speak the remembered 
   assert.equal(consentCopy('/start', 'cs').accept, 'Povolit marketing')
   assert.equal(consentCopy('/start').accept, 'Allow marketing')
   assert.equal(L.langFromCookie('a=1; q_lang=cs; b=2'), 'cs')
-  assert.equal(L.langFromCookie('q_lang=de'), null)
+  assert.equal(L.langFromCookie('q_lang=de'), 'en')
+  assert.equal(L.langFromCookie('q_lang=pl'), null)
   assert.ok(L.isToolPath('/qads') && L.isToolPath('/start') && !L.isToolPath('/dashboard') && !L.isToolPath('/qadsx'))
   assert.ok(read('components/consent/MarketingConsent.tsx').includes('useToolLang('))
   assert.ok(read('components/AnnouncementBanner.tsx').includes('useToolLang('))

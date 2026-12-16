@@ -64,8 +64,12 @@ export function pixelBootstrap(pixelId = OAI_PIXEL_ID, debug = OAI_PIXEL_DEBUG):
  *  is the one-line question phones show (the full text is one tap away, on /cookies). */
 /** The bar's words: the page's language, or `lang` where the page speaks the visitor's choice
  *  (the Quante tool pages, components/useToolLang.ts). */
-export function consentCopy(pathname: string, lang?: 'cs' | 'en' | null) {
-  return (lang ?? pageLang(pathname)) === 'cs'
+type ConsentLang = 'cs' | 'en' | 'de' | 'ru'
+export function consentCopy(pathname: string, lang?: ConsentLang | null) {
+  const l = lang ?? pageLang(pathname)
+  if (l === 'de') return CONSENT_DE
+  if (l === 'ru') return CONSENT_RU
+  return l === 'cs'
     ? {
         text: 'Nezbytné cookies potřebujeme k provozu. S vaším souhlasem použijeme i marketingové cookies (měření reklam v ChatGPT od OpenAI), abychom věděli, které reklamy fungují.',
         short: 'Cookies k měření reklam?',
@@ -86,4 +90,25 @@ export function consentCopy(pathname: string, lang?: 'cs' | 'en' | null) {
         label: 'Cookie consent',
         settings: 'Cookie settings',
       }
+}
+
+const CONSENT_DE = {
+  text: 'Notwendige Cookies brauchen wir für den Betrieb. Mit Ihrer Einwilligung nutzen wir auch Marketing-Cookies (Messung von Anzeigen in ChatGPT von OpenAI), um zu sehen, welche Anzeigen funktionieren.',
+  short: 'Cookies zur Anzeigenmessung?',
+  more: 'Mehr erfahren',
+  accept: 'Marketing erlauben',
+  acceptShort: 'Erlauben',
+  reject: 'Nur notwendige',
+  label: 'Cookie-Einwilligung',
+  settings: 'Cookie-Einstellungen',
+}
+const CONSENT_RU = {
+  text: 'Необходимые cookie нужны для работы сайта. С вашего согласия мы также используем маркетинговые cookie (измерение рекламы в ChatGPT от OpenAI), чтобы понимать, какая реклама работает.',
+  short: 'Cookie для измерения рекламы?',
+  more: 'Подробнее',
+  accept: 'Разрешить маркетинг',
+  acceptShort: 'Разрешить',
+  reject: 'Только необходимые',
+  label: 'Согласие на cookie',
+  settings: 'Настройки cookie',
 }

@@ -5,6 +5,7 @@ import { approxCzk, usd, usdEn } from '@/content/assetra/quante-pricing'
 import { AGENCY_FAIR_USE, AGENCY_MONTHLY_USD, HOSTING_MONTHLY_USD } from '@/lib/config'
 import { MONTH_LIMITS, MONTH_PRESETS, agencyCalc, breakEvenUnits, cleanMonth, type MonthInput } from '@/lib/agency-calc'
 import { CALC_SECONDS } from '@/lib/quante-calc'
+import { NUMBER_LOCALE, ruPlural } from '@/lib/site-lang'
 
 // „Kdy se vyplatí Agency“ (owner 2026-12-14): a month of work priced with credits + hosting against
 // the Agency plan, and where the two meet. Every number from lib/agency-calc.ts, which reads the
@@ -108,7 +109,101 @@ const COPY = {
     fairWhat: { generations: 'stores', videoSeconds: 'seconds of video', photos: 'photos' },
     buyCredits: 'Buy credits',
     fine: 'Credits are priced as the cheapest mix of packs without the time-limited offer; hosting monthly. Prices in USD.',
-    approx: () => '',
+    approx: (_u: number) => '',
+  },
+  de: {
+    title: 'Wann lohnt sich Agency?',
+    sub: 'Geben Sie ein, wie viel Sie im Monat machen. Wir rechnen es mit Credits und Hosting und vergleichen es mit Agency.',
+    presets: { freelancer: 'Freelancer', studio: 'Kleines Studio', agency: 'Agentur' },
+    presetsLabel: 'Ein typischer Monat',
+    fields: {
+      stores: ['Neue Shops', 'generiert oder umgezogen'],
+      edits: ['Änderungen im Chat', '1 Credit pro Änderung'],
+      photos: ['Werbefotos', 'Qads'],
+      videos: ['Werbevideos', 'Qads, jedes einzeln'],
+      reviews: ['Prüfungen durch 20 Agenten', 'Qgent'],
+      hosted: ['Shops im Hosting', ''],
+    } as Record<Field, [string, string]>,
+    hostingHint: (usdM: string) => `${usdM} USD pro Monat und Shop`,
+    perMonth: 'pro Monat',
+    seconds: 'Länge',
+    quality: 'Qualität',
+    preview: 'Vorschau 720p',
+    final: 'Final 1080p',
+    less: (l: string) => `Weniger: ${l}`,
+    more: (l: string) => `Mehr: ${l}`,
+    creditsWay: 'Credits + Hosting',
+    agencyWay: 'Agency',
+    credits: (n: number) => `${n.toLocaleString('de-DE')} ${n === 1 ? 'Credit' : 'Credits'}`,
+    hosting: (n: number) => `Hosting für ${n} ${n === 1 ? 'Shop' : 'Shops'}`,
+    packs: 'Pakete',
+    yearly: (p: string) => `bei jährlicher Zahlung ${p} USD pro Monat`,
+    agencyIncl: 'alles oben inklusive, Fair Use',
+    nothing: 'Geben Sie ein, was Sie im Monat machen.',
+    creditsWin: (d: string) => `Credits sind für Sie jetzt günstiger, um ${d} USD im Monat.`,
+    agencyWin: (d: string) => `Agency spart Ihnen ${d} USD im Monat.`,
+    equal: 'Beide Wege kosten gleich viel.',
+    factor: (f: string) => `Agency lohnt sich, sobald Sie etwa ${f}× mehr machen als jetzt.`,
+    factorAgency: 'Den Break-even haben Sie hinter sich.',
+    breakTitle: (usdA: string) => `Agency für ${usdA} USD entspricht im Monat zum Beispiel`,
+    breakUnits: {
+      finalVideos: (n: number) => `${n} finalen 5-s-Videos`,
+      stores: (n: number) => `${n} neuen Shops`,
+      hosted: (n: number) => `${n} Shops im Hosting`,
+    },
+    or: 'oder',
+    fair: (what: string) => `Achtung: so viele ${what} liegen über dem Fair Use von Agency (${AGENCY_FAIR_USE.generationsPerDay} Shops, ${AGENCY_FAIR_USE.qadsVideoSecondsPerDay} s Video und ${AGENCY_FAIR_USE.qadsPhotosPerDay} Fotos pro Tag).`,
+    fairWhat: { generations: 'Shops', videoSeconds: 'Sekunden Video', photos: 'Fotos' },
+    buyCredits: 'Credits kaufen',
+    fine: 'Credits rechnen wir als günstigste Kombination von Paketen ohne zeitlich begrenzte Aktion, Hosting monatlich. Preise in USD.',
+    approx: (_u: number) => '',
+  },
+  ru: {
+    title: 'Когда выгоден Agency?',
+    sub: 'Укажите, сколько работы у вас в месяц. Мы посчитаем цену с кредитами и хостингом и сравним её с Agency.',
+    presets: { freelancer: 'Фрилансер', studio: 'Небольшая студия', agency: 'Агентство' },
+    presetsLabel: 'Типичный месяц',
+    fields: {
+      stores: ['Новые магазины', 'созданные или перенесённые'],
+      edits: ['Правки в чате', '1 кредит за правку'],
+      photos: ['Рекламные фото', 'Qads'],
+      videos: ['Рекламные видео', 'Qads, каждое отдельно'],
+      reviews: ['Проверки 20 агентами', 'Qgent'],
+      hosted: ['Магазины на хостинге', ''],
+    } as Record<Field, [string, string]>,
+    hostingHint: (usdM: string) => `${usdM} USD в месяц за магазин`,
+    perMonth: 'в месяц',
+    seconds: 'Длина',
+    quality: 'Качество',
+    preview: 'Превью 720p',
+    final: 'Финал 1080p',
+    less: (l: string) => `Меньше: ${l}`,
+    more: (l: string) => `Больше: ${l}`,
+    creditsWay: 'Кредиты + хостинг',
+    agencyWay: 'Agency',
+    credits: (n: number) => `${n.toLocaleString('ru-RU').replace(/\s/g, ' ')} ${ruPlural(n, 'кредит', 'кредита', 'кредитов')}`,
+    hosting: (n: number) => `хостинг ${n} ${ruPlural(n, 'магазина', 'магазинов', 'магазинов')}`,
+    packs: 'пакеты',
+    yearly: (p: string) => `при оплате за год ${p} USD в месяц`,
+    agencyIncl: 'всё перечисленное включено, fair use',
+    nothing: 'Укажите, что вы делаете за месяц.',
+    creditsWin: (d: string) => `Сейчас вам выгоднее кредиты, на ${d} USD в месяц.`,
+    agencyWin: (d: string) => `Agency сэкономит вам ${d} USD в месяц.`,
+    equal: 'Оба варианта стоят одинаково.',
+    factor: (f: string) => `Agency окупится, когда объём работы вырастет примерно в ${f} раза.`,
+    factorAgency: 'Точка окупаемости уже пройдена.',
+    breakTitle: (usdA: string) => `Agency за ${usdA} USD в месяц соответствует, например,`,
+    breakUnits: {
+      finalVideos: (n: number) => `${n} финальным видео по 5 с`,
+      stores: (n: number) => `${n} новым магазинам`,
+      hosted: (n: number) => `${n} магазинам на хостинге`,
+    },
+    or: 'или',
+    fair: (what: string) => `Внимание: столько ${what} превышает fair use Agency (${AGENCY_FAIR_USE.generationsPerDay} магазинов, ${AGENCY_FAIR_USE.qadsVideoSecondsPerDay} с видео и ${AGENCY_FAIR_USE.qadsPhotosPerDay} фото в день).`,
+    fairWhat: { generations: 'магазинов', videoSeconds: 'секунд видео', photos: 'фото' },
+    buyCredits: 'Купить кредиты',
+    fine: 'Кредиты считаем самой дешёвой комбинацией пакетов без ограниченной по времени акции, хостинг помесячно. Цены в USD.',
+    approx: (_u: number) => '',
   },
 }
 
@@ -121,7 +216,7 @@ export function AgencyCalc({ locale = 'cs' }: { locale?: Locale }) {
   const [preset, setPreset] = useState<string | null>(MONTH_PRESETS[1].id)
   const r = useMemo(() => agencyCalc(input), [input])
   const money = (cents: number) => (locale === 'en' ? usdEn(cents) : usd(cents))
-  const whole = (cents: number) => (locale === 'en' ? Math.round(cents / 100).toLocaleString('en-US') : Math.round(cents / 100).toLocaleString('cs-CZ').replace(/\s/g, ' '))
+  const whole = (cents: number) => Math.round(cents / 100).toLocaleString(NUMBER_LOCALE[locale]).replace(/\s/g, ' ')
   const set = (patch: Partial<MonthInput>) => {
     setPreset(null)
     setInput((v) => cleanMonth({ ...v, ...patch }))
@@ -129,7 +224,7 @@ export function AgencyCalc({ locale = 'cs' }: { locale?: Locale }) {
   const max = Math.max(r.creditsWayCents, r.agencyMonthlyCents, 1)
   const empty = r.creditsWayCents === 0
   const factor = r.breakEvenFactor
-  const factorText = factor == null ? '' : factor >= 10 ? String(Math.round(factor)) : factor.toFixed(1).replace('.', locale === 'cs' ? ',' : '.')
+  const factorText = factor == null ? '' : factor >= 10 ? String(Math.round(factor)) : factor.toFixed(1).replace('.', locale === 'en' ? '.' : ',')
 
   return (
     <section className="ac glass" aria-labelledby={`${id}-h`}>

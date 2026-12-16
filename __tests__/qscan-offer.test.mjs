@@ -27,14 +27,17 @@ test('the hand-off: valid only with the rights confirmed, a good address and whi
   assert.equal(O.parseGo(null, NOW), null)
 })
 
-test('copy: the same keys in both languages, the scan is free, no agency offer, no company ids', () => {
-  assert.deepEqual(Object.keys(O.OFFER_COPY.cs).sort(), Object.keys(O.OFFER_COPY.en).sort())
+test('copy: the same keys in every language, the scan is free, no agency offer, no company ids', () => {
+  for (const l of ['en', 'de', 'ru']) assert.deepEqual(Object.keys(O.OFFER_COPY.cs).sort(), Object.keys(O.OFFER_COPY[l]).sort(), l)
   assert.match(O.OFFER_COPY.cs.go, /zdarma/)
   assert.match(O.OFFER_COPY.en.go, /free/)
   const all = JSON.stringify(O.OFFER_COPY)
   assert.doesNotMatch(all, /audit|ukázk[ua] e-mail|s\.r\.o|IČO|DIČ/i)
-  assert.equal(O.offerLang('/en/qads'), 'en')
-  assert.equal(O.offerLang('/quante'), 'cs')
+  // the page's <html lang> (set before paint from ?lang= / the q_lang cookie)
+  for (const l of ['en', 'de', 'ru']) assert.equal(O.offerLang(l), l)
+  assert.equal(O.offerLang('cs'), 'cs')
+  assert.equal(O.offerLang(''), 'cs')
+  assert.equal(O.offerLang('pl'), 'cs')
 })
 
 test('one floating piece per site: Qscan bar only on the Quante pages, Qgent alone on the website', () => {

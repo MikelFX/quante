@@ -159,7 +159,7 @@ export function StartClient({ signedIn, stores, initialPersona, initialGoal, ini
 
   async function skip() {
     if (!signedIn) {
-      window.location.assign(quanteHref(locale === 'en' ? '/en' : '/quante'))
+      window.location.assign(quanteHref(`/quante?lang=${locale}`))
       return
     }
     setGoing('Dashboard')
@@ -202,7 +202,7 @@ export function StartClient({ signedIn, stores, initialPersona, initialGoal, ini
             <li key={s} data-state={i < step ? 'done' : i === step ? 'now' : 'next'}><span /></li>
           ))}
         </ol>
-        <Link href={signedIn ? '/dashboard' : quanteHref(locale === 'en' ? '/en' : '/quante')} className="qo-brand" aria-label="Quante">
+        <Link href={signedIn ? '/dashboard' : quanteHref(`/quante?lang=${locale}`)} className="qo-brand" aria-label="Quante">
           <QuanteBrand />
         </Link>
       </header>

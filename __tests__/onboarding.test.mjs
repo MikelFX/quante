@@ -116,12 +116,12 @@ test('quantecode.com/ is the Quante overview, the wizard is linked from it (owne
   const cfg = src('next.config.ts')
   assert.match(cfg, /hostRedirects\(SITE_PATHS\.filter\(\(p\) => p !== '\/'\), APP_HOST_PATTERN, SITE_ORIGIN\)/)
   assert.match(cfg, /hostRedirects\(APP_PATHS, SITE_HOST_PATTERN, APP_ORIGIN\)/)
-  assert.match(cfg, /destination: '\/quante' \}/)
+  assert.match(cfg, /destination: '\/l\/cs\/quante' \}/)
   const proxy = src('proxy.ts')
   assert.doesNotMatch(proxy, /isAppRoot/)
   // the overview links into the wizard
-  // the overview (Czech quantecode.com/ and English /en) is QuanteOverview
-  assert.match(src('app/(site)/(quante)/quante/page.tsx'), /<QuanteOverview \/>/)
+  // the overview (quantecode.com/ in every language, lib/site-lang.ts) is QuanteOverview
+  assert.match(src('app/(site)/(quante)/l/[lang]/quante/page.tsx'), /<QuanteOverview /)
   assert.match(src('app/(site)/_components/quante/QuanteOverview.tsx'), /quanteApp\.start/)
 })
 

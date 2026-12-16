@@ -43,9 +43,20 @@ function readConsentRaw(): string | null {
   try { return localStorage.getItem(CONSENT_KEY) } catch { return null }
 }
 
+// The page's language as LANG_SCRIPT set it before paint (Quante pages: cs / en / de / ru by the
+// visitor's choice, lib/site-lang.ts); null on the server.
+const noSub = () => () => {}
+function useHtmlLang(): 'cs' | 'en' | 'de' | 'ru' | null {
+  return useSyncExternalStore(noSub, () => {
+    const l = document.documentElement.lang.slice(0, 2)
+    return l === 'cs' || l === 'en' || l === 'de' || l === 'ru' ? l : null
+  }, () => null)
+}
+
 export function MarketingConsent() {
   const pathname = usePathname() ?? '/'
   const toolLang = useToolLang(pathname)
+  const htmlLang = useHtmlLang()
   const host = useHost()
   const raw = useSyncExternalStore(subscribeConsent, readConsentRaw, () => null)
   const stored = parseConsent(raw)
@@ -68,7 +79,7 @@ export function MarketingConsent() {
   }
 
   const open = reopened || !stored
-  const t = consentCopy(pathname, toolLang)
+  const t = consentCopy(pathname, toolLang ?? htmlLang)
   return (
     <>
       {stored?.marketing && (

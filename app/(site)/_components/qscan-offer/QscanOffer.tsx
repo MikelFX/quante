@@ -53,7 +53,8 @@ export function QscanOffer() {
 }
 
 function Offer({ pathname }: { pathname: string }) {
-  const lang = offerLang(pathname)
+  const [lang, setLang] = useState(offerLang(null))
+  useEffect(() => { setLang(offerLang(document.documentElement.lang)) }, [pathname])
   const t = OFFER_COPY[lang]
   const [view, setView] = useState<View>('hidden')
   const [url, setUrl] = useState('')
