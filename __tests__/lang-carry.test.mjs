@@ -1,8 +1,20 @@
 // The language goes along between assetradigital.agency and quantecode.com (owner 2026-12-16).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { carryLang } from '../lib/lang-carry.ts'
-import { LANG_SCRIPT } from '../lib/lang-script.ts'
+import { registerHooks } from 'node:module'
+
+// Plain `node --test` (no loader): lib files import each other without the .ts suffix.
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (/^\.\.?\//.test(specifier) && !/\.[cm]?[jt]sx?$/.test(specifier) && context.parentURL?.endsWith('.ts')) {
+      return nextResolve(specifier + '.ts', context)
+    }
+    return nextResolve(specifier, context)
+  },
+})
+
+const { carryLang } = await import('../lib/lang-carry.ts')
+const { LANG_SCRIPT } = await import('../lib/lang-script.ts')
 
 test('a link to our other domain gets the page language', () => {
   assert.equal(carryLang('https://quantecode.com/qads', 'assetradigital.agency', 'de'), 'https://quantecode.com/qads?lang=de')
