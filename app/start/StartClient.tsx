@@ -18,7 +18,7 @@ import { QuanteBrand } from '@/components/shell/QuanteBrand'
 import { CREDIT_COSTS } from '@/lib/config'
 import { freeNote, type FreeGoal } from '@/lib/free-credits'
 import { quanteHref } from '@/lib/domains'
-import type { QuanteLang } from '@/lib/quante-lang'
+import type { SiteLang } from '@/lib/site-lang'
 import { START_COPY } from './copy'
 import {
   EMPTY, LIMITS, PENDING_KEY, PENDING_MAX_AGE_MS, STEPS,
@@ -45,7 +45,7 @@ interface Props {
   /** Back from sign-up: finish with the answers kept in localStorage. */
   resume: boolean
   /** Czech or English (lib/quante-lang.ts: the Quante page the visitor read, kept through sign-up). */
-  locale?: QuanteLang
+  locale?: SiteLang
   /** A store address handed over from the website's hero (/start?goal=scan&url=…). */
   initialUrl?: string
 }
@@ -54,7 +54,7 @@ const PERSONA_ICON: Record<PersonaId, typeof Store> = { business: Store, creator
 const GOAL_ICON: Record<GoalId, typeof Store> = { ads: Megaphone, scan: ScanLine, new: ShoppingBag, edit: PenLine, review: Bot }
 const KIND_ICON: Record<AdKind, typeof Store> = { ad: Clapperboard, character: UserRound, plan: CalendarDays }
 
-type Copy = (typeof START_COPY)[QuanteLang]
+type Copy = (typeof START_COPY)[SiteLang]
 
 function detailTitle(a: Answers, c: Copy): string {
   return a.goal ? c.detail[a.goal] : ''

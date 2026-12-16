@@ -15,12 +15,20 @@ const PROMO_KEY = `quante_banner_${CREDIT_PROMO.id}_dismissed`
 const DOMAINS_KEY = 'quante_banner_v1_dismissed'
 const BANNER_H_PX = 40
 
+const PROMO_WORDS = {
+  cs: { credits: 'kreditů', long: 'Vánoční akce na každý balíček kreditů, cena stejná ·', buy: 'Koupit →' },
+  en: { credits: 'credits', long: 'Holiday offer on every credit pack, same price ·', buy: 'Buy credits →' },
+  de: { credits: 'Credits', long: 'Weihnachtsaktion auf jedes Credit-Paket, gleicher Preis ·', buy: 'Kaufen →' },
+  ru: { credits: 'кредитов', long: 'Новогодняя акция на каждый пакет кредитов, цена та же ·', buy: 'Купить →' },
+} as const
+
 export function AnnouncementBanner() {
   const [visible, setVisible] = useState(false)
   const [promo, setPromo] = useState(false)
   const pathname = usePublicPathname()
   // The Quante tool pages speak the visitor's language (lib/quante-lang.ts); the rest of the app is English.
-  const cs = useToolLang(pathname ?? '/') === 'cs'
+  const lang = useToolLang(pathname ?? '/') ?? 'en'
+  const w = PROMO_WORDS[lang]
   const key = promo ? PROMO_KEY : DOMAINS_KEY
 
   useEffect(() => {
@@ -71,10 +79,10 @@ export function AnnouncementBanner() {
     >
       {promo ? (
         <>
-          <span className="ann-promo">+{CREDIT_PROMO.percent} % {cs ? 'kreditů' : 'credits'}</span>
-          <span className="ann-long">{cs ? 'Vánoční akce na každý balíček kreditů, cena stejná ·' : 'Holiday offer on every credit pack, same price ·'}</span>
-          <PromoCountdown endsAt={CREDIT_PROMO.endsAt} locale={cs ? 'cs' : 'en'} className="ann-count" />
-          <Link href="/billing" className="ann-cta">{cs ? 'Koupit →' : 'Buy credits →'}</Link>
+          <span className="ann-promo">+{CREDIT_PROMO.percent} % {w.credits}</span>
+          <span className="ann-long">{w.long}</span>
+          <PromoCountdown endsAt={CREDIT_PROMO.endsAt} locale={lang} className="ann-count" />
+          <Link href="/billing" className="ann-cta">{w.buy}</Link>
         </>
       ) : (<>
       <span className="ann-new" style={{ fontFamily: 'var(--q-mono)', fontSize: 10.5, letterSpacing: '.09em', color: 'var(--q-acc-text)', marginRight: 6 }}>

@@ -14,6 +14,7 @@ import { useUser } from '@clerk/nextjs'
 import { ArrowRight, Check, ClipboardCopy, Globe, Hammer, Loader2, RotateCcw, ScanSearch, X } from 'lucide-react'
 import { QuanteTopNav } from '@/components/public/QuanteTopNav'
 import type { QuanteLang } from '@/lib/quante-lang'
+import type { SiteLang } from '@/lib/site-lang'
 import { SiteFooter } from '@/components/SiteFooter'
 import { HranaLight } from '../(site)/_components/HranaLight'
 import { CREDIT_COSTS } from '@/lib/config'
@@ -48,7 +49,7 @@ function price(n: number | null, currency: string | null) {
   return currency ? `${v} ${currency}` : v
 }
 
-export function QgentSwarmClient({ locale = 'en' }: { locale?: QuanteLang } = {}) {
+export function QgentSwarmClient({ locale = 'en', navLang = locale }: { locale?: QuanteLang; navLang?: SiteLang } = {}) {
   const { isSignedIn, isLoaded } = useUser()
   const [mode, setMode] = useState<Mode>('review')
   const [url, setUrl] = useState('')
@@ -307,7 +308,7 @@ export function QgentSwarmClient({ locale = 'en' }: { locale?: QuanteLang } = {}
     <div className="ad-q hq qnt-public qp-dark qz qs qg" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       {/* „Hrana“ glass like /qads and the Quante pages (CLAUDE.md §13zu) */}
       <HranaLight />
-      <QuanteTopNav locale={locale} />
+      <QuanteTopNav locale={navLang} />
 
       <main style={{ flex: 1, padding: '0 1.25rem', width: '100%' }}>
         <header className="qz-hero">

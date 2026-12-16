@@ -17,6 +17,7 @@ import { useUser } from '@clerk/nextjs'
 import { ArrowRight, Check, Code2, Download, Globe, Layers, Loader2, RotateCcw, ScanLine, Server, Sparkles } from 'lucide-react'
 import { QuanteTopNav } from '@/components/public/QuanteTopNav'
 import type { QuanteLang } from '@/lib/quante-lang'
+import type { SiteLang } from '@/lib/site-lang'
 import { SiteFooter } from '@/components/SiteFooter'
 import { HranaLight } from '../(site)/_components/HranaLight'
 import { CREDIT_COSTS, HOSTING_ANNUAL_USD, HOSTING_MONTHLY_USD } from '@/lib/config'
@@ -73,7 +74,7 @@ function hostOf(url: string) {
   try { return new URL(url).hostname.replace(/^www\./, '') } catch { return url }
 }
 
-export function QscanClient({ locale = 'en' }: { locale?: QuanteLang } = {}) {
+export function QscanClient({ locale = 'en', navLang = locale }: { locale?: QuanteLang; navLang?: SiteLang } = {}) {
   const { isSignedIn, isLoaded } = useUser()
   const [url, setUrl] = useState('')
   const [rights, setRights] = useState(false)
@@ -355,7 +356,7 @@ export function QscanClient({ locale = 'en' }: { locale?: QuanteLang } = {}) {
     <div className="ad-q hq qnt-public qp-dark qz qs" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       {/* „Hrana“ glass like /qads and the Quante pages (CLAUDE.md §13zu) */}
       <HranaLight />
-      <QuanteTopNav locale={locale} />
+      <QuanteTopNav locale={navLang} />
 
       <main style={{ flex: 1, padding: '0 1.25rem', width: '100%' }}>
         <header className="qz-hero">

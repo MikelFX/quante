@@ -6,6 +6,8 @@
 // shared Quante header on /qads, /qscan, /qgent) read it, so the language holds through sign-up:
 // Clerk's sign-up runs on the same host and leaves the cookie alone. Pure: no I/O.
 
+import { isSiteLang, type SiteLang } from './site-lang'
+
 export type QuanteLang = 'cs' | 'en'
 
 export const LANG_COOKIE = 'q_lang'
@@ -27,6 +29,24 @@ export function pickLang({ query, cookie, acceptLanguage }: { query?: unknown; c
   if (c) return c
   const first = (acceptLanguage ?? '').split(',')[0]?.trim().toLowerCase() ?? ''
   return /^(cs|sk)\b/.test(first) ? 'cs' : 'en'
+}
+
+/** All four languages (lib/site-lang.ts) for the app pages that are translated into all of them:
+ *  /start, the shared Quante header on the tool pages, the consent bar and the announcement bar
+ *  (2026-12-16). Same order as pickLang; the browser's language only ever picks Czech. */
+export function pickSiteLang({ query, cookie, acceptLanguage }: { query?: unknown; cookie?: unknown; acceptLanguage?: string | null }): SiteLang {
+  if (isSiteLang(query)) return query
+  if (isSiteLang(cookie)) return cookie
+  return pickLang({ acceptLanguage })
+}
+
+/** A four-language choice for a page that speaks only Czech and English (German, Russian → English). */
+export const toQuanteLang = (l: SiteLang): QuanteLang => (l === 'cs' ? 'cs' : 'en')
+
+/** The remembered language with German and Russian kept (null when none). */
+export function siteLangFromCookie(cookie: string): SiteLang | null {
+  const m = /(?:^|;\s*)q_lang=(cs|en|de|ru)(?:;|$)/.exec(cookie)
+  return m ? (m[1] as SiteLang) : null
 }
 
 /** The cookie as a `document.cookie` assignment (client side). */

@@ -27,6 +27,7 @@ import '../(site)/site.css'
 import { QuanteHeader } from '../(site)/_components/quante/QuanteHeader'
 import { LangMemo } from '../(site)/_components/quante/LangMemo'
 import type { QuanteLang } from '@/lib/quante-lang'
+import type { SiteLang } from '@/lib/site-lang'
 import { QuanteFooter } from '../(site)/_components/quante/QuanteFooter'
 import { PromoBar } from '../(site)/_components/quante/PromoBar'
 import { HranaLight } from '../(site)/_components/HranaLight'
@@ -145,7 +146,7 @@ const TIKTOKER_DRAFT_KEY = 'qads:tiktoker:v1'
 
 // ─── Component ──────────────────────────────────────────────────────
 
-export function QadsGeneratorClient({ locale = 'en' }: { locale?: QuanteLang } = {}) {
+export function QadsGeneratorClient({ locale = 'en', navLang = locale }: { locale?: QuanteLang; navLang?: SiteLang } = {}) {
   const { isSignedIn, isLoaded } = useUser()
   const cs = locale === 'cs'
   const [form, setForm] = useState<FormState>(DEFAULT_FORM)
@@ -597,10 +598,10 @@ export function QadsGeneratorClient({ locale = 'en' }: { locale?: QuanteLang } =
     <div className="ad hr qz-root" id="top" lang={locale}>
     <div className="ad-q hq qnt-public qp-dark qz qzh" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <HranaLight />
-      <PromoBar locale={locale} initial={isCreditPromoActive()} />
+      <PromoBar locale={navLang} initial={isCreditPromoActive()} />
       {/* the Quante overview's own bar, in the visitor's language (lib/quante-lang.ts) */}
-      <QuanteHeader locale={locale} />
-      <LangMemo lang={locale} />
+      <QuanteHeader locale={navLang} />
+      <LangMemo lang={navLang} />
 
       <main ref={mainRef} style={{ flex: 1, padding: '0 1.25rem', width: '100%' }}>
         {/* The homepage hero (owner 2026-12-09): the presenter of our own Qads ad behind the headline, the
@@ -923,7 +924,7 @@ export function QadsGeneratorClient({ locale = 'en' }: { locale?: QuanteLang } =
       {askShare && <ShareConsent onAnswer={(share) => void startGeneration(share)} onCancel={() => setAskShare(false)} />}
       {shareAsk && <ShareConsent onAnswer={(share) => shareAsk(share)} onCancel={() => shareAsk(null)} />}
 
-      <QuanteFooter locale={locale} />
+      <QuanteFooter locale={navLang} />
     </div>
     </div>
   )

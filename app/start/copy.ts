@@ -1,8 +1,8 @@
-// Words of the onboarding wizard (/start) in Czech and English (owner 2026-12-10: „Z české stránky
+// Words of the onboarding wizard (/start) in Czech, English, German and Russian (2026-12-16) (owner 2026-12-10: „Z české stránky
 // se začíná anglicky“). The ids, routing and limits stay in lib/onboarding/model.ts; only words
 // live here. The language comes from lib/quante-lang.ts (the Quante page the visitor read last).
 import type { AdKind, GoalId, PersonaId } from '@/lib/onboarding/model'
-import type { QuanteLang } from '@/lib/quante-lang'
+import { ruCredits, type SiteLang } from '@/lib/site-lang'
 
 interface StartCopy {
   persona: Record<PersonaId, { label: string; text: string }>
@@ -43,7 +43,7 @@ interface StartCopy {
   untitled: string
 }
 
-export const START_COPY: Record<QuanteLang, StartCopy> = {
+export const START_COPY: Record<SiteLang, StartCopy> = {
   en: {
     persona: {
       business: { label: 'A small business owner', text: 'I sell products or services and want more customers.' },
@@ -177,5 +177,139 @@ export const START_COPY: Record<QuanteLang, StartCopy> = {
     signIn: 'Přihlásit se',
     noStore: 'Zatím tu nemáte žádný obchod. Vraťte se a nejdřív si ho postavte nebo převeďte.',
     untitled: 'Obchod bez názvu',
+  },
+  de: {
+    persona: {
+      business: { label: 'Ich habe ein Unternehmen oder einen Shop', text: 'Ich verkaufe Produkte oder Dienstleistungen und möchte mehr Kunden.' },
+      creator: { label: 'Creator oder Freelancer', text: 'Ich mache Inhalte oder arbeite für eigene Kunden.' },
+      agency: { label: 'Wir sind eine Agentur', text: 'Wir bauen Shops und Werbung für mehrere Marken.' },
+    },
+    goal: {
+      ads: { label: 'Werbung für ein Produkt', text: 'Werbevideos und -fotos, ein KI-Creator, der das Produkt vorstellt, oder ein 30-Tage-Plan.' },
+      scan: { label: 'Meinen Shop umziehen', text: 'Adresse eingeben – Qscan baut aus Produkten, Fotos und Texten einen neuen, besseren Shop.' },
+      new: { label: 'Neuer Onlineshop', text: 'Beschreiben Sie, was Sie verkaufen, und Quante baut den ganzen Shop samt Kasse.' },
+      edit: { label: 'Aussehen des Shops ändern', text: 'Klicken Sie auf einen Text oder Block im Shop und bearbeiten Sie ihn direkt.' },
+      review: { label: 'Shop von der KI prüfen lassen', text: 'Qgent prüft Texte, Produkte und Vertrauenssignale und schlägt Korrekturen vor.' },
+    },
+    kind: {
+      ad: { label: 'Video und Fotos', text: 'Aus einem Produktfoto' },
+      character: { label: 'KI-Creator', text: 'Eine Person, die über das Produkt spricht' },
+      plan: { label: '30-Tage-Plan', text: 'Was wann posten' },
+    },
+    examples: {
+      business: { product: 'Natürliches Gesichtsserum 30 ml', brief: 'Frisch gerösteter Kaffee aus unserer Rösterei in Brünn, auch im Abo und als Geschenkbox.' },
+      creator: { product: 'Handgedrehte Keramiktasse', brief: 'Drucke meiner Reisefotos in A3 und A4, gerollt in einer Röhre verschickt.' },
+      agency: { product: 'Bestseller des Kunden', brief: 'Ein Shop für einen Kunden: Naturkosmetik, 20 Produkte, Deutsch und Englisch.' },
+    },
+    titles: ['Was beschreibt Sie am besten?', 'Was möchten Sie zuerst tun?'],
+    detail: {
+      ads: 'Was soll die Werbung verkaufen?',
+      scan: 'Wo ist Ihr Shop jetzt?',
+      new: 'Was wird Ihr Shop verkaufen?',
+      edit: 'Welchen Shop möchten Sie ändern?',
+      review: 'Welchen Shop soll Qgent prüfen?',
+    },
+    cta: { ads: 'Qads öffnen', adPlan: 'Plan öffnen', adCharacter: 'Character öffnen', scan: 'Shop scannen', new: 'Bauen starten', edit: 'Editor öffnen', review: 'Qgent öffnen', fallback: 'Weiter' },
+    account: (n) => `Zuerst ein kostenloses Konto: Nach Bestätigung der E-Mail erhalten Sie ${n} Credits. `,
+    next: {
+      adPlan: 'Qads liest die Produkte Ihres Shops und schlägt Anzeigen und einen Posting-Kalender vor.',
+      ad: 'Dann fügen Sie ein Produktfoto hinzu und drücken auf „Generate“. Den Preis sehen Sie, bevor etwas ausgegeben wird.',
+      scan: 'Der Scan ist kostenlos. Sie bestätigen, dass der Shop Ihnen gehört, und Qscan liest ihn.',
+      new: 'Quante stellt ein, zwei Fragen zu Ihrer Beschreibung und baut dann den Shop.',
+      edit: 'Der visuelle Editor läuft am Computer. Änderungen bleiben ein Entwurf, bis Sie sie veröffentlichen.',
+      review: 'Die Prüfung startet, wenn Sie sie dort auslösen. Den Preis sehen Sie vorher.',
+    },
+    skipDashboard: 'Zum Dashboard springen',
+    close: 'Schließen',
+    step: (n, of) => `Schritt ${n} von ${of}`,
+    takingYou: (m) => `${m} wird geöffnet…`,
+    creatingAccount: 'Zuerst legen wir Ihr Konto an…',
+    back: 'Zurück',
+    forStore: 'Für einen Shop, den Sie hier schon haben',
+    kindLabel: 'Art der Werbung',
+    planFor: 'Werbeplan für',
+    product: 'Produkt',
+    goodAt: 'Was macht es gut?',
+    optional: 'optional',
+    descPh: 'Für wen, was es kann, der Preis…',
+    storeAddress: 'Shop-Adresse',
+    urlPh: 'ihr-shop.de',
+    urlBad: 'Das sieht nicht wie eine Webadresse aus. Versuchen Sie z. B. ihr-shop.de',
+    platforms: 'Shopify · WooCommerce · Shoptet · jede Website',
+    describe: 'Beschreiben Sie ihn in ein, zwei Sätzen',
+    useExample: 'Beispiel verwenden',
+    yourStores: 'Ihre Shops',
+    createAndGo: 'Konto anlegen und weiter',
+    haveAccount: 'Schon ein Konto?',
+    signIn: 'Anmelden',
+    noStore: 'Sie haben hier noch keinen Shop. Gehen Sie zurück und bauen oder übernehmen Sie zuerst einen.',
+    untitled: 'Shop ohne Namen',
+  },
+  ru: {
+    persona: {
+      business: { label: 'У меня бизнес или интернет-магазин', text: 'Продаю товары или услуги и хочу больше клиентов.' },
+      creator: { label: 'Автор или фрилансер', text: 'Создаю контент или работаю на своих клиентов.' },
+      agency: { label: 'Мы агентство', text: 'Делаем магазины и рекламу для нескольких брендов.' },
+    },
+    goal: {
+      ads: { label: 'Реклама товара', text: 'Рекламные видео и фото, ИИ-автор, который представит товар, или план на 30 дней.' },
+      scan: { label: 'Перенести мой магазин', text: 'Укажите адрес — Qscan соберёт из товаров, фото и текстов новый, лучший магазин.' },
+      new: { label: 'Новый интернет-магазин', text: 'Опишите, что продаёте, и Quante построит весь магазин вместе с оплатой.' },
+      edit: { label: 'Изменить вид магазина', text: 'Нажмите на текст или блок в магазине и правьте его прямо на месте.' },
+      review: { label: 'Проверить магазин с ИИ', text: 'Qgent просмотрит тексты, товары и признаки доверия и предложит исправления.' },
+    },
+    kind: {
+      ad: { label: 'Видео и фото', text: 'Из одного фото товара' },
+      character: { label: 'ИИ-автор', text: 'Персонаж, который рассказывает о товаре' },
+      plan: { label: 'План на 30 дней', text: 'Что и когда публиковать' },
+    },
+    examples: {
+      business: { product: 'Натуральная сыворотка для лица 30 мл', brief: 'Свежеобжаренный кофе из нашей обжарочной в Брно, также по подписке и в подарочных наборах.' },
+      creator: { product: 'Керамическая кружка ручной работы', brief: 'Принты моих фотографий из путешествий, A3 и A4, отправляем свёрнутыми в тубусе.' },
+      agency: { product: 'Хит продаж клиента', brief: 'Магазин для клиента: натуральная косметика, 20 товаров, на русском и английском.' },
+    },
+    titles: ['Что вам ближе всего?', 'С чего хотите начать?'],
+    detail: {
+      ads: 'Что должна продавать реклама?',
+      scan: 'Где сейчас ваш магазин?',
+      new: 'Что будет продавать ваш магазин?',
+      edit: 'Какой магазин хотите изменить?',
+      review: 'Какой магазин проверить Qgent?',
+    },
+    cta: { ads: 'Открыть Qads', adPlan: 'Открыть план', adCharacter: 'Открыть Character', scan: 'Сканировать магазин', new: 'Начать сборку', edit: 'Открыть редактор', review: 'Открыть Qgent', fallback: 'Продолжить' },
+    account: (n) => `Сначала бесплатный аккаунт: после подтверждения почты вы получите ${ruCredits(n)}. `,
+    next: {
+      adPlan: 'Qads прочитает товары вашего магазина и предложит рекламу и календарь публикаций.',
+      ad: 'Затем добавьте одно фото товара и нажмите «Generate». Цену вы увидите до того, как что-то будет потрачено.',
+      scan: 'Скан бесплатный. Вы подтверждаете, что магазин ваш, и Qscan его прочитает.',
+      new: 'Quante задаст один-два вопроса по описанию, а потом построит магазин.',
+      edit: 'Визуальный редактор работает на компьютере. Изменения остаются черновиком, пока вы их не опубликуете.',
+      review: 'Проверка начнётся, когда вы запустите её там. Цену увидите заранее.',
+    },
+    skipDashboard: 'Перейти в панель',
+    close: 'Закрыть',
+    step: (n, of) => `Шаг ${n} из ${of}`,
+    takingYou: (m) => `Открываю ${m}…`,
+    creatingAccount: 'Сначала создадим аккаунт…',
+    back: 'Назад',
+    forStore: 'Для магазина, который уже есть здесь',
+    kindLabel: 'Вид рекламы',
+    planFor: 'План рекламы для',
+    product: 'Товар',
+    goodAt: 'Чем он хорош?',
+    optional: 'необязательно',
+    descPh: 'Для кого, что умеет, цена…',
+    storeAddress: 'Адрес магазина',
+    urlPh: 'vash-magazin.ru',
+    urlBad: 'Это не похоже на веб-адрес. Попробуйте, например, vash-magazin.ru',
+    platforms: 'Shopify · WooCommerce · Shoptet · любой сайт',
+    describe: 'Опишите его одним-двумя предложениями',
+    useExample: 'Взять пример',
+    yourStores: 'Ваши магазины',
+    createAndGo: 'Создать аккаунт и продолжить',
+    haveAccount: 'Уже есть аккаунт?',
+    signIn: 'Войти',
+    noStore: 'У вас здесь ещё нет магазина. Вернитесь и сначала постройте или перенесите его.',
+    untitled: 'Магазин без названия',
   },
 }

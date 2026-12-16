@@ -47,12 +47,30 @@ test('language: query, then the cookie the Quante pages set, then the browser', 
   // The Quante layout remembers its language (every language, lib/site-lang.ts); the cookie is on the cookie page.
   assert.ok(read('app/(site)/(quante)/l/[lang]/quante/layout.tsx').includes('<LangMemo lang={lang}'))
   assert.ok(read('app/(marketing)/cookies/page.tsx').includes('q_lang'))
-  assert.ok(read('app/start/page.tsx').includes('pickLang('))
+  assert.ok(read('app/start/page.tsx').includes('pickSiteLang('))
+  // /start, the tool pages' header, the consent bar and the app's offer bar speak all four (2026-12-16)
+  assert.equal(L.pickSiteLang({ query: 'de', cookie: 'cs' }), 'de')
+  assert.equal(L.pickSiteLang({ cookie: 'ru', acceptLanguage: 'cs' }), 'ru')
+  assert.equal(L.pickSiteLang({ query: 'xx', acceptLanguage: 'cs-CZ' }), 'cs')
+  assert.equal(L.pickSiteLang({ acceptLanguage: 'de-DE' }), 'en')
+  assert.equal(L.toQuanteLang('de'), 'en')
+  assert.equal(L.siteLangFromCookie('a=1; q_lang=ru'), 'ru')
+  for (const f of ['app/qads/page.tsx', 'app/qscan/page.tsx', 'app/qgent/page.tsx']) {
+    const src = read(f)
+    assert.ok(src.includes('pickSiteLang(') && src.includes('toQuanteLang(navLang)') && src.includes('q.lang'), f)
+  }
+  assert.ok(read('components/useToolLang.ts').includes('siteLangFromCookie'))
+  const ann = read('components/AnnouncementBanner.tsx')
+  for (const l of ['cs', 'en', 'de', 'ru']) assert.match(ann, new RegExp(`\\n  ${l}: \\{ credits:`), l)
 })
 
-test('/start: every word in both languages, the same keys, no English left in Czech', () => {
+test('/start: every word in all four languages, the same keys, no English left in Czech', () => {
   const keys = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' && !Array.isArray(v) ? keys(v, `${p}${k}.`) : [`${p}${k}`])).sort()
-  assert.deepEqual(keys(START_COPY.cs), keys(START_COPY.en))
+  for (const l of ['en', 'de', 'ru']) assert.deepEqual(keys(START_COPY.cs), keys(START_COPY[l]), l)
+  assert.match(START_COPY.ru.titles[0], /[а-я]/i)
+  assert.match(START_COPY.ru.account(12), /12 кредитов/)
+  assert.match(START_COPY.de.account(12), /12 Credits/)
+  for (const l of ['de', 'ru']) assert.ok(!/What describes you best|Co vás/i.test(JSON.stringify(START_COPY[l])), l)
   assert.match(START_COPY.cs.titles[0], /[áéíóúůýčďěňřšťž]/i)
   assert.ok(!/What describes you best/i.test(JSON.stringify(START_COPY.cs)))
   const client = read('app/start/StartClient.tsx')
