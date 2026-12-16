@@ -9,6 +9,7 @@ import { buildQgentKnowledge } from '@/content/assetra/qgent'
 import { APP_ORIGIN, SITE_ORIGIN, hostKind } from '@/lib/domains'
 import { AGENT_MODULE_SLUGS as MODULE_SLUGS, AGENT_PRODUCT_SLUGS, agentPageId } from './page-ids'
 import { productBySlug, products, productsIndex } from '@/content/assetra/products'
+import { elSkladStudy } from '@/content/assetra/el-sklad-studie'
 import { AGENT_LINKS, agentCatalog, moduleUrl, RUNTIME_OFF, type AgentRuntime } from './catalog'
 import { agentToolUsd } from './paid-price'
 import { AGENT_SHOPS_PAGE, agentShopsMarkdown } from '@/lib/agent-shops/spec'
@@ -168,8 +169,27 @@ ${k.tour.map((s) => `${s.step}. **${s.title}**: ${s.text}`).join('\n')}
 ## Jak El. Sklad nasadíme
 
 ${k.howWeSetItUp.map((s) => `${s.step}. **${s.title}**: ${s.text}`).join('\n')}
+
+Případová studie: [${elSkladStudy.title}](${SITE_ORIGIN}${elSkladStudy.path}.md)
 ${footer(rt)}`
   return { id: 'el-sklad', title, url: `${SITE_ORIGIN}${k.page}`, md: `${SITE_ORIGIN}${k.page}.md`, markdown: md }
+}
+
+/** El. Sklad case study (content/assetra/el-sklad-studie.ts): only sections with confirmed content. */
+function elSkladStudyPage(rt: AgentRuntime): AgentPage {
+  const s = elSkladStudy
+  const parts = [
+    `# ${s.title}\n\n> ${s.lead}\n\nZákazník: ${s.client.toLowerCase()} (jméno neuvádíme). Produkt: [El. Sklad](${SITE_ORIGIN}/el-sklad.md).`,
+    `## Čísla\n\n${s.metrics.map((m) => `- **${m.value}** ${m.label}`).join('\n')}`,
+    s.problem.text ? `## ${s.problem.title}\n\n${s.problem.text}` : '',
+    `## ${s.built.title}\n\n${s.built.text}`,
+    `## ${s.timeline.title}\n\n${s.timeline.steps.map((t) => `- **${t.hash} ${t.title}**: ${t.text}`).join('\n')}`,
+    s.results.items.length ? `## ${s.results.title}\n\n${s.results.items.map((r) => `- **${r.title}**: před: ${r.before} Teď: ${r.after}`).join('\n')}` : '',
+    s.quote ? `> ${s.quote.text}\n>\n> ${s.quote.who}` : '',
+    `${s.results.note} Poptávka: ${SITE_ORIGIN}/#kontakt.`,
+  ]
+  const md = parts.filter(Boolean).join('\n\n') + '\n' + footer(rt)
+  return { id: 'el-sklad-studie', title: s.title, url: `${SITE_ORIGIN}${s.path}`, md: `${SITE_ORIGIN}${s.path}.md`, markdown: md }
 }
 
 function docThinkPage(rt: AgentRuntime): AgentPage {
@@ -357,6 +377,7 @@ export function agentPage(id: string, rt: AgentRuntime = RUNTIME_OFF, qboxLlms =
   if (id === 'web-eshop') return webPage(rt)
   if (id === 'kapsa') return kapsaPage(rt)
   if (id === 'el-sklad') return elSkladPage(rt)
+  if (id === 'el-sklad-studie') return elSkladStudyPage(rt)
   if (id === 'docthink') return docThinkPage(rt)
   if (id === 'produkty') return productsPage(rt)
   if (id.startsWith('produkt:')) return productPage(id.slice(8), rt)
@@ -371,7 +392,7 @@ export function agentPage(id: string, rt: AgentRuntime = RUNTIME_OFF, qboxLlms =
 
 /** Every page, in reading order. */
 export function agentPages(rt: AgentRuntime = RUNTIME_OFF, qboxLlms = ''): AgentPage[] {
-  const ids = ['agents', 'ai', 'web-eshop', 'kapsa', 'el-sklad', 'docthink', 'produkty', ...AGENT_PRODUCT_SLUGS.map((s) => `produkt:${s}`), 'quante', 'agency', ...MODULE_SLUGS.map((s) => `module:${s}`), 'qbox', 'agent-shops']
+  const ids = ['agents', 'ai', 'web-eshop', 'kapsa', 'el-sklad', 'el-sklad-studie', 'docthink', 'produkty', ...AGENT_PRODUCT_SLUGS.map((s) => `produkt:${s}`), 'quante', 'agency', ...MODULE_SLUGS.map((s) => `module:${s}`), 'qbox', 'agent-shops']
   return ids.map((id) => agentPage(id, rt, qboxLlms)).filter((p): p is AgentPage => !!p)
 }
 

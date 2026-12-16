@@ -21,6 +21,7 @@ const SITE: Entry[] = [
   { path: '/web-eshop', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/kapsa',     priority: 0.6, changeFrequency: 'monthly' },
   { path: '/el-sklad',  priority: 0.6, changeFrequency: 'monthly' },
+  { path: '/el-sklad/pripadova-studie', priority: 0.5, changeFrequency: 'monthly' },
   { path: '/docthink',  priority: 0.6, changeFrequency: 'monthly' },
   { path: '/produkty',  priority: 0.7, changeFrequency: 'monthly' },
   ...landingProducts().map((p) => ({ path: p.path, priority: p.status === 'live' ? 0.6 : 0.4, changeFrequency: 'monthly' as const })),
