@@ -9,6 +9,13 @@ import { supabaseAdmin } from '@/lib/supabase/admin'
 import { requireAdmin } from '@/lib/admin'
 import { CHANGELOG_TAGS, slugify, type ChangelogTag } from '@/lib/changelog'
 
+/** The changelog page and the Quante overview's „What's new“ (its newest three entries, §13zv). */
+function revalidateNews() {
+  revalidatePath('/changelog')
+  revalidatePath('/quante')
+  revalidatePath('/en')
+}
+
 const SELECT = 'id, date, title, description, tags, slug, updated_at, published, deployment_id'
 
 type ValidatedFields = {
@@ -78,7 +85,7 @@ export async function POST(request: Request) {
     }, { status: 500 })
   }
 
-  revalidatePath('/changelog')
+  revalidateNews()
   return NextResponse.json({ ok: true, entry: data })
 }
 
@@ -114,7 +121,7 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: `Update failed: ${error.message}` }, { status: 500 })
   }
 
-  revalidatePath('/changelog')
+  revalidateNews()
   return NextResponse.json({ ok: true, entry: data })
 }
 
@@ -132,6 +139,6 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: `Delete failed: ${error.message}` }, { status: 500 })
   }
 
-  revalidatePath('/changelog')
+  revalidateNews()
   return NextResponse.json({ ok: true })
 }

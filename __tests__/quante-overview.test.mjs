@@ -139,7 +139,7 @@ test('stores: HLÍNA sample next to the generated Axiom and Maison Sève, honest
   for (const id of ['axiom', 'seve']) for (const kind of ['page', 'phone']) {
     assert.ok(existsSync(new URL(`public/quante/stores/${id}-${kind}.webp`, ROOT)), `${id}-${kind}`)
   }
-  assert.ok(!src.includes('mamut'))
+  // since 2026-12-16 (§13zv) Mamut, Kōen and Ardmore & Black join them — tested in quante-stores-news.test.mjs
   // Three different worlds (owner 2026-12-11): light ceramics (the sample the modules walk through),
   // dark tech, luxury perfume — HLÍNA is drawn and labelled a sample, never linked as a store.
   assert.ok(src.includes('<StorePreview id="hlina"') && /id: 'hlina'[^}]*url: null/.test(src))

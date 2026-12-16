@@ -11,6 +11,7 @@ import { BuildRepair } from './BuildRepair'
 import { freeNote, type FreeGoal } from '@/lib/free-credits'
 import { HeroPrompt } from './HeroPrompt'
 import { LiveStores } from './LiveStores'
+import { QuanteNews } from './QuanteNews'
 import { uiCopy } from './ui-copy'
 
 // The Quante overview: quantecode.com/ (Czech) and quantecode.com/en. The hero (a switch for those
@@ -38,7 +39,7 @@ const COPY = {
     qdit: 'Ruční úpravy jsou zdarma, AI na prvku stojí 1 kredit.',
     storesLbl: 'Obchody',
     storesTitle: 'Obchody postavené v Quante',
-    storesSub: 'Tři obchody, tři různé světy. Vzhled, písmo i rozvržení volí Quante podle zadání, ne podle šablony.',
+    storesSub: 'Šest obchodů, šest různých světů: od hraček přes parfémy po whisky. Vzhled, písmo i rozvržení volí Quante podle zadání, ne podle šablony.',
     diyLbl: 'Udělejte si to sami',
     diyTitle: 'Začněte v Quante',
     diyText: (n: number) => `Po registraci máte ${n} kreditů zdarma. Na první e-shop stačí.`,
@@ -64,7 +65,7 @@ const COPY = {
     qdit: 'Editing by hand is free, AI on an element costs 1 credit.',
     storesLbl: 'Stores',
     storesTitle: 'Stores built in Quante',
-    storesSub: 'Three stores, three different worlds. Quante picks the look, type and layout from the brief, not from a template.',
+    storesSub: 'Six stores, six different worlds: from toys to perfume to whisky. Quante picks the look, type and layout from the brief, not from a template.',
     diyLbl: 'Do it yourself',
     diyTitle: 'Start in Quante',
     diyText: (n: number) => `You get ${n} free credits when you sign up. Enough for your first store.`,
@@ -74,7 +75,7 @@ const COPY = {
   },
 }
 
-export function QuanteOverview({ locale = 'cs' }: { locale?: Locale }) {
+export async function QuanteOverview({ locale = 'cs' }: { locale?: Locale }) {
   const c = COPY[locale]
   const t = uiCopy(locale)
   return (
@@ -126,6 +127,8 @@ export function QuanteOverview({ locale = 'cs' }: { locale?: Locale }) {
           <LiveStores locale={locale} />
         </div>
       </InView>
+
+      <QuanteNews locale={locale} num="04" />
 
       <InView className="paths-sec mod-end">
         <div className="w paths">

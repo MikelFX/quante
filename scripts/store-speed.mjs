@@ -14,6 +14,9 @@ import { labFromLighthouse, medianLab } from '../lib/mobile-speed.ts'
 const STORES = {
   axiom: 'https://axiom.stores.quantecode.com',
   seve: 'https://maison-s-ve.stores.quantecode.com',
+  mamut: 'https://mamut.stores.quantecode.com',
+  koen: 'https://k-en.stores.quantecode.com',
+  ardmore: 'https://ardmore-black.stores.quantecode.com',
 }
 const RUNS = Number(process.env.RUNS) || 5
 const dir = mkdtempSync(join(tmpdir(), 'store-speed-'))
@@ -47,7 +50,7 @@ export interface StoreSpeed extends LabSpeed { url: string; runs: number }
 export const STORE_SPEED = {
   measured: '${date}',
   lighthouse: '${version}',
-  stores: ${JSON.stringify(out, null, 2).replace(/\n/g, '\n  ')} as Record<'axiom' | 'seve', StoreSpeed>,
+  stores: ${JSON.stringify(out, null, 2).replace(/\n/g, '\n  ')} as Record<${Object.keys(STORES).map((k) => `'${k}'`).join(' | ')}, StoreSpeed>,
 } as const
 `)
 console.log('written', out)
