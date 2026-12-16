@@ -1072,8 +1072,14 @@
 .ad.hr .cs-teaser .cs-nums { margin: 0; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
 .ad.hr .cs-teaser .cs-num { padding: 0 0 0 16px; border-left: 1px solid var(--line2); }
 .ad.hr .cs-teaser .cs-num dd { font-size: clamp(26px, 2.4vw, 34px); }
+.ad.hr .cs-cta { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: 24px clamp(28px, 4vw, 56px); padding: clamp(24px, 3.4vw, 48px); }
+.ad.hr .cs-cta.glass { --fn: 30px; --fa-g: 5px; --fa-w: 3px; }
+.ad.hr .cs-cta .ctas { margin-top: 22px; }
+.ad.hr .cs-for { margin: 0 0 12px; font: 500 12px/1.45 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--fg3); }
+.ad.hr .cs-checks { margin: 0; }
 @media (max-width: 900px) {
   .ad.hr .cs-teaser { grid-template-columns: minmax(0, 1fr); }
+  .ad.hr .cs-cta { grid-template-columns: minmax(0, 1fr); }
   .ad.hr .cs-teaser .btn { justify-self: start; }
 }
 @media (max-width: 560px) {
