@@ -6,28 +6,58 @@ import type { LabSpeed } from '@/lib/mobile-speed'
 export interface StoreSpeed extends LabSpeed { url: string; runs: number }
 
 export const STORE_SPEED = {
-  measured: '2026-12-11',
+  measured: '2026-12-16',
   lighthouse: '12.8.2',
   stores: {
     "axiom": {
       "url": "https://axiom.stores.quantecode.com",
       "runs": 5,
-      "score": 95,
-      "lcp": 2010,
+      "score": 94,
+      "lcp": 2007,
       "cls": 0,
-      "tbt": 224,
-      "fcp": 878,
-      "si": 1308
+      "tbt": 259,
+      "fcp": 808,
+      "si": 1310
     },
     "seve": {
       "url": "https://maison-s-ve.stores.quantecode.com",
       "runs": 5,
       "score": 96,
-      "lcp": 2153,
+      "lcp": 2147,
       "cls": 0,
-      "tbt": 218,
-      "fcp": 805,
-      "si": 1225
+      "tbt": 178,
+      "fcp": 862,
+      "si": 1197
+    },
+    "mamut": {
+      "url": "https://mamut.stores.quantecode.com",
+      "runs": 5,
+      "score": 96,
+      "lcp": 1984,
+      "cls": 0,
+      "tbt": 200,
+      "fcp": 815,
+      "si": 1235
+    },
+    "koen": {
+      "url": "https://k-en.stores.quantecode.com",
+      "runs": 5,
+      "score": 96,
+      "lcp": 2008,
+      "cls": 0,
+      "tbt": 192,
+      "fcp": 795,
+      "si": 1024
+    },
+    "ardmore": {
+      "url": "https://ardmore-black.stores.quantecode.com",
+      "runs": 5,
+      "score": 97,
+      "lcp": 2055,
+      "cls": 0,
+      "tbt": 150,
+      "fcp": 795,
+      "si": 2170
     }
-  } as Record<'axiom' | 'seve', StoreSpeed>,
+  } as Record<'axiom' | 'seve' | 'mamut' | 'koen' | 'ardmore', StoreSpeed>,
 } as const

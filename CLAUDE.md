@@ -743,6 +743,12 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 - **Part 2 (owner: „Projdi úplně všechny stránky“):** /qscan, /qgent (`.ad-q.hq.qz.qs[.qg]`), /qbox + /qbox/authorize and /agent-shops (`.qb`), /login + /signup and the legal pages + changelog (`app/(marketing)/layout.tsx`, `.qlg` — never `.qm`, assetra.css positions that absolutely) all sit in `.ad.hr` › `.ad-q.hq`, show the Quante pages' header (`QuanteTopNav` in the `q_lang` language) and `HranaLight`; cards are `glass` panes, Hrana blocks at the end of qscan.css / qgent.css / qbox.css. Sign-in (Clerk `appearance` in `QuanteClerk.tsx`) has square corners. No page uses the liquid engine (§13za) any more; it stays in the code. Left as they were on purpose: Plnolet, /supplier-order, /invoice.
 - Tested in `__tests__/hrana-app.test.mjs`.
 
+## 13zv. More stores + news on the Quante overview (2026-12-16)
+
+- Owner: „Ukázat víc showcase obchodů“ + „Novinky jako náhrada za recenze“. Tested in `__tests__/quante-stores-news.test.mjs`.
+- **Stores** (`LiveStores.tsx`): HLÍNA (drawn sample) + our own generated test stores Axiom, Maison Sève, Mamut (`mamut.stores…`), Kōen (`k-en.stores…`) and Ardmore & Black (`ardmore-black.stores…`) in ONE horizontal strip (scroll-snap; arrows on a computer, swipe on a phone; ~2.7 cards visible on a computer so the next one peeks). The glass card with its studio strip and „Otevřít obchod / Postavit podobný“ stays (owner likes that module). Screenshots `public/quante/stores/<id>-page|phone.webp` (desktop 1440 → 720 px wide, ≤ 3400 px of page; phone 390 × 844 → 260 × 562; Ardmore's age gate answered first), each < 60 KB, lazy. `PAGE_H` holds each page shot's height so the hover scroll (`--ls-end`, `scrollShare`) ends at the page's bottom. Every running store has a measured phone speed (`scripts/store-speed.mjs` lists all five). Registry stores still come after ours.
+- **News** (`QuanteNews.tsx`, `lib/quante-news.ts`): section 04 „Novinky“ / „What’s new“ = the three newest published `changelog_entries` (same table as /changelog), first paragraph of each, linking to its anchor on /changelog. Czech words from the optional `title_cs` / `summary_cs` (`supabase/migration-changelog-cs.sql`); without them the English text shows with `lang="en"`. The overview pages revalidate every 600 s and the admin changelog route revalidates `/quante` + `/en`. No database or no entries = no section. Never type an entry into the page.
+
 ## 14. Security & guardrails
 
 - All Claude calls server-side; API key never reaches the client.

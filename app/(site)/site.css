@@ -435,7 +435,16 @@
 [data-motion="off"] .ad .q-hp-form{animation:none}
 
 /* Stores built in Quante (LiveStores.tsx): live ones from the public registry, samples labelled. */
-.ad .q-ls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:clamp(40px,5vw,64px)}
+/* one horizontal strip (owner 2026-12-16): ~2.7 cards on a computer, 1.6 on a tablet, 86 % on a phone; the
+   next card peeks so the strip reads as one to move. Padding keeps the lift on hover clear of the scroll clip. */
+.ad .q-ls{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 32px) / 2.7);gap:16px;margin:12px -12px 0;padding:12px 12px 18px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:12px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.ad .q-ls:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ad .q-ls-card{scroll-snap-align:start}
+.ad .q-ls-nav{display:flex;justify-content:flex-end;gap:8px;margin-top:clamp(28px,4vw,48px)}
+.ad .q-ls-arrow{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line2);border-radius:999px;background:transparent;color:var(--fg);font:600 18px/1 var(--mono);cursor:pointer;transition:background .2s,opacity .2s}
+.ad .q-ls-arrow:hover:not(:disabled){background:color-mix(in srgb,var(--fg) 8%,transparent)}
+.ad .q-ls-arrow:disabled{opacity:.35;cursor:default}
+.ad .q-ls-arrow:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 /* HLÍNA, the drawn sample: its still storefront fills the picture */
 .ad .q-ls-sample{display:grid;place-items:stretch}
 .ad .q-ls-sample .pv.mv-pv{height:100%;border:0}
@@ -443,7 +452,7 @@
 .ad .q-ls-shot{position:relative;display:block;aspect-ratio:16/11;overflow:hidden;border-bottom:1px solid var(--line);background:var(--bg2,var(--bg))}
 .ad .q-ls-shot:focus-visible{outline:2px solid var(--acc);outline-offset:-4px}
 .ad .q-ls-page{display:block;width:100%;height:auto;transform:translateY(0);transition:transform 1.2s cubic-bezier(.4,0,.2,1)}
-@media (hover:hover){.ad .q-ls-shot:hover .q-ls-page,.ad .q-ls-shot:focus-visible .q-ls-page{transform:translateY(-70.9%);transition-duration:7s;transition-timing-function:linear}}
+@media (hover:hover){.ad .q-ls-shot:hover .q-ls-page,.ad .q-ls-shot:focus-visible .q-ls-page{transform:translateY(var(--ls-end,-70.9%));transition-duration:7s;transition-timing-function:linear}}
 .ad .q-ls-phone{position:absolute;right:5%;bottom:-6%;width:24%;height:auto;border-radius:14px;border:3px solid color-mix(in srgb,var(--fg) 85%,transparent);box-shadow:0 18px 40px rgba(0,0,0,.35);transition:transform .5s}
 .ad .q-ls-shot:hover .q-ls-phone{transform:translateY(8%)}
 .ad .q-ls-tag{position:absolute;left:14px;top:14px;z-index:3;padding:7px 11px;border-radius:999px;border:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 82%,transparent);font:700 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg)}
@@ -467,11 +476,11 @@
 @media (hover:none){.ad .q-ls-hint{display:none}}
 @media (prefers-reduced-motion:reduce){.ad .q-ls-page,.ad .q-ls-phone{transition:none!important;transform:none!important}}
 html[data-motion="off"] .ad .q-ls-page,html[data-motion="off"] .ad .q-ls-phone{transition:none!important;transform:none!important}
-@media (max-width:1100px) and (min-width:721px){.ad .q-ls{grid-template-columns:repeat(2,minmax(0,1fr))}.ad .q-ls-card:first-child{grid-column:1/-1}.ad .q-ls-card:first-child .q-ls-shot{aspect-ratio:21/9}}
+@media (max-width:1100px) and (min-width:721px){.ad .q-ls{grid-auto-columns:calc((100% - 16px) / 1.6)}}
 @media (max-width:720px){
   /* phones: the stores in one swipeable row, not three screens of cards */
-  .ad .q-ls{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:86%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;padding-bottom:6px}
-  .ad .q-ls-card{scroll-snap-align:start}
+  .ad .q-ls{grid-auto-columns:86%;scrollbar-width:none}
+  .ad .q-ls-nav{display:none}
   .ad .q-ls-shot{aspect-ratio:4/3}
   .ad .q-ls-body{padding:18px}
 }
@@ -990,3 +999,16 @@ html[data-motion="off"] .ad .q-ls-page,html[data-motion="off"] .ad .q-ls-phone{t
 .ad .pd-card .btn{margin-top:auto}
 .ad .pd-card{display:flex;flex-direction:column;gap:10px}
 .ad .pd-st.dev{color:var(--fg3)}
+
+/* „Co je nového“ on the Quante overview (QuanteNews.tsx): the three newest changelog entries. */
+.ad .q-nw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:clamp(28px,4vw,48px) 0 0;padding:0;list-style:none}
+.ad .q-nw-item{display:flex;flex-direction:column;gap:10px;padding:clamp(20px,2.4vw,28px);border-radius:24px}
+.ad .q-nw-item time{font:600 12px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg2)}
+.ad .q-nw-item h3{margin:0;font-size:clamp(19px,1.6vw,22px);line-height:1.2;font-weight:700}
+.ad .q-nw-item p{margin:0;color:var(--fg2);font-size:15px;line-height:1.5}
+.ad .q-nw-go{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:auto;font-weight:600;color:var(--fg);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
+.ad .q-nw-go span[aria-hidden]{transition:transform .3s}
+.ad .q-nw-go:hover span[aria-hidden]{transform:translateX(4px)}
+.ad .q-nw-go:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+.ad .q-nw-all{margin:18px 0 0}
+@media (max-width:900px){.ad .q-nw{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(86%,380px);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.ad .q-nw-item{padding:18px;scroll-snap-align:start}}

@@ -11,6 +11,9 @@ export const metadata: Metadata = {
   ...quanteShare({ path: '/', title: 'Quante — celý e-shop na jednom místě', description: quanteIntro.sub, alternate: { cs: '/', en: '/en' } }),
 }
 
+// The news section reads the changelog: refresh the page every 10 minutes (and on every admin change).
+export const revalidate = 600
+
 export default function QuantePage() {
   return <QuanteOverview />
 }
