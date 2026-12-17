@@ -4,7 +4,7 @@
 // computeGeneratorCost (via lib/quante-calc.ts), the credit packs, HOSTING_MONTHLY_USD,
 // AGENCY_MONTHLY_USD / AGENCY_ANNUAL_USD and the Agency fair-use caps. Pure: no clock, no I/O.
 // Tested in __tests__/agency-calc.test.mjs.
-import { AGENCY_ANNUAL_USD, AGENCY_FAIR_USE, AGENCY_MONTHLY_USD, CREDIT_COSTS, HOSTING_MONTHLY_USD } from './config.ts'
+import { AGENCY_ANNUAL_USD, AGENCY_FAIR_USE, AGENCY_MONTHLY_USD, CREDIT_COSTS, HOSTING_MONTHLY_USD, PRO_PLAN } from './config.ts'
 import { CREDIT_PACKS, packStandardCredits, type CreditPack } from './credit-packs.ts'
 import { photoCredits, videoCredits, CALC_SECONDS, type VideoQuality } from './quante-calc.ts'
 
@@ -107,6 +107,10 @@ export interface AgencyCalcResult {
   breakEvenFactor: number | null
   /** Agency's daily caps over 30 days that this month would pass */
   overFairUse: ('generations' | 'videoSeconds' | 'photos')[]
+  /** Pro (PRO_PLAN, not for sale yet): its price + the packs and hosting beyond what it includes */
+  pro: { cents: number; extraMix: PackMix; extraHostingCents: number }
+  /** the cheapest of the three ways (ties: credits, then Pro) */
+  best: 'credits' | 'pro' | 'agency'
 }
 
 const cents = (usd: number) => Math.round(usd * 100)
@@ -134,7 +138,15 @@ export function agencyCalc(raw: Partial<MonthInput>, opts: { packs?: CreditPack[
   if (i.stores > AGENCY_FAIR_USE.generationsPerDay * days) overFairUse.push('generations')
   if (i.videos * i.videoSeconds > AGENCY_FAIR_USE.qadsVideoSecondsPerDay * days) overFairUse.push('videoSeconds')
   if (i.photos > AGENCY_FAIR_USE.qadsPhotosPerDay * days) overFairUse.push('photos')
+  const extraMix = cheapestMix(Math.max(0, credits - PRO_PLAN.credits), opts.packs ?? CREDIT_PACKS)
+  const extraHostingCents = Math.max(0, i.hosted - PRO_PLAN.hostedStores) * cents(HOSTING_MONTHLY_USD)
+  const proCents = cents(PRO_PLAN.monthlyUsd) + extraMix.priceCents + extraHostingCents
+  const best = creditsWayCents === 0 || (creditsWayCents <= proCents && creditsWayCents <= agencyMonthlyCents)
+    ? 'credits'
+    : proCents <= agencyMonthlyCents ? 'pro' : 'agency'
   return {
+    pro: { cents: proCents, extraMix, extraHostingCents },
+    best,
     lines: lines.filter((l) => l.count > 0),
     credits,
     mix,

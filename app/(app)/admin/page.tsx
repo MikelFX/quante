@@ -7,6 +7,7 @@ import { StoreUpdatesAdmin } from './StoreUpdatesAdmin'
 import { QboxAdmin } from './QboxAdmin'
 import { SuppliersAdmin } from './SuppliersAdmin'
 import { AuditAdmin } from './AuditAdmin'
+import { ProInterestAdmin } from './ProInterestAdmin'
 import { DomainsAdmin } from './DomainsAdmin'
 
 function formatDate(iso: string | null): string {
@@ -74,6 +75,8 @@ export default async function AdminPage() {
       <DomainsAdmin />
 
       <AuditAdmin />
+
+      <ProInterestAdmin />
 
       <SuppliersAdmin />
 
