@@ -851,6 +851,10 @@
 .ad.hr .ad-q .pz-chip-ok { color: var(--fg); }
 .ad.hr .ad-q [data-pack][data-picked] [data-pack-tag][data-picked-label] { background: var(--fg); border-color: var(--fg); color: var(--bg); box-shadow: none; }
 .ad.hr .ad-q .q-br { border-color: var(--gz-rim); }
+.ad.hr .ad-q .q-cmp { border-color: var(--gz-rim); }
+.ad.hr .ad-q .q-cmp-t [data-q] { background: var(--gz-chip); box-shadow: var(--gz-chip-in), inset 1px 0 0 var(--gz-rim), inset -1px 0 0 var(--gz-rim); }
+.ad.hr .ad-q .q-cmp-t thead th[data-q] { box-shadow: var(--gz-chip-in), inset 1px 0 0 var(--gz-rim), inset -1px 0 0 var(--gz-rim), inset 0 2px 0 var(--fg); }
+.ad.hr .qj-soon { border-radius: 0; }
 /* the offer strip in the light theme: the older stylesheet tints it with --acc, which is dark silver
    here (a grey box with a dark frame) — a light pane like the bar instead */
 [data-theme="light"] .ad.hr .pz-bar-in {
