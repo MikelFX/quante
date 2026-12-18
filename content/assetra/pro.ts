@@ -38,7 +38,7 @@ export type ProChange = { title: string; before: string; after: string }
 
 export type ProPage = {
   slug: string
-  /** A made-up business: the page says so and shows no greeting to a real person. */
+  /** A made-up business: the page says so. */
   sample: boolean
   /** The business's name as it presents itself. */
   company: string
@@ -46,7 +46,6 @@ export type ProPage = {
   oldUrl: string | null
   /** When the old site's screenshot was taken, e.g. „18. 12. 2026“. */
   shotDate: string
-  greeting: string
   intro: string
   /** Pictures in public/pro/<slug>/: pred(.webp|-800.webp), po(…). */
   shots: { before: string; after: string; beforeAlt: string; afterAlt: string }
@@ -60,13 +59,34 @@ export type ProPage = {
 
 export const proPages: ProPage[] = [
   {
+    slug: 'brusirna',
+    sample: true,
+    company: 'Brusírna Ostří',
+    oldUrl: null,
+    shotDate: '18. 12. 2026',
+    intro: 'Takhle vypadá stránka, kterou posíláme firmě se starším webem. Vlevo je web, jak ho dnes vidí zákazník, vpravo náš návrh nového. Návrh je zdarma a k ničemu nezavazuje.',
+    shots: {
+      before: '/pro/brusirna/pred',
+      after: '/pro/brusirna/po',
+      beforeAlt: 'Současný web vymyšlené brusírny: zelené záhlaví, menu z tlačítek vlevo, počítadlo návštěv a ceník broušení „dle dohody“',
+      afterAlt: 'Návrh nového webu téže brusírny: tmavá stránka s nadpisem Broušení nástrojů pro dřevo a kov, tlačítko Objednat broušení a pilový kotouč na fotce',
+    },
+    changes: [
+      { title: 'Mobil', before: 'Pevná šířka 960 px, v telefonu se musí přibližovat', after: 'Stránka se přizpůsobí telefonu i velkému monitoru' },
+      { title: 'Objednávka', before: 'Objednávky jen e-mailem nebo telefonem', after: 'Objednávka podle druhu nástroje, počtu kusů a předání: provozovna, rozvoz, nebo pošta' },
+      { title: 'Rozvoz', before: 'Trasu a den rozvozu se zákazník dozví jen po telefonu', after: 'Rozvoz jednou týdně a termín vyzvednutí hned na úvodu' },
+      { title: 'Aktuálnost', before: 'Poslední aktualita z roku 2014', after: 'Drobné úpravy děláme v rámci správy, stačí napsat' },
+    ],
+    plan: 'Web',
+    message: 'Dobrý den, prohlédl jsem si návrh nového webu. ',
+  },
+  {
     slug: 'ukazka',
     sample: true,
     company: 'Dub. truhlářství',
     oldUrl: null,
     shotDate: '18. 12. 2026',
-    greeting: 'Dobrý den,',
-    intro: 'takhle vypadá stránka, kterou posíláme firmě se starším webem. Vlevo je web, jak ho dnes vidí zákazník, vpravo náš návrh nového. Návrh je zdarma a k ničemu nezavazuje.',
+    intro: 'Takhle vypadá stránka, kterou posíláme firmě se starším webem. Vlevo je web, jak ho dnes vidí zákazník, vpravo náš návrh nového. Návrh je zdarma a k ničemu nezavazuje.',
     shots: {
       before: '/pro/ukazka/pred',
       after: '/pro/ukazka/po',
@@ -81,29 +101,6 @@ export const proPages: ProPage[] = [
     ],
     plan: 'Web',
     message: 'Dobrý den, prohlédl jsem si návrh nového webu. ',
-  },
-  {
-    slug: 'bortex',
-    sample: false,
-    company: 'Bortex',
-    oldUrl: 'bortex.cz',
-    shotDate: '18. 12. 2026',
-    greeting: 'Dobrý den, pane Porupko,',
-    intro: 'prohlédli jsme si web bortex.cz a připravili návrh nového. Vlevo je web, jak ho dnes vidí zákazník na počítači, vpravo náš návrh. Návrh je zdarma a k ničemu nezavazuje.',
-    shots: {
-      before: '/pro/bortex/pred',
-      after: '/pro/bortex/po',
-      beforeAlt: 'Současný web bortex.cz: zelené záhlaví Broušení nástrojů, menu vlevo, uvítací text a video uprostřed, fotky provozovny vpravo',
-      afterAlt: 'Návrh nového webu Bortexu: tmavá stránka s nadpisem Broušení nástrojů pro dřevo a kov, tlačítka Objednat broušení a Zavolat, pilový kotouč na fotce',
-    },
-    changes: [
-      { title: 'Mobil', before: 'Stránka nemá nastavení pro mobil, telefon ukáže zmenšenou verzi pro počítač', after: 'Přizpůsobí se telefonu a číslo jde vytočit jedním klepnutím' },
-      { title: 'Objednávka', before: 'Formulář s jedním polem „Předmět objednávky“', after: 'Objednávka podle druhu nástroje, počtu kusů a předání: provozovna, rozvoz, nebo pošta' },
-      { title: 'Rozvoz', before: 'Trasy rozvozu jsou v textu na stránce Prodej a rozvoz', after: 'Rozvoz jednou týdně po Jižní Moravě, Vysočině a Chrudimsku hned na úvodu' },
-      { title: 'Videa', before: 'Sedm odkazů na videa strojů jako dlouhé adresy', after: 'Videa strojů přímo u služby, kterou ukazují' },
-    ],
-    plan: 'Web',
-    message: 'Dobrý den, prohlédl jsem si návrh nového webu pro Bortex. ',
   },
 ]
 

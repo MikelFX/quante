@@ -66,9 +66,7 @@ export function ProPageView({ page }: { page: ProPage }) {
           <Pill badge={page.sample ? t('Ukázka') : t('Pro vás')}>{page.company}</Pill>
           <SectionTitle as="h1">{tf('Nový web pro {company}', { company: page.company })}</SectionTitle>
           <div className="pro-note rv" style={delay(0.1)}>
-            <p>{p.greeting}</p>
             <p>{p.intro}</p>
-            <p className="pro-sign">Michal Svoboda · AssetraDigital</p>
           </div>
           <div className="pro-stage rv" style={delay(0.2)}>
             {slider(page, page.sample ? t(webRenewal.sampleNote) : tf('Současný web {url}, snímek z {date}', { url: page.oldUrl ?? '', date: page.shotDate }))}
