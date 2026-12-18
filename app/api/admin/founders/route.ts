@@ -1,4 +1,4 @@
-// Admin → Founders (CLAUDE.md §13zy): applications to „Prvních 20 obchodů“.
+// Admin → Founders (CLAUDE.md §13zz): applications to „Prvních 20 obchodů“.
 //
 // GET   /api/admin/founders → { setUp, seats, taken, left, full, perkMonths, applications: [...newest 200] }
 // PATCH /api/admin/founders { id, status?: pending|approved|rejected, name?, text?, url? }

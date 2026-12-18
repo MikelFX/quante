@@ -4,11 +4,11 @@
 import { dict, tr, trf, tx } from '@/lib/web-i18n'
 import { webLang } from '@/lib/web-lang'
 import type { SiteLang } from '@/lib/site-lang'
-import { ROWS_AGENTS, ROWS_AI, ROWS_DATA_LABELS, ROWS_DOCTHINK, ROWS_EL_SKLAD, ROWS_KAPSA, ROWS_LEGAL, ROWS_PRODUCTS, ROWS_SITE } from './content'
+import { ROWS_AGENTS, ROWS_AI, ROWS_DATA_LABELS, ROWS_DOCTHINK, ROWS_EL_SKLAD, ROWS_KAPSA, ROWS_LEGAL, ROWS_PRO, ROWS_PRODUCTS, ROWS_SITE } from './content'
 import { ROWS_UI } from './ui'
 import { ROWS_CLIENT } from './client-rows'
 
-export const WEB_DICT = dict(ROWS_AI, ROWS_SITE, ROWS_PRODUCTS, ROWS_KAPSA, ROWS_EL_SKLAD, ROWS_DOCTHINK, ROWS_AGENTS, ROWS_DATA_LABELS, ROWS_LEGAL, ROWS_UI, ROWS_CLIENT)
+export const WEB_DICT = dict(ROWS_AI, ROWS_SITE, ROWS_PRODUCTS, ROWS_KAPSA, ROWS_EL_SKLAD, ROWS_DOCTHINK, ROWS_AGENTS, ROWS_DATA_LABELS, ROWS_LEGAL, ROWS_PRO, ROWS_UI, ROWS_CLIENT)
 
 /** Content (an object, array or text) in the language being rendered. */
 export const L = <T,>(value: T, lang: SiteLang = webLang()): T => tx(WEB_DICT, lang, value)

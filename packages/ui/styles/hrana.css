@@ -1134,6 +1134,66 @@
   .ad.hr .q-ls-measure .btn.q-ls-measure-go { justify-content: center; }
 }
 
+/* „Nový web místo zastaralého“ (owner 2026-12-18, app/(site)/_components/pro): the homepage card under
+   the six AI services, the before / after slider and the personal page /pro/<firma>. */
+.ad.hr .rw { margin-top: clamp(28px, 4vw, 56px); scroll-margin-top: 110px; }
+.ad.hr .rw-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 26px clamp(26px, 4vw, 56px); align-items: center; padding: clamp(22px, 3.4vw, 44px); }
+.ad.hr .rw-card.glass { --fn: 30px; --fa-g: 5px; --fa-w: 3px; }
+.ad.hr .rw-k { font: 500 12px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--goText); }
+.ad.hr .rw-txt h3 { margin: 8px 0 12px; font: 750 clamp(26px, 2.8vw, 40px)/1.12 var(--disp); letter-spacing: -.015em; color: var(--fg); }
+.ad.hr .rw-txt > p { margin: 0 0 16px; font-size: 16px; line-height: 1.6; color: var(--fg2); max-width: 52ch; }
+.ad.hr .rw-checks { margin: 0 0 18px; }
+.ad.hr .rw-card .ctas { margin-top: 20px; }
+.ad.hr .rw-price { display: grid; gap: 4px; padding: 14px 0 0; border-top: 1px solid var(--line2); }
+.ad.hr .rw-price p { margin: 0; }
+.ad.hr .rw-up { font: 500 13px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--fg3); }
+.ad.hr .rw-up b { color: var(--goText); font-weight: 700; }
+.ad.hr .rw-mo { display: flex; align-items: baseline; gap: 8px; color: var(--fg2); font-size: 15px; }
+.ad.hr .rw-mo b { font: 750 clamp(34px, 3.4vw, 46px)/1 var(--disp); letter-spacing: -.02em; color: var(--fg); font-variant-numeric: tabular-nums; }
+.ad.hr .rw-inc, .ad.hr .rw-once { font-size: 13.5px; line-height: 1.5; color: var(--fg2); }
+.ad.hr .rw-once { color: var(--fg3); }
+
+/* The slider: the proposal underneath, today's site on top cut at --ba by a clip-path (no layout work
+   while dragging); a transparent range input on top does the dragging, the keyboard and screen readers. */
+.ad.hr .ba { margin: 0; padding: 10px; }
+.ad.hr .ba.glass { --fn: 18px; --fa-g: 4px; --fa-w: 2px; }
+.ad.hr .ba-frame { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--gz-opaque); user-select: none; -webkit-user-select: none; }
+.ad.hr .ba-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.ad.hr .ba-before { clip-path: inset(0 calc(100% - var(--ba, 50%)) 0 0); }
+.ad.hr .ba-line { position: absolute; top: 0; bottom: 0; left: var(--ba, 50%); width: 2px; margin-left: -1px; background: var(--fg); box-shadow: 0 0 0 1px var(--gz-opaque); pointer-events: none; }
+.ad.hr .ba-line i {
+  position: absolute; top: 50%; left: 50%; width: 42px; height: 42px; transform: translate(-50%, -50%);
+  background: var(--gz-opaque); border: 2px solid var(--fg); box-shadow: var(--gz-shadow);
+}
+.ad.hr .ba-line i::before, .ad.hr .ba-line i::after { content: ''; position: absolute; top: 50%; width: 0; height: 0; margin-top: -6px; border: 6px solid transparent; }
+.ad.hr .ba-line i::before { left: 4px; border-right-color: var(--fg); }
+.ad.hr .ba-line i::after { right: 4px; border-left-color: var(--fg); }
+.ad.hr .ba-frame:has(.ba-range:focus-visible) .ba-line i { outline: 2px solid var(--go); outline-offset: 3px; }
+.ad.hr .ba-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; -webkit-appearance: none; appearance: none; }
+.ad.hr .ba-tag { position: absolute; top: 10px; padding: 5px 9px; font: 600 11px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; background: var(--gz-opaque); color: var(--fg); pointer-events: none; }
+.ad.hr .ba-tag-b { left: 10px; }
+.ad.hr .ba-tag-a { right: 10px; color: var(--goText); }
+.ad.hr .ba-cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding: 10px 4px 2px; font: 500 12px/1.45 var(--mono); color: var(--fg3); }
+.ad.hr .ba-note { color: var(--fg2); }
+
+.ad.hr .pro-top .pill { margin-bottom: 18px; }
+.ad.hr .pro-note { max-width: 66ch; margin: 18px 0 26px; font-size: 17px; line-height: 1.6; color: var(--fg2); }
+.ad.hr .pro-note p { margin: 0 0 8px; }
+.ad.hr .pro-sign { margin-top: 12px !important; font: 500 13px/1.4 var(--mono); letter-spacing: .04em; color: var(--fg3); }
+.ad.hr .pro-stage { max-width: 1040px; }
+.ad.hr .pro-top .ctas { margin-top: 26px; }
+.ad.hr .pro-offer .rw-price { border-top: 0; padding: 0; }
+.ad.hr .pro-changes { margin-top: clamp(22px, 3vw, 36px); }
+
+@media (max-width: 900px) {
+  .ad.hr .rw-card { grid-template-columns: minmax(0, 1fr); }
+  .ad.hr .rw-vis { order: -1; }
+}
+@media (max-width: 760px) {
+  .ad.hr .rw-card { padding: 16px; }
+  .ad.hr .ba { padding: 6px; }
+  .ad.hr .rw-card .ctas .btn, .ad.hr .pro-top .ctas .btn, .ad.hr .pro-offer .ctas .btn { width: 100%; justify-content: center; }
+
 /* „Prvních 20 obchodů“ — the founders' program under the stores (owner 2026-12-18, §13zx): one plain
    glass pane, the seats left as 20 square pixels (taken = filled, free = an outline), one neutral
    action (the measure form above keeps the section's green). Founder cards in the strip carry the

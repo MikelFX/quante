@@ -1,4 +1,4 @@
-// Founders' program (owner 2026-12-18, CLAUDE.md §13zy): the first stores built in Quante become its
+// Founders' program (owner 2026-12-18, CLAUDE.md §13zz): the first stores built in Quante become its
 // first real references. A merchant with a live store applies on /founders, the operator approves in
 // Admin, and the approved stores show on the overview next to our own test stores, with a counter of
 // the seats still free. Pure rules only (client-safe): no imports, tested in __tests__/founders.test.mjs.

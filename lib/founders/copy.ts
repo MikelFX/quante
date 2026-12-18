@@ -1,4 +1,4 @@
-// Words of the founders' program (CLAUDE.md §13zy) in the four site languages. Numbers (seats, the
+// Words of the founders' program (CLAUDE.md §13zz) in the four site languages. Numbers (seats, the
 // perk) are never typed here: they come from lib/founders/model.ts FOUNDERS and the database.
 import { ruPlural, type SiteLang } from '@/lib/site-lang'
 

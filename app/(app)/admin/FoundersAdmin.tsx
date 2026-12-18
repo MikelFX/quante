@@ -1,6 +1,6 @@
 'use client'
 
-// Admin → Founders (/api/admin/founders, CLAUDE.md §13zy): applications to „Prvních 20 obchodů“.
+// Admin → Founders (/api/admin/founders, CLAUDE.md §13zz): applications to „Prvních 20 obchodů“.
 // Approve = the store shows on the quantecode.com overview as a real reference, the seat counter
 // drops by one and the perk (FOUNDERS.perkMonths of free hosting, lib/founders/perk.ts) is granted once. Reject / back to pending take it
 // off the overview again. Name and sentence can be tidied before approving.

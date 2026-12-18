@@ -18,6 +18,7 @@ import { IdeasCalc } from './IdeasCalc'
 import { PackageCta } from './PackageCta'
 import { SimilarCta } from '../products/SimilarCta'
 import { productBySlug } from '@/content/assetra/products'
+import { RenewalCard } from '../pro/sections'
 
 /** The homepage's content in the language being rendered (content/assetra/i18n). */
 const c = () => L({ cta: CTA, ...AI, kapsa: KAPSA, elSklad: EL_SKLAD, docThink: DOCTHINK })
@@ -85,6 +86,8 @@ export function AiServices() {
           </InView>
         ))}
       </div>
+      {/* „Nový web místo zastaralého“ (owner 2026-12-18): web & e-shop for businesses with an outdated site */}
+      <RenewalCard />
     </InView>
   )
 }

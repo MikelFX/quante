@@ -1,6 +1,6 @@
 'use client'
 
-// /founders (CLAUDE.md §13zy). Public: what a founder gets, the terms and the real seats left (GET
+// /founders (CLAUDE.md §13zz). Public: what a founder gets, the terms and the real seats left (GET
 // /api/founders). Signed in: apply with one of your stores that is live on Q-LIVE (a sentence for the
 // homepage + the consent to be shown), see the state, leave the program. Nothing here spends credits.
 

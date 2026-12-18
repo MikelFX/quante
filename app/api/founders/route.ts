@@ -1,4 +1,4 @@
-// Founders' program „Prvních 20 obchodů“ (CLAUDE.md §13zy), the merchant's side. Free; nothing here
+// Founders' program „Prvních 20 obchodů“ (CLAUDE.md §13zz), the merchant's side. Free; nothing here
 // charges, grants or e-mails anything — the perk is granted only when the operator approves
 // (/api/admin/founders).
 //

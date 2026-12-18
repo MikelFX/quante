@@ -24,6 +24,8 @@ export const SITE_PATHS = [
   '/produkty',
   '/produkty/:path*',
   '/agents',
+  // personal pages for businesses we write to (content/assetra/pro.ts): noindex, linked from no menu
+  '/pro/:path*',
   '/obchodni-podminky',
   '/ochrana-osobnich-udaju',
   '/vzorova-smlouva',

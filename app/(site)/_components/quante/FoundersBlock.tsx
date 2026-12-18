@@ -3,7 +3,7 @@ import { appHref } from '@/lib/domains'
 import { FOUNDER_COPY } from '@/lib/founders/copy'
 import type { FounderOverview } from '@/lib/founders/store'
 
-// „Prvních 20 obchodů“ (owner 2026-12-18, CLAUDE.md §13zy): the honest „no reviews yet“ turned into the
+// „Prvních 20 obchodů“ (owner 2026-12-18, CLAUDE.md §13zz): the honest „no reviews yet“ turned into the
 // founders' program. One glass pane under the stores: what it is, the seats left as 20 squares (taken =
 // filled), the one action. The numbers come from the database (loadFounderOverview), never typed;
 // without the migration the pane is not rendered at all.
