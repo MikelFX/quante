@@ -244,6 +244,20 @@
 .ad .pr-jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
 .ad .pr-jump a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line2);font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg2);text-decoration:none;transition:color .2s,border-color .2s}
 .ad .pr-jump a:hover{color:var(--accText);border-color:var(--acc)}
+/* Products in two groups (owner 2026-12-18): „Hotové“ first, „Ve vývoji“ with dashed, quieter chips */
+.ad .pr-groups{display:grid;gap:22px;margin-top:28px}
+.ad .pr-grp .pr-jump{margin-top:10px}
+.ad .pr-grp-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:0;font:500 12px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg3)}
+.ad .pr-grp-h b{font-weight:600;color:var(--fg)}
+.ad .pr-grp-h span{letter-spacing:.06em;text-transform:none;font-family:inherit}
+.ad .pr-grp-dev .pr-grp-h b,.ad .pd-group-dev .pr-grp-h b{color:var(--fg2)}
+.ad .pr-jump-dev a{border-style:dashed;color:var(--fg3)}
+.ad .pr-dev-head{padding-bottom:0}
+.ad .pr-dev-head .pr-grp-h{border-top:1px dashed var(--line2);padding-top:28px}
+.ad .pr-dev-note{max-width:60ch;margin:10px 0 0;color:var(--fg2)}
+.ad .pd-group{margin-top:44px}
+.ad .pd-group .pd-grid{margin-top:16px}
+.ad .pd-dev h3{color:var(--fg2)}
 .ad .br-grid.rev .br-txt{order:2}
 .ad .pr-stage{position:relative;display:grid;place-items:center;min-height:clamp(380px,38vw,560px);padding:24px 0}
 .ad .pr-stage .glow{width:80%;aspect-ratio:1;left:10%;top:0;background:radial-gradient(circle,color-mix(in srgb,var(--acc) 50%,transparent),color-mix(in srgb,var(--acc2) 26%,transparent) 45%,transparent 70%)}

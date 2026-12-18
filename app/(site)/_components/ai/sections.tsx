@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import {
   BinaryStrip, Button, Card, CharHeading, CheckList, InView, ParticleZone, Pill, SectionLabel, SectionTitle, SlotNumber, Sub, Tapes,
   Timeline, cx, delay,
@@ -17,7 +17,7 @@ import { Object3D } from './Object3D'
 import { IdeasCalc } from './IdeasCalc'
 import { PackageCta } from './PackageCta'
 import { SimilarCta } from '../products/SimilarCta'
-import { productBySlug } from '@/content/assetra/products'
+import { groupProducts, productBySlug, productGroups, type ProductSlug } from '@/content/assetra/products'
 
 /** The homepage's content in the language being rendered (content/assetra/i18n). */
 const c = () => L({ cta: CTA, ...AI, kapsa: KAPSA, elSklad: EL_SKLAD, docThink: DOCTHINK })
@@ -167,10 +167,23 @@ export function AiIdeas() {
 }
 
 /** Our own products: a short header, then one showcase section per product (Branka-style).
- *  Kapsa's showcase links on to its own page (/kapsa). */
+ *  Split in two groups (owner 2026-12-18): „Hotové“ (live, ready to try) first, then „Ve vývoji“ under
+ *  its own small heading. The group of each product comes from its `status` (products.ts), never typed
+ *  here: Kapsa moves up by itself once kapsa.status is 'live'. */
 export function AiBuilt() {
   const { aiBuilt, kapsa, elSklad, docThink, aiBranka } = c()
   const [quante, qgent, qads] = aiBuilt.items
+  const groups = L(productGroups)
+  const showcase: { id: string; slug: ProductSlug; title: string; node: ReactNode }[] = [
+    { id: 'quante', slug: 'quantecode', title: quante.title, node: <Product key="quante" item={quante} className="ad-q"><QuanteStage /><QuanteSteps /></Product> },
+    { id: 'qgent', slug: 'qgent', title: qgent.title, node: <Product key="qgent" item={qgent} reverse><QgentStage /></Product> },
+    { id: 'qads', slug: 'qads', title: qads.title, node: <Product key="qads" item={qads} className="ad-q"><QadsStage /></Product> },
+    { id: 'kapsa', slug: 'kapsa', title: kapsa.name, node: <AiKapsa key="kapsa" /> },
+    { id: 'el-sklad', slug: 'el-sklad', title: elSklad.name, node: <AiElSklad key="el-sklad" /> },
+    { id: 'docthink', slug: 'docthink', title: docThink.name, node: <AiDocThink key="docthink" /> },
+    { id: 'branka', slug: 'branka', title: aiBranka.title, node: <AiBranka key="branka" /> },
+  ]
+  const grouped = groupProducts(showcase.map((s) => ({ ...s, status: productBySlug(s.slug)!.status })))
   return (
     <>
       <InView className="sec pr-head" id="postaveno">
@@ -178,27 +191,31 @@ export function AiBuilt() {
           <SectionLabel num="05">{aiBuilt.label}</SectionLabel>
           <SectionTitle>{aiBuilt.title}</SectionTitle>
           <Sub>{aiBuilt.sub}</Sub>
-          <nav className="pr-jump rv" aria-label={t('Naše produkty')}>
-            {[...aiBuilt.items, { id: 'kapsa', title: kapsa.name }, { id: 'el-sklad', title: elSklad.name }, { id: 'docthink', title: docThink.name }, { id: 'branka', title: aiBranka.title }].map((p) => (
-              <a key={p.id} href={'#' + p.id}>{p.title}</a>
+          <div className="pr-groups rv">
+            {grouped.map(({ group, items }) => (
+              <div key={group} className={cx('pr-grp', group === 'dev' && 'pr-grp-dev')}>
+                <p className="pr-grp-h"><b>{groups[group].title}</b>{group === 'live' && <span>{groups.live.note}</span>}</p>
+                <nav className={cx('pr-jump', group === 'dev' && 'pr-jump-dev')} aria-label={groups[group].title}>
+                  {items.map((p) => <a key={p.id} href={'#' + p.id}>{p.title}</a>)}
+                </nav>
+              </div>
             ))}
-          </nav>
+          </div>
         </div>
       </InView>
-      <Product item={quante} className="ad-q">
-        <QuanteStage />
-        <QuanteSteps />
-      </Product>
-      <Product item={qgent} reverse>
-        <QgentStage />
-      </Product>
-      <Product item={qads} className="ad-q">
-        <QadsStage />
-      </Product>
-      <AiKapsa />
-      <AiElSklad />
-      <AiDocThink />
-      <AiBranka />
+      {grouped.map(({ group, items }) => (
+        <Fragment key={group}>
+          {group === 'dev' && (
+            <InView className="sec pr-head pr-dev-head" id="ve-vyvoji">
+              <div className="w">
+                <p className="pr-grp-h rv"><b>{groups.dev.title}</b></p>
+                <p className="pr-dev-note rv">{groups.dev.note}</p>
+              </div>
+            </InView>
+          )}
+          {items.map((p) => p.node)}
+        </Fragment>
+      ))}
     </>
   )
 }
