@@ -1,5 +1,5 @@
 // What a machine reader (AI search, crawlers, reader modes) gets from both websites (owner 2026-12-18,
-// CLAUDE.md §13zx): a price is its value once — not „9,990123456789…“ —, decorative copies of a
+// CLAUDE.md §13zy): a price is its value once — not „9,990123456789…“ —, decorative copies of a
 // marquee are not page text, hidden decorative strips are not rendered at all, sample pictures and
 // store screenshots carry alt texts, and og:locale follows the picked language.
 import { test } from 'node:test'
