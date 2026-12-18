@@ -1,8 +1,8 @@
 'use client'
-import { useId, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { quanteApp, type Locale } from '@/content/assetra/modules'
 import { approxCzk, usd, usdEn } from '@/content/assetra/quante-pricing'
-import { AGENCY_FAIR_USE, AGENCY_MONTHLY_USD, HOSTING_MONTHLY_USD } from '@/lib/config'
+import { AGENCY_FAIR_USE, AGENCY_MONTHLY_USD, HOSTING_MONTHLY_USD, PRO_PLAN } from '@/lib/config'
 import { MONTH_LIMITS, MONTH_PRESETS, agencyCalc, breakEvenUnits, cleanMonth, type MonthInput } from '@/lib/agency-calc'
 import { CALC_SECONDS } from '@/lib/quante-calc'
 import { NUMBER_LOCALE, ruPlural } from '@/lib/site-lang'
@@ -18,6 +18,14 @@ const plural = (n: number, one: string, few: string, many: string) => (n === 1 ?
 
 const COPY = {
   cs: {
+    proWay: 'Pro',
+    proSoon: 'připravujeme',
+    proIncl: (cr: string, h: number) => `${cr} a hosting ${h} obchodů měsíčně v ceně`,
+    proExtra: 'navíc',
+    proWin: (d: string) => `Nejvýhodnější by pro vás byl Pro: ušetříte ${d} USD měsíčně proti další nejlevnější možnosti.`,
+    proNote: 'Pro zatím nejde koupit. Kliknutím nám jen dáte vědět, že by se vám hodil. Nic neplatíte a nic nevyplňujete.',
+    proCta: 'Mám zájem o Pro',
+    proThanks: 'Díky, zájem jsme si zapsali. Než Pro spustíme, kupte si klidně kredity.',
     title: 'Kdy se vyplatí Agency?',
     sub: 'Zadejte, kolik toho za měsíc uděláte. Spočítáme cenu s kredity a hostingem a porovnáme ji s Agency.',
     presets: { freelancer: 'Freelancer', studio: 'Malé studio', agency: 'Agentura' },
@@ -65,6 +73,14 @@ const COPY = {
     approx: (u: number) => ` ≈ ${approxCzk(u)}`,
   },
   en: {
+    proWay: 'Pro',
+    proSoon: 'coming soon',
+    proIncl: (cr: string, h: number) => `${cr} and hosting for ${h} stores a month included`,
+    proExtra: 'extra',
+    proWin: (d: string) => `Pro would suit you best: it saves ${d} USD a month against the next cheapest way.`,
+    proNote: "Pro isn't for sale yet. Clicking only tells us you'd use it. You pay nothing and fill in nothing.",
+    proCta: "I'm interested in Pro",
+    proThanks: "Thanks, we've noted your interest. Until Pro launches, credits work just fine.",
     title: 'When does Agency pay off?',
     sub: 'Enter how much you do in a month. We price it with credits and hosting and compare it with Agency.',
     presets: { freelancer: 'Freelancer', studio: 'Small studio', agency: 'Agency' },
@@ -112,6 +128,14 @@ const COPY = {
     approx: () => '',
   },
   de: {
+    proWay: 'Pro',
+    proSoon: 'in Vorbereitung',
+    proIncl: (cr: string, h: number) => `${cr} und Hosting für ${h} Shops pro Monat inklusive`,
+    proExtra: 'zusätzlich',
+    proWin: (d: string) => `Am günstigsten wäre für Sie Pro: ${d} USD pro Monat weniger als der nächstgünstige Weg.`,
+    proNote: 'Pro ist noch nicht erhältlich. Mit dem Klick sagen Sie uns nur, dass Sie es nutzen würden. Sie zahlen nichts und füllen nichts aus.',
+    proCta: 'Ich interessiere mich für Pro',
+    proThanks: 'Danke, wir haben Ihr Interesse notiert. Bis Pro startet, können Sie Credits kaufen.',
     title: 'Wann lohnt sich Agency?',
     sub: 'Geben Sie ein, wie viel Sie im Monat machen. Wir rechnen es mit Credits und Hosting und vergleichen es mit Agency.',
     presets: { freelancer: 'Freelancer', studio: 'Kleines Studio', agency: 'Agentur' },
@@ -159,6 +183,14 @@ const COPY = {
     approx: () => '',
   },
   ru: {
+    proWay: 'Pro',
+    proSoon: 'скоро',
+    proIncl: (cr: string, h: number) => `${cr} и хостинг ${h} магазинов в месяц включены`,
+    proExtra: 'дополнительно',
+    proWin: (d: string) => `Вам больше всего подошёл бы Pro: на ${d} USD в месяц дешевле следующего варианта.`,
+    proNote: 'Pro пока нельзя купить. Нажав кнопку, вы просто сообщите нам, что он вам нужен. Вы ничего не платите и ничего не заполняете.',
+    proCta: 'Мне интересен Pro',
+    proThanks: 'Спасибо, мы учли ваш интерес. Пока Pro не запущен, можно купить кредиты.',
     title: 'Когда выгоден Agency?',
     sub: 'Укажите, сколько работы у вас в месяц. Мы посчитаем цену с кредитами и хостингом и сравним её с Agency.',
     presets: { freelancer: 'Фрилансер', studio: 'Небольшая студия', agency: 'Агентство' },
@@ -221,7 +253,24 @@ export function AgencyCalc({ locale = 'cs' }: { locale?: Locale }) {
     setPreset(null)
     setInput((v) => cleanMonth({ ...v, ...patch }))
   }
-  const max = Math.max(r.creditsWayCents, r.agencyMonthlyCents, 1)
+  const max = Math.max(r.creditsWayCents, r.pro.cents, r.agencyMonthlyCents, 1)
+  // Pro interest test (owner 2026-12-17): once per page when Pro first comes out cheapest, and the click.
+  const [proSent, setProSent] = useState(false)
+  const viewSent = useRef(false)
+  const sendInterest = (event: 'view' | 'click') =>
+    fetch('/api/pricing/interest', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plan: 'pro', event, locale, credits: r.credits, hosted: input.hosted }),
+      keepalive: true,
+    }).catch(() => {})
+  useEffect(() => {
+    if (r.best !== 'pro' || viewSent.current) return
+    viewSent.current = true
+    void sendInterest('view')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [r.best])
+  const others = Math.min(r.creditsWayCents, r.agencyMonthlyCents)
   const empty = r.creditsWayCents === 0
   const factor = r.breakEvenFactor
   const factorText = factor == null ? '' : factor >= 10 ? String(Math.round(factor)) : factor.toFixed(1).replace('.', locale === 'en' ? '.' : ',')
@@ -289,7 +338,7 @@ export function AgencyCalc({ locale = 'cs' }: { locale?: Locale }) {
           <p className="ac-verdict">{c.nothing}</p>
         ) : (
           <>
-            <div className={r.cheaper === 'credits' ? 'ac-bar ac-win' : 'ac-bar'}>
+            <div className={r.best === 'credits' ? 'ac-bar ac-win' : 'ac-bar'}>
               <div className="ac-bar-h">
                 <span>{c.creditsWay}</span>
                 <b>{money(r.creditsWayCents)} USD<small>{c.approx(r.creditsWayCents / 100)}</small></b>
@@ -301,7 +350,19 @@ export function AgencyCalc({ locale = 'cs' }: { locale?: Locale }) {
                 {r.hostingCents > 0 && <>{c.hosting(input.hosted)} ({money(r.hostingCents)} USD)</>}
               </p>
             </div>
-            <div className={r.cheaper === 'agency' ? 'ac-bar ac-win' : 'ac-bar'}>
+            <div className={r.best === 'pro' ? 'ac-bar ac-pro ac-win' : 'ac-bar ac-pro'}>
+              <div className="ac-bar-h">
+                <span>{c.proWay} <em className="ac-soon">{c.proSoon}</em></span>
+                <b>{money(r.pro.cents)} USD<small>{c.approx(r.pro.cents / 100)}</small></b>
+              </div>
+              <div className="ac-track"><i style={{ width: `${(r.pro.cents / max) * 100}%` }} /></div>
+              <p className="ac-detail">
+                {money(PRO_PLAN.monthlyUsd * 100)} USD · {c.proIncl(c.credits(PRO_PLAN.credits), PRO_PLAN.hostedStores)}
+                {r.pro.extraMix.priceCents > 0 && <> + {c.proExtra} {r.pro.extraMix.items.map((m) => `${m.count}× ${m.label}`).join(' + ')} ({money(r.pro.extraMix.priceCents)} USD)</>}
+                {r.pro.extraHostingCents > 0 && <> + {c.hosting(input.hosted - PRO_PLAN.hostedStores)} ({money(r.pro.extraHostingCents)} USD)</>}
+              </p>
+            </div>
+            <div className={r.best === 'agency' ? 'ac-bar ac-win' : 'ac-bar'}>
               <div className="ac-bar-h">
                 <span>{c.agencyWay}</span>
                 <b>{money(r.agencyMonthlyCents)} USD<small>{c.approx(r.agencyMonthlyCents / 100)}</small></b>
@@ -310,16 +371,28 @@ export function AgencyCalc({ locale = 'cs' }: { locale?: Locale }) {
               <p className="ac-detail">{c.agencyIncl} · {c.yearly(money(r.agencyYearlyMonthCents))}</p>
             </div>
 
+            {r.best === 'pro' ? (
+              <div className="ac-proask">
+                <p className="ac-verdict"><strong>{c.proWin(money(others - r.pro.cents))}</strong></p>
+                {proSent ? (
+                  <p className="ac-thanks" role="status">{c.proThanks}</p>
+                ) : (
+                  <button type="button" className="ac-interest" onClick={() => { setProSent(true); void sendInterest('click') }}>{c.proCta}</button>
+                )}
+                <p className="ac-fine">{c.proNote}</p>
+              </div>
+            ) : (
             <p className="ac-verdict">
               <strong>
                 {r.cheaper === 'credits' ? c.creditsWin(money(-r.agencySavesCents)) : r.cheaper === 'agency' ? c.agencyWin(money(r.agencySavesCents)) : c.equal}
               </strong>{' '}
               {r.cheaper === 'credits' ? c.factor(factorText) : c.factorAgency}
             </p>
+            )}
             {r.overFairUse.length > 0 && (
               <p className="ac-fair">{c.fair(r.overFairUse.map((k) => c.fairWhat[k]).join(', '))}</p>
             )}
-            {r.cheaper === 'credits' && <a className="ac-go" href={quanteApp.billing}>{c.buyCredits} →</a>}
+            {r.best !== 'agency' && <a className="ac-go" href={quanteApp.billing}>{c.buyCredits} →</a>}
           </>
         )}
         <div className="ac-break">

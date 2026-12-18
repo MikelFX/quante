@@ -7,6 +7,7 @@ import { StoreUpdatesAdmin } from './StoreUpdatesAdmin'
 import { QboxAdmin } from './QboxAdmin'
 import { SuppliersAdmin } from './SuppliersAdmin'
 import { AuditAdmin } from './AuditAdmin'
+import { ProInterestAdmin } from './ProInterestAdmin'
 import { FoundersAdmin } from './FoundersAdmin'
 import { DomainsAdmin } from './DomainsAdmin'
 
@@ -77,6 +78,8 @@ export default async function AdminPage() {
       <DomainsAdmin />
 
       <AuditAdmin />
+
+      <ProInterestAdmin />
 
       <SuppliersAdmin />
 

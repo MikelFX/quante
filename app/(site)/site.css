@@ -886,6 +886,12 @@ html[data-motion="off"] .ad .q-ls-page,html[data-motion="off"] .ad .q-ls-phone{t
 .ad .ac-break ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 10px;font:600 14px/1.4 var(--sans);color:var(--fg)}
 .ad .ac-break em{font-style:normal;font-weight:500;color:var(--fg3)}
 .ad .ac-fine{margin:0;font:500 12px/1.45 var(--sans);color:var(--fg3)}
+
+.ad .ac-soon{margin-left:6px;padding:2px 6px;border:1px solid var(--line2);font:500 11px/1.2 var(--sans);font-style:normal;color:var(--fg3);vertical-align:1px}
+.ad .ac-proask{display:flex;flex-direction:column;gap:10px}
+.ad .ac-interest{align-self:flex-start;min-height:44px;padding:0 18px;border:1px solid var(--fg);background:color-mix(in srgb,var(--fg) 8%,transparent);color:var(--fg);font:600 15px/1.2 var(--sans);cursor:pointer}
+.ad .ac-interest:hover{background:color-mix(in srgb,var(--fg) 14%,transparent)}
+.ad .ac-thanks{margin:0;font:600 14px/1.45 var(--sans);color:var(--fg)}
 @media (max-width:860px){.ad .ac{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:420px){.ad .ac-step button{width:40px}.ad .ac-step input{width:52px}.ad .ac-out{padding:16px 14px}}
 @media (hover:none),(pointer:coarse){.ad .ac-step input{font-size:16px}}
