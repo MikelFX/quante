@@ -770,6 +770,14 @@ html[data-motion="off"] .ad .q-ls-page,html[data-motion="off"] .ad .q-ls-phone{t
 .ad .qj-node::after{content:"";position:absolute;left:20%;right:20%;bottom:0;height:2px;background:var(--accText);transform:scaleX(0);transform-origin:left}
 .ad .qj[data-auto] .qj-node[aria-selected="true"]::after{animation:ad-qj-tick 7s linear both}
 @keyframes ad-qj-tick{to{transform:scaleX(1)}}
+/* a module that is not out yet (Qails, owner 2026-12-18): muted node, dashed outline, a „Připravujeme“
+   tag, and the last stretch of the rail dashed, so the five finished modules read as complete */
+.ad .qj-node[data-soon]{opacity:.62}
+.ad .qj-node[data-soon]:hover,.ad .qj-node[data-soon][aria-selected="true"]{opacity:1}
+.ad .qj-node[data-soon] .qj-dot{border-style:dashed;background:var(--bg)}
+.ad .qj-node[data-soon][aria-selected="true"] .qj-dot{border-color:var(--fg2);background:var(--bg)}
+.ad .qj-soon{font:600 10px/1 var(--mono);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--fg3);padding:4px 6px;border:1px dashed var(--line2)}
+.ad .qj[data-soon-last] .qj-line{background:linear-gradient(var(--line2),var(--line2)) left/calc((var(--n) - 2) / (var(--n) - 1) * 100%) 100% no-repeat,repeating-linear-gradient(90deg,var(--line2) 0 5px,transparent 5px 10px) right/calc(100% / (var(--n) - 1)) 100% no-repeat}
 .ad .qj-panel{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,3.4vw,56px);align-items:center;margin-top:clamp(18px,2.4vw,30px)}
 .ad .qj-frame{position:relative;overflow:hidden}
 .ad .qj-frame:hover{transform:none}
@@ -956,6 +964,36 @@ html[data-motion="off"] .ad .q-ls-page,html[data-motion="off"] .ad .q-ls-phone{t
 @media (max-width:900px){.ad .q-br-in{grid-template-columns:minmax(0,1fr)}.ad .q-br-log pre{font-size:12px;padding:14px 14px 18px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:calc(15 * 1.6em + 32px)}}
 @media (prefers-reduced-motion:reduce){.ad .q-br-l,.ad .q-br-log,.ad .q-br-st{transition:none}}
 [data-motion="off"] .ad .q-br-l,[data-motion="off"] .ad .q-br-log{transition:none}
+/* „Šablona vs. builder vs. Quante“ (CompareStrip.tsx, owner 2026-12-18): one screen, three narrow
+   columns; the Quante column is a neutral plate (green stays on the one action per screen). */
+.ad .q-cmp{padding:clamp(28px,4vw,52px) 0;border-top:1px solid var(--line)}
+.ad .q-cmp-in{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);gap:clamp(24px,4vw,64px);align-items:center}
+.ad .q-cmp-copy{display:flex;flex-direction:column;gap:14px}
+.ad .q-cmp-copy h2{margin:0;font:800 clamp(26px,2.8vw,38px)/1.1 var(--sans);letter-spacing:-.02em}
+.ad .q-cmp-copy p{margin:0;font-size:13px;line-height:1.5;color:var(--fg3)}
+.ad .q-cmp-t{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:1.4}
+.ad .q-cmp-t th,.ad .q-cmp-t td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.ad .q-cmp-t thead th{font:600 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--fg3);border-bottom-color:var(--line2)}
+.ad .q-cmp-t thead .q-cmp-k{border-bottom-color:var(--line2)}
+.ad .q-cmp-t th.q-cmp-k{width:24%;font:600 14px/1.35 var(--sans);color:var(--fg)}
+.ad .q-cmp-t td{color:var(--fg2);padding-left:calc(14px + 1.3em);text-indent:-1.3em}
+.ad .q-cmp-t td i{display:inline-block;width:1.3em;text-indent:0;font:700 13px/1 var(--mono);font-style:normal;color:var(--fg3)}
+.ad .q-cmp-t [data-q]{background:color-mix(in srgb,var(--fg) 6%,transparent);color:var(--fg);box-shadow:inset 1px 0 0 var(--line2),inset -1px 0 0 var(--line2)}
+.ad .q-cmp-t thead th[data-q]{color:var(--fg);font-weight:700;box-shadow:inset 1px 0 0 var(--line2),inset -1px 0 0 var(--line2),inset 0 2px 0 var(--fg)}
+.ad .q-cmp-t td[data-q]{font-weight:600}
+.ad .q-cmp-t td[data-q] i{color:var(--fg)}
+@media (max-width:900px){
+  .ad .q-cmp-in{grid-template-columns:minmax(0,1fr);gap:18px}
+  /* phones: the row's name over three narrow cells */
+  .ad .q-cmp-t,.ad .q-cmp-t tbody,.ad .q-cmp-t thead{display:block}
+  .ad .q-cmp-t tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ad .q-cmp-t thead .q-cmp-k{display:none}
+  .ad .q-cmp-t th.q-cmp-k{grid-column:1/-1;width:auto;padding:14px 0 6px;border-bottom:0}
+  .ad .q-cmp-t th,.ad .q-cmp-t td{padding:10px}
+  .ad .q-cmp-t td{font-size:13px;text-indent:0}
+  .ad .q-cmp-t td i{display:block;margin-bottom:4px}
+  .ad .q-cmp-t thead th{font-size:11px;letter-spacing:.06em}
+}
 /* Mobile speed under a sample store (measured, content/assetra/store-speed.ts, §13zp): one quiet row, no colour. */
 .ad .q-ls-speed{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:10px 0 0;border-top:1px solid var(--line)}
 .ad .q-ls-speed div{display:flex;align-items:baseline;gap:7px}
