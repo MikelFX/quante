@@ -2,8 +2,10 @@
 // perk) are never typed here: they come from lib/founders/model.ts FOUNDERS and the database.
 import { ruPlural, type SiteLang } from '@/lib/site-lang'
 
-const csCredits = (n: number) => `${n} ${n === 1 ? 'kredit' : n >= 2 && n <= 4 ? 'kredity' : 'kreditů'}`
-const ruCr = (n: number) => `${n} ${ruPlural(n, 'кредит', 'кредита', 'кредитов')}`
+const csMonths = (n: number) => `${n} ${n === 1 ? 'měsíc' : n >= 2 && n <= 4 ? 'měsíce' : 'měsíců'}`
+const enMonths = (n: number) => `${n} month${n === 1 ? '' : 's'}`
+const deMonths = (n: number) => `${n} ${n === 1 ? 'Monat' : 'Monate'}`
+const ruMonths = (n: number) => `${n} ${ruPlural(n, 'месяц', 'месяца', 'месяцев')}`
 
 export interface FounderCopy {
   lbl: string
@@ -16,6 +18,8 @@ export interface FounderCopy {
   terms: string
   tag: (n: number) => string
   since: string
+  /** Shown with an approved application: until when its store is hosted for free (a formatted date). */
+  until: (date: string) => string
   // the /founders page
   pageTitle: (seats: number) => string
   pageSub: (perk: number) => string
@@ -50,7 +54,7 @@ export const FOUNDER_COPY: Record<SiteLang, FounderCopy> = {
   cs: {
     lbl: 'Zakladatelé',
     title: (s) => `Prvních ${s} obchodů`,
-    text: (p) => `Recenze zákazníků zatím nemáme, tak hledáme první. Postavte obchod v Quante, přihlaste ho a ukážeme ho tady vedle našich testovacích obchodů jako skutečnou referenci${p > 0 ? `. Navíc vám připíšeme ${csCredits(p)}` : ''}.`,
+    text: (p) => `Recenze zákazníků zatím nemáme, tak hledáme první. Postavte obchod v Quante, přihlaste ho a ukážeme ho tady vedle našich testovacích obchodů jako skutečnou referenci${p > 0 ? `. Obchod navíc dostane ${csMonths(p)} hostingu zdarma` : ''}.`,
     left: (l, s) => `Volná místa: ${l} z ${s}`,
     full: (s) => `Všech ${s} míst je obsazeno`,
     seatsAria: (t, s) => `Obsazeno ${t} z ${s} míst`,
@@ -58,12 +62,13 @@ export const FOUNDER_COPY: Record<SiteLang, FounderCopy> = {
     terms: 'Obchod musí běžet na Q-LIVE. Ukážeme jeho název, odkaz a jednu větu, kterou napíšete. Každou přihlášku schvalujeme ručně a z programu můžete kdykoli odstoupit.',
     tag: (n) => `Zakladatel č. ${n}`,
     since: 'Zakladatel od',
+    until: (d) => `Hosting zdarma do ${d}.`,
     pageTitle: (s) => `Prvních ${s} obchodů v Quante`,
-    pageSub: (p) => `Program zakladatelů: vaše e-shopy budou první skutečné reference Quante.${p > 0 ? ` Po schválení dostanete ${csCredits(p)} navíc.` : ''}`,
+    pageSub: (p) => `Program zakladatelů: vaše e-shopy budou první skutečné reference Quante.${p > 0 ? ` Po schválení má váš obchod ${csMonths(p)} hostingu zdarma.` : ''}`,
     get: 'Co dostanete',
     gets: (p) => [
       'Místo na úvodní stránce quantecode.com vedle našich ukázkových obchodů, s odkazem na váš e-shop.',
-      ...(p > 0 ? [`${csCredits(p)} navíc, jednorázově po schválení.`] : []),
+      ...(p > 0 ? [`${csMonths(p)} hostingu zdarma pro přihlášený obchod. Bezplatné období se prodlouží, a pokud už hosting platíte, další platba se posune o ${csMonths(p)}.`] : []),
       'Štítek „Zakladatel“ s pořadím, které vám zůstane.',
     ],
     rules: 'Podmínky',
@@ -71,7 +76,7 @@ export const FOUNDER_COPY: Record<SiteLang, FounderCopy> = {
       'Obchod je postavený v Quante a běží na Q-LIVE.',
       'Souhlasíte, že ukážeme jeho název, adresu a jednu větu o něm.',
       'Přihlášku schvalujeme ručně, obvykle do několika dní.',
-      'Odstoupit můžete kdykoli a obchod z úvodu hned zmizí. Kredity, které už máte, vám zůstanou.',
+      'Odstoupit můžete kdykoli a obchod z úvodu hned zmizí. Hosting zdarma, který jste už dostali, vám zůstane.',
     ],
     signIn: 'Přihlásit se a pokračovat',
     signInText: 'Přihlášku podáte z účtu, ve kterém máte obchod.',
@@ -108,7 +113,7 @@ export const FOUNDER_COPY: Record<SiteLang, FounderCopy> = {
   en: {
     lbl: 'Founders',
     title: (s) => `The first ${s} stores`,
-    text: (p) => `We have no customer reviews yet, so we are looking for the first ones. Build a store in Quante, apply, and we show it here next to our test stores as a real reference${p > 0 ? `. You also get ${p} extra credits` : ''}.`,
+    text: (p) => `We have no customer reviews yet, so we are looking for the first ones. Build a store in Quante, apply, and we show it here next to our test stores as a real reference${p > 0 ? `. The store also gets ${enMonths(p)} of free hosting` : ''}.`,
     left: (l, s) => `Seats left: ${l} of ${s}`,
     full: (s) => `All ${s} seats are taken`,
     seatsAria: (t, s) => `${t} of ${s} seats taken`,
@@ -116,12 +121,13 @@ export const FOUNDER_COPY: Record<SiteLang, FounderCopy> = {
     terms: 'The store must be live on Q-LIVE. We show its name, link and one sentence you write. We approve every application by hand, and you can leave the program at any time.',
     tag: (n) => `Founder no. ${n}`,
     since: 'Founder since',
+    until: (d) => `Free hosting until ${d}.`,
     pageTitle: (s) => `The first ${s} stores in Quante`,
-    pageSub: (p) => `The founders’ program: your stores become Quante’s first real references.${p > 0 ? ` Once approved you get ${p} extra credits.` : ''}`,
+    pageSub: (p) => `The founders’ program: your stores become Quante’s first real references.${p > 0 ? ` Once approved, your store gets ${enMonths(p)} of free hosting.` : ''}`,
     get: 'What you get',
     gets: (p) => [
       'A place on the quantecode.com homepage next to our sample stores, linking to your store.',
-      ...(p > 0 ? [`${p} extra credits, once, when approved.`] : []),
+      ...(p > 0 ? [`${enMonths(p)} of free hosting for that store. Its free period gets longer, and if you already pay for hosting, the next charge moves ${enMonths(p)} later.`] : []),
       'A “Founder” badge with your number, which stays yours.',
     ],
     rules: 'Terms',
@@ -129,7 +135,7 @@ export const FOUNDER_COPY: Record<SiteLang, FounderCopy> = {
       'The store is built in Quante and live on Q-LIVE.',
       'You agree that we show its name, address and one sentence about it.',
       'We approve applications by hand, usually within a few days.',
-      'You can leave at any time and the store leaves the homepage at once. Credits you already have stay yours.',
+      'You can leave at any time and the store leaves the homepage at once. Free hosting you already got stays yours.',
     ],
     signIn: 'Sign in to continue',
     signInText: 'Apply from the account that owns the store.',
@@ -166,7 +172,7 @@ export const FOUNDER_COPY: Record<SiteLang, FounderCopy> = {
   de: {
     lbl: 'Gründer',
     title: (s) => `Die ersten ${s} Shops`,
-    text: (p) => `Kundenbewertungen haben wir noch keine, also suchen wir die ersten. Bauen Sie einen Shop in Quante, melden Sie ihn an, und wir zeigen ihn hier neben unseren Testshops als echte Referenz${p > 0 ? `. Dazu schreiben wir Ihnen ${p} Credits gut` : ''}.`,
+    text: (p) => `Kundenbewertungen haben wir noch keine, also suchen wir die ersten. Bauen Sie einen Shop in Quante, melden Sie ihn an, und wir zeigen ihn hier neben unseren Testshops als echte Referenz${p > 0 ? `. Dazu bekommt der Shop ${deMonths(p)} kostenloses Hosting` : ''}.`,
     left: (l, s) => `Freie Plätze: ${l} von ${s}`,
     full: (s) => `Alle ${s} Plätze sind vergeben`,
     seatsAria: (t, s) => `${t} von ${s} Plätzen vergeben`,
@@ -174,12 +180,13 @@ export const FOUNDER_COPY: Record<SiteLang, FounderCopy> = {
     terms: 'Der Shop muss auf Q-LIVE laufen. Wir zeigen Namen, Link und einen Satz, den Sie schreiben. Jede Anmeldung prüfen wir von Hand, und Sie können jederzeit aussteigen.',
     tag: (n) => `Gründer Nr. ${n}`,
     since: 'Gründer seit',
+    until: (d) => `Kostenloses Hosting bis ${d}.`,
     pageTitle: (s) => `Die ersten ${s} Shops in Quante`,
-    pageSub: (p) => `Das Gründerprogramm: Ihre Shops werden die ersten echten Referenzen von Quante.${p > 0 ? ` Nach der Freigabe erhalten Sie ${p} Credits zusätzlich.` : ''}`,
+    pageSub: (p) => `Das Gründerprogramm: Ihre Shops werden die ersten echten Referenzen von Quante.${p > 0 ? ` Nach der Freigabe hat Ihr Shop ${deMonths(p)} kostenloses Hosting.` : ''}`,
     get: 'Was Sie bekommen',
     gets: (p) => [
       'Einen Platz auf der Startseite von quantecode.com neben unseren Beispielshops, mit Link zu Ihrem Shop.',
-      ...(p > 0 ? [`${p} Credits zusätzlich, einmalig nach der Freigabe.`] : []),
+      ...(p > 0 ? [`${deMonths(p)} kostenloses Hosting für diesen Shop. Der kostenlose Zeitraum verlängert sich, und wenn Sie schon für Hosting zahlen, verschiebt sich die nächste Zahlung um ${deMonths(p)}.`] : []),
       'Das Abzeichen „Gründer“ mit Ihrer Nummer, die Ihnen bleibt.',
     ],
     rules: 'Bedingungen',
@@ -187,7 +194,7 @@ export const FOUNDER_COPY: Record<SiteLang, FounderCopy> = {
       'Der Shop ist mit Quante gebaut und läuft auf Q-LIVE.',
       'Sie sind einverstanden, dass wir Namen, Adresse und einen Satz über ihn zeigen.',
       'Wir prüfen Anmeldungen von Hand, meist innerhalb weniger Tage.',
-      'Sie können jederzeit aussteigen, der Shop verschwindet sofort von der Startseite. Bereits erhaltene Credits bleiben Ihnen.',
+      'Sie können jederzeit aussteigen, der Shop verschwindet sofort von der Startseite. Bereits erhaltenes kostenloses Hosting bleibt Ihnen.',
     ],
     signIn: 'Anmelden und weiter',
     signInText: 'Melden Sie sich mit dem Konto an, dem der Shop gehört.',
@@ -224,7 +231,7 @@ export const FOUNDER_COPY: Record<SiteLang, FounderCopy> = {
   ru: {
     lbl: 'Основатели',
     title: (s) => `Первые ${s} магазинов`,
-    text: (p) => `Отзывов клиентов у нас пока нет, поэтому ищем первые. Постройте магазин в Quante, подайте заявку, и мы покажем его здесь рядом с нашими тестовыми магазинами как настоящий пример${p > 0 ? `. А ещё начислим вам ${ruCr(p)}` : ''}.`,
+    text: (p) => `Отзывов клиентов у нас пока нет, поэтому ищем первые. Постройте магазин в Quante, подайте заявку, и мы покажем его здесь рядом с нашими тестовыми магазинами как настоящий пример${p > 0 ? `. А ещё магазин получит ${ruMonths(p)} бесплатного хостинга` : ''}.`,
     left: (l, s) => `Свободных мест: ${l} из ${s}`,
     full: (s) => `Все ${s} мест заняты`,
     seatsAria: (t, s) => `Занято ${t} из ${s} мест`,
@@ -232,12 +239,13 @@ export const FOUNDER_COPY: Record<SiteLang, FounderCopy> = {
     terms: 'Магазин должен работать на Q-LIVE. Мы покажем его название, ссылку и одно предложение, которое вы напишете. Каждую заявку проверяем вручную, выйти из программы можно в любой момент.',
     tag: (n) => `Основатель № ${n}`,
     since: 'Основатель с',
+    until: (d) => `Бесплатный хостинг до ${d}.`,
     pageTitle: (s) => `Первые ${s} магазинов в Quante`,
-    pageSub: (p) => `Программа основателей: ваши магазины станут первыми настоящими примерами Quante.${p > 0 ? ` После одобрения вы получите ещё ${ruCr(p)}.` : ''}`,
+    pageSub: (p) => `Программа основателей: ваши магазины станут первыми настоящими примерами Quante.${p > 0 ? ` После одобрения у вашего магазина будет ${ruMonths(p)} бесплатного хостинга.` : ''}`,
     get: 'Что вы получите',
     gets: (p) => [
       'Место на главной странице quantecode.com рядом с нашими демо-магазинами, со ссылкой на ваш магазин.',
-      ...(p > 0 ? [`Ещё ${ruCr(p)}, один раз после одобрения.`] : []),
+      ...(p > 0 ? [`${ruMonths(p)} бесплатного хостинга для этого магазина. Бесплатный период продлится, а если вы уже платите за хостинг, следующий платёж сдвинется на ${ruMonths(p)}.`] : []),
       'Значок «Основатель» с вашим номером, который останется за вами.',
     ],
     rules: 'Условия',
@@ -245,7 +253,7 @@ export const FOUNDER_COPY: Record<SiteLang, FounderCopy> = {
       'Магазин построен в Quante и работает на Q-LIVE.',
       'Вы согласны, что мы покажем его название, адрес и одно предложение о нём.',
       'Заявки проверяем вручную, обычно за несколько дней.',
-      'Выйти можно в любой момент, магазин сразу исчезнет с главной. Уже полученные кредиты остаются у вас.',
+      'Выйти можно в любой момент, магазин сразу исчезнет с главной. Уже полученный бесплатный хостинг остаётся у вас.',
     ],
     signIn: 'Войти и продолжить',
     signInText: 'Подайте заявку из аккаунта, которому принадлежит магазин.',

@@ -2,7 +2,7 @@
 
 // Admin → Founders (/api/admin/founders, CLAUDE.md §13zx): applications to „Prvních 20 obchodů“.
 // Approve = the store shows on the quantecode.com overview as a real reference, the seat counter
-// drops by one and the perk (FOUNDERS.perkCredits) is granted once. Reject / back to pending take it
+// drops by one and the perk (FOUNDERS.perkMonths of free hosting, lib/founders/perk.ts) is granted once. Reject / back to pending take it
 // off the overview again. Name and sentence can be tidied before approving.
 
 import { useEffect, useState } from 'react'
@@ -13,9 +13,9 @@ const mono = 'var(--q-mono)'
 interface Row {
   id: string; created_at: string; user_id: string; project_id: string | null; store_name: string; store_url: string | null
   public_text: string; note: string; status: FounderStatus; decided_at: string | null
-  perk_credits: number; perk_granted_at: string | null; withdrawn_at: string | null
+  hosting_until: string | null; perk_granted_at: string | null; withdrawn_at: string | null
 }
-interface Seats { seats: number; taken: number; left: number; full: boolean; perkCredits: number }
+interface Seats { seats: number; taken: number; left: number; full: boolean; perkMonths: number }
 
 const LABEL: Record<FounderStatus, string> = { pending: 'Waiting', approved: 'Approved', rejected: 'Rejected', withdrawn: 'Withdrawn' }
 const COLOR: Record<FounderStatus, string> = { pending: 'var(--q-warn)', approved: 'var(--q-ok)', rejected: 'var(--q-fg3)', withdrawn: 'var(--q-fg4)' }
@@ -23,6 +23,7 @@ const box: React.CSSProperties = { border: '1px solid rgb(var(--q-ink-rgb) / .07
 const small: React.CSSProperties = { fontSize: 11, fontFamily: mono, color: 'var(--q-fg4)' }
 const field: React.CSSProperties = { minWidth: 0, fontSize: 12, padding: '6px 9px', background: 'transparent', color: 'var(--q-fg)', border: '1px solid rgb(var(--q-ink-rgb) / .12)' }
 const btn: React.CSSProperties = { fontSize: 12, padding: '6px 12px', border: '1px solid rgb(var(--q-ink-rgb) / .12)', background: 'none', color: 'var(--q-fg2)', cursor: 'pointer' }
+const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
 export function FoundersAdmin() {
@@ -55,6 +56,7 @@ export function FoundersAdmin() {
     setBusy(null)
     if (!res.ok) { setError(body?.error ?? 'Could not save.'); return }
     if (body.perkError) setError(body.perkError)
+    else if (body.perkNote) setError(body.perkNote)
     const next = (rows ?? []).map((x) => (x.id === id ? (body.application as Row) : x))
     setRows(next)
     setDrafts((d) => { const c = { ...d }; delete c[id]; return c })
@@ -72,7 +74,7 @@ export function FoundersAdmin() {
       </div>
       <p style={{ fontSize: 12.5, color: 'var(--q-fg3)', margin: '0 0 12px' }}>
         Approve = the store shows on quantecode.com as a real reference, the counter of free seats drops and the owner gets
-        {seats?.perkCredits ? ` ${seats.perkCredits} credits (once)` : ' no credits (perk is 0)'}. Every applicant ticked that the store may be shown.
+        {seats?.perkMonths ? ` ${seats.perkMonths} months of free hosting for that store (once: the free period, and a paid hosting subscription's next charge, move ${seats.perkMonths} months later)` : ' no hosting perk (perk is 0)'}. Every applicant ticked that the store may be shown.
       </p>
       {error && <p role="alert" style={{ fontSize: 12.5, color: 'var(--q-warn-text, var(--q-warn))', margin: '0 0 10px' }}>{error}</p>}
       {!setUp && (
@@ -93,7 +95,7 @@ export function FoundersAdmin() {
                   <span style={{ width: 7, height: 7, background: COLOR[r.status], flex: 'none' }} aria-hidden="true" />
                   <b style={{ fontSize: 13.5 }}>{r.store_name}</b>
                   {r.store_url && <a href={r.store_url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12.5, color: 'var(--q-fg2)' }}>{r.store_url.replace(/^https:\/\//, '')} ↗</a>}
-                  <span style={{ ...small, marginLeft: 'auto' }}>{LABEL[r.status]} · {when(r.created_at)}{r.perk_granted_at ? ` · +${r.perk_credits} cr` : ''}</span>
+                  <span style={{ ...small, marginLeft: 'auto' }}>{LABEL[r.status]} · {when(r.created_at)}{r.perk_granted_at && r.hosting_until ? ` · free hosting until ${day(r.hosting_until)}` : ''}</span>
                 </div>
                 {r.note && <p style={{ fontSize: 12, color: 'var(--q-fg3)', margin: 0 }}>Note: {r.note}</p>}
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -108,8 +110,8 @@ export function FoundersAdmin() {
                     {r.status !== 'approved' && (
                       <button type="button" style={{ ...btn, color: 'var(--q-ok)' }} disabled={locked || !!seats?.full} onClick={() => save(r.id, { status: 'approved' })}>Approve</button>
                     )}
-                    {r.status === 'approved' && !r.perk_granted_at && (seats?.perkCredits ?? 0) > 0 && (
-                      <button type="button" style={btn} disabled={locked} onClick={() => save(r.id, { status: 'approved' })}>Retry credits</button>
+                    {r.status === 'approved' && !r.perk_granted_at && (seats?.perkMonths ?? 0) > 0 && (
+                      <button type="button" style={btn} disabled={locked} onClick={() => save(r.id, { status: 'approved' })}>Retry free hosting</button>
                     )}
                     {r.status !== 'rejected' && <button type="button" style={btn} disabled={locked} onClick={() => save(r.id, { status: 'rejected' })}>Reject</button>}
                     {r.status !== 'pending' && <button type="button" style={btn} disabled={locked} onClick={() => save(r.id, { status: 'pending' })}>Back to waiting</button>}

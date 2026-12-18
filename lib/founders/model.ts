@@ -4,18 +4,38 @@
 // the seats still free. Pure rules only (client-safe): no imports, tested in __tests__/founders.test.mjs.
 //
 // The counter is never typed: it is SEATS − the approved rows in founder_applications
-// (supabase/migration-founders.sql). The perk is one number here — a one-time credit grant on
-// approval (lib/credits.ts grantCredits, idempotent per application) — and every word about it on the
-// pages is built from it. 0 = no perk (the pages then promise only the reference).
+// (supabase/migration-founders.sql). The perk is one number here — months of free hosting for the
+// approved store (owner's pick on a card, 2026-12-18), given once on approval by lib/founders/perk.ts —
+// and every word about it on the pages is built from it. 0 = no perk (the pages then promise only the
+// reference).
 
 export const FOUNDERS = {
   /** How many stores the program takes. */
   seats: 20,
-  /** Credits granted once when the operator approves a store (0 = none). Owner's call, see the thread. */
-  perkCredits: 100,
-  /** The ledger reason of that grant (ref = the application id, so it is granted once). */
-  perkReason: 'founders_bonus',
+  /** Months of free hosting for the approved store, given once (0 = none). Owner's pick, 2026-12-18. */
+  perkMonths: 3,
 } as const
+
+/**
+ * Calendar months after `fromMs` in UTC; a day the target month lacks becomes its last day
+ * (31 Jan + 1 month = 28/29 Feb), never a spill into the month after.
+ */
+export function addMonths(fromMs: number, months: number): number {
+  const d = new Date(fromMs)
+  const y = d.getUTCFullYear()
+  const m = d.getUTCMonth() + months
+  const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate()
+  return Date.UTC(y, m, Math.min(d.getUTCDate(), last), d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds(), d.getUTCMilliseconds())
+}
+
+/**
+ * Where a free period ends once the perk is added: `months` after whichever is later — now, or the
+ * end the store already has (a trial or a paid period still running is never cut short).
+ */
+export function perkEnd(currentEndIso: string | null | undefined, nowMs: number, months: number): number {
+  const cur = currentEndIso ? Date.parse(currentEndIso) : NaN
+  return addMonths(Number.isFinite(cur) && cur > nowMs ? cur : nowMs, months)
+}
 
 export const FOUNDER_STATUSES = ['pending', 'approved', 'rejected', 'withdrawn'] as const
 export type FounderStatus = (typeof FOUNDER_STATUSES)[number]

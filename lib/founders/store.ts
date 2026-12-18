@@ -6,7 +6,7 @@ import { FOUNDERS, publicFounder, seatsFrom, type FounderSeats, type PublicFound
 
 export interface FounderOverview extends FounderSeats {
   setUp: boolean
-  perkCredits: number
+  perkMonths: number
   stores: PublicFounder[]
 }
 
@@ -16,7 +16,7 @@ export const PUBLIC_SELECT = 'status, consent_reference, store_name, store_url, 
 
 /** The counter + the approved stores that may be shown, oldest approval first. */
 export async function loadFounderOverview(): Promise<FounderOverview> {
-  const off: FounderOverview = { setUp: false, perkCredits: FOUNDERS.perkCredits, stores: [], ...seatsFrom(0) }
+  const off: FounderOverview = { setUp: false, perkMonths: FOUNDERS.perkMonths, stores: [], ...seatsFrom(0) }
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return off
   try {
     const { data, error } = await supabaseAdmin
@@ -33,7 +33,7 @@ export async function loadFounderOverview(): Promise<FounderOverview> {
     const rows = Array.isArray(data) ? data : []
     return {
       setUp: true,
-      perkCredits: FOUNDERS.perkCredits,
+      perkMonths: FOUNDERS.perkMonths,
       stores: rows.map(publicFounder).filter((s): s is PublicFounder => !!s),
       ...seatsFrom(rows.length),
     }

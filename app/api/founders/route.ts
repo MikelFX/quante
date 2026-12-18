@@ -2,7 +2,7 @@
 // charges, grants or e-mails anything — the perk is granted only when the operator approves
 // (/api/admin/founders).
 //
-// GET    → { setUp, seats, taken, left, full, perkCredits, signedIn, application, stores }
+// GET    → { setUp, seats, taken, left, full, perkMonths, signedIn, application, stores }
 // POST   { projectId, text, note?, consent: true } → apply with one of your live stores
 // DELETE → withdraw your open application (an approved store leaves the overview)
 
@@ -12,11 +12,12 @@ import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { rateLimit } from '@/lib/rate-limit'
 import { liveStores } from '@/lib/qads/ad-sales'
+import { withHostingUntil } from '@/lib/founders/perk'
 import { FOUNDERS, LIMITS, cleanLine, cleanStoreUrl, parseApplication, seatsFrom } from '@/lib/founders/model'
 import { missingTable } from '@/lib/founders/store'
 
 const err = (status: number, error: string) => NextResponse.json({ error }, { status })
-const APP_SELECT = 'id, created_at, project_id, store_name, store_url, public_text, status, decided_at, perk_credits, perk_granted_at'
+const APP_SELECT = 'id, created_at, project_id, store_name, store_url, public_text, status, decided_at, perk_granted_at'
 
 async function approvedCount(): Promise<number | null> {
   const { count, error } = await supabaseAdmin
@@ -27,8 +28,8 @@ async function approvedCount(): Promise<number | null> {
 export async function GET() {
   const { userId } = await auth()
   const taken = await approvedCount()
-  if (taken === null) return NextResponse.json({ setUp: false, signedIn: !!userId, perkCredits: FOUNDERS.perkCredits, ...seatsFrom(0) })
-  const base = { setUp: true, signedIn: !!userId, perkCredits: FOUNDERS.perkCredits, ...seatsFrom(taken) }
+  if (taken === null) return NextResponse.json({ setUp: false, signedIn: !!userId, perkMonths: FOUNDERS.perkMonths, ...seatsFrom(0) })
+  const base = { setUp: true, signedIn: !!userId, perkMonths: FOUNDERS.perkMonths, ...seatsFrom(taken) }
   if (!userId) return NextResponse.json(base)
   const [app, stores] = await Promise.all([
     supabaseAdmin.from('founder_applications').select(APP_SELECT).eq('user_id', userId)
@@ -37,7 +38,7 @@ export async function GET() {
   ])
   return NextResponse.json({
     ...base,
-    application: app.data ?? null,
+    application: app.data ? (await withHostingUntil([app.data]))[0] : null,
     stores: stores.map((s) => ({ id: s.id, name: s.name, url: s.origin })),
   })
 }

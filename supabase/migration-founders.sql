@@ -20,7 +20,7 @@ create table if not exists public.founder_applications (
   status             text not null default 'pending',       -- pending | approved | rejected | withdrawn
   decided_at         timestamptz,
   decided_by         text,                                  -- Clerk id of the admin
-  perk_credits       integer not null default 0,            -- credits granted on approval (0 = none / not yet)
+  perk_credits       integer not null default 0,            -- unused since the perk became free hosting (lib/founders/perk.ts)
   perk_granted_at    timestamptz,
   withdrawn_at       timestamptz,
   constraint founders_status_chk check (status in ('pending', 'approved', 'rejected', 'withdrawn')),

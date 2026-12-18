@@ -16,7 +16,7 @@ export function FoundersBlock({ locale = 'cs', data }: { locale?: Locale; data: 
       <div className="q-fd-t">
         <span className="q-fd-lbl">{c.lbl}</span>
         <h3 id="q-fd-h">{c.title(data.seats)}</h3>
-        <p>{c.text(data.perkCredits)}</p>
+        <p>{c.text(data.perkMonths)}</p>
         <p className="q-fd-terms">{c.terms}</p>
       </div>
       <div className="q-fd-side">

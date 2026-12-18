@@ -12,7 +12,7 @@ import { SiteFooter } from '@/components/SiteFooter'
 import { FOUNDER_COPY } from '@/lib/founders/copy'
 import { LIMITS, type FounderStatus } from '@/lib/founders/model'
 import { quanteHref } from '@/lib/domains'
-import type { SiteLang } from '@/lib/site-lang'
+import { NUMBER_LOCALE, type SiteLang } from '@/lib/site-lang'
 import { HranaLight } from '../(site)/_components/HranaLight'
 import '@ad/ui/styles/assetra.css'
 import '../qads/qads.css'
@@ -21,7 +21,7 @@ import '@ad/ui/styles/hrana-app.css'
 import '../qbox/qbox.css'
 import './founders.css'
 
-interface Application { id: string; store_name: string; store_url: string | null; public_text: string; status: FounderStatus; perk_credits: number; perk_granted_at: string | null }
+interface Application { id: string; store_name: string; store_url: string | null; public_text: string; status: FounderStatus; hosting_until: string | null; perk_granted_at: string | null }
 interface State {
   setUp: boolean
   signedIn: boolean
@@ -29,7 +29,7 @@ interface State {
   taken: number
   left: number
   full: boolean
-  perkCredits: number
+  perkMonths: number
   application?: Application | null
   stores?: Array<{ id: string; name: string; url: string }>
 }
@@ -98,7 +98,7 @@ export function FoundersClient({ locale }: { locale: SiteLang }) {
   const closedApp = app && (app.status === 'rejected' || app.status === 'withdrawn')
   const showForm = !!state?.setUp && !!isSignedIn && !state.full && (!app || (closedApp && again))
   const loading = !isLoaded || (!state && !error)
-  const perk = state?.perkCredits ?? 0
+  const perk = state?.perkMonths ?? 0
   const seats = state?.seats ?? 20
 
   return (
@@ -158,6 +158,9 @@ export function FoundersClient({ locale }: { locale: SiteLang }) {
               {app.store_url && <a href={app.store_url} target="_blank" rel="noopener noreferrer">{app.store_url.replace(/^https:\/\//, '')} ↗</a>}
               {app.public_text && <p className="qb-muted">„{app.public_text}“</p>}
               <p className="qb-muted">{c.statusText[app.status]}</p>
+              {app.status === 'approved' && app.hosting_until && (
+                <p className="qb-muted">{c.until(new Date(app.hosting_until).toLocaleDateString(NUMBER_LOCALE[locale], { day: 'numeric', month: 'long', year: 'numeric' }))}</p>
+              )}
               {(app.status === 'pending' || app.status === 'approved') && (
                 <button type="button" className="q-btn-gl fdp-out" onClick={() => void withdraw()} disabled={busy}>{c.withdraw}</button>
               )}

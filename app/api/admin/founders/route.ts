@@ -1,32 +1,33 @@
 // Admin → Founders (CLAUDE.md §13zx): applications to „Prvních 20 obchodů“.
 //
-// GET   /api/admin/founders → { setUp, seats, taken, left, full, perkCredits, applications: [...newest 200] }
+// GET   /api/admin/founders → { setUp, seats, taken, left, full, perkMonths, applications: [...newest 200] }
 // PATCH /api/admin/founders { id, status?: pending|approved|rejected, name?, text?, url? }
 //
 // Admin only (lib/admin.ts requireAdmin; fails closed). Approving goes through the founder_decide RPC
-// (never past FOUNDERS.seats, even with two admins at once) and then grants the perk once
-// (grantCredits is idempotent per application id). Every change revalidates the overview.
+// (never past FOUNDERS.seats, even with two admins at once) and then gives the perk once:
+// FOUNDERS.perkMonths of free hosting for the store (lib/founders/perk.ts), claimed first through
+// perk_granted_at so it is never given twice. Every change revalidates the overview.
 
 import { revalidatePath } from 'next/cache'
 import { NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/admin'
-import { grantCredits } from '@/lib/credits'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { FOUNDERS, parseDecision, seatsFrom } from '@/lib/founders/model'
 import { missingTable } from '@/lib/founders/store'
+import { grantHostingPerk, withHostingUntil } from '@/lib/founders/perk'
 
 const err = (status: number, error: string) => NextResponse.json({ error }, { status })
-const SELECT = 'id, created_at, user_id, project_id, store_name, store_url, public_text, note, consent_reference, status, decided_at, perk_credits, perk_granted_at, withdrawn_at'
+const SELECT = 'id, created_at, user_id, project_id, store_name, store_url, public_text, note, consent_reference, status, decided_at, perk_granted_at, withdrawn_at'
 
 export async function GET() {
   if (!(await requireAdmin())) return err(403, 'Admins only.')
   const { data, error } = await supabaseAdmin.from('founder_applications').select(SELECT)
     .order('created_at', { ascending: false }).limit(200)
-  if (missingTable(error)) return NextResponse.json({ setUp: false, applications: [], perkCredits: FOUNDERS.perkCredits, ...seatsFrom(0) })
+  if (missingTable(error)) return NextResponse.json({ setUp: false, applications: [], perkMonths: FOUNDERS.perkMonths, ...seatsFrom(0) })
   if (error) return err(500, 'Could not load the applications.')
   const rows = data ?? []
   const taken = rows.filter((r) => r.status === 'approved').length
-  return NextResponse.json({ setUp: true, applications: rows, perkCredits: FOUNDERS.perkCredits, ...seatsFrom(taken) })
+  return NextResponse.json({ setUp: true, applications: await withHostingUntil(rows), perkMonths: FOUNDERS.perkMonths, ...seatsFrom(taken) })
 }
 
 export async function PATCH(request: Request) {
@@ -57,19 +58,27 @@ export async function PATCH(request: Request) {
   const { data: row, error } = await supabaseAdmin.from('founder_applications').select(SELECT).eq('id', d.id).single()
   if (error || !row) return err(500, 'Saved, but could not read it back.')
 
-  // The perk: once per application, only when approved (a re-approval after a reject grants nothing new).
+  // The perk: once per application, only when approved (a re-approval after a reject gives nothing new).
+  // Claim first (perk_granted_at), give, then record until when — or release the claim for a retry.
   let perkError: string | null = null
-  if (row.status === 'approved' && !row.perk_granted_at && FOUNDERS.perkCredits > 0) {
-    const g = await grantCredits(row.user_id as string, FOUNDERS.perkCredits, FOUNDERS.perkReason, row.id as string)
-    if (g.ok) {
-      const stamp = { perk_credits: FOUNDERS.perkCredits, perk_granted_at: new Date().toISOString() }
-      await supabaseAdmin.from('founder_applications').update(stamp).eq('id', row.id)
-      Object.assign(row, stamp)
-    } else {
-      perkError = 'Approved, but the credits were not granted. Approve again to retry.'
+  let perkNote: string | null = null
+  if (row.status === 'approved' && !row.perk_granted_at && FOUNDERS.perkMonths > 0) {
+    const claimedAt = new Date().toISOString()
+    const { data: claim } = await supabaseAdmin.from('founder_applications').update({ perk_granted_at: claimedAt })
+      .eq('id', row.id).eq('status', 'approved').is('perk_granted_at', null).select('id')
+    if (claim?.length) {
+      const g = await grantHostingPerk(row.project_id as string | null, row.user_id as string)
+      if (g.ok) {
+        Object.assign(row, { perk_granted_at: claimedAt })
+        if (g.relaunch) perkNote = 'Approved with free hosting. The store was paused for unpaid hosting: its owner must press Q-LIVE once to bring it back.'
+      } else {
+        await supabaseAdmin.from('founder_applications').update({ perk_granted_at: null }).eq('id', row.id).eq('perk_granted_at', claimedAt)
+        perkError = `Approved, but the free hosting was not given: ${g.error} Use “Retry free hosting”.`
+      }
     }
   }
 
   revalidatePath('/l/[lang]/quante', 'page')
-  return NextResponse.json({ application: row, perkError })
+  const [application] = await withHostingUntil([row])
+  return NextResponse.json({ application, perkError, perkNote })
 }
