@@ -20,14 +20,14 @@ const COPY = {
   cs: {
     proWay: 'Pro',
     proSoon: 'připravujeme',
-    proIncl: (cr: string, h: number) => `${cr} a hosting ${h} obchodů měsíčně v ceně`,
-    proExtra: 'navíc',
-    proWin: (d: string) => `Nejvýhodnější by pro vás byl Pro: ušetříte ${d} USD měsíčně proti další nejlevnější možnosti.`,
-    proNote: 'Pro zatím nejde koupit. Kliknutím nám jen dáte vědět, že by se vám hodil. Nic neplatíte a nic nevyplňujete.',
+    proIncl: (cr: string, h: number) => `V ceně ${cr} + hosting ${h} obchodů`,
+    proExtra: 'Navíc',
+    proWin: (d: string) => `Nejlevnější je Pro, o ${d} USD měsíčně.`,
+    proNote: 'Pro zatím nejde koupit. Klik nám jen řekne, že máte zájem. Nic neplatíte.',
     proCta: 'Mám zájem o Pro',
     proThanks: 'Díky, zájem jsme si zapsali. Než Pro spustíme, kupte si klidně kredity.',
     title: 'Kdy se vyplatí Agency?',
-    sub: 'Zadejte, kolik toho za měsíc uděláte. Spočítáme cenu s kredity a hostingem a porovnáme ji s Agency.',
+    sub: 'Zadejte svůj měsíc a porovnejte tři cesty.',
     presets: { freelancer: 'Freelancer', studio: 'Malé studio', agency: 'Agentura' },
     presetsLabel: 'Typický měsíc',
     fields: {
@@ -38,7 +38,7 @@ const COPY = {
       reviews: ['Kontroly 20 agenty', 'Qgent'],
       hosted: ['E-shopy na hostingu', ''],
     } as Record<Field, [string, string]>,
-    hostingHint: (usdM: string) => `${usdM} USD měsíčně za obchod`,
+    hostingHint: (usdM: string) => `${usdM} USD / obchod / měsíc`,
     perMonth: 'za měsíc',
     seconds: 'Délka',
     quality: 'Kvalita',
@@ -49,40 +49,41 @@ const COPY = {
     creditsWay: 'Kredity + hosting',
     agencyWay: 'Agency',
     credits: (n: number) => `${n.toLocaleString('cs-CZ').replace(/\s/g, ' ')} ${plural(n, 'kredit', 'kredity', 'kreditů')}`,
-    hosting: (n: number) => `hosting ${n} ${plural(n, 'obchodu', 'obchodů', 'obchodů')}`,
+    hosting: (n: number) => `Hosting ${n} ${plural(n, 'obchodu', 'obchodů', 'obchodů')}`,
     packs: 'balíčky',
-    yearly: (p: string) => `ročně vychází na ${p} USD měsíčně`,
-    agencyIncl: 'vše výše v ceně, fair use',
+    yearly: 'Při ročním placení',
+    perMo: '/ měs.',
+    agencyIncl: 'Vše výše v ceně (fair use)',
     nothing: 'Zadejte, co za měsíc děláte.',
-    creditsWin: (d: string) => `Teď vám vyjdou levněji kredity, o ${d} USD měsíčně.`,
-    agencyWin: (d: string) => `Agency vám ušetří ${d} USD měsíčně.`,
+    creditsWin: (d: string) => `Nejlevnější jsou kredity, o ${d} USD měsíčně.`,
+    agencyWin: (d: string) => `Nejlevnější je Agency, o ${d} USD měsíčně.`,
     equal: 'Obě cesty vyjdou stejně.',
-    factor: (f: string) => `Agency se vám vyplatí, až budete dělat zhruba ${f}× víc než teď.`,
+    factor: (f: string) => `Agency se vyplatí při ${f}× větším objemu.`,
     factorAgency: 'Bod zvratu máte za sebou.',
-    breakTitle: (usdA: string) => `Agency za ${usdA} USD odpovídá měsíčně třeba`,
+    breakTitle: (usdA: string) => `Agency za ${usdA} USD měsíčně = cena za`,
     breakUnits: {
-      finalVideos: (n: number) => `${n} finálním 5s videím`,
-      stores: (n: number) => `${n} novým e-shopům`,
-      hosted: (n: number) => `${n} obchodům na hostingu`,
+      finalVideos: (n: number) => plural(n, 'finální video 5 s', 'finální videa 5 s', 'finálních videí 5 s'),
+      stores: (n: number) => plural(n, 'nový e-shop', 'nové e-shopy', 'nových e-shopů'),
+      hosted: (n: number) => plural(n, 'obchod na hostingu', 'obchody na hostingu', 'obchodů na hostingu'),
     },
     or: 'nebo',
     fair: (what: string) => `Pozor: tolik ${what} přesahuje fair use Agency (${AGENCY_FAIR_USE.generationsPerDay} e-shopů, ${AGENCY_FAIR_USE.qadsVideoSecondsPerDay} s videa a ${AGENCY_FAIR_USE.qadsPhotosPerDay} fotek denně).`,
     fairWhat: { generations: 'e-shopů', videoSeconds: 'sekund videa', photos: 'fotek' },
     buyCredits: 'Koupit kredity',
-    fine: 'Kredity počítáme nejlevnější kombinací balíčků bez časově omezené akce, hosting měsíční. Ceny v USD, Kč orientačně.',
+    fine: 'Nejlevnější mix balíčků bez akce, hosting měsíčně. Ceny v USD, Kč orientačně.',
     approx: (u: number) => ` ≈ ${approxCzk(u)}`,
   },
   en: {
     proWay: 'Pro',
     proSoon: 'coming soon',
-    proIncl: (cr: string, h: number) => `${cr} and hosting for ${h} stores a month included`,
-    proExtra: 'extra',
-    proWin: (d: string) => `Pro would suit you best: it saves ${d} USD a month against the next cheapest way.`,
-    proNote: "Pro isn't for sale yet. Clicking only tells us you'd use it. You pay nothing and fill in nothing.",
+    proIncl: (cr: string, h: number) => `Includes ${cr} + hosting for ${h} stores`,
+    proExtra: 'Extra',
+    proWin: (d: string) => `Pro is cheapest, by ${d} USD a month.`,
+    proNote: "Pro isn't for sale yet. A click only tells us you're interested. You pay nothing.",
     proCta: "I'm interested in Pro",
     proThanks: "Thanks, we've noted your interest. Until Pro launches, credits work just fine.",
     title: 'When does Agency pay off?',
-    sub: 'Enter how much you do in a month. We price it with credits and hosting and compare it with Agency.',
+    sub: 'Enter your month and compare three ways.',
     presets: { freelancer: 'Freelancer', studio: 'Small studio', agency: 'Agency' },
     presetsLabel: 'A typical month',
     fields: {
@@ -93,7 +94,7 @@ const COPY = {
       reviews: ['Reviews by 20 agents', 'Qgent'],
       hosted: ['Stores on hosting', ''],
     } as Record<Field, [string, string]>,
-    hostingHint: (usdM: string) => `${usdM} USD a month per store`,
+    hostingHint: (usdM: string) => `${usdM} USD / store / month`,
     perMonth: 'a month',
     seconds: 'Length',
     quality: 'Quality',
@@ -104,40 +105,41 @@ const COPY = {
     creditsWay: 'Credits + hosting',
     agencyWay: 'Agency',
     credits: (n: number) => `${n.toLocaleString('en-US')} ${n === 1 ? 'credit' : 'credits'}`,
-    hosting: (n: number) => `hosting for ${n} ${n === 1 ? 'store' : 'stores'}`,
+    hosting: (n: number) => `Hosting for ${n} ${n === 1 ? 'store' : 'stores'}`,
     packs: 'packs',
-    yearly: (p: string) => `paid yearly: ${p} USD a month`,
-    agencyIncl: 'all of the above included, fair use',
+    yearly: 'Paid yearly',
+    perMo: '/ mo',
+    agencyIncl: 'All of the above included (fair use)',
     nothing: 'Enter what you do in a month.',
-    creditsWin: (d: string) => `Credits are cheaper for you now, by ${d} USD a month.`,
-    agencyWin: (d: string) => `Agency saves you ${d} USD a month.`,
+    creditsWin: (d: string) => `Credits are cheapest, by ${d} USD a month.`,
+    agencyWin: (d: string) => `Agency is cheapest, by ${d} USD a month.`,
     equal: 'Both ways cost the same.',
-    factor: (f: string) => `Agency pays off once you do about ${f}× more than now.`,
+    factor: (f: string) => `Agency pays off at about ${f}× your volume.`,
     factorAgency: 'You are past the break-even point.',
-    breakTitle: (usdA: string) => `Agency at ${usdA} USD equals, per month, e.g.`,
+    breakTitle: (usdA: string) => `Agency at ${usdA} USD a month = the price of`,
     breakUnits: {
-      finalVideos: (n: number) => `${n} final 5 s videos`,
-      stores: (n: number) => `${n} new stores`,
-      hosted: (n: number) => `${n} stores on hosting`,
+      finalVideos: (n: number) => (n === 1 ? 'final 5 s video' : 'final 5 s videos'),
+      stores: (n: number) => (n === 1 ? 'new store' : 'new stores'),
+      hosted: (n: number) => (n === 1 ? 'hosted store' : 'hosted stores'),
     },
     or: 'or',
     fair: (what: string) => `Note: that many ${what} is over Agency's fair use (${AGENCY_FAIR_USE.generationsPerDay} stores, ${AGENCY_FAIR_USE.qadsVideoSecondsPerDay} s of video and ${AGENCY_FAIR_USE.qadsPhotosPerDay} photos a day).`,
     fairWhat: { generations: 'stores', videoSeconds: 'seconds of video', photos: 'photos' },
     buyCredits: 'Buy credits',
-    fine: 'Credits are priced as the cheapest mix of packs without the time-limited offer; hosting monthly. Prices in USD.',
+    fine: 'Cheapest mix of packs without offers, monthly hosting. Prices in USD.',
     approx: () => '',
   },
   de: {
     proWay: 'Pro',
     proSoon: 'in Vorbereitung',
-    proIncl: (cr: string, h: number) => `${cr} und Hosting für ${h} Shops pro Monat inklusive`,
-    proExtra: 'zusätzlich',
-    proWin: (d: string) => `Am günstigsten wäre für Sie Pro: ${d} USD pro Monat weniger als der nächstgünstige Weg.`,
-    proNote: 'Pro ist noch nicht erhältlich. Mit dem Klick sagen Sie uns nur, dass Sie es nutzen würden. Sie zahlen nichts und füllen nichts aus.',
+    proIncl: (cr: string, h: number) => `Inkl. ${cr} + Hosting für ${h} Shops`,
+    proExtra: 'Zusätzlich',
+    proWin: (d: string) => `Pro ist am günstigsten, um ${d} USD im Monat.`,
+    proNote: 'Pro ist noch nicht erhältlich. Ein Klick zeigt uns nur Ihr Interesse. Sie zahlen nichts.',
     proCta: 'Ich interessiere mich für Pro',
     proThanks: 'Danke, wir haben Ihr Interesse notiert. Bis Pro startet, können Sie Credits kaufen.',
     title: 'Wann lohnt sich Agency?',
-    sub: 'Geben Sie ein, wie viel Sie im Monat machen. Wir rechnen es mit Credits und Hosting und vergleichen es mit Agency.',
+    sub: 'Geben Sie Ihren Monat ein und vergleichen Sie drei Wege.',
     presets: { freelancer: 'Freelancer', studio: 'Kleines Studio', agency: 'Agentur' },
     presetsLabel: 'Ein typischer Monat',
     fields: {
@@ -148,7 +150,7 @@ const COPY = {
       reviews: ['Prüfungen durch 20 Agenten', 'Qgent'],
       hosted: ['Shops im Hosting', ''],
     } as Record<Field, [string, string]>,
-    hostingHint: (usdM: string) => `${usdM} USD pro Monat und Shop`,
+    hostingHint: (usdM: string) => `${usdM} USD / Shop / Monat`,
     perMonth: 'pro Monat',
     seconds: 'Länge',
     quality: 'Qualität',
@@ -161,38 +163,39 @@ const COPY = {
     credits: (n: number) => `${n.toLocaleString('de-DE')} ${n === 1 ? 'Credit' : 'Credits'}`,
     hosting: (n: number) => `Hosting für ${n} ${n === 1 ? 'Shop' : 'Shops'}`,
     packs: 'Pakete',
-    yearly: (p: string) => `bei jährlicher Zahlung ${p} USD pro Monat`,
-    agencyIncl: 'alles oben inklusive, Fair Use',
+    yearly: 'Bei jährlicher Zahlung',
+    perMo: '/ Monat',
+    agencyIncl: 'Alles oben inklusive (Fair Use)',
     nothing: 'Geben Sie ein, was Sie im Monat machen.',
-    creditsWin: (d: string) => `Credits sind für Sie jetzt günstiger, um ${d} USD im Monat.`,
-    agencyWin: (d: string) => `Agency spart Ihnen ${d} USD im Monat.`,
+    creditsWin: (d: string) => `Credits sind am günstigsten, um ${d} USD im Monat.`,
+    agencyWin: (d: string) => `Agency ist am günstigsten, um ${d} USD im Monat.`,
     equal: 'Beide Wege kosten gleich viel.',
-    factor: (f: string) => `Agency lohnt sich, sobald Sie etwa ${f}× mehr machen als jetzt.`,
+    factor: (f: string) => `Agency lohnt sich bei etwa ${f}× Ihrem Umfang.`,
     factorAgency: 'Den Break-even haben Sie hinter sich.',
-    breakTitle: (usdA: string) => `Agency für ${usdA} USD entspricht im Monat zum Beispiel`,
+    breakTitle: (usdA: string) => `Agency für ${usdA} USD im Monat = der Preis für`,
     breakUnits: {
-      finalVideos: (n: number) => `${n} finalen 5-s-Videos`,
-      stores: (n: number) => `${n} neuen Shops`,
-      hosted: (n: number) => `${n} Shops im Hosting`,
+      finalVideos: (n: number) => (n === 1 ? 'finales 5-s-Video' : 'finale 5-s-Videos'),
+      stores: (n: number) => (n === 1 ? 'neuen Shop' : 'neue Shops'),
+      hosted: (n: number) => (n === 1 ? 'Shop im Hosting' : 'Shops im Hosting'),
     },
     or: 'oder',
     fair: (what: string) => `Achtung: so viele ${what} liegen über dem Fair Use von Agency (${AGENCY_FAIR_USE.generationsPerDay} Shops, ${AGENCY_FAIR_USE.qadsVideoSecondsPerDay} s Video und ${AGENCY_FAIR_USE.qadsPhotosPerDay} Fotos pro Tag).`,
     fairWhat: { generations: 'Shops', videoSeconds: 'Sekunden Video', photos: 'Fotos' },
     buyCredits: 'Credits kaufen',
-    fine: 'Credits rechnen wir als günstigste Kombination von Paketen ohne zeitlich begrenzte Aktion, Hosting monatlich. Preise in USD.',
+    fine: 'Günstigste Paketkombination ohne Aktion, Hosting monatlich. Preise in USD.',
     approx: () => '',
   },
   ru: {
     proWay: 'Pro',
     proSoon: 'скоро',
-    proIncl: (cr: string, h: number) => `${cr} и хостинг ${h} магазинов в месяц включены`,
-    proExtra: 'дополнительно',
-    proWin: (d: string) => `Вам больше всего подошёл бы Pro: на ${d} USD в месяц дешевле следующего варианта.`,
-    proNote: 'Pro пока нельзя купить. Нажав кнопку, вы просто сообщите нам, что он вам нужен. Вы ничего не платите и ничего не заполняете.',
+    proIncl: (cr: string, h: number) => `Включено: ${cr} + хостинг ${h} магазинов`,
+    proExtra: 'Дополнительно',
+    proWin: (d: string) => `Дешевле всего Pro, на ${d} USD в месяц.`,
+    proNote: 'Pro пока нельзя купить. Нажатие лишь покажет нам ваш интерес. Вы ничего не платите.',
     proCta: 'Мне интересен Pro',
     proThanks: 'Спасибо, мы учли ваш интерес. Пока Pro не запущен, можно купить кредиты.',
     title: 'Когда выгоден Agency?',
-    sub: 'Укажите, сколько работы у вас в месяц. Мы посчитаем цену с кредитами и хостингом и сравним её с Agency.',
+    sub: 'Укажите объём работы за месяц и сравните три варианта.',
     presets: { freelancer: 'Фрилансер', studio: 'Небольшая студия', agency: 'Агентство' },
     presetsLabel: 'Типичный месяц',
     fields: {
@@ -203,7 +206,7 @@ const COPY = {
       reviews: ['Проверки 20 агентами', 'Qgent'],
       hosted: ['Магазины на хостинге', ''],
     } as Record<Field, [string, string]>,
-    hostingHint: (usdM: string) => `${usdM} USD в месяц за магазин`,
+    hostingHint: (usdM: string) => `${usdM} USD / магазин / месяц`,
     perMonth: 'в месяц',
     seconds: 'Длина',
     quality: 'Качество',
@@ -214,32 +217,46 @@ const COPY = {
     creditsWay: 'Кредиты + хостинг',
     agencyWay: 'Agency',
     credits: (n: number) => `${n.toLocaleString('ru-RU').replace(/\s/g, ' ')} ${ruPlural(n, 'кредит', 'кредита', 'кредитов')}`,
-    hosting: (n: number) => `хостинг ${n} ${ruPlural(n, 'магазина', 'магазинов', 'магазинов')}`,
+    hosting: (n: number) => `Хостинг ${n} ${ruPlural(n, 'магазина', 'магазинов', 'магазинов')}`,
     packs: 'пакеты',
-    yearly: (p: string) => `при оплате за год ${p} USD в месяц`,
-    agencyIncl: 'всё перечисленное включено, fair use',
+    yearly: 'При оплате за год',
+    perMo: '/ мес.',
+    agencyIncl: 'Всё перечисленное включено (fair use)',
     nothing: 'Укажите, что вы делаете за месяц.',
-    creditsWin: (d: string) => `Сейчас вам выгоднее кредиты, на ${d} USD в месяц.`,
-    agencyWin: (d: string) => `Agency сэкономит вам ${d} USD в месяц.`,
+    creditsWin: (d: string) => `Дешевле всего кредиты, на ${d} USD в месяц.`,
+    agencyWin: (d: string) => `Дешевле всего Agency, на ${d} USD в месяц.`,
     equal: 'Оба варианта стоят одинаково.',
-    factor: (f: string) => `Agency окупится, когда объём работы вырастет примерно в ${f} раза.`,
+    factor: (f: string) => `Agency окупится при объёме примерно в ${f} раза больше.`,
     factorAgency: 'Точка окупаемости уже пройдена.',
-    breakTitle: (usdA: string) => `Agency за ${usdA} USD в месяц соответствует, например,`,
+    breakTitle: (usdA: string) => `Agency за ${usdA} USD в месяц = цена`,
     breakUnits: {
-      finalVideos: (n: number) => `${n} финальным видео по 5 с`,
-      stores: (n: number) => `${n} новым магазинам`,
-      hosted: (n: number) => `${n} магазинам на хостинге`,
+      finalVideos: (n: number) => ruPlural(n, 'финального видео 5 с', 'финальных видео 5 с', 'финальных видео 5 с'),
+      stores: (n: number) => ruPlural(n, 'нового магазина', 'новых магазинов', 'новых магазинов'),
+      hosted: (n: number) => ruPlural(n, 'магазина на хостинге', 'магазинов на хостинге', 'магазинов на хостинге'),
     },
     or: 'или',
     fair: (what: string) => `Внимание: столько ${what} превышает fair use Agency (${AGENCY_FAIR_USE.generationsPerDay} магазинов, ${AGENCY_FAIR_USE.qadsVideoSecondsPerDay} с видео и ${AGENCY_FAIR_USE.qadsPhotosPerDay} фото в день).`,
     fairWhat: { generations: 'магазинов', videoSeconds: 'секунд видео', photos: 'фото' },
     buyCredits: 'Купить кредиты',
-    fine: 'Кредиты считаем самой дешёвой комбинацией пакетов без ограниченной по времени акции, хостинг помесячно. Цены в USD.',
+    fine: 'Самая дешёвая комбинация пакетов без акций, хостинг помесячно. Цены в USD.',
     approx: () => '',
   },
 }
 
 const BREAK = breakEvenUnits()
+
+// One price breakdown: a label on the left, the amount (USD) on the right, row under row.
+function Lines({ rows }: { rows: Array<false | [string, string]> }) {
+  const list = rows.filter((x): x is [string, string] => !!x)
+  return (
+    <dl className="ac-lines">
+      {list.map(([k, v]) => (
+        <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+      ))}
+    </dl>
+  )
+}
+const packs = (items: Array<{ count: number; label: string }>) => items.map((m) => `${m.count}× ${m.label}`).join(' + ')
 
 export function AgencyCalc({ locale = 'cs' }: { locale?: Locale }) {
   const c = COPY[locale]
@@ -344,11 +361,10 @@ export function AgencyCalc({ locale = 'cs' }: { locale?: Locale }) {
                 <b>{money(r.creditsWayCents)} USD<small>{c.approx(r.creditsWayCents / 100)}</small></b>
               </div>
               <div className="ac-track"><i style={{ width: `${(r.creditsWayCents / max) * 100}%` }} /></div>
-              <p className="ac-detail">
-                {r.credits > 0 && <>{c.credits(r.credits)} → {c.packs} {r.mix.items.map((m) => `${m.count}× ${m.label}`).join(' + ')} ({money(r.mix.priceCents)} USD)</>}
-                {r.credits > 0 && r.hostingCents > 0 && ' + '}
-                {r.hostingCents > 0 && <>{c.hosting(input.hosted)} ({money(r.hostingCents)} USD)</>}
-              </p>
+              <Lines rows={[
+                r.credits > 0 && [`${c.credits(r.credits)} → ${packs(r.mix.items)}`, money(r.mix.priceCents)],
+                r.hostingCents > 0 && [c.hosting(input.hosted), money(r.hostingCents)],
+              ]} />
             </div>
             <div className={r.best === 'pro' ? 'ac-bar ac-pro ac-win' : 'ac-bar ac-pro'}>
               <div className="ac-bar-h">
@@ -356,11 +372,11 @@ export function AgencyCalc({ locale = 'cs' }: { locale?: Locale }) {
                 <b>{money(r.pro.cents)} USD<small>{c.approx(r.pro.cents / 100)}</small></b>
               </div>
               <div className="ac-track"><i style={{ width: `${(r.pro.cents / max) * 100}%` }} /></div>
-              <p className="ac-detail">
-                {money(PRO_PLAN.monthlyUsd * 100)} USD · {c.proIncl(c.credits(PRO_PLAN.credits), PRO_PLAN.hostedStores)}
-                {r.pro.extraMix.priceCents > 0 && <> + {c.proExtra} {r.pro.extraMix.items.map((m) => `${m.count}× ${m.label}`).join(' + ')} ({money(r.pro.extraMix.priceCents)} USD)</>}
-                {r.pro.extraHostingCents > 0 && <> + {c.hosting(input.hosted - PRO_PLAN.hostedStores)} ({money(r.pro.extraHostingCents)} USD)</>}
-              </p>
+              <Lines rows={[
+                [c.proIncl(c.credits(PRO_PLAN.credits), PRO_PLAN.hostedStores), money(PRO_PLAN.monthlyUsd * 100)],
+                r.pro.extraMix.priceCents > 0 && [`${c.proExtra} ${packs(r.pro.extraMix.items)}`, money(r.pro.extraMix.priceCents)],
+                r.pro.extraHostingCents > 0 && [c.hosting(input.hosted - PRO_PLAN.hostedStores), money(r.pro.extraHostingCents)],
+              ]} />
             </div>
             <div className={r.best === 'agency' ? 'ac-bar ac-win' : 'ac-bar'}>
               <div className="ac-bar-h">
@@ -368,7 +384,10 @@ export function AgencyCalc({ locale = 'cs' }: { locale?: Locale }) {
                 <b>{money(r.agencyMonthlyCents)} USD<small>{c.approx(r.agencyMonthlyCents / 100)}</small></b>
               </div>
               <div className="ac-track"><i style={{ width: `${(r.agencyMonthlyCents / max) * 100}%` }} /></div>
-              <p className="ac-detail">{c.agencyIncl} · {c.yearly(money(r.agencyYearlyMonthCents))}</p>
+              <Lines rows={[
+                [c.agencyIncl, ''],
+                [c.yearly, `${money(r.agencyYearlyMonthCents)} ${c.perMo}`],
+              ]} />
             </div>
 
             {r.best === 'pro' ? (
@@ -382,12 +401,12 @@ export function AgencyCalc({ locale = 'cs' }: { locale?: Locale }) {
                 <p className="ac-fine">{c.proNote}</p>
               </div>
             ) : (
-            <p className="ac-verdict">
-              <strong>
-                {r.cheaper === 'credits' ? c.creditsWin(money(-r.agencySavesCents)) : r.cheaper === 'agency' ? c.agencyWin(money(r.agencySavesCents)) : c.equal}
-              </strong>{' '}
-              {r.cheaper === 'credits' ? c.factor(factorText) : c.factorAgency}
-            </p>
+            <div className="ac-proask">
+              <p className="ac-verdict">
+                <strong>{r.cheaper === 'credits' ? c.creditsWin(money(-r.agencySavesCents)) : r.cheaper === 'agency' ? c.agencyWin(money(r.agencySavesCents)) : c.equal}</strong>
+              </p>
+              <p className="ac-fine">{r.cheaper === 'credits' ? c.factor(factorText) : c.factorAgency}</p>
+            </div>
             )}
             {r.overFairUse.length > 0 && (
               <p className="ac-fair">{c.fair(r.overFairUse.map((k) => c.fairWhat[k]).join(', '))}</p>
@@ -398,8 +417,8 @@ export function AgencyCalc({ locale = 'cs' }: { locale?: Locale }) {
         <div className="ac-break">
           <p>{c.breakTitle(whole(AGENCY_MONTHLY_USD * 100))}</p>
           <ul>
-            {BREAK.map((b, i) => (
-              <li key={b.key}>{i > 0 && <em>{c.or} </em>}{c.breakUnits[b.key](b.count)}</li>
+            {BREAK.map((b) => (
+              <li key={b.key}><b>{b.count.toLocaleString(NUMBER_LOCALE[locale]).replace(/\s/g, ' ')}</b><span>{c.breakUnits[b.key](b.count)}</span></li>
             ))}
           </ul>
         </div>
