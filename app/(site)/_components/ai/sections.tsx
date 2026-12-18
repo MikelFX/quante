@@ -1,8 +1,7 @@
 import Image from 'next/image'
 import { Fragment, type ReactNode } from 'react'
 import {
-  BinaryStrip, Button, Card, CharHeading, CheckList, InView, ParticleZone, Pill, SectionLabel, SectionTitle, SlotNumber, Sub, Tapes,
-  Timeline, cx, delay,
+  Button, Card, CharHeading, CheckList, InView, ParticleZone, Pill, SectionLabel, SectionTitle, SlotNumber, Sub, Timeline, cx, delay,
 } from '@ad/ui'
 import { cta as CTA } from '@/content/assetra/site'
 import * as AI from '@/content/assetra/ai'
@@ -51,8 +50,6 @@ export function AiHero() {
           <Object3D kind="grid" size="sm" sway className="ai-fl f3" />
         </div>
       </div>
-      <BinaryStrip text={t('ASSETRA DIGITAL/AI/SOFTWARE/CRM/AUTOMATIZACE/')} />
-      <Tapes label={t('Pro firmy, agentury, startupy i jednotlivce')} words={aiHero.tapeWords} items={aiHero.tapeItems} />
     </InView>
   )
 }

@@ -38,32 +38,40 @@ const CODE = [
 ]
 const MAILS = [0, 1, 2, 3]
 
-function letters(word: string) {
+/** A word as page text, or — in the copies that only make the loop seamless — drawn by CSS
+ *  (`[data-echo]`), so the page text names every product once, not eight times (2026-12-18). */
+function txt(word: string, echo: boolean): ReactNode {
+  return echo ? <span data-echo={word} /> : word
+}
+
+function letters(word: string, echo: boolean) {
   return word.split('').map((ch, k) => (
-    <span key={k} className="nw-ch" style={v({ '--k': k })}>{ch}</span>
+    echo
+      ? <span key={k} className="nw-ch" style={v({ '--k': k })} data-echo={ch} />
+      : <span key={k} className="nw-ch" style={v({ '--k': k })}>{ch}</span>
   ))
 }
 
-function art(font: Font, name: string): ReactNode {
+function art(font: Font, name: string, echo: boolean): ReactNode {
   switch (font) {
     case 'unbounded': // BRANKA
-      return letters(name)
+      return letters(name, echo)
     case 'bricolage': { // Qads: the Q is an O with its own tail, so the tail can move
-      if (!name.startsWith('Q')) return name
+      if (!name.startsWith('Q')) return txt(name, echo)
       // The O is drawn by CSS (`::before`) and the real Q is in the text for readers and search
       // engines — the page text used to say „Oads“ (owner 2026-12-16).
-      return <><span className="nw-q" data-o="O"><span className="vh">Q</span><i className="nw-tail" /></span>{name.slice(1)}</>
+      return <><span className="nw-q" data-o="O">{echo ? null : <span className="vh">Q</span>}<i className="nw-tail" /></span>{txt(name.slice(1), echo)}</>
     }
     case 'fraunces': // Kapsa
-      return <>{name}<span className="nw-fx" aria-hidden="true">{COINS.map((c, k) => (
+      return <>{txt(name, echo)}<span className="nw-fx" aria-hidden="true">{COINS.map((c, k) => (
         <i key={k} className="nw-coin" style={v({ '--x': c.x + '%', '--d': c.d + 's', '--r': c.r })} />
       ))}</span></>
     case 'shoulders': // El. Sklad
-      return <>{name}<span className="nw-box" aria-hidden="true">
+      return <>{txt(name, echo)}<span className="nw-box" aria-hidden="true">
         <i className="b-l" /><i className="b-r" /><i className="b-b" /><i className="f-l" /><i className="f-r" /><i className="b-t" />
       </span></>
     case 'cormorant': // DocThink: a magnifier reads the name, marks a risk, then a signature is drawn
-      return <>{name}<span className="nw-fx" aria-hidden="true">
+      return <>{txt(name, echo)}<span className="nw-fx" aria-hidden="true">
         <i className="nw-risk" />
         <i className="nw-scan"><i className="nw-lens" /></i>
         <svg className="nw-sign" viewBox="0 0 120 20" preserveAspectRatio="none">
@@ -71,11 +79,11 @@ function art(font: Font, name: string): ReactNode {
         </svg>
       </span></>
     case 'mono': // QuanteCode
-      return <>{name}<i className="nw-caret" aria-hidden="true" /><span className="nw-fx" aria-hidden="true">{CODE.map((c, k) => (
-        <i key={k} className="nw-code" style={v({ '--k': k, '--n': c.t.length, left: c.x, top: c.y })}>{c.t}</i>
+      return <>{txt(name, echo)}<i className="nw-caret" aria-hidden="true" /><span className="nw-fx" aria-hidden="true">{CODE.map((c, k) => (
+        <i key={k} className="nw-code" style={v({ '--k': k, '--n': c.t.length, left: c.x, top: c.y })} data-echo={c.t} />
       ))}</span></>
     case 'instrument': // Qails
-      return <>{name}<span className="nw-fx" aria-hidden="true">{MAILS.map((k) => (
+      return <>{txt(name, echo)}<span className="nw-fx" aria-hidden="true">{MAILS.map((k) => (
         <i key={k} className="nw-mail" style={v({ '--k': k })} />
       ))}</span></>
   }
@@ -98,7 +106,7 @@ export function ProductNames() {
                 tabIndex={real ? undefined : -1}
                 {...(external ? { target: '_blank', rel: 'noopener' } : {})}
               >
-                <span className="nw-w">{art(p.font, p.name)}</span>
+                <span className="nw-w">{art(p.font, p.name, !real)}</span>
               </a>
             </li>
           )

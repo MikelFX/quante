@@ -17,7 +17,9 @@ export function StackCards({ items, top = 100, step = 16 }: { items: { title: st
 
 /**
  * A number whose digits spin in like a slot machine once the section is in view.
- * Screen readers get the plain value; the digit columns are hidden from them.
+ * The value is page text exactly once (`.vh`, read by screen readers, search engines and AI
+ * readers); every glyph you see is drawn by CSS from `data-echo` (`[data-echo]::before`), so the
+ * page text never says „9,990123456789…“ (owner 2026-12-18: machine readers ignore aria-hidden).
  */
 export function SlotNumber({ value, base = 0.1 }: { value: string; base?: number }) {
   return (
@@ -28,11 +30,11 @@ export function SlotNumber({ value, base = 0.1 }: { value: string; base?: number
           <span key={i} className="sp" aria-hidden="true" />
         ) : /\d/.test(ch) ? (
           <span key={i} className="dg" aria-hidden="true">
-            <i style={{ transform: `translateY(-${ch}em)`, animationDelay: (base + i * 0.07).toFixed(2) + 's' }}>0123456789</i>
+            <i data-echo="0123456789" style={{ transform: `translateY(-${ch}em)`, animationDelay: (base + i * 0.07).toFixed(2) + 's' }} />
           </span>
         ) : (
           // separators (9,99) stay put
-          <span key={i} aria-hidden="true">{ch}</span>
+          <span key={i} data-echo={ch} aria-hidden="true" />
         ),
       )}
     </>
