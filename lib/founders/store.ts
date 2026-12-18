@@ -1,4 +1,4 @@
-// Reads of the founders' program (CLAUDE.md §13zx). Server only, service role. Never throws: without
+// Reads of the founders' program (CLAUDE.md §13zy). Server only, service role. Never throws: without
 // supabase/migration-founders.sql (or without a database) `setUp` is false and the pages hide the
 // program instead of showing a made-up counter.
 import { supabaseAdmin } from '@/lib/supabase/admin'

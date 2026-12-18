@@ -1,4 +1,4 @@
-// Founders' program „Prvních 20 obchodů“ (owner 2026-12-18, CLAUDE.md §13zx): the honest „no reviews
+// Founders' program „Prvních 20 obchodů“ (owner 2026-12-18, CLAUDE.md §13zy): the honest „no reviews
 // yet“ becomes a program whose counter is real (approved rows in the database), whose stores join the
 // overview's strip as the first real references, and whose perk is one config number.
 import { test } from 'node:test'

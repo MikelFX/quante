@@ -19,7 +19,7 @@ import type { PublicFounder } from '@/lib/founders/model'
 // (also our own generated test stores, screenshots 2026-12-16) join them in one swipeable strip.
 // Real customers'
 // stores come only from the public registry their owners listed them in (GET /api/agent/v1/shops)
-// and are added after ours. Since 2026-12-18 the stores of the founders' program (§13zx: approved by
+// and are added after ours. Since 2026-12-18 the stores of the founders' program (§13zy: approved by
 // the operator, their owners agreed to be shown) come right after ours, as the first real references.
 interface Shop { name: string; description: string; url: string; products: number; currency: string | null }
 
