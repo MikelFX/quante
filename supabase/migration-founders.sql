@@ -1,4 +1,4 @@
--- Founders' program „Prvních 20 obchodů“ (2026-12-18, CLAUDE.md §13zz). Run once in the Supabase SQL
+-- Founders' program „Prvních 20 obchodů“ (2026-12-18, CLAUDE.md §13zza). Run once in the Supabase SQL
 -- editor. Without it the overview shows no founders block, /founders says the program is not open
 -- yet and Admin → Founders says it is not set up — nothing is charged or granted.
 --

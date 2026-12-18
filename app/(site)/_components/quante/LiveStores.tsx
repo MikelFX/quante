@@ -196,6 +196,13 @@ export function cleanShop(raw: unknown): Shop | null {
 const DATE = (iso: string, locale: Locale) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString(NUMBER_LOCALE[locale], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
+/** The screenshot's alt names the measured Lighthouse score too (owner 2026-12-18: alt texts for
+ *  search engines and AI readers) — measured, never typed, absent for a store without a measurement. */
+function scoreNote(id: string, speed: string): string {
+  const m = (STORE_SPEED.stores as Record<string, { score?: number } | undefined>)[id]
+  return typeof m?.score === 'number' ? ` · ${speed} ${m.score}/100 (Google Lighthouse)` : ''
+}
+
 /** Measured, never typed: content/assetra/store-speed.ts comes from scripts/store-speed.mjs. */
 function Speed({ id, locale, label, mine }: { id: LiveId; locale: Locale; label: string; mine: string }) {
   const m = (STORE_SPEED.stores as Partial<Record<LiveId, (typeof STORE_SPEED.stores)['axiom']>>)[id]
@@ -263,7 +270,7 @@ export function LiveStores({ locale = 'cs', founders = [] }: { locale?: Locale; 
               <a className="q-ls-shot" href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`${c.open}: ${s.name}`}
                 style={{ '--ls-end': `-${scrollShare(PAGE_H[s.id])}%` } as CSSProperties}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- static screenshots, sized here */}
-                <img className="q-ls-page" src={`/quante/stores/${s.id}-page.webp`} width={720} height={PAGE_H[s.id]} alt={c.shot(s.name)} loading="lazy" decoding="async" />
+                <img className="q-ls-page" src={`/quante/stores/${s.id}-page.webp`} width={720} height={PAGE_H[s.id]} alt={c.shot(s.name) + scoreNote(s.id, c.speed)} loading="lazy" decoding="async" />
                 {/* eslint-disable-next-line @next/next/no-img-element -- static screenshots, sized here */}
                 <img className="q-ls-phone" src={`/quante/stores/${s.id}-phone.webp`} width={260} height={562} alt={c.phone(s.name)} loading="lazy" decoding="async" />
                 <span className="q-ls-tag">{c.made}</span>

@@ -272,6 +272,25 @@ export const landingProducts = () => products.filter((p): p is OurProduct & { la
 /** The status word the site uses for every product in development. */
 export const productStatusLabel = (p: Pick<OurProduct, 'status'>) => (p.status === 'dev' ? 'Ve vývoji' : 'K dispozici')
 
+/**
+ * Two groups wherever our products are listed together (owner 2026-12-18: „Produkty rozdělit na
+ * ‚Hotové‘ a ‚Ve vývoji‘ … je jasné, co si klient může vyzkoušet hned“). The group comes only from
+ * `status`: a live product is ready to try even when its screens show sample data (El. Sklad,
+ * DocThink keep that note); a product moves to „Hotové“ by itself once its status is 'live'.
+ */
+export const productGroups = {
+  live: { title: 'Hotové', note: 'Vyzkoušíte hned' },
+  dev: {
+    title: 'Ve vývoji',
+    note: 'Na těchto produktech pracujeme. Ukážeme, jak vypadají, a něco podobného můžete chtít už teď.',
+  },
+}
+export type ProductGroup = keyof typeof productGroups
+export const productGroup = (p: Pick<OurProduct, 'status'>): ProductGroup => (p.status === 'live' ? 'live' : 'dev')
+/** Live first, then in development; the order inside a group stays. */
+export const groupProducts = <T extends Pick<OurProduct, 'status'>>(list: T[]) =>
+  (['live', 'dev'] as const).map((g) => ({ group: g, items: list.filter((p) => productGroup(p) === g) })).filter((g) => g.items.length > 0)
+
 /** /produkty: every product, one line each. */
 export const productsIndex = {
   label: 'Naše produkty',

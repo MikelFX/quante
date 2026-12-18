@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { HranaMark, BinaryStrip, GiantWordmark, InView, ParticleZone } from '@ad/ui'
+import { HranaMark, GiantWordmark, InView, ParticleZone } from '@ad/ui'
 import { company } from '@/content/assetra/site'
 import { agencyHref, productLinks, quanteApp, quanteHome, type Locale } from '@/content/assetra/modules'
 import { appHref, siteHref } from '@/lib/domains'
@@ -61,7 +61,6 @@ export function QuanteFooter({ locale = 'cs' }: { locale?: Locale }) {
       <div className="w">
         <ParticleZone className="pz-f" shapes={['Q', '@cube']} />
       </div>
-      <BinaryStrip text="QUANTE/GENERATE/QSCAN/QGENT/QDIT/QADS/" />
       <GiantWordmark a="QUANTE" b="CODE" />
       <div className="w ftb">
         <span>© 2026 {company.name}</span>

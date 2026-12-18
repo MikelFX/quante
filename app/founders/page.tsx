@@ -1,4 +1,4 @@
-// /founders — „Prvních 20 obchodů“, the founders' program (owner 2026-12-18, CLAUDE.md §13zz): what a
+// /founders — „Prvních 20 obchodů“, the founders' program (owner 2026-12-18, CLAUDE.md §13zza): what a
 // founder gets, the terms, the seats left and — signed in — the application with one of your live
 // stores, its state, and leaving the program. App host; speaks the visitor's language (q_lang / ?lang=).
 import { cookies, headers } from 'next/headers'

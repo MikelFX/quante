@@ -1,8 +1,8 @@
 import Link from 'next/link'
-import { Button, SectionLabel, SectionTitle, SlotNumber, Sub } from '@ad/ui'
+import { Button, SectionLabel, SectionTitle, Sub } from '@ad/ui'
 import { quanteApp, type Locale } from '@/content/assetra/modules'
 import {
-  creditsFor, czkRate, promoDays, quanteFree, quanteOffers, quantePriceTable, quantePricingFor,
+  approxCzk, czkRate, promoDays, quanteFree, quanteOffers, quantePriceTable, quantePricingFor,
 } from '@/content/assetra/quante-pricing'
 import { agencyHref, moduleHref } from '@/content/assetra/modules'
 import { PriceCalc } from './PriceCalc'
@@ -12,6 +12,9 @@ import { isCreditPromoActive } from '@/lib/credit-packs'
 import { PromoCountdown } from '@/components/promo/PromoCountdown'
 import { PromoGate } from '@/components/promo/PromoGate'
 import { uiCopy } from './ui-copy'
+import { faqJsonLd, quanteFaq } from '@/content/assetra/quante-faq'
+import { CREDIT_COSTS } from '@/lib/config'
+import { PRICING_TABLE_COPY } from './pricing-copy'
 
 /** Quante pricing: credit packs, what things cost and hosting — all read from the code. Agency lives
  *  on its own page (AgencyPage.tsx); here only a line leads there.
@@ -19,7 +22,10 @@ import { uiCopy } from './ui-copy'
  *  fixed end (shown only while it runs). No invented "was" prices. */
 export function QuantePricing({ num = '03', locale = 'cs' }: { num?: string; locale?: Locale }) {
   const p = quantePricingFor(locale)
-  const credits = creditsFor(locale)
+  const tc = PRICING_TABLE_COPY[locale]
+  const faq = quanteFaq(locale)
+  const storeCost = CREDIT_COSTS.generate
+  const hostMonthly = locale === 'en' ? String(quanteOffers.hostingMonthlyUsd) : String(quanteOffers.hostingMonthlyUsd).replace('.', ',')
   const t = uiCopy(locale)
   const o = quanteOffers
   const promoNow = isCreditPromoActive()
@@ -42,48 +48,86 @@ export function QuantePricing({ num = '03', locale = 'cs' }: { num?: string; loc
 
       <PriceCalc locale={locale} promoPercent={promoNow ? o.promo.percent : 0} />
 
-      <PromoGate initial={promoNow}>
-        <div className="pz-head glass">
-          <span className="pz-px" aria-hidden />
-          <b>{t.promoName}</b>
-          <span>{t.promoBar(o.promo.percent)}</span>
-          <PromoCountdown endsAt={o.promo.endsAt} locale={locale} className="pz-count" />
+      {/* One table instead of three cards (owner 2026-12-18: „balíčky, dolary, Kč a bonus rozházené po
+          stránce“): pack, credits with every bonus, ≈ how many stores, price; hosting beside it. A real
+          <table> with plain-text prices — no rolling digits a reader or crawler reads as „0123456789“. */}
+      <div className="pzt-wrap">
+        <div className="pzt glass hr-edge">
+          <PromoGate initial={promoNow}>
+            <p className="pzt-promo">
+              <span className="pz-px" aria-hidden />
+              <b>{t.promoName}</b>
+              <span className="pzt-promo-t">{t.promoBar(o.promo.percent)}</span>
+              <PromoCountdown endsAt={o.promo.endsAt} locale={locale} className="pz-count" />
+            </p>
+          </PromoGate>
+          <table>
+            <caption className="sr-only">{tc.caption}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{tc.pack}</th>
+                <th scope="col">{tc.credits}</th>
+                <th scope="col"><a href="#faq-eshopy">{tc.stores}</a></th>
+                <th scope="col">{tc.price}</th>
+                <th scope="col"><span className="sr-only">{tc.buy}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {p.packs.map((pack) => (
+                <tr key={pack.id} data-pack={pack.id} className={pack.popular ? 'pzt-hot' : undefined}>
+                  <th scope="row">
+                    <span className="pzt-name">{pack.label}</span>
+                    <span className={pack.popular ? 'pzt-tag hot' : 'pzt-tag'} data-pack-tag>{pack.popular ? t.popular : t.pack}</span>
+                  </th>
+                  <td data-l={tc.credits}>
+                    <PromoGate initial={promoNow} fallback={<b className="pzt-big">{pack.standard}</b>}>
+                      <b className="pzt-big">{pack.promoTotal}</b>
+                    </PromoGate>
+                    <span className="pzt-sub">
+                      <PromoGate initial={promoNow} fallback={
+                        pack.bonus ? <span>{pack.baseCredits} + <em>{pack.bonus}</em> {t.creditsWord}</span> : <span>{t.creditsWord}</span>
+                      }>
+                        <span><s>{pack.standard}</s> → {pack.promoTotal} {t.creditsWord}</span>
+                        <em className="pz-chip">{t.promoMore(pack.promoBonus, o.promo.percent, pack.baseCredits)}</em>
+                      </PromoGate>
+                      {pack.bonus ? <em className="pz-chip pz-chip-ok">{t.bonusIncl(pack.bonus)}</em> : null}
+                    </span>
+                  </td>
+                  <td data-l={tc.stores}>
+                    <PromoGate initial={promoNow} fallback={<b className="pzt-big">≈&nbsp;{pack.stores}</b>}>
+                      <b className="pzt-big">≈&nbsp;{pack.promoStores}</b>
+                    </PromoGate>
+                    <span className="pzt-sub pzt-note">{tc.storesNote(storeCost)}</span>
+                  </td>
+                  <td data-l={tc.price}>
+                    <b className="pzt-big">{pack.price}&nbsp;USD</b>
+                    <span className="pzt-sub">
+                      {locale === 'cs' && <span>{t.approx}&nbsp;{pack.czk}</span>}
+                      <PromoGate initial={promoNow} fallback={<span className="pzt-pc">{pack.perCredit} {t.perCredit}</span>}>
+                        <span className="pzt-pc"><s>{pack.perCredit}</s> {pack.promoPerCredit} {t.perCreditPromo}</span>
+                      </PromoGate>
+                    </span>
+                  </td>
+                  <td className="pzt-buy">
+                    <Button href={quanteApp.billing} variant={pack.popular ? 'pri' : 'gl'} arrow={pack.popular} magnetic={false}>{t.promoCta}</Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <Button href={quanteApp.billing} variant="pri" arrow magnetic={false} className="pzt-cta">{t.promoCta}</Button>
         </div>
-      </PromoGate>
-
-      <div className="plans">
-        {p.packs.map((pack, i) => (
-          <article className={pack.popular ? 'plan glass spot pz-plan hr-edge' : 'plan glass spot pz-plan'} key={pack.id} data-pack={pack.id}>
-            <PromoGate initial={promoNow}>
-              <span className="pz-ribbon">{t.promoTag(o.promo.percent)}</span>
-            </PromoGate>
-            <div className="plh">
-              <PromoGate initial={promoNow} fallback={<h3>{credits(pack.standard)}</h3>}>
-                <h3>{credits(pack.promoTotal)}</h3>
-              </PromoGate>
-              <span className={pack.popular ? 'hot' : undefined}>{pack.popular ? t.popular : t.pack}</span>
-            </div>
-            <div className="pz-math">
-              <PromoGate initial={promoNow} fallback={
-                pack.bonus ? <span>{pack.baseCredits} + <em>{pack.bonus}</em> {t.creditsWord}</span> : <span>{pack.baseCredits} {t.creditsWord}</span>
-              }>
-                <span>
-                  <s>{pack.standard}</s> → <strong>{pack.promoTotal}</strong> {t.creditsWord}
-                </span>
-                <em className="pz-chip">{t.promoMore(pack.promoBonus, o.promo.percent, pack.baseCredits)}</em>
-              </PromoGate>
-              {pack.bonus ? <em className="pz-chip pz-chip-ok">{t.bonusIncl(pack.bonus)}</em> : null}
-            </div>
-            <div className="price">
-              <b><SlotNumber value={pack.price} base={0.1 * (i + 1)} /></b>
-              <PromoGate initial={promoNow} fallback={<span>USD<br />{pack.perCredit} {t.perCredit}</span>}>
-                <span>USD<br /><s>{pack.perCredit}</s> {pack.promoPerCredit} {t.perCreditPromo}</span>
-              </PromoGate>
-            </div>
-            {locale === 'cs' && <p className="pz-czk">{t.approx}&nbsp;{pack.czk}</p>}
-            <Button href={quanteApp.billing} variant={pack.popular ? 'pri' : 'gl'} arrow={pack.popular}>{t.promoCta}</Button>
-          </article>
-        ))}
+        <aside className="pzt-host glass" aria-labelledby="pzt-host-h">
+          <h3 id="pzt-host-h">{t.hosting}</h3>
+          <p className="pzt-big">{hostMonthly}&nbsp;USD<small>{tc.perMonth}</small></p>
+          {locale === 'cs' && <p className="pzt-sub">{t.approx}&nbsp;{approxCzk(o.hostingMonthlyUsd)} {tc.perMonth}</p>}
+          <ul>
+            <li>{tc.hostYear(p.hosting.annualUsd, p.hosting.savePct)}</li>
+            <li>{tc.hostTrial}</li>
+            <li>{tc.hostNoCredits}</li>
+          </ul>
+          <a className="pzt-more" href="#faq-hosting">{tc.hostMore} ↓</a>
+        </aside>
       </div>
 
       {/* Agency has its own page (owner 2026-12-16: the pricing jumped from a 9.99 USD pack straight to
@@ -111,7 +155,16 @@ export function QuantePricing({ num = '03', locale = 'cs' }: { num?: string; loc
           ))}
         </div>
       </PriceTableToggle>
-      <p className="fine">{t.pricingFine}</p>
+      <div className="pzf" aria-labelledby="pzf-h">
+        <h3 id="pzf-h">{tc.faqTitle}</h3>
+        {faq.map((f) => (
+          <details key={f.id} id={f.id}>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqJsonLd(faq) }} />
+      </div>
       {locale === 'cs' && <p className="fine">{t.czkFine(czkRate.rate, czkRate.asOf)}</p>}
       <PromoGate initial={promoNow}>
         <p className="fine">{t.promoFine(...promoDays(locale))}</p>

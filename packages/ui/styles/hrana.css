@@ -849,7 +849,7 @@
 .ad.hr .ad-q :is(.q-ls-go, .pc-go, .q-new span) { color: var(--fg); }
 .ad.hr .ad-q :is(.q-ls-go, .pc-go) { text-decoration: underline; text-decoration-color: var(--gz-rim); text-underline-offset: 4px; }
 .ad.hr .ad-q .pz-chip-ok { color: var(--fg); }
-.ad.hr .ad-q [data-pack][data-picked] .plh > span[data-picked-label] { background: var(--fg); border-color: var(--fg); color: var(--bg); box-shadow: none; }
+.ad.hr .ad-q [data-pack][data-picked] [data-pack-tag][data-picked-label] { background: var(--fg); border-color: var(--fg); color: var(--bg); box-shadow: none; }
 .ad.hr .ad-q .q-br { border-color: var(--gz-rim); }
 .ad.hr .ad-q .q-cmp { border-color: var(--gz-rim); }
 .ad.hr .ad-q .q-cmp-t [data-q] { background: var(--gz-chip); box-shadow: var(--gz-chip-in), inset 1px 0 0 var(--gz-rim), inset -1px 0 0 var(--gz-rim); }
@@ -1195,7 +1195,7 @@
   .ad.hr .rw-card .ctas .btn, .ad.hr .pro-top .ctas .btn, .ad.hr .pro-offer .ctas .btn { width: 100%; justify-content: center; }
 }
 
-/* „Prvních 20 obchodů“ — the founders' program under the stores (owner 2026-12-18, §13zx): one plain
+/* „Prvních 20 obchodů“ — the founders' program under the stores (owner 2026-12-18, §13zza): one plain
    glass pane, the seats left as 20 square pixels (taken = filled, free = an outline), one neutral
    action (the measure form above keeps the section's green). Founder cards in the strip carry the
    live tag with their number. */

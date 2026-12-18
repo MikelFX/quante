@@ -1,4 +1,4 @@
-// The founders' perk (CLAUDE.md §13zz, owner's pick 2026-12-18): FOUNDERS.perkMonths of free hosting
+// The founders' perk (CLAUDE.md §13zza, owner's pick 2026-12-18): FOUNDERS.perkMonths of free hosting
 // for the approved store. Server-only; called once per application by the admin route, which claims
 // founder_applications.perk_granted_at first (so two admins can never give it twice) and releases the
 // claim when this answers ok: false.
