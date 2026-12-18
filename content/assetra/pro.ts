@@ -82,6 +82,29 @@ export const proPages: ProPage[] = [
     plan: 'Web',
     message: 'Dobrý den, prohlédl jsem si návrh nového webu. ',
   },
+  {
+    slug: 'bortex',
+    sample: false,
+    company: 'Bortex',
+    oldUrl: 'bortex.cz',
+    shotDate: '18. 12. 2026',
+    greeting: 'Dobrý den, pane Porupko,',
+    intro: 'prohlédli jsme si web bortex.cz a připravili návrh nového. Vlevo je web, jak ho dnes vidí zákazník na počítači, vpravo náš návrh. Návrh je zdarma a k ničemu nezavazuje.',
+    shots: {
+      before: '/pro/bortex/pred',
+      after: '/pro/bortex/po',
+      beforeAlt: 'Současný web bortex.cz: zelené záhlaví Broušení nástrojů, menu vlevo, uvítací text a video uprostřed, fotky provozovny vpravo',
+      afterAlt: 'Návrh nového webu Bortexu: tmavá stránka s nadpisem Broušení nástrojů pro dřevo a kov, tlačítka Objednat broušení a Zavolat, pilový kotouč na fotce',
+    },
+    changes: [
+      { title: 'Mobil', before: 'Stránka nemá nastavení pro mobil, telefon ukáže zmenšenou verzi pro počítač', after: 'Přizpůsobí se telefonu a číslo jde vytočit jedním klepnutím' },
+      { title: 'Objednávka', before: 'Formulář s jedním polem „Předmět objednávky“', after: 'Objednávka podle druhu nástroje, počtu kusů a předání: provozovna, rozvoz, nebo pošta' },
+      { title: 'Rozvoz', before: 'Trasy rozvozu jsou v textu na stránce Prodej a rozvoz', after: 'Rozvoz jednou týdně po Jižní Moravě, Vysočině a Chrudimsku hned na úvodu' },
+      { title: 'Videa', before: 'Sedm odkazů na videa strojů jako dlouhé adresy', after: 'Videa strojů přímo u služby, kterou ukazují' },
+    ],
+    plan: 'Web',
+    message: 'Dobrý den, prohlédl jsem si návrh nového webu pro Bortex. ',
+  },
 ]
 
 export function proPage(slug: string): ProPage | undefined {
