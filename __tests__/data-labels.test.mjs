@@ -26,9 +26,9 @@ test('every label answers the five questions in the same order', () => {
 test('no company data, no invented promises', () => {
   const copy = JSON.stringify(labels)
   assert.doesNotMatch(copy, /s\.r\.o|IČO|DIČ/)
-  // DocThink has no button that erases the server copy at once — the label must not suggest one
+  // DocThink's „Smazat ze serveru“ (docmodelfinal PR #6, DELETE /api/docguard/unlock) erases the server copy at once
   const erase = docThinkData.rows.find((r) => r.key === 'erase')
-  assert.match(erase.text, /zatím nemá/)
+  assert.match(erase.text, /Smazat ze serveru/)
   // the retention numbers are the ones in the apps' code (DocThink TTL 30 days, share 7; Kapsa keeps 60 messages)
   assert.match(JSON.stringify(docThinkData), /30 dní/)
   assert.match(JSON.stringify(docThinkData), /7 dní/)

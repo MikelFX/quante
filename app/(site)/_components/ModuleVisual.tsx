@@ -110,12 +110,12 @@ type Product = { n: string; p: string; art: 'bowl' | 'cup' | 'vase' | 'bag'; h: 
  * 2 sand) and kraft bags with a label in three colours. Sample goods, never a customer's.
  */
 const ART_FILES: Record<Product['art'], number[]> = { bowl: [1, 2], cup: [0, 1, 2], vase: [0, 2], bag: [0, 1, 2] }
-const Art = ({ art, h, className = '' }: { art: Product['art']; h: number; className?: string }) => {
+const Art = ({ art, h, className = '', alt = '' }: { art: Product['art']; h: number; className?: string; alt?: string }) => {
   const have = ART_FILES[art]
   const file = have.includes(h) ? h : have[have.length - 1]
   return (
     <span className={`mv-art mv-${art} mv-h${h} ${className}`}>
-      <img src={`/quante/prod/${art}-${file}.webp`} alt="" loading="lazy" decoding="async" />
+      <img src={`/quante/prod/${art}-${file}.webp`} alt={alt} loading="lazy" decoding="async" />
     </span>
   )
 }
@@ -149,11 +149,11 @@ function Shop({ brand, kicker, title, sub, cta, products, hero, hot, tx }: {
         <p>{sub}</p>
         <span className="mv-cta">{cta}</span>
       </div>
-      <Art art={hero} h={2} className="mv-heroimg" />
+      <Art art={hero} h={2} className="mv-heroimg" alt={`${brand} · ${title}`} />
       <div className="mv-prods">
         {products.map((p, i) => (
           <div key={p.n} className="mv-pc">
-            <Art art={p.art} h={p.h} />
+            <Art art={p.art} h={p.h} alt={`${brand} · ${tx(p.n)}`} />
             <span className="mv-pnm">{tx(p.n)}</span>
             <b>{p.p}</b>
             {hot === i && <span className="mv-buy">{tx('Do košíku')}</span>}
@@ -246,15 +246,15 @@ const inbox = [
  * customer's ad; the real ads play on the Qads module page.
  */
 const MUG = '/quante/hlina-mlha'
-const MugClip = ({ still }: { still?: boolean }) => (
+const MugClip = ({ still, alt = '' }: { still?: boolean; alt?: string }) => (
   <span className="mv-clip">
     {still
-      ? <img src={`${MUG}.webp`} alt="" loading="lazy" decoding="async" />
+      ? <img src={`${MUG}.webp`} alt={alt} loading="lazy" decoding="async" />
       : <LoopVideo className="mv-v" src={`${MUG}.mp4`} poster={`${MUG}.webp`} label="HLÍNA · Mlha" />}
   </span>
 )
-const MugPhoto = ({ className }: { className?: string }) => (
-  <img className={className} src={`${MUG}-foto.webp`} alt="" loading="lazy" decoding="async" />
+const MugPhoto = ({ className, alt = '' }: { className?: string; alt?: string }) => (
+  <img className={className} src={`${MUG}-foto.webp`} alt={alt} loading="lazy" decoding="async" />
 )
 
 /**
@@ -590,7 +590,7 @@ export function ModuleVisual({ slug, locale = 'cs', story = false }: { slug: Qua
             <div className="mv-drop" style={box(0, 0, 11.6, 21.4)}>
               <span className="mv-hint" style={box(0, 0.8, 11.6, undefined, { textAlign: 'center' })}>{tx('Fotka produktu')}</span>
               <span className="mv-photo mv-real mv-i mv-dn" style={box(1.6, 2.8, 8.4, 11.6, at(0.3, { '--from': 'translateY(-4em) rotate(-6deg) scale(.9)' }))}>
-                <MugPhoto className="mv-fill" />
+                <MugPhoto className="mv-fill" alt={`HLÍNA · ${tx('Hrnek Mlha')}`} />
               </span>
               <span className="mv-hint mv-i" style={box(0, 15.4, 11.6, undefined, at(0.9, { textAlign: 'center' }))}>hrnek-mlha.jpg · {tx('nahráno')} ✓</span>
               <span className="mv-hint mv-i" style={box(0, 17, 11.6, undefined, at(1.1, { textAlign: 'center' }))}>{tx('z obchodu HLÍNA')}</span>
@@ -618,7 +618,7 @@ export function ModuleVisual({ slug, locale = 'cs', story = false }: { slug: Qua
 
           {/* 2 — script, shot, render */}
           <div className="mv-s" style={sc(1)}>
-            <span className="mv-photo mv-real sm" style={box(0, 0.4, 5, 6.6)}><MugPhoto className="mv-fill" /></span>
+            <span className="mv-photo mv-real sm" style={box(0, 0.4, 5, 6.6)}><MugPhoto className="mv-fill" alt={`HLÍNA · ${tx('Hrnek Mlha')}`} /></span>
             <span className="mv-join" style={box(5.3, 2.75)}>→</span>
             <span className="mv-opt mv-on" style={box(7.2, 2.6, 6, 2)}>Lifestyle</span>
             <ul className="mv-log" style={box(0, 8.2, 17.8)}>
@@ -631,7 +631,7 @@ export function ModuleVisual({ slug, locale = 'cs', story = false }: { slug: Qua
             </div>
             <div className="mv-frm mv-rnd" style={box(19.1, 0, 11.9, 21.2)}>
               <span className="mv-blur"><MugClip still /></span>
-              <span className="mv-rev" style={at(0.5)}><MugClip still /></span>
+              <span className="mv-rev" style={at(0.5)}><MugClip still alt={`HLÍNA · ${tx('Hrnek Mlha')}`} /></span>
               <i className="mv-scan" style={at(0.5)} />
               <em>9:16</em>
               <div className="mv-track in"><i className="mv-fl" style={at(0.5)} /></div>

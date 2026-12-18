@@ -33,7 +33,7 @@ export const DATA_LABEL_KEYS: DataLabelKey[] = ['stored', 'kept', 'erase', 'who'
 
 export const docThinkData: DataLabel = {
   product: 'DocThink',
-  checked: '2026-12-14',
+  checked: '2026-12-17',
   title: 'Co se děje s vaší smlouvou',
   lead: 'Smlouvy bývají citlivé. Tady je přesně, co DocThink uloží, na jak dlouho a kdo to uvidí.',
   rows: [
@@ -46,8 +46,8 @@ export const docThinkData: DataLabel = {
       text: 'Rozbor a odemčené výstupy držíme 30 dní, pak se smažou samy. Odkaz pro sdílení platí 7 dní. Historie v prohlížeči zůstane, dokud ji nesmažete (nejvýš 50 posledních rozborů).',
     },
     {
-      key: 'erase', q: 'Mazání', a: 'Samo po 30 dnech',
-      text: 'Historii smažete v aplikaci v sekci Historie, a to jen ve vašem zařízení. Kopie na serveru se smaže sama po 30 dnech, tlačítko na okamžité smazání aplikace zatím nemá.',
+      key: 'erase', q: 'Mazání', a: 'Hned tlačítkem, jinak po 30 dnech',
+      text: 'Pod každým rozborem je tlačítko „Smazat ze serveru“, které hned smaže rozbor, odemčené výstupy i odkaz pro sdílení. Jinak se smažou samy po 30 dnech. Historii v prohlížeči smažete v aplikaci v sekci Historie.',
     },
     {
       key: 'who', q: 'Kdo to vidí', a: 'Vy a ten, komu pošlete odkaz',

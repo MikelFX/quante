@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { BinaryStrip, GiantWordmark, InView, Logo, ParticleZone, Todo } from '@ad/ui'
+import { GiantWordmark, InView, Logo, ParticleZone, Todo } from '@ad/ui'
 import { company, contact, legalPages } from '@/content/assetra/site'
 import { productLinks, quanteHome } from '@/content/assetra/modules'
 import { kapsa, kapsaStatusLabel } from '@/content/assetra/kapsa'
@@ -68,7 +68,6 @@ export function SiteFooter() {
       <div className="w">
         <ParticleZone className="pz-f" shapes={['@logo', '@sphere']} />
       </div>
-      <BinaryStrip text="AI/SOFTWARE/CRM/WEB/E-SHOP/" />
       <GiantWordmark />
       <div className="w ftb">
         <span>© 2026 {company.name}</span>

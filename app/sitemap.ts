@@ -39,6 +39,7 @@ const APP: Entry[] = [
   { path: '/qscan',     priority: 0.7, changeFrequency: 'monthly' },
   { path: '/qbox',      priority: 0.7, changeFrequency: 'monthly' },
   { path: '/agent-shops', priority: 0.6, changeFrequency: 'monthly' },
+  { path: '/founders',  priority: 0.5, changeFrequency: 'weekly'  },
   { path: '/changelog', priority: 0.4, changeFrequency: 'weekly'  },
   { path: '/terms',     priority: 0.2, changeFrequency: 'yearly'  },
   { path: '/privacy',   priority: 0.2, changeFrequency: 'yearly'  },

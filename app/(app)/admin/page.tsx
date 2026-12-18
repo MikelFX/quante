@@ -8,6 +8,7 @@ import { QboxAdmin } from './QboxAdmin'
 import { SuppliersAdmin } from './SuppliersAdmin'
 import { AuditAdmin } from './AuditAdmin'
 import { ProInterestAdmin } from './ProInterestAdmin'
+import { FoundersAdmin } from './FoundersAdmin'
 import { DomainsAdmin } from './DomainsAdmin'
 
 function formatDate(iso: string | null): string {
@@ -72,6 +73,8 @@ export default async function AdminPage() {
 
   return (
     <div style={{ padding: '1.5rem 1rem 3rem', maxWidth: 900, margin: '0 auto' }}>
+      <FoundersAdmin />
+
       <DomainsAdmin />
 
       <AuditAdmin />

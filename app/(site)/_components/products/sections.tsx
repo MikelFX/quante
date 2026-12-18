@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { Button, Card, CheckList, InView, Pill, SectionLabel, SectionTitle, Sub, cx, delay } from '@ad/ui'
 import { aiBranka } from '@/content/assetra/ai'
-import { productBySlug, productStatusLabel, products, productsIndex, type OurProduct, type ProductLanding, type ProductSlug } from '@/content/assetra/products'
+import { groupProducts, productBySlug, productGroups, productStatusLabel, products, productsIndex, type OurProduct, type ProductLanding, type ProductSlug } from '@/content/assetra/products'
 import { ModuleVisual } from '../ModuleVisual'
 import { BrankaShots, Phone, QadsStage, QgentStage, QuanteStage, QuanteSteps } from '../ai/sections'
 import { Contact } from '../home/sections'
@@ -198,16 +198,24 @@ export function ProductsIndex() {
           <SectionLabel num="01">{t(productsIndex.label)}</SectionLabel>
           <SectionTitle as="h1">{t(productsIndex.title)}</SectionTitle>
           <Sub>{t(productsIndex.sub)}</Sub>
-          <div className="bento pd-grid">
-            {L(products).map((p, i) => (
-              <Card key={p.slug} className={cx('w4 pd-card', green(p) && 'ad-q')} reveal delaySec={0.06 * ((i % 3) + 1)}>
-                <h3>{p.name}</h3>
-                <p className="pd-kind">{p.kind} · <span className={cx('pd-st', p.status === 'dev' && 'dev')}>{t(productStatusLabel(p))}</span></p>
-                <p className="mod-text">{p.short}</p>
-                <Button href={p.path} variant="gl" arrow>{t('Detail')}</Button>
-              </Card>
-            ))}
-          </div>
+          {groupProducts(L(products)).map(({ group, items }) => (
+            <section key={group} className={cx('pd-group', group === 'dev' && 'pd-group-dev')} aria-labelledby={'pd-' + group}>
+              <h2 className="pr-grp-h rv" id={'pd-' + group}>
+                <b>{t(productGroups[group].title)}</b>
+                <span>{t(productGroups[group].note)}</span>
+              </h2>
+              <div className="bento pd-grid">
+                {items.map((p, i) => (
+                  <Card key={p.slug} className={cx('w4 pd-card', green(p) && 'ad-q', group === 'dev' && 'pd-dev')} reveal delaySec={0.06 * ((i % 3) + 1)}>
+                    <h3>{p.name}</h3>
+                    <p className="pd-kind">{p.kind} · <span className={cx('pd-st', p.status === 'dev' && 'dev')}>{t(productStatusLabel(p))}</span></p>
+                    <p className="mod-text">{p.short}</p>
+                    <Button href={p.path} variant="gl" arrow>{t('Detail')}</Button>
+                  </Card>
+                ))}
+              </div>
+            </section>
+          ))}
         </div>
       </InView>
       <Contact num="02" />

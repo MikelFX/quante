@@ -57,8 +57,9 @@ export const PICK_NEED_EVENT = 'lead:pick-need'
 export interface NeedPick {
   potreba: string
   zprava: string
-  /** „Chci podobné“ on a product page: the lead is stored with source 'produkt'. */
-  via?: 'produkt'
+  /** „Chci podobné“ on a product page: the lead is stored with source 'produkt'; a personal page
+   *  /pro/<firma> or the „Nový web místo zastaralého“ card: 'pro'. */
+  via?: 'produkt' | 'pro'
 }
 
 export function pickNeed(p: NeedPick) {

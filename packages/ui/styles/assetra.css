@@ -546,6 +546,8 @@
 
 /* ── additions (not in the design file) ─────────────────────────────── */
 /* Text for screen readers only (slot-machine prices, icon labels). */
+/* decorative text drawn by CSS only, never page text (SlotNumber digits, marquee copies) */
+.ad [data-echo]::before{content:attr(data-echo)}
 .ad .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 /* Czech capitals carry tall accents (Č, Š, Ž): park the rolling copy a bit lower so its háček
    never peeks into the button's clip box. Same roll, slightly longer travel. */

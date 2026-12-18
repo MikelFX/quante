@@ -1,0 +1,68 @@
+// Words of the pack table, the hosting pane and the FAQ heading on the Quante pricing (owner
+// 2026-12-18), CS / EN / DE / RU with the same keys. Numbers come in as arguments — never typed here.
+import type { Locale } from '@/content/assetra/modules'
+
+const kr = (n: number) => (n === 1 ? '1 kredit' : n >= 2 && n <= 4 ? `${n} kredity` : `${n} kreditů`)
+
+export const PRICING_TABLE_COPY = {
+  cs: {
+    caption: 'Balíčky kreditů: kredity, kolik e-shopů vygenerují a cena',
+    pack: 'Balíček',
+    credits: 'Kredity',
+    stores: 'E-shopů',
+    price: 'Cena',
+    buy: 'Nákup',
+    storesNote: (cost: number) => `po ${kr(cost)} za e-shop`,
+    perMonth: ' měsíčně',
+    hostYear: (usd: number, pct: number) => `nebo ${usd} USD ročně (ušetříte ${pct} %)`,
+    hostTrial: 'první měsíc zdarma',
+    hostNoCredits: 'platí se zvlášť, ne kredity; zveřejnění změn bez kreditů',
+    hostMore: 'Co hosting zahrnuje',
+    faqTitle: 'Časté otázky',
+  },
+  en: {
+    caption: 'Credit packs: credits, how many stores they generate and the price',
+    pack: 'Pack',
+    credits: 'Credits',
+    stores: 'Stores',
+    price: 'Price',
+    buy: 'Buy',
+    storesNote: (cost: number) => `at ${cost} credits a store`,
+    perMonth: ' a month',
+    hostYear: (usd: number, pct: number) => `or ${usd} USD a year (save ${pct}%)`,
+    hostTrial: 'first month free',
+    hostNoCredits: 'paid separately, not in credits; publishing changes costs no credits',
+    hostMore: 'What hosting includes',
+    faqTitle: 'Common questions',
+  },
+  de: {
+    caption: 'Credit-Pakete: Credits, wie viele Shops sie generieren und der Preis',
+    pack: 'Paket',
+    credits: 'Credits',
+    stores: 'Shops',
+    price: 'Preis',
+    buy: 'Kaufen',
+    storesNote: (cost: number) => `zu ${cost} Credits pro Shop`,
+    perMonth: ' im Monat',
+    hostYear: (usd: number, pct: number) => `oder ${usd} USD im Jahr (Sie sparen ${pct} %)`,
+    hostTrial: 'erster Monat gratis',
+    hostNoCredits: 'separat bezahlt, nicht in Credits; Änderungen veröffentlichen ohne Credits',
+    hostMore: 'Was das Hosting umfasst',
+    faqTitle: 'Häufige Fragen',
+  },
+  ru: {
+    caption: 'Пакеты кредитов: кредиты, сколько магазинов они создадут и цена',
+    pack: 'Пакет',
+    credits: 'Кредиты',
+    stores: 'Магазинов',
+    price: 'Цена',
+    buy: 'Купить',
+    storesNote: (cost: number) => `по ${cost} кредитов за магазин`,
+    perMonth: ' в месяц',
+    hostYear: (usd: number, pct: number) => `или ${usd} USD в год (экономия ${pct} %)`,
+    hostTrial: 'первый месяц бесплатно',
+    hostNoCredits: 'оплачивается отдельно, не кредитами; публикация изменений без кредитов',
+    hostMore: 'Что входит в хостинг',
+    faqTitle: 'Частые вопросы',
+  },
+} satisfies Record<Locale, unknown>
