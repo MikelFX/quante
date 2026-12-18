@@ -1193,6 +1193,7 @@
   .ad.hr .rw-card { padding: 16px; }
   .ad.hr .ba { padding: 6px; }
   .ad.hr .rw-card .ctas .btn, .ad.hr .pro-top .ctas .btn, .ad.hr .pro-offer .ctas .btn { width: 100%; justify-content: center; }
+}
 
 /* „Prvních 20 obchodů“ — the founders' program under the stores (owner 2026-12-18, §13zx): one plain
    glass pane, the seats left as 20 square pixels (taken = filled, free = an outline), one neutral
