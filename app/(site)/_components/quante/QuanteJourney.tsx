@@ -20,6 +20,8 @@ export interface JourneyStep {
   name: string
   /** what the step does, under the name (Převod, Stavba …) */
   title: string
+  /** a module that is not out yet (Qails): muted node with a dashed outline + this tag (owner 2026-12-18) */
+  soon?: string
 }
 
 export const STEP_MS = 7000
@@ -68,6 +70,7 @@ export function QuanteJourney({ steps, railLabel, token = 'HLÍNA' }: { steps: J
       ref={root}
       data-active={active}
       data-auto={auto && !taken ? '' : undefined}
+      data-soon-last={steps[steps.length - 1]?.soon ? '' : undefined}
       style={{ '--i': active, '--n': steps.length } as React.CSSProperties}
       onPointerEnter={(e) => { if (e.pointerType === 'mouse') take() }}
       onFocusCapture={take}
@@ -87,12 +90,14 @@ export function QuanteJourney({ steps, railLabel, token = 'HLÍNA' }: { steps: J
             tabIndex={i === active ? 0 : -1}
             className="qj-node"
             data-done={i < active ? '' : undefined}
+            data-soon={s.soon ? '' : undefined}
             onClick={() => pick(i)}
           >
             <span className="qj-dot" aria-hidden="true" />
             <b>{s.num}</b>
             <span className="qj-nm">{s.name}</span>
             <small>{s.title}</small>
+            {s.soon && <em className="qj-soon">{s.soon}</em>}
           </button>
         ))}
       </div>

@@ -8,6 +8,7 @@ import { QuanteJourney, type JourneyStep } from './QuanteJourney'
 import { ModuleVisual } from '../ModuleVisual'
 import { CREDIT_COSTS, MAX_AUTO_FIX_ATTEMPTS } from '@/lib/config'
 import { BuildRepair } from './BuildRepair'
+import { CompareStrip } from './CompareStrip'
 import { freeNote, type FreeGoal } from '@/lib/free-credits'
 import { HeroPrompt } from './HeroPrompt'
 import { LiveStores } from './LiveStores'
@@ -33,7 +34,7 @@ const COPY = {
     walkTitle: 'Jeden obchod, šest kroků',
     walkSub: (status: string) => `Ukázkový obchod HLÍNA projde všemi moduly od převodu po e-maily zákazníků. ${status}`,
     dots: 'Moduly Quante po pořadí',
-    dev: 've vývoji',
+    dev: 'Připravujeme',
     detail: 'Detail modulu',
     soon: 'Zatím nejde vyzkoušet, termín neuvádíme.',
     qdit: 'Ruční úpravy jsou zdarma, AI na prvku stojí 1 kredit.',
@@ -59,7 +60,7 @@ const COPY = {
     walkTitle: 'One store, six steps',
     walkSub: (status: string) => `The sample store HLÍNA goes through every module, from moving over to your customers’ e-mail. ${status}`,
     dots: 'The Quante modules in order',
-    dev: 'in development',
+    dev: 'Coming soon',
     detail: 'Module details',
     soon: 'Not available yet, no date promised.',
     qdit: 'Editing by hand is free, AI on an element costs 1 credit.',
@@ -85,7 +86,7 @@ const COPY = {
     walkTitle: 'Ein Shop, sechs Schritte',
     walkSub: (status: string) => `Der Beispielshop HLÍNA durchläuft alle Module, vom Umzug bis zu den E-Mails Ihrer Kunden. ${status}`,
     dots: 'Die Module von Quante der Reihe nach',
-    dev: 'in Entwicklung',
+    dev: 'Demnächst',
     detail: 'Modul im Detail',
     soon: 'Noch nicht verfügbar, einen Termin nennen wir nicht.',
     qdit: 'Bearbeiten von Hand ist kostenlos, KI an einem Element kostet 1 Credit.',
@@ -111,7 +112,7 @@ const COPY = {
     walkTitle: 'Один магазин, шесть шагов',
     walkSub: (status: string) => `Демо-магазин HLÍNA проходит все модули: от переезда до писем покупателей. ${status}`,
     dots: 'Модули Quante по порядку',
-    dev: 'в разработке',
+    dev: 'Скоро',
     detail: 'Подробнее о модуле',
     soon: 'Пока недоступно, сроков не называем.',
     qdit: 'Ручные правки бесплатны, ИИ для элемента стоит 1 кредит.',
@@ -154,6 +155,7 @@ export async function QuanteOverview({ locale = 'cs' }: { locale?: Locale }) {
         </div>
       </InView>
 
+      <CompareStrip locale={locale} fixes={MAX_AUTO_FIX_ATTEMPTS} exportCost={CREDIT_COSTS.export} />
       <BuildRepair locale={locale} fixes={MAX_AUTO_FIX_ATTEMPTS} />
 
       <InView className="sec qov qj-sec" id="moduly">
@@ -222,6 +224,7 @@ function journeySteps(locale: Locale): JourneyStep[] {
       num,
       name: m.name,
       title: f.title,
+      soon: m.status === 'dev' ? c.dev : undefined,
       visual: <ModuleVisual slug={m.slug} locale={locale} story />,
       body: (
         <>
