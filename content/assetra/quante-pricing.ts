@@ -38,6 +38,9 @@ function packOffer(p: CreditPack) {
     /** Cents per credit, standard and during the offer (rounded, for display only). */
     perCreditCents: Math.round(p.priceCents / standard),
     promoPerCreditCents: Math.round(p.priceCents / (standard + promoBonus)),
+    /** ≈ how many stores the pack generates (CREDIT_COSTS.generate each), standard and during the offer. */
+    stores: Math.floor(standard / CREDIT_COSTS.generate),
+    promoStores: Math.floor((standard + promoBonus) / CREDIT_COSTS.generate),
   }
 }
 
@@ -109,6 +112,7 @@ export const quantePricing = {
     const o = packOffer(p)
     return {
       id: p.id,
+      label: p.label,
       credits: o.standard,
       price: usd(p.priceCents),
       czk: approxCzk(p.priceCents / 100),
@@ -203,6 +207,7 @@ export const quantePricingEn = {
     const o = packOffer(p)
     return {
       id: p.id,
+      label: p.label,
       credits: o.standard,
       price: usdEn(p.priceCents),
       czk: approxCzk(p.priceCents / 100),
