@@ -18,6 +18,14 @@ export function annualSavingsPercent(monthly: number, annual: number): number {
   return Math.floor((1 - annual / (monthly * 12)) * 100 + 1e-9)
 }
 
+// ─── Pro (middle tier, interest test only) ───────────────────────────────────
+// Owner 2026-12-17 picked „Pro 149 USD/měs.“ on the decision card: credits + hosting for a few
+// stores a month, between the packs and Agency. NOT for sale yet — nothing in Stripe; the Agency
+// page's calculator shows it with an „I'm interested“ button and counts views + clicks
+// (lib/pro-interest.ts, /api/pricing/interest). Credits stay ≥ ~0.12 USD each: a final 1080p video
+// second costs us 0.6518 USD and is 6 credits (lib/qads/pricing.ts).
+export const PRO_PLAN = { monthlyUsd: 149, credits: 1200, hostedStores: 3, forSale: false } as const
+
 // ─── Hosting subscription (kept here so client components can import
 //     without dragging in the server-only Stripe SDK from lib/stripe) ─────────
 export const HOSTING_ANNUAL_USD = 99

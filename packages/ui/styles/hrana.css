@@ -814,7 +814,7 @@
 
 /* Quante overview (CLAUDE.md §13zm): the hero's two doors, the walk's rail, the calculator,
    the store showcase and the 20 agent tiles wear the edge too — square, chip glass */
-.ad.hr :is(.q-hp-modes, .q-hp-modes button, .q-hp-try button, .q-ls-traits li, .q-ls-arrow, .q-nw-item, .qj-k em, .qa20-src, .pc-goals button, .ac button, .ac input) { border-radius: 0; }
+.ad.hr :is(.q-hp-modes, .q-hp-modes button, .q-hp-try button, .q-ls-traits li, .q-ls-arrow, .q-nw-item, .qj-k em, .qa20-src, .pc-goals button, .ac button, .ac input, .ac-soon) { border-radius: 0; }
 .ad.hr :is(.q-hp-try button, .q-ls-traits li, .q-ls-arrow, .qj-k em, .qa20-src) {
   border-color: transparent; background: var(--gz-chip); box-shadow: var(--gz-chip-in);
 }
@@ -1179,7 +1179,6 @@
 .ad.hr .pro-top .pill { margin-bottom: 18px; }
 .ad.hr .pro-note { max-width: 66ch; margin: 18px 0 26px; font-size: 17px; line-height: 1.6; color: var(--fg2); }
 .ad.hr .pro-note p { margin: 0 0 8px; }
-.ad.hr .pro-sign { margin-top: 12px !important; font: 500 13px/1.4 var(--mono); letter-spacing: .04em; color: var(--fg3); }
 .ad.hr .pro-stage { max-width: 1040px; }
 .ad.hr .pro-top .ctas { margin-top: 26px; }
 .ad.hr .pro-offer .rw-price { border-top: 0; padding: 0; }

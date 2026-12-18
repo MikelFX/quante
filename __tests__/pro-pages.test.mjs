@@ -95,3 +95,10 @@ test('the slider is a real range input and moves only a clip-path', () => {
   assert.match(css, /\.ad\.hr \.ba-before \{ clip-path: inset\(0 calc\(100% - var\(--ba, 50%\)\) 0 0\); \}/)
   assert.match(css, /\.ad\.hr \.ba-frame:has\(\.ba-range:focus-visible\)/)
 })
+
+test('a /pro page carries no letter: no greeting, no signature, no name of ours (owner 2026-12-18)', () => {
+  const view = readFileSync(new URL('../app/(site)/_components/pro/sections.tsx', import.meta.url), 'utf8')
+  assert.doesNotMatch(view, /greeting|pro-sign|Michal Svoboda/)
+  const data = readFileSync(new URL('../content/assetra/pro.ts', import.meta.url), 'utf8')
+  assert.doesNotMatch(data, /greeting|Dobrý den, pane|Svoboda/)
+})
