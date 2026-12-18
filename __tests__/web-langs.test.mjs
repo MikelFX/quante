@@ -57,7 +57,7 @@ const SAME = new Set(['El. Sklad', 'Michal Svoboda', 'Švermova 441/12, 273 43 B
 const isWords = (s) => I.looksLikeText(s) || /^[A-ZÁ-Ž][a-zá-ž]{2,}$/.test(I.norm(s))
 
 test('every Czech text in the website content has a translation', () => {
-  const AREAS = ['ai', 'site', 'products', 'kapsa', 'el-sklad', 'el-sklad-studie', 'docthink', 'agents', 'data-labels', 'legal']
+  const AREAS = ['ai', 'site', 'products', 'kapsa', 'el-sklad', 'el-sklad-studie', 'docthink', 'agents', 'data-labels', 'legal', 'pro']
   const missing = new Set()
   const walk = (v, key, depth = 0) => {
     if (depth > 12 || v == null) return

@@ -73,7 +73,8 @@ test('the strip, the showcase cards, the menu and the footer lead to our own pag
 test('„Chci podobné“ fills the form on the same page and never sends anything itself', () => {
   const cta = read('app/(site)/_components/products/SimilarCta.tsx')
   assert.match(cta, /href="#kontakt"/)
-  assert.match(cta, /pickNeed\(\{ potreba: need, zprava: message, via: 'produkt' \}\)/)
+  assert.match(cta, /pickNeed\(\{ potreba: need, zprava: message, via \}\)/)
+  assert.match(cta, /via = 'produkt'/, "a product page's lead is stored as 'produkt' unless told otherwise")
   assert.doesNotMatch(cta, /fetch\(/)
   const form = read('app/(site)/_components/home/LeadForm.tsx')
   assert.match(form, /if \(p\.via\) setVia\(p\.via\)/)
