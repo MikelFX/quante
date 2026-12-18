@@ -76,6 +76,7 @@ export const APP_PATHS = [
   '/qgent/:path*',
   '/qbox/:path*',
   '/agent-shops',
+  '/founders',
   '/start/:path*',
   '/changelog/:path*',
   '/terms',

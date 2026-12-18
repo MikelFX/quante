@@ -13,6 +13,8 @@ import { freeNote, type FreeGoal } from '@/lib/free-credits'
 import { HeroPrompt } from './HeroPrompt'
 import { LiveStores } from './LiveStores'
 import { QuanteNews } from './QuanteNews'
+import { FoundersBlock } from './FoundersBlock'
+import { loadFounderOverview } from '@/lib/founders/store'
 import { uiCopy } from './ui-copy'
 
 // The Quante overview: quantecode.com/ (Czech) and quantecode.com/en. The hero (a switch for those
@@ -131,6 +133,8 @@ const COPY = {
 export async function QuanteOverview({ locale = 'cs' }: { locale?: Locale }) {
   const c = COPY[locale]
   const t = uiCopy(locale)
+  // The founders' program (§13zy): real seats from the database; approved stores join the strip.
+  const founders = await loadFounderOverview()
   return (
     <>
       <InView className="hero q-hero" initial>
@@ -178,7 +182,8 @@ export async function QuanteOverview({ locale = 'cs' }: { locale?: Locale }) {
           <SectionLabel num="03">{c.storesLbl}</SectionLabel>
           <SectionTitle liquid={false}>{c.storesTitle}</SectionTitle>
           <Sub>{c.storesSub}</Sub>
-          <LiveStores locale={locale} />
+          <LiveStores locale={locale} founders={founders.stores} />
+          <FoundersBlock locale={locale} data={founders} />
         </div>
       </InView>
 
