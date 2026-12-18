@@ -84,6 +84,8 @@ test('yearly Agency is ten months, savings are rounded down', () => {
 test('no invented "was" prices: struck-through numbers are only the real standard ones', () => {
   const ui = read('app/(site)/_components/quante/QuantePricing.tsx')
   const struck = [...ui.matchAll(/<s>\{([^}]+)\}<\/s>/g)].map((m) => m[1]).sort()
-  assert.deepEqual(struck, ['pack.perCredit', 'pack.standard'])
+  // Only the real standard values may be struck (2026-12-18: the credits cell became one sum, so
+  // only the per-credit price is still struck).
+  assert.ok(struck.length > 0 && struck.every((v) => ['pack.perCredit', 'pack.standard'].includes(v)), struck.join())
   for (const p of quantePricing.packs) assert.ok(p.promoTotal > p.standard && p.promoPerCreditCents <= p.perCreditCents)
 })
