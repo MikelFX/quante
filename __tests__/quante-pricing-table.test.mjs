@@ -22,7 +22,9 @@ registerHooks({
 const read = (p) => readFileSync(new URL(p, ROOT), 'utf8')
 const config = await import('../lib/config.ts')
 const packs = await import('../lib/credit-packs.ts')
-const { quantePricing } = await import('../content/assetra/quante-pricing.ts')
+const { quantePricing, quantePriceTable } = await import('../content/assetra/quante-pricing.ts')
+const { splitPriceValue } = await import('../lib/quante-price-row.ts')
+const { PRICING_TABLE_COPY } = await import('../app/(site)/_components/quante/pricing-copy.ts')
 const { quanteFaq, faqJsonLd } = await import('../content/assetra/quante-faq.ts')
 
 test('≈ stores per pack = its credits / the generation cost, with and without the offer', () => {
@@ -35,7 +37,7 @@ test('≈ stores per pack = its credits / the generation cost, with and without 
   assert.deepEqual(quantePricing.packs.map((p) => p.promoStores), quantePricing.packs.map((p) => Math.floor(p.promoTotal / 10)))
 })
 
-test('the pricing is one real table, prices as plain text, hosting beside it', () => {
+test('the pricing is one real table, prices as plain text, hosting with it', () => {
   const ui = read('app/(site)/_components/quante/QuantePricing.tsx')
   assert.match(ui, /<table>[\s\S]*<thead>[\s\S]*<tbody>/)
   assert.doesNotMatch(ui, /SlotNumber/, 'no rolling digits read as 0123456789')
@@ -77,4 +79,44 @@ test('styles: scoped and tokens only', () => {
     assert.match(line.trim(), /^(\.ad |@media)/, line)
   }
   assert.doesNotMatch(block, /#[0-9a-f]{3,6}\b|rgba?\(/i, 'tokens only')
+})
+
+// Owner 2026-12-18 (after the table): „Nemusíš něco škrtat nebo schovávat, jen to předělat… aby to
+// bylo více srovnané“ — same content, fewer words, one grid.
+test('less text, same content: one sum per cell, hosting as a strip, the full table split + ↺ once', async () => {
+  const ui = read('app/(site)/_components/quante/QuantePricing.tsx')
+  // every pack still says what is credited: base + bonus + the offer's share of the base
+  assert.match(ui, /pack\.baseCredits[\s\S]*pack\.bonus[\s\S]*pack\.promoBonus/)
+  // the store note sits once in the header, not on every row
+  assert.equal((ui.match(/tc\.storesNote\(/g) || []).length, 1)
+  assert.match(ui, /<thead>[\s\S]*tc\.storesNote\(storeCost\)[\s\S]*<\/thead>/)
+  // hosting under the packs, not a tall side column
+  assert.doesNotMatch(ui, /pzt-wrap/)
+  assert.ok(ui.indexOf('className="pzt-host glass"') > ui.indexOf('</table>'))
+  // full table: the Terms' words, split for display only; the refund phrase becomes ↺ + one legend
+  assert.match(ui, /splitPriceValue\(r\.value\)/)
+  assert.match(ui, /className="qpt-legend"[\s\S]*tc\.refund/)
+  for (const l of ['cs', 'en', 'de', 'ru']) assert.ok(PRICING_TABLE_COPY[l].refund, l)
+  // nothing dropped: every row of every language is still there, with the same words
+  for (const l of ['cs', 'en', 'de', 'ru']) {
+    for (const g of quantePriceTable(l, { agency: false })) {
+      for (const r of g.rows) {
+        const v = splitPriceValue(r.value)
+        assert.ok(v.main.length > 0, r.label)
+        const back = [v.main, v.note].filter(Boolean).join(' ')
+        const words = (v.refund ? r.value.replace(/,[^,]*$/, '') : r.value).replace(/[(),]/g, ' ').split(/\s+/)
+        for (const w of words.filter((w) => w.length > 2)) {
+          assert.ok(back.includes(w), `${l}: „${w}“ lost from „${r.value}“`)
+        }
+      }
+    }
+  }
+})
+
+test('splitPriceValue: price first, detail after, refund as a flag', () => {
+  assert.deepEqual(splitPriceValue('2 kredity, při chybě se vrací'), { main: '2 kredity', note: '', refund: true })
+  assert.deepEqual(splitPriceValue('6 kreditů za sekundu (5 s = 30 kreditů, 30 s = 180 kreditů)'), { main: '6 kreditů za sekundu', note: '5 s = 30 kreditů, 30 s = 180 kreditů', refund: false })
+  assert.deepEqual(splitPriceValue('5 kreditů za obchod, další stažení zdarma'), { main: '5 kreditů za obchod', note: 'další stažení zdarma', refund: false })
+  assert.equal(splitPriceValue('koncept (480p) 2 kredity za sekundu, finál 1080p 7 kreditů za sekundu (4–30 s)').main, 'koncept (480p) 2 kredity za sekundu')
+  assert.deepEqual(splitPriceValue('zdarma'), { main: 'zdarma', note: '', refund: false })
 })
