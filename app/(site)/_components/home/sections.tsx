@@ -1,11 +1,11 @@
 import { Fragment } from 'react'
 import {
-  BinaryStrip, Button, Card, CharHeading, CheckList, InView, ParticleZone, Pill, SectionLabel, SectionTitle,
-  StackCards, Sub, Tapes, Timeline, Todo, delay,
+  Button, Card, CharHeading, CheckList, InView, ParticleZone, Pill, SectionLabel, SectionTitle,
+  StackCards, Sub, Timeline, Todo, delay,
 } from '@ad/ui'
 import * as SITE from '@/content/assetra/site'
 import { modulesFor, quanteIntroFor } from '@/content/assetra/modules'
-import { L, t, tf } from '@/content/assetra/i18n'
+import { L, t } from '@/content/assetra/i18n'
 import { webLang } from '@/lib/web-lang'
 import { ModuleCard } from '../quante/ModuleCard'
 import { HeroStage } from './HeroStage'
@@ -38,12 +38,6 @@ export function Hero() {
         <ParticleZone className="orb rv" style={delay(0.2)} shapes={['@logo', '@sphere', '@torus', '@cube']} />
       </div>
       <HeroStage />
-      <BinaryStrip text={t('ASSETRA DIGITAL/WEB/E-SHOP/0 KC PREDEM/')} />
-      <Tapes
-        label={tf('Napojení: {list}', { list: hero.integrations.map((i) => i.n).join(', ') })}
-        words={hero.tapeWords}
-        items={hero.integrations}
-      />
     </InView>
   )
 }
