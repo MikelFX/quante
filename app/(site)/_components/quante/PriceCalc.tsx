@@ -99,7 +99,7 @@ export function PriceCalc({ locale = 'cs', promoPercent = 0 }: { locale?: Locale
     // The label goes on the pack's own tag („Balíček“ / „Nejčastější“), inside the card: an outline
     // or a label above the card collided with the offer ribbon (owner 2026-12-11).
     cards.forEach((el) => {
-      const tag = el.querySelector<HTMLElement>('.plh > span')
+      const tag = el.querySelector<HTMLElement>('[data-pack-tag]')
       if (el.dataset.pack === packId) {
         el.dataset.picked = ''
         if (tag) tag.dataset.pickedLabel = c.picked
