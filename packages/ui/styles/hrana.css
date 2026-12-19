@@ -354,6 +354,9 @@
     repeating-linear-gradient(0deg, var(--gz-grid) 0 1px, transparent 1px 96px);
 }
 @media (forced-colors: active) { .ad.hr :is(.glass.spot, .glass.q-ls-card)::after { display: none !important; } }
+/* not inside the smoked hero slab (owner 2026-12-18 on /agents: over the code card it covered the text and looked
+   careless) — there the slab is the pane with its own light; a card inside it stays plain glass. */
+.ad.hr :is(.hero > .w.hin, .mod-top .sh2) :is(.glass.spot, .glass.q-ls-card)::after { display: none !important; }
 .ad.hr .checks li.glass { box-shadow: none; padding: 6px 0; background: none; font-size: 14px; }
 .ad.hr .checks li.glass::before { content: none; }
 
