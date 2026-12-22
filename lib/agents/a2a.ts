@@ -141,7 +141,7 @@ export function aiCatalog() {
       },
       {
         identifier: `urn:air:${host}:api:qbox`,
-        displayName: 'Qbox — sandboxes for AI agents (OpenAPI)',
+        displayName: 'Assetra Sandbox: computers for AI agents (OpenAPI)',
         type: 'application/vnd.oai.openapi+json',
         url: AGENT_LINKS.qbox.openapi,
         representativeQueries: ['run code in a sandbox and pay with x402'],

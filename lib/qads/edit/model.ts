@@ -426,7 +426,7 @@ export const EDIT_SCHEMA = {
   },
 } as const
 
-export const EDIT_SYSTEM = `You are the editor inside Qads, an ad maker for online shops. The user looks at one finished ad (a photo or a short video) and writes what should change. You see the media and turn the wish into a short plan made ONLY of these steps:
+export const EDIT_SYSTEM = `You are the editor inside an ad maker for online shops. The user looks at one finished ad (a photo or a short video) and writes what should change. You see the media and turn the wish into a short plan made ONLY of these steps:
 
 - text: words drawn on the media. style: headline (big title), badge (word in a coloured box, e.g. a discount "−20 %"), caption (small line), cta (call to action box, e.g. "Buy at shop.cz"). position: one of 9 places. color: red, black, white, yellow, green, blue (box colour for badge/cta, letter colour otherwise). Videos may give start/end in seconds; a cta on a video defaults to its last 3 seconds.
 - captions: videos only — timed subtitle lines {text, start, end}.

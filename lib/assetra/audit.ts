@@ -199,7 +199,7 @@ export function auditEmailHtml(
     ${row('Jazyk', a.lang === 'en' ? 'angličtina' : 'čeština')}
     ${row('Odesláno z', esc(meta.host + a.page))}
   </table>
-  <p style="margin:18px 0 0"><a href="${esc(meta.scanHref)}" style="display:inline-block;padding:11px 18px;border-radius:999px;background:#0b0d0c;color:#fff;font-size:14px;font-weight:600;text-decoration:none">Načíst web v Qscan a postavit ukázku</a></p>
+  <p style="margin:18px 0 0"><a href="${esc(meta.scanHref)}" style="display:inline-block;padding:11px 18px;border-radius:999px;background:#0b0d0c;color:#fff;font-size:14px;font-weight:600;text-decoration:none">Načíst web a postavit ukázku</a></p>
   <p style="margin:16px 0 0;font-size:12px;color:#5a615d">${esc(when)}${meta.id ? ` · ID ${esc(meta.id)}` : ''}${meta.stored ? '' : ' · <b style="color:#b45309">neuloženo v databázi (tabulka audit_requests chybí nebo selhala), tento e-mail je jediná kopie</b>'}</p>
 </div>`
 }

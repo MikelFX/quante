@@ -24,7 +24,7 @@ export async function GET(req: Request) {
     const d = await listDirectory({ country: /^[A-Z]{2}$/.test(country) ? country : null, limit, offset })
     return json({
       about: 'Online stores that describe themselves for AI agents (/.well-known/agent-shop.json): search, price and order through each store\'s own API or MCP server.',
-      search: { url: new URL('/api/agent/v1/shops/search', req.url).href, paid: 'per call, x402 USDC (no account) or a Qbox balance; not charged when nothing is found' },
+      search: { url: new URL('/api/agent/v1/shops/search', req.url).href, paid: 'per call, x402 USDC (no account) or a Sandbox balance; not charged when nothing is found' },
       ...d,
     })
   } catch (e) {

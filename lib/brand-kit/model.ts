@@ -56,14 +56,14 @@ export function normalizeKit(input: unknown, userId: string, base: string): Norm
   const o = input as Record<string, unknown>
   let logoUrl: string | null = null
   if (o.logoUrl !== null && o.logoUrl !== undefined && o.logoUrl !== '') {
-    if (!ownAssetPath(o.logoUrl, userId, base)) return { ok: false, error: 'The logo must be an image uploaded to Quante.' }
+    if (!ownAssetPath(o.logoUrl, userId, base)) return { ok: false, error: 'The logo must be an image uploaded here.' }
     logoUrl = o.logoUrl as string
   }
   const rawPhotos = Array.isArray(o.photos) ? o.photos : []
   if (rawPhotos.length > MAX_PHOTOS) return { ok: false, error: `A brand kit holds up to ${MAX_PHOTOS} photos.` }
   const photos: string[] = []
   for (const p of rawPhotos) {
-    if (!ownAssetPath(p, userId, base)) return { ok: false, error: 'Photos must be images uploaded to Quante.' }
+    if (!ownAssetPath(p, userId, base)) return { ok: false, error: 'Photos must be images uploaded here.' }
     if (!photos.includes(p as string)) photos.push(p as string)
   }
   const t = (o.texts && typeof o.texts === 'object' ? o.texts : {}) as Record<string, unknown>

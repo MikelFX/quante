@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     line_items: [{
       price_data: {
         currency: 'usd',
-        product_data: { name: `${credits} Quante Credits`, description: getPackDescription(pack, now) },
+        product_data: { name: `${credits} AssetraDigital credits`, description: getPackDescription(pack, now) },
         unit_amount: pack.priceCents,
       },
       quantity: 1,

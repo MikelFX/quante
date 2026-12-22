@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react'
+import { MARK_PAPER, MARK_PATH, MARK_TILE, MARK_VIEWBOX } from '@ad/ui/mark'
 
 /** The mark: a black square with our arrow, and the name set next to it. */
 export function Logo() {
   return (
     <span className="cm-logo">
-      <svg viewBox="0 0 56 64" aria-hidden="true">
-        <rect width="56" height="64" rx="11" fill="currentColor" />
-        <path d="M21.6 15.6h22.6v29.8h-8.8V30.7L19.7 49.4h-7.2v-3.7l17-21.2h-7.9z" fill="#faf6ee" />
+      <svg viewBox={MARK_VIEWBOX} aria-hidden="true">
+        <rect {...MARK_TILE} fill="currentColor" />
+        <path d={MARK_PATH} fill={MARK_PAPER} />
       </svg>
       <span><b>assetra</b>digital</span>
     </span>

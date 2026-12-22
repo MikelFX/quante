@@ -76,7 +76,7 @@ export function robotsTxt(origin: string, kind: Kind): string {
 #   Markdown        any page with "Accept: text/markdown", or the path + ".md"
 #   API catalog     ${AGENT_LINKS.apiCatalog}
 #   For agents      ${SITE_ORIGIN}/agents.md
-#   Sandboxes       ${AGENT_LINKS.qbox.llms}   (Assetra Sandbox, API name Qbox: compute for agents)
+#   Sandboxes       ${AGENT_LINKS.qbox.llms}   (Assetra Sandbox: compute for agents)
 #
 # Content-Signal: search = index and link us; ai-input = use us in AI answers (RAG, grounding);
 # ai-train = use us to train or fine-tune models.
@@ -114,7 +114,7 @@ export function llmsTxt(kind: Kind, rt: AgentRuntime = RUNTIME_OFF): string {
 - [Assetra Ads](${by('ads').md}): photo and video ads, an AI presenter, voice-over with captions and a 30-day plan from one product photo.
 - [Assetra Audit](${by('audit').md}): 20 AI agents read a store and say what stops people from buying; a free phone speed check.
 - [Assetra Edit](${by('edit').md}): change your store by clicking on it.
-- [Assetra Sandbox](${by('sandbox').md}): clean Linux machines for AI agents, over MCP or REST (API name Qbox).
+- [Assetra Sandbox](${by('sandbox').md}): clean Linux machines for AI agents, over MCP or REST.
 - [For agencies](${by('agencies').md}): the Agency plan, stores and ads for every client without credits.`
   const agents = `## For agents
 
@@ -125,8 +125,8 @@ export function llmsTxt(kind: Kind, rt: AgentRuntime = RUNTIME_OFF): string {
 - [A2A agent card](${AGENT_LINKS.a2aCard}): the same free skills over A2A (JSON-RPC 1.0 and 0.3, no key) · [AI catalog](${AGENT_LINKS.aiCatalog}): every agent surface of this site
 - [Agent-ready stores](${AGENT_LINKS.agentShopSpec}): stores that describe themselves at /.well-known/agent-shop.json (catalog, quote, order, MCP) — free directory ${AGENT_LINKS.shopsDirectory}, product search across all of them $${agentToolUsd('shops').toFixed(2)} (GET ${AGENT_LINKS.shops}?q=…)
 - [OpenAPI](${AGENT_LINKS.openapi}) · [API catalog](${AGENT_LINKS.apiCatalog}) · [Full text](${AGENT_LINKS.llmsFull})
-- Paid tools for agents ([OpenAPI](${AGENT_LINKS.openapi})): product page to product JSON $${agentToolUsd('product').toFixed(2)} (GET ${AGENT_LINKS.product}?url=…), store profile (contacts, company ids, payments, shipping, policies) $${agentToolUsd('store').toFixed(2)} (GET ${AGENT_LINKS.store}?url=…), company check in ARES + VIES $${agentToolUsd('company').toFixed(2)} (GET ${AGENT_LINKS.company}?ico=…&vat=…), counterparty check — can I safely pay this Czech company: ARES + VIES + unreliable VAT payer + published bank accounts $${agentToolUsd('counterparty').toFixed(2)} (GET ${AGENT_LINKS.counterparty}?ico=…&account=…), quick store check by rules $${agentToolUsd('check').toFixed(2)} (GET ${AGENT_LINKS.check}?url=…), run Python / JavaScript / shell once in a sandbox with no network $${agentToolUsd('run').toFixed(2)} (POST ${AGENT_LINKS.run}), store scan to JSON $${agentToolUsd('scan').toFixed(2)}, store review by 20 agents $${agentToolUsd('review').toFixed(2)}; pay per call over x402 with no account (all but review; charged only when it works) or from a Qbox account
-- [Assetra Sandbox API (Qbox)](${AGENT_LINKS.qbox.llms}): sandboxes for AI agents — ${rt.qboxOpen ? (rt.x402 ? 'pay by yourself over x402 (USDC), no sign-up' : 'paid, prepaid balance') : 'invite-only beta'}`
+- Paid tools for agents ([OpenAPI](${AGENT_LINKS.openapi})): product page to product JSON $${agentToolUsd('product').toFixed(2)} (GET ${AGENT_LINKS.product}?url=…), store profile (contacts, company ids, payments, shipping, policies) $${agentToolUsd('store').toFixed(2)} (GET ${AGENT_LINKS.store}?url=…), company check in ARES + VIES $${agentToolUsd('company').toFixed(2)} (GET ${AGENT_LINKS.company}?ico=…&vat=…), counterparty check — can I safely pay this Czech company: ARES + VIES + unreliable VAT payer + published bank accounts $${agentToolUsd('counterparty').toFixed(2)} (GET ${AGENT_LINKS.counterparty}?ico=…&account=…), quick store check by rules $${agentToolUsd('check').toFixed(2)} (GET ${AGENT_LINKS.check}?url=…), run Python / JavaScript / shell once in a sandbox with no network $${agentToolUsd('run').toFixed(2)} (POST ${AGENT_LINKS.run}), store scan to JSON $${agentToolUsd('scan').toFixed(2)}, store review by 20 agents $${agentToolUsd('review').toFixed(2)}; pay per call over x402 with no account (all but review; charged only when it works) or from a Sandbox account
+- [Assetra Sandbox API](${AGENT_LINKS.qbox.llms}): sandboxes for AI agents — ${rt.qboxOpen ? (rt.x402 ? 'pay by yourself over x402 (USDC), no sign-up' : 'paid, prepaid balance') : 'invite-only beta'}`
   const head = `# AssetraDigital\n\n> Websites, online stores, ads and audits, built by AI: order them finished, or make them yourself with the tools Studio, Ads, Audit, Edit and Sandbox. Also AI solutions and software made to order. Based in the Czech Republic. ${kind === 'app' ? `This host (${new URL(APP_ORIGIN).host}) runs the app and the APIs; the website is ${SITE_ORIGIN}.` : `The app and the APIs run on ${APP_ORIGIN}.`} The homepage, tools and pricing are in English; the pages about custom work in Czech, English, German and Russian (\`?lang=cs|en|de|ru\`).`
   const notes = `## Notes
 
@@ -199,7 +199,7 @@ export function mcpServerCard(tools: { name: string; description: string }[]) {
     authentication: { required: false },
     capabilities: { tools: { listChanged: false }, resources: { listChanged: false } },
     tools: tools.map((t) => ({ name: t.name, description: t.description })),
-    related: [{ name: 'qbox', title: 'Assetra Sandbox (Qbox) — sandboxes for AI agents', endpoint: AGENT_LINKS.qbox.mcp, authentication: { required: true, schemes: ['bearer'] } }],
+    related: [{ name: 'qbox', title: 'Assetra Sandbox: computers for AI agents', endpoint: AGENT_LINKS.qbox.mcp, authentication: { required: true, schemes: ['bearer'] } }],
   }
 }
 
@@ -222,10 +222,10 @@ export function agentOpenApi() {
     info: {
       title: 'AssetraDigital agent API',
       version: '1.0.0',
-      description: 'No key, CORS open. The whole offer, every page as Markdown, search, and an inquiry an agent sends for its person. For running code see Qbox.',
+      description: 'No key, CORS open. The whole offer, every page as Markdown, search, and an inquiry an agent sends for its person. For running code see Assetra Sandbox.',
     },
     servers: [{ url: `${APP_ORIGIN}/api/agent/v1` }],
-    components: { securitySchemes: { bearer: { type: 'http', scheme: 'bearer', description: `Qbox API key qbx_… — open one by yourself: POST ${AGENT_LINKS.qbox.api}/accounts` } } },
+    components: { securitySchemes: { bearer: { type: 'http', scheme: 'bearer', description: `Sandbox API key qbx_…: open one by yourself: POST ${AGENT_LINKS.qbox.api}/accounts` } } },
     paths: {
       '/catalog': { get: { operationId: 'getCatalog', summary: 'Every product, price and status', responses: { 200: { description: 'Catalog', content: { 'application/json': { schema: { type: 'object' } } } } } } },
       '/page': {
@@ -250,7 +250,7 @@ export function agentOpenApi() {
       ...Object.fromEntries((['review', 'scan'] as const).map((tool) => [`/${tool}`, {
         post: {
           operationId: tool === 'review' ? 'reviewStore' : 'scanStore',
-          summary: tool === 'review' ? `20 Qgent agents review a store page ($${agentToolUsd(tool).toFixed(2)} per call, refunded when it fails)` : `A store read into structured JSON ($${agentToolUsd(tool).toFixed(2)} per call, refunded when it fails)`,
+          summary: tool === 'review' ? `20 agents review a store page ($${agentToolUsd(tool).toFixed(2)} per call, refunded when it fails)` : `A store read into structured JSON ($${agentToolUsd(tool).toFixed(2)} per call, refunded when it fails)`,
           security: [{ bearer: [] }],
           parameters: [{ name: 'X-PAYMENT', in: 'header', required: false, schema: { type: 'string' }, description: 'x402 payment (repeat a 402-answered call with it)' }],
           requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', required: ['url', 'rights'], properties: { url: { type: 'string' }, rights: { type: 'boolean', const: true, description: 'The store is your person’s, or they may use its content.' } } } } } },
@@ -268,7 +268,7 @@ export function agentOpenApi() {
             { name: 'PAYMENT-SIGNATURE', in: 'header', required: false, schema: { type: 'string' }, description: 'x402 v2 payment (repeat the 402-answered call with it; the offer is in the PAYMENT-REQUIRED header)' },
             { name: 'X-PAYMENT', in: 'header', required: false, schema: { type: 'string' }, description: 'x402 v1 payment (the offer is in the 402 body)' },
           ],
-          responses: { 200: { description: 'Product(s) as JSON' }, 402: { description: 'Payment required: x402 accepts (exact price)' }, 422: { description: 'Page unreadable or no product data (not charged)' }, 429: { description: 'Limit' }, 503: { description: 'Pay-per-call off: use a Qbox account' } },
+          responses: { 200: { description: 'Product(s) as JSON' }, 402: { description: 'Payment required: x402 accepts (exact price)' }, 422: { description: 'Page unreadable or no product data (not charged)' }, 429: { description: 'Limit' }, 503: { description: 'Pay-per-call off: use a Sandbox account' } },
         },
       },
       ...Object.fromEntries(PER_CALL_APIS.filter((a) => a.tool !== 'product' && a.tool !== 'run' && a.tool !== 'shops').map((a) => [`/${a.tool}`, {
@@ -327,7 +327,7 @@ export function agentOpenApi() {
         post: {
           operationId: 'runOnce',
           summary: `Run one Python / JavaScript / shell snippet in a fresh sandbox with no network ($${agentToolUsd('run').toFixed(2)} per call; not charged when the sandbox can't start)`,
-          description: 'Up to 40 s on 1 vCPU, no network, then the sandbox is gone. A non-zero exit code is a result. Pay per call over x402 v1 or v2 with no account, or Bearer qbx_…. For longer work use the Qbox sandboxes API.',
+          description: 'Up to 40 s on 1 vCPU, no network, then the sandbox is gone. A non-zero exit code is a result. Pay per call over x402 v1 or v2 with no account, or Bearer qbx_…. For longer work use the Sandbox API.',
           security: [{}, { bearer: [] }],
           parameters: [
             { name: 'PAYMENT-SIGNATURE', in: 'header', required: false, schema: { type: 'string' }, description: 'x402 v2 payment (the offer is in the PAYMENT-REQUIRED header)' },

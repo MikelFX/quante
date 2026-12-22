@@ -208,8 +208,8 @@ async function sendCapAlert(cap: number) {
   const month = new Date().toISOString().slice(0, 7)
   await sendEmail(
     to,
-    `Qgent: 80 % měsíčního limitu (${month})`,
-    `<p>Veřejný asistent Qgent na webu AssetraDigital za ${month} utratil 80 % měsíčního limitu ${cap} USD.</p>
+    `Asistent na webu: 80 % měsíčního limitu (${month})`,
+    `<p>Veřejný asistent na webu AssetraDigital za ${month} utratil 80 % měsíčního limitu ${cap} USD.</p>
 <p>Při dosažení limitu se asistent sám vypne a návštěvníkům nabídne formulář poptávky. Limit jde změnit proměnnou <code>QGENT_MONTHLY_CAP_USD</code> na Vercelu.</p>`,
     process.env.LEAD_NOTIFY_FROM || '"Assetra Digital web" <contact@quantecode.com>',
   )

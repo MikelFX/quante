@@ -88,9 +88,9 @@ async function fetchState(projectId: string): Promise<{ state: State } | { error
   try {
     const r = await fetch(`/api/projects/${projectId}/qgent`)
     const d = await r.json().catch(() => ({}))
-    return r.ok ? { state: d as State } : { error: d.error ?? 'Could not load Qgent.' }
+    return r.ok ? { state: d as State } : { error: d.error ?? 'Could not load the review.' }
   } catch {
-    return { error: 'Could not load Qgent — check your connection.' }
+    return { error: 'Could not load the review. Check your connection.' }
   }
 }
 

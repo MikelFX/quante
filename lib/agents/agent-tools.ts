@@ -236,7 +236,7 @@ export const RUN_HTTP_TOOL: PayPerCallTool = {
  * qbox_sandboxes row is written before the engine spends anything. No secret goes in (env {}).
  */
 export async function runOnce(input: RunOnceInput): Promise<Work> {
-  if (process.env.QBOX_DISABLED === '1') return failed(503, 'Qbox is paused. Try again later.')
+  if (process.env.QBOX_DISABLED === '1') return failed(503, 'Sandboxes are paused. Try again later.')
   const now = Date.now()
   let rows, load
   try {

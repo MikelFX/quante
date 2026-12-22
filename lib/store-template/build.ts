@@ -4793,11 +4793,11 @@ export async function GET(request: Request) {
   const hasPayPal = manifest.payments?.providers?.includes('paypal') ?? false
   const envLines = [
     '# ════════════════════════════════════════════════════════════════════════════',
-    '# HOSTED MODE (deployed via Quante)',
+    '# HOSTED MODE (deployed from the Studio)',
     '# ════════════════════════════════════════════════════════════════════════════',
-    '# These three vars are injected automatically when Quante hosts the store —',
+    '# These three vars are injected automatically when we host the store:',
     '# leave them commented out for a self-hosted store. Payments then go through',
-    '# Quante; earnings appear in your Quante payout dashboard.',
+    '# the platform; earnings appear in your payout dashboard.',
     '#',
     '# QUANTE_API_URL=https://quantecode.com',
     '# QUANTE_PROJECT_ID=',
@@ -5465,7 +5465,6 @@ function buildReadme(manifest: ShopManifest, hasAdmin: boolean, slug: string, cu
   const lines: string[] = [
     `# ${manifest.brand.name}`, '',
     `> ${manifest.brand.tagline}`, '',
-    `Generated with **Quante** — AI-native e-commerce builder.`,
     `Tech stack: **Next.js 16 + TypeScript + Tailwind CSS**.`, '',
     '---', '',
     '## Quick start', '',
@@ -5476,8 +5475,8 @@ function buildReadme(manifest: ShopManifest, hasAdmin: boolean, slug: string, cu
     '```bash', 'cp .env.example .env.local', '```', '',
     '| Variable | Required | Description |',
     '|---|---|---|',
-    `| \`QUANTE_API_URL\` | For checkout | Quante platform URL |`,
-    `| \`QUANTE_PROJECT_ID\` | For checkout | Your project ID on Quante |`,
+    `| \`QUANTE_API_URL\` | For checkout | The address of the hosted checkout |`,
+    `| \`QUANTE_PROJECT_ID\` | For checkout | Your store id for the hosted checkout |`,
     `| \`QUANTE_API_KEY\` | For admin | API key for order access |`,
     ...(hasAdmin ? [
       `| \`ADMIN_PASSWORD\` | **Required for admin** | Password for /admin (min. 12 characters) |`,
@@ -5525,7 +5524,7 @@ function buildReadme(manifest: ShopManifest, hasAdmin: boolean, slug: string, cu
     ...(hasAdmin ? ['│   └── admin/'] : []),
     '├── components/storefront/', '├── data/manifest.ts',
     '├── types/manifest.ts', '└── README.md', '```', '',
-    `*${manifest.brand.name} — built with Quante.*`, '',
+    `*${manifest.brand.name}*`, '',
   )
 
   return lines.join('\n')

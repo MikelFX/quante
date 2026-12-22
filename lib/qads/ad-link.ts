@@ -129,7 +129,7 @@ export function explainAdLink(link: string): Array<{ key: string; value: string;
     utm_medium: 'paid traffic, so analytics files it under paid ads',
     utm_campaign: 'this ad, by product, in your analytics',
     utm_content: 'which version of the ad',
-    utm_id: 'how Qads counts the orders this version brings',
+    utm_id: 'how we count the orders this version brings',
   }
   return Array.from(u.searchParams.entries())
     .filter(([k]) => k in MEANS)

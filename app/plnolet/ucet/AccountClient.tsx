@@ -82,7 +82,7 @@ export function AccountClient() {
     return (
       <section className="pn-hero">
         <h1 className="pn-h1">Účet obchodníka</h1>
-        <p className="pn-lead">Přihlaste se stejným účtem jako do Quante, nebo si ho zdarma založte. Testovací režim je zdarma a funguje hned.</p>
+        <p className="pn-lead">Přihlaste se stejným účtem jako do AssetraDigital, nebo si ho zdarma založte. Testovací režim je zdarma a funguje hned.</p>
         <div className="pn-ctas">
           <a className="pn-btn pn-btn-pri" href={`/login?redirect_url=${encodeURIComponent('/plnolet/ucet')}`}>Přihlásit se</a>
           <a className="pn-btn pn-btn-sec" href={`/signup?redirect_url=${encodeURIComponent('/plnolet/ucet')}`}>Založit účet</a>

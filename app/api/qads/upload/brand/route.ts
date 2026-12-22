@@ -47,7 +47,7 @@ export async function POST(request: Request) {
   const buffer = Buffer.from(await blob.arrayBuffer())
   const kind = detectImage(buffer)
   if (!kind || !ALLOWED_MIMES.has(kind.contentType)) {
-    return NextResponse.json({ error: 'Qads takes JPEG, PNG or WebP photos — this one is another type.' }, { status: 415 })
+    return NextResponse.json({ error: 'Photos can be JPEG, PNG or WebP. This one is another type.' }, { status: 415 })
   }
 
   const quota = await reserveUpload(userId, INPUT_BUCKET, buffer.length, INPUT_DAILY_QUOTA, userId)

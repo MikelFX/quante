@@ -34,7 +34,7 @@ function isMissingTable(err: { code?: string; message?: string } | null | undefi
   return !!err && (err.code === '42P01' || err.code === 'PGRST205' || /qads_plans/.test(err.message ?? ''))
 }
 
-const NOT_SET_UP = { error: 'Qads Plan is not set up yet. The database migration is missing.', setup: true }
+const NOT_SET_UP = { error: 'Plan is not set up yet. The database migration is missing.', setup: true }
 
 export async function GET(request: Request) {
   const { userId } = await auth()

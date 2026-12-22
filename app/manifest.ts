@@ -4,13 +4,13 @@ import type { MetadataRoute } from 'next'
 // pixel-A tiles from scripts/brand-icons.py — what Android, Chrome and Google use for the brand.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'AssetraDigital · Quante',
-    short_name: 'Quante',
-    description: 'AI řešení, software na míru a Quante — celý e-shop na jednom místě.',
+    name: 'AssetraDigital',
+    short_name: 'Assetra',
+    description: 'Online stores, built and grown with AI. We build it for you, or give you the tools.',
     start_url: '/',
     display: 'browser',
-    background_color: '#0b0a0c',
-    theme_color: '#0b0a0c',
+    background_color: '#faf6ee',
+    theme_color: '#faf6ee',
     icons: [
       { src: '/icon1.png', sizes: '96x96', type: 'image/png' },
       { src: '/icon2.png', sizes: '192x192', type: 'image/png' },

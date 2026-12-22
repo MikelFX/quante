@@ -1,10 +1,10 @@
-"""Raster favicons + logo from the pixel-A mark (packages/ui/mark.ts), drawn exactly on its 7 x 7 grid.
+"""Raster favicons + logo from the brand mark (packages/ui/mark.ts): the paper-white arrow „a“ on an ink tile.
 
-Run: python3 scripts/brand-icons.py  (Pillow). Writes the dark-tile icons Google, Android and iOS use:
-  app/favicon.ico (16/32/48), app/apple-icon.png (180), app/icon1.png (96), app/icon2.png (192),
+Run: python3 scripts/brand-icons.py  (Pillow). Writes:
+  app/icon.svg, app/favicon.ico (16/32/48), app/apple-icon.png (180), app/icon1.png (96), app/icon2.png (192),
   public/icon-512.png + public/icon-maskable-512.png (web manifest), public/logo.png (512, schema.org logo),
   public/apple-touch-icon.png (180, for clients that ask for the root path).
-Same colours as app/icon.svg in dark mode: tile #0b0a0c, ink #f2eef0, accent pixel #ff5ad2.
+The PNGs are full-bleed squares (Google and phones round the corners themselves).
 """
 import re
 from pathlib import Path
@@ -12,45 +12,40 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 mark = (ROOT / 'packages/ui/mark.ts').read_text()
-path = re.search(r"AD_MARK_PATH = '([^']+)'", mark).group(1)
-# Each sub-path is "Mx yhWvHh-Wz": a W x H rectangle at (x, y).
-RECTS = [tuple(map(int, m)) for m in re.findall(r'M(\d+) (\d+)h(\d+)v(\d+)', path)]
-px = re.search(r'AD_MARK_PIXEL = \{ x: (\d+), y: (\d+), size: (\d+) \}', mark)
-PIXEL = tuple(int(v) for v in px.groups())
+POINTS = [(float(x), float(y)) for x, y in re.findall(r'\[([\d.]+), ([\d.]+)\]', re.search(r'MARK_POINTS = \[(.+)\] as const', mark).group(1))]
+PATH = re.search(r"MARK_PATH = '([^']+)'", mark).group(1)
+INK = re.search(r"MARK_INK = '(#\w+)'", mark).group(1)
+PAPER = re.search(r"MARK_PAPER = '(#\w+)'", mark).group(1)
+X0, X1 = min(p[0] for p in POINTS), max(p[0] for p in POINTS)
+Y0, Y1 = min(p[1] for p in POINTS), max(p[1] for p in POINTS)
+SS = 16  # supersampling
 
-TILE, INK, ACC = (11, 10, 12, 255), (242, 238, 240, 255), (255, 90, 210, 255)
 
-
-def tile(size: int, pad: float) -> Image.Image:
-    """The mark on a full-bleed dark square, snapped to whole pixels so small sizes stay crisp.
-
-    pad = least share of the side left empty around the mark. 0.15 keeps the A's feet inside the
-    circle Google and most launchers crop to; maskable icons need 0.22 (Android's 80 % safe zone).
-    """
-    unit = max(1, int(size * (1 - 2 * pad) / 7))   # one grid cell of the 7 x 7 mark, in pixels
-    o = (size - 7 * unit) // 2
-    im = Image.new('RGBA', (size, size), TILE)
-    d = ImageDraw.Draw(im)
-    cell = lambda v: o + v * unit // 8              # mark units are 8 per grid cell
-    for x, y, w, h in RECTS:
-        d.rectangle([cell(x), cell(y), cell(x + w) - 1, cell(y + h) - 1], fill=INK)
-    x, y, s = PIXEL
-    d.rectangle([cell(x), cell(y), cell(x + s) - 1, cell(y + s) - 1], fill=ACC)
-    return im
+def tile(size: int, share: float) -> Image.Image:
+    """The arrow centred on a full square; `share` = its height as a share of the side."""
+    n = size * SS
+    k = n * share / (Y1 - Y0)
+    ox, oy = (n - (X1 - X0) * k) / 2, (n - (Y1 - Y0) * k) / 2
+    im = Image.new('RGB', (n, n), INK)
+    ImageDraw.Draw(im).polygon([(ox + (x - X0) * k, oy + (y - Y0) * k) for x, y in POINTS], fill=PAPER)
+    return im.resize((size, size), Image.BOX).convert('RGBA')   # Next.js reads the .ico only as RGBA
 
 
 def main() -> None:
-    assert len(RECTS) == 13, RECTS
+    assert len(POINTS) == 10, POINTS
     app, pub = ROOT / 'app', ROOT / 'public'
-    ico = [tile(16, 0.05), tile(32, 0.1), tile(48, 0.15)]   # tabs don't crop: bigger A at 16/32
+    (app / 'icon.svg').write_text(
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 0 64 64"><rect x="-4" width="64" height="64" rx="14" fill="{INK}"/>'
+        f'<path d="{PATH}" fill="{PAPER}"/></svg>\n')
+    ico = [tile(16, 0.72), tile(32, 0.66), tile(48, 0.6)]   # tabs don't crop: a bigger arrow at 16/32
     ico[-1].save(app / 'favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)], append_images=ico[:-1])
-    tile(180, 0.15).save(app / 'apple-icon.png')
-    tile(180, 0.15).save(pub / 'apple-touch-icon.png')
-    tile(96, 0.15).save(app / 'icon1.png')
-    tile(192, 0.15).save(app / 'icon2.png')
-    tile(512, 0.15).save(pub / 'icon-512.png')
-    tile(512, 0.22).save(pub / 'icon-maskable-512.png')   # Android masks to a circle: keep the A in the safe zone
-    tile(512, 0.15).save(pub / 'logo.png')
+    tile(180, 0.54).save(app / 'apple-icon.png')
+    tile(180, 0.54).save(pub / 'apple-touch-icon.png')
+    tile(96, 0.56).save(app / 'icon1.png')
+    tile(192, 0.56).save(app / 'icon2.png')
+    tile(512, 0.54).save(pub / 'icon-512.png')
+    tile(512, 0.42).save(pub / 'icon-maskable-512.png')   # Android masks to a circle: keep it in the safe zone
+    tile(512, 0.54).save(pub / 'logo.png')
 
 
 if __name__ == '__main__':

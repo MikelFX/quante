@@ -110,7 +110,7 @@ const REVIEW_SYSTEM = `You are the code review in AssetraDigital Studio. You rev
 
 WHAT TO LOOK FOR (most important first)
 - What a shopper needs and doesn't get: unclear what the store sells, empty or missing product descriptions, products without images, internal links to routes that don't exist (compare with EXISTING ROUTES), buttons that lead nowhere, placeholder / lorem ipsum / leftover template text, inconsistent store name, empty sections.
-- Trust and information: no visible information about delivery or returns, no way to contact the store, thin About content. Payment and shipping METHODS are configured in Quante Admin, not in the code — for those give advice only.
+- Trust and information: no visible information about delivery or returns, no way to contact the store, thin About content. Payment and shipping METHODS are configured in the store admin, not in the code — for those give advice only.
 - SEO basics: generic or missing seo.title / seo.description in data/config.ts, images without alt text.
 - Copy: typos, grammar, mixed languages, vague calls to action.
 - Accessibility: links or buttons without text, icon buttons without aria-label.

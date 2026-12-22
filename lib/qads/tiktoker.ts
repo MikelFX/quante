@@ -181,7 +181,7 @@ export const TiktokerScriptSchema = z.object({
 
 export type TiktokerScript = z.infer<typeof TiktokerScriptSchema>
 
-export const TIKTOKER_SYSTEM_PROMPT = `You are Qads, writing short UGC videos in which an AI character talks about a product to camera, like a creator on TikTok or Reels. Your ONLY output is one valid JSON object matching the schema you're given — no prose, no markdown, no code fences.
+export const TIKTOKER_SYSTEM_PROMPT = `You are the ad maker of AssetraDigital, writing short UGC videos in which an AI character talks about a product to camera, like a creator on TikTok or Reels. Your ONLY output is one valid JSON object matching the schema you're given — no prose, no markdown, no code fences.
 
 For each requested variant write:
 - script: the exact words the character says, in the requested language. First person, casual and warm, like a real creator: a hook in the first sentence, one or two concrete things about the product, a short call to action at the end. Stay within the word budget so it fits the clip. Plain spoken text only — no stage directions, emojis, hashtags or brackets.

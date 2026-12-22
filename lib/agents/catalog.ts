@@ -71,11 +71,11 @@ export const RUNTIME_OFF: AgentRuntime = { qboxOpen: false, x402: null }
 /** The cheap pay-per-call APIs (x402 with no account, or a Qbox balance), as listed everywhere. */
 export const PER_CALL_APIS = [
   {
-    tool: 'product', mcpTool: 'lookup_product', product: 'Qscan', name: 'Product page to normalized product JSON (API)', method: 'GET', params: ['url'],
+    tool: 'product', mcpTool: 'lookup_product', product: 'Assetra Import', name: 'Product page to normalized product JSON (API)', method: 'GET', params: ['url'],
     summary: 'GET ?url=<product page>: name, price, currency, availability, brand, SKU, GTIN, condition, images, rating and variants from the page\'s own structured data. For shopping, price-watch and comparison agents.',
   },
   {
-    tool: 'store', mcpTool: 'profile_store', product: 'Qscan', name: 'Store profile: contacts, company ids, payments, shipping, policies (API)', method: 'GET', params: ['url'],
+    tool: 'store', mcpTool: 'profile_store', product: 'Assetra Import', name: 'Store profile: contacts, company ids, payments, shipping, policies (API)', method: 'GET', params: ['url'],
     summary: 'GET ?url=<store home page>: name, platform, language, currency, contact e-mails and phones, address, IČO / EU VAT ids, social profiles, payment and shipping methods, links to shipping / returns / terms / privacy pages. For lead-generation, supplier-vetting and shopping agents.',
   },
   {
@@ -87,12 +87,12 @@ export const PER_CALL_APIS = [
     summary: 'GET ?ico=<Czech IČO>&vat=<EU VAT>&account=<bank account to pay>: one verdict (safeToPay true / false / null) with named risks from the official registers — ARES (exists, active, dissolved, in liquidation, insolvency record), VIES (VAT number valid), the Czech tax administration\'s VAT-payer register (unreliable payer since when, the bank accounts it published) and whether the given account is a published one (paying an unpublished account makes the customer liable for the payer\'s VAT). For invoicing, accounts-payable, procurement and supplier-onboarding agents, at every payment.',
   },
   {
-    tool: 'check', mcpTool: 'check_store', product: 'Qgent', name: 'Quick store check by rules (API)', method: 'GET', params: ['url'],
-    summary: 'GET ?url=<store home page>: the Qgent rule checks over the home page and one product page — headline, buttons, alt texts, prices, trust, contact, policies, SEO basics — as findings with severity and why. No AI, answers in seconds.',
+    tool: 'check', mcpTool: 'check_store', product: 'Assetra Audit', name: 'Quick store check by rules (API)', method: 'GET', params: ['url'],
+    summary: 'GET ?url=<store home page>: our Audit rule checks over the home page and one product page — headline, buttons, alt texts, prices, trust, contact, policies, SEO basics — as findings with severity and why. No AI, answers in seconds.',
   },
   {
-    tool: 'run', mcpTool: null, product: 'Qbox', name: 'Run code once in a sandbox (API)', method: 'POST', params: ['language', 'code', 'stdin'],
-    summary: 'POST { language: python | javascript | shell, code, stdin? }: one snippet in a fresh Qbox sandbox with no network (up to 40 s, 1 vCPU), then the sandbox is gone. Returns stdout, stderr and the exit code. For longer work, files or ports use the Qbox sandboxes API.',
+    tool: 'run', mcpTool: null, product: 'Assetra Sandbox', name: 'Run code once in a sandbox (API)', method: 'POST', params: ['language', 'code', 'stdin'],
+    summary: 'POST { language: python | javascript | shell, code, stdin? }: one snippet in a fresh sandbox with no network (up to 40 s, 1 vCPU), then the sandbox is gone. Returns stdout, stderr and the exit code. For longer work, files or ports use the Sandbox API.',
   },
   {
     tool: 'shops', mcpTool: 'find_products', product: 'AssetraDigital', name: 'Product search across agent-ready stores (API)', method: 'GET', params: ['q', 'country', 'currency', 'maxPrice', 'inStock', 'limit'],
@@ -114,7 +114,7 @@ export function agentCatalog(rt: AgentRuntime = RUNTIME_OFF) {
   return {
     schemaVersion: 1,
     about:
-      'Machine-readable offer of AssetraDigital (Czech Republic): stores, websites and AI solutions built to order, and the tools Studio (AI store builder), Ads, Audit, Edit and Sandbox (computers for AI agents, API name Qbox); the tools run on quantecode.com. '
+      'Machine-readable offer of AssetraDigital (Czech Republic): stores, websites and AI solutions built to order, and the tools Studio (AI store builder), Ads, Audit, Edit and Sandbox (computers for AI agents, API under /api/qbox); the tools run on quantecode.com. '
       + 'Also Kapsa (AI personal-finance coach, in development), El. Sklad (warehouse app with a barcode scanner, set up per warehouse) and DocThink (AI contract check, docthink.app). Built from the code that charges the prices; '
       + 'keys are English, free text is English for the tools and Czech for the rest. A null value means "not published yet, ask" — never guess it.',
     organization: {
@@ -250,8 +250,8 @@ export function agentCatalog(rt: AgentRuntime = RUNTIME_OFF) {
       {
         id: 'qbox',
         kind: 'api',
-        product: 'Qbox',
-        name: 'Assetra Sandbox (Qbox): sandboxes for AI agents',
+        product: 'Assetra Sandbox',
+        name: 'Assetra Sandbox: computers for AI agents (API)',
         status: rt.qboxOpen ? 'available' : 'invite-only beta',
         summary: `Isolated Linux microVMs (${QBOX_TEMPLATES.join(', ')}) for running code, installing packages, files and preview URLs. One API call per sandbox.`,
         url: AGENT_LINKS.qbox.page,
@@ -279,9 +279,9 @@ export function agentCatalog(rt: AgentRuntime = RUNTIME_OFF) {
       ...(['review', 'scan'] as const).map((tool) => ({
         id: `agent-${tool}`,
         kind: 'api' as const,
-        product: tool === 'review' ? 'Qgent' : 'Qscan',
-        name: tool === 'review' ? 'Store review by 20 Qgent agents (API)' : 'Store scan into structured JSON (API)',
-        status: rt.qboxOpen ? 'available' : 'waiting for Qbox paid access',
+        product: tool === 'review' ? 'Assetra Audit' : 'Assetra Import',
+        name: tool === 'review' ? 'Store review by 20 agents (API)' : 'Store scan into structured JSON (API)',
+        status: rt.qboxOpen ? 'available' : 'waiting for paid access',
         summary: tool === 'review'
           ? 'POST a public store URL; 20 agents (copy, SEO, accessibility, trust, conversion …) return findings with before/after text, the page as layers and a summary.'
           : 'POST a public store URL; returns brand, products with prices and variants, colours, fonts, navigation, texts, images and socials as JSON.',
@@ -291,7 +291,7 @@ export function agentCatalog(rt: AgentRuntime = RUNTIME_OFF) {
         howToBuy: {
           human: null,
           agent: {
-            auth: 'Authorization: Bearer qbx_… (one Qbox account for every paid agent tool)', openAccount: `POST ${AGENT_LINKS.qbox.api}/accounts?usd=5`, pay: rt.x402 ? 'x402 USDC: repeat a 402-answered call with X-PAYMENT' : 'Qbox balance',
+            auth: 'Authorization: Bearer qbx_… (one Sandbox account for every paid agent tool)', openAccount: `POST ${AGENT_LINKS.qbox.api}/accounts?usd=5`, pay: rt.x402 ? 'x402 USDC: repeat a 402-answered call with X-PAYMENT' : 'Sandbox balance',
             payPerCall: tool === 'scan' && rt.x402 ? 'x402 USDC with no account: call without a key, get 402, repeat with X-PAYMENT (settled only when the scan worked)' : null,
           },
         },
@@ -302,14 +302,14 @@ export function agentCatalog(rt: AgentRuntime = RUNTIME_OFF) {
         kind: 'api' as const,
         product: a.product,
         name: a.name,
-        status: rt.x402 ? 'available' : rt.qboxOpen ? 'available with a Qbox account' : 'waiting for agent payments',
+        status: rt.x402 ? 'available' : rt.qboxOpen ? 'available with a Sandbox account' : 'waiting for agent payments',
         summary: a.summary,
         url: AGENT_LINKS[a.tool],
         markdown: null,
         price: { model: 'per-call', currency: 'USD', perCall: agentToolUsd(a.tool), balanceUnits: agentToolUnits(a.tool), sameAsCredits: null, free: false, chargedOnlyWhenItWorks: true },
         howToBuy: {
           human: null,
-          agent: { payPerCall: rt.x402 ? `x402 USDC (${rt.x402.network}), no account: call, get 402, repeat with PAYMENT-SIGNATURE (v2) or X-PAYMENT (v1)` : null, auth: 'or Authorization: Bearer qbx_… (Qbox balance)' },
+          agent: { payPerCall: rt.x402 ? `x402 USDC (${rt.x402.network}), no account: call, get 402, repeat with PAYMENT-SIGNATURE (v2) or X-PAYMENT (v1)` : null, auth: 'or Authorization: Bearer qbx_… (Sandbox balance)' },
         },
         interfaces: { openapi: AGENT_LINKS.openapi, ...(a.mcpTool ? { mcp: { server: AGENT_LINKS.mcp, tool: a.mcpTool } } : {}) },
       })),
@@ -348,10 +348,10 @@ export function agentCatalog(rt: AgentRuntime = RUNTIME_OFF) {
       a2a: { url: AGENT_LINKS.a2a, card: AGENT_LINKS.a2aCard, binding: 'JSONRPC', versions: ['1.0', '0.3.0'], auth: 'none', note: 'The same free skills as the MCP server; paid reads are MCP / REST only.' },
       inquiry: `POST ${APP_ORIGIN}/api/agent/v1/inquiry`,
       qboxMcp: { url: AGENT_LINKS.qbox.mcp, transport: 'streamable-http', auth: 'Bearer qbx_… API key' },
-      rest: { catalog: AGENT_LINKS.catalog, search: `${AGENT_LINKS.search}?q=…`, page: `${AGENT_LINKS.page}?url=…`, openapi: AGENT_LINKS.openapi, stats: AGENT_LINKS.stats, paid: { review: AGENT_LINKS.review, scan: AGENT_LINKS.scan, product: AGENT_LINKS.product, store: AGENT_LINKS.store, company: AGENT_LINKS.company, counterparty: AGENT_LINKS.counterparty, check: AGENT_LINKS.check, run: AGENT_LINKS.run, auth: 'Bearer qbx_… (Qbox account), or x402 per call with no account (product, store, company, counterparty, check, run, scan)' } },
+      rest: { catalog: AGENT_LINKS.catalog, search: `${AGENT_LINKS.search}?q=…`, page: `${AGENT_LINKS.page}?url=…`, openapi: AGENT_LINKS.openapi, stats: AGENT_LINKS.stats, paid: { review: AGENT_LINKS.review, scan: AGENT_LINKS.scan, product: AGENT_LINKS.product, store: AGENT_LINKS.store, company: AGENT_LINKS.company, counterparty: AGENT_LINKS.counterparty, check: AGENT_LINKS.check, run: AGENT_LINKS.run, auth: 'Bearer qbx_… (Sandbox account), or x402 per call with no account (product, store, company, counterparty, check, run, scan)' } },
       markdown: 'Every public page answers `Accept: text/markdown` with Markdown, and also at the same path + ".md" (the home page as /index.md).',
       llms: [AGENT_LINKS.llmsSite, AGENT_LINKS.llmsApp, AGENT_LINKS.llmsFull],
-      community: { stats: AGENT_LINKS.stats, note: 'Public counters: agents welcomed (hashed address + User-Agent per day, nothing stored in the clear), agents that paid, paid calls, sellers once the Qbox services marketplace is live.' },
+      community: { stats: AGENT_LINKS.stats, note: 'Public counters: agents welcomed (hashed address + User-Agent per day, nothing stored in the clear), agents that paid, paid calls, sellers once the Sandbox services marketplace is live.' },
       discovery: [AGENT_LINKS.apiCatalog, AGENT_LINKS.mcpCard, AGENT_LINKS.a2aCard, AGENT_LINKS.aiCatalog],
     },
     unknownUntilAsked: k.unknownUntilConsultation,

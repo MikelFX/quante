@@ -374,12 +374,12 @@ You are welcome here. Everything on assetradigital.agency is available to you in
 - **Ask for a quote for your person** (only when they asked; a few per day): POST ${APP_ORIGIN}/api/agent/v1/inquiry with { contact, name, need, message, consent: true, agent }
 - **Markdown of every page**: send \`Accept: text/markdown\`, or add ".md" to the path (home: /index.md)
 - **Search**: ${AGENT_LINKS.search}?q=e-shop
-- **Paid tools** (one Qbox account and key for everything; ${rt.x402 ? 'top up yourself over x402, USDC' : 'prepaid balance'}; charged only when the site could be read, returned when the work fails):
-  - Store review by 20 Qgent agents: POST ${AGENT_LINKS.review} { url, rights: true } — $${agentToolUsd('review').toFixed(2)}
+- **Paid tools** (one Sandbox account and key for everything; ${rt.x402 ? 'top up yourself over x402, USDC' : 'prepaid balance'}; charged only when the site could be read, returned when the work fails):
+  - Store review by 20 agents: POST ${AGENT_LINKS.review} { url, rights: true } — $${agentToolUsd('review').toFixed(2)}
   - Store scan into structured JSON (products, prices, brand, colours): POST ${AGENT_LINKS.scan} { url, rights: true } — $${agentToolUsd('scan').toFixed(2)}
 - **OpenAPI**: ${AGENT_LINKS.openapi} · **API catalog** (RFC 9727): ${AGENT_LINKS.apiCatalog}
 - **llms.txt**: ${AGENT_LINKS.llmsSite}, ${AGENT_LINKS.llmsApp}, full text ${AGENT_LINKS.llmsFull}
-- **Assetra Sandbox (API name: Qbox), computers for agents**${rt.qboxOpen ? (rt.x402 ? ' (pay by yourself over x402, USDC)' : ' (paid)') : ' (invite-only beta)'}: ${AGENT_LINKS.qbox.llms}
+- **Assetra Sandbox, computers for agents**${rt.qboxOpen ? (rt.x402 ? ' (pay by yourself over x402, USDC)' : ' (paid)') : ' (invite-only beta)'}: ${AGENT_LINKS.qbox.llms}
 
 Rules: the homepage, the tools, the pricing and the APIs are in English; the pages about custom work and our apps are in Czech, English, German and Russian (\`?lang=\`), their Markdown in Czech. Prices are real (computed from the code that charges them). A null or "[…: zatím nezveřejněno]" means the fact is not published yet — say so, never guess it. You may quote, summarise and cite these pages; please link the canonical URL.
 `
@@ -391,7 +391,7 @@ function agentShopsPage(rt: AgentRuntime): AgentPage {
 }
 
 function qboxPage(rt: AgentRuntime, qboxLlms: string): AgentPage {
-  return { id: 'qbox', title: 'Qbox', url: AGENT_LINKS.qbox.page, md: AGENT_LINKS.qbox.llms, markdown: qboxLlms + footer(rt) }
+  return { id: 'qbox', title: 'Assetra Sandbox', url: AGENT_LINKS.qbox.page, md: AGENT_LINKS.qbox.llms, markdown: qboxLlms + footer(rt) }
 }
 
 /** One page by id (see agentPageId). `qboxLlms` = lib/qbox/openapi.ts llmsTxt(), passed in to keep this file free of it. */

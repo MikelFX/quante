@@ -1198,7 +1198,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             setRightPanel('preview')
             setMessages((prev) => [...prev, {
               role: 'assistant',
-              content: draftMode ? 'Draft ready — your live store stays unchanged until you click **Publish**.' : everLive ? 'Build ready.' : 'Draft ready — click **Q-LIVE** to put your store live.',
+              content: draftMode ? 'Draft ready — your live store stays unchanged until you click **Publish**.' : everLive ? 'Build ready.' : 'Your draft is ready. Press **Go live** to open the store to shoppers.',
               type: 'done',
             }])
             fetchPublishState()
@@ -1246,7 +1246,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             setPreviewReady(true)
             setRightPanel('preview')
             if (!receivedAnyLog) {
-              setMessages(prev => [...prev, { role: 'assistant', content: everLive ? 'Build ready.' : 'Draft ready — click **Q-LIVE** to put your store live.', type: 'done' as const }])
+              setMessages(prev => [...prev, { role: 'assistant', content: everLive ? 'Build ready.' : 'Your draft is ready. Press **Go live** to open the store to shoppers.', type: 'done' as const }])
             }
           } else if (d.status === 'error' || d.status === 'canceled') {
             if (previewBuildPollRef.current) { clearInterval(previewBuildPollRef.current); previewBuildPollRef.current = null }
@@ -2008,7 +2008,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           ...prev,
           wasStoreUpdate
             ? { role: 'assistant', content: `Store updated — **${data.domain ?? data.url}** now runs the latest platform version.`, type: 'done' }
-            : { role: 'assistant', content: `Your store is on Q-LIVE at **${data.domain ?? data.url}** — open the Hosting tab to manage your domain.`, type: 'done' },
+            : { role: 'assistant', content: `Your store is live at **${data.domain ?? data.url}**. Your domain is in Publish.`, type: 'done' },
         ])
       } else if (data.status === 'error' || data.status === 'canceled') {
         stopDeployPoll()
@@ -2108,7 +2108,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
     setDeployStatus('building')
     setMessages((prev) => [
       ...prev,
-      { role: 'assistant', content: 'Putting your store on Q-LIVE…', type: 'status' },
+      { role: 'assistant', content: 'Putting your store live…', type: 'status' },
     ])
 
     try {
@@ -3925,7 +3925,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
     if (url) { setPreviewUrl(url); setPreviewReady(false) }
     setMessages(prev => [...prev, {
       role: 'assistant',
-      content: `Qgent ${r.undo ? 'undid' : 'applied'} “${r.title}” — saved as draft v${r.versionNo}.${r.deploymentId ? (draftMode ? ' Building a draft; your live store stays unchanged until you click Publish.' : ' Building a draft (~1–2 min).') : ''}`,
+      content: `Code review ${r.undo ? 'took back' : 'applied'} “${r.title}”, saved as draft v${r.versionNo}.${r.deploymentId ? (draftMode ? ' Building a draft; your live store stays unchanged until you click Publish.' : ' Building a draft (~1–2 min).') : ''}`,
       type: 'status',
     }])
     if (r.deploymentId) startLogStreaming(r.deploymentId)
@@ -5350,7 +5350,7 @@ function CommandPalette({
     { group: 'Mode', label: 'Sections', hint: 'Reorder & manage sections',  action: () => { onSwitchMode('sections'); onClose() } },
     { group: 'Mode', label: 'Products', hint: 'Edit catalog',               action: () => { onSwitchMode('products'); onClose() } },
     { group: 'Mode', label: 'Theme',    hint: 'Colors & typography',        action: () => { onSwitchMode('theme');    onClose() } },
-    { group: 'Mode', label: 'Qgent',    hint: 'Review the store, confirm fixes', action: () => { onSwitchMode('qgent'); onClose() } },
+    { group: 'Mode', label: 'Code review', hint: 'Review the store, confirm fixes', action: () => { onSwitchMode('qgent'); onClose() } },
     { group: 'Mode', label: 'Publish',  hint: 'Deploy & export',            action: () => { onSwitchMode('publish');  onClose() } },
     // Navigation
     { group: 'Navigate', label: 'Dashboard', action: () => { window.location.href = '/dashboard'; onClose() } },

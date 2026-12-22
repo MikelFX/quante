@@ -27,7 +27,7 @@ export async function runPlan(
         { signal: ctrl.signal },
       )
       .finalMessage()
-    if ((msg.stop_reason as string) === 'refusal') return { ok: false, error: 'Qads could not write a plan for this store.' }
+    if ((msg.stop_reason as string) === 'refusal') return { ok: false, error: 'The plan could not be written for this store.' }
     if (msg.stop_reason === 'max_tokens') return { ok: false, error: 'The plan was too long to finish. Try fewer ads or days.' }
     let parsed: unknown
     try {

@@ -19,11 +19,11 @@ export const MCP_PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
 
 export const MCP_INSTRUCTIONS =
   'AssetraDigital (Czech Republic): online stores, websites, AI solutions and software built to order, and the tools Studio (AI store builder), Ads, Audit, Edit '
-  + 'and Sandbox (computers for AI agents, API name Qbox). Use get_catalog for products and exact prices, search_site or read_page for details, get_contact to reach people, request_quote when your person wants an offer (with their consent). '
+  + 'and Sandbox (computers for AI agents). Use get_catalog for products and exact prices, search_site or read_page for details, get_contact to reach people, request_quote when your person wants an offer (with their consent). '
   + `Paid reads, x402 (USDC) in _meta["x402/payment"], no account, not charged when they fail: lookup_product (a product page → JSON, $${usd('product')}), `
   + `profile_store (a store → contacts, company ids, payments, shipping, policies, $${usd('store')}), check_company (Czech IČO / EU VAT in the official registers, $${usd('company')}), `
   + `verify_counterparty (can my person safely pay / invoice this Czech company? ARES + VIES + the VAT-payer register with published accounts, $${usd('counterparty')}), check_store (rule-based store check, $${usd('check')}), find_products (search every agent-ready store in our registry, $${usd('shops')}; list_agent_shops is free). `
-  + 'Facts that are null are not published yet: say so, never guess. The tools and the pricing are in English, the pages about custom work in Czech. To RUN code, use the Sandbox (Qbox) MCP server at '
+  + 'Facts that are null are not published yet: say so, never guess. The tools and the pricing are in English, the pages about custom work in Czech. To RUN code, use the Sandbox MCP server at '
   + `${AGENT_LINKS.qbox.mcp} (paid, API key).`
 
 function usd(tool: Parameters<typeof agentToolUsd>[0]) {
@@ -180,7 +180,7 @@ export const SITE_MCP_TOOLS = [
   },
   {
     name: 'check_store',
-    description: `PAID ($${usd('check')} per call, x402 USDC, no account): a quick rule-based check of an online store's home page (and one product page) by the Qgent checks — headline, buttons, image alt texts, prices, trust signals, contact, policies, SEO basics — as findings with severity and why, in English. No AI involved, answers in seconds. `
+    description: `PAID ($${usd('check')} per call, x402 USDC, no account): a quick rule-based check of an online store's home page (and one product page) by our Audit checks — headline, buttons, image alt texts, prices, trust signals, contact, policies, SEO basics — as findings with severity and why, in English. No AI involved, answers in seconds. `
       + `${PAY_HOW} Not charged when the page cannot be read.`,
     inputSchema: STORE_URL_INPUT,
     annotations: PAID_READ,
