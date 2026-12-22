@@ -1,8 +1,8 @@
 import Image from 'next/image'
 import { AGENCY, COST, LINKS, NEXT, PACKS, PLANS } from '@/content/home'
-import { Pill } from './bits'
+import { Pill } from '@/components/cream/bits'
 import { CreditRows, creditsFine } from './Credits'
-import { BagLead, Ribbon, RibbonInk } from './Ribbon'
+import { BagLead, Ribbon, RibbonInk } from '@/components/cream/Ribbon'
 import { Badge } from './Section'
 
 const LINE = { fill: 'none', stroke: 'currentColor', strokeWidth: 2.3, strokeLinecap: 'round', strokeLinejoin: 'round' } as const

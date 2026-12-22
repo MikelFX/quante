@@ -1,38 +1,26 @@
 import Link from 'next/link'
 import { Button, Card, CheckList, InView, Pill, SectionLabel, SectionTitle, Sub, cx, delay } from '@ad/ui'
 import { aiBranka } from '@/content/assetra/ai'
+import { assetraTools } from '@/content/assetra/tools'
 import { groupProducts, productBySlug, productGroups, productStatusLabel, products, productsIndex, type OurProduct, type ProductLanding, type ProductSlug } from '@/content/assetra/products'
-import { ModuleVisual } from '../ModuleVisual'
-import { BrankaShots, Phone, QadsStage, QgentStage, QuanteStage, QuanteSteps } from '../ai/sections'
+import { BrankaShots, Phone } from '../ai/sections'
+import { ToolCards } from '../tools/ToolCards'
 import { Contact } from '../home/sections'
 import { SimilarCta } from './SimilarCta'
 import { L, t, tf } from '@/content/assetra/i18n'
-import { webLang } from '@/lib/web-lang'
 
-// /produkty/<slug>: the landing of one of our products (content/assetra/products.ts). The same
-// building blocks as /kapsa and the Quante module pages (no new styles): hero with the product's
-// demo on the pane, what it does, a real sample, who it is for, „Chci podobné“ + where to try it,
-// and the contact form that „Chci podobné“ fills in.
+// /produkty/<slug>: the landing of a product without a page of its own (content/assetra/products.ts,
+// today Branka): hero with its screens, what it does, a sample, who it is for, „Chci podobné“ + where
+// to try it, and the contact form that „Chci podobné“ fills in.
 
 type Landed = OurProduct & { landing: ProductLanding }
 
-/** Quante's products wear Quante green (.ad-q), the rest the website's accent. */
-const green = (p: OurProduct) => p.slug === 'quantecode' || p.slug === 'qgent' || p.slug === 'qads' || p.slug === 'qails'
-
-function Demo({ p }: { p: Landed }) {
-  const { demo } = p.landing
-  if (demo === 'branka') {
-    return (
-      <div className="br-stage mod-stage rv" style={delay(0.15)}>
-        {L(aiBranka.stage).map((s, i) => (
-          <Phone key={s.src} src={s.src} alt={s.alt} className={['l', 'c', 'r'][i]} />
-        ))}
-      </div>
-    )
-  }
+function Demo() {
   return (
-    <div className="prod glass mod-demo rv" style={delay(0.25)}>
-      <ModuleVisual slug={demo} locale={webLang()} />
+    <div className="br-stage mod-stage rv" style={delay(0.15)}>
+      {L(aiBranka.stage).map((s, i) => (
+        <Phone key={s.src} src={s.src} alt={s.alt} className={['l', 'c', 'r'][i]} />
+      ))}
     </div>
   )
 }
@@ -55,24 +43,24 @@ function Hero({ p }: { p: Landed }) {
             </div>
             <CheckList className="rv" delaySec={0.25} items={l.checks} />
           </div>
-          <Demo p={p} />
+          <Demo />
         </div>
       </div>
     </InView>
   )
 }
 
-function Features({ p, num }: { p: Landed; num: string }) {
+function Features({ p }: { p: Landed }) {
   const l = p.landing
   return (
     <InView className="sec" id="co-umi">
       <div className="w">
-        <SectionLabel num={num}>{t('Co umí')}</SectionLabel>
+        <SectionLabel>{t('Co umí')}</SectionLabel>
         <SectionTitle>{tf('Co {name} umí', { name: l.title })}</SectionTitle>
         <div className="bento">
           {l.features.map((f, i) => (
             <Card key={f.title} className="w4" reveal delaySec={0.08 * ((i % 3) + 1)}>
-              <div className="ch"><h3>{f.title}</h3><span>{String(i + 1).padStart(2, '0')}</span></div>
+              <div className="ch"><h3>{f.title}</h3></div>
               <p className="mod-text">{f.text}</p>
             </Card>
           ))}
@@ -83,46 +71,27 @@ function Features({ p, num }: { p: Landed; num: string }) {
   )
 }
 
-/** A real sample of the product: the same screens as its showcase on the homepage. Qails has none yet. */
-function hasSample(p: OurProduct) {
-  return p.slug === 'quantecode' || p.slug === 'qgent' || p.slug === 'qads' || p.slug === 'branka'
-}
-
-function Sample({ p, num }: { p: Landed; num: string }) {
-  const caption: Record<string, string> = L({
-    quantecode: 'Záznam ze Studia Quante: zadání v chatu, sestavení a hotový obchod. Pod ním tři kroky, kterými prochází každý e-shop.',
-    qgent: 'Qgent na tomhle webu odpovídá návštěvníkům. Ve Studiu u obchodu z Quante navrhuje úpravy, které potvrdíte, nebo vrátíte.',
-    qads: 'Zadání v Qads a reklamy, které v něm vznikly: svislá videa a čtvercová fotka.',
-    branka: 'Obrazovky aplikace Branka: vstup, profil trenéra, statistiky člena a otevřené dveře.',
-  })
+/** Screens of the product itself, the same as in its showcase on /custom. */
+function Sample() {
   return (
     <InView className="sec pr" id="ukazka">
       <div className="w">
-        <SectionLabel num={num}>{t('Ukázka')}</SectionLabel>
+        <SectionLabel>{t('Ukázka')}</SectionLabel>
         <SectionTitle>{t('Takhle to vypadá')}</SectionTitle>
-        <Sub>{caption[p.slug]}</Sub>
-        {p.slug === 'branka' ? (
-          <BrankaShots />
-        ) : (
-          <>
-            <div className="pd-sample rv">
-              {p.slug === 'quantecode' ? <QuanteStage /> : p.slug === 'qgent' ? <QgentStage /> : <QadsStage />}
-            </div>
-            {p.slug === 'quantecode' && <QuanteSteps />}
-          </>
-        )}
+        <Sub>{t('Obrazovky aplikace Branka: vstup, profil trenéra, statistiky člena a otevřené dveře.')}</Sub>
+        <BrankaShots />
       </div>
     </InView>
   )
 }
 
-function Audience({ p, num }: { p: Landed; num: string }) {
+function Audience({ p }: { p: Landed }) {
   const { audience } = p.landing
   const span = audience.length === 2 ? 'w6' : 'w4'
   return (
     <InView className="sec" id="pro-koho">
       <div className="w">
-        <SectionLabel num={num}>{t('Pro koho')}</SectionLabel>
+        <SectionLabel>{t('Pro koho')}</SectionLabel>
         <SectionTitle>{tf('Komu {name} pomůže', { name: p.landing.title })}</SectionTitle>
         <div className="bento">
           {audience.map((a, i) => (
@@ -162,29 +131,27 @@ export function ProductEnd({ p: p0, next }: { p: OurProduct; next?: { label: str
 }
 
 /** The end of a product page with a page of its own (/kapsa, /el-sklad, /docthink): the two paths and the form. */
-export function ProductClose({ slug, num }: { slug: ProductSlug; num: string }) {
+export function ProductClose({ slug }: { slug: ProductSlug }) {
   const p = productBySlug(slug)!
   return (
     <>
       <ProductEnd p={p} />
-      <Contact num={num} />
+      <Contact />
     </>
   )
 }
 
 export function ProductLandingPage({ p: p0 }: { p: Landed }) {
   const p = L(p0)
-  const sample = hasSample(p)
-  const n = (k: number) => String(k).padStart(2, '0')
   const tryIt = p.landing.tryIt
   return (
-    <div className={green(p) ? 'ad-q' : undefined}>
+    <div>
       <Hero p={p} />
-      <Features p={p} num={n(1)} />
-      {sample && <Sample p={p} num={n(2)} />}
-      <Audience p={p} num={n(sample ? 3 : 2)} />
+      <Features p={p} />
+      <Sample />
+      <Audience p={p} />
       <ProductEnd p={p} next={tryIt ? { ...tryIt, cta: tryIt.label } : undefined} />
-      <Contact num={n(sample ? 4 : 3)} />
+      <Contact />
     </div>
   )
 }
@@ -195,9 +162,13 @@ export function ProductsIndex() {
     <>
       <InView className="sec mod-top" initial>
         <div className="w">
-          <SectionLabel num="01">{t(productsIndex.label)}</SectionLabel>
+          <SectionLabel>{t(productsIndex.label)}</SectionLabel>
           <SectionTitle as="h1">{t(productsIndex.title)}</SectionTitle>
           <Sub>{t(productsIndex.sub)}</Sub>
+          <section className="pd-group" aria-labelledby="pd-tools">
+            <h2 className="pr-grp-h rv" id="pd-tools"><b>{t(assetraTools.label)}</b><span>{t(assetraTools.sub)}</span></h2>
+            <ToolCards />
+          </section>
           {groupProducts(L(products)).map(({ group, items }) => (
             <section key={group} className={cx('pd-group', group === 'dev' && 'pd-group-dev')} aria-labelledby={'pd-' + group}>
               <h2 className="pr-grp-h rv" id={'pd-' + group}>
@@ -206,7 +177,7 @@ export function ProductsIndex() {
               </h2>
               <div className="bento pd-grid">
                 {items.map((p, i) => (
-                  <Card key={p.slug} className={cx('w4 pd-card', green(p) && 'ad-q', group === 'dev' && 'pd-dev')} reveal delaySec={0.06 * ((i % 3) + 1)}>
+                  <Card key={p.slug} className={cx('w4 pd-card', group === 'dev' && 'pd-dev')} reveal delaySec={0.06 * ((i % 3) + 1)}>
                     <h3>{p.name}</h3>
                     <p className="pd-kind">{p.kind} · <span className={cx('pd-st', p.status === 'dev' && 'dev')}>{t(productStatusLabel(p))}</span></p>
                     <p className="mod-text">{p.short}</p>
@@ -218,7 +189,7 @@ export function ProductsIndex() {
           ))}
         </div>
       </InView>
-      <Contact num="02" />
+      <Contact />
     </>
   )
 }

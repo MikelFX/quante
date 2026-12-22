@@ -24,13 +24,9 @@ import { useUser } from '@clerk/nextjs'
 import { ArrowRight, AtSign, ChevronDown, Image as ImageIcon, ImagePlus, Plus, SlidersHorizontal, Video, X } from 'lucide-react'
 import '@ad/ui/styles/assetra.css'
 import '../(site)/site.css'
-import { QuanteHeader } from '../(site)/_components/quante/QuanteHeader'
-import { LangMemo } from '../(site)/_components/quante/LangMemo'
+import { CreamFooter, CreamNav } from '@/components/cream/Frame'
 import type { QuanteLang } from '@/lib/quante-lang'
 import type { SiteLang } from '@/lib/site-lang'
-import { QuanteFooter } from '../(site)/_components/quante/QuanteFooter'
-import { PromoBar } from '../(site)/_components/quante/PromoBar'
-import { HranaLight } from '../(site)/_components/HranaLight'
 import { isCreditPromoActive } from '@/lib/credit-packs'
 import { QADS_STYLES, type QadsStyleId } from '@/lib/qads/styles'
 import { computeGeneratorCost, type HiggsfieldOutputKind, type VideoQuality } from '@/lib/qads/pricing'
@@ -49,8 +45,8 @@ import { Field, Seg } from './QadsKit'
 import './qads.css'
 import './qads-panels.css'
 import './qads-home.css'
-import '@ad/ui/styles/hrana.css'
-import '@ad/ui/styles/hrana-app.css'
+import '@ad/ui/styles/paper.css'
+import '@ad/ui/styles/paper-app.css'
 import './qads-hrana.css'
 
 // ─── Types ──────────────────────────────────────────────────────────
@@ -593,15 +589,11 @@ export function QadsGeneratorClient({ locale = 'en', navLang = locale }: { local
   // ─── Render ──
   return (
     // „Hrana“ in glass (owner 2026-12-12: „teď do té samé grafiky UI uděláme i Qads“): the look of the
-    // Quante pages — .ad.hr is the studio and the glass (packages/ui/styles/hrana.css), .ad-q its green,
+    // Quante pages — .ad.hr is the studio and the glass (packages/ui/styles/paper.css), .ad-q its green,
     // .qzh the Qads panels in it (qads-hrana.css). CLAUDE.md §13zs.
     <div className="ad hr qz-root" id="top" lang={locale}>
-    <div className="ad-q hq qnt-public qp-dark qz qzh" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <HranaLight />
-      <PromoBar locale={navLang} initial={isCreditPromoActive()} />
-      {/* the Quante overview's own bar, in the visitor's language (lib/quante-lang.ts) */}
-      <QuanteHeader locale={navLang} />
-      <LangMemo lang={navLang} />
+    <div className="hq qnt-public qz qzh" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <CreamNav lang={navLang} />
 
       <main ref={mainRef} style={{ flex: 1, padding: '0 1.25rem', width: '100%' }}>
         {/* The homepage hero (owner 2026-12-09): the presenter of our own Qads ad behind the headline, the
@@ -921,7 +913,7 @@ export function QadsGeneratorClient({ locale = 'en', navLang = locale }: { local
       {askShare && <ShareConsent onAnswer={(share) => void startGeneration(share)} onCancel={() => setAskShare(false)} />}
       {shareAsk && <ShareConsent onAnswer={(share) => shareAsk(share)} onCancel={() => shareAsk(null)} />}
 
-      <QuanteFooter locale={navLang} />
+      <CreamFooter lang={navLang} brief />
     </div>
     </div>
   )

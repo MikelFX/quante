@@ -20,7 +20,7 @@ registerHooks({
 })
 
 const { modules, quanteFlow } = await import('../content/assetra/modules.ts')
-const { quantePricing, moduleCosts, kredity, usd } = await import('../content/assetra/quante-pricing.ts')
+const { toolPricing, moduleCosts, kredity, usd } = await import('../content/assetra/tool-pricing.ts')
 const { CREDIT_COSTS, HOSTING_ANNUAL_USD, AGENCY_MONTHLY_USD } = await import('../lib/config.ts')
 const { CREDIT_PACKS } = await import('../lib/credit-packs.ts')
 
@@ -49,16 +49,16 @@ test('every module link and flow step points to a real module', () => {
 })
 
 test('Quante prices come from the code that charges them', () => {
-  assert.equal(quantePricing.packs.length, CREDIT_PACKS.length)
+  assert.equal(toolPricing.packs.length, CREDIT_PACKS.length)
   CREDIT_PACKS.forEach((p, i) => {
     // Shown credits = base + the permanent bonus (owner 2026-12-05); the base stays visible too.
-    assert.equal(quantePricing.packs[i].credits, p.credits + (p.bonusCredits ?? 0))
-    assert.equal(quantePricing.packs[i].baseCredits, p.credits)
-    assert.equal(quantePricing.packs[i].price, usd(p.priceCents))
+    assert.equal(toolPricing.packs[i].credits, p.credits + (p.bonusCredits ?? 0))
+    assert.equal(toolPricing.packs[i].baseCredits, p.credits)
+    assert.equal(toolPricing.packs[i].price, usd(p.priceCents))
   })
-  assert.equal(quantePricing.welcomeCredits, CREDIT_COSTS.welcome_grant)
-  assert.equal(quantePricing.hosting.annualUsd, HOSTING_ANNUAL_USD)
-  assert.equal(quantePricing.agency.monthlyUsd, AGENCY_MONTHLY_USD)
+  assert.equal(toolPricing.welcomeCredits, CREDIT_COSTS.welcome_grant)
+  assert.equal(toolPricing.hosting.annualUsd, HOSTING_ANNUAL_USD)
+  assert.equal(toolPricing.agency.monthlyUsd, AGENCY_MONTHLY_USD)
   const gen = moduleCosts('generate').find((c) => c.label === 'Vygenerování e-shopu')
   assert.equal(gen.value, kredity(CREDIT_COSTS.generate))
 })

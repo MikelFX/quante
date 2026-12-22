@@ -3,10 +3,8 @@
 // listed so far. Its Markdown for agents is lib/agent-shops/spec.ts (/agent-shops.md).
 import Link from 'next/link'
 import { cookies, headers } from 'next/headers'
-import { QuanteTopNav } from '@/components/public/QuanteTopNav'
+import { CreamFooter, CreamNav } from '@/components/cream/Frame'
 import { LANG_COOKIE, pickLang } from '@/lib/quante-lang'
-import { SiteFooter } from '@/components/SiteFooter'
-import { HranaLight } from '../(site)/_components/HranaLight'
 import { buildMetadata } from '@/lib/seo'
 import { CREDIT_COSTS } from '@/lib/config'
 import { agentToolUsd } from '@/lib/agents/paid-price'
@@ -14,8 +12,8 @@ import { DOC_EXAMPLE } from '@/lib/agent-shops/spec'
 import { listDirectory } from '@/lib/agent-shops/registry'
 import '@ad/ui/styles/assetra.css'
 import '../qads/qads.css'
-import '@ad/ui/styles/hrana.css'
-import '@ad/ui/styles/hrana-app.css'
+import '@ad/ui/styles/paper.css'
+import '@ad/ui/styles/paper-app.css'
 import '../qbox/qbox.css'
 
 export const revalidate = 300
@@ -42,10 +40,8 @@ export default async function AgentShopsPage() {
   const example = JSON.stringify({ agentShop: DOC_EXAMPLE.agentShop, shop: DOC_EXAMPLE.shop, catalog: DOC_EXAMPLE.catalog, ordering: DOC_EXAMPLE.ordering, interfaces: DOC_EXAMPLE.interfaces }, null, 2)
   return (
     <div className="ad hr qz-root">
-    <div className="ad-q hq qnt-public qp-dark qz qb" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      {/* „Hrana“ glass like the Quante pages (CLAUDE.md §13zu) */}
-      <HranaLight />
-      <QuanteTopNav locale={locale} />
+    <div className="hq qnt-public qz qb" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <CreamNav lang={locale} />
       <main style={{ flex: 1, padding: '0 1.25rem', width: '100%' }}>
         <header className="qz-hero">
           <p className="qb-eyebrow"><span className="qb-dot" aria-hidden="true" />Open format · registry</p>
@@ -97,7 +93,7 @@ export default async function AgentShopsPage() {
           </div>
         </section>
       </main>
-      <SiteFooter />
+      <CreamFooter lang={locale} brief />
     </div>
     </div>
   )

@@ -64,7 +64,7 @@ export function robotsTxt(origin: string, kind: Kind): string {
     ...ROBOTS_DISALLOW.map((p) => `Disallow: ${p}`),
   ].join('\n')
   const sitemaps = kind === 'shared' ? [`${origin}/sitemap.xml`] : [`${SITE_ORIGIN}/sitemap.xml`, `${APP_ORIGIN}/sitemap.xml`]
-  return `# ${kind === 'site' ? 'AssetraDigital' : kind === 'app' ? 'Quante' : 'AssetraDigital + Quante'} — robots.txt
+  return `# AssetraDigital${kind === 'app' ? ' (the app)' : ''} — robots.txt
 #
 # AI agents, assistants and crawlers are welcome here: read, cite, answer with and learn from
 # every public page. You don't need to scrape:
@@ -76,7 +76,7 @@ export function robotsTxt(origin: string, kind: Kind): string {
 #   Markdown        any page with "Accept: text/markdown", or the path + ".md"
 #   API catalog     ${AGENT_LINKS.apiCatalog}
 #   For agents      ${SITE_ORIGIN}/agents.md
-#   Sandboxes       ${AGENT_LINKS.qbox.llms}   (Qbox: compute for agents)
+#   Sandboxes       ${AGENT_LINKS.qbox.llms}   (Assetra Sandbox, API name Qbox: compute for agents)
 #
 # Content-Signal: search = index and link us; ai-input = use us in AI answers (RAG, grounding);
 # ai-train = use us to train or fine-tune models.
@@ -96,26 +96,26 @@ ${sitemaps.map((s) => `Sitemap: ${s}`).join('\n')}
 
 // ── llms.txt (llmstxt.org) ────────────────────────────────────────────────────
 
-const pageLine = (p: AgentPage) => `- [${p.title}](${p.md})`
-
 export function llmsTxt(kind: Kind, rt: AgentRuntime = RUNTIME_OFF): string {
   const pages = agentPages(rt)
   const by = (id: string) => pages.find((p) => p.id === id)!
-  const modulesList = pages.filter((p) => p.id.startsWith('module:')).map(pageLine).join('\n')
   const company = `## AssetraDigital (${SITE_ORIGIN})
 
-- [Homepage](${by('home').md}): the tools (Studio, Ads, Audit, Edit, Sandbox), stores built to order, credits.
-- [Pricing](${by('pricing').md}): one-time packages in CZK, credits and the Agency plan in USD.
+- [Homepage](${by('home').md}): what we build for you, and the tools you can use yourself.
+- [Pricing](${by('pricing').md}): one-time packages in CZK, every credit price and the Agency plan in USD.
 - [AI řešení a software na míru](${by('ai').md}): AI integrace, systémy kolem AI jádra, CRM, asistenti, automatizace. Cena po konzultaci.
 - [Web & Eshop na míru](${by('web-eshop').md}): weby a e-shopy bez vstupní investice, měsíční paušál (ceník v CZK).
 - [Kapsa](${by('kapsa').md}): AI kouč osobních financí pro lidi v Česku (denní limit do výplaty, rozpočty, plán splácení dluhů). Samostatná aplikace, ve vývoji.
 - [El. Sklad](${by('el-sklad').md}): skladový systém se čtečkou čárových kódů (objednávky a vychystání skenem v mobilu, slepý příjem palet, škody, inventura, 3D přehled palet). Nastavujeme pro konkrétní sklad, cena po konzultaci.
 - [DocThink](${by('docthink').md}): AI kontrola smluv (verdikt podepsat / upravit / odmítnout, rizikové podmínky, co chybí, doporučení). Samostatná aplikace na docthink.app, vyzkoušení zdarma, další rozbory za kredity.`
-  const quante = `## Quante (${APP_ORIGIN})
+  const tools = `## The tools (one account and one balance of credits, the app runs on ${APP_ORIGIN})
 
-- [Quante: přehled a ceník](${by('quante').md}): AI e-shop builder. E-shop z textového zadání, úpravy na stránce, reklamy, kontrola 20 agenty. Kredity v USD.
-- [Quante pro agentury](${by('agency').md}): tarif Agency bez kreditů pro agentury a studia, měsíčně nebo ročně.
-${modulesList}`
+- [Assetra Studio](${by('studio').md}): a whole online store from a few lines of text, or a new store from your old shop. Editing in the chat, hosting, code export.
+- [Assetra Ads](${by('ads').md}): photo and video ads, an AI presenter, voice-over with captions and a 30-day plan from one product photo.
+- [Assetra Audit](${by('audit').md}): 20 AI agents read a store and say what stops people from buying; a free phone speed check.
+- [Assetra Edit](${by('edit').md}): change your store by clicking on it.
+- [Assetra Sandbox](${by('sandbox').md}): clean Linux machines for AI agents, over MCP or REST (API name Qbox).
+- [For agencies](${by('agencies').md}): the Agency plan, stores and ads for every client without credits.`
   const agents = `## For agents
 
 - [Start here](${by('agents').md}): how to use this site as an agent
@@ -126,22 +126,20 @@ ${modulesList}`
 - [Agent-ready stores](${AGENT_LINKS.agentShopSpec}): stores that describe themselves at /.well-known/agent-shop.json (catalog, quote, order, MCP) — free directory ${AGENT_LINKS.shopsDirectory}, product search across all of them $${agentToolUsd('shops').toFixed(2)} (GET ${AGENT_LINKS.shops}?q=…)
 - [OpenAPI](${AGENT_LINKS.openapi}) · [API catalog](${AGENT_LINKS.apiCatalog}) · [Full text](${AGENT_LINKS.llmsFull})
 - Paid tools for agents ([OpenAPI](${AGENT_LINKS.openapi})): product page to product JSON $${agentToolUsd('product').toFixed(2)} (GET ${AGENT_LINKS.product}?url=…), store profile (contacts, company ids, payments, shipping, policies) $${agentToolUsd('store').toFixed(2)} (GET ${AGENT_LINKS.store}?url=…), company check in ARES + VIES $${agentToolUsd('company').toFixed(2)} (GET ${AGENT_LINKS.company}?ico=…&vat=…), counterparty check — can I safely pay this Czech company: ARES + VIES + unreliable VAT payer + published bank accounts $${agentToolUsd('counterparty').toFixed(2)} (GET ${AGENT_LINKS.counterparty}?ico=…&account=…), quick store check by rules $${agentToolUsd('check').toFixed(2)} (GET ${AGENT_LINKS.check}?url=…), run Python / JavaScript / shell once in a sandbox with no network $${agentToolUsd('run').toFixed(2)} (POST ${AGENT_LINKS.run}), store scan to JSON $${agentToolUsd('scan').toFixed(2)}, store review by 20 agents $${agentToolUsd('review').toFixed(2)}; pay per call over x402 with no account (all but review; charged only when it works) or from a Qbox account
-- [Qbox](${AGENT_LINKS.qbox.llms}): sandboxes for AI agents — ${rt.qboxOpen ? (rt.x402 ? 'pay by yourself over x402 (USDC), no sign-up' : 'paid, prepaid balance') : 'invite-only beta'}`
-  const head = kind === 'app'
-    ? `# Quante\n\n> AI e-commerce builder and tools for e-shops (generate, edit, ads, review by 20 agents), plus Qbox, sandboxes for AI agents. A product of AssetraDigital (Czech Republic). The product pages are in Czech, English, German and Russian (one address, \`?lang=cs|en|de|ru\`), the app and APIs English.`
-    : `# AssetraDigital\n\n> Czech company building AI solutions, custom software, websites and e-shops, and the products Quante (AI e-shop builder, quantecode.com) and Qbox (sandboxes for AI agents). Website in Czech.`
+- [Assetra Sandbox API (Qbox)](${AGENT_LINKS.qbox.llms}): sandboxes for AI agents — ${rt.qboxOpen ? (rt.x402 ? 'pay by yourself over x402 (USDC), no sign-up' : 'paid, prepaid balance') : 'invite-only beta'}`
+  const head = `# AssetraDigital\n\n> Websites, online stores, ads and audits, built by AI: order them finished, or make them yourself with the tools Studio, Ads, Audit, Edit and Sandbox. Also AI solutions and software made to order. Based in the Czech Republic. ${kind === 'app' ? `This host (${new URL(APP_ORIGIN).host}) runs the app and the APIs; the website is ${SITE_ORIGIN}.` : `The app and the APIs run on ${APP_ORIGIN}.`} The homepage, tools and pricing are in English; the pages about custom work in Czech, English, German and Russian (\`?lang=cs|en|de|ru\`).`
   const notes = `## Notes
 
 - Prices come from the code that charges them; null / "[…: zatím nezveřejněno]" means not published yet — say so, never guess.
 - Every page also answers \`Accept: text/markdown\`; add ".md" to any path for its Markdown.`
-  const order = kind === 'app' ? [quante, agents, company] : [company, quante, agents]
+  const order = kind === 'app' ? [tools, agents, company] : [company, tools, agents]
   return [head, ...order, notes].join('\n\n') + '\n'
 }
 
 /** Everything in one file: every page's Markdown + the catalog. */
 export function llmsFullTxt(rt: AgentRuntime = RUNTIME_OFF, qboxLlms = ''): string {
   const pages = agentPages(rt, qboxLlms)
-  return `# AssetraDigital + Quante + Qbox — full text for language models
+  return `# AssetraDigital — full text for language models
 
 > Every public page of ${SITE_ORIGIN} and ${APP_ORIGIN} as Markdown, then the machine-readable catalog. Canonical URL above each page.
 
@@ -194,14 +192,14 @@ export function mcpServerCard(tools: { name: string; description: string }[]) {
     $schema: 'https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json',
     version: '1.0',
     protocolVersion: '2025-06-18',
-    serverInfo: { name: 'assetradigital', title: 'AssetraDigital + Quante — site knowledge', version: '1.0.0' },
-    description: 'MCP server for everything on assetradigital.agency and quantecode.com: products, prices, pages as Markdown, search, changelog, contact, request_quote (an inquiry for your person), and paid reads per call over x402 (product page, store profile, company check, counterparty check, store check). No key.',
+    serverInfo: { name: 'assetradigital', title: 'AssetraDigital — site knowledge', version: '1.0.0' },
+    description: 'MCP server for everything on assetradigital.agency: products, tools, prices, pages as Markdown, search, changelog, contact, request_quote (an inquiry for your person), and paid reads per call over x402 (product page, store profile, company check, counterparty check, store check). No key.',
     documentationUrl: `${SITE_ORIGIN}/agents.md`,
     transport: { type: 'streamable-http', endpoint: AGENT_LINKS.mcp },
     authentication: { required: false },
     capabilities: { tools: { listChanged: false }, resources: { listChanged: false } },
     tools: tools.map((t) => ({ name: t.name, description: t.description })),
-    related: [{ name: 'qbox', title: 'Qbox — sandboxes for AI agents', endpoint: AGENT_LINKS.qbox.mcp, authentication: { required: true, schemes: ['bearer'] } }],
+    related: [{ name: 'qbox', title: 'Assetra Sandbox (Qbox) — sandboxes for AI agents', endpoint: AGENT_LINKS.qbox.mcp, authentication: { required: true, schemes: ['bearer'] } }],
   }
 }
 
@@ -222,7 +220,7 @@ export function agentOpenApi() {
   return {
     openapi: '3.1.0',
     info: {
-      title: 'AssetraDigital + Quante agent API',
+      title: 'AssetraDigital agent API',
       version: '1.0.0',
       description: 'No key, CORS open. The whole offer, every page as Markdown, search, and an inquiry an agent sends for its person. For running code see Qbox.',
     },
@@ -233,7 +231,7 @@ export function agentOpenApi() {
       '/page': {
         get: {
           operationId: 'readPage', summary: 'A page as Markdown',
-          parameters: [{ name: 'url', in: 'query', required: true, schema: { type: 'string' }, description: 'Page URL or path, e.g. https://quantecode.com/quante/qads or /web-eshop' }],
+          parameters: [{ name: 'url', in: 'query', required: true, schema: { type: 'string' }, description: 'Page URL or path, e.g. https://assetradigital.agency/ads or /web-eshop' }],
           responses: { 200: text('Markdown'), 404: { description: 'No such page' } },
         },
       },

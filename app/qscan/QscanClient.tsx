@@ -15,18 +15,16 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { useUser } from '@clerk/nextjs'
 import { ArrowRight, Check, Code2, Download, Globe, Layers, Loader2, RotateCcw, ScanLine, Server, Sparkles } from 'lucide-react'
-import { QuanteTopNav } from '@/components/public/QuanteTopNav'
+import { CreamFooter, CreamNav } from '@/components/cream/Frame'
 import type { QuanteLang } from '@/lib/quante-lang'
 import type { SiteLang } from '@/lib/site-lang'
-import { SiteFooter } from '@/components/SiteFooter'
-import { HranaLight } from '../(site)/_components/HranaLight'
 import { CREDIT_COSTS, HOSTING_ANNUAL_USD, HOSTING_MONTHLY_USD } from '@/lib/config'
 import { QSCAN_GO_KEY, QSCAN_GO_SIGNIN_KEY, parseGo } from '@/lib/quante/qscan-offer'
 import { buildProjectUrl, decidePollAction, isJobStuck, phaseToStatusText, type JobStatusPayload } from '@/lib/generation-poll'
 import '@ad/ui/styles/assetra.css'
 import '../qads/qads.css'
-import '@ad/ui/styles/hrana.css'
-import '@ad/ui/styles/hrana-app.css'
+import '@ad/ui/styles/paper.css'
+import '@ad/ui/styles/paper-app.css'
 import './qscan.css'
 
 interface ScanSummary {
@@ -353,10 +351,8 @@ export function QscanClient({ locale = 'en', navLang = locale }: { locale?: Quan
 
   return (
     <div className="ad hr qz-root">
-    <div className="ad-q hq qnt-public qp-dark qz qs" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      {/* „Hrana“ glass like /qads and the Quante pages (CLAUDE.md §13zu) */}
-      <HranaLight />
-      <QuanteTopNav locale={navLang} />
+    <div className="hq qnt-public qz qs" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <CreamNav lang={navLang} />
 
       <main style={{ flex: 1, padding: '0 1.25rem', width: '100%' }}>
         <header className="qz-hero">
@@ -546,7 +542,7 @@ export function QscanClient({ locale = 'en', navLang = locale }: { locale?: Quan
         </section>
       </main>
 
-      <SiteFooter />
+      <CreamFooter lang={navLang} brief />
     </div>
     </div>
   )

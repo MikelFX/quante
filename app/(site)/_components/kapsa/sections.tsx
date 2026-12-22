@@ -42,7 +42,7 @@ export function KapsaHero() {
           {/* the app itself stands on the pane: the three screens of the homepage showcase */}
           <div className="br-stage mod-stage rv" style={delay(0.15)}>
             {kapsa.showcase.stage.map((p, i) => (
-              <Phone key={p.src} src={p.src} dark={'dark' in p ? p.dark : undefined} alt={p.alt} className={['l', 'c', 'r'][i]} />
+              <Phone key={p.src} src={p.src} alt={p.alt} className={['l', 'c', 'r'][i]} />
             ))}
           </div>
         </div>
@@ -56,7 +56,7 @@ export function KapsaFeatures() {
   return (
     <InView className="sec" id={kapsa.hero.secondaryCta.target}>
       <div className="w">
-        <SectionLabel num="01">{kapsa.features.label}</SectionLabel>
+        <SectionLabel>{kapsa.features.label}</SectionLabel>
         <SectionTitle>{kapsa.features.title}</SectionTitle>
         <div className="bento">
           {kapsa.features.items.map((f, i) => (
@@ -77,7 +77,7 @@ export function KapsaSteps() {
   return (
     <InView className="sec" id="jak-funguje">
       <div className="w">
-        <SectionLabel num="02">{kapsa.steps.label}</SectionLabel>
+        <SectionLabel>{kapsa.steps.label}</SectionLabel>
         <SectionTitle>{kapsa.steps.title}</SectionTitle>
         <Timeline steps={kapsa.steps.steps} />
       </div>
@@ -90,7 +90,7 @@ export function KapsaHonest() {
   return (
     <InView className="sec" id="na-rovinu">
       <div className="w">
-        <SectionLabel num="03">{kapsa.honest.label}</SectionLabel>
+        <SectionLabel>{kapsa.honest.label}</SectionLabel>
         <SectionTitle>{kapsa.honest.title}</SectionTitle>
         <div className="bento">
           {kapsa.honest.items.map((f, i) => (
@@ -110,7 +110,7 @@ export function KapsaFacts() {
   return (
     <InView className="sec" id="stav">
       <div className="w">
-        <SectionLabel num="05">{kapsa.facts.label}</SectionLabel>
+        <SectionLabel>{kapsa.facts.label}</SectionLabel>
         <SectionTitle>{kapsa.facts.title}</SectionTitle>
         <ul className="plist">
           <li><span className="n">{t('Stav')}</span><i /><b>{t(kapsaStatusLabel())}</b></li>
@@ -129,5 +129,5 @@ export function KapsaFacts() {
 
 /** „Chci podobné“ (fills the contact form below), our other products, and the form itself. */
 export function KapsaEnd() {
-  return <ProductClose slug="kapsa" num="06" />
+  return <ProductClose slug="kapsa" />
 }

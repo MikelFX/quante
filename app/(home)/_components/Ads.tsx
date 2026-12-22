@@ -1,8 +1,8 @@
 import Image from 'next/image'
 import { COST, LINKS, cr } from '@/content/home'
-import { Pill } from './bits'
+import { Pill } from '@/components/cream/bits'
 import { Clip } from './Clip'
-import { RibbonSheet } from './Ribbon'
+import { RibbonSheet } from '@/components/cream/Ribbon'
 import { Section } from './Section'
 
 /** Yellow sheet: what the Ads tool makes. Every picture is a real output of it (our own ads). */

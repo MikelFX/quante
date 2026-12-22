@@ -2,7 +2,7 @@
 // production, especially given cross-border Stripe Connect payments and GDPR obligations.
 //
 // Prices (owner 2026-12-14: „Sladit Terms s ceníkem“): section 4 prints the very table the
-// pricing on quantecode.com prints (quantePriceTable) plus the packs, the offer and the plans from
+// pricing on quantecode.com prints (toolPriceTable) plus the packs, the offer and the plans from
 // lib/credit-packs.ts + lib/config.ts — never a typed number (__tests__/terms-pricing.test.mjs).
 // Currency is USD as Stripe charges it; Kč only as an approximation. No VAT claim: whether VAT
 // applies is not decided yet (no business registered, CLAUDE.md §13d).
@@ -15,9 +15,9 @@ import { LANG_COOKIE, pickLang, type QuanteLang } from '@/lib/quante-lang'
 import { CREDIT_COSTS } from '@/lib/config'
 import { CREDIT_PROMO, isCreditPromoActive } from '@/lib/credit-packs'
 import {
-  czkRate, kredity, creditsEn, quanteOffers, quantePriceTable, quantePricing, quantePricingEn,
+  czkRate, kredity, creditsEn, toolOffers, toolPriceTable, toolPricing, toolPricingEn,
   promoFirstDayCs, promoFirstDayEn, promoLastDayCs, promoLastDayEn,
-} from '@/content/assetra/quante-pricing'
+} from '@/content/assetra/tool-pricing'
 
 export const metadata = buildMetadata({
   title: 'Terms of Service',
@@ -48,7 +48,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 /** Every credit price, the packs and the plans — the same data the pricing section prints. */
 function Prices({ lang }: { lang: QuanteLang }) {
   const en = lang === 'en'
-  const p = en ? quantePricingEn : quantePricing
+  const p = en ? toolPricingEn : toolPricing
   const cr = en ? creditsEn : kredity
   const promo = isCreditPromoActive()
   return (
@@ -72,7 +72,7 @@ function Prices({ lang }: { lang: QuanteLang }) {
 
       <h3 style={{ ...ink, fontSize: 14.5, fontWeight: 700, marginTop: 18 }}>{en ? 'What each action costs' : 'Kolik stojí jednotlivé akce'}</h3>
       <div data-terms="table">
-        {quantePriceTable(lang).map((g) => (
+        {toolPriceTable(lang).map((g) => (
           <div key={g.slug} style={{ marginTop: 10 }}>
             <p style={{ ...ink, fontWeight: 600 }}>{g.name}</p>
             <ul style={{ ...list, marginTop: 4 }}>
@@ -85,8 +85,8 @@ function Prices({ lang }: { lang: QuanteLang }) {
       </div>
       <p style={{ marginTop: 10 }}>
         {en
-          ? `Agency: paying yearly costs ${quanteOffers.agencyAnnualUsd.toLocaleString('en-US')} USD (${quanteOffers.agencyMonthsFree} months free against monthly payments). Fair use: ${p.agency.fairUse}.`
-          : `Agency: roční platba stojí ${quanteOffers.agencyAnnualUsd.toLocaleString('en-US').replace(',', ' ')} USD (${mesice(quanteOffers.agencyMonthsFree)} zdarma oproti měsíčním platbám). Fair use: ${p.agency.fairUse}.`}
+          ? `Agency: paying yearly costs ${toolOffers.agencyAnnualUsd.toLocaleString('en-US')} USD (${toolOffers.agencyMonthsFree} months free against monthly payments). Fair use: ${p.agency.fairUse}.`
+          : `Agency: roční platba stojí ${toolOffers.agencyAnnualUsd.toLocaleString('en-US').replace(',', ' ')} USD (${mesice(toolOffers.agencyMonthsFree)} zdarma oproti měsíčním platbám). Fair use: ${p.agency.fairUse}.`}
       </p>
     </>
   )

@@ -4,6 +4,7 @@ import { t } from '@/content/assetra/i18n'
 import { pageLang } from '@/lib/web-lang'
 import { siteShare } from '../../../../_components/seo'
 import { AiAudience, AiBuilt, AiHero, AiIdeas, AiPackages, AiProcess, AiServices, AiWebOffer, AiWebShop } from '../../../../_components/ai/sections'
+import { ToolsSection } from '../../../../_components/tools/ToolCards'
 import { Contact } from '../../../../_components/home/sections'
 import { ProductNames } from '../../../../_components/ai/ProductNames'
 
@@ -13,7 +14,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const lang = await pageLang(params)
   const lead = t(aiHero.lead, lang)
   return {
-    title: { absolute: `Assetra Digital — ${t('AI řešení a software na míru', lang)}` },
+    title: { absolute: `${t('AI řešení a software na míru', lang)} · AssetraDigital` },
     description: lead,
     ...siteShare({ path: '/custom', type: 'website', title: t('AI řešení a software na míru', lang), description: lead, lang }),
   }
@@ -31,10 +32,11 @@ export default async function CustomPage({ params }: P) {
       <AiPackages />
       <AiAudience />
       <AiIdeas />
+      <ToolsSection />
       <AiBuilt />
       <AiWebShop />
       <AiProcess />
-      <Contact num="08" />
+      <Contact />
     </>
   )
 }

@@ -26,7 +26,7 @@ export default async function KapsaPage({ params }: P) {
       <KapsaFeatures />
       <KapsaSteps />
       <KapsaHonest />
-      <DataLabelSection label={L(kapsaData)} num="04" />
+      <DataLabelSection label={L(kapsaData)} />
       <KapsaFacts />
       <KapsaEnd />
     </>

@@ -7,8 +7,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-jetbrains-mono);
+  --font-sans: var(--q-sans);
+  --font-mono: var(--q-code);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -39,737 +39,84 @@
   --radius-xl: calc(var(--radius) * 1.4);
 }
 
-/* Quante platform — always dark */
+/* The announcement bar's height; AnnouncementBanner.tsx sets it, sticky bars stand under it. */
 :root {
-  /* ── Announcement banner height (set by AnnouncementBanner.tsx) ─ */
   --banner-h: 0px;
+  --shell-header-h: 3.5rem;
+  --shell-sidebar-w: 232px;
 
-  /* ── Layered surfaces ─────────────────────────────────────────── */
-  --surface-0: #08080a;
-  --surface-1: #0d0d11;
-  --surface-2: #121218;
-  --surface-3: #18181f;
+  /* Older names of the same colours: every one resolves to a --q-* token
+     (packages/ui/styles/app-tokens.css), so there is one palette. */
+  --surface-0: var(--q-bg);
+  --surface-1: var(--q-s1);
+  --surface-2: var(--q-s2);
+  --surface-3: var(--q-s3);
+  --hairline: var(--q-line);
+  --hairline-hover: var(--q-line2);
+  --fg: var(--q-fg);
+  --muted-text: var(--q-fg3);
+  --dim: var(--q-fg4);
+  --live: var(--q-ok);
+  --warning-color: var(--q-warn);
+  --danger: var(--q-danger);
 
-  /* ── Shell geometry ───────────────────────────────────────────── */
-  --shell-header-h: 3rem;
-  --shell-sidebar-w: 220px;
-
-  /* ── Hairlines ────────────────────────────────────────────────── */
-  --hairline: rgba(255,255,255,.07);
-  --hairline-hover: rgba(255,255,255,.13);
-
-  /* ── Text hierarchy ───────────────────────────────────────────── */
-  --fg: #f4f4f6;
-  --muted-text: #8a8a93;
-  --dim: #5b5b64;
-
-  /* ── Accent ─────────────────────────────────────────────────────
-     Electric chartreuse (was grass-green #22C55E, and originally
-     indigo #6f78e6). Matches the reference Instagram screenshot —
-     a very bright, almost yellow, yellow-green. Reads as "high-
-     energy signal" on the near-black platform surface. Legacy
-     variable name `--accent-indigo` kept because a lot of Studio
-     styles reference it directly; mass rename would churn dozens
-     of call sites for zero readability gain. */
-  --accent-indigo: #D4FF3F;
-  --accent-indigo-light: #E8FF6F;
-  --accent-indigo-deep:  #B4D831;
-  --accent-indigo-wash:  rgba(212,255,63,.14);
-
-  /* ── Semantic ─────────────────────────────────────────────────── */
-  --live: #3ecf8e;
-  --warning-color: #e0a04f;
-  --danger: #e0564f;
-
-  /* ── shadcn tokens (mapped to surfaces above) ─────────────────── */
-  --background: #08080a;
-  --foreground: #f4f4f6;
-  --card: #0d0d11;
-  --card-foreground: #f4f4f6;
-  --popover: #0d0d11;
-  --popover-foreground: #f4f4f6;
-  --primary: #f4f4f6;
-  --primary-foreground: #08080a;
-  --secondary: #121218;
-  --secondary-foreground: #f4f4f6;
-  --muted: #121218;
-  --muted-foreground: #8a8a93;
-  /* oklch(0.94 0.22 118) ≈ #D4FF3F — electric chartreuse. High
-     lightness (0.94) is what makes it pop off the near-black
-     surface; chroma 0.22 keeps it saturated without going pure
-     yellow; hue 118 sits on the yellow-green edge that the reference
-     art calls for. accent-foreground stays near-black (chartreuse
-     against black is the highest-contrast pairing in the palette). */
-  --accent: oklch(0.94 0.22 118);
-  --accent-foreground: #08080a;
-  --destructive: #e0564f;
-  --border: rgba(255,255,255,.07);
-  --input: rgba(255,255,255,.09);
-  --ring: oklch(0.94 0.22 118);
-  --radius: 0.5rem;
-  --sidebar: #0d0d11;
-  --sidebar-foreground: #f4f4f6;
-  --sidebar-primary: oklch(0.94 0.22 118);
-  --sidebar-primary-foreground: #08080a;
-  --sidebar-accent: #121218;
-  --sidebar-accent-foreground: #f4f4f6;
-  --sidebar-border: rgba(255,255,255,.07);
-  --sidebar-ring: oklch(0.94 0.22 118);
+  /* shadcn */
+  --background: var(--q-bg);
+  --foreground: var(--q-fg);
+  --card: var(--q-s1);
+  --card-foreground: var(--q-fg);
+  --popover: var(--q-s1);
+  --popover-foreground: var(--q-fg);
+  --primary: var(--q-fg);
+  --primary-foreground: var(--q-bg);
+  --secondary: var(--q-s2);
+  --secondary-foreground: var(--q-fg);
+  --muted: var(--q-s2);
+  --muted-foreground: var(--q-fg3);
+  --accent: var(--q-acc);
+  --accent-foreground: var(--q-acc-ink);
+  --destructive: var(--q-danger);
+  --border: var(--q-line);
+  --input: rgb(var(--q-ink-rgb) / .12);
+  --ring: var(--q-acc);
+  --radius: 0.75rem;
+  --sidebar: var(--q-s1);
+  --sidebar-foreground: var(--q-fg);
+  --sidebar-primary: var(--q-acc);
+  --sidebar-primary-foreground: var(--q-acc-ink);
+  --sidebar-accent: var(--q-s2);
+  --sidebar-accent-foreground: var(--q-fg);
+  --sidebar-border: var(--q-line);
+  --sidebar-ring: var(--q-acc);
 }
 
-/* ════════════════════════════════════════════════════════════════════════
-   Public site theme — light, minimal, black as the one accent.
-   REPLACES the earlier dark-cyberpunk palette wholesale (round-3 direction
-   change). Scoped entirely under `.qnt-public` so it can never leak into
-   the app shell / Studio, which are still driven by the dark `:root`
-   tokens above — those two are now genuinely a light-vs-dark pair (light
-   marketing / dark tool), not two shades of the same dark theme.
-   The `qp-*` variable NAMES are kept as-is on purpose even though the
-   values are now light — every consumer (GlassCard, IconTile, FeatureCard,
-   SiteFooter, PublicNav, every page under app/(marketing) and the public
-   roots) already reads these variables, so repointing the values here
-   cascades the whole marketing site to the new palette without having
-   to touch each call site individually. Downstream tweaks in this file
-   (glass utilities, clay tiles, ambient FX, terminal, hero visuals) are
-   handled in the sibling rule blocks below.
-   Design language: Linear / Vercel-tier minimalism — white surfaces,
-   near-black text, a single VIVID GREEN accent for CTAs / focus states.
-   (Previous pass used black-as-accent; the round-4 direction swaps that
-   for green #22C55E so the marketing site and the dark platform share
-   one hue at different lightness, instead of two unrelated palettes.
-   Same tokens, same call sites — only the values here shift.)
-   ════════════════════════════════════════════════════════════════════════ */
+/* The public tool pages and the texts (terms, changelog …): their older token names. */
 .qnt-public {
-  --qp-bg: #FFFFFF;
-  --qp-bg-alt: #F7F7F8;
-  --qp-surface: #FFFFFF;
-  --qp-ink: #0A0A0A;
-  --qp-sub: #52525A;
-  --qp-mut: #8A8A92;
-  --qp-line: rgba(0,0,0,.09);
-  --qp-line-soft: rgba(0,0,0,.06);
-
-  /* One accent — electric chartreuse. Matches the brand reference:
-     bright, almost-yellow yellow-green that reads as "high-signal"
-     against the white marketing surface. Base #D4FF3F, highlight
-     #E8FF6F (softer, for gradient light stops), deep #B4D831
-     (for gradient dark stops / pressed states). Wash rgba is used
-     behind badges + focus rings. On chartreuse, every CTA button
-     needs BLACK text — pairing chartreuse with white text falls
-     below WCAG contrast; every downstream call site already sets
-     text explicitly, and the ones that don't inherit --qp-ink
-     (near-black). Same variable names as the earlier green pass,
-     so every consumer (CTA buttons, "Popular" pricing badge,
-     IconTile `.qp-clay-accent`, bar-chart bars, terminal
-     cursor, dot pulses) re-tints automatically. */
-  --qp-accent: #D4FF3F;
-  --qp-accent-light: #E8FF6F;
-  --qp-accent-deep: #B4D831;
-  --qp-accent-wash: rgba(212,255,63,.14);
-  /* "mint" alias folded onto the same chartreuse so the
-     comparison-card checkmark list + any legacy .qp-mint consumers
-     keep working; the one-accent-only design rule still holds. */
-  --qp-mint: #D4FF3F;
-  --qp-mint-light: #E8FF6F;
-  --qp-mint-wash: rgba(212,255,63,.14);
-
-  /* "shelf" (was blue tint band behind hero) — now transparent so the
-     ShelfBackground element (still rendered on some pages) doesn't paint
-     a coloured stripe over the clean white; can be re-tinted later if a
-     subtle grey band is wanted. */
-  --qp-shelf: transparent;
-  --qp-shelf-soft: transparent;
-  --qp-shelf-b: transparent;
-  --qp-shelf-b-soft: transparent;
-
-  /* Glass utility is now a solid white card + hairline border + tiny
-     shadow, not a translucent backdrop-blur panel — glassmorphism was a
-     dark-theme readability workaround, over pure white it just adds
-     noise. Blur is set to 0 so any leftover backdrop-filter rules are
-     effectively no-ops without needing to strip every rule. */
-  --qp-glass-bg: #FFFFFF;
-  --qp-glass-bg-strong: #FAFAFB;
-  --qp-glass-border: rgba(0,0,0,.09);
-  --qp-glass-blur: 0px;
-  --qp-glass-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px -14px rgba(0,0,0,.08);
-
-  /* Shadows scaled way down — a minimal site is defined by hairlines and
-     air, not dramatic drop shadows. Enough elevation to separate a card
-     from the page, nothing more. */
-  --qp-shadow-clay:    0 1px 2px rgba(0,0,0,.04), 0 8px 20px -10px rgba(0,0,0,.08);
-  --qp-shadow-clay-sm: 0 1px 1px rgba(0,0,0,.04), 0 4px 12px -6px rgba(0,0,0,.06);
-  --qp-shadow-card:    0 1px 2px rgba(0,0,0,.04), 0 8px 24px -14px rgba(0,0,0,.08);
-
-  /* Radii scaled slightly tighter — Linear/Vercel-style is closer to
-     12–14 than to 20+ on cards; hero-scale surfaces still get 20 as a
-     visual anchor. */
-  --qp-r-lg: 20px;
-  --qp-r-md: 12px;
-  --qp-r-sm: 8px;
-  --qp-sp-kicker: 14px;
-  --qp-sp-lead: 20px;
-  --qp-sp-block: 52px;
-
+  --qp-bg: var(--q-bg);
+  --qp-bg-alt: var(--q-s1);
+  --qp-surface: var(--q-s1);
+  --qp-ink: var(--q-fg);
+  --qp-sub: var(--q-fg2);
+  --qp-mut: var(--q-fg3);
+  --qp-line: var(--q-line);
+  --qp-line-soft: var(--q-line);
+  --qp-accent: var(--q-acc);
+  --qp-accent-deep: var(--q-acc-text);
   --qp-mono: var(--q-mono);
-  --qp-sans: var(--font-geist-sans);
-
-  background: var(--qp-bg);
+  --qp-sans: var(--q-sans);
   color: var(--qp-ink);
-}
-
-/* ════════════════════════════════════════════════════════════════════════
-   Public site DARK theme override — flips the light-minimal palette above
-   to the same dark strip used by HomeStudioDemo, so the whole public web
-   reads as one connected surface with the platform (Studio/dashboard).
-   Scoped to `.qnt-public.qp-dark` so every consumer that already reads
-   the --qp-* variables re-tints automatically without any downstream
-   code change — same technique as the earlier green→chartreuse swap.
-   The light block above is kept intact so pages can opt back to light
-   just by dropping the `qp-dark` class (though nothing currently does).
-   Palette matches HomeStudioDemo's local T = {} constants (see
-   components/public/HomeStudioDemo/index.tsx) so tokens can be shared
-   between the two without visual drift.
-   ════════════════════════════════════════════════════════════════════════ */
-.qnt-public.qp-dark {
-  --qp-bg: #0a0a0a;
-  --qp-bg-alt: #111113;
-  --qp-surface: #161618;
-  --qp-ink: #f5f5f7;
-  --qp-sub: rgba(245,245,247,0.72);
-  --qp-mut: rgba(245,245,247,0.48);
-  --qp-line: rgba(255,255,255,0.08);
-  --qp-line-soft: rgba(255,255,255,0.05);
-
-  --qp-glass-bg: rgba(255,255,255,0.02);
-  --qp-glass-bg-strong: rgba(255,255,255,0.04);
-  --qp-glass-border: rgba(255,255,255,0.08);
-  --qp-glass-blur: 0px;
-  --qp-glass-shadow: 0 1px 2px rgba(0,0,0,0.4), 0 8px 24px -14px rgba(0,0,0,0.6);
-
-  --qp-shadow-clay:    0 1px 2px rgba(0,0,0,0.4), 0 8px 20px -10px rgba(0,0,0,0.6);
-  --qp-shadow-clay-sm: 0 1px 1px rgba(0,0,0,0.4), 0 4px 12px -6px rgba(0,0,0,0.6);
-  --qp-shadow-card:    0 1px 2px rgba(0,0,0,0.4), 0 8px 24px -14px rgba(0,0,0,0.6);
-}
-
-/* Dark clay tiles — plain variant flips to a raised dark surface, accent
-   variants keep the chartreuse fill (which reads on both light and dark),
-   and the previously-charcoal `.qp-clay-ink` swaps to a warmer near-white
-   glyph on a slightly-lifted surface so a 4-badge cluster still has
-   contrast between accent and non-accent tiles. */
-.qnt-public.qp-dark .qp-clay { background: var(--qp-surface); border-color: var(--qp-line); }
-.qnt-public.qp-dark .qp-clay-ink { background: #1e1e22; border-color: #24242a; }
-.qnt-public.qp-dark .qp-clay-ink .qp-icon-tile { color: #f5f5f7; }
-.qnt-public.qp-dark .qp-icon-tile { color: var(--qp-ink); }
-
-/* Dark ambient blobs — re-enable the soft radial washes that were hidden
-   on the light theme. On dark they read as subtle atmosphere without
-   fighting the grid overlay. */
-.qnt-public.qp-dark .qp-ambient .qp-blob { display: block; position: absolute; filter: blur(60px); pointer-events: none; z-index: 0; }
-.qnt-public.qp-dark .qp-ambient .qp-blob-accent { width: 460px; height: 460px; background: radial-gradient(circle, rgba(212,255,63,0.10) 0%, transparent 65%); }
-.qnt-public.qp-dark .qp-ambient .qp-blob-mint { width: 460px; height: 460px; background: radial-gradient(circle, rgba(212,255,63,0.07) 0%, transparent 65%); }
-.qnt-public.qp-dark .qp-ambient .qp-blob-wide { width: 720px; height: 380px; background: radial-gradient(ellipse, rgba(212,255,63,0.05) 0%, transparent 70%); }
-
-/* Dark grid overlay — a 1px grid at 3% opacity, masked radially so it
-   fades toward the edges. Applied to every dark public page (not just
-   .qp-home) so the marketing site has one continuous atmospheric
-   backdrop instead of the grid appearing only on the homepage. */
-.qnt-public.qp-dark::before {
-  content: '';
-  position: fixed; inset: 0;
-  background-image:
-    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, black 30%, transparent 90%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.qnt-public .qp-kicker {
-  font-family: var(--qp-mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase;
-  color: var(--qp-mut); display: flex; align-items: center; gap: 8px; justify-content: center;
-  margin: 0 0 var(--qp-sp-kicker);
-}
-.qnt-public .qp-kicker .qp-dot {
-  width: 6px; height: 6px; border-radius: 50%;
-  background: var(--qp-accent); box-shadow: 0 0 0 4px var(--qp-accent-wash); flex-shrink: 0;
-}
-
-/* ── Glass utility — was translucent-blur, now a plain white card + tiny
-   hairline + tiny shadow. Same class name so call sites don't move; the
-   backdrop-filter with a 0px blur is a no-op that leaves any inline
-   backdrop-filter overrides working without needing a separate rule. */
-.qnt-public .qp-glass {
-  background: var(--qp-glass-bg);
-  -webkit-backdrop-filter: blur(var(--qp-glass-blur));
-  backdrop-filter: blur(var(--qp-glass-blur));
-  border: 1px solid var(--qp-glass-border);
-  box-shadow: var(--qp-glass-shadow);
-  border-radius: var(--qp-r-md);
-}
-.qnt-public .qp-glass-strong { background: var(--qp-glass-bg-strong); }
-
-/* ── "Liquid glass" — kept as class name for the JSX call sites (hero store
-   card, comparison card, popular pricing card). Under the light minimal
-   theme it's just a white card with the same hairline + shadow as .qp-glass;
-   the ::before / ::after radial-gradient washes that painted a blue-glow
-   corner over the old dark cards are killed (they don't read on white),
-   and .qp-tint-mint (former positive/Quante side) collapses to the same
-   plain-white card since the whole site now has one accent (black), not
-   two hue variants. */
-.qnt-public .qp-liquid-glass {
-  position: relative;
-  background: var(--qp-surface);
-  border: 1px solid var(--qp-line);
-  box-shadow: var(--qp-glass-shadow);
-}
-.qnt-public .qp-liquid-glass::before,
-.qnt-public .qp-liquid-glass::after,
-.qnt-public .qp-liquid-glass.qp-tint-mint::before,
-.qnt-public .qp-liquid-glass.qp-tint-mint::after {
-  content: none;
-}
-
-/* ── Icon tiles — light-minimal versions. The former dark gradients are
-   replaced by four monochromatic treatments so hero badges read as
-   distinct-but-not-noisy shapes on white:
-     .qp-clay        → light off-white tile with a hairline (the default
-                       "plain" variant)
-     .qp-clay-accent → solid black tile with white glyph — the primary CTA
-                       badge, replaces the previous blue gradient
-     .qp-clay-mint   → same solid black as accent (one accent colour rule)
-     .qp-clay-ink    → charcoal tile as a secondary black variant for the
-                       occasional 4-badge cluster where two solid blacks
-                       would clump
-   Glyph colour is set per-tile via the base rule + variant overrides so a
-   .qp-icon-tile inside .qp-clay-accent gets white glyphs, and one inside
-   plain .qp-clay gets near-black glyphs. */
-.qnt-public .qp-clay {
-  border-radius: 16px;
-  background: #FAFAFB;
-  border: 1px solid var(--qp-line);
-  box-shadow: var(--qp-shadow-clay-sm);
-}
-.qnt-public .qp-clay-accent {
-  background: var(--qp-accent);
-  border: 1px solid var(--qp-accent);
-  box-shadow: var(--qp-shadow-clay-sm);
-}
-.qnt-public .qp-clay-mint {
-  background: var(--qp-accent);
-  border: 1px solid var(--qp-accent);
-  box-shadow: var(--qp-shadow-clay-sm);
-}
-.qnt-public .qp-clay-ink {
-  background: #2A2A30;
-  border: 1px solid #2A2A30;
-  box-shadow: var(--qp-shadow-clay-sm);
-}
-.qnt-public .qp-icon-tile {
-  width: 52px; height: 52px; border-radius: 14px;
-  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-  margin-bottom: 16px; color: var(--qp-ink);
-}
-.qnt-public .qp-clay-accent .qp-icon-tile,
-.qnt-public .qp-clay-mint .qp-icon-tile,
-.qnt-public .qp-clay-ink .qp-icon-tile {
-  color: #FFFFFF;
-}
-.qnt-public .qp-icon-tile svg { width: 24px; height: 24px; }
-
-/* ── Ambient background blobs — hidden on the light-minimal theme.
-   Blurred blue radials were section-atmosphere on the dark palette; on
-   white they'd read as smudges. Kept .qp-ambient as an empty positioned
-   wrapper so JSX call sites keep their overflow-hidden clipping context;
-   the blob children collapse to 0 so they don't occupy layout space. */
-.qnt-public .qp-ambient { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
-.qnt-public .qp-ambient .qp-blob { display: none; }
-
-/* ── Feature grid — auto-fit collapses to 1 column on mobile with no
-   breakpoint/specificity fights (this is what the mockup's round-3
-   mobile-overflow bug was fixed with; keep it this way). ─────────────── */
-.qnt-public .qp-feature-grid {
-  display: grid; grid-template-columns: repeat(auto-fit,minmax(230px,1fr));
-  gap: 18px; max-width: 1080px; margin: var(--qp-sp-block) auto 0; position: relative; z-index: 2;
-}
-.qnt-public .qp-feature-card {
-  border-radius: var(--qp-r-md); padding: 28px 26px; text-align: left;
-  transition: transform .25s ease, box-shadow .25s ease;
-}
-.qnt-public .qp-feature-card:hover { transform: translateY(-4px); }
-.qnt-public .qp-feature-card h3 { font-size: 17px; font-weight: 700; letter-spacing: -.01em; line-height: 1.3; margin: 0 0 8px; color: var(--qp-ink); }
-.qnt-public .qp-feature-card p { font-size: 13.5px; color: var(--qp-sub); line-height: 1.6; margin: 0; }
-
-/* ════════════════════════════════════════════════════════════════════════
-   Ported from the approved R1–R6 dark/Framer-direction mockup
-   (mockups/redesign-r4-features-grid.html). Everything below is prefixed
-   `qp-` and scoped under `.qnt-public` per the convention above.
-   ════════════════════════════════════════════════════════════════════════ */
-
-/* ── Ambient background FX — killed on the light-minimal theme.
-   Grid, scanline and cursor glow were all built from rgba(blue) on a
-   near-black background. Same shapes over white either vanish (too faint)
-   or read as dirty smudges (too strong). The clean route is: remove
-   them entirely on public. The elements are still rendered by HeroBgFX
-   in app/page.tsx — display: none on all three keeps the DOM intact
-   without visual noise. */
-.qnt-public .qp-bg-grid,
-.qnt-public .qp-bg-scan,
-.qnt-public .qp-bg-cursor { display: none; }
-
-/* Original grid rule kept commented in the file for future re-enablement
-   if a subtle grey grid over white is wanted later — replaced by the
-   display: none above. */
-.qnt-public .qp-bg-grid-DISABLED {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  background-image:
-    linear-gradient(rgba(59,130,246,0.09) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(59,130,246,0.09) 1px, transparent 1px);
-  background-size: 42px 42px;
-  animation: qp-gridmove 16s linear infinite;
-  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 30%, transparent 85%);
-          mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 30%, transparent 85%);
-}
-@keyframes qp-gridmove { from { background-position: 0 0, 0 0; } to { background-position: 42px 42px, 42px 42px; } }
-.qnt-public .qp-bg-scan {
-  position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.5;
-  background: linear-gradient(to bottom, transparent 0%, rgba(59,130,246,0.06) 50%, transparent 100%);
-  background-size: 100% 5px;
-  animation: qp-scan 7s linear infinite;
-}
-@keyframes qp-scan { from { background-position: 0 0; } to { background-position: 0 2000px; } }
-.qnt-public .qp-bg-cursor {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  background: radial-gradient(500px circle at var(--qp-mx,50%) var(--qp-my,-10%), rgba(59,130,246,0.12), transparent 60%);
-}
-@media (prefers-reduced-motion: reduce) {
-  .qnt-public .qp-bg-grid, .qnt-public .qp-bg-scan { animation: none; }
-}
-
-/* ── Qads homepage teaser — embedded video panel ──────────────────────────
-   The previous pass used an aggressive rotateX(10)/rotateY(-12) tilt so
-   the panel read as a physical 3D canvas hanging in space. On the light
-   marketing surface the sharp rectangular clip looked stuck onto the
-   page rather than part of it, so the tilt is now much more subtle
-   (2–3° max), the border-radius is bumped a step up (24px), the outer
-   shadow is spread wider + softer, and a radial mask fades the very
-   edge of the video into the page background so there's no hard boundary
-   between the two. Reveal (not continuous scroll-parallax) on purpose:
-   ZoomGallery already owns the page's one continuous scroll listener,
-   and a second one here would double the exact jank risk that was
-   fixed there — a one-shot IntersectionObserver settling the panel in
-   reads as motion without that cost. */
-.qnt-public .qp-tilt-stage { perspective: 2000px; display: flex; justify-content: center; position: relative; z-index: 2; }
-.qnt-public .qp-tilt-frame {
-  /* Landscape 16:10 restored per field report ("na pocitaci to je videt
-     strasne rozmazane" on the portrait phone-shape) — the small-phone
-     frame downscaled the 1080×1920 source enough that the tilt+mask
-     transforms visibly blurred it. Landscape is the original visual
-     read (a wide "canvas" panel) and lets the video sit at its
-     natural pixel density. The cropping problem the portrait shape
-     was solving is instead solved further down on the video-element
-     rule with `object-position: 50% 6%` — anchoring the visible
-     window to the top of the clip so the Studio nav + dashboard sit
-     inside the frame instead of getting sliced off. */
-  position: relative; width: min(920px, 100%); aspect-ratio: 16 / 10;
-  border-radius: 24px;
-  transform: rotateX(4deg) scale(.96) translateY(20px);
-  opacity: 0;
-  transition: transform 1s cubic-bezier(.16,.8,.2,1), opacity 1s ease;
-  box-shadow:
-    0 6px 16px -8px rgba(0,0,0,.10),
-    0 40px 90px -40px rgba(0,0,0,.18);
-  overflow: hidden;
-  transform-style: preserve-3d;
-  /* Feathered edges — same radial fade idea but tighter: `black 82%`
-     locks a much larger opaque core (previous 60% turned the corners
-     into a very visible white halo on desktop, which the field report
-     called out). Only the outermost ~18% of the ellipse fades, so the
-     video is unmistakably a rectangle-ish shape yet its four corners
-     still dissolve softly into the page bg. Same values on desktop
-     and mobile; the mobile card is smaller so 18% reads as slight
-     rounding, and the desktop card no longer looks vignetted. */
-  -webkit-mask-image: radial-gradient(ellipse 100% 100% at center, black 82%, transparent 100%);
-          mask-image: radial-gradient(ellipse 100% 100% at center, black 82%, transparent 100%);
-}
-.qnt-public .qp-tilt-frame.qp-reveal { transform: rotateX(2deg) scale(1) translateY(0); opacity: 1; }
-.qnt-public .qp-tilt-frame:hover { transform: rotateX(1deg) scale(1.008) translateY(0); }
-.qnt-public .qp-tilt-frame video {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover;
-  /* Landscape frame + portrait 9:16 source = cover crops ~65% of the
-     video's height. Field report on `50% 6%` (near-top anchor): "ted
-     je to zase az moc nahore" — the visible window was landing inside
-     the clip's own dark reveal / intro sequence, so the frame filled
-     with black while the dashboard beat sat below the cropped area.
-     `50% 40%` drops the anchor down through the intro so the visible
-     window lands on the middle chunk of the video where the dashboard
-     content actually is. Tweak the Y value if a re-edited clip lands:
-     smaller = shifts crop up, larger = shifts crop down. */
-  object-position: 50% 40%;
-  display: block;
-}
-/* The tilt placeholder deliberately stays dark — it stands in for a video
-   (once the real clip lands the <video> replaces it and inherits the same
-   tilted frame). Rewritten to a neutral charcoal gradient — no blue —
-   with the play button now a plain white button so it's readable on top
-   of the dark video frame from the surrounding white page. */
-.qnt-public .qp-tilt-placeholder {
-  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-  background: linear-gradient(160deg, #1a1a1e, #0a0a0c);
-}
-.qnt-public .qp-tilt-play {
-  position: relative;
-  width: 60px; height: 60px; border-radius: 50%;
-  background: #FFFFFF; border: 1px solid #FFFFFF;
-  display: flex; align-items: center; justify-content: center; color: #0A0A0A;
-  box-shadow: 0 6px 18px -6px rgba(0,0,0,.35);
-}
-.qnt-public .qp-tilt-play::before {
-  content: ''; position: absolute; inset: -14px; border-radius: 50%;
-  border: 1px solid rgba(255,255,255,.35);
-  animation: qp-tilt-pulse 2.6s ease-out infinite;
-}
-@keyframes qp-tilt-pulse {
-  0% { transform: scale(.85); opacity: .8; }
-  100% { transform: scale(1.5); opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .qnt-public .qp-tilt-play::before { animation: none; }
-}
-.qnt-public .qp-tilt-placeholder span { font-family: var(--qp-mono); font-size: 12px; color: rgba(255,255,255,.55); letter-spacing: .02em; }
-/* The diagonal sheen the previous version added was designed to sell a
-   "physical canvas" read against a dark placeholder; over a real video
-   it registers as glare on the recorded content, which conflicts with
-   the "embedded, don't call attention to the frame" goal. Removed. */
-@media (max-width: 640px) {
-  /* Mobile: kill the tilt entirely and use a landscape (4/3) box that
-     fills the column. Same object-position anchor as desktop.
-     `width: auto` (the previous value) collapsed the box to zero at
-     phone widths because .qp-tilt-stage is a flex container without
-     an explicit height on its child — a flex item with auto width
-     and only an `aspect-ratio` for sizing hint falls to 0 in that
-     context, which is why the field report said the video wasn't
-     showing at all on mobile ("na mobilnich zarizeni video neni
-     videt vubec"). Explicit `width: min(560px, 100%)` gives the box
-     an intrinsic size the aspect-ratio can hook onto, so it renders
-     at column width on every phone. */
-  .qnt-public .qp-tilt-frame { transform: scale(.96) translateY(16px); aspect-ratio: 4 / 3; border-radius: 20px; width: min(560px, 100%); }
-  .qnt-public .qp-tilt-frame.qp-reveal { transform: scale(1) translateY(0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .qnt-public .qp-tilt-frame { transition: none; }
-}
-
-/* ── Terminal typewriter line (hero) — light minimal restyle. Blue tint
-   bg → very-soft grey wash; blue text → near-black. Still reads as a
-   terminal because the mono font + prompt caret + blinking cursor
-   carry the metaphor without needing colour cues. */
-.qnt-public .qp-terminal {
-  position: relative; z-index: 2; display: inline-flex; align-items: center;
-  font-family: var(--qp-mono); font-size: 12.5px; color: var(--qp-ink);
-  background: rgba(0,0,0,0.04); border: 1px solid var(--qp-line); border-radius: 8px;
-  padding: 7px 12px; margin: 0 0 18px; white-space: nowrap; overflow: hidden;
-}
-.qnt-public .qp-terminal .qp-prompt { color: var(--qp-mut); margin-right: 7px; }
-.qnt-public .qp-terminal .qp-cursor { display: inline-block; width: 6px; animation: qp-blink 1s step-end infinite; }
-@keyframes qp-blink { 50% { opacity: 0; } }
-
-/* ── Rotating conic glow behind the hero store-preview card — killed on
-   the light-minimal theme. A blurred rotating blue conic gradient is a
-   dark-theme signal ("ambient life"); on a white page it reads as fog.
-   The `qp-glow-ring` div is still rendered in JSX; display: none keeps
-   the DOM structure without any visible artifact. */
-.qnt-public .qp-glow-ring { display: none; }
-
-/* ── Step flow (3-step process, dashed connector + traveling dot) ────── */
-.qnt-public .qp-steps-wrap { position: relative; }
-.qnt-public .qp-flow-line {
-  position: absolute; top: 27px; left: 8%; right: 8%; height: 2px; z-index: 0;
-  background: repeating-linear-gradient(90deg, rgba(0,0,0,0.35) 0 6px, transparent 6px 12px);
-  background-size: 0% 100%; background-repeat: no-repeat; transition: background-size 1.4s ease;
-}
-.qnt-public .qp-steps-wrap.qp-reveal .qp-flow-line { background-size: 100% 100%; }
-.qnt-public .qp-flow-dot {
-  position: absolute; top: 23px; left: 8%; width: 8px; height: 8px; border-radius: 50%;
-  background: var(--qp-accent); box-shadow: 0 0 0 3px rgba(0,0,0,0.06); opacity: 0; z-index: 1;
-  animation: qp-flowmove 3s ease-in-out 1.6s infinite;
-}
-.qnt-public .qp-steps-wrap.qp-reveal .qp-flow-dot { opacity: 1; }
-@keyframes qp-flowmove { 0% { left: 8%; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { left: 84%; opacity: 0; } }
-@media (max-width: 640px) { .qnt-public .qp-flow-line, .qnt-public .qp-flow-dot { display: none; } }
-.qnt-public .qp-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; position: relative; z-index: 2; }
-@media (max-width: 640px) { .qnt-public .qp-steps { grid-template-columns: 1fr; } }
-.qnt-public .qp-step {
-  background: var(--qp-surface); border: 1px solid var(--qp-line-soft); border-radius: var(--qp-r-sm);
-  padding: 20px 18px; transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
-}
-.qnt-public .qp-step:hover { transform: translateY(-4px); border-color: var(--qp-accent); box-shadow: 0 8px 24px -14px rgba(0,0,0,0.14); }
-.qnt-public .qp-step.qp-step-active { border-color: var(--qp-accent); box-shadow: 0 0 0 1px var(--qp-accent-wash); }
-.qnt-public .qp-step .qp-n { font-family: var(--qp-mono); font-size: 12px; color: var(--qp-accent-deep); font-weight: 700; margin-bottom: 10px; }
-.qnt-public .qp-step h3 { font-size: 15px; font-weight: 700; margin: 0 0 6px; color: var(--qp-ink); }
-.qnt-public .qp-step p { font-size: 13px; color: var(--qp-sub); margin: 0; line-height: 1.5; }
-
-/* Every top-level homepage <section> carries its own inline clamp() vertical
-   padding (min bound roughly 40-56px per side, since 6vw/7vw/9vw all bottom
-   out below their rem floor on a ~400px-wide phone). Two back-to-back
-   sections each contributing their own top+bottom padding stacks into
-   100-140px of plain background between them — no border/seam anymore
-   since the one-continuous-page pass, but still a very visible dead patch
-   on a ~700-900px-tall phone viewport ("huge black gaps" bug report).
-   Knocking the floor down on mobile only, via higher-specificity media-query
-   rules that beat the inline style, fixes the stacking without touching
-   each section's individual clamp() value. */
-@media (max-width: 640px) {
-  .qp-home > section, .qp-home section { padding-top: 1.75rem !important; padding-bottom: 1.75rem !important; }
-}
-
-/* ── Bento feature grid ───────────────────────────────────────────────── */
-.qnt-public .qp-bento {
-  display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 132px);
-  grid-template-areas: "export export admin admin" "export export analytics hosting" "checkout domains analytics ai";
-  gap: 12px; max-width: 1080px; margin: var(--qp-sp-block) auto 0; position: relative; z-index: 2;
-}
-@media (max-width: 640px) {
-  .qnt-public .qp-bento {
-    /* Rows were repeat(6, 120px) — a hard fixed height that clipped the
-       Payments and Domains tiles on real phones: at 375px each column is
-       ~170px wide, so `Stripe Checkout built in from day one.` and the
-       mini-card below it wrap to a total > 120px, and .qp-tile's
-       overflow: hidden cut the mini-card in half (visible in the field
-       report as a "Payment" text sliver bleeding below the frame). Using
-       minmax lets each row grow to whichever tile in it is tallest while
-       keeping 120px as a visual floor for the single-content tiles
-       (analytics/hosting/ai). */
-    grid-template-columns: 1fr 1fr; grid-template-rows: repeat(6, minmax(120px, auto));
-    grid-template-areas: "export export" "export export" "admin admin" "analytics hosting" "checkout domains" "ai ai";
-  }
-}
-.qnt-public .qp-tile {
-  position: relative; background: var(--qp-surface); border: 1px solid var(--qp-line-soft); border-radius: 18px;
-  padding: 16px 18px; display: flex; flex-direction: column; overflow: hidden;
-  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
-}
-.qnt-public .qp-tile:hover { transform: translateY(-3px); border-color: var(--qp-accent); box-shadow: 0 10px 30px -18px rgba(0,0,0,0.18); }
-.qnt-public .qp-tile .qp-t-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
-.qnt-public .qp-tile h3 { font-size: 14px; font-weight: 700; margin: 0; color: var(--qp-ink); }
-.qnt-public .qp-tile .qp-t-go {
-  width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--qp-line); display: flex;
-  align-items: center; justify-content: center; font-size: 12px; color: var(--qp-mut); flex-shrink: 0;
-  transition: border-color .2s ease, color .2s ease, transform .2s ease;
-}
-.qnt-public .qp-tile:hover .qp-t-go { border-color: var(--qp-accent); color: var(--qp-accent); transform: translate(2px,-2px); }
-.qnt-public .qp-tile p.qp-t-desc { font-size: 12px; color: var(--qp-sub); line-height: 1.45; margin: 0 0 10px; }
-.qnt-public .qp-t-export { grid-area: export; justify-content: space-between; }
-.qnt-public .qp-t-export .qp-t-badge { font-family: var(--qp-mono); font-size: 10.5px; color: var(--qp-accent); border: 1px solid var(--qp-line); border-radius: 99px; padding: 3px 9px; display: inline-block; margin-bottom: 10px; align-self: flex-start; }
-.qnt-public .qp-t-export .qp-t-term { font-family: var(--qp-mono); font-size: 11px; color: var(--qp-sub); background: rgba(0,0,0,0.035); border: 1px solid var(--qp-line-soft); border-radius: 8px; padding: 8px 10px; margin-top: auto; }
-.qnt-public .qp-t-export .qp-t-term .qp-ok { color: var(--qp-accent-deep); }
-.qnt-public .qp-t-admin { grid-area: admin; }
-.qnt-public .qp-t-admin .qp-mini-rows { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
-.qnt-public .qp-t-admin .qp-mini-row { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--qp-sub); }
-.qnt-public .qp-t-admin .qp-toggle { width: 26px; height: 14px; border-radius: 99px; background: var(--qp-accent); position: relative; flex-shrink: 0; }
-.qnt-public .qp-t-admin .qp-toggle::after { content: ''; position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; border-radius: 50%; background: #fff; }
-.qnt-public .qp-t-admin .qp-toggle.qp-off { background: rgba(0,0,0,0.12); }
-.qnt-public .qp-t-admin .qp-toggle.qp-off::after { left: 2px; right: auto; }
-.qnt-public .qp-t-analytics { grid-area: analytics; justify-content: flex-end; }
-.qnt-public .qp-bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 70px; margin-top: auto; }
-.qnt-public .qp-bar-chart span { flex: 1; background: linear-gradient(to top, var(--qp-accent), rgba(0,0,0,0.35)); border-radius: 3px 3px 0 0; transform: scaleY(0); transform-origin: bottom; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
-.qnt-public .qp-bento.qp-reveal .qp-bar-chart span { transform: scaleY(1); }
-.qnt-public .qp-bar-chart span:nth-child(1) { height: 40%; transition-delay: .05s; }
-.qnt-public .qp-bar-chart span:nth-child(2) { height: 65%; transition-delay: .12s; }
-.qnt-public .qp-bar-chart span:nth-child(3) { height: 50%; transition-delay: .19s; }
-.qnt-public .qp-bar-chart span:nth-child(4) { height: 85%; transition-delay: .26s; }
-.qnt-public .qp-bar-chart span:nth-child(5) { height: 70%; transition-delay: .33s; }
-.qnt-public .qp-bar-chart span:nth-child(6) { height: 95%; transition-delay: .40s; }
-.qnt-public .qp-t-hosting { grid-area: hosting; justify-content: center; align-items: flex-start; }
-.qnt-public .qp-t-hosting .qp-big-num { font-size: 30px; font-weight: 800; letter-spacing: -.02em; margin: auto 0 2px; color: var(--qp-ink); }
-.qnt-public .qp-t-hosting .qp-big-cap { font-size: 11px; color: var(--qp-mut); }
-.qnt-public .qp-t-checkout { grid-area: checkout; }
-.qnt-public .qp-t-checkout .qp-mini-card { margin-top: auto; display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--qp-sub); border: 1px solid var(--qp-line-soft); border-radius: 8px; padding: 8px; }
-.qnt-public .qp-t-checkout .qp-mini-card .qp-dot-sq { width: 8px; height: 8px; border-radius: 2px; background: var(--qp-accent); flex-shrink: 0; }
-.qnt-public .qp-t-domains { grid-area: domains; }
-.qnt-public .qp-t-domains .qp-mini-card { margin-top: auto; font-size: 11px; color: var(--qp-sub); }
-.qnt-public .qp-t-domains .qp-mini-card .qp-url { color: var(--qp-ink); font-family: var(--qp-mono); font-size: 11px; }
-.qnt-public .qp-t-domains .qp-ssl { color: var(--qp-accent-deep); font-size: 10.5px; margin-top: 4px; display: block; }
-.qnt-public .qp-t-ai { grid-area: ai; }
-.qnt-public .qp-t-ai .qp-pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--qp-accent); margin-top: auto; box-shadow: 0 0 0 0 rgba(0,0,0,0.4); animation: qp-dotpulse2 1.8s ease-in-out infinite; }
-@keyframes qp-dotpulse2 { 0% { box-shadow: 0 0 0 0 rgba(0,0,0,0.35); } 70% { box-shadow: 0 0 0 8px rgba(0,0,0,0); } 100% { box-shadow: 0 0 0 0 rgba(0,0,0,0); } }
-
-/* ── Shelving background (hero + optional secondary sections) ───────── */
-.qnt-public .qp-shelf-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
-.qnt-public .qp-shelf-layer svg { position: absolute; }
-
-@keyframes qp-floaty { 0%,100% { transform: translateY(0px) rotate(var(--qp-rot,0deg)); } 50% { transform: translateY(-13px) rotate(var(--qp-rot,0deg)); } }
-@keyframes qp-floaty-slow { 0%,100% { transform: translateY(0px) rotate(var(--qp-rot,0deg)); } 50% { transform: translateY(-8px) rotate(var(--qp-rot,0deg)); } }
-.qnt-public .qp-float { animation: qp-floaty 7s ease-in-out infinite; }
-.qnt-public .qp-float-slow { animation: qp-floaty-slow 7s ease-in-out infinite; }
-
-@media (prefers-reduced-motion: reduce) {
-  .qnt-public .qp-float, .qnt-public .qp-float-slow { animation: none; }
-}
-
-/* ── Mobile fixes carried over from the approved mockup ─────────────── */
-@media (max-width: 600px) {
-  .qnt-public .qp-shelf-layer { opacity: .5; }
-  .qnt-public .qp-hero-float { display: none; }
-  /* The hero store-card frame is centred via absolute positioning + a
-     fixed-height container on desktop; on narrow screens that math is
-     what caused the round-3 mockup overlap bug, so switch both to normal
-     flow instead of trying to keep the absolute-position math in sync. */
-  .qnt-public .qp-hero-visual { position: static !important; height: auto !important; margin-top: 36px !important; }
-  .qnt-public .qp-hero-store-card {
-    position: static !important; margin: 0 auto !important; transform: none !important;
-    width: min(420px,92%) !important; height: auto !important;
-  }
 }
 
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
-@keyframes drift1 {
-  0%,100% { transform: translate(0,0) scale(1); }
-  50%      { transform: translate(50px,40px) scale(1.18); }
-}
-@keyframes drift2 {
-  0%,100% { transform: translate(0,0) scale(1); }
-  50%      { transform: translate(-60px,-30px) scale(1.12); }
-}
-@keyframes mote-float {
-  0%,100% { transform: translateY(0); opacity: .25; }
-  50%      { transform: translateY(-24px); opacity: .7; }
-}
 @keyframes dot-pulse {
-  0%,100% { box-shadow: 0 0 8px rgba(111,120,230,.55); }
-  50%      { box-shadow: 0 0 18px rgba(111,120,230,.95); }
+  0%,100% { opacity: 1; }
+  50%      { opacity: .45; }
 }
 @keyframes bob {
   0%,100% { transform: translateY(0); }
   50%      { transform: translateY(7px); }
-}
-@keyframes sheen {
-  0%       { transform: translateX(-60%); }
-  58%,100% { transform: translateX(125%); }
-}
-/* Landing-page utility classes */
-.blob-drift1  { animation: drift1 20s ease-in-out infinite; }
-.blob-drift2  { animation: drift2 24s ease-in-out infinite; }
-.blob-drift1r { animation: drift1 17s ease-in-out infinite reverse; }
-.mote-float   { animation: mote-float 7s ease-in-out infinite; }
-.dot-pulse-el { animation: dot-pulse 2.4s ease-in-out infinite; }
-.bob-anim     { animation: bob 1.7s ease-in-out infinite; }
-.headline-sheen::after {
-  content: '';
-  position: absolute;
-  inset: -12% -22%;
-  background: linear-gradient(105deg, transparent 36%, rgba(255,255,255,.16) 50%, transparent 64%);
-  transform: translateX(-60%);
-  animation: sheen 5.5s 1.2s ease-in-out infinite;
-  pointer-events: none;
-  mix-blend-mode: overlay;
-}
-@media (prefers-reduced-motion: reduce) {
-  .blob-drift1,.blob-drift2,.blob-drift1r,.mote-float,.dot-pulse-el,.bob-anim { animation: none; }
-  .headline-sheen::after { animation: none; }
 }
 
 @layer base {
@@ -781,47 +128,6 @@
   }
   html {
     @apply font-sans;
-  }
-}
-
-/* Landing page responsive helpers */
-.pricing-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-  margin-bottom: 32px;
-}
-@media (min-width: 560px) {
-  .pricing-grid { grid-template-columns: repeat(3, 1fr); }
-}
-
-.landing-footer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
-  text-align: center;
-}
-@media (min-width: 560px) {
-  .landing-footer {
-    flex-direction: row;
-    justify-content: space-between;
-    text-align: left;
-  }
-}
-
-.landing-footer .footer-links {
-  display: flex;
-  gap: 1.5rem;
-}
-
-/* About — comparison grid responsive */
-.manifesto-compare {
-  grid-template-columns: 1fr !important;
-}
-@media (min-width: 640px) {
-  .manifesto-compare {
-    grid-template-columns: 1fr 1fr !important;
   }
 }
 
@@ -860,11 +166,6 @@
   .billing-hist-hide { display: none !important; }
 }
 
-/* Dashboard — delete button: hover-only on desktop, always visible on touch */
-.q-del-btn { opacity: 0; transition: opacity 0.15s, color 0.12s; }
-.q-del-btn.q-del-visible { opacity: 1; }
-@media (hover: none) { .q-del-btn { opacity: 0.45; } }
-
 /* Settings — row layout wraps on very narrow screens */
 .q-settings-row {
   padding: 14px 18px;
@@ -875,144 +176,60 @@
   flex-wrap: wrap;
 }
 
-/* ════════════════════════════════════════════════════════════════════════
-   AssetraDigital re-skin (2026-10). Every older token — platform surfaces,
-   shadcn, the public --qp-* set — now resolves to the AssetraDigital app
-   tokens (packages/ui/styles/app-tokens.css), so all remaining consumers
-   follow the new design and both themes. Later rules win over the blocks
-   above; the old values stay there only as history.
-   ════════════════════════════════════════════════════════════════════════ */
-:root {
-  --surface-0: var(--q-bg);
-  --surface-1: var(--q-s1);
-  --surface-2: var(--q-s2);
-  --surface-3: var(--q-s3);
-  --hairline: var(--q-line);
-  --hairline-hover: var(--q-line2);
-  --fg: var(--q-fg);
-  --muted-text: var(--q-fg3);
-  --dim: var(--q-fg4);
-  --accent-indigo: var(--q-acc);
-  --accent-indigo-light: var(--q-acc-hi);
-  --accent-indigo-deep: var(--q-acc-text);
-  --accent-indigo-wash: rgb(var(--q-acc-rgb) / .14);
-  --live: var(--q-ok);
-  --warning-color: var(--q-warn);
-  --danger: var(--q-danger);
+/* loading: the bag waits with you */
+.q-wait { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; min-height: 60vh; color: var(--q-fg3); text-align: center; }
+.q-bag { display: block; width: auto; }
+.q-wait .q-bag { animation: bob 1.7s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .q-wait .q-bag { animation: none; } }
+html[data-motion="off"] .q-wait .q-bag { animation: none; }
 
-  --background: var(--q-bg);
-  --foreground: var(--q-fg);
-  --card: var(--q-s1);
-  --card-foreground: var(--q-fg);
-  --popover: var(--q-s1);
-  --popover-foreground: var(--q-fg);
-  --primary: var(--q-fg);
-  --primary-foreground: var(--q-bg);
-  --secondary: var(--q-s2);
-  --secondary-foreground: var(--q-fg);
-  --muted: var(--q-s2);
-  --muted-foreground: var(--q-fg3);
-  --accent: var(--q-acc);
-  --accent-foreground: var(--q-acc-ink);
-  --destructive: var(--q-danger);
-  --border: var(--q-line);
-  --input: rgb(var(--q-ink-rgb) / .12);
-  --ring: var(--q-acc);
-  --sidebar: var(--q-s1);
-  --sidebar-foreground: var(--q-fg);
-  --sidebar-primary: var(--q-acc);
-  --sidebar-primary-foreground: var(--q-acc-ink);
-  --sidebar-accent: var(--q-s2);
-  --sidebar-accent-foreground: var(--q-fg);
-  --sidebar-border: var(--q-line);
-  --sidebar-ring: var(--q-acc);
-}
-
-.qnt-public,
-.qnt-public.qp-dark {
-  --qp-bg: var(--q-bg);
-  --qp-bg-alt: var(--q-s1);
-  --qp-surface: var(--q-s2);
-  --qp-ink: var(--q-fg);
-  --qp-sub: var(--q-fg2);
-  --qp-mut: var(--q-fg3);
-  --qp-line: var(--q-line);
-  --qp-line-soft: rgb(var(--q-ink-rgb) / .05);
-  --qp-accent: var(--q-acc);
-  --qp-accent-light: var(--q-acc-hi);
-  --qp-accent-deep: var(--q-acc-text);
-  --qp-accent-wash: rgb(var(--q-acc-rgb) / .14);
-  --qp-mint: var(--q-acc);
-  --qp-mint-light: var(--q-acc-hi);
-  --qp-mint-wash: rgb(var(--q-acc-rgb) / .14);
-  --qp-glass-bg: linear-gradient(180deg, var(--q-glass1), var(--q-glass2));
-  --qp-glass-bg-strong: var(--q-s2);
-  --qp-glass-border: var(--q-glass-border);
-  --qp-mono: var(--q-mono);
-  --qp-sans: var(--q-sans);
-}
-
-/* Touch targets (QA 2026-10-08): on touch screens small controls of the Quante public pages get a
-   44px hit area; links inside running text are underlined so they don't rely on colour alone. */
+/* Touch targets: on touch screens small controls of the public tool pages get a 44px hit area;
+   links inside running text are underlined so they don't rely on colour alone. */
 @media (pointer: coarse) {
   .q-tap { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
   .qnt-public button { min-height: 44px; min-width: 44px; }
   .qnt-public .qads-input { min-height: 44px; }
 }
 .qnt-public p a, .qnt-public li a { text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 640px) { .ann-new, .ann-long { display: none; } }
 
-/* Public footer (components/SiteFooter.tsx): brand + Product / Company / Legal side by side on
-   desktop; on phones the brand gets its own row and the link columns sit two per row, so
-   labels like "Terms of Service" never wrap word by word. Links stay left-aligned even when
-   .q-tap gives them a 44px touch box (its centring indented short labels like "Qads"). */
-.footer-grid { display: grid; grid-template-columns: auto repeat(3, 1fr); gap: clamp(28px,4vw,56px); align-items: start; margin-bottom: 40px; }
-.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-.footer-links .q-tap { justify-content: flex-start; }
-@media (pointer: coarse) { .footer-links { gap: 0; } }
-@media (max-width: 720px) {
-  .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px 24px; }
-  .footer-brand { grid-column: 1 / -1; }
-  .footer-brand p { max-width: none !important; }
+/* The announcement bar (components/AnnouncementBanner.tsx): one line on a yellow strip. */
+.ann {
+  position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: center; gap: 8px;
+  height: 40px; padding: 0 52px; overflow: hidden; background: var(--q-yellow); color: var(--q-fg); border-bottom: 2px solid var(--q-edge);
+  font: 500 14.5px/1 var(--q-sans); white-space: nowrap;
 }
+.ann b { font-weight: 700; }
+.ann-count { font-variant-numeric: tabular-nums; }
+.ann a { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.ann-x { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; background: none; color: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+@media (max-width: 720px) { .ann { padding: 0 44px 0 14px; font-size: 14px; } .ann-long { display: none; } }
 
-/* Holiday credit offer in the app's announcement bar (components/AnnouncementBanner.tsx). */
-.ann-promo {
-  font-family: var(--q-mono); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
-  padding: 3px 9px; border-radius: 999px; background: var(--q-acc); color: var(--q-acc-ink); margin-right: 4px; white-space: nowrap;
-}
-.ann-count { font-family: var(--q-mono); font-size: 12px; color: var(--q-acc-text); white-space: nowrap; }
-.ann-cta { margin-left: 8px; font-weight: 600; color: var(--q-fg); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
-
-/* Cookie consent (components/consent/MarketingConsent.tsx): a small panel in the bottom-right
-   corner, never across the page (owner 2026-12-09: it covered the hero's buttons). On phones a slim
-   strip with a one-line question. Both buttons the same size and weight. */
+/* Cookie consent (components/consent/MarketingConsent.tsx): a small card in the bottom-right corner,
+   never across the page (owner 2026-12-09). On phones a slim strip with a one-line question. Both
+   answers the same size and weight, no accent on either. */
 .q-cc {
-  position: fixed; right: 16px; bottom: 16px; z-index: 10000; width: min(340px, calc(100vw - 32px));
-  display: flex; flex-direction: column; gap: 12px; padding: 14px;
-  background: var(--q-glass2); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-  border: 1px solid var(--q-glass-border); border-radius: 16px; box-shadow: var(--q-shadow);
-  color: var(--q-fg); font: 400 12.5px/1.5 var(--q-sans);
+  position: fixed; right: 18px; bottom: 18px; z-index: 10000; width: min(350px, calc(100vw - 32px));
+  display: flex; flex-direction: column; gap: 14px; padding: 18px;
+  background: var(--q-s1); border: 2px solid var(--q-edge); border-radius: 20px; box-shadow: 5px 6px 0 var(--q-edge);
+  color: var(--q-fg); font: 400 14.5px/1.45 var(--q-sans);
 }
 .q-cc-text { margin: 0; color: var(--q-fg2); }
 .q-cc-text a { color: var(--q-fg); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .q-cc-short { display: none; }
 .q-cc-btns { display: flex; gap: 8px; }
 .q-cc-btn {
-  flex: 1 1 0; min-height: 44px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--q-line2);
-  background: transparent; color: var(--q-fg); font: 600 13px/1.2 var(--q-sans); cursor: pointer; white-space: nowrap;
+  flex: 1 1 0; min-height: 44px; padding: 0 12px; border-radius: 99px; border: 2px solid var(--q-edge);
+  background: transparent; color: var(--q-fg); font: 600 14.5px/1.2 var(--q-sans); cursor: pointer; white-space: nowrap;
 }
 .q-cc-btn:hover { background: rgb(var(--q-ink-rgb) / .06); }
-/* both answers look the same (owner 2026-12-11: no accent on the cookie panel — the page has one green action a screen) */
-.q-cc-btn:focus-visible { outline: 2px solid var(--q-acc); outline-offset: 2px; }
+.q-cc-btn:focus-visible { outline: 3px solid var(--q-acc); outline-offset: 2px; }
 @media (max-width: 640px) {
   /* one row: the question (a link to the whole text) and the two answers */
-  .q-cc { left: 8px; right: 8px; bottom: 8px; width: auto; flex-direction: row; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.3; }
+  .q-cc { left: 10px; right: 10px; bottom: 10px; width: auto; flex-direction: row; align-items: center; gap: 8px; padding: 7px 7px 7px 14px; border-radius: 18px; box-shadow: 3px 4px 0 var(--q-edge); font-size: 14px; line-height: 1.25; }
   .q-cc-text { flex: 1 1 auto; min-width: 0; }
   .q-cc-long { display: none; }
   .q-cc-short { display: inline; }
   .q-cc-text a.q-cc-short { white-space: normal; }
   .q-cc-btns { flex: none; gap: 6px; }
-  .q-cc-btn { flex: none; min-height: 40px; padding: 0 10px; font-size: 12.5px; }
+  .q-cc-btn { flex: none; min-height: 44px; padding: 0 13px; font-size: 14px; }
 }
-@media (prefers-reduced-transparency: reduce) { .q-cc { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--q-s1); } }

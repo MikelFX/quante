@@ -3,15 +3,15 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { UserButton } from '@clerk/nextjs'
-import { LayoutGrid, Plus, CreditCard, Settings, Store, Megaphone, ScanSearch, Bot, Boxes } from 'lucide-react'
+import { LayoutGrid, Plus, CreditCard, Settings, Store, Megaphone, ScanSearch, ClipboardCheck, Boxes } from 'lucide-react'
 import { CreditPill } from '@/components/shell/CreditPill'
-import { AdMark, MotionToggle, ParticleMode, ThemeToggle } from '@ad/ui'
-import { HranaLight } from '../(site)/_components/HranaLight'
+import { Brand } from '@/components/shell/Brand'
+import { MotionToggle } from '@ad/ui'
 import '@ad/ui/styles/assetra.css'
-import '@ad/ui/styles/hrana.css'
-import '@ad/ui/styles/hrana-app.css'
+import '@ad/ui/styles/paper.css'
+import '@ad/ui/styles/paper-app.css'
 import './app.css'
-import { quanteHref } from '@/lib/domains'
+import { siteHref } from '@/lib/domains'
 
 const NAV = [
   { href: '/dashboard',    icon: LayoutGrid, label: 'Projects'    },
@@ -21,14 +21,13 @@ const NAV = [
   { href: '/settings',     icon: Settings,   label: 'Settings'    },
 ]
 
-// The Quante products that have their own page in the app (owner 2026-11-04: every product must be
-// easy to find). "All products" is the Quante overview (quantecode.com/).
+// The tools with a page of their own in the app. "All tools" is the public overview.
 const PRODUCTS = [
-  { href: '/qads',  icon: Megaphone,  label: 'Qads'  },
-  { href: '/qscan', icon: ScanSearch, label: 'Qscan' },
-  { href: '/qgent', icon: Bot,        label: 'Qgent', badge: '20 agents' },
+  { href: '/qads',  icon: Megaphone,  label: 'Ads' },
+  { href: '/qgent', icon: ClipboardCheck, label: 'Audit', badge: '20 agents' },
+  { href: '/qscan', icon: ScanSearch, label: 'Import a store' },
 ]
-const ALL_PRODUCTS = quanteHref('/quante')
+const ALL_PRODUCTS = siteHref('/')
 
 /** The app chrome (header, sidebar, Studio frame). Client side; the layout wraps it in Clerk. */
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -36,28 +35,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const isStudio = pathname.startsWith('/project/')
 
   return (
-    // .ad gives the app the AssetraDigital surface (page background, focus ring, design classes);
-    // .ad-app keeps it calm: no grain, cursor or bands, particles only in empty / loading states.
-    // .hr = „Hrana“ glass, the look of the Quante pages (owner 2026-12-14, CLAUDE.md §13zu): the studio of
-    // light behind, graphite glass, silver type, green only where one clicks; `.ad-q.hq` (display:
-    // contents) carries Quante green and the --q-* tokens in Hrana values (hrana-app.css). Not in the
-    // Studio: its panels are opaque and its preview is the merchant's own store.
+    // `.ad.hr` is the cream paper (packages/ui/styles/paper.css), `.hq` the app's shared pieces
+    // (paper-app.css). The Studio keeps plain `.ad.ad-app`: dense panels around the merchant's own store.
     <div className={isStudio ? 'ad ad-app' : 'ad ad-app hr'} style={{ display: 'flex', flexDirection: 'column', height: '100dvh' }}>
-    <div className={isStudio ? undefined : 'ad-q hq'} style={{ display: 'contents' }}>
-      <ParticleMode mode="app" />
-      {!isStudio && <HranaLight />}
+    <div className={isStudio ? undefined : 'hq'} style={{ display: 'contents' }}>
 
       {/* ── Global header ──────────────────────────────────────────────── */}
       <header className="ad-app-head">
-        <Link href="/dashboard" className="ad-app-logo" aria-label="Quante, projects">
-          <AdMark />
-          <span>Quante</span>
+        <Link href="/dashboard" className="ad-app-logo" aria-label="AssetraDigital, projects">
+          <Brand size={20} />
         </Link>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           {!isStudio && <CreditPill compact />}
           <MotionToggle lang="en" />
-          <ThemeToggle lang="en" />
           <UserButton appearance={{ elements: { avatarBox: { width: 28, height: 28 } } }} />
         </div>
       </header>
@@ -78,18 +69,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               {/* Nav */}
               <nav style={{ flex: 1, padding: '12px 10px', display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <p className="ad-app-label">workspace</p>
+                <p className="ad-app-label">Workspace</p>
                 {NAV.map(({ href, icon: Icon, label }) => {
                   const active = pathname === href || (href !== '/dashboard' && pathname.startsWith(href))
                   return (
                     <SidebarLink key={href} href={href} icon={Icon} label={label} active={active} />
                   )
                 })}
-                <p className="ad-app-label" style={{ marginTop: 14 }}>products</p>
+                <p className="ad-app-label" style={{ marginTop: 14 }}>Tools</p>
                 {PRODUCTS.map(({ href, icon: Icon, label, badge }) => (
                   <SidebarLink key={href} href={href} icon={Icon} label={label} badge={badge} active={pathname.startsWith(href)} />
                 ))}
-                <SidebarLink href={ALL_PRODUCTS} icon={Boxes} label="All products" active={false} />
+                <SidebarLink href={ALL_PRODUCTS} icon={Boxes} label="All tools" active={false} />
               </nav>
 
               {/* Bottom: credits + user */}
@@ -102,10 +93,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
                   <UserButton appearance={{ elements: { avatarBox: { width: 26, height: 26 } } }} />
                   <span style={{
-                    fontSize: 12, color: 'var(--q-fg3)',
-                    fontFamily: 'var(--q-mono)',
+                    fontSize: 14, color: 'var(--q-fg3)',
                   }}>
-                    account
+                    Account
                   </span>
                 </div>
               </div>
@@ -128,7 +118,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <BottomNavItem key={href} href={href} icon={Icon} label={label} active={active} />
               )
             })}
-            <BottomNavItem href={ALL_PRODUCTS} icon={Boxes} label="Products" active={false} />
+            <BottomNavItem href={ALL_PRODUCTS} icon={Boxes} label="Tools" active={false} />
           </nav>
         </>
       )}
@@ -148,7 +138,7 @@ function SidebarLink({
   active: boolean
   badge?: string
 }) {
-  // Styles in app.css (.ad-app-link): the current page is a neutral plate, never green.
+  // Styles in app.css (.ad-app-link): the current page is a yellow plate.
   return (
     <Link href={href} className="ad-app-link" aria-current={active ? 'page' : undefined}>
       <Icon size={15} strokeWidth={active ? 2.2 : 1.7} />

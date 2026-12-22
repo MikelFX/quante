@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import { Fragment, type ReactNode } from 'react'
 import {
-  Button, Card, CharHeading, CheckList, InView, ParticleZone, Pill, SectionLabel, SectionTitle, SlotNumber, Sub, Timeline, cx, delay,
+  Button, Card, CharHeading, CheckList, InView, Pill, SectionLabel, SectionTitle, SlotNumber, Sub, Timeline, cx, delay,
 } from '@ad/ui'
 import { cta as CTA } from '@/content/assetra/site'
 import * as AI from '@/content/assetra/ai'
@@ -11,7 +11,6 @@ import { docThink as DOCTHINK, docThinkScreen } from '@/content/assetra/docthink
 import { L, t, tf } from '@/content/assetra/i18n'
 import { StudyTeaser } from '../case-study/parts'
 import { elSkladStudy } from '@/content/assetra/el-sklad-studie'
-import { LoopVideo } from './LoopVideo'
 import { Object3D } from './Object3D'
 import { IdeasCalc } from './IdeasCalc'
 import { PackageCta } from './PackageCta'
@@ -31,9 +30,6 @@ export function AiHero() {
   const { aiHero, cta } = c()
   return (
     <InView className="hero" id="uvod" initial>
-      <div className="hgrid" aria-hidden="true" />
-      <div className="glow g1" aria-hidden="true" />
-      <div className="glow g2" aria-hidden="true" />
       <div className="w hin">
         <div>
           <Pill badge={aiHero.pill.badge}>{aiHero.pill.text}</Pill>
@@ -89,18 +85,16 @@ export function AiServices() {
       <div className="w">
         <div className="sh2">
           <div>
-            <SectionLabel num="01">{aiServices.label}</SectionLabel>
+            <SectionLabel>{aiServices.label}</SectionLabel>
             <SectionTitle>{aiServices.title}</SectionTitle>
             <Sub>{aiServices.sub}</Sub>
           </div>
-          <ParticleZone shapes={['AI', 'CRM', 'API']} />
         </div>
       </div>
       <div className="w ai-list">
         {aiServices.items.map((s, i) => (
           <InView as="article" key={s.title} className={cx('ai-row', i % 2 === 1 && 'rev')}>
             <div className="ai-txt rv">
-              <span className="ai-n">{String(i + 1).padStart(2, '0')}</span>
               <h3>{s.title}</h3>
               <p>{s.text}</p>
               <ul className="feat">{s.features.map((f) => <li key={f}>{f}</li>)}</ul>
@@ -123,7 +117,7 @@ export function AiPackages() {
       <div className="w">
         <div className="sh2">
           <div>
-            <SectionLabel num="02">{p.label}</SectionLabel>
+            <SectionLabel>{p.label}</SectionLabel>
             <SectionTitle>{p.title}</SectionTitle>
             <Sub>{p.sub}</Sub>
           </div>
@@ -157,7 +151,7 @@ export function AiAudience() {
   return (
     <InView className="sec" id="pro-koho">
       <div className="w">
-        <SectionLabel num="03">{aiAudience.label}</SectionLabel>
+        <SectionLabel>{aiAudience.label}</SectionLabel>
         <SectionTitle>{aiAudience.title}</SectionTitle>
         <div className="ai-who">
           {aiAudience.items.map((a, i) => (
@@ -180,11 +174,10 @@ export function AiIdeas() {
       <div className="w">
         <div className="sh2">
           <div>
-            <SectionLabel num="04">{aiIdeas.label}</SectionLabel>
+            <SectionLabel>{aiIdeas.label}</SectionLabel>
             <SectionTitle>{aiIdeas.title}</SectionTitle>
             <Sub>{aiIdeas.sub}</Sub>
           </div>
-          <ParticleZone shapes={['?', '@sphere', '!']} />
         </div>
         <IdeasCalc aiIdeas={aiIdeas} ctaTarget={CTA.target} />
       </div>
@@ -198,12 +191,8 @@ export function AiIdeas() {
  *  here: Kapsa moves up by itself once kapsa.status is 'live'. */
 export function AiBuilt() {
   const { aiBuilt, kapsa, elSklad, docThink, aiBranka } = c()
-  const [quante, qgent, qads] = aiBuilt.items
   const groups = L(productGroups)
   const showcase: { id: string; slug: ProductSlug; title: string; node: ReactNode }[] = [
-    { id: 'quante', slug: 'quantecode', title: quante.title, node: <Product key="quante" item={quante} className="ad-q"><QuanteStage /><QuanteSteps /></Product> },
-    { id: 'qgent', slug: 'qgent', title: qgent.title, node: <Product key="qgent" item={qgent} reverse><QgentStage /></Product> },
-    { id: 'qads', slug: 'qads', title: qads.title, node: <Product key="qads" item={qads} className="ad-q"><QadsStage /></Product> },
     { id: 'kapsa', slug: 'kapsa', title: kapsa.name, node: <AiKapsa key="kapsa" /> },
     { id: 'el-sklad', slug: 'el-sklad', title: elSklad.name, node: <AiElSklad key="el-sklad" /> },
     { id: 'docthink', slug: 'docthink', title: docThink.name, node: <AiDocThink key="docthink" /> },
@@ -214,7 +203,7 @@ export function AiBuilt() {
     <>
       <InView className="sec pr-head" id="postaveno">
         <div className="w">
-          <SectionLabel num="05">{aiBuilt.label}</SectionLabel>
+          <SectionLabel>{aiBuilt.label}</SectionLabel>
           <SectionTitle>{aiBuilt.title}</SectionTitle>
           <Sub>{aiBuilt.sub}</Sub>
           <div className="pr-groups rv">
@@ -266,9 +255,8 @@ function AiKapsa() {
             </div>
           </div>
           <div className="br-stage rv" style={delay(0.15)}>
-            <div className="glow" aria-hidden="true" />
             {sc.stage.map((p, i) => (
-              <Phone key={p.src} src={p.src} dark={'dark' in p ? p.dark : undefined} alt={p.alt} className={['l', 'c', 'r'][i]} />
+              <Phone key={p.src} src={p.src} alt={p.alt} className={['l', 'c', 'r'][i]} />
             ))}
             <span className="pr-badge glass" aria-hidden="true"><i />{t(kapsaStatusLabel())}</span>
           </div>
@@ -288,8 +276,7 @@ function AiKapsa() {
   )
 }
 
-/** El. Sklad (content/assetra/el-sklad.ts): three phones like Kapsa with screens of the app (light and dark,
- *  following the website's theme), four smaller screens below; „Více o El. Skladu“ leads to /el-sklad. */
+/** El. Sklad (content/assetra/el-sklad.ts): three phones like Kapsa with screens of the app, four smaller screens below; „Více o El. Skladu“ leads to /el-sklad. */
 function AiElSklad() {
   const { elSklad } = c()
   const sc = elSklad.showcase
@@ -308,10 +295,9 @@ function AiElSklad() {
             </div>
           </div>
           <div className="br-stage rv" style={delay(0.15)}>
-            <div className="glow" aria-hidden="true" />
             {sc.stage.map((id, i) => {
               const p = L(elSkladScreen(id))
-              return <Phone key={id} src={p.src} dark={p.dark} alt={`El. Sklad: ${p.title}. ${p.text}`} className={['l', 'c', 'r'][i]} />
+              return <Phone key={id} src={p.src} alt={`El. Sklad: ${p.title}. ${p.text}`} className={['l', 'c', 'r'][i]} />
             })}
             <span className="pr-badge glass" aria-hidden="true"><i />{elSklad.statusLabel}</span>
           </div>
@@ -321,7 +307,7 @@ function AiElSklad() {
             const shot = L(elSkladScreen(id))
             return (
               <li key={id} className="rv" style={delay(0.06 * i)}>
-                <Phone src={shot.src} dark={shot.dark} alt={`El. Sklad: ${shot.title}`} />
+                <Phone src={shot.src} alt={`El. Sklad: ${shot.title}`} />
                 <b>{shot.title}</b>
                 <span>{shot.text}</span>
               </li>
@@ -355,7 +341,6 @@ function AiDocThink() {
             </div>
           </div>
           <div className="br-stage rv" style={delay(0.15)}>
-            <div className="glow" aria-hidden="true" />
             {sc.stage.map((id, i) => {
               const p = L(docThinkScreen(id))
               return <Phone key={id} src={p.src} alt={`DocThink: ${p.title}. ${p.text}`} className={['l', 'c', 'r'][i]} />
@@ -369,135 +354,8 @@ function AiDocThink() {
   )
 }
 
-/** The product stages of the homepage showcase, also the „Ukázka“ of the product pages (/produkty/<slug>). */
-export function QuanteStage() {
-  const { productScreens } = c()
-  return (
-    <div className="pr-stage">
-      <div className="glow" aria-hidden="true" />
-      <Browser url={productScreens.quante.url} className="pr-win">
-        <LoopVideo
-          src={productScreens.quante.video}
-          poster={productScreens.quante.poster}
-          label={t('Quante Studio: zadání v chatu, sestavení obchodu a hotový e-shop')}
-        />
-      </Browser>
-      <span className="pr-float pr-log glass" aria-hidden="true">
-        <Image src={productScreens.quante.steps[1].src} alt="" width={1280} height={620} sizes="260px" />
-      </span>
-      <span className="pr-badge glass" aria-hidden="true"><i />{t('Nasazeno')}</span>
-    </div>
-  )
-}
-
-export function QuanteSteps() {
-  const { productScreens } = c()
-  return (
-    <ul className="pr-steps">
-      {productScreens.quante.steps.map((st, i) => (
-        <li key={st.src} className="rv" style={delay(0.08 * i)}>
-          <Browser className="pr-mini">
-            <Image src={st.src} alt={`Quante Studio: ${st.caption}`} width={1280} height={620} sizes="(max-width: 900px) 92vw, 380px" />
-          </Browser>
-          <b>{st.caption}</b>
-          <span>{st.text}</span>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-export function QgentStage() {
-  const { productScreens } = c()
-  return (
-    <div className="pr-stage pr-qg">
-      <div className="glow" aria-hidden="true" />
-      <span className="pr-chat glass">
-        <Image src={productScreens.qgent.src} alt={productScreens.qgent.alt} width={615} height={915} sizes="(max-width: 900px) 70vw, 330px" />
-      </span>
-      <div className="pr-find glass" aria-hidden="true">
-        <small><i />{t('Qgent · návrh')}</small>
-        <b>{productScreens.qgent.finding.title}</b>
-        <code>{productScreens.qgent.finding.edit}</code>
-        <span className="pr-acts"><span className="ok">{t('Potvrdit')}</span><span>{t('Upravit')}</span></span>
-      </div>
-      <span className="pr-badge pr-undo glass" aria-hidden="true">{t('↺ Změnu jde vrátit')}</span>
-    </div>
-  )
-}
-
-export function QadsStage() {
-  const { productScreens } = c()
-  return (
-    <div className="pr-stage pr-qa">
-      <div className="glow" aria-hidden="true" />
-      <Browser url={productScreens.qads.url} className="pr-win">
-        <Image src={productScreens.qads.composer} alt={t('Qads: nahrání fotky produktu a tlačítko Generate')} width={1400} height={693} sizes="(max-width: 900px) 92vw, 600px" />
-      </Browser>
-      {productScreens.qads.ads.map((ad, i) => (
-        <span key={ad.video} className={cx('pr-ad glass', i === 0 ? 'a1' : 'a2')}>
-          <LoopVideo src={ad.video} poster={ad.poster} label={tf('Reklama vytvořená v Qads ({label})', { label: ad.label })} />
-          <em>{ad.label}</em>
-        </span>
-      ))}
-      <span className="pr-ad pr-sq glass">
-        <Image src={productScreens.qads.photo.src} alt={t('Reklamní fotka vytvořená v Qads')} width={1080} height={1080} sizes="150px" />
-        <em>{productScreens.qads.photo.label}</em>
-      </span>
-    </div>
-  )
-}
-
-/** One product showcase: text on one side, its screens on the other; extra rows below. */
-function Product({ item, reverse, className, children }: {
-  item: (typeof AI.aiBuilt.items)[number]; reverse?: boolean; className?: string; children: ReactNode
-}) {
-  const [stage, ...rest] = Array.isArray(children) ? children : [children]
-  return (
-    <InView className={cx('sec pr', className)} id={item.id}>
-      <div className="w">
-        <div className={cx('br-grid', reverse && 'rev')}>
-          <div className="br-txt">
-            <p className="br-kick rv">{item.kicker}</p>
-            <div className="rv" style={delay(0.08)}><h2 className="br-h">{item.title}</h2></div>
-            <p className="br-lead rv" style={delay(0.14)}>{item.lead}</p>
-            <ul className="feat rv" style={delay(0.2)}>{item.features.map((f) => <li key={f}>{f}</li>)}</ul>
-            <div className="ctas rv" style={delay(0.26)}>
-              <Button href={item.href} variant="pri" arrow>{item.cta}</Button>
-            </div>
-          </div>
-          <div className="rv" style={delay(0.12)}>{stage}</div>
-        </div>
-        {rest}
-      </div>
-    </InView>
-  )
-}
-
-/** A glass browser window around a product screen. */
-function Browser({ url, className, children }: { url?: string; className?: string; children: ReactNode }) {
-  return (
-    <div className={cx('pr-br glass', className)}>
-      <div className="pr-bar" aria-hidden="true">
-        <i /><i /><i />
-        {url && <span>{url}</span>}
-      </div>
-      <div className="pr-body">{children}</div>
-    </div>
-  )
-}
-
-/** A phone with a screenshot of our own product (Branka, Kapsa). With `dark`, the dark screenshot shows
- *  in the website's dark theme and `src` in the light one (site.css .br-dk / .br-lt). */
-export function Phone({ src, dark, alt, className }: { src: string; dark?: string; alt: string; className?: string }) {
-  if (dark) {
-    return (
-      <span className={cx('br-ph', className)}>
-        <Image className="br-dk" src={dark} alt={alt} width={780} height={1688} sizes="(max-width: 900px) 46vw, 240px" />
-        <Image className="br-lt" src={src} alt="" width={780} height={1688} sizes="(max-width: 900px) 46vw, 240px" />
-      </span>
-    )
-  }
+/** A phone with a screenshot of our own product (Branka, Kapsa). */
+export function Phone({ src, alt, className }: { src: string; alt: string; className?: string }) {
   return (
     <span className={cx('br-ph', className)}>
       <Image src={src} alt={alt} width={780} height={1688} sizes="(max-width: 900px) 46vw, 240px" />
@@ -543,7 +401,6 @@ function AiBranka() {
             </div>
           </div>
           <div className="br-stage rv" style={delay(0.15)}>
-            <div className="glow" aria-hidden="true" />
             {aiBranka.stage.map((p, i) => (
               <Phone key={p.src} src={p.src} alt={p.alt} className={['l', 'c', 'r'][i]} />
             ))}
@@ -569,7 +426,7 @@ export function AiWebShop() {
       <div className="w">
         <Card reveal className="ai-ws">
           <div>
-            <SectionLabel num="06" reveal={false}>{aiWebShop.label}</SectionLabel>
+            <SectionLabel reveal={false}>{aiWebShop.label}</SectionLabel>
             <h2>{aiWebShop.title}</h2>
             <p>{aiWebShop.text}</p>
             <Button href={aiWebShop.href} variant="pri" arrow>{aiWebShop.cta}</Button>
@@ -588,10 +445,9 @@ export function AiProcess() {
       <div className="w">
         <div className="sh2">
           <div>
-            <SectionLabel num="07">{aiSteps.label}</SectionLabel>
+            <SectionLabel>{aiSteps.label}</SectionLabel>
             <SectionTitle>{aiSteps.title}</SectionTitle>
           </div>
-          <ParticleZone shapes={['01', '02', '03', '04']} />
         </div>
         <Timeline steps={aiSteps.steps} />
       </div>

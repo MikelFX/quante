@@ -1,6 +1,6 @@
 'use client'
 
-import { ParticleZone } from '@ad/ui'
+import { Bag } from '@/components/cream/Bag'
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { buildProjectUrl, decidePollAction, phaseToStatusText, isJobStuck, type JobStatusPayload } from '@/lib/generation-poll'
@@ -483,8 +483,7 @@ export default function NewProjectPage() {
         maxWidth: 700, margin: '0 auto', padding: '2.5rem 1rem',
         display: 'flex', flexDirection: 'column', gap: 32, minHeight: '85vh',
       }}>
-        {/* The swarm builds the store while Quante does (particles appear in the app only while loading or empty). */}
-        <ParticleZone className="q-load-pz" shapes={['GEN', '@cube', '@sphere']} />
+                <Bag size={170} />
 
         {/* Header */}
         <div>

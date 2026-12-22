@@ -1,0 +1,36 @@
+/* The pieces shared by the tools, the app and the sign-in pages in the cream look (owner 2026-12-22,
+   CLAUDE.md §13zzd): the page title, the two buttons, fields, chips. The page root is `.ad.hr`
+   (paper.css: paper, type, cards), inside it an element with `.hq`; loaded after paper.css. Values come
+   from app-tokens.css (--q-*) and paper.css (--pp-*), no colour literals here.
+   Tested in __tests__/paper-app.test.mjs. */
+.ad.hr .hq { font: 400 16px/1.5 var(--q-sans); color: var(--q-fg); }
+.ad.hr .hq.qnt-public { background: transparent; }
+
+/* the page's title: the serif, one word or two in italics */
+.ad.hr .hq :is(.q-h1, .qz-h1, .qo-h1) {
+  font-family: var(--q-disp); font-weight: 480; font-stretch: 100%; text-transform: none; letter-spacing: -.035em; line-height: 1; text-wrap: balance; color: var(--q-fg);
+}
+.ad.hr .hq :is(.q-h1, .qz-h1, .qo-h1) em { font-style: italic; color: inherit; }
+
+/* what to press: an orange pill with a hard shadow. Every other button is a white pill */
+.ad.hr .hq :is(.q-btn, .qz-go) {
+  border: 2px solid var(--q-edge); border-radius: 99px; background: var(--q-acc); color: var(--q-acc-ink); box-shadow: var(--q-lift-s); filter: none;
+  font-family: var(--q-sans); font-weight: 600; letter-spacing: -.01em; transition: transform .16s, box-shadow .16s;
+}
+.ad.hr .hq :is(.q-btn, .qz-go):not(:disabled):hover { background: var(--q-acc-hover); transform: translate(1.5px, 2px); box-shadow: 1.5px 2px 0 var(--q-edge); }
+.ad.hr .hq :is(.q-btn, .qz-go):not(:disabled):active { transform: translate(3px, 4px); box-shadow: 0 0 0 var(--q-edge); }
+.ad.hr .hq a.q-btn { color: var(--q-acc-ink); text-decoration: none; }
+.ad.hr .hq :is(.q-btn-gl, .qz-b) { border: 2px solid var(--q-edge); border-radius: 99px; background: var(--q-s1); box-shadow: none; color: var(--q-fg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.ad.hr .hq :is(.q-btn-gl, .qz-b):not(:disabled):hover { background: var(--q-yellow); color: var(--q-fg); transform: none; box-shadow: none; }
+.ad.hr .hq :is(.q-btn, .qz-go, .q-btn-gl, .qz-b):disabled { background: var(--q-s3); border-color: var(--q-line2); color: var(--q-fg4); box-shadow: none; }
+
+/* fields: white, an ink edge; 16 px on phones (a smaller one zooms the page in on focus) */
+.ad.hr .hq :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea) { border-radius: 14px; }
+.ad.hr .hq :is(input, select, textarea)::placeholder { color: var(--q-fg4); opacity: 1; }
+.ad.hr .hq :is(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: var(--q-fg); }
+@media (pointer: coarse) { .ad.hr .hq :is(input, select, textarea) { font-size: max(16px, 1em); } }
+
+/* our mark and name where the cream bar is not used (components/shell/Brand.tsx) */
+.q-brand { display: inline-flex; align-items: center; gap: .42em; font-family: var(--q-sans); font-weight: 400; letter-spacing: -.045em; line-height: 1; color: var(--q-fg); white-space: nowrap; }
+.q-brand svg { width: 1.42em; height: 1.62em; flex: none; }
+.q-brand b { font-weight: 800; }

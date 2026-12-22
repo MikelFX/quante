@@ -35,7 +35,6 @@ const QUIET = [
   '/ochrana-osobnich-udaju',
   '/obchodni-podminky',
   '/vzorova-smlouva',
-  '/design',
 ]
 
 export function auditAutoOpen(pathname: string): boolean {

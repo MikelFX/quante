@@ -16,17 +16,17 @@ const DOMAINS_KEY = 'quante_banner_v1_dismissed'
 const BANNER_H_PX = 40
 
 const PROMO_WORDS = {
-  cs: { credits: 'kreditů navíc', long: 'Vánoční akce na každý balíček kreditů, cena stejná ·', buy: 'Koupit →' },
-  en: { credits: 'extra credits', long: 'Holiday offer on every credit pack, same price ·', buy: 'Buy credits →' },
-  de: { credits: 'Credits extra', long: 'Weihnachtsaktion auf jedes Credit-Paket, gleicher Preis ·', buy: 'Kaufen →' },
-  ru: { credits: 'кредитов сверху', long: 'Новогодняя акция на каждый пакет кредитов, цена та же ·', buy: 'Купить →' },
+  cs: { credits: 'kreditů navíc', long: 'Vánoční akce na každý balíček kreditů, cena stejná ·', buy: 'Koupit' },
+  en: { credits: 'extra credits', long: 'Holiday offer on every credit pack, same price ·', buy: 'Buy credits' },
+  de: { credits: 'Credits extra', long: 'Weihnachtsaktion auf jedes Credit-Paket, gleicher Preis ·', buy: 'Kaufen' },
+  ru: { credits: 'кредитов сверху', long: 'Новогодняя акция на каждый пакет кредитов, цена та же ·', buy: 'Купить' },
 } as const
 
 export function AnnouncementBanner() {
   const [visible, setVisible] = useState(false)
   const [promo, setPromo] = useState(false)
   const pathname = usePublicPathname()
-  // The Quante tool pages speak the visitor's language (lib/quante-lang.ts); the rest of the app is English.
+  // The tool pages speak the visitor's language (lib/quante-lang.ts); the rest of the app is English.
   const lang = useToolLang(pathname ?? '/') ?? 'en'
   const w = PROMO_WORDS[lang]
   const key = promo ? PROMO_KEY : DOMAINS_KEY
@@ -34,89 +34,40 @@ export function AnnouncementBanner() {
   useEffect(() => {
     const isPromo = isCreditPromoActive()
     setPromo(isPromo)
-    if (!localStorage.getItem(isPromo ? PROMO_KEY : DOMAINS_KEY)) {
-      setVisible(true)
-      document.documentElement.style.setProperty('--banner-h', `${BANNER_H_PX}px`)
-    }
+    if (!localStorage.getItem(isPromo ? PROMO_KEY : DOMAINS_KEY)) setVisible(true)
   }, [])
 
-  // /qads carries the Quante pages' own offer strip (PromoBar) while the offer runs: there the bar
-  // is not drawn and takes no room (its sticky nav reads --banner-h), also after a client navigation.
-  const ownStrip = promo && pathname === '/qads'
+  // The website pages have their own offer notes; Plnolet is its own service. There the bar is not
+  // drawn and takes no room, also after a client navigation.
+  const here = !isSiteRoute(pathname) && !pathname?.startsWith('/plnolet')
   useEffect(() => {
-    if (visible) document.documentElement.style.setProperty('--banner-h', ownStrip ? '0px' : `${BANNER_H_PX}px`)
-  }, [visible, ownStrip])
+    document.documentElement.style.setProperty('--banner-h', visible && here ? `${BANNER_H_PX}px` : '0px')
+  }, [visible, here])
 
   function dismiss() {
     setVisible(false)
     localStorage.setItem(key, '1')
-    document.documentElement.style.setProperty('--banner-h', '0px')
   }
 
-  // Quante announcement — not part of the AssetraDigital website.
-  // Plnolet (age verification) is its own service: no Quante chrome on its pages.
-  if (ownStrip) return null
-  if (!visible || isSiteRoute(pathname) || pathname?.startsWith('/plnolet')) return null
+  if (!visible || !here) return null
 
   return (
-    <div
-      role="banner"
-      style={{
-        position: 'sticky',
-        top: 0,
-        zIndex: 100,
-        height: BANNER_H_PX,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: 'var(--q-bg)',
-        borderBottom: '1px solid rgb(var(--q-ink-rgb) / 0.06)',
-        fontSize: 13,
-        color: 'var(--q-fg)',
-        padding: '0 56px',
-        gap: 6,
-      }}
-    >
+    <div role="banner" className="ann">
       {promo ? (
         <>
-          <span className="ann-promo">+{CREDIT_PROMO.percent} % {w.credits}</span>
+          <b>+{CREDIT_PROMO.percent} % {w.credits}</b>
           <span className="ann-long">{w.long}</span>
           <PromoCountdown endsAt={CREDIT_PROMO.endsAt} locale={lang} className="ann-count" />
-          <Link href="/billing" className="ann-cta">{w.buy}</Link>
+          <Link href="/billing">{w.buy}</Link>
         </>
-      ) : (<>
-      <span className="ann-new" style={{ fontFamily: 'var(--q-mono)', fontSize: 10.5, letterSpacing: '.09em', color: 'var(--q-acc-text)', marginRight: 6 }}>
-        NEW
-      </span>
-      {/* The bar has a fixed height (--banner-h): on phones only the short version fits one line. */}
-      Connect your own domain<span className="ann-long"> to your store, powered by {domainProvider.name}</span>{' '}
-      <Link
-        href="/dashboard/domains"
-        prefetch={false}
-        style={{ color: 'var(--q-fg)', textDecoration: 'underline', textUnderlineOffset: 3, whiteSpace: 'nowrap' }}
-      >
-        Learn more →
-      </Link>
-      </>)}
-      <button
-        onClick={dismiss}
-        aria-label="Dismiss announcement"
-        className="q-tap"
-        style={{
-          position: 'absolute',
-          right: 14,
-          background: 'none',
-          border: 'none',
-          cursor: 'pointer',
-          color: 'rgb(var(--q-ink-rgb) / .65)',
-          fontSize: 18,
-          lineHeight: 1,
-          padding: '4px 6px',
-          borderRadius: 4,
-        }}
-      >
-        ×
-      </button>
+      ) : (
+        <>
+          {/* The bar has a fixed height (--banner-h): on phones only the short version fits one line. */}
+          <span>Connect your own domain<span className="ann-long"> to your store, powered by {domainProvider.name}</span></span>
+          <Link href="/dashboard/domains" prefetch={false}>Learn more</Link>
+        </>
+      )}
+      <button onClick={dismiss} aria-label="Dismiss announcement" className="ann-x">×</button>
     </div>
   )
 }

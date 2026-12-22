@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
-import { tornPaths } from './torn'
+import { tornPaths } from '@/components/cream/torn'
 
-export type Paper = 'cream' | 'orange' | 'pink' | 'green' | 'yellow' | 'blue' | 'black'
+export type Paper = 'cream' | 'orange' | 'pink' | 'green' | 'yellow' | 'blue' | 'black' | 'peach' | 'lilac'
 
 /** One sheet of coloured paper, a screen tall, its upper edge torn (`torn` = the seed of the tear).
  *  `back` is drawn over the whole sheet behind the content: the ribbon, a bag, doodles. */

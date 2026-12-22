@@ -286,11 +286,11 @@
    Square chrome; the drawn store inside the stage keeps its own shapes (it is a picture of a store). */
 .ad.hr .hq.qg :is(.qg-modes button, .qg-roster li, .qg-stage, .qg-panel, .qg-filter button, .qg-f-a button, .qg-mini, .qg-panel-h h2 span, .qg-oa-list li, .qg-oa-feed, .qg-mob-grid div, .qg-oa-iss li, .qg-url) { border-radius: 0; }
 .ad.hr .hq.qg .qg-modes button[aria-checked="true"] { background: var(--fg); border-color: transparent; color: var(--bg); }
-.ad.hr .hq.qg :is(.qg-roster li, .qg-oa-list li, .qg-mob-grid div) { border: 0; background: var(--gz-chip); box-shadow: var(--gz-chip-in); }
-.ad.hr .hq.qg :is(.qg-stage, .qg-panel) { border: 0; background: var(--gz-solid); box-shadow: var(--gz-shadow); }
-.ad.hr .hq.qg .qg-oa-feed { border: 0; background: var(--gz-chip); box-shadow: var(--gz-chip-in); }
+.ad.hr .hq.qg :is(.qg-roster li, .qg-oa-list li, .qg-mob-grid div) { border: 0; background: var(--pp-chip); box-shadow: var(--pp-chip-in); }
+.ad.hr .hq.qg :is(.qg-stage, .qg-panel) { border: 0; background: var(--pp-solid); box-shadow: var(--pp-shadow); }
+.ad.hr .hq.qg .qg-oa-feed { border: 0; background: var(--pp-chip); box-shadow: var(--pp-chip-in); }
 .ad.hr .hq.qg .qg-filter button[aria-selected="true"] { background: var(--fg); color: var(--bg); }
-.ad.hr .hq.qg .qg-list > li[data-sel] { background: var(--gz-chip); }
+.ad.hr .hq.qg .qg-list > li[data-sel] { background: var(--pp-chip); }
 .ad.hr .hq.qg :is(.qg-oa-score b, .qg-oa-link) { color: var(--fg); }
 
 /* Free phone-speed check (mode „Phone speed“, linked from the overview's sample stores' scores) */

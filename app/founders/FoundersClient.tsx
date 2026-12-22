@@ -7,17 +7,15 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useUser } from '@clerk/nextjs'
 import { Check, Loader2 } from 'lucide-react'
-import { QuanteTopNav } from '@/components/public/QuanteTopNav'
-import { SiteFooter } from '@/components/SiteFooter'
+import { CreamFooter, CreamNav } from '@/components/cream/Frame'
 import { FOUNDER_COPY } from '@/lib/founders/copy'
 import { LIMITS, type FounderStatus } from '@/lib/founders/model'
 import { quanteHref } from '@/lib/domains'
 import { NUMBER_LOCALE, type SiteLang } from '@/lib/site-lang'
-import { HranaLight } from '../(site)/_components/HranaLight'
 import '@ad/ui/styles/assetra.css'
 import '../qads/qads.css'
-import '@ad/ui/styles/hrana.css'
-import '@ad/ui/styles/hrana-app.css'
+import '@ad/ui/styles/paper.css'
+import '@ad/ui/styles/paper-app.css'
 import '../qbox/qbox.css'
 import './founders.css'
 
@@ -103,9 +101,8 @@ export function FoundersClient({ locale }: { locale: SiteLang }) {
 
   return (
     <div className="ad hr qz-root" lang={locale}>
-    <div className="ad-q hq qnt-public qp-dark qz qb fdp" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <HranaLight />
-      <QuanteTopNav locale={locale} />
+    <div className="hq qnt-public qz qb fdp" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <CreamNav lang={locale} />
 
       <main style={{ flex: 1, padding: '0 1.25rem', width: '100%' }}>
         <header className="qz-hero">
@@ -202,7 +199,7 @@ export function FoundersClient({ locale }: { locale: SiteLang }) {
           <p className="qb-fine"><a href={quanteHref(`/quante${locale === 'cs' ? '' : `?lang=${locale}`}`)}>{c.back}</a></p>
         </section>
       </main>
-      <SiteFooter />
+      <CreamFooter lang={locale} brief />
     </div>
     </div>
   )

@@ -21,7 +21,7 @@ export interface PayPerCallTool {
   perIpHour: number
 }
 
-export const SERVICE_NAME = 'Quante agent tools'
+export const SERVICE_NAME = 'AssetraDigital agent tools'
 
 export const clientIp = (req: Request) =>
   req.headers.get('x-real-ip')?.trim() || (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'unknown'

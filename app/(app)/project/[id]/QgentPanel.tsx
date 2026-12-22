@@ -7,7 +7,7 @@
 // version — shoppers see it after Publish — and can be undone. Everything is logged.
 
 import { useCallback, useEffect, useState } from 'react'
-import { ParticleZone } from '@ad/ui'
+import { Bag } from '@/components/cream/Bag'
 
 type Status = 'proposed' | 'advice' | 'applied' | 'rejected' | 'reverted' | 'failed' | 'stale'
 
@@ -246,7 +246,7 @@ export function QgentPanel({ projectId, draftMode, onApplied, onBalanceRefresh }
 
       {running && (
         <div style={{ ...card, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, textAlign: 'center' }} aria-live="polite">
-          <ParticleZone className="q-load-pz" shapes={['AGENT']} style={{ height: 120, width: '100%' }} />
+          <Bag color="yellow" size={110} />
           <p style={{ fontSize: 13, fontWeight: 600, margin: 0, color: 'var(--q-fg)' }}>Qgent is going through your store</p>
           <p style={small}>Pages, products, links, texts and SEO. This usually takes a minute or two.</p>
         </div>

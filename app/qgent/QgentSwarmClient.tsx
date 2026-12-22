@@ -12,11 +12,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import Link from 'next/link'
 import { useUser } from '@clerk/nextjs'
 import { ArrowRight, Check, ClipboardCopy, Gauge, Globe, Hammer, Loader2, RotateCcw, ScanSearch, X } from 'lucide-react'
-import { QuanteTopNav } from '@/components/public/QuanteTopNav'
+import { CreamFooter, CreamNav } from '@/components/cream/Frame'
 import type { QuanteLang } from '@/lib/quante-lang'
 import type { SiteLang } from '@/lib/site-lang'
-import { SiteFooter } from '@/components/SiteFooter'
-import { HranaLight } from '../(site)/_components/HranaLight'
 import { CREDIT_COSTS } from '@/lib/config'
 import { SWARM_AGENTS, agentIndex } from '@/lib/qgent/swarm/agents'
 import { acceptedBrief, type SwarmFinding } from '@/lib/qgent/swarm/model'
@@ -29,8 +27,8 @@ import { MobileReport } from './MobileReport'
 import type { MobileReport as MobileReportData } from '@/lib/mobile-speed'
 import '@ad/ui/styles/assetra.css'
 import '../qads/qads.css'
-import '@ad/ui/styles/hrana.css'
-import '@ad/ui/styles/hrana-app.css'
+import '@ad/ui/styles/paper.css'
+import '@ad/ui/styles/paper-app.css'
 import '../qscan/qscan.css'
 import './qgent.css'
 
@@ -344,10 +342,8 @@ export function QgentSwarmClient({ locale = 'en', navLang = locale }: { locale?:
 
   return (
     <div className="ad hr qz-root">
-    <div className="ad-q hq qnt-public qp-dark qz qs qg" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      {/* „Hrana“ glass like /qads and the Quante pages (CLAUDE.md §13zu) */}
-      <HranaLight />
-      <QuanteTopNav locale={navLang} />
+    <div className="hq qnt-public qz qs qg" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <CreamNav lang={navLang} />
 
       <main style={{ flex: 1, padding: '0 1.25rem', width: '100%' }}>
         <header className="qz-hero">
@@ -518,7 +514,7 @@ export function QgentSwarmClient({ locale = 'en', navLang = locale }: { locale?:
         </section>
       </main>
 
-      <SiteFooter />
+      <CreamFooter lang={navLang} brief />
     </div>
     </div>
   )

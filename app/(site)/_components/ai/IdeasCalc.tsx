@@ -57,15 +57,12 @@ export function IdeasCalc({ aiIdeas, ctaTarget }: { aiIdeas: typeof AiIdeas; cta
     document.getElementById(ctaTarget)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
   }
 
-  const num = (i: number) => String(i + 1).padStart(2, '0')
-
   return (
     <div className="ix">
       <ul className="ai-ideas ix-list" aria-label={t('Nápady na automatizaci')}>
         {ideas.map((it, i) => (
           <li key={it.title} className="glass rv" data-on={pick === i || undefined}>
             <button type="button" className="ix-i" aria-pressed={pick === i} aria-controls={`${uid}-calc`} onClick={() => choose(i)}>
-              <b>{num(i)}</b>
               <span>{it.title}</span>
               <i aria-hidden="true">{it.save[0]}–{it.save[1]} %</i>
             </button>
@@ -81,7 +78,7 @@ export function IdeasCalc({ aiIdeas, ctaTarget }: { aiIdeas: typeof AiIdeas; cta
       </ul>
 
       <div className="ix-calc glass rv" id={`${uid}-calc`} ref={calcRef} role="region" aria-label={t('Kalkulačka úspory hodin')}>
-        <p className="ix-k">{pick === OWN ? t('Váš nápad') : tf('Nápad {n}', { n: num(pick) })} · {t('kalkulačka úspory')}</p>
+        <p className="ix-k">{pick === OWN ? t('Váš nápad') : t('Váš výběr')} · {t('kalkulačka úspory')}</p>
         <h3 className="ix-t">{idea.title}</h3>
         <p className="ix-what">{idea.what}</p>
 

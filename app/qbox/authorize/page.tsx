@@ -8,8 +8,8 @@ import { AUTHORIZE_PATH, oauthSecret, parseAuthorize } from '@/lib/qbox/oauth'
 import { QBOX_PRICING } from '@/lib/qbox/limits'
 import '@ad/ui/styles/assetra.css'
 import '../../qads/qads.css'
-import '@ad/ui/styles/hrana.css'
-import '@ad/ui/styles/hrana-app.css'
+import '@ad/ui/styles/paper.css'
+import '@ad/ui/styles/paper-app.css'
 import '../qbox.css'
 
 export const dynamic = 'force-dynamic'
@@ -20,7 +20,7 @@ type Search = Record<string, string | string[] | undefined>
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="ad hr qz-root">
-      <div className="ad-q hq qnt-public qp-dark qz qb" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: '24px 16px' }}>
+      <div className="hq qnt-public qz qb" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: '24px 16px' }}>
         <main className="qb-card glass" style={{ width: '100%', maxWidth: 460 }}>{children}</main>
       </div>
     </div>

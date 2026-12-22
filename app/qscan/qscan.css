@@ -107,18 +107,18 @@
 .ad.hr .hq.qs { font-family: var(--sans); }
 .ad.hr .hq.qs .qz-h1 { font-size: clamp(40px, 7vw, 88px); line-height: 1; margin-top: 0; margin-bottom: 0; }
 .ad.hr .hq.qs .qz-hero { padding-top: clamp(40px, 8vh, 88px); }
-.ad.hr .hq.qs .qz-box.glass { display: flow-root; box-shadow: var(--gz-shadow); }
-.ad.hr .hq.qs .qz-box.glass:focus-within { box-shadow: var(--gz-shadow); }
+.ad.hr .hq.qs .qz-box.glass { display: flow-root; box-shadow: var(--pp-shadow); }
+.ad.hr .hq.qs .qz-box.glass:focus-within { box-shadow: var(--pp-shadow); }
 .ad.hr .hq.qs .qz-box.glass:focus-within::before { --hr-e: var(--fg); --hr-eh: var(--fg); }
-.ad.hr .hq.qs .qs-card.glass { border: 0; box-shadow: var(--gz-shadow); }
+.ad.hr .hq.qs .qs-card.glass { border: 0; box-shadow: var(--pp-shadow); }
 .ad.hr .hq.qs :is(.qs-stats div, .qs-logo, .qs-sw span, .qs-ph, .qs-choice, .qs-building) { border-radius: 0; }
-.ad.hr .hq.qs :is(.qs-stats div, .qs-choice) { border: 0; background: var(--gz-chip); box-shadow: var(--gz-chip-in); }
-.ad.hr .hq.qs .qs-main { box-shadow: var(--gz-chip-in), 0 0 0 1px var(--fg); }
-.ad.hr .hq.qs .qs-building { border-color: var(--line); background: var(--gz-chip); }
+.ad.hr .hq.qs :is(.qs-stats div, .qs-choice) { border: 0; background: var(--pp-chip); box-shadow: var(--pp-chip-in); }
+.ad.hr .hq.qs .qs-main { box-shadow: var(--pp-chip-in), 0 0 0 1px var(--fg); }
+.ad.hr .hq.qs .qs-building { border-color: var(--line); background: var(--pp-chip); }
 .ad.hr .hq.qs .qs-building > svg { color: var(--fg); }
 .ad.hr .hq.qs :is(.qs-k, .qs-logo-t) { color: var(--fg2); }
 .ad.hr .hq.qs .qs-dot { border-radius: 0; color: var(--fg); }
-.ad.hr .hq.qs .qs-steps li[data-state="done"] .qs-dot { background: var(--gz-chip); border-color: var(--line); }
-.ad.hr .hq.qs .qs-done h2 { font-family: var(--disp); font-weight: 800; font-stretch: 100%; text-transform: none; line-height: 1.02; background: var(--gz-type); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .1em; }
+.ad.hr .hq.qs .qs-steps li[data-state="done"] .qs-dot { background: var(--pp-chip); border-color: var(--line); }
+.ad.hr .hq.qs .qs-done h2 { font-family: var(--disp); font-weight: 800; font-stretch: 100%; text-transform: none; line-height: 1.02; background: var(--pp-type); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .1em; }
 .ad.hr .hq.qs :is(.qs-cta a, .qs-lead a, .qz-err a) { color: var(--goText); }
 .ad.hr .hq.qs .qs-rights input { accent-color: var(--fg); }

@@ -5,14 +5,15 @@ import { useRouter } from 'next/navigation'
 import { usePublicPathname as usePathname } from '@/components/usePublicPathname'
 import { useWebT } from '@/content/assetra/i18n/client'
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { AdMark, ParticleZone, useMotionAllowed } from '@ad/ui'
+import { useMotionAllowed } from '@ad/ui'
 import { QGENT_QUICK_PROMPTS } from '@/content/assetra/qgent'
 import type { QgentAction } from '@ad/qgent/public'
 import { isQuantePath, quanteHref } from '@/lib/domains'
 import { offerPrefill } from './prefill'
+import { Bag } from '@/components/cream/Bag'
 
-// Qgent on the AssetraDigital website: floating button bottom-right, glass panel with a particle
-// formation in its header (AD logo while idle, AGENT while answering). Answers stream from
+// The assistant of the AssetraDigital website (code name Qgent): a pill in the lower right corner, a card
+// with the bag in its header. Answers stream from
 // POST /api/qgent/public. The model can only scroll, open a page, or OFFER a lead-form prefill
 // that happens after the visitor confirms it here. The chat lives in sessionStorage only.
 
@@ -265,7 +266,7 @@ export function QgentWidget() {
   return (
     <div className="qg">
       <button ref={fab} type="button" className="qg-fab glass" aria-expanded={open} aria-controls="qg-panel" hidden={open} onClick={openPanel}>
-        <AdMark className="mark qg-mark" />
+        <Bag color="yellow" size={38} />
         <span>{t('Zeptat se')}</span>
       </button>
 
@@ -273,22 +274,22 @@ export function QgentWidget() {
         <section ref={panel} id="qg-panel" className="qg-panel glass" role="dialog" aria-modal="true" aria-labelledby="qg-title" onKeyDown={onPanelKey}>
           <header className="qg-head">
             <div className="qg-top">
-              <ParticleZone className="qg-pz" floating shapes={busy ? ['AGENT'] : ['@logo']} />
+              <Bag color={busy ? 'orange' : 'yellow'} size={64} />
               <button type="button" className="ib qg-x" aria-label={t('Zavřít asistenta')} onClick={close}>
                 <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
               </button>
             </div>
             <div className="qg-ttl">
-              <h2 id="qg-title">Qgent</h2>
-              <p>{t('Asistent AssetraDigital. Odpovídá z obsahu webu.')}</p>
+              <h2 id="qg-title">{t('Asistent')}</h2>
+              <p>{t('Odpovídá z obsahu tohoto webu.')}</p>
             </div>
           </header>
 
           <div ref={log} className="qg-log">
             {!items.length && (
               <div className="qg-b a">
-                <small>Qgent</small>
-                {t('Dobrý den. Poradím s weby a e-shopy od AssetraDigital i s Quante. Na co se chcete zeptat?')}
+                <small>{t('Asistent')}</small>
+                {t('Dobrý den. Poradím s weby, e-shopy i s nástroji AssetraDigital. Na co se chcete zeptat?')}
               </div>
             )}
             {items.map((it) =>
@@ -299,7 +300,7 @@ export function QgentWidget() {
                 </div>
               ) : (
                 <div key={it.id} className={it.error ? 'qg-b a err' : 'qg-b a'}>
-                  <small>Qgent</small>
+                  <small>{t('Asistent')}</small>
                   {it.text ? plain(it.text) : busy ? (
                     <span className="qg-dots" aria-hidden="true"><i /><i /><i /></span>
                   ) : null}
@@ -321,7 +322,7 @@ export function QgentWidget() {
             )}
           </div>
           <p className="vh" aria-live="polite">{announce}</p>
-          {busy && <p className="vh" role="status">{t('Qgent píše odpověď')}</p>}
+          {busy && <p className="vh" role="status">{t('Asistent píše odpověď')}</p>}
 
           {!items.length && (
             <div className="qg-chips" role="group" aria-label={t('Časté otázky')}>
@@ -332,7 +333,7 @@ export function QgentWidget() {
           )}
 
           <form className="qg-in" onSubmit={submit}>
-            <label className="vh" htmlFor="qg-field">{t('Zpráva pro asistenta Qgent')}</label>
+            <label className="vh" htmlFor="qg-field">{t('Zpráva pro asistenta')}</label>
             <textarea
               ref={field}
               id="qg-field"

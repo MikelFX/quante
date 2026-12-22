@@ -1,13 +1,12 @@
 import { SignIn } from '@clerk/nextjs'
 import Link from 'next/link'
-import { QuanteBrand } from '@/components/shell/QuanteBrand'
+import { Brand } from '@/components/shell/Brand'
 import { quanteHref } from '@/lib/domains'
 import { returnTo } from '@/lib/auth/return-to'
 import { buildMetadata } from '@/lib/seo'
-import { HranaLight } from '../(site)/_components/HranaLight'
 import '@ad/ui/styles/assetra.css'
-import '@ad/ui/styles/hrana.css'
-import '@ad/ui/styles/hrana-app.css'
+import '@ad/ui/styles/paper.css'
+import '@ad/ui/styles/paper-app.css'
 
 // noindex on purpose — auth pages have no search-intent value and can
 // confuse SERPs into ranking a sign-in over the actual landing page.
@@ -26,17 +25,15 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
   // Back to where the visitor came from (e.g. /qads after "Generate") — lib/auth/after-sign-in.ts.
   const to = await returnTo(searchParams)
   return (
-    // „Hrana“ glass like the Quante pages (CLAUDE.md §13zu)
     <div className="ad hr qz-root">
-    <div className="ad-q hq qnt-public qp-dark" style={{
+    <div className="hq qnt-public" style={{
       minHeight: '100dvh', display: 'flex', flexDirection: 'column',
       alignItems: 'center', justifyContent: 'center',
       padding: '2rem 1rem', position: 'relative', overflow: 'hidden',
     }}>
-      <HranaLight />
       <div style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: 420 }}>
         <Link href={quanteHref('/quante')} aria-label="Quante" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 44, marginBottom: 28, textDecoration: 'none' }}>
-          <QuanteBrand size="lg" />
+          <Brand size={25} />
         </Link>
         <SignIn routing="hash" forceRedirectUrl={to} signUpForceRedirectUrl={to} />
       </div>

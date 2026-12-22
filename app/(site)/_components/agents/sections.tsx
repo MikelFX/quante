@@ -79,7 +79,7 @@ export function AgentsSkills() {
   return (
     <InView className="sec" id="co-umi">
       <div className="w">
-        <SectionLabel num="01">{c.skills.label}</SectionLabel>
+        <SectionLabel>{c.skills.label}</SectionLabel>
         <SectionTitle>{c.skills.title}</SectionTitle>
         <div className="bento">
           {skills.map((s, i) => {
@@ -103,7 +103,7 @@ export function AgentsDoors() {
   return (
     <InView className="sec" id="vchody">
       <div className="w">
-        <SectionLabel num="02">{c.doors.label}</SectionLabel>
+        <SectionLabel>{c.doors.label}</SectionLabel>
         <SectionTitle>{c.doors.title}</SectionTitle>
         <p className="lead rv">{c.doors.lead}</p>
         <div className="bento">
@@ -126,7 +126,7 @@ export function AgentsPolicy() {
   return (
     <InView className="sec" id="pravidla">
       <div className="w">
-        <SectionLabel num="03">{c.policy.label}</SectionLabel>
+        <SectionLabel>{c.policy.label}</SectionLabel>
         <SectionTitle>{c.policy.title}</SectionTitle>
         <p className="lead rv">{c.policy.lead}</p>
         <div className="bento">
@@ -151,7 +151,7 @@ export function AgentsNumbersSection() {
   return (
     <InView className="sec" id="cisla">
       <div className="w">
-        <SectionLabel num="04">{c.numbers.label}</SectionLabel>
+        <SectionLabel>{c.numbers.label}</SectionLabel>
         <SectionTitle>{c.numbers.title}</SectionTitle>
         <AgentsNumbers statsUrl={`${APP_ORIGIN}/api/agent/v1/stats`} />
         <p className="fine mod-note rv">{c.numbers.note}</p>

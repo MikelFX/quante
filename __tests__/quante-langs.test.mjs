@@ -30,7 +30,7 @@ const DE = await import('../content/assetra/modules-de.ts')
 const RU = await import('../content/assetra/modules-ru.ts')
 const L = await import('../lib/site-lang.ts')
 const TRANSLATED = { en: EN.MODULES_EN, de: DE.MODULES_DE, ru: RU.MODULES_RU }
-const P = await import('../content/assetra/quante-pricing.ts')
+const P = await import('../content/assetra/tool-pricing.ts')
 const D = await import('../lib/domains.ts')
 const { LANG_SCRIPT } = await import('../lib/lang-script.ts')
 const { CREDIT_COSTS } = await import('../lib/config.ts')
@@ -72,20 +72,20 @@ test('flow, start and status line in every language', () => {
 test('prices in every language come from the same code', () => {
   const gen = P.moduleCostsEn('generate').find((c) => c.label === 'Generating a store')
   assert.equal(gen.value, P.creditsEn(CREDIT_COSTS.generate))
-  assert.equal(P.quantePricingEn.packs.length, P.quantePricing.packs.length)
-  P.quantePricingEn.packs.forEach((p, i) => assert.equal(p.price, P.quantePricing.packs[i].price.replace(',', '.')))
+  assert.equal(P.toolPricingEn.packs.length, P.toolPricing.packs.length)
+  P.toolPricingEn.packs.forEach((p, i) => assert.equal(p.price, P.toolPricing.packs[i].price.replace(',', '.')))
   for (const lang of ['en', 'de', 'ru']) {
     const p = P.quantePricingFor(lang)
-    assert.equal(p.costs.length, P.quantePricing.costs.length, lang)
-    assert.equal(p.packs.length, P.quantePricing.packs.length, lang)
+    assert.equal(p.costs.length, P.toolPricing.costs.length, lang)
+    assert.equal(p.packs.length, P.toolPricing.packs.length, lang)
     for (const slug of ['generate', 'qscan', 'qgent', 'qdit', 'qads', 'qails']) {
       const rows = P.moduleCostsFor(slug, lang)
       assert.equal(rows.length, P.moduleCosts(slug).length, `${lang} ${slug}`)
       // the same numbers as the Czech rows
       rows.forEach((r, i) => assert.deepEqual(r.value.match(/\d+/g), P.moduleCosts(slug)[i].value.match(/\d+/g), `${lang} ${slug} ${r.label}`))
     }
-    const table = P.quantePriceTable(lang)
-    assert.deepEqual(table.map((g) => g.rows.length), P.quantePriceTable('cs').map((g) => g.rows.length), lang)
+    const table = P.toolPriceTable(lang)
+    assert.deepEqual(table.map((g) => g.rows.length), P.toolPriceTable('cs').map((g) => g.rows.length), lang)
   }
   assert.equal(P.creditsFor('ru')(1), '1 кредит')
   assert.equal(P.creditsFor('ru')(3), '3 кредита')
@@ -225,7 +225,7 @@ test('every Quante component that has words has all four languages', () => {
 
 test('the translations never name a company id, IMCO or the voice provider', () => {
   const files = [
-    'content/assetra/modules-de.ts', 'content/assetra/modules-ru.ts', 'content/assetra/quante-pricing-intl.ts',
+    'content/assetra/modules-de.ts', 'content/assetra/modules-ru.ts', 'content/assetra/tool-pricing-intl.ts',
     'app/(site)/_components/module-visual-de.ts', 'app/(site)/_components/module-visual-ru.ts',
     'app/(site)/_components/quante/ui-copy.ts', 'app/(site)/_components/quante/page-meta.ts', 'lib/quante/qscan-offer.ts',
   ]

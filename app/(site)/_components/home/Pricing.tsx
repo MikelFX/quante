@@ -1,13 +1,13 @@
 'use client'
 
 import { useState } from 'react'
-import { Button, ParticleZone, SectionLabel, SectionTitle, Segmented, SlotNumber } from '@ad/ui'
+import { Button, SectionLabel, SectionTitle, Segmented, SlotNumber } from '@ad/ui'
 import { subscriptionTotal, type pricing as PricingData } from '@/content/assetra/site'
 import { useWebT } from '@/content/assetra/i18n/client'
 
 /** Ceník: subscription (0 Kč upfront) vs one-off; prices spin in like a slot machine. */
 /** `pricing` comes translated from the page (content/assetra/site.ts). */
-export function Pricing({ pricing, ctaHref = '#kontakt', num = '03' }: { pricing: typeof PricingData; ctaHref?: string; num?: string }) {
+export function Pricing({ pricing, ctaHref = '#kontakt' }: { pricing: typeof PricingData; ctaHref?: string }) {
   const { t, tf } = useWebT()
   const [mode, setMode] = useState<'sub' | 'one'>('sub')
   const { subscription: sub, oneOff } = pricing
@@ -15,10 +15,9 @@ export function Pricing({ pricing, ctaHref = '#kontakt', num = '03' }: { pricing
     <>
       <div className="prh">
         <div>
-          <SectionLabel num={num}>{pricing.label}</SectionLabel>
+          <SectionLabel>{pricing.label}</SectionLabel>
           <SectionTitle>{pricing.title}</SectionTitle>
         </div>
-        <ParticleZone className="pz-s" shapes={['0 Kč', '990', '2 490']} />
         <Segmented
           className="rv"
           label={t('Způsob platby')}

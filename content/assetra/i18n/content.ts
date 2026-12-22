@@ -1025,3 +1025,23 @@ export const ROWS_PRO: readonly Row[] = [
   ["Bez vstupní investice","No upfront investment","Ohne Anfangsinvestition","Без начальных вложений"],
   ["Návrh nového webu ukážeme zdarma. Když se vám bude líbit, web postavíme a dál se o něj staráme za měsíční paušál. Doména, kód i data zůstávají vaše.","We'll show you the new website's design for free. If you like it, we build the website and keep looking after it for a monthly fee. The domain, the code and the data stay yours.","Den Entwurf der neuen Website zeigen wir kostenlos. Wenn er Ihnen gefällt, bauen wir die Website und betreuen sie weiter für eine Monatspauschale. Domain, Code und Daten bleiben Ihre.","Макет нового сайта покажем бесплатно. Если понравится, построим сайт и будем дальше о нём заботиться за ежемесячную плату. Домен, код и данные остаются вашими."],
 ]
+
+/** content/assetra/tools.ts: our five tools on the pages in four languages. */
+export const ROWS_TOOLS: readonly Row[] = [
+  ["Nástroje","Tools","Werkzeuge","Инструменты"],
+  ["Radši si to uděláte sami?","Would you rather do it yourself?","Lieber selbst machen?","Хотите сделать сами?"],
+  ["Stejná AI, se kterou pracujeme my, je i pro vás. Jeden účet, jedny kredity, nic neinstalujete.","The same AI we work with is there for you too. One account, one credit balance, nothing to install.","Dieselbe KI, mit der wir arbeiten, steht auch Ihnen offen. Ein Konto, ein Guthaben, nichts zu installieren.","Тот же ИИ, с которым работаем мы, доступен и вам. Один аккаунт, один баланс кредитов, ничего не нужно устанавливать."],
+  ["Podívat se","Have a look","Ansehen","Посмотреть"],
+  ["Kolik stojí kredity a co za ně dostanete, je v ceníku.","What credits cost and what they buy is on the pricing page.","Was Credits kosten und was Sie dafür bekommen, steht in den Preisen.","Сколько стоят кредиты и что за них можно получить, написано в ценах."],
+  ["Ceník nástrojů","Pricing of the tools","Preise der Werkzeuge","Цены инструментов"],
+  ["postaví celý obchod","builds the whole store","baut den ganzen Shop","строит весь магазин"],
+  ["Popíšete, co prodáváte, a dostanete hotový e-shop. Starý obchod převede podle adresy.","Describe what you sell and get a finished store. It can also rebuild your old one from its address.","Sie beschreiben, was Sie verkaufen, und bekommen einen fertigen Shop. Ihren alten Shop übernimmt es anhand der Adresse.","Опишите, что вы продаёте, и получите готовый магазин. Старый магазин он перенесёт по его адресу."],
+  ["reklamy z jedné fotky","ads from one photo","Anzeigen aus einem Foto","реклама из одного фото"],
+  ["Z fotky produktu udělá reklamní fotky a videa s hlasem a titulky, v rozměrech pro každou síť.","Turns a product photo into ad photos and videos with a voice and captions, sized for every feed.","Macht aus einem Produktfoto Werbefotos und Videos mit Stimme und Untertiteln, im Format für jedes Netzwerk.","Из фото товара делает рекламные фото и видео с голосом и субтитрами, в размерах для каждой сети."],
+  ["dvacet agentů, jeden verdikt","twenty agents, one verdict","zwanzig Agenten, ein Urteil","двадцать агентов, один вердикт"],
+  ["Dvacet specialistů projde váš e-shop a řekne, co brzdí nákup a jak to opravit.","Twenty specialists go through your store and tell you what gets in the way of a purchase and how to fix it.","Zwanzig Spezialisten gehen Ihren Shop durch und sagen, was den Kauf bremst und wie Sie es beheben.","Двадцать специалистов проверят ваш магазин и скажут, что мешает покупке и как это исправить."],
+  ["kliknete a změníte","click it, change it","klicken und ändern","нажмите и измените"],
+  ["Text, fotku i barvu změníte přímo na stránce. Na co kliknete, to upravíte.","Change any text, photo or colour right on the page. What you click is what you change.","Text, Foto und Farbe ändern Sie direkt auf der Seite. Was Sie anklicken, das bearbeiten Sie.","Текст, фото и цвет меняются прямо на странице. На что нажмёте, то и измените."],
+  ["pro vaše AI agenty","for your AI agents","für Ihre KI-Agenten","для ваших ИИ-агентов"],
+  ["Uzavřený počítač v cloudu, kde vaši agenti bezpečně spouštějí kód.","A closed-off computer in the cloud where your agents run code safely.","Ein abgeschlossener Computer in der Cloud, in dem Ihre Agenten Code sicher ausführen.","Изолированный компьютер в облаке, где ваши агенты безопасно запускают код."],
+]

@@ -37,11 +37,11 @@ const OPEN = { qboxOpen: true, x402: { network: 'base' } }
 
 test('catalog prices are the ones the code charges', () => {
   const c = C.agentCatalog()
-  assert.deepEqual(c.quantePricing.creditPacks.map((p) => [p.credits, p.priceUsd]), CREDIT_PACKS.map((p) => [p.credits, p.priceCents / 100]))
-  assert.equal(c.quantePricing.creditCosts.generateStore, CREDIT_COSTS.generate)
-  assert.equal(c.quantePricing.welcomeCredits, CREDIT_COSTS.welcome_grant)
-  assert.equal(c.quantePricing.hosting.perYearUsd, HOSTING_ANNUAL_USD)
-  assert.equal(c.quantePricing.agencyPlan.perMonthUsd, AGENCY_MONTHLY_USD)
+  assert.deepEqual(c.toolPricing.creditPacks.map((p) => [p.credits, p.priceUsd]), CREDIT_PACKS.map((p) => [p.credits, p.priceCents / 100]))
+  assert.equal(c.toolPricing.creditCosts.generateStore, CREDIT_COSTS.generate)
+  assert.equal(c.toolPricing.welcomeCredits, CREDIT_COSTS.welcome_grant)
+  assert.equal(c.toolPricing.hosting.perYearUsd, HOSTING_ANNUAL_USD)
+  assert.equal(c.toolPricing.agencyPlan.perMonthUsd, AGENCY_MONTHLY_USD)
   const qbox = c.offerings.find((o) => o.id === 'qbox')
   assert.equal(qbox.price.unitsPerUsd, QBOX_PRICING.vcpuMinutesPerUsd)
   assert.equal(qbox.price.free, false)

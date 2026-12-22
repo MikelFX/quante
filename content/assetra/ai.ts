@@ -37,7 +37,7 @@ export const aiServices = {
     {
       kind: 'core',
       title: 'Systém kolem AI jádra',
-      text: 'Celý produkt, jehož srdcem je AI model: od zadání přes logiku až po rozhraní pro uživatele. Takhle jsme postavili i vlastní Quante.',
+      text: 'Celý produkt, jehož srdcem je AI model: od zadání přes logiku až po rozhraní pro uživatele. Takhle jsme postavili i vlastní Assetra Studio.',
       features: ['Návrh architektury', 'Výběr a nastavení modelu', 'Hlídání nákladů a limitů', 'Webové rozhraní i API'],
     },
     {
@@ -107,83 +107,12 @@ export const aiIdeas = {
   own: { title: 'Váš nápad', what: 'Napište, co by AI měla dělat. Spočítáme to s vámi na konzultaci zdarma.', task: 'tuhle práci', hours: 5, save: [20, 50] as [number, number] },
 }
 
-/**
- * Our own AI products — everything here exists in this repository. Each one gets its own showcase
- * section on the homepage (owner, 2026-10-27). Facts follow content/assetra/modules.ts.
- * Screens in public/produkty/: Quante = a recording of the Studio (public/quante-hero.mp4), Qads =
- * the /qads composer + ads from the community seed, Qgent = the website assistant.
- */
+/** Our own products on /custom: a short header, then one showcase per product. The five tools have a
+ *  section of their own (./tools.ts). */
 export const aiBuilt = {
   label: 'Už to děláme',
   title: 'Vlastní AI produkty',
   sub: 'AI nejen nabízíme, sami na ní stavíme. Tohle jsou naše vlastní produkty.',
-  items: [
-    {
-      id: 'quante',
-      kind: 'grid',
-      title: 'Quante',
-      text: 'AI vytvoří celý e-shop podle zadání. Úpravy v chatu, kód si stáhnete.',
-      kicker: 'AI, která postaví celý e-shop',
-      lead: 'Popíšete obchod a Quante ho postaví: napíše kód e-shopu, nasadí ho na Vercel a hlídá, aby se sestavil. Když build selže, přečte chybu a opraví se sám.',
-      features: ['Zadání v chatu', 'Kód pro každý obchod zvlášť', 'Sestaví a opraví se sám', 'Úpravy větou', 'Vlastní administrace', 'Kód si stáhnete jako ZIP'],
-      href: '/produkty/quantecode',
-      cta: 'Více o Quante',
-    },
-    {
-      id: 'qgent',
-      kind: 'chat',
-      title: 'Qgent',
-      text: '20 AI agentů najednou projde váš e-shop a navrhne úpravy, nebo z něj postaví nový. Na tomhle webu odpovídá na vaše dotazy.',
-      kicker: '20 AI agentů pro váš e-shop',
-      lead: 'Zadáte adresu e-shopu a dvacet agentů ho projde vrstvu po vrstvě: nadpisy, texty, ceny, dopravu, SEO, mobil i právní minimum. Návrhy přijmete, nebo odmítnete, a z přijatých vám agenti postaví nový obchod. Na tomhle webu odpovídá návštěvníkům.',
-      features: ['20 specialistů naráz, živě po vrstvách', 'Každý návrh přijmete, nebo odmítnete', 'Nový e-shop podle starého', 'Ve Studiu i úpravy kódu po potvrzení'],
-      href: '/produkty/qgent',
-      cta: 'Více o Qgentu',
-    },
-    {
-      id: 'qads',
-      kind: 'spark',
-      title: 'Qads',
-      text: 'Reklamní videa a fotky produktů, které vytvoří AI.',
-      kicker: 'Reklama z jedné fotky',
-      lead: 'Nahrajete fotku produktu a Qads z ní udělá reklamní fotky a krátká videa pro sítě. Hotové soubory si stáhnete a použijete, kde chcete.',
-      features: ['9:16, 4:5, 1:1 i 16:9', 'Pět stylů od packshotu po film', 'Videa v 1080p, 4 až 30 sekund', 'Reklamní texty ve čtyřech jazycích', 'Stažení jako ZIP'],
-      href: '/produkty/qads',
-      cta: 'Více o Qads',
-    },
-  ] satisfies {
-    id: 'quante' | 'qgent' | 'qads'; kind: Object3DKind; title: string; text: string
-    kicker: string; lead: string; features: string[]; href: string; cta: string
-  }[],
-}
-
-/** Screens of our own products (public/produkty/). */
-export const productScreens = {
-  quante: {
-    video: '/produkty/quante-studio.mp4',
-    poster: '/produkty/quante-store.webp',
-    url: 'quantecode.com/project/aether',
-    steps: [
-      { src: '/produkty/quante-chat.webp', caption: 'Zadání', text: 'Quante se ptá jako designér.' },
-      { src: '/produkty/quante-build.webp', caption: 'Build', text: 'Chybu najde a opraví sám.' },
-      { src: '/produkty/quante-edit.webp', caption: 'Úpravy', text: 'Změnu napíšete jednou větou.' },
-    ],
-  },
-  qgent: {
-    src: '/produkty/qgent-answer.webp',
-    alt: 'Qgent na webu AssetraDigital odpovídá na dotaz, co umí v e-shopu',
-    /** The review card in the Studio, drawn in CSS. */
-    finding: { title: 'Na úvodní stránce chybí informace o dopravě.', edit: 'Doprava a platby v patičce' },
-  },
-  qads: {
-    composer: '/produkty/qads-composer.webp',
-    url: 'quantecode.com/qads',
-    ads: [
-      { video: '/produkty/qads-keyboard.mp4', poster: '/qads/community/video-keyboard.webp', label: 'Video 9:16' },
-      { video: '/produkty/qads-wheel.mp4', poster: '/qads/community/video-wheel.webp', label: 'Video 9:16' },
-    ],
-    photo: { src: '/qads/community/photo-lighter.webp', label: 'Fotka 1:1' },
-  },
 }
 
 /**
@@ -196,9 +125,9 @@ export const aiProductNames = {
   label: 'Naše produkty',
   // One calm row of seven, in the owner's order (2026-12-21: „jedna řada sedmi log … klidněji a dražší“).
   items: [
-    { name: 'Quante', kind: 'AI e-shopy', href: '/produkty/quantecode', font: 'mono' },
-    { name: 'Qgent', kind: '20 AI agentů', href: '/produkty/qgent', font: 'instrument' },
-    { name: 'Qads', kind: 'AI reklamy', href: '/produkty/qads', font: 'bricolage' },
+    { name: 'Studio', kind: 'AI e-shopy', href: '/studio', font: 'mono' },
+    { name: 'Audit', kind: '20 AI agentů', href: '/audit', font: 'instrument' },
+    { name: 'Ads', kind: 'AI reklamy', href: '/ads', font: 'bricolage' },
     { name: 'El. Sklad', kind: 'Sklad v mobilu', href: '/el-sklad', font: 'shoulders' },
     { name: 'DocThink', kind: 'Kontrola smluv', href: '/docthink', font: 'cormorant' },
     { name: 'BRANKA', kind: 'Fitka a kurty', href: '/produkty/branka', font: 'unbounded' },

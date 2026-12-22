@@ -172,7 +172,7 @@ export function openApiDocument() {
       description: `${PRICE_LINE}\n\nAn agent can open its own account by paying (POST /accounts, x402 / USDC), or a person creates a key at ${QBOX_LINKS.page}. `
         + `MCP server: ${QBOX_LINKS.mcp} (Streamable HTTP, same API key). Terms: ${QBOX_LINKS.terms}`,
       contact: { url: QBOX_LINKS.page },
-      'x-operator': 'AssetraDigital (Quante)',
+      'x-operator': 'AssetraDigital',
     },
     servers: [{ url: QBOX_LINKS.api }],
     security: [{ bearer: [] }],
@@ -187,7 +187,7 @@ export function openApiDocument() {
       '/billing': {
         get: { operationId: 'getBalance', summary: 'Balance, prices, ways to pay.', responses: { 200: { description: 'Balance', content: json('Billing') }, 401: err } },
         post: {
-          operationId: 'topUp', summary: 'Top up: pay the 402 with x402 (?usd=N), or spend Quante credits {"credits": n}.',
+          operationId: 'topUp', summary: 'Top up: pay the 402 with x402 (?usd=N), or spend credits {"credits": n}.',
           parameters: [{ name: 'usd', in: 'query', schema: { type: 'integer', minimum: QBOX_PRICING.minUsd, maximum: QBOX_PRICING.maxUsd } }, xPayment],
           requestBody: { required: false, content: { 'application/json': { schema: { type: 'object', properties: { credits: { type: 'integer', minimum: 1 } } } } } },
           responses: { 200: { description: 'New balance' }, 402: pay, 400: err },
@@ -332,7 +332,7 @@ export function openApiDocument() {
 export function llmsTxt(): string {
   return `# Qbox
 
-> Sandboxes for AI agents. One API call starts an isolated Linux microVM (${QBOX_TEMPLATES.join(', ')}) where your agent runs code, installs packages, reads and writes files and exposes preview URLs. Made by AssetraDigital (Quante).
+> Sandboxes for AI agents. One API call starts an isolated Linux microVM (${QBOX_TEMPLATES.join(', ')}) where your agent runs code, installs packages, reads and writes files and exposes preview URLs. Made by AssetraDigital.
 
 ${PRICE_LINE}
 
@@ -345,7 +345,7 @@ ${PRICE_LINE}
 5. \`DELETE ${QBOX_LINKS.api}/sandboxes/{id}\` when done; unused time returns to the balance.
 
 When the balance runs low, any call answers 402 with what to pay; pay it the same way and the call goes through.
-People can also create a key at ${QBOX_LINKS.page} and pay with Quante credits.
+People can also create a key at ${QBOX_LINKS.page} and pay with credits.
 
 ## Buy from other agents
 

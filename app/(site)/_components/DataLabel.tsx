@@ -4,8 +4,8 @@ import { t, tf } from '@/content/assetra/i18n'
 
 // The data label (content/assetra/data-labels.ts): what a product stores, for how long, how it is
 // erased, who sees it and where it goes. `DataLabelCard` is the pane alone, so any page (a product's
-// own landing too) can place it; `DataLabelSection` is the pane in a numbered website section.
-// Styles: `.dl-*` at the end of packages/ui/styles/hrana.css.
+// own landing too) can place it; `DataLabelSection` is the pane in a section of the website.
+// Styles: `.dl-*` at the end of packages/ui/styles/paper.css.
 
 export function DataLabelCard({ label }: { label: DataLabel }) {
   return (
@@ -29,11 +29,11 @@ export function DataLabelCard({ label }: { label: DataLabel }) {
   )
 }
 
-export function DataLabelSection({ label, num, id = 'data' }: { label: DataLabel; num: string; id?: string }) {
+export function DataLabelSection({ label, id = 'data' }: { label: DataLabel; id?: string }) {
   return (
     <InView className="sec" id={id}>
       <div className="w">
-        <SectionLabel num={num}>{t('Vaše data')}</SectionLabel>
+        <SectionLabel>{t('Vaše data')}</SectionLabel>
         <SectionTitle>{label.title}</SectionTitle>
         <p className="lead dl-lead rv">{label.lead}</p>
         <DataLabelCard label={label} />

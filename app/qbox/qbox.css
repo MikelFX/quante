@@ -73,16 +73,16 @@
 .ad.hr .hq.qb { font-family: var(--sans); }
 .ad.hr .hq.qb .qz-h1 { line-height: 1.02; margin-bottom: 0; }
 .ad.hr .hq.qb .qz-hero { padding-top: clamp(40px, 8vh, 88px); }
-.ad.hr .hq.qb .qb-card.glass { border: 0; box-shadow: var(--gz-shadow); display: grid; }
+.ad.hr .hq.qb .qb-card.glass { border: 0; box-shadow: var(--pp-shadow); display: grid; }
 .ad.hr .hq.qb .qb-eyebrow { border-radius: 0; border: 0; padding: 0; color: var(--fg3); }
 .ad.hr .hq.qb .qb-dot { background: var(--pix, var(--go)); box-shadow: none; }
 .ad.hr .hq.qb .qb-card h2 svg { color: var(--fg); }
-.ad.hr .hq.qb :is(.qb-stats > div, .qb-price > div, .qb-keys li, .qb-new) { border: 0; border-radius: 0; background: var(--gz-chip); box-shadow: var(--gz-chip-in); }
-.ad.hr .hq.qb .qb-new { box-shadow: var(--gz-chip-in), 0 0 0 1px var(--fg); }
-.ad.hr .hq.qb :is(.qb-copy, .qb-icon, .qb-tab) { border: 0; border-radius: 0; background: var(--gz-chip); box-shadow: var(--gz-chip-in); color: var(--fg2); }
-.ad.hr .hq.qb :is(.qb-copy, .qb-icon, .qb-tab):hover { color: var(--fg); box-shadow: var(--gz-chip-in), 0 0 0 1px var(--line2); }
+.ad.hr .hq.qb :is(.qb-stats > div, .qb-price > div, .qb-keys li, .qb-new) { border: 0; border-radius: 0; background: var(--pp-chip); box-shadow: var(--pp-chip-in); }
+.ad.hr .hq.qb .qb-new { box-shadow: var(--pp-chip-in), 0 0 0 1px var(--fg); }
+.ad.hr .hq.qb :is(.qb-copy, .qb-icon, .qb-tab) { border: 0; border-radius: 0; background: var(--pp-chip); box-shadow: var(--pp-chip-in); color: var(--fg2); }
+.ad.hr .hq.qb :is(.qb-copy, .qb-icon, .qb-tab):hover { color: var(--fg); box-shadow: var(--pp-chip-in), 0 0 0 1px var(--line2); }
 .ad.hr .hq.qb .qb-tab[aria-selected="true"] { background: var(--fg); color: var(--bg); box-shadow: none; }
-.ad.hr .hq.qb .qb-code { border-radius: 0; border: 0; background: var(--gz-well); box-shadow: var(--gz-well-in); color: var(--fg2); }
+.ad.hr .hq.qb .qb-code { border-radius: 0; border: 0; background: var(--pp-well); box-shadow: var(--pp-well-in); color: var(--fg2); }
 .ad.hr .hq.qb .qb-card a:not(.q-btn) { color: var(--goText); }
 .ad.hr .hq.qb .qb-ok { color: var(--goText); }
 .ad.hr .hq.qb a.q-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; text-decoration: none; font: 600 14px/1 var(--sans); }

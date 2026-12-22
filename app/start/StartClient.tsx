@@ -5,16 +5,14 @@
 // with that input already filled. Signed out, the answers wait in localStorage while they sign up
 // (/signup → /start?resume=1) and the wizard finishes by itself on the way back.
 
-import { LangMemo } from '../(site)/_components/quante/LangMemo'
+import { LangMemo } from '@/components/cream/LangMemo'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import {
   ArrowLeft, ArrowRight, Bot, Building2, CalendarDays, Check, Clapperboard, Globe, Loader2,
   Megaphone, PenLine, ScanLine, ShoppingBag, Sparkles, Store, UserRound, X,
 } from 'lucide-react'
-import { HranaLight } from '../(site)/_components/HranaLight'
-import { ParticleMode } from '@ad/ui/particles'
-import { QuanteBrand } from '@/components/shell/QuanteBrand'
+import { Brand } from '@/components/shell/Brand'
 import { CREDIT_COSTS } from '@/lib/config'
 import { freeNote, type FreeGoal } from '@/lib/free-credits'
 import { quanteHref } from '@/lib/domains'
@@ -27,8 +25,8 @@ import {
 } from '@/lib/onboarding/model'
 import '@ad/ui/styles/assetra.css'
 import '../qads/qads.css'
-import '@ad/ui/styles/hrana.css'
-import '@ad/ui/styles/hrana-app.css'
+import '@ad/ui/styles/paper.css'
+import '@ad/ui/styles/paper-app.css'
 import './start.css'
 
 export interface StartStore { id: string; name: string }
@@ -188,10 +186,8 @@ export function StartClient({ signedIn, stores, initialPersona, initialGoal, ini
     // „Hrana“ glass, the look of the Quante pages (owner 2026-12-14, CLAUDE.md §13zu): .ad.hr is the studio
     // of light and the glass, .ad-q Quante green, .hq the --q-* tokens in Hrana values (hrana-app.css).
     <div className="ad hr qz-root" lang={locale}>
-    <div className="ad-q hq qnt-public qp-dark qz qo">
+    <div className="hq qnt-public qz qo">
       <LangMemo lang={locale} />
-      <ParticleMode mode="app" />
-      <HranaLight />
 
       <header className="qo-top">
         <button type="button" className="qo-x" onClick={() => void skip()} aria-label={signedIn ? c.skipDashboard : c.close} disabled={!!going}>
@@ -203,7 +199,7 @@ export function StartClient({ signedIn, stores, initialPersona, initialGoal, ini
           ))}
         </ol>
         <Link href={signedIn ? '/dashboard' : quanteHref(`/quante?lang=${locale}`)} className="qo-brand" aria-label="Quante">
-          <QuanteBrand />
+          <Brand />
         </Link>
       </header>
 

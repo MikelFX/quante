@@ -3,7 +3,7 @@
 // (generate route + lib/credits.ts debitUnlessAgency), Qads fair use (lib/qads/fair-use.ts),
 // white-label bulk export (app/api/export/bulk), batch generation (lib/generation/batch.ts),
 // hosting (lib/hosting/gate.ts). A line that is not built yet carries `soon` and is shown as such.
-// The website's Czech copy lives in content/assetra/quante-pricing.ts and reads the same numbers.
+// The website's Czech copy lives in content/assetra/tool-pricing.ts and reads the same numbers.
 import { AGENCY_BATCH_CONCURRENCY, AGENCY_BATCH_SIZE, AGENCY_FAIR_USE } from './config'
 
 const F = AGENCY_FAIR_USE

@@ -1,4 +1,4 @@
-// The whole offer of AssetraDigital + Quante + Qbox as one machine-readable object for AI agents
+// The whole offer of AssetraDigital (services, tools, Sandbox) as one machine-readable object for AI agents
 // (owner 2026-11-05: "agents will be 99 % of the internet — make our web a place every agent
 // remembers"). Pure data, no I/O: /api/agent/v1/catalog, the site MCP server (/api/mcp), llms.txt
 // and the JSON-LD are all built from here, and here only from the code that really charges
@@ -7,13 +7,13 @@
 // Tested in __tests__/agents.test.mjs.
 
 import { buildQgentKnowledge } from '@/content/assetra/qgent'
-import { modules } from '@/content/assetra/modules'
 import { kapsa } from '@/content/assetra/kapsa'
 import { elSklad } from '@/content/assetra/el-sklad'
 import { docThink } from '@/content/assetra/docthink'
 import { company, contact, pricing as webPricing, subscriptionTotal } from '@/content/assetra/site'
-import { moduleCosts } from '@/content/assetra/quante-pricing'
-import { AGENCY_BATCH_SIZE, AGENCY_FAIR_USE, AGENCY_MONTHLY_USD, CREDIT_COSTS, HOSTING_ANNUAL_USD, QSCAN_DAILY_SCANS } from '@/lib/config'
+import { AGENCY_FEATURES, PAGE_META, PRICE_LIST } from '@/content/tools'
+import { TOOLS } from '@/content/home'
+import { AGENCY_BATCH_SIZE, AGENCY_FAIR_USE, AGENCY_ANNUAL_USD, AGENCY_MONTHLY_USD, CREDIT_COSTS, HOSTING_ANNUAL_USD, QSCAN_DAILY_SCANS } from '@/lib/config'
 import { CREDIT_PACKS } from '@/lib/credit-packs'
 import { QADS_GENERATOR_CREDIT_COSTS as QADS } from '@/lib/qads/pricing'
 import { APP_ORIGIN, SITE_ORIGIN } from '@/lib/domains'
@@ -95,7 +95,7 @@ export const PER_CALL_APIS = [
     summary: 'POST { language: python | javascript | shell, code, stdin? }: one snippet in a fresh Qbox sandbox with no network (up to 40 s, 1 vCPU), then the sandbox is gone. Returns stdout, stderr and the exit code. For longer work, files or ports use the Qbox sandboxes API.',
   },
   {
-    tool: 'shops', mcpTool: 'find_products', product: 'Quante', name: 'Product search across agent-ready stores (API)', method: 'GET', params: ['q', 'country', 'currency', 'maxPrice', 'inStock', 'limit'],
+    tool: 'shops', mcpTool: 'find_products', product: 'AssetraDigital', name: 'Product search across agent-ready stores (API)', method: 'GET', params: ['q', 'country', 'currency', 'maxPrice', 'inStock', 'limit'],
     summary: 'GET ?q=<what to buy>&country=CZ&maxPrice=…&inStock=1: products from every store in the registry of agent-ready stores — price, availability, stock and the store\'s own /.well-known/agent-shop.json, where an agent quotes the basket and orders with its person\'s consent. Not charged when nothing is found. The directory of stores is free: GET /api/agent/v1/shops.',
   },
 ] as const satisfies ReadonlyArray<{ tool: keyof typeof AGENT_LINKS & AgentTool; mcpTool: string | null; product: string; name: string; method: 'GET' | 'POST'; params: readonly string[]; summary: string }>
@@ -108,18 +108,15 @@ export function czk(v: string | null): number | null {
 
 const usd = (cents: number) => Math.round(cents) / 100
 
-/** Canonical page URL of a Quante module. */
-export const moduleUrl = (slug: string) => `${APP_ORIGIN}/quante/${slug}`
-
 export function agentCatalog(rt: AgentRuntime = RUNTIME_OFF) {
   const k = buildQgentKnowledge()
   const cheapestPerCredit = Math.min(...CREDIT_PACKS.map((p) => p.priceCents / p.credits))
   return {
     schemaVersion: 1,
     about:
-      'Machine-readable offer of AssetraDigital (AI solutions, websites and e-shops, Czech Republic) and its products '
-      + 'Quante (AI e-commerce builder, quantecode.com), Qbox (sandboxes for AI agents), Kapsa (AI personal-finance coach, in development) El. Sklad (warehouse app with a barcode scanner, set up per warehouse) and DocThink (AI contract check, docthink.app). Built from the code that charges the prices; '
-      + 'free text is Czech, keys are English. A null value means "not published yet, ask" — never guess it.',
+      'Machine-readable offer of AssetraDigital (Czech Republic): stores, websites and AI solutions built to order, and the tools Studio (AI store builder), Ads, Audit, Edit and Sandbox (computers for AI agents, API name Qbox); the tools run on quantecode.com. '
+      + 'Also Kapsa (AI personal-finance coach, in development), El. Sklad (warehouse app with a barcode scanner, set up per warehouse) and DocThink (AI contract check, docthink.app). Built from the code that charges the prices; '
+      + 'keys are English, free text is English for the tools and Czech for the rest. A null value means "not published yet, ask" — never guess it.',
     organization: {
       name: company.name,
       status: 'not registered as a company yet',
@@ -128,7 +125,7 @@ export function agentCatalog(rt: AgentRuntime = RUNTIME_OFF) {
       seat: company.seat,
       registry: company.registry,
       country: 'CZ',
-      websites: { company: SITE_ORIGIN, quante: APP_ORIGIN },
+      websites: { company: SITE_ORIGIN, app: APP_ORIGIN },
     },
     contact: {
       phone: contact.phone,
@@ -137,7 +134,7 @@ export function agentCatalog(rt: AgentRuntime = RUNTIME_OFF) {
       form: `${SITE_ORIGIN}/custom#kontakt`,
       note: k.contact.howToReachUs,
     },
-    languages: { website: 'cs', quantePages: ['cs', 'en', 'de', 'ru'], quanteApp: 'en', api: 'en' },
+    languages: { website: 'en', customWorkPages: ['cs', 'en', 'de', 'ru'], app: 'en', api: 'en' },
     offerings: [
       {
         id: 'ai-solutions',
@@ -221,25 +218,40 @@ export function agentCatalog(rt: AgentRuntime = RUNTIME_OFF) {
         price: { model: 'credits', amount: null, currency: null, note: 'Free to try; further analyses for credits bought in the app. Prices only in the app.' },
         howToBuy: { human: docThink.appUrl, agent: null },
       },
-      ...modules.map((m) => ({
-        id: `quante-${m.slug}`,
+      // the tools people use themselves (content/home.ts TOOLS); Sandbox is the API below
+      ...TOOLS.filter((t) => t.id !== 'sandbox').map((t) => ({
+        id: `assetra-${t.id}`,
         kind: 'software' as const,
-        product: 'Quante',
-        name: m.name,
-        status: m.status === 'live' ? 'available' : 'in-development',
-        summary: m.lead,
-        features: m.features.map((f) => `${f.title}: ${f.text}`),
-        url: moduleUrl(m.slug),
-        markdown: `${moduleUrl(m.slug)}.md`,
-        app: m.status === 'live' && m.app ? APP_ORIGIN + new URL(m.app.href, APP_ORIGIN).pathname : null,
-        price: { model: 'credits', costs: moduleCosts(m.slug) },
-        howToBuy: { human: m.status === 'live' ? `${APP_ORIGIN}/signup` : null, agent: null },
+        product: 'AssetraDigital',
+        name: `Assetra ${t.name}`,
+        status: 'available',
+        summary: PAGE_META[t.page].description,
+        features: [t.text],
+        url: SITE_ORIGIN + t.page,
+        markdown: `${SITE_ORIGIN}${t.page}.md`,
+        app: APP_ORIGIN + new URL(t.href, APP_ORIGIN).pathname,
+        price: { model: 'credits', costs: (PRICE_LIST.find((g) => g.path === t.page)?.rows ?? []).map(([what, price, note]) => `${what}: ${price}${note ? ` (${note})` : ''}`) },
+        howToBuy: { human: `${APP_ORIGIN}/signup`, agent: null },
       })),
+      {
+        id: 'assetra-agency',
+        kind: 'software' as const,
+        product: 'AssetraDigital',
+        name: 'Assetra Agency plan',
+        status: 'available',
+        summary: PAGE_META['/agencies'].description,
+        features: AGENCY_FEATURES.map((f) => `${f.h}: ${f.t}`),
+        url: `${SITE_ORIGIN}/agencies`,
+        markdown: `${SITE_ORIGIN}/agencies.md`,
+        app: `${APP_ORIGIN}/billing`,
+        price: { model: 'subscription', currency: 'USD', perMonth: AGENCY_MONTHLY_USD, perYear: AGENCY_ANNUAL_USD },
+        howToBuy: { human: `${APP_ORIGIN}/billing#agency`, agent: null },
+      },
       {
         id: 'qbox',
         kind: 'api',
         product: 'Qbox',
-        name: 'Qbox: sandboxes for AI agents',
+        name: 'Assetra Sandbox (Qbox): sandboxes for AI agents',
         status: rt.qboxOpen ? 'available' : 'invite-only beta',
         summary: `Isolated Linux microVMs (${QBOX_TEMPLATES.join(', ')}) for running code, installing packages, files and preview URLs. One API call per sandbox.`,
         url: AGENT_LINKS.qbox.page,
@@ -252,7 +264,7 @@ export function agentCatalog(rt: AgentRuntime = RUNTIME_OFF) {
           perOperationUnits: QBOX_PRICING.opVcpuMinutes,
           minimumUnitsPerSandbox: QBOX_PRICING.minBilledMinutes,
           unitsPerUsd: QBOX_PRICING.vcpuMinutesPerUsd,
-          unitsPerQuanteCredit: QBOX_PRICING.vcpuMinutesPerCredit,
+          unitsPerCredit: QBOX_PRICING.vcpuMinutesPerCredit,
           free: false,
         },
         limits: { maxConcurrent: QBOX_PAID.maxConcurrent, maxMinutes: QBOX_PAID.maxTimeoutMs / 60_000, vcpus: [...QBOX_PAID_VCPUS], maxPorts: QBOX_PAID.maxPorts },
@@ -275,7 +287,7 @@ export function agentCatalog(rt: AgentRuntime = RUNTIME_OFF) {
           : 'POST a public store URL; returns brand, products with prices and variants, colours, fonts, navigation, texts, images and socials as JSON.',
         url: tool === 'review' ? AGENT_LINKS.review : AGENT_LINKS.scan,
         markdown: null,
-        price: { model: 'per-call', currency: 'USD', perCall: agentToolUsd(tool), balanceUnits: agentToolUnits(tool), sameAsQuanteCredits: AGENT_TOOL_CREDITS[tool], free: false, refundedWhenItFails: true },
+        price: { model: 'per-call', currency: 'USD', perCall: agentToolUsd(tool), balanceUnits: agentToolUnits(tool), sameAsCredits: AGENT_TOOL_CREDITS[tool], free: false, refundedWhenItFails: true },
         howToBuy: {
           human: null,
           agent: {
@@ -294,7 +306,7 @@ export function agentCatalog(rt: AgentRuntime = RUNTIME_OFF) {
         summary: a.summary,
         url: AGENT_LINKS[a.tool],
         markdown: null,
-        price: { model: 'per-call', currency: 'USD', perCall: agentToolUsd(a.tool), balanceUnits: agentToolUnits(a.tool), sameAsQuanteCredits: null, free: false, chargedOnlyWhenItWorks: true },
+        price: { model: 'per-call', currency: 'USD', perCall: agentToolUsd(a.tool), balanceUnits: agentToolUnits(a.tool), sameAsCredits: null, free: false, chargedOnlyWhenItWorks: true },
         howToBuy: {
           human: null,
           agent: { payPerCall: rt.x402 ? `x402 USDC (${rt.x402.network}), no account: call, get 402, repeat with PAYMENT-SIGNATURE (v2) or X-PAYMENT (v1)` : null, auth: 'or Authorization: Bearer qbx_… (Qbox balance)' },
@@ -302,7 +314,7 @@ export function agentCatalog(rt: AgentRuntime = RUNTIME_OFF) {
         interfaces: { openapi: AGENT_LINKS.openapi, ...(a.mcpTool ? { mcp: { server: AGENT_LINKS.mcp, tool: a.mcpTool } } : {}) },
       })),
     ],
-    quantePricing: {
+    toolPricing: {
       currency: 'USD',
       payment: 'card (Stripe)',
       welcomeCredits: CREDIT_COSTS.welcome_grant,
@@ -326,10 +338,10 @@ export function agentCatalog(rt: AgentRuntime = RUNTIME_OFF) {
       hosting: { perYearUsd: HOSTING_ANNUAL_USD, trialDays: 30 },
       agencyPlan: {
         perMonthUsd: AGENCY_MONTHLY_USD,
-        includes: ['unlimited stores', `batch generation of up to ${AGENCY_BATCH_SIZE} stores`, 'store work and Qads without credits (fair use)', 'export without Quante branding', 'hosting'],
+        includes: ['unlimited stores', `batch generation of up to ${AGENCY_BATCH_SIZE} stores`, 'store work and Ads without credits (fair use)', 'export without our branding', 'hosting'],
         fairUsePerDay: { storeGenerations: AGENCY_FAIR_USE.generationsPerDay, qadsVideoSeconds: AGENCY_FAIR_USE.qadsVideoSecondsPerDay, qadsPhotos: AGENCY_FAIR_USE.qadsPhotosPerDay },
       },
-      textual: k.quante.pricing,
+      textual: k.tools.pricing,
     },
     agentAccess: {
       mcp: { url: AGENT_LINKS.mcp, transport: 'streamable-http', auth: 'none', writes: ['request_quote (inquiry for your person, consent required)'] },

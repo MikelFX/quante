@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import { LINKS } from '@/content/home'
-import { Pill, Star } from './bits'
-import { Ribbon, RibbonInk } from './Ribbon'
+import { Pill, Star } from '@/components/cream/bits'
+import { Ribbon, RibbonInk } from '@/components/cream/Ribbon'
 
 // The hero is drawn on a 2000-wide sheet (home.css: --u = one hundredth of it), so every object, word
 // and ribbon keeps its place whatever the screen. Phones get their own sheet, 780 wide, under the words.

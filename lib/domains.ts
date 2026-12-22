@@ -1,7 +1,9 @@
 // Which host serves what (docs/domain-cutover.md). One deployment answers on both hosts:
-//   - the AssetraDigital website (route group app/(site), Czech) on SITE_ORIGIN,
-//   - the Quante app on APP_ORIGIN — sign-in (Clerk), the Studio's store previews
+//   - the AssetraDigital website on SITE_ORIGIN: the English pages of app/(home) (home, pricing, the
+//     tools, For agencies) and app/(site)/(web) in four languages,
+//   - the app on APP_ORIGIN — sign-in (Clerk), the Studio's store previews
 //     (FRAME_ANCESTORS), the stores' QUANTE_API_URL and every payment webhook are bound to it.
+// The public product pages moved from APP_ORIGIN to SITE_ORIGIN on 2026-12-22 (MOVED_PAGES).
 // next.config.ts sends each host's foreign paths to the other host (301). /api/* answers on both
 // hosts and is never redirected: the website calls /api/leads and /api/qgent/public relatively.
 // Plain data, no imports: next.config.ts and the tests read this file too.
@@ -17,6 +19,13 @@ export const APP_HOST_PATTERN = '(?:www\\.)?quantecode\\.com'
 export const SITE_PATHS = [
   '/',
   '/pricing',
+  // the tools and the Agency plan (app/(home), owner 2026-12-22: everything under this domain)
+  '/studio',
+  '/ads',
+  '/audit',
+  '/edit',
+  '/sandbox',
+  '/agencies',
   // custom AI work: the homepage until 2026-12-22, in four languages
   '/custom',
   '/web-eshop',
@@ -32,33 +41,71 @@ export const SITE_PATHS = [
   '/obchodni-podminky',
   '/ochrana-osobnich-udaju',
   '/vzorova-smlouva',
-  '/design',
-  '/og',
-  '/og/:path*',
 ] as const
 
-/** The website's homepage and pricing (app/(home), owner 2026-12-22): English for everybody, one address, no variants. */
-export const ENGLISH_SITE_PATHS = ['/', '/pricing'] as const
+/** The pages of app/(home) (owner 2026-12-22): English for everybody, one address, no variants. */
+export const ENGLISH_SITE_PATHS = ['/', '/pricing', '/studio', '/ads', '/audit', '/edit', '/sandbox', '/agencies'] as const
 
 /**
  * The website pages shown in the visitor's language (app/(site)/(web)/l/[lang], owner 2026-12-16):
- * every SITE_PATHS page except the English homepage + pricing, the design reference and the share cards.
+ * every SITE_PATHS page except the English ones.
  */
-export const WEB_LANG_PATHS = SITE_PATHS.filter((p) => p !== '/design' && !p.startsWith('/og') && !(ENGLISH_SITE_PATHS as readonly string[]).includes(p))
+export const WEB_LANG_PATHS = SITE_PATHS.filter((p) => !(ENGLISH_SITE_PATHS as readonly string[]).includes(p))
 
 /**
- * Quante's product pages (app/(site)/(quante), Czech, no Clerk) live on the app host: quantecode.com/
- * is the Quante overview (next.config.ts rewrites it to /quante, and /quante there 308s to /), the
- * module pages are quantecode.com/quante/<modul>. assetradigital.agency sends them across
- * (owner 2026-11-04: quantecode.com is the domain of the Quante products only).
+ * Quante's product pages, on the app host until 2026-12-22 (app/(site)/(quante)). Since then the
+ * public web is one: every address of theirs moves for good (301, next.config.ts movedPages) to the
+ * page that tells the same thing on SITE_ORIGIN.
  */
 export const QUANTE_PATHS = ['/quante', '/quante/:path*'] as const
-/**
- * The former English Quante pages (2026-11-07 → 2026-12-16): quantecode.com/en, /en/<modul>,
- * /en/for-agencies. Since 2026-12-16 every page has one address for every language (lib/site-lang.ts);
- * these 301 to the same page with `?lang=en` (next.config.ts), so old links and search results land.
- */
+export const MOVED_PAGES: Readonly<Record<string, string>> = {
+  '/quante': '/',
+  '/quante/generate': '/studio',
+  '/quante/qscan': '/studio#import',
+  '/quante/qads': '/ads',
+  '/quante/qgent': '/audit',
+  '/quante/qdit': '/edit',
+  '/quante/qails': '/',
+  '/quante/pro-agentury': '/agencies',
+}
+/** Sections of the former overview that have a page or a section of their own now. */
+const MOVED_SECTIONS: Readonly<Record<string, string>> = { '#cenik': '/pricing', '#obchody': '/#stores', '#zakladatele': '/studio#founders' }
+
+/** The new address of a former Quante page (its language and other parameters fall away), or null. */
+export function movedTo(path: string): string | null {
+  const m = /^([^?#]*)(?:\?[^#]*)?(#.*)?$/.exec(path)
+  const to = m && MOVED_PAGES[m[1].replace(/(.)\/+$/, '$1')]
+  if (!m || !to) return null
+  return (m[1] === '/quante' && m[2] && MOVED_SECTIONS[m[2]]) || to
+}
+
+/** The former English Quante pages (2026-11-07 → 2026-12-16): /en, /en/<modul>, /en/for-agencies. */
 export const LEGACY_EN_PATHS = ['/en', '/en/:path*'] as const
+
+/**
+ * Every retired public address → its path on the website, one hop from either host (next.config.ts):
+ * the former Quante pages, their English twins, the Markdown of both, the marketing pages from before
+ * the website and the addresses people guess. Exact paths only: /quante/… and /en/… also hold assets,
+ * and nothing here may ever catch /api/*, /.well-known/* or /qbox/mcp.
+ */
+export const OLD_ADDRESSES: Readonly<Record<string, string>> = (() => {
+  const md = (to: string) => (to.startsWith('/#') || to === '/' ? '/index.md' : `${to.replace(/#.*$/, '')}.md`)
+  const out: Record<string, string> = {}
+  for (const [from, to] of Object.entries(MOVED_PAGES)) {
+    const en = from === '/quante/pro-agentury' ? '/en/for-agencies' : from.replace(/^\/quante/, '/en')
+    out[from] = out[en] = to
+    out[`${from}.md`] = out[`${en}.md`] = md(to)
+  }
+  // the products that are tools now, and what is not public any more (2026-12-22)
+  const produkty: Record<string, string> = { quantecode: '/studio', qgent: '/audit', qads: '/ads', qails: '/produkty' }
+  for (const [slug, to] of Object.entries(produkty)) {
+    out[`/produkty/${slug}`] = to
+    out[`/produkty/${slug}.md`] = md(to)
+  }
+  // share cards are files now (public/home); old posts still ask for the drawn ones
+  for (const card of ['/og', '/og/quante', '/og/qgent', '/og/qgent/en']) out[card] = '/home/og.jpg'
+  return { ...out, '/design': '/', '/showcase': '/#stores', '/about': '/', '/contact': '/custom#kontakt', '/agenti': '/agents', '/api': '/agents' }
+})()
 
 /**
  * Plnolet, age verification for e-shops (owner 2026-11-25, lib/plnolet): its page, the merchant
@@ -103,7 +150,7 @@ export function isSitePath(pathname: string): boolean {
   return matches(SITE_PATHS, pathname)
 }
 
-/** True for a Quante product page (QUANTE_PATHS). */
+/** True for a former Quante product page (QUANTE_PATHS). */
 export function isQuantePath(pathname: string): boolean {
   return matches(QUANTE_PATHS, pathname)
 }
@@ -113,7 +160,7 @@ export function isQuantePath(pathname: string): boolean {
  * and Plnolet are Czech, the app (its own English pages) English. Pages that follow the choice
  * (followsLang: the Quante pages) take it from `?lang=` / the cookie (lib/site-lang.ts) — proxy.ts
  * sends their Content-Language, LANG_SCRIPT their <html lang>; for them this answers the default.
- * The website's homepage and pricing are English (ENGLISH_SITE_PATHS).
+ * The website's homepage, pricing and tool pages are English (ENGLISH_SITE_PATHS).
  */
 export function pageLang(pathname: string): 'cs' | 'en' {
   if (matches(ENGLISH_SITE_PATHS, pathname)) return 'en'
@@ -121,18 +168,15 @@ export function pageLang(pathname: string): 'cs' | 'en' {
 }
 
 /**
- * True for a page shown in the visitor's language (EN / CS / DE / RU, lib/site-lang.ts): the Quante
- * pages, quantecode.com/ included (the overview, rewritten from /quante), and the AssetraDigital
- * website pages (WEB_LANG_PATHS) on its own host.
+ * True for a page shown in the visitor's language (EN / CS / DE / RU, lib/site-lang.ts): the
+ * AssetraDigital website pages of app/(site)/(web) (WEB_LANG_PATHS), on its own host.
  */
 export function followsLang(pathname: string, host: 'site' | 'app' | 'shared'): boolean {
-  if (pathname === '/') return host === 'app' // the website's own homepage is English for everybody (app/(home))
-  return isQuantePath(pathname) || (host !== 'app' && matches(WEB_LANG_PATHS, pathname))
+  return host !== 'app' && matches(WEB_LANG_PATHS, pathname)
 }
 
-/** Pages rendered by app/(site) — the website and the Quante product pages. proxy.ts skips Clerk on
- *  these: no session lookup, no handshake. ('/' is the website's home, or on quantecode.com the
- *  Quante overview: both are app/(site) pages.) */
+/** Pages of the website, app/(home) and app/(site). proxy.ts skips Clerk on these: no session lookup,
+ *  no handshake. */
 export function isClerkFreePage(pathname: string): boolean {
   return isSitePath(pathname) || isQuantePath(pathname)
 }
@@ -155,13 +199,11 @@ export function appHref(path: string): string {
 }
 
 /**
- * A link to a Quante product page from anywhere, written as its path in this repo:
- * quanteHref('/quante'), quanteHref('/quante#cenik'), quanteHref('/quante/qgent'). Production builds
- * point at the app host, where /quante is the root; previews and localhost keep the path as it is
- * (there '/' is the website's homepage).
+ * A link to what used to be a Quante page, written as its former path: quanteHref('/quante#cenik') is
+ * the pricing, quanteHref('/quante/qgent') the page of Audit. New code links the new path (siteHref).
  */
 export function quanteHref(path: string): string {
-  return crossHost ? APP_ORIGIN + path.replace(/^\/quante(?=$|[#?])/, '/') : path
+  return siteHref(movedTo(path) ?? '/')
 }
 
 /** Which surface a request host belongs to: the website, the app, or neither (previews, localhost). */

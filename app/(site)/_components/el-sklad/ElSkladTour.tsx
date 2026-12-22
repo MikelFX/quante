@@ -69,7 +69,6 @@ export function ElSkladTour({ steps }: { steps: readonly ElSkladStep[] }) {
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hold(false) }}
     >
       <div className="et-stage">
-        <div className="glow" aria-hidden="true" />
         <div
           className="br-ph et-ph"
           role="img"
@@ -84,14 +83,13 @@ export function ElSkladTour({ steps }: { steps: readonly ElSkladStep[] }) {
         >
           {steps.map((s, i) => (
             <span key={s.src} className="et-scr" data-on={i === at ? 'true' : 'false'} aria-hidden="true">
-              <Image className="br-dk" src={s.dark} alt="" width={780} height={1688} sizes="(max-width: 900px) 62vw, 300px" priority={i === 0} loading={i === 0 ? undefined : 'lazy'} />
-              <Image className="br-lt" src={s.src} alt="" width={780} height={1688} sizes="(max-width: 900px) 62vw, 300px" loading="lazy" />
+              <Image src={s.src} alt="" width={780} height={1688} sizes="(max-width: 900px) 62vw, 300px" priority={i === 0} loading={i === 0 ? undefined : 'lazy'} />
             </span>
           ))}
         </div>
         <div className="et-nav">
           <button type="button" className="et-arr" onClick={() => go(at - 1)} aria-label={t('Předchozí krok')}>‹</button>
-          <span className="et-count" aria-live="polite">{String(at + 1).padStart(2, '0')} / {String(steps.length).padStart(2, '0')}</span>
+          <span className="et-count" aria-live="polite">{at + 1} / {steps.length}</span>
           <button type="button" className="et-arr" onClick={() => go(at + 1)} aria-label={t('Další krok')}>›</button>
         </div>
       </div>
@@ -99,7 +97,6 @@ export function ElSkladTour({ steps }: { steps: readonly ElSkladStep[] }) {
         {steps.map((s, i) => (
           <li key={s.src} data-on={i === at ? 'true' : 'false'}>
             <button type="button" onClick={() => go(i)} aria-current={i === at ? 'step' : undefined}>
-              <b>{String(i + 1).padStart(2, '0')}</b>
               <span className="et-t">{s.title}</span>
               <span className="et-x">{s.text}</span>
               {i === at && playing && <i className="et-bar" key={at} aria-hidden="true" />}

@@ -248,9 +248,9 @@
 .ad.hr .hq .ad-app-head {
   border-bottom: 0;
   background:
-    linear-gradient(90deg, var(--gz-lo), var(--gz-rim) 50%, var(--gz-hi) 92%, var(--gz-rim)) left bottom / 100% 1px no-repeat,
-    linear-gradient(180deg, var(--gz-top), transparent 60%),
-    linear-gradient(var(--gz-bar), var(--gz-bar));
+    linear-gradient(90deg, var(--pp-lo), var(--pp-rim) 50%, var(--pp-hi) 92%, var(--pp-rim)) left bottom / 100% 1px no-repeat,
+    linear-gradient(180deg, var(--pp-top), transparent 60%),
+    linear-gradient(var(--pp-bar), var(--pp-bar));
   -webkit-backdrop-filter: blur(14px) saturate(150%);
   backdrop-filter: blur(14px) saturate(150%);
 }
@@ -258,30 +258,30 @@
 .ad.hr .hq .ad-app-side {
   border-right: 0;
   background:
-    linear-gradient(180deg, var(--gz-rim), var(--gz-lo)) right top / 1px 100% no-repeat,
-    linear-gradient(180deg, var(--gz-top), transparent 40%),
-    var(--gz-tint),
-    linear-gradient(var(--gz-smoke), var(--gz-smoke));
-  -webkit-backdrop-filter: var(--gz-blur);
-  backdrop-filter: var(--gz-blur);
+    linear-gradient(180deg, var(--pp-rim), var(--pp-lo)) right top / 1px 100% no-repeat,
+    linear-gradient(180deg, var(--pp-top), transparent 40%),
+    var(--pp-tint),
+    linear-gradient(var(--pp-smoke), var(--pp-smoke));
+  -webkit-backdrop-filter: var(--pp-blur);
+  backdrop-filter: var(--pp-blur);
 }
 .ad.hr .hq .ad-app-link {
   position: relative; display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 8px 12px;
   font-size: 13px; font-weight: 400; color: var(--fg3); text-decoration: none; transition: color .12s, background .12s;
 }
 .ad.hr .hq .ad-app-link:hover { color: var(--fg); background: var(--bg2); }
-.ad.hr .hq .ad-app-link[aria-current="page"] { color: var(--fg); font-weight: 600; background: var(--gz-chip); box-shadow: var(--gz-chip-in); }
+.ad.hr .hq .ad-app-link[aria-current="page"] { color: var(--fg); font-weight: 600; background: var(--pp-chip); box-shadow: var(--pp-chip-in); }
 .ad.hr .hq .ad-app-link[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: 50%; width: 3px; height: 16px; transform: translateY(-50%); background: var(--fg); }
 .ad.hr .hq .ad-app-badge {
   margin-left: auto; padding: 3px 6px; font: 650 9.5px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase;
-  color: var(--fg2); background: var(--gz-chip); box-shadow: var(--gz-chip-in);
+  color: var(--fg2); background: var(--pp-chip); box-shadow: var(--pp-chip-in);
 }
 /* the phone's tab bar: dense glass, a lighter live blur (it stays put while the page scrolls under it) */
 .ad.hr .hq .ad-app-tabs {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; height: 4rem; padding-bottom: env(safe-area-inset-bottom);
   background:
-    linear-gradient(90deg, var(--gz-lo), var(--gz-rim) 50%, var(--gz-hi) 92%, var(--gz-rim)) left top / 100% 1px no-repeat,
-    linear-gradient(color-mix(in srgb, var(--gz-page) 90%, transparent), color-mix(in srgb, var(--gz-page) 90%, transparent));
+    linear-gradient(90deg, var(--pp-lo), var(--pp-rim) 50%, var(--pp-hi) 92%, var(--pp-rim)) left top / 100% 1px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--pp-page) 90%, transparent), color-mix(in srgb, var(--pp-page) 90%, transparent));
   -webkit-backdrop-filter: blur(14px) saturate(150%);
   backdrop-filter: blur(14px) saturate(150%);
 }
@@ -298,9 +298,9 @@
 .ad.hr .hq .q-h1 { font-size: clamp(34px, 4.4vw, 54px); line-height: 1.02; margin-bottom: 8px; }
 .ad.hr .hq .q-btn { min-height: 42px; }
 @media (pointer: coarse) { .ad.hr .hq .gd-select select { padding: 0 28px 0 12px; } }
-.ad.hr .hq .q-card.glass { box-shadow: var(--gz-shadow); }
+.ad.hr .hq .q-card.glass { box-shadow: var(--pp-shadow); }
 /* dialogs float over everything: opaque glass, words never show through */
-.ad.hr .hq .gd-dialog.glass { --gz-smoke: var(--gz-opaque); }
+.ad.hr .hq .gd-dialog.glass { --pp-smoke: var(--pp-opaque); }
 /* Hrana has square pixels, not pills: every corner of the app's pages is square (inline ones too),
    except what is round on purpose (avatars, spinners: 50 %) */
 .ad.hr .hq .ad-app-main :is(button, a, input, select, textarea, [class*="gd-"], [class*="q-"]) { border-radius: 0; }

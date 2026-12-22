@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import { Faq } from '../_components/Faq'
-import { Footer } from '../_components/Footer'
-import { Nav } from '../_components/Nav'
+import { Footer } from '@/components/cream/Footer'
+import { Nav } from '@/components/cream/Nav'
 import { Pricing } from '../_components/Pricing'
-import { Talk } from '../_components/Talk'
+import { Talk } from '@/components/cream/Talk'
 import { homeMetadata } from '../metadata'
 
 export const metadata: Metadata = homeMetadata({

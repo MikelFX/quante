@@ -8,15 +8,13 @@ import { QboxAgentNumbers } from './QboxAgentNumbers'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useUser } from '@clerk/nextjs'
 import { Check, KeyRound, Loader2, Trash2, Wallet } from 'lucide-react'
-import { QuanteTopNav } from '@/components/public/QuanteTopNav'
+import { CreamFooter, CreamNav } from '@/components/cream/Frame'
 import type { QuanteLang } from '@/lib/quante-lang'
-import { SiteFooter } from '@/components/SiteFooter'
-import { HranaLight } from '../(site)/_components/HranaLight'
 import { CodeTabs, CopyBtn, Pricing, Services } from './QboxDocs'
 import '@ad/ui/styles/assetra.css'
 import '../qads/qads.css'
-import '@ad/ui/styles/hrana.css'
-import '@ad/ui/styles/hrana-app.css'
+import '@ad/ui/styles/paper.css'
+import '@ad/ui/styles/paper-app.css'
 import './qbox.css'
 
 interface Key { id: string; name: string; prefix: string; created_at: string; last_used_at: string | null }
@@ -103,10 +101,8 @@ export function QboxClient({ open, locale }: { open: boolean; locale: QuanteLang
 
   return (
     <div className="ad hr qz-root">
-    <div className="ad-q hq qnt-public qp-dark qz qb" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      {/* „Hrana“ glass like the Quante pages (CLAUDE.md §13zu) */}
-      <HranaLight />
-      <QuanteTopNav locale={locale} />
+    <div className="hq qnt-public qz qb" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <CreamNav lang={locale} />
 
       <main style={{ flex: 1, padding: '0 1.25rem', width: '100%' }}>
         <header className="qz-hero">
@@ -236,7 +232,7 @@ export function QboxClient({ open, locale }: { open: boolean; locale: QuanteLang
         </section>
       </main>
 
-      <SiteFooter />
+      <CreamFooter lang={locale} brief />
     </div>
     </div>
   )

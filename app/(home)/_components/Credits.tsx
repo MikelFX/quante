@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import { COST, LINKS } from '@/content/home'
-import { Pill } from './bits'
-import { BagLead, RibbonSheet } from './Ribbon'
+import { Pill } from '@/components/cream/bits'
+import { BagLead, RibbonSheet } from '@/components/cream/Ribbon'
 import { Section } from './Section'
 
 const ROWS = [

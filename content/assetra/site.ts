@@ -5,8 +5,6 @@
 // from it. Anything we do not know yet is `null` and renders as a visible [placeholder] —
 // never invent company data, prices, contacts or promises.
 
-import { quanteHref } from '@/lib/domains'
-
 export const company = {
   // Owner 2026-11-08: no company (s.r.o.) or trade licence yet — the name only, no legal form,
   // IČO / DIČ / registry stay null and are not shown until the business is registered.
@@ -22,16 +20,6 @@ export const contact = {
   email: 'info@assetradigital.agency' as string | null,
   responseTime: '24 hodin' as string | null, // „Ozveme se do 24 hodin“ (owner 2026-12-16)
 }
-
-/** Homepage (AI) sections by id; Web & Eshop and Quante have their own pages. */
-export const nav: { id?: string; href?: string; label: string; num: string }[] = [
-  { id: 'sluzby', label: 'Služby', num: '01' },
-  { id: 'ceny', label: 'Ceny', num: '02' },
-  { id: 'pro-koho', label: 'Pro koho', num: '03' },
-  { href: '/web-eshop', label: 'Web & Eshop', num: '07' },
-  // Owner 2026-12-14: the page for AI agents must be in the menu so everyone finds it.
-  { href: '/agents', label: 'Pro AI agenty', num: '08' },
-]
 
 export const cta = { label: 'Domluvit konzultaci', target: 'kontakt' } as const
 
@@ -50,7 +38,7 @@ export const hero = {
   tapeWords: ['Web', 'E-shop', 'Správa', '0 Kč předem', 'Vlastní kód'],
 }
 
-/** The two ways in: we build it for you, or you build it yourself in Quante. */
+/** The two ways in: we build it for you, or you build it yourself with our tools. */
 export const paths = [
   {
     kicker: 'Uděláme to za vás',
@@ -60,9 +48,9 @@ export const paths = [
   },
   {
     kicker: 'Udělejte si to sami',
-    title: 'Quante',
-    text: 'Celý e-shop na jednom místě: vygenerovat, upravit, propagovat a spravovat.',
-    cta: { label: 'Prohlédnout Quante', href: quanteHref('/quante') },
+    title: 'Naše nástroje',
+    text: 'Celý e-shop na jednom místě: postavit, upravit, propagovat a spravovat.',
+    cta: { label: 'Prohlédnout nástroje', href: '#nastroje' },
   },
 ] as const
 
