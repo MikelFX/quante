@@ -41,7 +41,7 @@ import { QadsHeroPhoto, QadsHeroSub, QadsHowItWorks, QadsModelStrip } from './Qa
 import { QadsTiktoker } from './QadsTiktoker'
 import { QadsPlan } from './QadsPlan'
 import { traitsFromParam, traitsToParam, type CharacterTraits } from '@/lib/qads/tiktoker'
-import { adDraft, characterDraft, type PlanAd, type PlanInput } from '@/lib/qads/plan/model'
+import { adDraft, characterDraft, type PlanAd, type PlanConcept, type PlanInput } from '@/lib/qads/plan/model'
 import type { MusicBed, VoiceLanguage } from '@/lib/qads/voice/model'
 import { useQadsVoices, VoiceOptions } from './QadsVoice'
 import { HistoryPanel, ResultsPanel, ResultsPending, type Format, type GenerationDetail, type GenerationSummary, type Language } from './QadsResults'
@@ -83,6 +83,8 @@ interface FormState {
   music: MusicBed
   /** With a voice: captions that follow it + the ad's call to action at the end (free). */
   captions: boolean
+  /** Opened from a Plan concept: the ad is linked to it so Plan can measure it (lib/qads/plan/results). */
+  planConcept?: PlanConcept | null
 }
 
 interface StoreProduct { id: string; name: string; description: string; images: string[] }
@@ -272,9 +274,9 @@ export function QadsGeneratorClient({ locale = 'en', navLang = locale }: { local
 
   // "Make this ad": the Ad composer, prefilled; the store's own product photo is attached when it
   // has one in Quante storage (anything else — e.g. a stock photo URL — is left for the owner).
-  const makeAdFromPlan = (ad: PlanAd, projectId: string, language: PlanInput['language']) => {
+  const makeAdFromPlan = (ad: PlanAd, projectId: string, language: PlanInput['language'], concept: PlanConcept | null) => {
     const product = planProduct(projectId, ad.product)
-    setForm({ ...DEFAULT_FORM, ...adDraft(ad, projectId, language, product?.description ?? '') } as FormState)
+    setForm({ ...DEFAULT_FORM, ...adDraft(ad, projectId, language, product?.description ?? '', concept) } as FormState)
     setSubmitError(null)
     switchMode('ads')
     requestAnimationFrame(() => boxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
@@ -296,9 +298,9 @@ export function QadsGeneratorClient({ locale = 'en', navLang = locale }: { local
 
   // "Create a creator" / "Make with a creator": Character with the persona's traits; a concept
   // also hands over the product and the line to say.
-  const makeCharacterFromPlan = (traits: CharacterTraits, ad: PlanAd | null, projectId: string) => {
+  const makeCharacterFromPlan = (traits: CharacterTraits, ad: PlanAd | null, projectId: string, concept: PlanConcept | null) => {
     try {
-      if (ad) sessionStorage.setItem(TIKTOKER_DRAFT_KEY, JSON.stringify(characterDraft(ad, planProduct(projectId, ad.product)?.description ?? '')))
+      if (ad) sessionStorage.setItem(TIKTOKER_DRAFT_KEY, JSON.stringify(characterDraft(ad, planProduct(projectId, ad.product)?.description ?? '', concept)))
     } catch {}
     setInitialTraits(Object.keys(traits).length ? traits : null)
     setTiktokerNonce(n => n + 1)
@@ -517,6 +519,7 @@ export function QadsGeneratorClient({ locale = 'en', navLang = locale }: { local
           videoQuality: form.videoQuality,
           language: form.language,
           voice: voiceOn ? { voiceId, music: form.music, captions: form.captions } : null,
+          planConcept: form.planConcept ?? null,
           shareCommunity,
         }),
       })
@@ -532,6 +535,8 @@ export function QadsGeneratorClient({ locale = 'en', navLang = locale }: { local
       setActiveGenerationId(data.generationId as string)
       setDetail(null)
       setBalance(b => (b === null ? b : Math.max(0, b - cost.totalCredits)))
+      // One ad per concept hand-off: a later Generate from the same form is the owner's own ad.
+      if (form.planConcept) setForm(prev => ({ ...prev, planConcept: null }))
       requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Something went wrong.')
