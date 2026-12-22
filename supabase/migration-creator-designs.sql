@@ -53,6 +53,11 @@ values ('creator-kits', 'creator-kits', false, 31457280,
         array['image/png','image/jpeg','image/webp','image/gif','image/apng','video/webm','video/mp4','video/quicktime','font/ttf','font/otf'])
 on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
+-- An own font put on a shop from the Studio: the shop's pages load it from here, so it is public.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('store-fonts', 'store-fonts', true, 5242880, array['font/ttf','font/otf'])
+on conflict (id) do update set public = true, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
 -- ─── Finished pieces are not kept ────────────────────────────────────────────────────────────────
 -- Videos and photos are deleted a day after they are finished (lib/creator/keep.ts); this marks when.
 alter table public.creator_jobs add column if not exists files_deleted_at timestamptz;

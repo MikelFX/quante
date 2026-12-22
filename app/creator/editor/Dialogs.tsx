@@ -23,7 +23,7 @@ function Choice<T extends string>({ name, value, options, onChange }: { name: st
   return <div className="ce-choice" role="radiogroup" aria-label={name}>{options.map((o) => <label key={o.id} data-off={o.off || undefined}><input type="radio" name={name} checked={value === o.id} disabled={o.off} onChange={() => onChange(o.id)} /><span><b>{o.words[0]}</b><small>{o.words[1]}{o.more && ` ${o.more}`}</small></span></label>)}</div>
 }
 
-interface Common { e: EditorCopy; d: DesignCopy; lang: 'cs' | 'en'; kit: DesignKit; view: 'reel' | 'post'; /** The second the picture stands at. */ at: number; sel: string[]; name: string; signedIn: boolean; loginUrl: string; onClose: () => void }
+interface Common { e: EditorCopy; d: DesignCopy; lang: 'cs' | 'en'; kit: DesignKit; view: 'reel' | 'post'; /** The second the picture stands at. */ at: number; sel: string[]; name: string; /** The style in the owner's own words. */ style: string; signedIn: boolean; loginUrl: string; onClose: () => void }
 type FileKind = 'jpg' | 'png' | 'pick' | 'mp4'
 
 export function ExportDialog({ e, d, lang, kit, view, at, sel, name, signedIn, loginUrl, onClose }: Common) {
@@ -56,20 +56,23 @@ export function ExportDialog({ e, d, lang, kit, view, at, sel, name, signedIn, l
 }
 
 type ShopKind = 'pick' | 'all' | 'look' | 'ai'
-export function ShopDialog({ e, d, lang, kit, view, at, sel, name, signedIn, loginUrl, onClose }: Common) {
+type Place = 'top' | 'bottom' | 'photos'
+export function ShopDialog({ e, d, lang, kit, view, at, sel, name, style, signedIn, loginUrl, onClose }: Common) {
   const [shops, setShops] = useState<{ id: string; name: string }[] | null>(null)
   const [price, setPrice] = useState<number | null>(null)
   const [shop, setShop] = useState('')
   const [kind, setKind] = useState<ShopKind>(sel.length ? 'pick' : 'all')
+  const [place, setPlace] = useState<Place>('top')
   const [state, setState] = useState<{ busy?: boolean; error?: string; done?: { text: string; url: string } }>({})
+  const picture = kind === 'pick' || kind === 'all'
   useEffect(() => {
     if (!signedIn) return
     api<{ shops: { id: string; name: string }[]; restyle: number }>('/api/creator/shop').then((r) => { const l = r.ok ? r.data.shops : []; setShops(l); setShop(l[0]?.id ?? ''); if (r.ok) setPrice(r.data.restyle) })
   }, [signedIn])
   async function go() {
     setState({ busy: true })
-    const r = await api<{ url: string }>('/api/creator/shop', 'POST', { shop, kind, kit, view, at, lang, ids: kind === 'pick' ? sel : [], name: name.trim() || e.namePh })
-    setState(r.ok ? { done: { text: kind === 'pick' || kind === 'all' ? e.sPicDone : e.sLookDone, url: r.data.url } } : { error: errorText(d, r.code) })
+    const r = await api<{ url: string; said: string | null }>('/api/creator/shop', 'POST', { shop, kind, place, kit, view, at, lang, ids: kind === 'pick' ? sel : [], name: name.trim() || e.namePh, style })
+    setState(r.ok ? { done: { text: !picture ? [r.data.said, e.sLookDone].filter(Boolean).join(' ') : place === 'photos' ? e.sPicDone : e.sHomeDone, url: r.data.url } } : { error: errorText(d, r.code) })
   }
   return (
     <Dialog title={e.sTitle} onClose={onClose}>
@@ -79,7 +82,10 @@ export function ShopDialog({ e, d, lang, kit, view, at, sel, name, signedIn, log
       ) : <>
         <label className="ce-lab">{e.sPick}<select className="cr-field" value={shop} disabled={!shops} onChange={(ev) => setShop(ev.target.value)}>{shops?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
         <Choice name={e.sTitle} value={kind} onChange={setKind} options={(['pick', 'all', 'look', 'ai'] as const).map((id) => ({ id, words: e.sKinds[id], off: id === 'pick' && !sel.length, more: id === 'ai' && price ? e.aiPrice.replace('{c}', creditsIn(e, price)) : undefined }))} />
+        {picture && <p className="ce-lab">{e.sWhere}</p>}
+        {picture && <Choice name={e.sWhere} value={place} onChange={setPlace} options={(['top', 'bottom', 'photos'] as const).map((id) => ({ id, words: e.sPlaces[id] }))} />}
         <button type="button" className="cm-pill" disabled={state.busy || !shop} onClick={go}>{state.busy ? e.sWorking : e.sGo}</button>
+        {state.busy && kind === 'ai' && <p className="ce-note" role="status">{e.sWorkingAi}</p>}
       </>}
       {state.error && <p className="cr-error" role="alert">{state.error}</p>}
     </Dialog>
