@@ -18,13 +18,8 @@ export function QadsHeroPhoto({ locale = 'en' }: { locale?: 'cs' | 'en' }) {
     <div className="qh-photo">
       {/* eslint-disable-next-line @next/next/no-img-element -- a fixed, already-sized hero image */}
       <img src="/qads/home/hero-character.webp" alt="" width={1080} height={1920} fetchPriority="high" decoding="async" />
-      {/* what she is: a frame of a Character ad made with Qads — said plainly, never a stock photo */}
-      <p className="qh-cap">
-        <span className="qh-cap-px" aria-hidden="true" />
-        <b>Character</b>
-        <span>{locale === 'cs' ? 'Záběr z reklamy vytvořené v Qads' : 'A frame of an ad made with Qads'}</span>
-        <small>9:16</small>
-      </p>
+      {/* what she is: a frame of a Character ad made with this tool — said plainly, never a stock photo */}
+      <p className="qh-cap">{locale === 'cs' ? 'Záběr z reklamy, kterou vytvořil tenhle nástroj' : 'A frame of an ad this tool made'}</p>
     </div>
   )
 }
@@ -49,22 +44,21 @@ export function QadsHowItWorks({ locale = 'en' }: { locale?: 'cs' | 'en' }) {
         { t: 'A finished ad', p: 'Voice, music and captions. MP4 in 9:16, 4:5, 1:1 and 16:9.' },
       ]
   return (
-    <section className="qh-how" aria-labelledby="qh-how-h">
+    <section className="sec qh-how" aria-labelledby="qh-how-h"><div className="w">
       <div className="qh-sec-head">
-        <p className="lbl"><b>01</b>{cs ? 'Jak to funguje' : 'How it works'}</p>
+        <p className="lbl">{cs ? 'Jak to funguje' : 'How it works'}</p>
         <h2 id="qh-how-h" className="qh-sec-h">{cs ? <>Od fotky k reklamě <em>ve čtyřech krocích.</em></> : <>From a photo to an ad <em>in four steps.</em></>}</h2>
       </div>
       <ol className="qh-steps">
         {steps.map((s, i) => (
-          <li key={s.t} className="qh-step glass">
+          <li key={s.t} className="qh-step">
             <div className="qh-step-pic" aria-hidden="true">{STEP_PIC[i](cs)}</div>
-            <span className="qh-step-n">{String(i + 1).padStart(2, '0')}</span>
             <h3>{s.t}</h3>
             <p>{s.p}</p>
           </li>
         ))}
       </ol>
-    </section>
+    </div></section>
   )
 }
 
@@ -100,7 +94,7 @@ const STEP_PIC: ((cs: boolean) => ReactNode)[] = [
         <span><Music2 />{cs ? 'Hudba' : 'Music'}</span>
         <span><Captions />{cs ? 'Titulky' : 'Captions'}</span>
       </span>
-      <span className="qp-mp4">MP4 · 9:16 · 4:5 · 1:1 · 16:9</span>
+      <span className="qp-mp4">{cs ? 'MP4 v 9:16, 4:5, 1:1 a 16:9' : 'MP4 in 9:16, 4:5, 1:1 and 16:9'}</span>
     </div>
   ),
 ]
@@ -149,8 +143,8 @@ export function QadsModelStrip({ locale = 'en' }: { locale?: 'cs' | 'en' }) {
   )
   return (
     <div className="qh-models-wrap">
-      <p className="qh-models-h"><span>{locale === 'cs' ? 'Modely v Qads' : 'Models in Qads'}</span></p>
-      <div ref={ref} className="qh-models" data-still={onScreen ? undefined : ''} role="region" aria-label={locale === 'cs' ? 'Modely, se kterými Qads pracuje' : 'Models Qads uses'}>
+      <p className="qh-models-h"><span>{locale === 'cs' ? 'Modely, které to vyrábějí' : 'The models behind it'}</span></p>
+      <div ref={ref} className="qh-models" data-still={onScreen ? undefined : ''} role="region" aria-label={locale === 'cs' ? 'Modely, které nástroj používá' : 'Models the tool uses'}>
         <div className="qh-models-track">{row(0)}{row(1)}</div>
       </div>
     </div>

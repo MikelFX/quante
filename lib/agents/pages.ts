@@ -3,16 +3,17 @@
 // The proxy serves it for `Accept: text/markdown` and for "<path>.md"; /api/agent/v1/page and the
 // site MCP server read it too. Tested in __tests__/agents.test.mjs.
 
-import { AGENCY_PAGE, modules, quanteFlow } from '@/content/assetra/modules'
-import { agencyFeatures, quanteOffers, quantePricing } from '@/content/assetra/quante-pricing'
 import { buildQgentKnowledge } from '@/content/assetra/qgent'
 import { APP_ORIGIN, SITE_ORIGIN, hostKind } from '@/lib/domains'
 import { AGENCY, COST, FAQ, PACKS, PLANS, TOOLS, cr } from '@/content/home'
-import { AGENT_MODULE_SLUGS as MODULE_SLUGS, AGENT_PRODUCT_SLUGS, agentPageId } from './page-ids'
+import { AGENCY_FEATURES, IN_THE_STORE, LOOKS, N, PAGE_META, PLAN_STEPS, PRICE_LIST, QUESTIONS, thousands, type ToolPath } from '@/content/tools'
+import { AGENT_TILES } from '@/lib/qgent/swarm/tiles'
+import { AGENT_PRODUCT_SLUGS, AGENT_TOOL_IDS, agentPageId } from './page-ids'
 import { productBySlug, products, productsIndex } from '@/content/assetra/products'
+import { assetraTools } from '@/content/assetra/tools'
 import { elSkladStudy } from '@/content/assetra/el-sklad-studie'
 import type { CaseStudy } from '@/content/assetra/case-studies'
-import { AGENT_LINKS, agentCatalog, moduleUrl, RUNTIME_OFF, type AgentRuntime } from './catalog'
+import { AGENT_LINKS, RUNTIME_OFF, type AgentRuntime } from './catalog'
 import { agentToolUsd } from './paid-price'
 import { AGENT_SHOPS_PAGE, agentShopsMarkdown } from '@/lib/agent-shops/spec'
 
@@ -56,7 +57,8 @@ function homePage(): AgentPage {
 
 ## The tools
 
-${TOOLS.map((t) => `- **${t.name}** (${t.line}): ${t.text}`).join('\n')}
+${TOOLS.map((t) => `- [${t.name}](${SITE_ORIGIN}${t.page}.md) (${t.line}): ${t.text}`).join('\n')}
+- [For agencies](${SITE_ORIGIN}/agencies.md): ${PAGE_META['/agencies'].description}
 
 ## Done for you
 
@@ -93,6 +95,10 @@ ${plansMd()}
 
 ${creditsMd()}
 
+## Every credit price
+
+${PRICE_LIST.map((g) => `### ${g.tool}\n\n${priceRows(g)}`).join('\n\n')}
+
 To order, use the \`request_quote\` tool at ${SITE_ORIGIN}/api/mcp or the form at ${SITE_ORIGIN}/custom?lang=en#kontakt.
 `
   return { id: 'pricing', title: 'AssetraDigital pricing', url: `${SITE_ORIGIN}/pricing`, md: `${SITE_ORIGIN}/pricing.md`, markdown: md }
@@ -118,10 +124,6 @@ ${list(k.ai.forWhom)}
 
 ${list(k.ai.commonIdeas)}
 
-## Naše vlastní AI produkty
-
-${list(k.ai.ownProducts)}
-
 ## Jak spolupráce probíhá
 
 ${k.ai.process.map((s) => `${s.step}. **${s.title}**: ${s.text}`).join('\n')}
@@ -131,6 +133,12 @@ ${k.ai.process.map((s) => `${s.step}. **${s.title}**: ${s.text}`).join('\n')}
 ${k.ai.pricing.map((p) => `### ${p.package}: ${p.priceFrom}\n\n${p.what} Prototyp ${p.prototype}.\n\n${list(p.includes)}`).join('\n\n')}
 
 ${k.ai.note}
+
+## ${assetraTools.title}
+
+${assetraTools.sub}
+
+${assetraTools.items.map((t) => `- [${t.name}](${SITE_ORIGIN}${t.href}.md) (${t.kind}): ${t.text}`).join('\n')}
 
 ## Kontakt
 
@@ -143,7 +151,7 @@ ${k.contact.howToReachUs} Formulář: ${SITE_ORIGIN}/custom#kontakt. Telefon: ${
 - [El. Sklad: skladový systém se čtečkou čárových kódů](${SITE_ORIGIN}/el-sklad.md)
 - [DocThink: AI kontrola smluv](${SITE_ORIGIN}/docthink.md)
 - [Naše produkty](${SITE_ORIGIN}/produkty.md)
-- [Quante: e-shop s AI, který si uděláte sami](${APP_ORIGIN}/index.md)
+- [Ceník (anglicky)](${SITE_ORIGIN}/pricing.md)
 - [Pro AI agenty](${SITE_ORIGIN}/agents.md)
 ${footer(rt)}`
   return { id: 'ai', title: 'AssetraDigital: AI řešení a software na míru', url: `${SITE_ORIGIN}/custom`, md: `${SITE_ORIGIN}/custom.md`, markdown: md }
@@ -320,110 +328,66 @@ ${footer(rt)}`
   return { id: `produkt:${slug}`, title, url: `${SITE_ORIGIN}${p.path}`, md: `${SITE_ORIGIN}${p.path}.md`, markdown: md }
 }
 
-function quantePage(rt: AgentRuntime): AgentPage {
-  const k = buildQgentKnowledge()
-  const c = agentCatalog(rt).quantePricing
-  const md = `# Quante
-
-> ${k.quante.what} ${k.quante.relation} ${k.quante.language}
-
-Quante je produkt AssetraDigital Aplikace: ${APP_ORIGIN}/dashboard · Začít: ${APP_ORIGIN}/start
-
-## Moduly
-
-${modules.map((m) => `- [${m.name}](${moduleUrl(m.slug)}.md)${m.status === 'dev' ? ' (ve vývoji)' : ''}: ${m.short}`).join('\n')}
-
-## Jak moduly navazují
-
-${quanteFlow.map((f, i) => `${i + 1}. **${f.title}**: ${f.text}`).join('\n')}
-
-## Ceník (USD, karta přes Stripe)
-
-Na začátek ${c.welcomeCredits} kreditů zdarma.
-
-${c.creditPacks.map((p) => `- ${p.credits} kreditů za ${p.priceUsd} USD (${p.perCreditUsd} USD za kredit)`).join('\n')}
-
-${list(k.quante.pricing.costs)}
-
-- Hosting: ${k.quante.pricing.hosting}
-- Agency: ${k.quante.pricing.agency} Podrobně: ${APP_ORIGIN}${AGENCY_PAGE}.md
-${footer(rt)}`
-  return { id: 'quante', title: 'Quante', url: `${APP_ORIGIN}/`, md: `${APP_ORIGIN}/index.md`, markdown: md }
+const LEAD: Readonly<Record<ToolPath, string>> = { '/studio': 'What comes in a store', '/ads': 'What it makes', '/audit': 'The twenty agents', '/edit': 'What you can do', '/sandbox': 'How an agent connects', '/agencies': 'What is included' }
+/** What each tool page lists, from the same data its HTML draws. */
+const included = (path: ToolPath): string[] => {
+  switch (path) {
+    case '/studio': return [...IN_THE_STORE]
+    case '/ads': return [...LOOKS.filter((l) => l.img).map((l) => `Look: ${l.name}. ${l.text}`), 'A voice-over with captions that follow it, and a call to action at the end', 'A presenter of your own who talks about the product', ...PLAN_STEPS.map((s) => `30-day plan, ${s.h.toLowerCase()}: ${s.t}`)]
+    case '/audit': return AGENT_TILES.map((a) => `${a.name}: ${a.role.en}`)
+    case '/edit': return ['Change words, photos, colors, sizes and spacing by clicking on them, free', `Point at a spot and say what is wrong; the AI fixes it in the code (${cr(N.askEdit)})`, 'Set the phone and the computer view apart', 'Go back to any earlier version', 'The cart, the checkout and the legal pages stay locked']
+    case '/sandbox': return [`Claude (custom connector, sign in, no key): ${APP_ORIGIN}/qbox/mcp`, `Any MCP client: ${AGENT_LINKS.qbox.mcp}`, `REST: ${AGENT_LINKS.qbox.api}/sandboxes`, `Instructions written for agents: ${AGENT_LINKS.qbox.llms}`]
+    case '/agencies': return AGENCY_FEATURES.map((f) => `${f.h}: ${f.t}`)
+  }
 }
+const priceRows = (g: (typeof PRICE_LIST)[number]) => list(g.rows.map(([what, price, note]) => `${what}: ${price}${note ? ` (${note})` : ''}`))
 
-/** quantecode.com/quante/pro-agentury (every language via ?lang=): the Agency plan (owner 2026-12-16). */
-function agencyPage(rt: AgentRuntime): AgentPage {
-  const a = quantePricing.agency
-  const o = quanteOffers
-  const url = `${APP_ORIGIN}${AGENCY_PAGE}`
-  const md = `# Quante pro agentury: Agency
+/** /studio, /ads, /audit, /edit, /sandbox and /agencies (app/(home)), English like the pages. */
+function toolPage(id: (typeof AGENT_TOOL_IDS)[number], rt: AgentRuntime): AgentPage {
+  const path = `/${id}` as ToolPath
+  const meta = PAGE_META[path]
+  const tool = TOOLS.find((t) => t.page === path)
+  const prices = PRICE_LIST.find((g) => g.path === path)
+  const open = tool ? `Assetra ${tool.name} is one of the tools of AssetraDigital. Open it (needs an account): ${APP_ORIGIN}${new URL(tool.href, APP_ORIGIN).pathname}.` : `The Agency plan of AssetraDigital. It is ordered in the app, in Billing: ${APP_ORIGIN}/billing#agency.`
+  const md = `# ${meta.title}
 
-> Měsíční tarif Quante pro agentury a studia, které staví a spravují e-shopy pro víc klientů. Součást [Quante](${APP_ORIGIN}/index.md).
+> ${meta.description}
 
-## Cena (USD, karta přes Stripe)
+${open}
 
-- Měsíčně: ${a.monthlyUsd} USD
-- Ročně: ${o.agencyAnnualUsd} USD (${o.agencyMonthsFree} měsíce zdarma, ušetříte ${o.agencySaveUsd} USD, ${o.agencySavePct} %)
-- Objednává se v aplikaci v Billingu: ${APP_ORIGIN}/billing#agency
+## ${LEAD[path]}
 
-## Co obsahuje
+${list(included(path))}
 
-${agencyFeatures('cs').map((f) => `- **${f.title}**: ${f.text}`).join('\n')}
+## Price
 
-Fair use: ${a.fairUse}.
+${prices ? `${priceRows(prices)}\n\nThe same credits pay for every tool. Packs: ${SITE_ORIGIN}/pricing.md` : list([`${thousands(N.agency)} USD a month`, `${thousands(N.agencyYear)} USD a year (${thousands(N.agency * 12 - N.agencyYear)} USD less than twelve months)`, AGENCY.fine])}
 
-## Kdy se nevyplatí
+## Questions
 
-S jedním nebo dvěma obchody vyjdou levněji kredity (ceník: ${APP_ORIGIN}/#cenik). Kalkulačka na stránce porovná měsíc s kredity a hostingem s Agency.
+${QUESTIONS[path].map((x) => `### ${x.q}\n\n${x.a}`).join('\n\n')}
 ${footer(rt)}`
-  return { id: 'agency', title: 'Quante pro agentury', url, md: `${url}.md`, markdown: md }
-}
-
-function modulePage(slug: string, rt: AgentRuntime): AgentPage | null {
-  const k = buildQgentKnowledge()
-  const m = [...k.quante.modulesAvailable, ...k.quante.modulesInDevelopment].find((x) => x.slug === slug)
-  const src = modules.find((x) => x.slug === slug)
-  if (!m || !src) return null
-  const app = src.status === 'live' && src.app ? `${APP_ORIGIN}${new URL(src.app.href, APP_ORIGIN).pathname}` : null
-  const md = `# ${m.name}
-
-> ${m.what}
-
-Stav: ${m.status}. Součást [Quante](${APP_ORIGIN}/index.md).${app ? ` Otevřít v aplikaci (vyžaduje přihlášení): ${app}` : ''}
-
-## Co umí
-
-${list(m.features)}
-${m.note ? `\n${m.note}\n` : ''}
-## Návaznost
-
-${list(m.connections)}
-
-## Cena
-
-${m.costs.length ? list(m.costs) : 'Bez samostatné ceny.'}
-${footer(rt)}`
-  return { id: `module:${slug}`, title: m.name, url: moduleUrl(slug), md: `${moduleUrl(slug)}.md`, markdown: md }
+  return { id, title: meta.title, url: SITE_ORIGIN + path, md: `${SITE_ORIGIN}${path}.md`, markdown: md }
 }
 
 function agentsPage(rt: AgentRuntime): AgentPage {
   const md = `# For AI agents
 
-You are welcome here. Everything on assetradigital.agency and quantecode.com is available to you in machine-readable form, without scraping:
+You are welcome here. Everything on assetradigital.agency is available to you in machine-readable form, without scraping (the tools themselves and the APIs run on quantecode.com):
 
 - **Whole offer as JSON** (products, prices from the billing code, contact, what is not published yet): ${AGENT_LINKS.catalog}
 - **MCP server** (Streamable HTTP, no key): ${AGENT_LINKS.mcp} — tools get_catalog, list_pages, read_page, search_site, get_changelog, get_contact, request_quote
 - **Ask for a quote for your person** (only when they asked; a few per day): POST ${APP_ORIGIN}/api/agent/v1/inquiry with { contact, name, need, message, consent: true, agent }
 - **Markdown of every page**: send \`Accept: text/markdown\`, or add ".md" to the path (home: /index.md)
 - **Search**: ${AGENT_LINKS.search}?q=e-shop
-- **Paid tools** (one Qbox account and key for everything; ${rt.x402 ? 'top up yourself over x402, USDC' : 'prepaid balance'}; charged only when the site could be read, returned when the work fails):
-  - Store review by 20 Qgent agents: POST ${AGENT_LINKS.review} { url, rights: true } — $${agentToolUsd('review').toFixed(2)}
+- **Paid tools** (one Sandbox account and key for everything; ${rt.x402 ? 'top up yourself over x402, USDC' : 'prepaid balance'}; charged only when the site could be read, returned when the work fails):
+  - Store review by 20 agents: POST ${AGENT_LINKS.review} { url, rights: true } — $${agentToolUsd('review').toFixed(2)}
   - Store scan into structured JSON (products, prices, brand, colours): POST ${AGENT_LINKS.scan} { url, rights: true } — $${agentToolUsd('scan').toFixed(2)}
 - **OpenAPI**: ${AGENT_LINKS.openapi} · **API catalog** (RFC 9727): ${AGENT_LINKS.apiCatalog}
 - **llms.txt**: ${AGENT_LINKS.llmsSite}, ${AGENT_LINKS.llmsApp}, full text ${AGENT_LINKS.llmsFull}
-- **Qbox, sandboxes for agents**${rt.qboxOpen ? (rt.x402 ? ' (pay by yourself over x402, USDC)' : ' (paid)') : ' (invite-only beta)'}: ${AGENT_LINKS.qbox.llms}
+- **Assetra Sandbox, computers for agents**${rt.qboxOpen ? (rt.x402 ? ' (pay by yourself over x402, USDC)' : ' (paid)') : ' (invite-only beta)'}: ${AGENT_LINKS.qbox.llms}
 
-Rules: the website is in Czech, the Quante app and the APIs in English. Prices are real (computed from the code that charges them). A null or "[…: zatím nezveřejněno]" means the fact is not published yet — say so, never guess it. You may quote, summarise and cite these pages; please link the canonical URL.
+Rules: the homepage, the tools, the pricing and the APIs are in English; the pages about custom work and our apps are in Czech, English, German and Russian (\`?lang=\`), their Markdown in Czech. Prices are real (computed from the code that charges them). A null or "[…: zatím nezveřejněno]" means the fact is not published yet — say so, never guess it. You may quote, summarise and cite these pages; please link the canonical URL.
 `
   return { id: 'agents', title: 'For AI agents', url: `${SITE_ORIGIN}/agents.md`, md: `${SITE_ORIGIN}/agents.md`, markdown: md }
 }
@@ -433,7 +397,7 @@ function agentShopsPage(rt: AgentRuntime): AgentPage {
 }
 
 function qboxPage(rt: AgentRuntime, qboxLlms: string): AgentPage {
-  return { id: 'qbox', title: 'Qbox', url: AGENT_LINKS.qbox.page, md: AGENT_LINKS.qbox.llms, markdown: qboxLlms + footer(rt) }
+  return { id: 'qbox', title: 'Assetra Sandbox', url: AGENT_LINKS.qbox.page, md: AGENT_LINKS.qbox.llms, markdown: qboxLlms + footer(rt) }
 }
 
 /** One page by id (see agentPageId). `qboxLlms` = lib/qbox/openapi.ts llmsTxt(), passed in to keep this file free of it. */
@@ -448,22 +412,20 @@ export function agentPage(id: string, rt: AgentRuntime = RUNTIME_OFF, qboxLlms =
   if (id === 'docthink') return docThinkPage(rt)
   if (id === 'produkty') return productsPage(rt)
   if (id.startsWith('produkt:')) return productPage(id.slice(8), rt)
-  if (id === 'quante') return quantePage(rt)
-  if (id === 'agency') return agencyPage(rt)
   if (id === 'agents') return agentsPage(rt)
   if (id === 'qbox') return qboxPage(rt, qboxLlms)
   if (id === 'agent-shops') return agentShopsPage(rt)
-  if (id.startsWith('module:')) return modulePage(id.slice(7), rt)
-  return null
+  const tool = AGENT_TOOL_IDS.find((t) => t === id)
+  return tool ? toolPage(tool, rt) : null
 }
 
 /** Every page, in reading order. */
 export function agentPages(rt: AgentRuntime = RUNTIME_OFF, qboxLlms = ''): AgentPage[] {
-  const ids = ['home', 'pricing', 'agents', 'ai', 'web-eshop', 'kapsa', 'el-sklad', 'el-sklad-studie', 'docthink', 'produkty', ...AGENT_PRODUCT_SLUGS.map((s) => `produkt:${s}`), 'quante', 'agency', ...MODULE_SLUGS.map((s) => `module:${s}`), 'qbox', 'agent-shops']
+  const ids = ['home', ...AGENT_TOOL_IDS, 'pricing', 'agents', 'ai', 'web-eshop', 'kapsa', 'el-sklad', 'el-sklad-studie', 'docthink', 'produkty', ...AGENT_PRODUCT_SLUGS.map((s) => `produkt:${s}`), 'qbox', 'agent-shops']
   return ids.map((id) => agentPage(id, rt, qboxLlms)).filter((p): p is AgentPage => !!p)
 }
 
-/** A page by any URL or path an agent hands us ("https://quantecode.com/quante/qads", "/web-eshop.md", "qbox"). */
+/** A page by any URL or path an agent hands us ("https://assetradigital.agency/ads", "/web-eshop.md", "qbox"; former Quante addresses too). */
 export function agentPageFor(input: string, rt: AgentRuntime = RUNTIME_OFF, qboxLlms = ''): AgentPage | null {
   const s = input.trim()
   if (!s) return null

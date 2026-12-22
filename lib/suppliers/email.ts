@@ -69,7 +69,7 @@ export function supplierOrderEmail(d: SupplierOrderMail): { subject: string; htm
   <p style="margin:0">${merchant}</p>
   ${url ? `<p style="margin:28px 0"><a href="${e(url)}" style="background:#111;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;display:inline-block">Zadat číslo zásilky</a></p>
   <p style="color:#555;font-size:13px">Po odeslání prosím zadejte číslo zásilky přes tlačítko výše — zákazník dostane odkaz na sledování. Pokud zboží odeslat nemůžete, napište tam důvod.</p>` : ''}
-  <p style="color:#888;font-size:12px;margin-top:32px">Objednávku předala platforma Quante jménem obchodu ${e(d.storeName)}. Odpovědí na tento e-mail píšete obchodníkovi.</p>
+  <p style="color:#888;font-size:12px;margin-top:32px">Objednávku předala platforma AssetraDigital jménem obchodu ${e(d.storeName)}. Odpovědí na tento e-mail píšete obchodníkovi.</p>
 </body></html>`
   return { subject: `Objednávka k odeslání: ${d.storeName} č. ${d.orderNumber}`.slice(0, 200), html }
 }

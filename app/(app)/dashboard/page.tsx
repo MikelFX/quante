@@ -20,7 +20,7 @@ import { GrideetEmpty } from './GrideetEmpty'
 import { GrideetClient } from './GrideetClient'
 import './grideet.css'
 
-export const metadata = { title: 'Dashboard · Quante' }
+export const metadata = { title: 'Dashboard' }
 
 interface Props { searchParams: Promise<Record<string, string | string[] | undefined>> }
 
@@ -49,7 +49,7 @@ export default async function GrideetPage({ searchParams }: Props) {
   const activeCount = data.storeCount
   // Agency has no project limit (lib/tier.ts).
   const atLimit = !isAgency && activeCount >= record.project_limit
-  const limitLabel = isAgency ? `${activeCount} stores · no limit` : `${activeCount} / ${record.project_limit} stores`
+  const limitLabel = isAgency ? `${activeCount} stores with no limit` : `${activeCount} of ${record.project_limit} stores`
   const empty = data.brandCount === 0
 
   // First visit of a new, empty account: the onboarding wizard (/start) first — once. Answered or
@@ -63,20 +63,16 @@ export default async function GrideetPage({ searchParams }: Props) {
     <div className="q-page-wrap gd-wrap">
       <header className="gd-head">
         <div>
-          <p className="ad-app-label" style={{ padding: '0 0 12px' }}>workspace</p>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <h1 className="q-h1">Dashboard</h1>
-            <span className={`gd-limit${atLimit ? ' gd-limit-warn' : ''}`}>{limitLabel}</span>
-          </div>
-          <p className="gd-sub">Your stores and everything made for them, in one place.</p>
+          <h1 className="q-h1">Your <em>stores</em></h1>
+          <p className="q-lead">Everything you made, sorted by the brand it belongs to. <span className="q-tag" data-c={atLimit ? 'yellow' : undefined}>{limitLabel}</span></p>
         </div>
         {!empty && (
           <div className="gd-head-actions">
-            {isAgency && <Link href="/new/batch" className="q-btn q-btn-gl">Batch · up to {AGENCY_BATCH_SIZE}</Link>}
+            {isAgency && <Link href="/new/batch" className="q-btn q-btn-gl">Up to {AGENCY_BATCH_SIZE} at once</Link>}
             <Link href="/start" className="q-btn q-btn-gl">Guide me</Link>
             <Link href="/qads" className="q-btn q-btn-gl">Make an ad</Link>
             <Link href="/qscan" className="q-btn q-btn-gl">Import a store</Link>
-            {!atLimit && <Link href="/new" className="q-btn">+ New store</Link>}
+            {!atLimit && <Link href="/new" className="q-btn">New store</Link>}
           </div>
         )}
       </header>
@@ -84,19 +80,19 @@ export default async function GrideetPage({ searchParams }: Props) {
       {isAgency && <BatchBanner />}
 
       {verificationRequired && (
-        <div role="status" className="gd-note gd-note-warn">
-          Verify your email to receive your {CREDIT_COSTS.welcome_grant} free credits — then reload this page.
+        <div role="status" className="q-note" data-c="warn">
+          Verify your email to receive your {CREDIT_COSTS.welcome_grant} free credits, then reload this page.
         </div>
       )}
 
       {atLimit && (
-        <div className="gd-note gd-note-warn">
+        <div className="q-note" data-c="warn">
           You have reached your store limit. <Link href="/billing#agency">Upgrade to Agency</Link> for unlimited stores.
         </div>
       )}
 
       {archived > 0 && (
-        <div className="gd-note">
+        <div className="q-note">
           {archived} store{archived > 1 ? 's' : ''} archived due to plan downgrade.{' '}
           <Link href="/billing">Reactivate your Agency plan</Link> to restore them.
         </div>

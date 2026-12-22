@@ -1,0 +1,50 @@
+/* Credits and billing (app/(app)/billing), cream look. Every selector is `bl-` under .ad-app; tokens only. */
+.ad-app .q-billing-wrap { max-width: 1040px; gap: 40px; }
+.ad-app .bl-balance { display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; flex-wrap: wrap; background: var(--q-yellow); }
+.ad-app .bl-num { margin: 0; font: 480 clamp(92px, 13vw, 150px)/.8 var(--q-disp); letter-spacing: -.055em; font-variant-numeric: lining-nums tabular-nums; }
+.ad-app .bl-unit { margin: 20px 0 0; font-size: 18px; font-weight: 550; }
+.ad-app .bl-balance .q-sub { margin-top: 6px; color: var(--q-fg2); }
+.ad-app .bl-week { margin: 0; }
+.ad-app .bl-bars { display: flex; align-items: flex-end; gap: 10px; }
+.ad-app .bl-bars div { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 40px; }
+.ad-app .bl-bars b { font: 600 14px/1 var(--q-sans); }
+.ad-app .bl-bars i { width: 100%; border: 2px solid var(--q-edge); border-radius: 10px; background: var(--q-acc); }
+.ad-app .bl-bars i[data-zero] { border: 0; border-radius: 9px; background: rgb(var(--q-ink-rgb) / .22); }
+.ad-app .bl-bars span, .ad-app .bl-week figcaption { font-size: 14px; color: var(--q-fg2); }
+.ad-app .bl-week figcaption { margin-top: 12px; text-align: right; }
+
+.ad-app .bl-packs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 20px; }
+.ad-app .bl-pack { display: flex; flex-direction: column; gap: 16px; padding: 22px; }
+.ad-app .bl-pack[data-popular] { background: var(--q-pink); }
+.ad-app .bl-pack .q-tag { position: absolute; top: -15px; right: 18px; }
+.ad-app .bl-pack-n { margin: 0; font: 480 62px/.9 var(--q-disp); letter-spacing: -.045em; font-variant-numeric: lining-nums; }
+.ad-app .bl-pack-n small { font: 550 17px/1 var(--q-sans); letter-spacing: 0; }
+.ad-app .bl-pack p.q-sub { color: var(--q-fg2); }
+.ad-app .bl-pack-buy { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 14px; border-top: 1.5px solid var(--q-line); }
+.ad-app .bl-pack-buy strong { font: 650 22px/1 var(--q-sans); letter-spacing: -.02em; }
+
+.ad-app .bl-agency { background: var(--q-green); }
+.ad-app .bl-agency a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.ad-app .bl-up { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.ad-app .bl-up [aria-live] { font-size: 15px; font-weight: 550; color: var(--q-danger-text); }
+.ad-app .bl-up [aria-live]:empty { display: none; }
+.ad-app .bl-price { margin: 0; font: 480 clamp(48px, 6vw, 68px)/.95 var(--q-disp); letter-spacing: -.045em; font-variant-numeric: lining-nums; }
+.ad-app .bl-price small { font: 500 19px/1 var(--q-sans); letter-spacing: 0; }
+.ad-app .bl-facts { display: flex; flex-wrap: wrap; gap: 12px 44px; margin: 24px 0 0; padding-top: 18px; border-top: 1.5px solid var(--q-line); }
+.ad-app .bl-facts dt { font-size: 14.5px; color: var(--q-fg2); }
+.ad-app .bl-facts dd { margin: 3px 0 0; font-size: 18px; font-weight: 600; }
+
+.ad-app .bl-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 36px 28px; align-items: start; }
+.ad-app .bl-list { list-style: none; margin: 18px 0 0; padding: 6px 20px; }
+.ad-app .bl-list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; font-size: 16px; }
+.ad-app .bl-list li + li { border-top: 1.5px solid var(--q-line); }
+.ad-app .bl-list small { display: block; margin-top: 2px; font-size: 14px; color: var(--q-fg3); }
+.ad-app .bl-list b { font-weight: 650; font-variant-numeric: tabular-nums; }
+.ad-app .bl-list b[data-in] { padding: 3px 10px; border-radius: 99px; background: var(--q-green); }
+.ad-app .bl-two .q-sub a { color: var(--q-fg); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 640px) {
+  .ad-app .q-billing-wrap { gap: 34px; }
+  .ad-app .bl-week { width: 100%; }
+  .ad-app .bl-bars div { flex: 1; width: auto; }
+  .ad-app .bl-week figcaption { text-align: left; }
+}

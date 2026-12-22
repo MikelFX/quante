@@ -46,10 +46,11 @@ test('both product pages show their label', () => {
 })
 
 test('styles stay under .ad.hr and use tokens only', () => {
-  const css = read('packages/ui/styles/hrana.css')
-  const block = css.slice(css.indexOf('/* Data label on /docthink'))
-  for (const line of block.split('\n')) {
-    if (/^\s*\.|^\.ad/.test(line) && line.includes('{')) assert.match(line, /^\s*\.ad\.hr /, line)
+  const css = read('packages/ui/styles/paper.css').replace(/\/\*[\s\S]*?\*\//g, '')
+  const rules = css.match(/[^{}]*\.dl-[^{}]*\{[^{}]*\}/g) ?? []
+  assert.ok(rules.length > 5)
+  for (const r of rules) {
+    for (const sel of r.slice(0, r.indexOf('{')).split(',')) if (sel.includes('.dl-')) assert.match(sel.trim(), /\.ad\.hr /, sel)
+    assert.doesNotMatch(r, /#[0-9a-f]{3,8}\b|rgba?\(/i, r)
   }
-  assert.doesNotMatch(block, /#[0-9a-f]{3,6}\b|rgba?\(/i)
 })

@@ -33,37 +33,37 @@ const SKILLS: { id: A2aSkillId; name: string; description: string; tags: string[
   {
     id: 'catalog-and-prices',
     name: 'Products, services and prices',
-    description: 'Every product and service of AssetraDigital (AI solutions, custom software, websites and e-shops) and of its products Quante (AI e-shop builder) and Qbox (sandboxes for AI agents), with status and exact prices computed from the billing code. Unknown facts are null, never guessed.',
+    description: 'Every product and service of AssetraDigital (AI solutions, custom software, websites and e-shops) and of its tools Studio, Ads, Audit, Edit and Sandbox (computers for AI agents), with status and exact prices computed from the billing code. Unknown facts are null, never guessed.',
     tags: ['catalog', 'pricing', 'ai-solutions', 'e-commerce', 'website', 'czech-republic'],
-    examples: ['What does AssetraDigital offer?', 'How much does a Quante credit pack cost?', 'Kolik stojí e-shop na míru?'],
+    examples: ['What does AssetraDigital offer?', 'How much does a credit pack cost?', 'Kolik stojí e-shop na míru?'],
   },
   {
     id: 'search-site',
     name: 'Search the websites',
-    description: 'Keyword search over every public page of assetradigital.agency and quantecode.com (Czech or English words, diacritics ignored). Answers with matching sections, excerpts and their URLs.',
+    description: 'Keyword search over every public page of assetradigital.agency (Czech or English words, diacritics ignored). Answers with matching sections, excerpts and their URLs.',
     tags: ['search', 'documentation', 'czech', 'english'],
-    examples: ['How does Qgent review a store?', 'Jak funguje Qads?', 'agent-ready stores'],
+    examples: ['How does Audit review a store?', 'Kolik stojí firemní web?', 'agent-ready stores'],
   },
   {
     id: 'read-page',
     name: 'Read a page as Markdown',
-    description: 'One public page as clean Markdown, by URL or path (for example /web-eshop or https://quantecode.com/quante/qads).',
+    description: 'One public page as clean Markdown, by URL or path (for example /web-eshop or https://assetradigital.agency/ads).',
     tags: ['markdown', 'content'],
-    examples: ['Read https://quantecode.com/quante/qads', 'Read /web-eshop'],
+    examples: ['Read https://assetradigital.agency/ads', 'Read /web-eshop'],
   },
   {
     id: 'contact',
     name: 'How to reach AssetraDigital',
-    description: 'Contact form, e-mail and phone (null when not published), and where a person starts with Quante.',
+    description: 'Contact form, e-mail and phone (null when not published), and where a person starts with the tools.',
     tags: ['contact', 'sales'],
-    examples: ['How do I contact AssetraDigital?', 'Where do I sign up for Quante?'],
+    examples: ['How do I contact AssetraDigital?', 'Where do I sign up?'],
   },
   {
     id: 'changelog',
-    name: 'What is new in Quante',
-    description: 'The latest published product changes of Quante, newest first.',
+    name: 'What is new',
+    description: 'The latest published changes of the tools, newest first.',
     tags: ['changelog', 'release-notes'],
-    examples: ["What's new in Quante?"],
+    examples: ["What's new in Studio?"],
   },
   {
     id: 'agent-ready-stores',
@@ -83,14 +83,14 @@ const SKILLS: { id: A2aSkillId; name: string; description: string; tags: string[
 ]
 
 const DESCRIPTION =
-  'Answers questions about AssetraDigital (Czech Republic: AI solutions, custom software, websites and e-shops) and its products Quante (AI e-shop builder, quantecode.com) and Qbox (sandboxes for AI agents) from their public websites and the code that charges the prices. '
+  'Answers questions about AssetraDigital (Czech Republic: online stores, websites, AI solutions and software built to order, and the tools Studio, Ads, Audit, Edit and Sandbox) from its public website and the code that charges the prices. '
   + 'No account, no key, free. It cannot order, pay or run anything; it can send an inquiry only with the person\'s consent. '
   + `Paid reads (product page, store profile, Czech company and counterparty checks, store check, product search across agent-ready stores; x402 per call) are on the MCP server ${AGENT_LINKS.mcp}.`
 
 /** The agent card (A2A 1.0 fields + the 0.3 ones, so readers of either version find what they need). */
 export function agentCard() {
   return {
-    name: 'AssetraDigital + Quante — site knowledge',
+    name: 'AssetraDigital — site knowledge',
     description: DESCRIPTION,
     version: '1.0.0',
     supportedInterfaces: [
@@ -116,32 +116,32 @@ export function aiCatalog() {
   const host = new URL(APP_ORIGIN).host
   return {
     specVersion: '1.0',
-    host: { displayName: 'AssetraDigital + Quante', identifier: `urn:air:${host}:host:assetradigital` },
+    host: { displayName: 'AssetraDigital', identifier: `urn:air:${host}:host:assetradigital` },
     entries: [
       {
         identifier: `urn:air:${host}:agent:site`,
-        displayName: 'AssetraDigital + Quante — site knowledge (A2A)',
+        displayName: 'AssetraDigital — site knowledge (A2A)',
         type: 'application/a2a-agent-card+json',
         url: A2A_CARD_URL,
-        representativeQueries: ['what does AssetraDigital offer', 'Quante credit pack prices', 'how to contact AssetraDigital'],
+        representativeQueries: ['what does AssetraDigital offer', 'credit pack prices', 'how to contact AssetraDigital'],
       },
       {
         identifier: `urn:air:${host}:server:site`,
-        displayName: 'AssetraDigital + Quante — site knowledge and paid reads (MCP)',
+        displayName: 'AssetraDigital — site knowledge and paid reads (MCP)',
         type: 'application/mcp-server-card+json',
         url: AGENT_LINKS.mcpCard,
         representativeQueries: ['verify a Czech company before paying an invoice', 'read a product page as JSON', 'search products in agent-ready stores'],
       },
       {
         identifier: `urn:air:${host}:api:agent`,
-        displayName: 'AssetraDigital + Quante agent API (OpenAPI)',
+        displayName: 'AssetraDigital agent API (OpenAPI)',
         type: 'application/vnd.oai.openapi+json',
         url: AGENT_LINKS.openapi,
         representativeQueries: ['AssetraDigital catalog JSON', 'send an inquiry for my person'],
       },
       {
         identifier: `urn:air:${host}:api:qbox`,
-        displayName: 'Qbox — sandboxes for AI agents (OpenAPI)',
+        displayName: 'Assetra Sandbox: computers for AI agents (OpenAPI)',
         type: 'application/vnd.oai.openapi+json',
         url: AGENT_LINKS.qbox.openapi,
         representativeQueries: ['run code in a sandbox and pay with x402'],

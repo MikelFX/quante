@@ -8,7 +8,7 @@
 //   - Every chat edit / fix is a DRAFT build (lib/hosting/draft-build.ts: staged,
 //     production target, domains not assigned). A live store keeps serving the
 //     published build until the owner clicks Publish (app/api/projects/[id]/publish),
-//     so a broken edit never reaches shoppers; a store that is not on Q-LIVE yet or
+//     so a broken edit never reaches shoppers; a store that is not live yet or
 //     whose hosting is paused gets the same kind of draft, so a chat edit can't
 //     replace the maintenance page or put a store live for free. There are no preview
 //     deployments any more (2026-12-07).

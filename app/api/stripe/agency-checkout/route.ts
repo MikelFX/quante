@@ -62,7 +62,7 @@ export async function POST(request: Request) {
             currency: 'usd',
             unit_amount: AGENCY_ANNUAL_USD * 100,
             recurring: { interval: 'year' },
-            product_data: { name: 'Quante Agency (yearly)' },
+            product_data: { name: 'AssetraDigital Agency (yearly)' },
           },
           quantity: 1,
         })

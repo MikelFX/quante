@@ -27,9 +27,9 @@ const { kapsa } = await import('../content/assetra/kapsa.ts')
 test('the group is the status: live = Hotové, anything else = Ve vývoji', () => {
   for (const p of products) assert.equal(productGroup(p), p.status === 'live' ? 'live' : 'dev', p.slug)
   assert.equal(productGroup(products.find((p) => p.slug === 'kapsa')), kapsa.status === 'live' ? 'live' : 'dev')
-  assert.equal(productGroup(products.find((p) => p.slug === 'qails')), 'dev')
+  assert.equal(productGroup({ status: 'dev' }), 'dev')
   // El. Sklad and DocThink show sample data but run for real: they are ready to try
-  for (const slug of ['el-sklad', 'docthink', 'branka', 'quantecode', 'qgent', 'qads']) {
+  for (const slug of ['el-sklad', 'docthink', 'branka']) {
     assert.equal(productGroup(products.find((p) => p.slug === slug)), 'live', slug)
   }
   assert.equal(productGroups.live.title, 'Hotové')
@@ -51,7 +51,7 @@ test('homepage showcase and /produkty render the groups from the data, links and
   assert.doesNotMatch(home, /status:\s*'(live|dev)'/)
   assert.match(home, /id="ve-vyvoji"/)
   assert.match(home, /SimilarCta/)
-  for (const id of ['quante', 'qgent', 'qads', 'kapsa', 'el-sklad', 'docthink', 'branka']) assert.match(home, new RegExp(`id: '${id}'`))
+  for (const id of ['kapsa', 'el-sklad', 'docthink', 'branka']) assert.match(home, new RegExp(`id: '${id}'`))
   const index = read('app/(site)/_components/products/sections.tsx')
   assert.match(index, /groupProducts\(L\(products\)\)/)
   assert.match(index, /href=\{p\.path\}/)

@@ -1,5 +1,5 @@
-// /founders — „Prvních 20 obchodů“, the founders' program (owner 2026-12-18, CLAUDE.md §13zza): what a
-// founder gets, the terms, the seats left and — signed in — the application with one of your live
+// /founders: „Prvních 20 obchodů“, the founders' program (owner 2026-12-18, CLAUDE.md §13zza), what a
+// founder gets, the terms, the places left and, signed in, the application with one of your live
 // stores, its state, and leaving the program. App host; speaks the visitor's language (q_lang / ?lang=).
 import { cookies, headers } from 'next/headers'
 import { buildMetadata } from '@/lib/seo'
@@ -7,8 +7,8 @@ import { LANG_COOKIE, pickSiteLang } from '@/lib/quante-lang'
 import { FoundersClient } from './FoundersClient'
 
 export const metadata = buildMetadata({
-  title: 'The first 20 stores — Quante founders',
-  description: 'Build your store in Quante and become one of its first real references: your store on the quantecode.com homepage, approved by hand, leave any time.',
+  title: 'The first 20 stores',
+  description: 'Build your store in Studio and be one of the first we show: a place on our site with a link to your store, and free hosting. Leave any time.',
   path: '/founders',
 })
 

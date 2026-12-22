@@ -53,9 +53,9 @@ export async function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
-    <title>Quante Changelog</title>
+    <title>AssetraDigital: what’s new</title>
     <link>${site}/changelog</link>
-    <description>Production updates to the Quante platform.</description>
+    <description>What changed in the AssetraDigital tools.</description>
     <language>en</language>
 ${items}
   </channel>

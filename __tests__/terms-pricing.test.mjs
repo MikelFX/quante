@@ -1,5 +1,5 @@
 // The Quante Terms and the pricing say the same thing (owner 2026-12-14: „Sladit Terms s ceníkem“):
-// the Terms print the pricing's own table (quantePriceTable) and packs, in USD as Stripe charges,
+// the Terms print the pricing's own table (toolPriceTable) and packs, in USD as Stripe charges,
 // with no VAT claim (VAT status undecided, CLAUDE.md §13d), and the table lists every action that
 // debits credits.
 import { test } from 'node:test'
@@ -27,11 +27,11 @@ const { CREDIT_COSTS, AGENCY_MONTHLY_USD, HOSTING_MONTHLY_USD, HOSTING_ANNUAL_US
 const { CREDIT_PACKS } = await import('../lib/credit-packs.ts')
 const { QADS_EDIT_CREDITS, QADS_GENERATOR_CREDIT_COSTS: QADS } = await import('../lib/qads/pricing.ts')
 const { QADS_VOICE_CREDITS } = await import('../lib/qads/voice/model.ts')
-const P = await import('../content/assetra/quante-pricing.ts')
+const P = await import('../content/assetra/tool-pricing.ts')
 
 const terms = read('app/(marketing)/terms/page.tsx')
 const refund = read('app/(marketing)/refund/page.tsx')
-const flat = (locale) => P.quantePriceTable(locale).flatMap((g) => g.rows.map((r) => `${r.label}: ${r.value}`))
+const flat = (locale) => P.toolPriceTable(locale).flatMap((g) => g.rows.map((r) => `${r.label}: ${r.value}`))
 
 // Which row of the table carries each CREDIT_COSTS key (en label).
 const ROW = {
@@ -44,7 +44,7 @@ const ROW = {
   qgent_review: /^Code review of a store in the Studio: /,
   qgent_apply: /^Making a confirmed change: /,
   qgent_swarm: /^Store review by 20 agents: /,
-  qads_plan: /^Ad plan \(Qads Plan\): /,
+  qads_plan: /^Ad plan: /,
   agent_shop_listing: /^Listing a store in the registry for AI agents: /,
 }
 // Not a price for an action: the free grant, free by design, or not charged anywhere.
@@ -55,7 +55,7 @@ test('every credit cost that is charged has its row with its own number', () => 
   for (const [key, value] of Object.entries(CREDIT_COSTS)) {
     if (NOT_CHARGED.includes(key)) continue
     const re = ROW[key]
-    assert.ok(re, `CREDIT_COSTS.${key} has no row in quantePriceTable — add it (the Terms print that table)`)
+    assert.ok(re, `CREDIT_COSTS.${key} has no row in toolPriceTable — add it (the Terms print that table)`)
     const row = rows.find((r) => re.test(r))
     assert.ok(row, `no row for ${key}`)
     assert.match(row, new RegExp(`\\b${value} credits?\\b`), `${key} row says ${row}, expected ${value}`)
@@ -83,13 +83,13 @@ test('Qads, voice, edits, hosting and Agency are in the table', () => {
 })
 
 test('Czech and English tables have the same shape', () => {
-  const cs = P.quantePriceTable('cs'), en = P.quantePriceTable('en')
+  const cs = P.toolPriceTable('cs'), en = P.toolPriceTable('en')
   assert.deepEqual(cs.map((g) => [g.slug, g.rows.length]), en.map((g) => [g.slug, g.rows.length]))
 })
 
 test('the Terms print the pricing data, in USD, with no VAT claim and no typed price', () => {
-  assert.match(terms, /quantePriceTable\(lang\)/)
-  assert.match(terms, /quantePricing(En)?\b/)
+  assert.match(terms, /toolPriceTable\(lang\)/)
+  assert.match(terms, /toolPricing(En)?\b/)
   assert.match(terms, /CREDIT_COSTS\.welcome_grant/)
   assert.doesNotMatch(terms, /\bEUR\b|in euros?\b/i)
   assert.match(terms, /US dollars \(USD\)/)
@@ -107,8 +107,8 @@ test('the Terms print the pricing data, in USD, with no VAT claim and no typed p
 })
 
 test('every pack is listed with its USD price', () => {
-  assert.equal(P.quantePricingEn.packs.length, CREDIT_PACKS.length)
-  for (const p of P.quantePricingEn.packs) assert.match(p.price, /^\d+\.\d\d$/)
+  assert.equal(P.toolPricingEn.packs.length, CREDIT_PACKS.length)
+  for (const p of P.toolPricingEn.packs) assert.match(p.price, /^\d+\.\d\d$/)
 })
 
 test('the refund policy reads the welcome grant from the config', () => {

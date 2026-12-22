@@ -155,7 +155,7 @@ test('the checklist in CS and EN: same items, honest statuses', () => {
   assert.equal(by.feed.status, 'ok')
   assert.equal(by.identifiers.status, 'warn', '50 % EAN')
   assert.equal(by.pixel.status, 'todo')
-  assert.match(by.pixel.title, /Quante/)
+  assert.match(by.pixel.title, /v našich obchodech/)
   assert.equal(by.conversions.status, 'todo', 'conversions can’t be seen from outside')
   assert.equal(by.chat.status, 'info')
   assert.equal(by.business.status, 'todo', 'the ChatGPT business profile can’t be seen from outside')
@@ -170,7 +170,7 @@ test('the checklist in CS and EN: same items, honest statuses', () => {
   assert.equal(e.market.status, 'warn')
   assert.equal(e.https.status, 'fail')
   assert.equal(e.quality, undefined, 'no products → no quality line')
-  assert.match(e.policies.title, /terms, privacy/)
+  assert.match(e.policies.title, /terms and privacy policy/)
   assert.match(e.pixel.why, /Ads Manager/)
 })
 

@@ -7,22 +7,23 @@
 // handling is pure here; the route injects the changelog loader, the inquiry and the paid tools.
 // Tested in __tests__/agents.test.mjs.
 
+import { APP_ORIGIN } from '@/lib/domains'
 import { AGENT_LINKS, agentCatalog, type AgentRuntime } from './catalog'
 import { agentPageFor, agentPages } from './pages'
 import { searchPages } from './discovery'
 import { INQUIRY_NEEDS, type InquiryResult } from './inquiry-check'
 import { agentToolUsd } from './paid-price'
 
-export const MCP_SERVER = { name: 'assetradigital', title: 'AssetraDigital + Quante — site knowledge', version: '1.0.0' }
+export const MCP_SERVER = { name: 'assetradigital', title: 'AssetraDigital — site knowledge', version: '1.0.0' }
 export const MCP_PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
 
 export const MCP_INSTRUCTIONS =
-  'AssetraDigital (Czech company: AI solutions, custom software, websites and e-shops) and its products Quante (AI e-shop builder, quantecode.com) '
-  + 'and Qbox (sandboxes for AI agents). Use get_catalog for products and exact prices, search_site or read_page for details, get_contact to reach people, request_quote when your person wants an offer (with their consent). '
+  'AssetraDigital (Czech Republic): online stores, websites, AI solutions and software built to order, and the tools Studio (AI store builder), Ads, Audit, Edit '
+  + 'and Sandbox (computers for AI agents). Use get_catalog for products and exact prices, search_site or read_page for details, get_contact to reach people, request_quote when your person wants an offer (with their consent). '
   + `Paid reads, x402 (USDC) in _meta["x402/payment"], no account, not charged when they fail: lookup_product (a product page → JSON, $${usd('product')}), `
   + `profile_store (a store → contacts, company ids, payments, shipping, policies, $${usd('store')}), check_company (Czech IČO / EU VAT in the official registers, $${usd('company')}), `
   + `verify_counterparty (can my person safely pay / invoice this Czech company? ARES + VIES + the VAT-payer register with published accounts, $${usd('counterparty')}), check_store (rule-based store check, $${usd('check')}), find_products (search every agent-ready store in our registry, $${usd('shops')}; list_agent_shops is free). `
-  + 'Facts that are null are not published yet: say so, never guess. Pages are Czech. To RUN code, use the Qbox MCP server at '
+  + 'Facts that are null are not published yet: say so, never guess. The tools and the pricing are in English, the pages about custom work in Czech. To RUN code, use the Sandbox MCP server at '
   + `${AGENT_LINKS.qbox.mcp} (paid, API key).`
 
 function usd(tool: Parameters<typeof agentToolUsd>[0]) {
@@ -102,8 +103,8 @@ export const LOOKUP_PRODUCT_INPUT = {
 export const SITE_MCP_TOOLS = [
   {
     name: 'get_catalog',
-    description: 'Every product and service of AssetraDigital, Quante and Qbox with status and exact prices (computed from the billing code), contact and what is not published yet. Optional section filter.',
-    inputSchema: { type: 'object', properties: { section: { type: 'string', enum: ['all', 'services', 'quante', 'qbox', 'pricing'], default: 'all' } }, additionalProperties: false },
+    description: 'Every product and service of AssetraDigital (custom work and the tools Studio, Ads, Audit, Edit, Sandbox) with status and exact prices (computed from the billing code), contact and what is not published yet. Optional section filter.',
+    inputSchema: { type: 'object', properties: { section: { type: 'string', enum: ['all', 'services', 'tools', 'sandbox', 'pricing'], default: 'all' } }, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
@@ -114,7 +115,7 @@ export const SITE_MCP_TOOLS = [
   },
   {
     name: 'read_page',
-    description: 'One page as Markdown. Pass its URL, path (e.g. "/web-eshop", "https://quantecode.com/quante/qads") or id from list_pages.',
+    description: 'One page as Markdown. Pass its URL, path (e.g. "/web-eshop", "https://assetradigital.agency/ads") or id from list_pages.',
     inputSchema: { type: 'object', properties: { page: { type: 'string' } }, required: ['page'], additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
@@ -126,7 +127,7 @@ export const SITE_MCP_TOOLS = [
   },
   {
     name: 'get_changelog',
-    description: 'Latest published product changes of Quante (newest first).',
+    description: 'Latest published product changes of the tools (newest first).',
     inputSchema: { type: 'object', properties: { limit: { type: 'integer', minimum: 1, maximum: 50, default: 10 } }, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
@@ -179,7 +180,7 @@ export const SITE_MCP_TOOLS = [
   },
   {
     name: 'check_store',
-    description: `PAID ($${usd('check')} per call, x402 USDC, no account): a quick rule-based check of an online store's home page (and one product page) by the Qgent checks — headline, buttons, image alt texts, prices, trust signals, contact, policies, SEO basics — as findings with severity and why, in English. No AI involved, answers in seconds. `
+    description: `PAID ($${usd('check')} per call, x402 USDC, no account): a quick rule-based check of an online store's home page (and one product page) by our Audit checks — headline, buttons, image alt texts, prices, trust signals, contact, policies, SEO basics — as findings with severity and why, in English. No AI involved, answers in seconds. `
       + `${PAY_HOW} Not charged when the page cannot be read.`,
     inputSchema: STORE_URL_INPUT,
     annotations: PAID_READ,
@@ -199,7 +200,7 @@ export const SITE_MCP_TOOLS = [
   },
   {
     name: 'get_contact',
-    description: 'How a person reaches AssetraDigital (form, phone, e-mail; null = not published yet) and where to start in Quante.',
+    description: 'How a person reaches AssetraDigital (form, phone, e-mail; null = not published yet) and where to start in the tools.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
@@ -233,9 +234,10 @@ export async function callSiteTool(name: string, a: Record<string, unknown>, dep
       const c = agentCatalog(deps.rt)
       const s = typeof a.section === 'string' ? a.section : 'all'
       if (s === 'services') return json(c.offerings.filter((o) => o.kind === 'service'))
-      if (s === 'quante') return json({ modules: c.offerings.filter((o) => o.id.startsWith('quante-')), pricing: c.quantePricing })
-      if (s === 'qbox') return json(c.offerings.find((o) => o.id === 'qbox'))
-      if (s === 'pricing') return json({ quante: c.quantePricing, services: c.offerings.filter((o) => o.kind === 'service').map((o) => ({ id: o.id, price: o.price })), qbox: c.offerings.find((o) => o.id === 'qbox')?.price })
+      // 'quante' and 'qbox' are the names these sections had until 2026-12-22
+      if (s === 'tools' || s === 'quante') return json({ tools: c.offerings.filter((o) => o.id.startsWith('assetra-')), pricing: c.toolPricing })
+      if (s === 'sandbox' || s === 'qbox') return json(c.offerings.find((o) => o.id === 'qbox'))
+      if (s === 'pricing') return json({ tools: c.toolPricing, services: c.offerings.filter((o) => o.kind === 'service').map((o) => ({ id: o.id, price: o.price })), qbox: c.offerings.find((o) => o.id === 'qbox')?.price })
       return json(c)
     }
     case 'list_pages':
@@ -269,7 +271,7 @@ export async function callSiteTool(name: string, a: Record<string, unknown>, dep
     }
     case 'get_contact': {
       const c = agentCatalog(deps.rt)
-      return json({ company: c.organization, contact: c.contact, quante: { start: 'https://quantecode.com/start', signup: 'https://quantecode.com/signup' } })
+      return json({ company: c.organization, contact: c.contact, app: { start: `${APP_ORIGIN}/start`, signup: `${APP_ORIGIN}/signup` } })
     }
     default:
       return null

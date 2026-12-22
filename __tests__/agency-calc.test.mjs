@@ -102,17 +102,10 @@ test('presets: a freelancer stays on credits, an agency month is cheaper with Ag
   assert.equal(by.agency.cheaper, 'agency')
 })
 
-test('the calculator is on the Agency page (not the credit pricing), in both languages, with no typed prices', () => {
-  // Owner 2026-12-16: Agency moved apart from the credit pricing to its own page.
-  assert.match(read('app/(site)/_components/quante/AgencyPage.tsx'), /<AgencyCalc locale=\{locale\} \/>/)
-  assert.doesNotMatch(read('app/(site)/_components/quante/QuantePricing.tsx'), /AgencyCalc|pz-agency glass|AgencyCta/)
-  const ui = read('app/(site)/_components/quante/AgencyCalc.tsx')
-  assert.match(ui, /cs: \{/)
-  assert.match(ui, /en: \{/)
-  assert.doesNotMatch(ui, /\b699\b|69[.,]99|9[.,]99|\b24[.,]99/)
-  assert.doesNotMatch(read('lib/agency-calc.ts'), /\b699\b|69[.,]99|9[.,]99/)
-  const css = read('app/(site)/site.css')
-  const block = css.slice(css.indexOf('.ad .ac{'), css.indexOf('prefers-reduced-motion:reduce){.ad .ac-track'))
-  assert.doesNotMatch(block, /#[0-9a-f]{3,8}\b|rgba?\(/i)
-  assert.doesNotMatch(block, /--acc\b|--go\b/)
+test('the calculator is on /agencies (not on the credit pricing), with no typed prices', () => {
+  assert.match(read('app/(home)/agencies/page.tsx'), /<MonthCalc \/>/)
+  assert.doesNotMatch(read('app/(home)/pricing/page.tsx'), /MonthCalc/)
+  for (const f of ['app/(home)/_components/tools/MonthCalc.tsx', 'lib/agency-calc.ts']) {
+    assert.doesNotMatch(read(f), /\b699\b|69[.,]99|9[.,]99|\b24[.,]99/, f)
+  }
 })

@@ -1,7 +1,7 @@
 import { ClerkProvider } from '@clerk/nextjs'
 
-// Clerk for the Quante app only. It is NOT in the root layout: the AssetraDigital website
-// (app/(site), served on assetradigital.agency) runs without Clerk — sign-in lives on
+// Clerk for the tools and the app only. It is NOT in the root layout: the website
+// (app/(home) and app/(site), served on assetradigital.agency) runs without Clerk — sign-in lives on
 // quantecode.com (a Clerk production instance is bound to one domain; the development instance
 // production uses today runs a handshake redirect on a visitor's first request), so on the website
 // it would only add redirects, its script and third-party cookies. Every layout that renders Clerk components or hooks
@@ -15,7 +15,9 @@ export function QuanteClerk({ children }: { children: React.ReactNode }) {
       signInFallbackRedirectUrl="/dashboard"
       signUpFallbackRedirectUrl="/dashboard"
       afterSignOutUrl="/login"
-      // AssetraDigital look through the --q-* tokens, so sign-in follows the theme too.
+      // Clerk would write the application's name from its dashboard into the title.
+      localization={{ signIn: { start: { title: 'Sign in', subtitle: 'With Google or your e-mail' } }, signUp: { start: { title: 'Create your account', subtitle: 'With Google or your e-mail' } } }}
+      // The cream look through the --q-* tokens (packages/ui/styles/app-tokens.css).
       appearance={{
         variables: {
           colorBackground: 'var(--q-s1)',
@@ -23,68 +25,47 @@ export function QuanteClerk({ children }: { children: React.ReactNode }) {
           colorTextSecondary: 'var(--q-fg3)',
           colorPrimary: 'var(--q-acc)',
           colorTextOnPrimaryBackground: 'var(--q-acc-ink)',
-          colorInputBackground: 'var(--q-bg)',
+          colorInputBackground: 'var(--q-s1)',
           colorInputText: 'var(--q-fg)',
           colorNeutral: 'var(--q-fg)',
           colorDanger: 'var(--q-danger-text)',
           colorSuccess: 'var(--q-ok-text)',
-          borderRadius: '0px',
+          borderRadius: '14px',
           fontFamily: 'var(--q-sans)',
           fontFamilyButtons: 'var(--q-sans)',
+          fontSize: '15px',
         },
         elements: {
-          card: {
-            background: 'linear-gradient(180deg, var(--q-glass1), var(--q-glass2)), var(--q-s1)',
-            border: '1px solid var(--q-glass-border)',
-            boxShadow: 'inset 0 1px 0 var(--q-glass-hi), 0 24px 60px -28px var(--q-shadow)',
-            borderRadius: '0px',
-          },
-          // The Quante mark sits above the card (QuanteBrand); a logo uploaded in the Clerk
-          // dashboard would show a second, possibly outdated one inside it.
+          cardBox: { border: '2px solid var(--q-edge)', borderRadius: '26px', boxShadow: 'var(--q-lift)' },
+          card: { background: 'var(--q-s1)', border: '0', boxShadow: 'none', borderRadius: '0' },
+          userButtonPopoverCard: { border: '2px solid var(--q-edge)', borderRadius: '20px', boxShadow: 'var(--q-lift)' },
+          // Our own mark stands on the page; a logo uploaded in the Clerk dashboard would be a second one.
           logoBox: { display: 'none' },
-          headerTitle: { color: 'var(--q-fg)', fontWeight: '700' },
+          headerTitle: { color: 'var(--q-fg)', fontFamily: 'var(--q-disp)', fontWeight: '480', fontSize: '30px', lineHeight: '1.1', letterSpacing: '-.03em' },
           headerSubtitle: { color: 'var(--q-fg3)' },
-          socialButtonsBlockButton: {
-            background: 'rgb(var(--q-ink-rgb) / .05)',
-            border: '1px solid var(--q-line2)',
-            color: 'var(--q-fg)',
-            borderRadius: '0px',
-            minHeight: '44px',
-          },
-          socialButtonsIconButton: { minHeight: '44px' },
-          formFieldInput: {
-            background: 'var(--q-bg)',
-            border: '1px solid var(--q-line2)',
-            color: 'var(--q-fg)',
-            borderRadius: '0px',
-            minHeight: '44px',
-            '&::placeholder': { color: 'var(--q-fg4)' },
-          },
+          socialButtonsBlockButton: { background: 'var(--q-s1)', border: '2px solid var(--q-edge) !important', boxShadow: 'none !important', color: 'var(--q-fg)', borderRadius: '99px', minHeight: '46px', '&:hover': { background: 'var(--q-yellow)' } },
+          socialButtonsBlockButtonText: { fontWeight: '600' },
+          socialButtonsIconButton: { minHeight: '46px', border: '2px solid var(--q-edge) !important', boxShadow: 'none !important', borderRadius: '99px', '&:hover': { background: 'var(--q-yellow)' } },
+          formFieldInput: { background: 'var(--q-s1)', border: '2px solid var(--q-edge) !important', boxShadow: 'none !important', color: 'var(--q-fg)', borderRadius: '14px', minHeight: '48px', fontSize: '16px', '&::placeholder': { color: 'var(--q-fg4)' } },
           // Clerk derives these greys from the variables with colour math, which CSS variables
           // defeat — so each text element gets its token explicitly.
-          formFieldLabel: { color: 'var(--q-fg2)' },
+          formFieldLabel: { color: 'var(--q-fg)', fontWeight: '600' },
           formFieldHintText: { color: 'var(--q-fg3)' },
           formFieldInfoText: { color: 'var(--q-fg3)' },
           formFieldErrorText: { color: 'var(--q-danger-text)' },
           formFieldAction: { color: 'var(--q-acc-text)' },
           formResendCodeLink: { color: 'var(--q-acc-text)' },
-          otpCodeFieldInput: { color: 'var(--q-fg)', borderColor: 'var(--q-line2)' },
-          alternativeMethodsBlockButton: { color: 'var(--q-fg)', border: '1px solid var(--q-line2)' },
+          otpCodeFieldInput: { color: 'var(--q-fg)', borderColor: 'var(--q-edge)' },
+          alternativeMethodsBlockButton: { color: 'var(--q-fg)', border: '2px solid var(--q-edge) !important', boxShadow: 'none !important', borderRadius: '99px' },
           headerBackLink: { color: 'var(--q-acc-text)' },
           alertText: { color: 'var(--q-fg)' },
-          socialButtonsProviderIcon__github: { filter: 'var(--q-icon-invert)' },
-          footer: { background: 'rgb(var(--q-ink-rgb) / .03)' },
+          footer: { background: 'var(--q-s2)' },
           footerActionText: { color: 'var(--q-fg3)' },
-          footerActionLink: { color: 'var(--q-acc-text)' },
+          footerActionLink: { color: 'var(--q-acc-text)', fontWeight: '600' },
           identityPreviewText: { color: 'var(--q-fg3)' },
           identityPreviewEditButton: { color: 'var(--q-acc-text)' },
-          formButtonPrimary: {
-            background: 'var(--q-acc)',
-            color: 'var(--q-acc-ink)',
-            borderRadius: '0px',
-            minHeight: '44px',
-          },
-          dividerLine: { background: 'var(--q-line)' },
+          formButtonPrimary: { background: 'var(--q-acc) !important', color: 'var(--q-acc-ink)', border: '2px solid var(--q-edge) !important', boxShadow: 'var(--q-lift-s) !important', borderRadius: '99px', minHeight: '48px', fontSize: '16px', fontWeight: '600', '&:hover': { background: 'var(--q-acc-hover)' } },
+          dividerLine: { background: 'var(--q-line2)' },
           dividerText: { color: 'var(--q-fg4)' },
         },
       }}

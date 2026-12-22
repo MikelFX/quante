@@ -515,7 +515,7 @@ export async function runGeneration(params: RunParams): Promise<void> {
     // deployment protection — the Studio could not show it, so the owner only saw the
     // store after "Production". Now it is a draft (lib/hosting/draft-build.ts: staged,
     // production target, domains not assigned): it runs exactly like the store will on
-    // Q-LIVE, the Studio shows it, and nothing reaches the store's domains until Push to
+    // Go live, the Studio shows it, and nothing reaches the store's domains until Push to
     // Live (/api/deploy — still the one and only first production deploy, domain attach
     // and hosting-trial start).
     //

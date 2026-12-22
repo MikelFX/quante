@@ -57,7 +57,7 @@ export async function POST(request: Request, { params }: Params) {
 
   const found = await supabaseAdmin.from('qgent_actions').select(ACTION_COLUMNS).eq('id', actionId).eq('project_id', id).maybeSingle()
   if (found.error) {
-    if (isMissingTable(found.error)) return json({ error: 'Qgent is not set up yet.', setup: true }, 503)
+    if (isMissingTable(found.error)) return json({ error: 'Code review is not set up yet.', setup: true }, 503)
     return json({ error: 'Could not load the change.' }, 500)
   }
   const action = found.data as unknown as ActionRow | null
@@ -124,7 +124,7 @@ export async function POST(request: Request, { params }: Params) {
     }
 
     const newFiles = { ...latest.files, ...r.after }
-    const saved = await saveVersion(id, userId, latest, newFiles, `Qgent: ${action.title}`, versionId)
+    const saved = await saveVersion(id, userId, latest, newFiles, `Code review: ${action.title}`, versionId)
     if (!saved.ok) {
       if (!agency) await refundDebit(userId, versionId, 'qgent_apply', 'qgent_apply_failed')
       await release('proposed', null)
@@ -164,7 +164,7 @@ export async function POST(request: Request, { params }: Params) {
   if (!claimed.data?.length) return json({ error: 'This change can no longer be undone here.' }, 409)
 
   const newFiles = { ...latest.files, ...back.files }
-  const saved = await saveVersion(id, userId, latest, newFiles, `Qgent undo: ${action.title}`)
+  const saved = await saveVersion(id, userId, latest, newFiles, `Code review undo: ${action.title}`)
   if (!saved.ok) {
     await supabaseAdmin.from('qgent_actions').update({ status: 'applied', reverted_at: null, updated_at: now() }).eq('id', actionId)
     return json({ error: 'Could not undo the change. Try again.' }, 500)

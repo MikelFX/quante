@@ -71,7 +71,7 @@ async function paidCall(cfg: X402Config, payment: Record<string, unknown> | null
   return { kind: 'paid', body: { ...result.body, charged: { usd, transaction: s.transaction, network: s.network } }, receipt: s.raw as Record<string, unknown> }
 }
 
-const OFF = 'Pay-per-call (x402) is not switched on yet. Use a Qbox account: Authorization: Bearer qbx_…'
+const OFF = 'Pay-per-call (x402) is not switched on yet. Use a Sandbox account: Authorization: Bearer qbx_…'
 const limited = (t: PayPerCallTool, ip: string) => !rateLimit(`agent-ppc:${t.tool}:${ip}`, t.perIpHour, 3_600_000).allowed
 
 /** HTTP: runs `work` paid by this one call's x402 payment (see the top of the file). */
@@ -90,7 +90,7 @@ export async function payPerCall(req: Request, t: PayPerCallTool, work: () => Pr
   if (out.kind === 'offer') {
     const error = raw ? out.error : 'Payment required: PAYMENT-SIGNATURE (x402 v2) or X-PAYMENT (v1), USDC. Any x402 client pays this automatically.'
     return json(
-      paymentRequiredBody(reqs, error, { priceUsd: usd, notChargedWhenItFails: true, alternative: 'Authorization: Bearer qbx_… (Qbox account balance)' }),
+      paymentRequiredBody(reqs, error, { priceUsd: usd, notChargedWhenItFails: true, alternative: 'Authorization: Bearer qbx_… (Sandbox account balance)' }),
       402, { 'PAYMENT-REQUIRED': encodeHeader(v2(error)) },
     )
   }

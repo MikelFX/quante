@@ -1,0 +1,66 @@
+/* The pieces shared by the tools, the app and the sign-in pages in the cream look (owner 2026-12-22,
+   CLAUDE.md §13zzg): the page title, the two buttons, fields, chips. The page root is `.ad.hr`
+   (paper.css: paper, type, cards), inside it an element with `.hq`; loaded after paper.css. Values come
+   from app-tokens.css (--q-*) and paper.css (--pp-*), no colour literals here.
+   Tested in __tests__/paper-app.test.mjs. */
+.ad.hr .hq { font: 400 16px/1.5 var(--q-sans); color: var(--q-fg); }
+/* a page's frame: the bar, the content that fills the rest, the footer */
+.qz-page { min-height: 100vh; display: flex; flex-direction: column; overflow-x: clip; touch-action: manipulation; }
+.qz-page > main { flex: 1; width: 100%; }
+
+/* the page's title: the serif, one word or two in italics */
+.ad.hr .hq :is(.q-h1, .qz-h1, .qo-h1) {
+  font-family: var(--q-disp); font-weight: 480; font-stretch: 100%; text-transform: none; letter-spacing: -.035em; line-height: 1; text-wrap: balance; color: var(--q-fg);
+}
+.ad.hr .hq :is(.q-h1, .qz-h1, .qo-h1) em { font-style: italic; color: inherit; }
+
+/* what to press: an orange pill with a hard shadow. Every other button is a white pill */
+.q-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px;
+  font-size: 15.5px; line-height: 1.1; text-align: center; text-decoration: none; cursor: pointer;
+}
+.ad.hr .hq :is(.q-btn, .qz-go) {
+  border: 2px solid var(--q-edge); border-radius: 99px; background: var(--q-acc); color: var(--q-acc-ink); box-shadow: var(--q-lift-s); filter: none;
+  font-family: var(--q-sans); font-weight: 600; letter-spacing: -.01em; transition: transform .16s, box-shadow .16s;
+}
+.ad.hr .hq :is(.q-btn, .qz-go):not(:disabled):hover { background: var(--q-acc-hover); transform: translate(1.5px, 2px); box-shadow: 1.5px 2px 0 var(--q-edge); }
+.ad.hr .hq :is(.q-btn, .qz-go):not(:disabled):active { transform: translate(3px, 4px); box-shadow: 0 0 0 var(--q-edge); }
+.ad.hr .hq a.q-btn { color: var(--q-acc-ink); text-decoration: none; }
+.ad.hr .hq :is(.q-btn-gl, .qz-b) { border: 2px solid var(--q-edge); border-radius: 99px; background: var(--q-s1); box-shadow: none; color: var(--q-fg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.ad.hr .hq :is(.q-btn-gl, .qz-b):not(:disabled):hover { background: var(--q-yellow); color: var(--q-fg); transform: none; box-shadow: none; }
+.ad.hr .hq .q-btn-s { min-height: 38px; padding: 0 15px; font-size: 14.5px; }
+.ad.hr .hq :is(.q-btn, .qz-go, .q-btn-gl, .qz-b):disabled { cursor: not-allowed; background: var(--q-s3); border-color: var(--q-line2); color: var(--q-fg4); box-shadow: none; }
+
+/* a card: a piece of card on the paper. A quieter one (.q-plate) lies inside it */
+.q-card { position: relative; background: var(--q-s1); border: 2px solid var(--q-edge); border-radius: 24px; box-shadow: var(--q-lift); }
+.q-plate { background: var(--q-s2); border: 0; border-radius: 16px; }
+
+/* a small label above a title, and a sticker for a state */
+.q-tag { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 1.5px solid var(--q-edge); border-radius: 99px; background: var(--q-s1); color: var(--q-fg); font: 600 13px/1.2 var(--q-sans); white-space: nowrap; }
+.q-tag[data-c="green"] { background: var(--q-green); }
+.q-tag[data-c="yellow"] { background: var(--q-yellow); }
+.q-tag[data-c="pink"] { background: var(--q-pink); }
+.q-tag[data-c="blue"] { background: var(--q-blue); }
+.q-tag[data-c="lilac"] { background: var(--q-lilac); }
+.q-tag[data-c="peach"] { background: var(--q-peach); }
+.q-tag[data-c="red"] { background: var(--q-danger); color: var(--q-on-danger); }
+
+/* a message: a strip of coloured paper */
+.q-note { position: relative; margin: 0 0 18px; padding: 13px 18px; border: 2px solid var(--q-edge); border-radius: 18px; background: var(--q-s1); color: var(--q-fg); font: 500 15px/1.5 var(--q-sans); }
+.q-note a { color: inherit; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+.q-note[data-c="warn"] { background: var(--q-yellow); }
+.q-note[data-c="ok"] { background: var(--q-green); }
+.q-note[data-c="err"] { background: var(--q-peach); }
+
+/* fields: white, an ink edge; 16 px on phones (a smaller one zooms the page in on focus) */
+.ad.hr .hq :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea) { border-radius: 14px; }
+.ad.hr .hq :is(input, select, textarea)::placeholder { color: var(--q-fg4); opacity: 1; }
+/* A field you type into gets a yellow rim; the pink one stays for buttons and links reached by keyboard. */
+.ad.hr .hq :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):focus-visible { outline: 3px solid var(--q-yellow); outline-offset: 0; }
+.ad.hr .hq :is(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: var(--q-fg); }
+@media (pointer: coarse) { .ad.hr .hq :is(input, select, textarea) { font-size: max(16px, 1em); } }
+
+/* our mark and name where the cream bar is not used (components/shell/Brand.tsx) */
+.q-brand { display: inline-flex; align-items: center; gap: .42em; font-family: var(--q-sans); font-weight: 400; letter-spacing: -.045em; line-height: 1; color: var(--q-fg); white-space: nowrap; }
+.q-brand svg { width: 1.42em; height: 1.62em; flex: none; }
+.q-brand b { font-weight: 800; }

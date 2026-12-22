@@ -1,18 +1,18 @@
 'use client'
 
-// The review stage on /qgent: the store's page drawn as layers (no iframe of the old site, no
-// hotlinked images) with 20 agent cursors going over it behind a scan line, drawing selection boxes
-// on the layers they read, and flying to the layer of every finding as it arrives. A finding is
-// shown in the list only once its agent got there (onReveal), so list and stage stay in step.
-// Motion off / reduced motion: no flying, every finding is revealed at once.
+// The stage of the audit: the store's page drawn as its parts (no iframe of the old site, no hotlinked
+// images) with the twenty agents (little bags) going over it behind a strip of tape, marking the parts
+// they read and walking to the place of every finding as it arrives. A finding shows in the list only
+// once its agent got there (onReveal), so list and stage stay in step. With motion off nobody walks and
+// every finding shows at once.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Pause, Play } from 'lucide-react'
-import { SWARM_AGENTS, agentHue, agentIndex } from '@/lib/qgent/swarm/agents'
+import { SWARM_AGENTS, agentColor, agentIndex } from '@/lib/qgent/swarm/agents'
 import type { Layer } from '@/lib/qgent/swarm/layers'
 import type { SwarmFinding } from '@/lib/qgent/swarm/model'
 import { groupLayers, scanDuration, swarmCircle } from '@/lib/qgent/swarm/stage'
-import { AgentCursor, AgentDot } from './AgentCursor'
+import { Agent } from './Agent'
 
 export interface StagePage {
   url: string
@@ -49,7 +49,7 @@ export function stillMotion(): boolean {
 export function SwarmStage({ page, findings, revealed, onReveal, streamDone, selected, onSelect, decisions, statusText }: Props) {
   const viewRef = useRef<HTMLDivElement | null>(null)
   const docRef = useRef<HTMLDivElement | null>(null)
-  const [pos, setPos] = useState<Pos[]>(() => swarmCircle(N, 300, 220, 90))
+  const [pos, setPos] = useState<Pos[]>(() => swarmCircle(N, 300, 260, 130))
   const [busy, setBusy] = useState<number[]>([])
   const [active, setActive] = useState<Record<string, number>>({})
   const [seen, setSeen] = useState(0)
@@ -62,7 +62,7 @@ export function SwarmStage({ page, findings, revealed, onReveal, streamDone, sel
   const userScrolled = useRef(false)
 
   // engine state that must not re-render on every change
-  const st = useRef({ busyUntil: new Array<number>(N).fill(0), seen: new Set<string>(), scanStart: 0, scanMs: 0, elapsed: 0, last: 0, queue: [] as string[], dispatched: new Set<string>() })
+  const st = useRef({ busyUntil: new Array<number>(N).fill(0), seen: new Set<string>(), scanStart: 0, scanMs: 0, elapsed: 0, last: 0, queue: [] as string[], dispatched: new Set<string>(), lined: false })
 
   const allLayers = useMemo(() => (page ? [...page.layers, ...(page.product?.layers ?? [])] : []), [page])
   const blocks = useMemo(() => (page ? groupLayers(page.layers) : []), [page])
@@ -115,7 +115,7 @@ export function SwarmStage({ page, findings, revealed, onReveal, streamDone, sel
     let a = 0
     const t = window.setInterval(() => {
       a += 0.35
-      setPos(swarmCircle(N, w / 2 - 8, h / 2 - 10, Math.min(110, w / 4)).map((p, i) => ({
+      setPos(swarmCircle(N, w / 2 - 8, h / 2 - 10, Math.min(170, w / 2.8, h / 2.8)).map((p, i) => ({
         x: p.x + Math.cos(a + i) * 10, y: p.y + Math.sin(a * 1.3 + i) * 10,
       })))
     }, 600)
@@ -130,6 +130,7 @@ export function SwarmStage({ page, findings, revealed, onReveal, streamDone, sel
     s.dispatched = new Set()
     s.queue = []
     s.elapsed = 0
+    s.lined = false
     s.last = performance.now()
     s.scanMs = scanDuration(allLayers.length)
     userScrolled.current = false
@@ -208,17 +209,17 @@ export function SwarmStage({ page, findings, revealed, onReveal, streamDone, sel
           s.busyUntil[i] = now + 900
           moveAgent(i, { x: pick.r.x + 6 + Math.random() * Math.max(10, pick.r.w * 0.6), y: pick.r.y + Math.min(pick.r.h * 0.6, 26) }, 850 + Math.random() * 500, pick.l.id)
         }
-      } else if (streamDone && Math.random() < 0.08 && idle.length) {
-        // afterwards: a gentle drift to the layers that have findings
-        const lids = [...pinsByLayer.keys()]
-        const i = idle[Math.floor(Math.random() * idle.length)]
-        const lid = lids[Math.floor(Math.random() * Math.max(1, lids.length))]
-        const r = lid ? rectOf(lid) : null
-        if (r) moveAgent(i, { x: r.x + r.w * (0.3 + Math.random() * 0.5), y: r.y + 10 + Math.random() * 20 }, 2200)
+      } else if (streamDone && !s.queue.length && !s.lined && idle.length === N) {
+        // finished: they line up under the page, so nobody stands on the words
+        s.lined = true
+        const cell = doc.clientWidth < 600 ? 58 : 76
+        const perRow = Math.max(4, Math.min(N, Math.floor((doc.clientWidth - 24) / cell)))
+        const rows = Math.ceil(N / perRow)
+        setPos(Array.from({ length: N }, (_, i) => ({ x: 14 + (i % perRow) * cell, y: doc.scrollHeight - 14 - (rows - 1 - Math.floor(i / perRow)) * 64 })))
       }
     }, TICK)
     return () => window.clearInterval(t)
-  }, [page, still, paused, speed, findings, allLayers, rectOf, moveAgent, onReveal, streamDone, pinsByLayer])
+  }, [page, still, paused, speed, findings, allLayers, rectOf, moveAgent, onReveal, streamDone])
 
   // a selected finding: bring its layer into view
   useEffect(() => {
@@ -237,36 +238,26 @@ export function SwarmStage({ page, findings, revealed, onReveal, streamDone, sel
   const seenShown = page ? (scanEnd ? total : Math.round((seen / Math.max(1, allLayers.length)) * total)) : 0
   const pct = page ? (scanEnd ? 100 : Math.round(progress * 100)) : 0
 
-  const renderLayer = (l: Layer, extra = '') => {
+  const renderLayer = (l: Layer) => {
     const pins = pinsByLayer.get(l.id)
     const a = active[l.id]
     return (
       <div
         key={l.id}
         data-lid={l.id}
-        className={`qg-l qg-${l.kind}${extra}`}
+        className={`qg-l qg-${l.kind}`}
         data-d={l.depth}
         data-on={a !== undefined ? '' : undefined}
+        data-c={a !== undefined ? agentColor(a) : undefined}
         data-sel={selectedLayer === l.id ? '' : undefined}
-        style={a !== undefined ? ({ '--h': `${agentHue(a)}deg` } as React.CSSProperties) : undefined}
       >
         <LayerBody l={l} />
-        {a !== undefined && <span className="qg-tag" aria-hidden="true">{SWARM_AGENTS[a]?.name} · {l.kind}</span>}
         {pins && (
           <span className="qg-pins">
-            {pins.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                className="qg-pin"
-                data-dec={decisions[f.id]}
-                style={{ '--h': `${agentHue(agentIndex(f.agent))}deg` } as React.CSSProperties}
-                onClick={() => onSelect(f.id)}
-                aria-label={`${SWARM_AGENTS[agentIndex(f.agent)]?.name}: ${f.title}`}
-              >
-                {SWARM_AGENTS[agentIndex(f.agent)]?.name.slice(0, 1)}
-              </button>
-            ))}
+            {pins.map((f) => {
+              const i = agentIndex(f.agent)
+              return <button key={f.id} type="button" className="qg-pin" data-c={agentColor(i)} data-dec={decisions[f.id]} onClick={() => onSelect(f.id)} aria-label={`${SWARM_AGENTS[i]?.name}: ${f.title}`}>{SWARM_AGENTS[i]?.name.slice(0, 1)}</button>
+            })}
           </span>
         )}
       </div>
@@ -280,8 +271,8 @@ export function SwarmStage({ page, findings, revealed, onReveal, streamDone, sel
       <div key={`c${i}`} className="qg-cards">
         {b.cards.map(({ card, parts }) => (
           <div key={card.id} className="qg-cardwrap">
-            {renderLayer(card, ' qg-cardh')}
-            {parts.map((p) => renderLayer(p, ' qg-in'))}
+            {renderLayer(card)}
+            {parts.map((p) => renderLayer(p))}
           </div>
         ))}
       </div>
@@ -290,10 +281,7 @@ export function SwarmStage({ page, findings, revealed, onReveal, streamDone, sel
 
   return (
     <div className="qg-stage" data-phase={page ? (scanEnd ? 'done' : 'scan') : 'wait'}>
-      <div className="qg-chrome">
-        <span className="qg-lights" aria-hidden="true"><i /><i /><i /></span>
-        <span className="qg-url">{page ? hostPath(page.url) : 'reading the page…'}</span>
-      </div>
+      <p className="qg-addr">{page ? hostPath(page.url) : 'Opening the store…'}</p>
       <div
         className="qg-view"
         ref={viewRef}
@@ -306,7 +294,7 @@ export function SwarmStage({ page, findings, revealed, onReveal, streamDone, sel
               {renderBlocks(blocks)}
               {page.product && (
                 <>
-                  <div className="qg-divider"><span>Product page · {hostPath(page.product.url)}</span></div>
+                  <p className="qg-divider">A product page<span>{hostPath(page.product.url)}</span></p>
                   {renderBlocks(productBlocks)}
                 </>
               )}
@@ -316,22 +304,19 @@ export function SwarmStage({ page, findings, revealed, onReveal, streamDone, sel
             <div className="qg-wait" />
           )}
           {SWARM_AGENTS.map((a, i) => (
-            <AgentCursor key={a.id} index={i} name={a.name} x={pos[i]?.x ?? 0} y={pos[i]?.y ?? 0} busy={busy.includes(i)} hidden={still && !!page} />
+            <Agent key={a.id} index={i} name={a.name} x={pos[i]?.x ?? 0} y={pos[i]?.y ?? 0} busy={busy.includes(i)} hidden={still && !!page} />
           ))}
         </div>
       </div>
       <div className="qg-bar" role="status" aria-live="polite">
-        <span className="qg-dots" aria-hidden="true">{SWARM_AGENTS.slice(0, 5).map((a, i) => <AgentDot key={a.id} index={i} />)}</span>
-        <b>{N} agents</b>
-        <span className="qg-count">{page ? `${seenShown} / ${total} layers` : statusText}</span>
+        <b>{!page ? statusText : !scanEnd ? `Looked at ${seenShown} of ${total} things` : streamDone ? statusText : 'They are still writing…'}</b>
         <span className="qg-prog" aria-hidden="true"><i style={{ width: `${pct}%` }} /></span>
         {page && !scanEnd && !still && (
           <>
-            <button type="button" className="qg-mini" onClick={() => setSpeed((s) => (s === 1 ? 2 : s === 2 ? 4 : 1))} aria-label="Speed">{speed}×</button>
-            <button type="button" className="qg-mini" onClick={() => setPaused((p) => !p)} aria-label={paused ? 'Resume' : 'Pause'}>{paused ? <Play /> : <Pause />}</button>
+            <button type="button" className="qg-mini" onClick={() => setSpeed((s) => (s === 1 ? 2 : s === 2 ? 4 : 1))} aria-label={`Speed, now ${speed} times`}>{speed}×</button>
+            <button type="button" className="qg-mini" onClick={() => setPaused((p) => !p)} aria-label={paused ? 'Go on' : 'Pause'}>{paused ? <Play /> : <Pause />}</button>
           </>
         )}
-        {page && scanEnd && <span className="qg-count">{streamDone ? statusText : 'agents are still writing…'}</span>}
       </div>
     </div>
   )
@@ -346,22 +331,25 @@ function hostPath(url: string): string {
   }
 }
 
+/** The parts of a page that only hold other parts, by the name a shop owner would use. */
+const PLACE: Partial<Record<Layer['kind'], string>> = { header: 'Top of the page', nav: 'Menu', footer: 'Bottom of the page', section: 'Section', form: 'Form' }
+
 function LayerBody({ l }: { l: Layer }) {
   switch (l.kind) {
     case 'header': case 'nav': case 'footer': case 'section': case 'form':
-      return <span className="qg-k">{l.kind}{l.text ? ` · ${l.text}` : ''}</span>
+      return <span className="qg-k">{PLACE[l.kind]}{l.text ? `: ${l.text}` : ''}</span>
     case 'product':
-      return <span className="qg-pn">{l.text || 'Product'}</span>
+      return <span className="qg-k">{l.text || 'Product'}</span>
     case 'image':
-      return <span className="qg-img">{l.flags?.includes('no-alt') ? 'no alt text' : l.text}</span>
+      return <span className="qg-img">{l.flags?.includes('no-alt') ? 'Photo without a description' : l.text}</span>
     case 'video':
-      return <span className="qg-img qg-vid">▶ {l.text}</span>
+      return <span className="qg-img">Video{l.text ? `: ${l.text}` : ''}</span>
     case 'input':
       return <span className="qg-field">{l.text}</span>
     case 'button':
-      return <span className="qg-btn">{l.text || '(no text)'}</span>
+      return <span className="qg-btn">{l.text || 'Button without words'}</span>
     case 'link':
-      return <span className="qg-a">{l.text || '(no text)'}</span>
+      return <span className="qg-a">{l.text || 'Link without words'}</span>
     case 'price':
       return <span className="qg-price">{l.text}</span>
     default:

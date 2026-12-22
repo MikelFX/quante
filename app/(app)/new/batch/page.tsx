@@ -5,6 +5,7 @@
 // (lib/generation/batch.ts). ?b=<batchId> shows the batch's progress; the page polls it, which
 // also keeps the queue moving where the server's own chain can't (previews).
 
+import '../new.css'
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -26,12 +27,6 @@ interface Job {
 const EMPTY: Row = { name: '', brief: '' }
 const POLL_MS = 4000
 
-const label: React.CSSProperties = { fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.07em', color: 'var(--q-fg4)' }
-const field: React.CSSProperties = {
-  width: '100%', padding: '10px 12px', borderRadius: 12, border: '1px solid var(--q-line2)',
-  background: 'var(--q-bg)', color: 'var(--q-fg)', font: '400 14px/1.5 var(--q-sans)', outline: 'none',
-}
-
 export default function BatchPage() {
   // useSearchParams needs a Suspense boundary for the static shell.
   return <Suspense fallback={null}><BatchPageInner /></Suspense>
@@ -52,23 +47,27 @@ function BatchPageInner() {
   }, [])
 
   return (
-    <div className="q-page-wrap" style={{ maxWidth: 860 }}>
-      <p className="ad-app-label" style={{ padding: '0 0 12px' }}>agency</p>
-      <h1 className="q-h1">Batch generation</h1>
-      <p style={{ margin: '12px 0 28px', fontSize: 14, lineHeight: 1.6, color: 'var(--q-fg3)', maxWidth: 620 }}>
-        Up to {AGENCY_BATCH_SIZE} stores from one list. Every store goes through the same generator as a single one,
-        {` ${AGENCY_BATCH_CONCURRENCY}`} at a time. Included in Agency — fair use {AGENCY_FAIR_USE.generationsPerDay} generations a day.
+    <div className="nw">
+      <h1 className="q-h1">Many stores <em>at once</em></h1>
+      <p className="q-lead">
+        Up to {AGENCY_BATCH_SIZE} stores from one list. Every one is built the same way as a single store,
+        {` ${AGENCY_BATCH_CONCURRENCY}`} at a time. Included in Agency, with a fair use of {AGENCY_FAIR_USE.generationsPerDay} stores a day.
       </p>
-
-      {plan === 'loading' ? null
-        : plan === 'other' ? (
-          <div className="q-card glass" style={{ padding: '22px 24px' }}>
-            <p style={{ margin: '0 0 12px', fontSize: 14, color: 'var(--q-fg)' }}>Batch generation is part of the Agency plan.</p>
-            <Link href="/billing#agency" className="q-btn">See Agency in Billing</Link>
-          </div>
-        )
-          : batchId ? <Progress batchId={batchId} />
-            : <BatchForm />}
+      <div className="nw-batch">
+        {plan === 'loading' ? null
+          : plan === 'other' ? (
+            <div className="q-card q-pad" style={{ justifyItems: 'start' }}>
+              <h2 className="q-h2">This comes with the Agency plan</h2>
+              <p className="q-sub">One store at a time works on every account.</p>
+              <div className="q-row">
+                <Link href="/billing#agency" className="q-btn">See the Agency plan</Link>
+                <Link href="/new" className="q-btn q-btn-gl">Build one store</Link>
+              </div>
+            </div>
+          )
+            : batchId ? <Progress batchId={batchId} />
+              : <BatchForm />}
+      </div>
     </div>
   )
 }
@@ -115,67 +114,65 @@ function BatchForm() {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+    <>
       {rows.map((r, i) => (
-        <div key={i} className="q-card glass" style={{ padding: '16px 18px', display: 'grid', gap: 10 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-            <span style={label}>Store {i + 1}</span>
+        <div key={i} className="q-card q-pad">
+          <div className="q-row">
+            <h2 className="q-h3">Store {i + 1}</h2>
             {rows.length > 1 && (
-              <button type="button" onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))} className="q-tap"
-                style={{ background: 'none', border: 0, color: 'var(--q-fg3)', fontSize: 12, cursor: 'pointer' }}>
-                Remove
-              </button>
+              <button type="button" className="q-btn q-btn-gl q-btn-s" onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))}>Remove</button>
             )}
           </div>
-          <input aria-label={`Store ${i + 1} name`} placeholder="Store name (optional)" maxLength={100} value={r.name}
-            onChange={(e) => set(i, { name: e.currentTarget.value })} style={field} />
-          <textarea aria-label={`Store ${i + 1} brief`} placeholder="What it sells, for whom, the look and tone, language and currency…"
-            rows={3} maxLength={20000} value={r.brief} onChange={(e) => set(i, { brief: e.currentTarget.value })}
-            style={{ ...field, resize: 'vertical', minHeight: 84 }} />
+          <input className="q-in" aria-label={`Store ${i + 1} name`} placeholder="Name (optional)" maxLength={100} value={r.name}
+            onChange={(e) => set(i, { name: e.currentTarget.value })} />
+          <textarea className="q-in" aria-label={`Store ${i + 1} brief`} placeholder="What it sells and to whom, the look and tone, the language and currency"
+            rows={3} maxLength={20000} value={r.brief} onChange={(e) => set(i, { brief: e.currentTarget.value })} />
         </div>
       ))}
 
       {paste !== null && (
-        <div className="q-card glass" style={{ padding: '16px 18px', display: 'grid', gap: 10 }}>
-          <span style={label}>Paste a list — one store per paragraph, a blank line between stores</span>
-          <textarea aria-label="List of store briefs" rows={8} value={paste} onChange={(e) => setPaste(e.currentTarget.value)}
-            style={{ ...field, resize: 'vertical' }} autoFocus />
-          <div style={{ display: 'flex', gap: 8 }}>
+        <div className="q-card q-pad">
+          <label className="q-field">
+            Paste your list: one store per paragraph, with an empty line between them
+            <textarea className="q-in" rows={8} value={paste} onChange={(e) => setPaste(e.currentTarget.value)} autoFocus />
+          </label>
+          <div className="q-row" style={{ justifyContent: 'flex-start' }}>
             <button type="button" className="q-btn" onClick={splitPaste}>Add as stores</button>
             <button type="button" className="q-btn q-btn-gl" onClick={() => setPaste(null)}>Cancel</button>
           </div>
         </div>
       )}
 
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+      <div className="q-row" style={{ justifyContent: 'flex-start' }}>
         <button type="button" className="q-btn q-btn-gl" disabled={rows.length >= AGENCY_BATCH_SIZE}
           onClick={() => setRows((rs) => [...rs, { ...EMPTY }])}>
-          + Add store
+          Add a store
         </button>
         {paste === null && (
           <button type="button" className="q-btn q-btn-gl" onClick={() => setPaste('')}>Paste a list</button>
         )}
       </div>
 
-      <div className="q-card glass" style={{ padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap', marginTop: 6 }}>
-        <span style={{ fontSize: 13, color: 'var(--q-fg3)' }}>
-          <b style={{ color: 'var(--q-fg)', fontFamily: 'var(--q-mono)' }}>{filled.length} / {AGENCY_BATCH_SIZE}</b> stores ready to generate
-        </span>
-        <button type="button" className="q-btn" disabled={!filled.length || submitting} onClick={submit}
-          style={!filled.length || submitting ? { opacity: 0.55, cursor: 'not-allowed' } : undefined}>
-          {submitting ? 'Starting…' : `Generate ${filled.length || ''} store${filled.length === 1 ? '' : 's'}`}
-        </button>
+      <div className="q-card q-pad" style={{ background: 'var(--q-yellow)' }}>
+        <div className="q-row">
+          <span className="q-h3">{filled.length} of {AGENCY_BATCH_SIZE} stores ready to build</span>
+          <button type="button" className="q-btn" disabled={!filled.length || submitting} onClick={submit}>
+            {submitting ? 'Starting…' : filled.length > 1 ? `Build ${filled.length} stores` : 'Build the store'}
+          </button>
+        </div>
       </div>
-      <div aria-live="polite">{error && <p role="alert" style={{ margin: 0, fontSize: 13, color: 'var(--q-danger-text)' }}>{error}</p>}</div>
-    </div>
+      <div aria-live="polite">{error && <p role="alert" className="q-note" data-c="err" style={{ margin: 0 }}>{error}</p>}</div>
+    </>
   )
 }
 
-function statusOf(j: Job): { text: string; tone: string } {
-  if (j.status === 'queued') return { text: 'Waiting', tone: 'var(--q-fg4)' }
-  if (j.status === 'running') return { text: phaseToStatusText((j.phase ?? 'designing') as GenerationPhase), tone: 'var(--q-acc-text)' }
-  if (j.status === 'failed') return { text: 'Failed', tone: 'var(--q-danger-text)' }
-  return { text: j.deployError ? 'Generated — preview build failed' : 'Generated', tone: j.deployError ? 'var(--q-warn-text)' : 'var(--q-ok-text)' }
+type Tone = 'green' | 'yellow' | 'pink' | 'blue' | 'peach' | undefined
+
+function statusOf(j: Job): { text: string; tone: Tone } {
+  if (j.status === 'queued') return { text: 'Waiting', tone: undefined }
+  if (j.status === 'running') return { text: phaseToStatusText((j.phase ?? 'designing') as GenerationPhase), tone: 'blue' }
+  if (j.status === 'failed') return { text: 'Failed', tone: 'peach' }
+  return j.deployError ? { text: 'Built, the draft needs a fix', tone: 'yellow' } : { text: 'Built', tone: 'green' }
 }
 
 function Progress({ batchId }: { batchId: string }) {
@@ -207,39 +204,38 @@ function Progress({ batchId }: { batchId: string }) {
     return c
   }, [jobs])
 
-  if (error) return <p role="alert" style={{ fontSize: 14, color: 'var(--q-danger-text)' }}>{error}</p>
-  if (!jobs) return <p style={{ fontSize: 14, color: 'var(--q-fg3)' }}>Loading the batch…</p>
+  if (error) return <p role="alert" className="q-note" data-c="err">{error}</p>
+  if (!jobs) return <p className="q-sub">Loading your stores…</p>
   const done = counts.queued + counts.running === 0
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div className="q-card glass" style={{ padding: '16px 18px' }} aria-live="polite">
-        <p style={{ margin: 0, fontSize: 14, color: 'var(--q-fg)' }}>
-          <b style={{ fontFamily: 'var(--q-mono)' }}>{counts.completed} / {jobs.length}</b> generated
-          {counts.running > 0 && <> · {counts.running} in progress</>}
-          {counts.queued > 0 && <> · {counts.queued} waiting</>}
-          {counts.failed > 0 && <> · <span style={{ color: 'var(--q-danger-text)' }}>{counts.failed} failed</span></>}
-        </p>
-        <p style={{ margin: '6px 0 0', fontSize: 12.5, color: 'var(--q-fg3)' }}>
+    <>
+      <div className="q-card q-pad" aria-live="polite" style={{ background: done ? 'var(--q-green)' : 'var(--q-yellow)' }}>
+        <h2 className="q-h2">{counts.completed} of {jobs.length} built</h2>
+        <p className="q-sub" style={{ color: 'var(--q-fg2)' }}>
+          {[counts.running && `${counts.running} in progress`, counts.queued && `${counts.queued} waiting`, counts.failed && `${counts.failed} failed`].filter(Boolean).join(', ')}
+          {counts.running + counts.queued + counts.failed > 0 && '. '}
           {done
-            ? 'The batch is finished. Open a store in the Studio to check its build and keep editing.'
-            : 'You can leave this page — the batch keeps going and the stores appear on your dashboard as they are generated.'}
+            ? 'Open a store in the Studio to check it and keep editing.'
+            : 'You can leave this page. The work goes on and the stores appear on your dashboard one by one.'}
         </p>
       </div>
 
       {jobs.map((j, i) => {
         const s = statusOf(j)
         return (
-          <div key={j.id} className="q-card glass" style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
+          <div key={j.id} className="q-card nw-job">
             <div style={{ minWidth: 0 }}>
-              <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: 'var(--q-fg)' }}>{j.name || `Store ${i + 1}`}</p>
-              <p style={{ margin: '3px 0 0', fontSize: 12.5, color: s.tone }}>{s.text}</p>
-              {j.status === 'failed' && j.error && <p style={{ margin: '3px 0 0', fontSize: 12, color: 'var(--q-fg3)', maxWidth: 560 }}>{j.error}</p>}
+              <div className="q-row" style={{ justifyContent: 'flex-start' }}>
+                <h3 className="q-h3">{j.name || `Store ${i + 1}`}</h3>
+                <span className="q-tag" data-c={s.tone}>{s.text}</span>
+              </div>
+              {j.status === 'failed' && j.error && <p>{j.error}</p>}
             </div>
             {j.projectId && (
-              <div style={{ display: 'flex', gap: 8 }}>
-                {j.previewUrl && <a href={j.previewUrl} target="_blank" rel="noopener noreferrer" className="q-btn q-btn-gl">Preview ↗</a>}
-                <Link href={`/project/${j.projectId}`} className="q-btn">Open in Studio</Link>
+              <div className="q-row">
+                {j.previewUrl && <a href={j.previewUrl} target="_blank" rel="noopener noreferrer" className="q-btn q-btn-gl q-btn-s">See the draft</a>}
+                <Link href={`/project/${j.projectId}`} className="q-btn q-btn-s">Open in Studio</Link>
               </div>
             )}
           </div>
@@ -247,11 +243,11 @@ function Progress({ batchId }: { batchId: string }) {
       })}
 
       {done && (
-        <div style={{ display: 'flex', gap: 8 }}>
-          <Link href="/new/batch" className="q-btn q-btn-gl">Start another batch</Link>
+        <div className="q-row" style={{ justifyContent: 'flex-start' }}>
+          <Link href="/new/batch" className="q-btn q-btn-gl">Start another list</Link>
           <Link href="/dashboard" className="q-btn q-btn-gl">Dashboard</Link>
         </div>
       )}
-    </div>
+    </>
   )
 }

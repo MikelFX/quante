@@ -19,7 +19,6 @@
 
 import {
   CREDIT_PACKS,
-  getPerCreditDisplay,
   getGenerationsCaption,
   getPackDescription,
   packStandardCredits,
@@ -42,7 +41,6 @@ export {
   AGENCY_MONTHLY_USD,
   HOSTING_ANNUAL_USD,
   HOSTING_MONTHLY_USD,
-  getPerCreditDisplay,
   getGenerationsCaption,
   getPackDescription,
   packStandardCredits,
@@ -124,7 +122,7 @@ export const ACTION_COSTS: ActionCostRow[] = [
     freeReason: 'Paid once per store; downloading it again later is free.',
   },
   {
-    action: 'Deploy to Quante hosting',
+    action: 'Go live on our hosting',
     cost: CREDIT_COSTS.deploy,
     costLabel: 'Free with hosting',
     freeReason: 'Included in your hosting subscription. No hosting plan needed if you self-host.',

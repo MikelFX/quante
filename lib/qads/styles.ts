@@ -93,7 +93,7 @@ export const QADS_STYLES: QadsStyleDefinition[] = [
 
 export function getQadsStyle(id: QadsStyleId): QadsStyleDefinition {
   const found = QADS_STYLES.find(s => s.id === id)
-  if (!found) throw new Error(`Unknown Qads style: ${id}`)
+  if (!found) throw new Error(`Unknown ad style: ${id}`)
   return found
 }
 

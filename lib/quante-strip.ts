@@ -1,10 +1,9 @@
-// Which strip sits above the Quante header (quantecode.com, /qads). Pure, client-safe.
-// Owner 2026-12-21: „Vánoční +20 % kreditů končí 31. 12.; mít připravený novoroční banner ve stejném
-// stylu ušetří prázdné místo v horní liště od 1. ledna.“ The holiday offer (CREDIT_PROMO) runs until
-// its own end; the January strip starts exactly then and invites stores into the founders' program
-// (§13zza) — an offer that really exists, with its seats read from the database. It promises no
-// discount and has no countdown: Czech consumer law (§13v) forbids a fake one, and the same credit
-// offer must not restart right after it ended.
+// What the offer bar over the tools and the app says (components/AnnouncementBanner.tsx). Pure, client-safe.
+// Owner 2026-12-21: „mít připravený novoroční banner ve stejném stylu ušetří prázdné místo v horní liště od
+// 1. ledna.“ The holiday offer (CREDIT_PROMO) runs until its own end; the January strip starts exactly then
+// and invites stores into the founders' program (§13zza) — an offer that really exists, with its seats read
+// from the database. It promises no discount and has no countdown: Czech consumer law (§13v) forbids a fake
+// one, and the same credit offer must not restart right after it ended.
 import { CREDIT_PROMO, isCreditPromoActive } from './credit-packs'
 
 export const FOUNDERS_STRIP = {

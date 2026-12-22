@@ -31,22 +31,26 @@ export const LINKS = {
   studio: appHref('/start?goal=new&lang=en'),
   ads: appHref('/qads?lang=en'),
   audit: appHref('/qgent?lang=en'),
+  /** The free phone measurement inside Audit, with what real visitors on phones saw. */
+  phoneSpeed: appHref('/qgent?mode=speed&lang=en'),
   edit: appHref('/dashboard'),
   sandbox: appHref('/qbox?lang=en'),
   login: appHref('/login'),
-  agency: appHref('/quante/pro-agentury?lang=en'),
+  /** Billing: where the Agency plan is ordered. */
+  agency: appHref('/billing#agency'),
   /** The page with the custom AI work, the former homepage (its own words, four languages). */
   custom: '/custom?lang=en',
   ...CLIENT_LINKS,
 } as const
 
 export type ToolId = 'studio' | 'ads' | 'audit' | 'edit' | 'sandbox'
-export const TOOLS: ReadonlyArray<{ id: ToolId; name: string; line: string; text: string; cta: string; href: string }> = [
-  { id: 'studio', name: 'Studio', line: 'build the store', text: 'Describe your shop and get the whole store. No code, no designer needed.', cta: 'Open Studio', href: LINKS.studio },
-  { id: 'ads', name: 'Ads', line: 'one photo, ads that sell', text: 'Turn a single product photo into photo and video ads, sized for every feed.', cta: 'Create ads', href: LINKS.ads },
-  { id: 'audit', name: 'Audit', line: '20 agents, one verdict', text: 'Twenty specialist agents check speed, trust and checkout. You get one clear verdict.', cta: 'Run an audit', href: LINKS.audit },
-  { id: 'edit', name: 'Edit', line: 'click, edit, done', text: 'Change any text, image or color right on the page. What you click is what you change.', cta: 'Start editing', href: LINKS.edit },
-  { id: 'sandbox', name: 'Sandbox', line: 'for agents', text: 'A closed-off computer in the cloud where your AI agents can run code safely.', cta: 'Explore Sandbox', href: LINKS.sandbox },
+/** `page` = what the tool is about (this website), `href` = the tool itself (the app). */
+export const TOOLS: ReadonlyArray<{ id: ToolId; page: `/${ToolId}`; name: string; line: string; text: string; cta: string; href: string }> = [
+  { id: 'studio', page: '/studio', name: 'Studio', line: 'build the store', text: 'Describe your shop and get the whole store. No code, no designer needed.', cta: 'See how it builds', href: LINKS.studio },
+  { id: 'ads', page: '/ads', name: 'Ads', line: 'one photo, ads that sell', text: 'Turn a single product photo into photo and video ads, sized for every feed.', cta: 'See what it makes', href: LINKS.ads },
+  { id: 'audit', page: '/audit', name: 'Audit', line: '20 agents, one verdict', text: 'Twenty specialist agents check speed, trust and checkout. You get one clear verdict.', cta: 'Meet the agents', href: LINKS.audit },
+  { id: 'edit', page: '/edit', name: 'Edit', line: 'click, edit, done', text: 'Change any text, image or color right on the page. What you click is what you change.', cta: 'Try it here', href: LINKS.edit },
+  { id: 'sandbox', page: '/sandbox', name: 'Sandbox', line: 'for agents', text: 'A closed-off computer in the cloud where your AI agents can run code safely.', cta: 'Look inside', href: LINKS.sandbox },
 ]
 
 /** Our own sample stores, made with Studio to show the range. Never customers' stores. */

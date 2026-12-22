@@ -96,17 +96,17 @@ export function brandTips(g: BrandGroup, adProductNames: string[]): Tip[] {
   const tips: Tip[] = []
   const live = g.meta.live
   if (live?.build === 'failed') {
-    tips.push({ id: 'build', level: 'act', text: 'The last build failed — shoppers still see the previous version.', action: { label: 'Open in Studio', type: 'link', href: studio('publish') } })
+    tips.push({ id: 'build', level: 'act', text: 'The last build failed. Shoppers still see the previous version.', action: { label: 'Open in Studio', type: 'link', href: studio('publish') } })
   }
   if (live && live.toShip > 0) {
     tips.push({ id: 'ship', level: 'act', text: `${plural(live.toShip, 'order is', 'orders are')} waiting to be shipped.`, action: { label: 'View orders', type: 'link', href: studio('orders') } })
   }
   if (g.meta.state === 'changes') {
-    tips.push({ id: 'publish', level: 'act', text: 'You have unpublished changes — shoppers don’t see them yet.', action: { label: 'Review and publish', type: 'link', href: studio('publish') } })
+    tips.push({ id: 'publish', level: 'act', text: 'You have changes shoppers don’t see yet.', action: { label: 'Review and publish', type: 'link', href: studio('publish') } })
   }
   const waiting = g.items.filter((i) => i.module === 'qgent' && i.status === 'open').length
   if (waiting > 0) {
-    tips.push({ id: 'qgent', level: 'act', text: `Qgent found ${plural(waiting, 'thing', 'things')} waiting for your decision.`, action: { label: 'Open Qgent', type: 'link', href: studio('qgent') } })
+    tips.push({ id: 'qgent', level: 'act', text: `The code review found ${plural(waiting, 'thing', 'things')} for you to decide.`, action: { label: 'Look at them', type: 'link', href: studio('qgent') } })
   }
   const advertised = new Set(adProductNames.map(norm))
   const noAd = g.items.filter((i) => i.kind === 'product' && !advertised.has(norm(i.title)))

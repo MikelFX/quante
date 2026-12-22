@@ -1,13 +1,10 @@
 import { Fragment } from 'react'
 import {
-  Button, Card, CharHeading, CheckList, InView, ParticleZone, Pill, SectionLabel, SectionTitle,
-  StackCards, Sub, Timeline, Todo, delay,
+  Button, Card, CharHeading, CheckList, InView, Pill, SectionLabel, SectionTitle,
+  StackCards, Sub, Timeline, Todo, delay, keepTogether,
 } from '@ad/ui'
 import * as SITE from '@/content/assetra/site'
-import { modulesFor, quanteIntroFor } from '@/content/assetra/modules'
 import { L, t } from '@/content/assetra/i18n'
-import { webLang } from '@/lib/web-lang'
-import { ModuleCard } from '../quante/ModuleCard'
 import { HeroStage } from './HeroStage'
 import { LeadForm } from './LeadForm'
 import { Pricing } from './Pricing'
@@ -21,9 +18,6 @@ export function Hero() {
   const { hero, cta } = c()
   return (
     <InView className="hero" id="uvod" initial>
-      <div className="hgrid" aria-hidden="true" />
-      <div className="glow g1" aria-hidden="true" />
-      <div className="glow g2" aria-hidden="true" />
       <div className="w hin">
         <div>
           <Pill badge={hero.pill.badge}>{hero.pill.text}</Pill>
@@ -35,7 +29,6 @@ export function Hero() {
           </div>
           <CheckList className="rv" delaySec={0.75} items={hero.checks} />
         </div>
-        <ParticleZone className="orb rv" style={delay(0.2)} shapes={['@logo', '@sphere', '@torus', '@cube']} />
       </div>
       <HeroStage />
     </InView>
@@ -46,12 +39,12 @@ export function Hero() {
 export function Paths() {
   const { paths } = c()
   return (
-    <InView className="paths-sec" aria-label={t('Dvě cesty')}>
+    <InView className="sec paths-sec" aria-label={t('Dvě cesty')}>
       <div className="w paths">
         {paths.map((p, i) => (
           <Card key={p.kicker} reveal delaySec={0.1 * (i + 1)} className="path">
             <span className="lbl">{p.kicker}</span>
-            <h2>{p.title}</h2>
+            <h2>{keepTogether(p.title)}</h2>
             <p>{p.text}</p>
             <Button href={p.cta.href} variant={i === 0 ? 'pri' : 'gl'} arrow={i === 0}>{p.cta.label}</Button>
           </Card>
@@ -144,7 +137,7 @@ export function Services() {
       <div className="w">
         <div className="sh2">
           <div>
-            <SectionLabel num="01">{services.label}</SectionLabel>
+            <SectionLabel>{services.label}</SectionLabel>
             <SectionTitle>{services.title}</SectionTitle>
             <Sub>{services.sub}</Sub>
           </div>
@@ -153,7 +146,7 @@ export function Services() {
           {services.items.map((s, i) => (
             <article key={s.id} id={'sluzba-' + s.id} className={'svx-i glass rv' + (i % 2 ? ' rev' : '')} style={delay(0.08)}>
               <div className="svx-t">
-                <div className="svx-h"><span className="svx-n">{String(i + 1).padStart(2, '0')}</span><h3>{s.title}</h3></div>
+                <div className="svx-h"><h3>{s.title}</h3></div>
                 <p className="svx-l">{s.lead}</p>
                 <ul className="svx-f">
                   {s.features.map((f) => <li key={f.b}><b>{f.b}</b><span>{f.t}</span></li>)}
@@ -179,11 +172,10 @@ export function Contract() {
       <div className="w">
         <div className="sh2">
           <div>
-            <SectionLabel num="02">{contract.label}</SectionLabel>
+            <SectionLabel>{contract.label}</SectionLabel>
             <SectionTitle>{contract.title}</SectionTitle>
             <Sub>{contract.sub}</Sub>
           </div>
-          <ParticleZone shapes={['§']} />
         </div>
         <StackCards items={contract.rules} />
       </div>
@@ -208,10 +200,9 @@ export function Process() {
       <div className="w">
         <div className="sh2">
           <div>
-            <SectionLabel num="04">{steps.label}</SectionLabel>
+            <SectionLabel>{steps.label}</SectionLabel>
             <SectionTitle>{steps.title}</SectionTitle>
           </div>
-          <ParticleZone shapes={['01', '02', '03', '04']} />
         </div>
         <Timeline steps={steps.steps} />
       </div>
@@ -219,35 +210,13 @@ export function Process() {
   )
 }
 
-export function Quante() {
-  const lang = webLang()
-  const quanteIntro = quanteIntroFor(lang)
-  return (
-    <InView className="sec" id="quante">
-      <div className="w">
-        <div className="sh2">
-          <div>
-            <SectionLabel num="05">{quanteIntro.label}</SectionLabel>
-            <SectionTitle>{quanteIntro.title}</SectionTitle>
-            <Sub>{quanteIntro.sub}</Sub>
-          </div>
-          <ParticleZone shapes={['Q', 'ADS', 'AGENT']} />
-        </div>
-        <div className="prods">
-          {modulesFor(lang).map((m, i) => <ModuleCard key={m.slug} m={m} i={i} locale={lang} />)}
-        </div>
-      </div>
-    </InView>
-  )
-}
-
-export function Contact({ num = '06' }: { num?: string }) {
+export function Contact() {
   const { contact, contactSection } = c()
   return (
     <InView className="sec" id="kontakt">
       <div className="w ct">
         <div>
-          <SectionLabel num={num}>{contactSection.label}</SectionLabel>
+          <SectionLabel>{contactSection.label}</SectionLabel>
           <h2 className="big ttl">{contactSection.title[0]} <em>{contactSection.title[1]}</em></h2>
           <p className="sub rv" style={delay(0.15)}>
             {t('Konzultace je zdarma. Ozveme se do')} {contact.responseTime ?? <Todo>[doba]</Todo>}.
@@ -256,7 +225,6 @@ export function Contact({ num = '06' }: { num?: string }) {
             <div className="glass"><dt>{t('Telefon')}</dt><dd>{contact.phone ? <a href={'tel:' + contact.phone.replace(/\s+/g, '')}>{contact.phone}</a> : <Todo>[telefon]</Todo>}</dd></div>
             <div className="glass"><dt>E-mail</dt><dd>{contact.email ? <a href={'mailto:' + contact.email}>{contact.email}</a> : <Todo>[e-mail]</Todo>}</dd></div>
           </dl>
-          <ParticleZone className="pz-l" shapes={['@', 'AHOJ']} />
         </div>
         <LeadForm needs={SITE.contactSection.needs.map((v) => ({ value: v, label: t(v) }))} />
       </div>

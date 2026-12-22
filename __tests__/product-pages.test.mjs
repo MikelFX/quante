@@ -1,6 +1,6 @@
-// Every product of ours has its own page on assetradigital.agency (owner 2026-12-14): Quante, Qgent,
-// Qads, Qails and Branka at /produkty/<slug>, Kapsa / El. Sklad / DocThink on their own pages. The
-// product strip, the showcase cards, the menu and the footer link there; „Chci podobné“ fills the
+// Every product of ours has its own page on assetradigital.agency (owner 2026-12-14): Branka at
+// /produkty/branka, Kapsa / El. Sklad / DocThink on their own pages, the tools on /studio, /ads,
+// /audit … (owner 2026-12-22). The product strip and the showcase link there; „Chci podobné“ fills the
 // contact form on the same page (need + first line, source 'produkt') and sends nothing by itself.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -22,14 +22,15 @@ registerHooks({
 })
 
 const read = (p) => readFileSync(new URL(p, ROOT), 'utf8')
-const { products, landingProducts, productBySlug, ASSETRA_MODULE_PAGES } = await import('../content/assetra/products.ts')
-const { aiProductNames, aiBuilt } = await import('../content/assetra/ai.ts')
+const { products, landingProducts } = await import('../content/assetra/products.ts')
+const { aiProductNames } = await import('../content/assetra/ai.ts')
+const { assetraTools } = await import('../content/assetra/tools.ts')
 const { LEAD_NEEDS, leadSource } = await import('../lib/assetra/lead.ts')
 const { SITE_PATHS } = await import('../lib/domains.ts')
 const { AGENT_PRODUCT_SLUGS, agentPageId } = await import('../lib/agents/page-ids.ts')
 
 test('every product once, each with its own page on the website and a real lead-form need', () => {
-  const names = ['QuanteCode', 'Qgent', 'Qads', 'Qails', 'Kapsa', 'El. Sklad', 'DocThink', 'Branka']
+  const names = ['Kapsa', 'El. Sklad', 'DocThink', 'Branka']
   assert.deepEqual(products.map((p) => p.name.replace(/\u00a0/g, ' ')).sort(), [...names].sort())
   assert.equal(new Set(products.map((p) => p.path)).size, products.length)
   for (const p of products) {
@@ -38,7 +39,6 @@ test('every product once, each with its own page on the website and a real lead-
     assert.match(p.similar, new RegExp(`^Chci něco podobného jako `), p.slug)
     assert.ok(p.short.length > 10 && p.end.title && p.end.text, p.slug)
   }
-  assert.equal(productBySlug('qails').status, 'dev', 'Qails is still in development')
 })
 
 test('landings: /produkty/<slug>, every page file exists, the agents know the same slugs', () => {
@@ -59,15 +59,12 @@ test('landings: /produkty/<slug>, every page file exists, the agents know the sa
   assert.match(read('app/sitemap.ts'), /landingProducts\(\)/)
 })
 
-test('the strip, the showcase cards, the menu and the footer lead to our own pages', () => {
-  const paths = new Set(products.map((p) => p.path))
+test('the names strip and the tool cards lead to our own pages', () => {
+  const paths = new Set([...products.map((p) => p.path), ...assetraTools.items.map((t) => t.href)])
   for (const n of aiProductNames.items) assert.ok(paths.has(n.href), `strip: ${n.name} → ${n.href}`)
-  for (const b of aiBuilt.items) assert.ok(paths.has(b.href), `showcase: ${b.title} → ${b.href}`)
-  for (const href of Object.values(ASSETRA_MODULE_PAGES)) assert.ok(paths.has(href))
-  assert.match(read('app/(site)/_components/SiteHeader.tsx'), /pageFor(=\{|: )ASSETRA_MODULE_PAGES/)
-  assert.match(read('app/(site)/_components/SiteFooter.tsx'), /ASSETRA_MODULE_PAGES\[p\.slug\]/)
-  assert.match(read('app/(site)/_components/SiteHeader.tsx'), /branka/)
-  assert.doesNotMatch(read('content/assetra/ai.ts'), /href: 'https:\/\/branka-site[^']*', font/, 'Branka in the strip goes to its page here')
+  for (const p of products) assert.ok(aiProductNames.items.some((n) => n.href === p.path), `${p.slug} is in the strip`)
+  for (const t of assetraTools.items) assert.ok(SITE_PATHS.includes(t.href) && existsSync(new URL(`app/(home)${t.href}/page.tsx`, ROOT)), t.href)
+  assert.match(read('app/(site)/_components/products/sections.tsx'), /<ToolCards/)
 })
 
 test('„Chci podobné“ fills the form on the same page and never sends anything itself', () => {
@@ -82,9 +79,9 @@ test('„Chci podobné“ fills the form on the same page and never sends anythi
   assert.equal(leadSource('produkt'), 'produkt')
   // every page that shows the button also has the form
   const sec = read('app/(site)/_components/products/sections.tsx')
-  assert.match(sec, /<Contact num=/)
+  assert.match(sec, /<Contact \/>/)
   for (const f of ['kapsa', 'el-sklad', 'docthink']) {
-    assert.match(read(`app/(site)/_components/${f}/sections.tsx`), /<ProductClose slug="[a-z-]+" num="\d\d" \/>/, f)
+    assert.match(read(`app/(site)/_components/${f}/sections.tsx`), /<ProductClose slug="[a-z-]+" \/>/, f)
   }
 })
 

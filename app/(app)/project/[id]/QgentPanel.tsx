@@ -7,7 +7,7 @@
 // version — shoppers see it after Publish — and can be undone. Everything is logged.
 
 import { useCallback, useEffect, useState } from 'react'
-import { ParticleZone } from '@ad/ui'
+import { Bag } from '@/components/cream/Bag'
 
 type Status = 'proposed' | 'advice' | 'applied' | 'rejected' | 'reverted' | 'failed' | 'stale'
 
@@ -67,35 +67,20 @@ interface Props {
 const QADS_DRAFT_KEY = 'qads:draft:v1'
 const QADS_LANGS = new Set(['cs', 'en', 'sk', 'de'])
 
-const label: React.CSSProperties = {
-  fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600, textTransform: 'uppercase',
-  letterSpacing: '.06em', color: 'var(--q-fg4)', margin: 0,
-}
-const card: React.CSSProperties = {
-  borderRadius: 14, border: '1px solid rgb(var(--q-ink-rgb) / .09)', background: 'rgb(var(--q-ink-rgb) / .025)', padding: 14,
-}
-const small: React.CSSProperties = { fontSize: 12, lineHeight: 1.5, color: 'var(--q-fg3)', margin: 0 }
-const btnGhost: React.CSSProperties = {
-  minHeight: 32, padding: '0 12px', borderRadius: 999, border: '1px solid rgb(var(--q-ink-rgb) / .14)',
-  background: 'transparent', color: 'var(--q-fg)', fontSize: 12, fontWeight: 550, cursor: 'pointer',
-}
-const btnPrimary: React.CSSProperties = {
-  ...btnGhost, border: '1px solid transparent', background: 'var(--q-acc)', color: 'var(--q-acc-ink)', fontWeight: 650,
-}
 
-const SEVERITY: Record<Action['severity'], { text: string; color: string }> = {
-  high: { text: 'Important', color: 'var(--q-danger-text)' },
-  medium: { text: 'Worth fixing', color: 'var(--q-warn-text)' },
-  low: { text: 'Polish', color: 'var(--q-fg3)' },
+const SEVERITY: Record<Action['severity'], { text: string; c: string }> = {
+  high: { text: 'Important', c: 'peach' },
+  medium: { text: 'Worth fixing', c: 'yellow' },
+  low: { text: 'Polish', c: 'blue' },
 }
 
 const STATUS_TEXT: Record<Status, string> = {
   proposed: 'Waiting for you',
   advice: 'Advice',
-  applied: 'Applied',
-  rejected: 'Dismissed',
+  applied: 'Done',
+  rejected: 'Left as it was',
   reverted: 'Undone',
-  failed: 'Not applied',
+  failed: 'Did not work',
   stale: 'Outdated',
 }
 
@@ -103,9 +88,9 @@ async function fetchState(projectId: string): Promise<{ state: State } | { error
   try {
     const r = await fetch(`/api/projects/${projectId}/qgent`)
     const d = await r.json().catch(() => ({}))
-    return r.ok ? { state: d as State } : { error: d.error ?? 'Could not load Qgent.' }
+    return r.ok ? { state: d as State } : { error: d.error ?? 'Could not load the review.' }
   } catch {
-    return { error: 'Could not load Qgent — check your connection.' }
+    return { error: 'Could not load the review. Check your connection.' }
   }
 }
 
@@ -149,7 +134,7 @@ export function QgentPanel({ projectId, draftMode, onApplied, onBalanceRefresh }
       const r = await fetch(`/api/projects/${projectId}/qgent/review`, { method: 'POST' })
       const d = await r.json().catch(() => ({}))
       if (!r.ok) setNotice({ kind: 'error', text: d.error ?? 'The review failed.' })
-      else setNotice({ kind: 'ok', text: d.findings ? `Qgent found ${d.findings} thing${d.findings === 1 ? '' : 's'} to look at.` : 'Qgent found nothing to fix.' })
+      else setNotice({ kind: 'ok', text: d.findings ? `We found ${d.findings} thing${d.findings === 1 ? '' : 's'} to look at.` : 'We found nothing to fix.' })
     } catch {
       setNotice({ kind: 'error', text: 'The review was interrupted. Check your connection and try again.' })
     } finally {
@@ -181,13 +166,13 @@ export function QgentPanel({ projectId, draftMode, onApplied, onBalanceRefresh }
         setNotice({
           kind: 'ok',
           text: op === 'revert'
-            ? `Undone — saved as draft v${d.versionNo}.`
-            : `Applied as draft v${d.versionNo}${d.charged ? ` (${credits(d.charged)})` : ''}.${draftMode ? ' Shoppers see it after you Publish.' : ''}`,
+            ? `Taken back. Saved as version ${d.versionNo}.`
+            : `Done, version ${d.versionNo}${d.charged ? ` (${credits(d.charged)})` : ''}.${draftMode ? ' Shoppers see it once you publish.' : ''}`,
         })
       }
       if (op !== 'reject') onBalanceRefresh()
     } catch {
-      setNotice({ kind: 'error', text: 'That did not work — check your connection.' })
+      setNotice({ kind: 'error', text: 'That did not work. Please check your connection.' })
     } finally {
       setBusy(null)
       await load()
@@ -206,128 +191,105 @@ export function QgentPanel({ projectId, draftMode, onApplied, onBalanceRefresh }
     window.location.assign('/qads')
   }
 
-  if (loadError && !state) return <div style={{ padding: 16 }}><p style={{ ...small, color: 'var(--q-danger-text)' }}>{loadError}</p></div>
-  if (!state) return <div style={{ padding: 16 }}><p style={small}>Loading…</p></div>
-  if (!state.ready) {
-    return (
-      <div style={{ padding: 16 }}>
-        <div style={card}>
-          <p style={{ fontSize: 13, fontWeight: 600, margin: '0 0 6px', color: 'var(--q-fg)' }}>Qgent isn&apos;t set up yet</p>
-          <p style={small}>The database migration for Qgent hasn&apos;t run on this environment yet (supabase/migration-qgent-shop.sql).</p>
-        </div>
-      </div>
-    )
-  }
+  if (loadError && !state) return <p className="q-note" data-c="err" style={{ margin: '0 18px' }}>{loadError}</p>
+  if (!state) return <p className="st-dim" style={{ padding: '0 18px' }}>Loading…</p>
+  if (!state.ready) return <p className="q-note" style={{ margin: '0 18px' }}>The review isn&apos;t switched on yet. Please try again later.</p>
 
   const actions = state.actions ?? []
   const latestId = state.review?.id ?? null
   const current = actions.filter((a) => a.reviewId === latestId && latestId)
   const order: Status[] = ['proposed', 'advice', 'applied', 'reverted', 'failed', 'stale', 'rejected']
   current.sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status))
-  const costText = state.agency ? 'free with Agency' : credits(state.costs?.review ?? 2)
+  const costText = state.agency ? 'in your Agency plan' : credits(state.costs?.review ?? 2)
   const applyCost = state.agency ? 0 : state.costs?.apply ?? 1
 
   return (
-    <div style={{ flex: 1, overflowY: 'auto', padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div style={card}>
-        <p style={{ ...small, color: 'var(--q-fg2)' }}>
-          Qgent goes through your store page by page and suggests fixes. You see every change as a diff first and nothing
-          changes until you confirm it. Changes are saved as drafts{draftMode ? ' (shoppers see them after Publish)' : ''},
-          logged, and can be undone. Prices, currency, the cart and shipping or payment texts need a second confirmation.
-        </p>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
-          <button type="button" className="q-btn" onClick={review} disabled={running || !state.hasStore} style={running || !state.hasStore ? { opacity: 0.6, cursor: 'default' } : undefined}>
-            {running ? 'Reviewing…' : state.review ? 'Review again' : 'Review my store'}
-          </button>
-          <span style={{ ...small, fontSize: 11 }}>{costText} · ~1–2 min</span>
-        </div>
-        {!state.hasStore && <p style={{ ...small, marginTop: 8 }}>Generate your store first.</p>}
-      </div>
-
-      {running && (
-        <div style={{ ...card, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, textAlign: 'center' }} aria-live="polite">
-          <ParticleZone className="q-load-pz" shapes={['AGENT']} style={{ height: 120, width: '100%' }} />
-          <p style={{ fontSize: 13, fontWeight: 600, margin: 0, color: 'var(--q-fg)' }}>Qgent is going through your store</p>
-          <p style={small}>Pages, products, links, texts and SEO. This usually takes a minute or two.</p>
-        </div>
-      )}
-
-      {notice && (
-        <p role={notice.kind === 'error' ? 'alert' : 'status'} style={{ ...small, padding: '8px 10px', borderRadius: 10, color: notice.kind === 'error' ? 'var(--q-danger-text)' : 'var(--q-ok-text)', background: notice.kind === 'error' ? 'rgb(var(--q-danger-rgb) / .08)' : 'rgb(var(--q-ok-rgb) / .08)' }}>
-          {notice.text}
-        </p>
-      )}
-
-      {state.review && state.review.status !== 'running' && (
-        <div>
-          <p style={label}>Last review · {when(state.review.createdAt)}</p>
-          {state.review.status === 'failed'
-            ? <p style={{ ...small, marginTop: 6, color: 'var(--q-danger-text)' }}>{state.review.error ?? 'The review did not finish.'}</p>
-            : state.review.summary && <p style={{ ...small, marginTop: 6, color: 'var(--q-fg2)' }}>{state.review.summary}</p>}
-        </div>
-      )}
-
-      {current.map((a) => (
-        <Finding
-          key={a.id}
-          a={a}
-          busy={busy === a.id}
-          applyCost={applyCost}
-          money={moneyConfirm?.id === a.id ? moneyConfirm : null}
-          onMoneyCheck={(checked) => setMoneyConfirm((m) => (m && m.id === a.id ? { ...m, checked } : m))}
-          onMoneyCancel={() => setMoneyConfirm(null)}
-          onApply={(sensitiveOk) => act(a, 'apply', sensitiveOk)}
-          onReject={() => act(a, 'reject')}
-          onRevert={() => act(a, 'revert')}
-        />
-      ))}
-
-      {state.review?.status === 'done' && state.review.adsBrief && state.review.adsBrief.products.length > 0 && (
-        <div style={card}>
-          <p style={label}>For Qads</p>
-          <p style={{ ...small, marginTop: 6 }}>
-            Qgent collected what your store says about itself. Pick a product to start ads in Qads with it filled in (you add the photos there).
-          </p>
-          {(state.review.adsBrief.audience || state.review.adsBrief.tone) && (
-            <p style={{ ...small, marginTop: 8, color: 'var(--q-fg2)' }}>
-              {state.review.adsBrief.audience && <><b>Audience:</b> {state.review.adsBrief.audience}<br /></>}
-              {state.review.adsBrief.tone && <><b>Tone:</b> {state.review.adsBrief.tone}</>}
-            </p>
+    <div className="st-scroll">
+      <div className="st-cards">
+        <section className="st-card" data-c="yellow">
+          {running ? (
+            <div className="q-wait st-wait" style={{ padding: '6px 0' }} aria-live="polite">
+              <Bag color="green" size={104} />
+              <h3 className="q-h3">Going through your store…</h3>
+              <p>Pages, products, links, words and search. It takes a minute or two.</p>
+            </div>
+          ) : (
+            <>
+              <p style={{ margin: 0, fontSize: 15.5, lineHeight: 1.5 }}>
+                We read your store page by page and suggest fixes. You see each change first and nothing happens until you say yes.
+              </p>
+              <div className="q-row">
+                <button type="button" className="q-btn" onClick={review} disabled={!state.hasStore}>{state.review ? 'Review it again' : 'Review my store'}</button>
+                <span className="st-dim">{costText}, about 2 minutes</span>
+              </div>
+              {!state.hasStore && <p className="st-dim">Build your store first.</p>}
+            </>
           )}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 10 }}>
-            {state.review.adsBrief.products.slice(0, 6).map((p) => (
-              <button key={p.name} type="button" onClick={() => toQads(state.review!.adsBrief!, p)} style={{ ...btnGhost, textAlign: 'left', borderRadius: 10, padding: '8px 12px', minHeight: 40 }}>
-                <span style={{ display: 'block', fontWeight: 600 }}>{p.name} →</span>
-                {p.description && <span style={{ display: 'block', fontSize: 11, fontWeight: 400, color: 'var(--q-fg3)', marginTop: 2 }}>{p.description}</span>}
-              </button>
-            ))}
+        </section>
+
+        {notice && <p role={notice.kind === 'error' ? 'alert' : 'status'} className="q-note" data-c={notice.kind === 'error' ? 'err' : 'ok'}>{notice.text}</p>}
+
+        {state.review && state.review.status !== 'running' && (
+          <div>
+            <h3 className="q-h3">Last review, {when(state.review.createdAt)}</h3>
+            {state.review.status === 'failed'
+              ? <p className="st-dim" data-err>{state.review.error ?? 'The review did not finish.'}</p>
+              : state.review.summary && <p className="st-dim" style={{ marginTop: 4 }}>{state.review.summary}</p>}
           </div>
-        </div>
-      )}
+        )}
 
-      {actions.length > 0 && (
-        <div>
-          <button type="button" onClick={() => setShowLog((v) => !v)} aria-expanded={showLog} style={{ ...btnGhost, border: 'none', padding: 0, minHeight: 28, color: 'var(--q-fg3)' }}>
-            {showLog ? '▾' : '▸'} Log ({actions.length})
-          </button>
-          {showLog && (
-            <ol style={{ listStyle: 'none', margin: '6px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {actions.map((a) => (
-                <li key={a.id} style={{ ...small, fontSize: 11, display: 'flex', gap: 8 }}>
-                  <span style={{ flex: 'none', minWidth: 74, fontFamily: 'var(--q-mono)', color: 'var(--q-fg4)' }}>{when(a.revertedAt ?? a.confirmedAt ?? a.createdAt)}</span>
-                  <span>
-                    <b style={{ color: 'var(--q-fg2)', fontWeight: 600 }}>{STATUS_TEXT[a.status]}</b> · {a.title}
-                    {a.status === 'applied' && a.appliedVersionNo ? ` · draft v${a.appliedVersionNo}` : ''}
-                    {a.status === 'reverted' && a.revertedVersionNo ? ` · undone in v${a.revertedVersionNo}` : ''}
-                    {a.creditsCharged ? ` · ${credits(a.creditsCharged)}` : ''}
-                    {a.sensitiveConfirmedAt ? ' · money change confirmed separately' : ''}
-                  </span>
-                </li>
+        {current.map((a) => (
+          <Finding
+            key={a.id}
+            a={a}
+            busy={busy === a.id}
+            applyCost={applyCost}
+            money={moneyConfirm?.id === a.id ? moneyConfirm : null}
+            onMoneyCheck={(checked) => setMoneyConfirm((m) => (m && m.id === a.id ? { ...m, checked } : m))}
+            onMoneyCancel={() => setMoneyConfirm(null)}
+            onApply={(sensitiveOk) => act(a, 'apply', sensitiveOk)}
+            onReject={() => act(a, 'reject')}
+            onRevert={() => act(a, 'revert')}
+          />
+        ))}
+
+        {state.review?.status === 'done' && state.review.adsBrief && state.review.adsBrief.products.length > 0 && (
+          <section className="st-card" data-c="lilac">
+            <h3 className="q-h3">Make an ad from it</h3>
+            <p className="st-dim">Pick a product. Its words are filled in, you add the photo.</p>
+            <div className="st-chips">
+              {state.review.adsBrief.products.slice(0, 6).map((p) => (
+                <button key={p.name} type="button" title={p.description || undefined} onClick={() => toQads(state.review!.adsBrief!, p)} className="q-btn q-btn-gl">{p.name}</button>
               ))}
-            </ol>
-          )}
-        </div>
-      )}
+            </div>
+          </section>
+        )}
+
+        {actions.length > 0 && (
+          <div>
+            <button type="button" onClick={() => setShowLog((v) => !v)} aria-expanded={showLog} className="st-link">
+              {showLog ? 'Hide the history' : `Show the history (${actions.length})`}
+            </button>
+            {showLog && (
+              <ol className="st-hist">
+                {actions.map((a) => (
+                  <li key={a.id}>
+                    <time>{when(a.revertedAt ?? a.confirmedAt ?? a.createdAt)}</time>
+                    <span>
+                      <b>{a.title}</b>
+                      {STATUS_TEXT[a.status]}
+                      {a.status === 'applied' && a.appliedVersionNo ? `, version ${a.appliedVersionNo}` : ''}
+                      {a.status === 'reverted' && a.revertedVersionNo ? `, version ${a.revertedVersionNo}` : ''}
+                      {a.creditsCharged ? `, ${credits(a.creditsCharged)}` : ''}
+                      {a.sensitiveConfirmedAt ? ', the price change was confirmed on its own' : ''}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   )
 }
@@ -347,86 +309,64 @@ function Finding({ a, busy, applyCost, money, onMoneyCheck, onMoneyCancel, onApp
   const sev = SEVERITY[a.severity]
   const muted = a.status === 'rejected' || a.status === 'stale' || a.status === 'reverted'
   return (
-    <div style={{ ...card, opacity: muted ? 0.7 : 1 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <span style={{ ...label, color: sev.color }}>{sev.text}</span>
-        {a.area && <span style={label}>· {a.area}</span>}
-        <span style={{ ...label, marginLeft: 'auto', color: a.status === 'applied' ? 'var(--q-ok-text)' : 'var(--q-fg4)' }}>{STATUS_TEXT[a.status]}</span>
+    <section className="st-card" data-dim={muted || undefined}>
+      <div className="st-chips">
+        <span className="q-tag" data-c={sev.c}>{sev.text}</span>
+        {a.area && <span className="q-tag">{a.area}</span>}
+        {a.status !== 'proposed' && a.status !== 'advice' && <span className="q-tag" data-c={a.status === 'applied' ? 'green' : undefined}>{STATUS_TEXT[a.status]}</span>}
       </div>
-      <p style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.35, margin: '6px 0 4px', color: 'var(--q-fg)' }}>{a.title}</p>
-      {a.why && <p style={small}>{a.why}</p>}
+      <h3 className="q-h3">{a.title}</h3>
+      {a.why && <p className="st-dim">{a.why}</p>}
 
       {a.status === 'proposed' && a.sensitiveReasons.length > 0 && (
-        <p style={{ ...small, marginTop: 8, padding: '6px 9px', borderRadius: 8, color: 'var(--q-warn-text)', background: 'rgb(var(--q-warn-rgb) / .08)' }}>
-          Money-related: {a.sensitiveReasons.join(', ')}. Needs a second confirmation.
-        </p>
+        <p className="q-note" data-c="warn">It touches money: {a.sensitiveReasons.join(', ')}. We will ask you once more.</p>
       )}
 
       {a.hunks.length > 0 && (
         <>
-          <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} style={{ ...btnGhost, border: 'none', padding: 0, minHeight: 28, marginTop: 6, color: 'var(--q-acc-text)' }}>
-            {open ? '▾ Hide change' : '▸ Show change'}
-          </button>
+          <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="st-link">{open ? 'Hide the change' : 'Show the change'}</button>
           {open && <Diff hunks={a.hunks} />}
         </>
       )}
 
-      {a.status === 'advice' && <p style={{ ...small, marginTop: 8, fontSize: 11 }}>No automatic fix — change it yourself, in Chat or in the visual editor.</p>}
-      {(a.status === 'stale' || a.status === 'failed') && a.error && <p style={{ ...small, marginTop: 8, fontSize: 11 }}>{a.error}</p>}
-      {a.status === 'applied' && <p style={{ ...small, marginTop: 8, fontSize: 11, color: 'var(--q-ok-text)' }}>Applied{a.appliedVersionNo ? ` as draft v${a.appliedVersionNo}` : ''} · {when(a.confirmedAt)}</p>}
-      {a.status === 'reverted' && <p style={{ ...small, marginTop: 8, fontSize: 11 }}>Undone{a.revertedVersionNo ? ` in v${a.revertedVersionNo}` : ''} · {when(a.revertedAt)}</p>}
+      {a.status === 'advice' && <p className="st-dim">This one needs you. Change it in the chat or with Edit visually.</p>}
+      {(a.status === 'stale' || a.status === 'failed') && a.error && <p className="st-dim">{a.error}</p>}
+      {a.status === 'applied' && <p className="st-dim">{a.appliedVersionNo ? `Version ${a.appliedVersionNo}, ` : ''}{when(a.confirmedAt)}</p>}
+      {a.status === 'reverted' && <p className="st-dim">{a.revertedVersionNo ? `Version ${a.revertedVersionNo}, ` : ''}{when(a.revertedAt)}</p>}
 
       {money ? (
-        <div role="group" aria-label="Confirm a money-related change" style={{ marginTop: 10, padding: 10, borderRadius: 10, border: '1px solid rgb(var(--q-warn-rgb) / .35)', background: 'rgb(var(--q-warn-rgb) / .06)' }}>
-          <p style={{ ...small, color: 'var(--q-fg)', fontWeight: 600 }}>Second confirmation: this fix {money.reasons.join(', ')}.</p>
-          <p style={{ ...small, marginTop: 4 }}>Prices, payments and shipping only change with this separate confirmation. Check the diff above first.</p>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8, fontSize: 12, color: 'var(--q-fg)', cursor: 'pointer' }}>
-            <input type="checkbox" checked={money.checked} onChange={(e) => onMoneyCheck(e.target.checked)} />
-            I checked it and want this money change
+        <div role="group" aria-label="Confirm a change that touches money" className="q-note" data-c="warn">
+          <b>This change {money.reasons.join(', ')}.</b>
+          <label className="st-check">
+            <input type="checkbox" checked={money.checked} onChange={(e) => onMoneyCheck(e.target.checked)} /> I looked at it and I want it
           </label>
-          <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-            <button type="button" disabled={!money.checked || busy} onClick={() => onApply(true)} style={{ ...btnPrimary, opacity: !money.checked || busy ? 0.55 : 1, cursor: !money.checked || busy ? 'default' : 'pointer' }}>
-              {busy ? 'Applying…' : 'Confirm money change'}
-            </button>
-            <button type="button" onClick={onMoneyCancel} style={btnGhost}>Cancel</button>
+          <div className="q-row" style={{ justifyContent: 'flex-start' }}>
+            <button type="button" disabled={!money.checked || busy} onClick={() => onApply(true)} className="q-btn q-btn-s">{busy ? 'Changing…' : 'Yes, change it'}</button>
+            <button type="button" onClick={onMoneyCancel} className="q-btn q-btn-gl q-btn-s">Cancel</button>
           </div>
         </div>
       ) : (
-        <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+        <div className="q-row" style={{ justifyContent: 'flex-start' }}>
           {a.status === 'proposed' && (
-            <>
-              <button type="button" disabled={busy} onClick={() => onApply(false)} style={{ ...btnPrimary, opacity: busy ? 0.6 : 1 }}>
-                {busy ? 'Applying…' : `Apply${applyCost ? ` · ${credits(applyCost)}` : ''}`}
-              </button>
-              <button type="button" disabled={busy} onClick={onReject} style={btnGhost}>Dismiss</button>
-            </>
+            <button type="button" disabled={busy} onClick={() => onApply(false)} className="q-btn q-btn-s">{busy ? 'Fixing…' : `Fix it${applyCost ? `, ${credits(applyCost)}` : ''}`}</button>
           )}
-          {a.status === 'advice' && <button type="button" disabled={busy} onClick={onReject} style={btnGhost}>Dismiss</button>}
-          {a.status === 'applied' && <button type="button" disabled={busy} onClick={onRevert} style={btnGhost}>{busy ? 'Undoing…' : 'Undo'}</button>}
+          {(a.status === 'proposed' || a.status === 'advice') && <button type="button" disabled={busy} onClick={onReject} className="q-btn q-btn-gl q-btn-s">No, thanks</button>}
+          {a.status === 'applied' && <button type="button" disabled={busy} onClick={onRevert} className="q-btn q-btn-gl q-btn-s">{busy ? 'Undoing…' : 'Undo'}</button>}
         </div>
       )}
-    </div>
+    </section>
   )
 }
 
 function Diff({ hunks }: { hunks: Hunk[] }) {
   return (
-    <div style={{ marginTop: 6, maxHeight: 280, overflow: 'auto', borderRadius: 8, border: '1px solid rgb(var(--q-ink-rgb) / .08)', background: 'var(--q-s1)', fontFamily: 'var(--q-mono)', fontSize: 11, lineHeight: 1.55 }}>
+    <div className="st-diff">
       {hunks.map((h, i) => (
         <div key={i}>
-          <div style={{ padding: '4px 8px', color: 'var(--q-fg4)', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .06)', borderTop: i ? '1px solid rgb(var(--q-ink-rgb) / .06)' : undefined }}>
-            {h.path}:{h.line}
-          </div>
+          <p>{h.path}, line {h.line}</p>
           {h.lines.map((l, j) => (
-            <div
-              key={j}
-              style={{
-                padding: '0 8px 0 22px', textIndent: -14, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere',
-                color: l.t === '+' ? 'var(--q-ok-text)' : l.t === '-' ? 'var(--q-danger-text)' : 'var(--q-fg3)',
-                background: l.t === '+' ? 'rgb(var(--q-ok-rgb) / .08)' : l.t === '-' ? 'rgb(var(--q-danger-rgb) / .08)' : 'transparent',
-              }}
-            >
-              <span aria-hidden="true" style={{ userSelect: 'none', opacity: 0.6 }}>{l.t} </span>
+            <div key={j} data-t={l.t === '+' ? 'add' : l.t === '-' ? 'del' : undefined}>
+              <i aria-hidden="true">{l.t}</i>
               <span className="vh">{l.t === '+' ? 'added: ' : l.t === '-' ? 'removed: ' : ''}</span>
               {l.text || ' '}
             </div>

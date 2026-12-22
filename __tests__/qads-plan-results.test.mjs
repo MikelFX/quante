@@ -186,7 +186,7 @@ test('results UI: panel styles are tokens only and copy names no ad product bran
   assert.doesNotMatch(ui, /['"]#[0-9a-f]{3,8}['"]/i)
   assert.doesNotMatch(ui, /\bQads\b/, 'rename-friendly copy')
   const css = read('app/qads/qads-panels.css')
-  const block = css.slice(css.indexOf('/* Plan → results'))
+  const block = css.slice(css.indexOf('/* Plan, the results'))
   assert.ok(block.length > 100)
   assert.doesNotMatch(block, /#[0-9a-f]{3,8}\b/i)
   for (const line of block.split('\n').filter((l) => l.trim().startsWith('.'))) assert.match(line.trim(), /^\.qz /, line)

@@ -1,14 +1,12 @@
 'use client'
 
-// The look of /qads (owner 2026-12-05: "like Higgsfield — nice look, nice animations"):
-//   • QadsHeroFan — a fan of finished ads above the headline, dealt in on arrival, spreads on hover.
 //   • QadsStyleGallery — "Explore styles": one card per style with a real result; videos play while
 //     hovered (mouse) or while on screen (touch, at most 3); "Use this style" sets the composer.
 // Media are our own seed ads (public/qads, public/catalog-demo) — never a customer's upload.
 // With animations off (data-motion) or reduced motion nothing moves and videos rest on posters.
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { ArrowUpRight, Image as ImageIcon, Play, Sparkles, UserRound, Video } from 'lucide-react'
+import { ArrowUpRight, Image as ImageIcon, Sparkles, UserRound, Video } from 'lucide-react'
 import { QADS_STYLES, type QadsStyleId } from '@/lib/qads/styles'
 
 type Media = { kind: 'video' | 'image'; src: string; poster?: string; ratio: string }
@@ -16,14 +14,6 @@ type Media = { kind: 'video' | 'image'; src: string; poster?: string; ratio: str
 const C = '/qads/community/'
 const D = '/qads/demo/'
 const K = '/catalog-demo/'
-
-const FAN: { media: Media; tag: string }[] = [
-  { media: { kind: 'image', src: C + 'photo-lighter.webp', ratio: '1 / 1' }, tag: 'Lifestyle' },
-  { media: { kind: 'video', src: D + 'branka-zamek.mp4', poster: D + 'branka-zamek.webp', ratio: '9 / 16' }, tag: 'Character' },
-  { media: { kind: 'video', src: C + 'video-keyboard.mp4', poster: C + 'video-keyboard.webp', ratio: '9 / 16' }, tag: 'Cinematic' },
-  { media: { kind: 'video', src: C + 'video-wheel.mp4', poster: C + 'video-wheel.webp', ratio: '9 / 16' }, tag: 'Studio' },
-  { media: { kind: 'image', src: K + 'serum.jpg', ratio: '1 / 1' }, tag: 'Packshot' },
-]
 
 /** One sample per style. */
 const STYLE_MEDIA: Record<QadsStyleId, Media> = {
@@ -86,30 +76,6 @@ function Clip({ media, on, eager }: { media: Media; on: boolean; eager?: boolean
   return <video ref={ref} src={media.src} poster={media.poster} muted loop playsInline preload={eager ? 'auto' : 'none'} aria-hidden="true" />
 }
 
-export function QadsHeroFan({ leaving = false }: { leaving?: boolean }) {
-  const still = useStill()
-  // its videos play only while the fan is on screen: scrolled away, three decoders would keep running
-  const ref = useRef<HTMLDivElement | null>(null)
-  const [shown, setShown] = useState(true)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const io = new IntersectionObserver(([e]) => setShown(e.isIntersecting))
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
-  return (
-    <div ref={ref} className={'qx-fan' + (still ? ' still' : '') + (leaving ? ' leaving' : '')} aria-hidden="true">
-      {FAN.map((c, i) => (
-        <figure key={c.tag} className={'qx-fan-c' + (i === 2 ? ' mid' : '')} style={{ ['--i' as string]: i - 2, ['--a' as string]: Math.abs(i - 2) }}>
-          <Clip media={c.media} on={!still && !leaving && shown && c.media.kind === 'video'} eager={i === 2} />
-          <figcaption>{c.media.kind === 'video' ? <Play /> : <ImageIcon />}{c.tag}</figcaption>
-        </figure>
-      ))}
-    </div>
-  )
-}
-
 export function QadsStyleGallery({ current, onUseStyle, onCharacter, locale = 'en' }: {
   current: QadsStyleId
   onUseStyle: (id: QadsStyleId) => void
@@ -150,19 +116,19 @@ export function QadsStyleGallery({ current, onUseStyle, onCharacter, locale = 'e
   const cards = [
     ...QADS_STYLES.map(s => ({ id: s.id as string, label: cs ? STYLE_CS[s.id].label : s.label, text: cs ? STYLE_CS[s.id].text : s.description, media: STYLE_MEDIA[s.id], character: false })),
     { id: 'character', label: 'Character', text: cs ? STYLE_CS.character.text : 'An AI creator holds your product and talks about it, lip-synced.', media: CHARACTER_MEDIA, character: true },
-  ].map((c, n) => ({ ...c, n })).filter(c => filter === 'all' || (filter === 'character' ? c.character : !c.character && c.media.kind === filter))
+  ].filter(c => filter === 'all' || (filter === 'character' ? c.character : !c.character && c.media.kind === filter))
 
   const playing = (id: string) => !still && (touch ? inView.includes(id) : hover === id)
 
   return (
-    <section className={'qx-gal' + (still ? ' still' : '') + (armed ? ' armed' : '')} aria-labelledby="qx-gal-h">
+    <section className={'sec qx-gal' + (still ? ' still' : '') + (armed ? ' armed' : '')} aria-labelledby="qx-gal-h"><div className="w">
       <div className="qx-gal-head">
         <div className="qx-gal-title">
-          <p className="lbl"><b>02</b>{cs ? 'Styly' : 'Styles'}</p>
+          <p className="lbl">{cs ? 'Styly' : 'Styles'}</p>
           <h2 id="qx-gal-h" className="qx-gal-h">{cs ? 'Vyberte styl' : 'Explore styles'}</h2>
           <p className="qx-gal-sub">{cs
-            ? 'Každý styl je hotové zadání pro světlo, kameru a prostředí. Klikněte a composer nahoře se nastaví.'
-            : 'Each style is a ready brief for light, camera and setting. Click one and the composer above is set.'}</p>
+            ? 'Každý styl je hotové zadání pro světlo, kameru a prostředí. Klikněte a zadání nahoře se nastaví samo.'
+            : 'Each style is a ready brief for light, camera and setting. Click one and the form above is set.'}</p>
         </div>
         <div className="qx-filters" role="group" aria-label={cs ? 'Zobrazit' : 'Show'}>
           {([['all', cs ? 'Vše' : 'All', Sparkles], ['video', 'Video', Video], ['image', cs ? 'Fotka' : 'Photo', ImageIcon], ['character', 'Character', UserRound]] as const).map(([id, label, Icon]) => (
@@ -175,7 +141,7 @@ export function QadsStyleGallery({ current, onUseStyle, onCharacter, locale = 'e
           <article
             key={c.id}
             data-id={c.id}
-            className={'qx-card glass spot' + (!c.character && current === c.id ? ' qx-on' : '')}
+            className={'qx-card' + (!c.character && current === c.id ? ' qx-on' : '')}
             style={{ ['--qx-d' as string]: `${(i % 3) * 70}ms` }}
             onMouseEnter={() => setHover(c.id)}
             onMouseLeave={() => setHover(h => (h === c.id ? null : h))}
@@ -186,7 +152,6 @@ export function QadsStyleGallery({ current, onUseStyle, onCharacter, locale = 'e
               {!c.character && current === c.id && <span className="qx-cur">{cs ? 'Vybráno' : 'Selected'}</span>}
             </div>
             <div className="qx-body">
-              <span className="qx-n" aria-hidden="true">{String(c.n + 1).padStart(2, '0')}</span>
               <h3>{c.label}</h3>
               <p>{c.text}</p>
               <button
@@ -200,6 +165,6 @@ export function QadsStyleGallery({ current, onUseStyle, onCharacter, locale = 'e
           </article>
         ))}
       </div>
-    </section>
+    </div></section>
   )
 }

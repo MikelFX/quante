@@ -4,7 +4,7 @@
 //
 // GET    → { setUp, seats, taken, left, full, perkMonths, signedIn, application, stores }
 // POST   { projectId, text, note?, consent: true } → apply with one of your live stores
-// DELETE → withdraw your open application (an approved store leaves the overview)
+// DELETE → withdraw your open application (an approved store leaves the Studio page)
 
 import { auth } from '@clerk/nextjs/server'
 import { revalidatePath } from 'next/cache'
@@ -55,7 +55,7 @@ export async function POST(request: Request) {
   if (taken === null) return err(503, 'not_set_up')
   if (seatsFrom(taken).full) return err(409, 'full')
 
-  // Only the caller's own store that is live on Q-LIVE (the reference must be a real, open store).
+  // Only the caller's own store that is live (the reference must be a real, open store).
   const store = (await liveStores(userId)).find((s) => s.id === projectId)
   if (!store) return err(400, 'not_live')
   const url = cleanStoreUrl(store.origin)
@@ -88,7 +88,7 @@ export async function DELETE() {
     .eq('user_id', userId).in('status', ['pending', 'approved'])
     .select(APP_SELECT)
   if (error) return err(missingTable(error) ? 503 : 500, missingTable(error) ? 'not_set_up' : 'save_failed')
-  // The overview is pre-rendered per language: a store that leaves must leave it now, not in 10 minutes.
-  revalidatePath('/l/[lang]/quante', 'page')
+  // The Studio page is pre-rendered: a store that leaves must leave it now, not in 10 minutes.
+  revalidatePath('/studio')
   return NextResponse.json({ application: data?.[0] ?? null })
 }

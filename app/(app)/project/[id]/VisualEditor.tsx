@@ -3,15 +3,16 @@
 // Visual editor (v1 2026-09-26, v2 + v3 2026-09-27, design panel 2026-09-28): the store
 // runs in a Vercel Sandbox (`next dev`, hot reload) with data-oid instrumentation; clicking
 // an element selects it, double-clicking a text edits it in place.
-//   Design tab — Framer-style panel (DesignPanel.tsx): typography, fill, layout, size,
-//   spacing, border — per device (Desktop / Tablet / Phone), previewed instantly.
-//   Content tab — text, order, ready-made blocks, images, 'Create with AI', "My elements"
+//   Look tab: the panel in DesignPanel.tsx: typography, fill, layout, size,
+//   spacing, border — per device (computer / tablet / phone), previewed instantly.
+//   Content tab: text, order, ready-made blocks, photos, a described element, saved elements
 //   (/api/editor-blocks), delete.
 // Everything is written straight into the store's code as a draft version
 // (/api/projects/[id]/editor). Nothing reaches shoppers until Publish.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, MousePointer2, Hand, RotateCcw, X, Check, ImagePlus, Sparkles, Trash2, Heading, Type, Minus, RectangleHorizontal, LayoutTemplate, Bookmark, BookmarkPlus, Monitor, Tablet, Smartphone, ChevronDown, ChevronRight, Rocket } from 'lucide-react'
+import { ArrowDown, ArrowUp, MousePointer2, Hand, RotateCcw, X, ImagePlus, Trash2, Heading, Type, Minus, Plus, RectangleHorizontal, LayoutTemplate, Monitor, Tablet, Smartphone, ChevronDown } from 'lucide-react'
+import { Bag } from '@/components/cream/Bag'
 import { EDITOR_MESSAGE_SOURCE } from '@/lib/editor/bridge'
 import type { EditorNode, EditorOp } from '@/lib/editor/oid'
 import { applyStyleEdits, DEVICE_WIDTH, type Device, type StyleEdit } from '@/lib/editor/styles'
@@ -38,20 +39,24 @@ interface SavedBlock { id: string; name: string; snippet: string }
 
 const TOKEN_HINTS = ['bg-accent', 'text-accent', 'text-muted', 'bg-surface', 'border-border', 'rounded-store', 'font-heading']
 
-const panel: React.CSSProperties = { background: 'var(--q-s1)', borderLeft: '1px solid rgb(var(--q-ink-rgb) / .07)' }
-const label: React.CSSProperties = { fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--q-fg4)', margin: '0 0 6px' }
-const input: React.CSSProperties = { width: '100%', background: 'var(--q-bg)', border: '1px solid rgb(var(--q-ink-rgb) / .1)', borderRadius: 7, color: 'var(--q-fg)', fontSize: 12, padding: '7px 8px', outline: 'none', resize: 'vertical' }
-const btn: React.CSSProperties = { fontSize: 11, fontWeight: 600, padding: '5px 10px', borderRadius: 6, border: '1px solid rgb(var(--q-ink-rgb) / .12)', background: 'rgb(var(--q-ink-rgb) / .04)', color: 'var(--q-fg)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 5 }
+/** The picked element in plain words. */
+const PARTS: Record<string, string> = {
+  h1: 'Main heading', h2: 'Heading', h3: 'Heading', h4: 'Heading', h5: 'Heading', h6: 'Heading', p: 'Text', span: 'Text', strong: 'Text', em: 'Text', small: 'Text', blockquote: 'Quote', figcaption: 'Caption',
+  a: 'Link', Link: 'Link', button: 'Button', img: 'Photo', Image: 'Photo', video: 'Video', svg: 'Icon', hr: 'Divider', ul: 'List', ol: 'List', li: 'List item', input: 'Field', form: 'Form',
+  section: 'Section', header: 'Top of the page', footer: 'Footer', nav: 'Menu', main: 'Page', article: 'Card', aside: 'Side column', figure: 'Picture',
+}
+const NO_TEXT = new Set(['img', 'Image', 'video', 'svg', 'hr', 'input'])
+const partName = (tag: string) => PARTS[tag] ?? (/^[A-Z]/.test(tag) ? tag.replace(/([a-z])([A-Z])/g, '$1 $2') : 'Box')
 
 const DEVICES: Array<{ id: Device; icon: React.ElementType; title: string }> = [
-  { id: 'desktop', icon: Monitor, title: 'Desktop' },
-  { id: 'tablet', icon: Tablet, title: 'Tablet (768 px +)' },
+  { id: 'desktop', icon: Monitor, title: 'Computer' },
+  { id: 'tablet', icon: Tablet, title: 'Tablet' },
   { id: 'phone', icon: Smartphone, title: 'Phone' },
 ]
 
 interface SaveResult { versionId: string; versionNo: number; nodes: Record<string, EditorNode>; selectOid: string | null; sessionLost?: boolean; reply?: string; warning?: string | null; unchanged?: boolean; undoable?: boolean; changedFiles?: string[] }
 
-/** What the bridge saw at the click ("Ask Quante" context, lib/editor/element-edit.ts). */
+/** What the bridge saw at the click (context for the AI, lib/editor/element-edit.ts). */
 interface ClickInfo { ancestors?: string[]; [k: string]: unknown }
 type SendResult = { ok: true; data: SaveResult } | { ok: false; error: string }
 
@@ -88,7 +93,7 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
   const [selRect, setSelRect] = useState<{ left: number; top: number; width: number; height: number } | null>(null)
   const [askBusySince, setAskBusySince] = useState<number | null>(null)
   const [askResult, setAskResult] = useState<{ ok: boolean; text: string } | null>(null)
-  // The version an "Ask Quante" change created — Undo is offered while it is the newest.
+  // The version an AI change created: Undo is offered while it is the newest.
   const [undoVersion, setUndoVersion] = useState<string | null>(null)
   const [undoBusy, setUndoBusy] = useState(false)
   const clickRef = useRef<{ oid: string; click: ClickInfo } | null>(null)
@@ -171,7 +176,7 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
       setPhase('ready')
     } catch {
       setPhase('error')
-      setError('The editor could not start — check your connection.')
+      setError('The editor could not start. Check your connection and try again.')
     }
   }, [api])
 
@@ -227,18 +232,18 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
     try {
       const { res, data } = await api({ ...payload, oid: target.oid, tag: target.tag, baseVersionId: versionId })
       if (res.status === 409 && data.code === 'stale') { const r = failed(data.error); await start(); return r }
-      if (!res.ok) return failed(data.error ?? `Edit failed (${res.status}).`)
+      if (!res.ok) return failed(data.error ?? `That did not save (${res.status}).`)
       const r = data as SaveResult
       if (r.unchanged) return { ok: true, data: r }
       applyNodes(r.nodes ?? {}, r.versionId, r.selectOid ?? null)
       setUndoVersion((u) => (u === r.versionId ? u : null))
       post({ type: 'select', oid: r.selectOid ?? null })
-      setSavedNote(`Saved to draft v${r.versionNo}`)
+      setSavedNote('Saved as a draft')
       onSaved(r.versionNo)
       if (r.sessionLost) await start()
       return { ok: true, data: r }
     } catch {
-      return failed('Edit failed — check your connection.')
+      return failed('That did not save. Check your connection and try again.')
     }
   }, [api, onSaved, post, start])
 
@@ -246,7 +251,7 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
     const n = nodesRef.current[oid]
     if (!n || n.text === null) {
       post({ type: 'text-rejected', oid, value })
-      setEditError('This text comes from your store data (products, settings …) — change it in Chat or in Products.')
+      setEditError('This text comes from your products or settings. Change it in Products or in Chat.')
       return
     }
     setEditError(null)
@@ -358,8 +363,8 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
     })
   }
 
-  // "Ask Quante" — the floating chat next to the selected element (a real code edit).
-  async function askQuante(instruction: string): Promise<boolean> {
+  // The box next to the picked element: the merchant writes, the AI edits the real code.
+  async function askAi(instruction: string): Promise<boolean> {
     if (!selectedRef.current || askRef.current) return false
     askRef.current = true
     setAskBusySince(Date.now())
@@ -367,7 +372,7 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
     try {
       const r = await locked(async (): Promise<SendResult> => {
         const n = selectedRef.current ? nodesRef.current[selectedRef.current] : undefined
-        if (!n) return { ok: false, error: 'Select an element first.' }
+        if (!n) return { ok: false, error: 'Pick something in the store first.' }
         const click = clickRef.current && clickRef.current.oid === n.oid ? clickRef.current.click : null
         return send({ action: 'ai_edit', instruction, path: pathRef.current, click }, n, true)
       })
@@ -384,28 +389,28 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
     }
   }
 
-  // Undo the last "Ask Quante" change (the version before it is saved again as a draft).
+  // Undo the last AI change (the version before it is saved again as a draft).
   async function undoAsk() {
     const v = undoVersion
     if (!v || undoBusy) return
     setUndoBusy(true)
     try {
       const r = await locked(async (): Promise<SendResult> => {
-        if (versionIdRef.current !== v) return { ok: false, error: 'The store changed since then — use the version history in the Studio.' }
+        if (versionIdRef.current !== v) return { ok: false, error: 'The store has changed since then. Go back to an older version from the menu in the Studio.' }
         const { res, data } = await api({ action: 'ai_undo', baseVersionId: v })
-        if (!res.ok) return { ok: false, error: data.error ?? `Undo failed (${res.status}).` }
+        if (!res.ok) return { ok: false, error: data.error ?? `It could not be undone (${res.status}).` }
         const d = data as SaveResult
         applyNodes(d.nodes ?? {}, d.versionId, null)
         post({ type: 'select', oid: null })
-        setSavedNote(`Undone — draft v${d.versionNo}`)
+        setSavedNote('Undone')
         onSaved(d.versionNo)
         if (d.sessionLost) await start()
         return { ok: true, data: d }
       })
       setUndoVersion(null)
-      setAskResult(r.ok ? { ok: true, text: 'Undone — back to how it was before.' } : { ok: false, text: r.error })
+      setAskResult(r.ok ? { ok: true, text: 'Undone. It is back to how it was.' } : { ok: false, text: r.error })
     } catch {
-      setAskResult({ ok: false, text: 'Undo failed — check your connection.' })
+      setAskResult({ ok: false, text: 'It could not be undone. Check your connection and try again.' })
     } finally {
       setUndoBusy(false)
     }
@@ -429,11 +434,11 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
     try {
       const res = await fetch('/api/upload', { method: 'POST', body: form })
       const data = await res.json().catch(() => ({}))
-      if (!res.ok || typeof data.url !== 'string') { setEditError(data.error ?? 'Upload failed.'); return }
+      if (!res.ok || typeof data.url !== 'string') { setEditError(data.error ?? 'The photo did not upload.'); return }
       const alt = file.name.replace(/\.[a-z0-9]+$/i, '').replace(/[-_]+/g, ' ').replace(/["<>{}\\]/g, '').slice(0, 80)
       await edit({ kind: 'insert', position, snippet: `<img src="${data.url}" alt="${alt}" className="w-full h-auto rounded-store" />` })
     } catch {
-      setEditError('Upload failed — check your connection.')
+      setEditError('The photo did not upload. Check your connection and try again.')
     }
   }
 
@@ -445,12 +450,12 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
     try {
       const { res, data } = await api({ action: 'save_block', oid: n.oid, tag: n.tag, name, baseVersionId: versionIdRef.current })
       if (res.status === 409 && data.code === 'stale') { setEditError(data.error); await start(); return false }
-      if (!res.ok || !data.block) { setEditError(data.error ?? `Saving failed (${res.status}).`); return false }
+      if (!res.ok || !data.block) { setEditError(data.error ?? `That did not save (${res.status}).`); return false }
       setBlocks((b) => [data.block as SavedBlock, ...b])
-      setSavedNote(`Saved “${(data.block as SavedBlock).name}” to My elements`)
+      setSavedNote(`Saved “${(data.block as SavedBlock).name}” for later`)
       return true
     } catch {
-      setEditError('Saving failed — check your connection.')
+      setEditError('That did not save. Check your connection and try again.')
       return false
     } finally {
       setBusy(false)
@@ -464,7 +469,7 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
       if (res.ok || res.status === 404) setBlocks((b) => b.filter((x) => x.id !== id))
       else setEditError(((await res.json().catch(() => ({}))) as { error?: string }).error ?? 'Delete failed.')
     } catch {
-      setEditError('Delete failed — check your connection.')
+      setEditError('It was not removed. Check your connection and try again.')
     }
   }
 
@@ -479,47 +484,37 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
   const scale = area.w > 0 ? Math.min(1, (area.w - pad * 2) / frameW) : 1
   const frameH = area.h > 0 ? (area.h - pad * 2) / scale : 800
 
+  const frameR = device === 'desktop' ? undefined : true
   return (
-    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, background: 'var(--q-bg)' }}>
-      {/* Toolbar */}
-      <div data-editor-toolbar style={{ flexShrink: 0, minHeight: 40, display: 'flex', flexWrap: narrow ? 'wrap' : 'nowrap', alignItems: 'center', gap: narrow ? 6 : 8, padding: narrow ? '6px 8px' : '0 10px', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .06)', background: 'var(--q-s1)' }}>
-        <span style={{ display: narrow ? 'none' : undefined, fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 700, letterSpacing: '.05em', color: 'var(--q-acc-text)', textTransform: 'uppercase' }}>Visual edit</span>
-        <div style={{ display: 'flex', borderRadius: 7, border: '1px solid rgb(var(--q-ink-rgb) / .1)', overflow: 'hidden' }}>
-          <button onClick={() => setSelectMode(true)} title="Click elements to select them, double-click text to edit it" style={{ ...btn, border: 'none', borderRadius: 0, background: selectMode ? 'rgb(var(--q-acc-rgb) / .16)' : 'transparent' }}><MousePointer2 size={11} /> Select</button>
-          <button onClick={() => setSelectMode(false)} title="Use the store normally (links, menus) — nothing is selectable" style={{ ...btn, border: 'none', borderRadius: 0, borderLeft: '1px solid rgb(var(--q-ink-rgb) / .08)', background: !selectMode ? 'rgb(var(--q-acc-rgb) / .16)' : 'transparent' }}><Hand size={11} /> Browse</button>
+    <div className="ve">
+      <div data-editor-toolbar className="ve-bar" style={{ flexWrap: narrow ? 'wrap' : 'nowrap' }}>
+        <div className="q-seg" role="radiogroup" aria-label="What a click does">
+          <button type="button" role="radio" aria-checked={selectMode} onClick={() => setSelectMode(true)} title="Click an element to pick it, double-click a text to rewrite it"><MousePointer2 aria-hidden /> Edit</button>
+          <button type="button" role="radio" aria-checked={!selectMode} onClick={() => setSelectMode(false)} title="Use the store as a shopper would, with its links and menus"><Hand aria-hidden /> Browse</button>
         </div>
-        <button onClick={() => setFrameKey((k) => k + 1)} title="Reload the preview" style={btn}><RotateCcw size={11} /></button>
-        <span style={{ flex: 1 }} />
-        <div style={{ display: 'flex', borderRadius: 7, border: '1px solid rgb(var(--q-ink-rgb) / .1)', overflow: 'hidden' }}>
-          {DEVICES.map((d, i) => (
-            <button key={d.id} onClick={() => setDevice(d.id)} title={d.title} style={{ ...btn, border: 'none', borderRadius: 0, borderLeft: i ? '1px solid rgb(var(--q-ink-rgb) / .08)' : 'none', padding: '5px 9px', background: device === d.id ? 'rgb(var(--q-acc-rgb) / .16)' : 'transparent', color: device === d.id ? 'var(--q-acc-text)' : 'var(--q-fg3)' }}>
-              <d.icon size={12} />
-            </button>
+        <button type="button" onClick={() => setFrameKey((k) => k + 1)} title="Load the store again" aria-label="Load the store again" className="st-ic"><RotateCcw aria-hidden /></button>
+        <div className="q-seg ve-devs" role="radiogroup" aria-label="Screen size">
+          {DEVICES.map((d) => (
+            <button key={d.id} type="button" role="radio" aria-checked={device === d.id} onClick={() => setDevice(d.id)} title={d.title} aria-label={d.title}><d.icon aria-hidden /></button>
           ))}
         </div>
-        <span style={{ flex: 1 }} />
-        {saving ? (
-          <span style={{ fontSize: 11, color: 'var(--q-fg3)', fontFamily: 'var(--q-mono)' }}>Saving…</span>
-        ) : savedNote && <span style={{ fontSize: 11, color: 'var(--q-ok-text)', fontFamily: 'var(--q-mono)' }}>{savedNote}</span>}
-        <button onClick={() => void done(false)} disabled={!!closing} title="Close the editor — your edits stay saved as a draft" style={{ ...btn, opacity: closing ? 0.5 : 1 }}><Check size={11} /> {closing === 'done' ? 'Closing…' : 'Done'}</button>
+        <p className="ve-saved" role="status">{saving ? 'Saving…' : savedNote}</p>
+        <button type="button" onClick={() => void done(false)} disabled={!!closing} title="Close the editor. Your changes stay saved as a draft." className="q-btn q-btn-gl q-btn-s">{closing === 'done' ? 'Closing…' : 'Done'}</button>
         {canPublish && (
-          <button onClick={() => void done(true)} disabled={!!closing} title="Close the editor and make your edits live (as soon as they are built, ~1 min)" style={{ ...btn, borderColor: 'rgb(var(--q-acc-rgb) / .45)', background: 'rgb(var(--q-acc-rgb) / .14)', color: 'var(--q-acc-text)', opacity: closing ? 0.5 : 1 }}>
-            <Rocket size={11} /> {closing === 'publish' ? 'Publishing…' : 'Publish'}
-          </button>
+          <button type="button" onClick={() => void done(true)} disabled={!!closing} title="Close the editor and put your changes live. It takes about a minute." className="q-btn q-btn-s">{closing === 'publish' ? 'Publishing…' : 'Publish'}</button>
         )}
       </div>
 
-      <div style={{ flex: 1, display: 'flex', flexDirection: narrow ? 'column' : 'row', minHeight: 0 }}>
-        {/* Preview */}
-        <div ref={areaRef} style={{ flex: narrow ? '0 0 52%' : 1, position: 'relative', minWidth: 0, overflow: 'hidden', background: device === 'desktop' ? 'var(--q-bg)' : 'var(--q-s2)' }}>
+      <div className="ve-body" style={{ flexDirection: narrow ? 'column' : 'row' }}>
+        <div ref={areaRef} className="ve-stage" data-narrow={narrow || undefined}>
           {phase === 'ready' && url ? (
-            <div style={{ position: 'absolute', top: pad, left: '50%', width: frameW * scale, height: frameH * scale, transform: 'translateX(-50%)', borderRadius: device === 'desktop' ? 0 : 14, overflow: 'hidden', boxShadow: device === 'desktop' ? 'none' : '0 0 0 1px rgb(var(--q-ink-rgb) / .1), 0 20px 50px rgba(0,0,0,.5)' }}>
-              <iframe key={frameKey} ref={frameRef} src={url} title="Visual editor preview" style={{ width: frameW, height: frameH, border: 'none', background: '#fff', transform: `scale(${scale})`, transformOrigin: '0 0' }} />
+            <div className="ve-frame" data-device={frameR} style={{ top: pad, width: frameW * scale, height: frameH * scale }}>
+              <iframe key={frameKey} ref={frameRef} src={url} title="Your store in the editor" style={{ width: frameW, height: frameH, transform: `scale(${scale})` }} />
             </div>
           ) : null}
           {phase === 'ready' && url && node && selectMode && !askHidden && (selRect || askBusySince) ? (
-            <AskQuante
-              tag={node.tag}
+            <AskBox
+              name={partName(node.tag)}
               anchor={selRect ? {
                 left: (area.w - frameW * scale) / 2 + selRect.left * scale,
                 top: pad + selRect.top * scale,
@@ -528,75 +523,69 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
               area={area}
               busySince={askBusySince}
               result={askResult}
-              onSubmit={askQuante}
+              onSubmit={askAi}
               onClose={() => setAskHidden(true)}
               onParent={parentOid && nodes[parentOid] ? selectParent : null}
-              parentTag={parentOid ? nodes[parentOid]?.tag ?? null : null}
               onUndo={undoVersion && !askBusySince ? () => void undoAsk() : null}
               undoBusy={undoBusy}
             />
           ) : null}
           {phase !== 'ready' || !url ? (
-            <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, textAlign: 'center' }}>
+            <div className="st-wait ve-wait">
               {phase === 'starting' ? (
-                <div>
-                  <div style={{ width: 22, height: 22, margin: '0 auto 12px', borderRadius: '50%', border: '2px solid rgb(var(--q-ink-rgb) / .1)', borderTopColor: 'var(--q-acc)', animation: 'spin .8s linear infinite' }} />
-                  <p style={{ fontSize: 12, color: 'var(--q-fg3)', margin: 0 }}>Starting the live editor… (about 10 s)</p>
-                </div>
+                <>
+                  <span className="q-bag" aria-hidden><Bag size={92} color="yellow" /></span>
+                  <p>Opening your store for editing. It takes about ten seconds.</p>
+                </>
               ) : (
-                <div style={{ maxWidth: 420 }}>
-                  <p style={{ fontSize: 12, color: 'var(--q-danger-text)', margin: '0 0 12px', whiteSpace: 'pre-wrap', textAlign: 'left' }}>{error}</p>
-                  <button onClick={() => void start()} style={btn}>Try again</button>
-                </div>
+                <>
+                  <p className="q-note" data-c="err">{error}</p>
+                  <button type="button" onClick={() => void start()} className="q-btn q-btn-s">Try again</button>
+                </>
               )}
             </div>
           ) : null}
         </div>
 
-        {/* Inspector */}
-        <div data-editor-inspector style={{ ...panel, ...(narrow ? { width: '100%', flex: 1, minHeight: 0, borderLeft: 'none', borderTop: '1px solid rgb(var(--q-ink-rgb) / .07)' } : { width: 300, flexShrink: 0 }), overflowY: 'auto', padding: 14, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <aside data-editor-inspector className="ve-side" data-narrow={narrow || undefined}>
           {!node ? (
-            <div>
-              <p style={{ fontSize: 12, color: 'var(--q-fg)', margin: '0 0 8px', fontWeight: 600 }}>{phase === 'ready' ? (selectMode ? (narrow ? 'Tap any element in the preview' : 'Click any element in the preview') : 'Browse mode') : ''}</p>
+            <div className="ve-empty">
               {phase === 'ready' && (
-                <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.6 }}>
-                  {selectMode && narrow
-                    ? <>Tap an element to select it — its text, design, order and AI changes appear here. Changes are saved as a <b style={{ color: 'var(--q-acc-text)' }}>draft</b> — Publish makes them live.</>
-                    : selectMode
-                    ? <>Click to select · double-click a text to rewrite it · switch Desktop / Tablet / Phone above to style each screen size. Changes are saved as a <b style={{ color: 'var(--q-acc-text)' }}>draft</b> — Publish makes them live.</>
-                    : <>The store works normally (links, menus). Switch to <b style={{ color: 'var(--q-acc-text)' }}>Select</b> to edit elements.</>}
-                </p>
+                <>
+                  <h2 className="q-h2">{selectMode ? (narrow ? 'Tap anything in the store' : 'Click anything in the store') : 'You are browsing'}</h2>
+                  {selectMode ? (
+                    <ul>
+                      <li>Its text, look and place on the page open here.</li>
+                      {!narrow && <li>Double-click a text to rewrite it right there.</li>}
+                      <li>Pick a computer, a tablet or a phone above to set each size on its own.</li>
+                      <li>Changes are saved as a draft. Shoppers see them once you publish.</li>
+                    </ul>
+                  ) : <p>Links and menus work as they do for shoppers. Switch to Edit to change something.</p>}
+                </>
               )}
-              {editError && <p style={{ fontSize: 11, color: 'var(--q-danger-text)', margin: '10px 0 0', lineHeight: 1.5 }}>{editError}</p>}
+              {editError && <p className="q-note" data-c="err">{editError}</p>}
             </div>
           ) : (
             <>
-              <div>
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-                  <p style={{ fontSize: 13, color: 'var(--q-fg)', margin: 0, fontFamily: 'var(--q-mono)' }}>&lt;{node.tag}&gt;</p>
-                  <p style={{ fontSize: 10, color: 'var(--q-fg4)', margin: 0, fontFamily: 'var(--q-mono)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{fileLabel}</p>
-                  <span style={{ flex: 1 }} />
-                  {parentOid && nodes[parentOid] && (
-                    <button onClick={selectParent} title={`Select the element around it (<${nodes[parentOid].tag}>) — e.g. the whole frame, card or section`} style={{ ...btn, padding: '3px 6px', color: 'var(--q-fg3)' }}><ArrowUp size={11} /> Parent</button>
-                  )}
-                  <button onClick={() => { applyNodes(nodesRef.current, versionIdRef.current, null); post({ type: 'select', oid: null }) }} title="Deselect" style={{ ...btn, padding: '3px 5px', color: 'var(--q-fg3)' }}><X size={11} /></button>
+              <div className="ve-what">
+                <div>
+                  <h2 className="q-h2">{partName(node.tag)}</h2>
+                  <p title={fileLabel}>{fileLabel}</p>
                 </div>
-                {(node.repeated || selectedCount > 1) && (
-                  <p style={{ fontSize: 11, color: 'var(--q-warn-text)', margin: '6px 0 0', lineHeight: 1.5 }}>
-                    This element repeats (list item) — a change applies to every copy.
-                  </p>
+                {parentOid && nodes[parentOid] && (
+                  <button type="button" onClick={selectParent} title="Pick the whole card, frame or section it sits in" className="q-btn q-btn-gl q-btn-s">Whole block</button>
                 )}
+                <button type="button" onClick={() => { applyNodes(nodesRef.current, versionIdRef.current, null); post({ type: 'select', oid: null }) }} title="Close" aria-label="Close" className="st-ic"><X aria-hidden /></button>
               </div>
+              {(node.repeated || selectedCount > 1) && <p className="q-note" data-c="warn">This is in the store more than once. A change shows on every copy.</p>}
 
-              <div style={{ display: 'flex', borderRadius: 7, border: '1px solid rgb(var(--q-ink-rgb) / .1)', overflow: 'hidden', flexShrink: 0 }}>
+              <div className="q-seg ve-tabs" role="radiogroup" aria-label="What to change">
                 {(['design', 'content'] as const).map((t) => (
-                  <button key={t} onClick={() => setTab(t)} style={{ ...btn, flex: 1, justifyContent: 'center', border: 'none', borderRadius: 0, background: tab === t ? 'rgb(var(--q-ink-rgb) / .1)' : 'transparent', color: tab === t ? 'var(--q-fg)' : 'var(--q-fg3)' }}>
-                    {t === 'design' ? 'Design' : 'Content'}
-                  </button>
+                  <button key={t} type="button" role="radio" aria-checked={tab === t} onClick={() => setTab(t)}>{t === 'design' ? 'Look' : 'Content'}</button>
                 ))}
               </div>
 
-              {editError && <p style={{ fontSize: 11, color: 'var(--q-danger-text)', margin: 0, lineHeight: 1.5 }}>{editError}</p>}
+              {editError && <p className="q-note" data-c="err">{editError}</p>}
 
               {tab === 'design' ? (
                 <>
@@ -607,13 +596,13 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
                 <>
                   <TextField key={`${node.oid}|${node.text}`} node={node} busy={busy} onEdit={(op) => void edit(op)} />
 
-                  <div>
-                    <p style={label}>Order</p>
-                    <div style={{ display: 'flex', gap: 6 }}>
-                      <button onClick={() => void edit({ kind: 'move', direction: 'up' })} disabled={busy || !node.canMoveUp} style={{ ...btn, opacity: busy || !node.canMoveUp ? 0.4 : 1 }}><ArrowUp size={11} /> Move up</button>
-                      <button onClick={() => void edit({ kind: 'move', direction: 'down' })} disabled={busy || !node.canMoveDown} style={{ ...btn, opacity: busy || !node.canMoveDown ? 0.4 : 1 }}><ArrowDown size={11} /> Move down</button>
+                  <section className="ve-part">
+                    <h3 className="q-h3">Place on the page</h3>
+                    <div className="ve-two">
+                      <button type="button" onClick={() => void edit({ kind: 'move', direction: 'up' })} disabled={busy || !node.canMoveUp} className="q-btn q-btn-gl q-btn-s"><ArrowUp aria-hidden /> Move up</button>
+                      <button type="button" onClick={() => void edit({ kind: 'move', direction: 'down' })} disabled={busy || !node.canMoveDown} className="q-btn q-btn-gl q-btn-s"><ArrowDown aria-hidden /> Move down</button>
                     </div>
-                  </div>
+                  </section>
 
                   <AddBlock
                     key={`add|${node.oid}`}
@@ -630,14 +619,12 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
 
                   {blocksAvailable && <SaveBlock key={`save|${node.oid}`} node={node} busy={busy} onSave={saveBlock} />}
 
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                    <DeleteButton key={`del|${node.oid}`} disabled={busy || !node.canDelete} onDelete={() => void edit({ kind: 'delete' })} />
-                  </div>
+                  <DeleteButton key={`del|${node.oid}`} disabled={busy || !node.canDelete} onDelete={() => void edit({ kind: 'delete' })} />
                 </>
               )}
             </>
           )}
-        </div>
+        </aside>
       </div>
     </div>
   )
@@ -654,11 +641,12 @@ function Elapsed() {
 }
 
 /**
- * "Ask Quante" — a small chat box next to the selected element. Whatever the merchant
- * writes is done to that element by the AI (1 credit, refunded when it fails).
+ * A small box next to the picked element: whatever the merchant writes is done to it by
+ * the AI (1 credit, refunded when it fails).
  */
-function AskQuante({ tag, anchor, area, busySince, result, onSubmit, onClose, onParent, parentTag, onUndo, undoBusy }: {
-  tag: string
+function AskBox({ name, anchor, area, busySince, result, onSubmit, onClose, onParent, onUndo, undoBusy }: {
+  /** What was picked, in plain words. */
+  name: string
   /** Selected element in preview-area coordinates (null = not visible). */
   anchor: { left: number; top: number; bottom: number } | null
   area: { w: number; h: number }
@@ -668,19 +656,18 @@ function AskQuante({ tag, anchor, area, busySince, result, onSubmit, onClose, on
   onClose: () => void
   /** Widen the selection to the enclosing element (null = none). */
   onParent: (() => void) | null
-  parentTag: string | null
   /** Undo the last change (null = nothing to undo). */
   onUndo: (() => void) | null
   undoBusy: boolean
 }) {
   const [text, setText] = useState('')
   const busy = busySince !== null
-  const W = Math.min(360, Math.max(240, area.w - 16))
-  const H = result ? 196 : 124
+  const W = Math.min(380, Math.max(240, area.w - 16))
+  const H = result ? 246 : 184
   let left = anchor ? anchor.left : area.w / 2 - W / 2
   left = Math.max(8, Math.min(left, area.w - W - 8))
-  let top = anchor ? anchor.bottom + 8 : area.h - H - 12
-  if (anchor && top + H > area.h - 8) top = anchor.top - H - 8
+  let top = anchor ? anchor.bottom + 10 : area.h - H - 12
+  if (anchor && top + H > area.h - 8) top = anchor.top - H - 10
   if (top < 8) top = Math.max(8, area.h - H - 12)
   const ready = text.trim().length >= 2 && !busy
   const submit = async () => {
@@ -688,17 +675,11 @@ function AskQuante({ tag, anchor, area, busySince, result, onSubmit, onClose, on
     if (await onSubmit(text.trim())) setText('')
   }
   return (
-    <div style={{ position: 'absolute', left, top, width: W, zIndex: 5, background: 'var(--q-s1)', border: '1px solid rgb(var(--q-acc-rgb) / .35)', borderRadius: 12, boxShadow: '0 12px 40px rgba(0,0,0,.55)', padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-        <Sparkles size={12} style={{ color: 'var(--q-acc-text)' }} />
-        <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--q-fg)' }}>Ask Quante</span>
-        <span style={{ fontSize: 10, color: 'var(--q-fg4)', fontFamily: 'var(--q-mono)' }}>&lt;{tag}&gt;</span>
-        {onParent && !busy && (
-          <button onClick={onParent} title={`Select the element around it${parentTag ? ` (<${parentTag}>)` : ''} — e.g. the whole frame or section`} style={{ ...btn, padding: '2px 6px', fontSize: 10, color: 'var(--q-fg3)' }}><ArrowUp size={10} /> Parent</button>
-        )}
-        <span style={{ flex: 1 }} />
-        <button onClick={onClose} title="Hide (comes back when you select another element)" style={{ background: 'none', border: 'none', padding: 2, cursor: 'pointer', color: 'var(--q-fg3)', display: 'flex' }}><X size={12} /></button>
-      </div>
+    <div className="ve-ask" style={{ left, top, width: W }}>
+      <header>
+        <b>What should change here?</b>
+        <button type="button" onClick={onClose} title="Hide. It comes back when you pick something else." aria-label="Hide" className="st-ic"><X aria-hidden /></button>
+      </header>
       <textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
@@ -709,32 +690,17 @@ function AskQuante({ tag, anchor, area, busySince, result, onSubmit, onClose, on
         rows={2}
         maxLength={2000}
         disabled={busy}
-        placeholder="What should change? Quante sees the whole store — e.g. the photo doesn't fill the frame · make this section slide in slower · swap this for a 3-column product grid · change the price to 299 Kč"
-        style={{ ...input, fontSize: 12, resize: 'none', opacity: busy ? 0.6 : 1 }}
+        aria-label={`What should change on the ${name.toLowerCase()}`}
+        placeholder="The photo does not fill its frame. Make this three columns."
+        className="q-in"
       />
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        {busy ? (
-          <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: 'var(--q-fg3)' }}>
-            <span style={{ width: 11, height: 11, borderRadius: '50%', border: '2px solid rgb(var(--q-ink-rgb) / .12)', borderTopColor: 'var(--q-acc)', animation: 'spin .8s linear infinite' }} />
-            Quante is editing… <Elapsed key={busySince} />
-          </span>
-        ) : (
-          <span style={{ fontSize: 10, color: 'var(--q-fg4)' }}>Enter to send · Shift+Enter new line · 1 credit</span>
-        )}
-        {!busy && !result && onUndo && (
-          <button onClick={onUndo} disabled={undoBusy} title="Put the store back to how it was before the last Quante change" style={{ ...btn, padding: '4px 8px', opacity: undoBusy ? 0.5 : 1 }}><RotateCcw size={10} /> Undo</button>
-        )}
-        <span style={{ flex: 1 }} />
-        <button onClick={() => void submit()} disabled={!ready} style={{ ...btn, padding: '4px 10px', borderColor: 'rgb(var(--q-acc-rgb) / .45)', color: 'var(--q-acc-text)', opacity: ready ? 1 : 0.4 }}><Sparkles size={11} /> Do it</button>
-      </div>
-      {result && (
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-          <p style={{ flex: 1, margin: 0, fontSize: 11, lineHeight: 1.5, color: result.ok ? 'var(--q-ok-text)' : 'var(--q-danger-text)', maxHeight: 72, overflowY: 'auto' }}>{result.text}</p>
-          {onUndo && (
-            <button onClick={onUndo} disabled={undoBusy} title="Put the store back to how it was before this change" style={{ ...btn, padding: '3px 8px', flexShrink: 0, opacity: undoBusy ? 0.5 : 1 }}><RotateCcw size={10} /> {undoBusy ? 'Undoing…' : 'Undo'}</button>
-          )}
-        </div>
-      )}
+      {result && <p className="q-note" data-c={result.ok ? 'ok' : 'err'}>{result.text}</p>}
+      <footer>
+        {busy ? <p role="status">Working on it, <Elapsed key={busySince} /></p> : <p>1 credit</p>}
+        {!busy && onParent && <button type="button" onClick={onParent} title="Pick the whole card, frame or section it sits in" className="st-link">Whole block</button>}
+        {!busy && onUndo && <button type="button" onClick={onUndo} disabled={undoBusy} title="Put the store back to how it was before this change" className="st-link">{undoBusy ? 'Undoing…' : 'Undo'}</button>}
+        <button type="button" onClick={() => void submit()} disabled={!ready} className="q-btn q-btn-s">Change it</button>
+      </footer>
     </div>
   )
 }
@@ -743,45 +709,40 @@ function AskQuante({ tag, anchor, area, busySince, result, onSubmit, onClose, on
 function TextField({ node, busy, onEdit }: { node: EditorNode; busy: boolean; onEdit: (op: EditorOp) => void }) {
   const [textDraft, setTextDraft] = useState(node.text ?? '')
   const textSame = textDraft === node.text
+  if (node.text === null && NO_TEXT.has(node.tag)) return null
   return (
-    <div>
-      <p style={label}>Text</p>
+    <section className="ve-part">
+      <h3 className="q-h3">Text</h3>
       {node.text === null ? (
-        <p style={{ fontSize: 11, color: 'var(--q-fg4)', margin: 0, lineHeight: 1.5 }}>Mixed or dynamic content — select an inner element, or change it in Chat.</p>
+        <p>There is more than one thing in here. Pick the text itself, or ask for the change in Chat.</p>
       ) : (
         <>
-          <textarea value={textDraft} onChange={(e) => setTextDraft(e.target.value)} rows={3} style={input} disabled={busy} />
-          <button onClick={() => onEdit({ kind: 'text', value: textDraft })} disabled={busy || textSame} style={{ ...btn, marginTop: 6, opacity: busy || textSame ? 0.5 : 1 }}>Save text</button>
-          <p style={{ fontSize: 10, color: 'var(--q-fg4)', margin: '6px 0 0' }}>Tip: double-click the text in the preview to edit it right there.</p>
+          <textarea value={textDraft} onChange={(e) => setTextDraft(e.target.value)} rows={3} aria-label="Text" className="q-in" disabled={busy} />
+          <button type="button" onClick={() => onEdit({ kind: 'text', value: textDraft })} disabled={busy || textSame} className="q-btn q-btn-s">Save the text</button>
         </>
       )}
-    </div>
+    </section>
   )
 }
 
 /** Raw Tailwind classes (advanced, collapsed by default). */
 function ClassesField({ node, busy, onEdit }: { node: EditorNode; busy: boolean; onEdit: (op: EditorOp) => void }) {
-  const [open, setOpen] = useState(false)
   const [classDraft, setClassDraft] = useState(node.className ?? '')
   const classSame = classDraft.trim() === (node.className ?? '').trim()
   if (node.className === null) return null
   return (
-    <div style={{ borderTop: '1px solid rgb(var(--q-ink-rgb) / .06)', paddingTop: 10 }}>
-      <button onClick={() => setOpen((o) => !o)} style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'var(--q-fg3)', fontSize: 11, fontWeight: 600 }}>
-        {open ? <ChevronDown size={11} /> : <ChevronRight size={11} />} Advanced — classes
-      </button>
-      {open && (
-        <div style={{ marginTop: 8 }}>
-          <textarea value={classDraft} onChange={(e) => setClassDraft(e.target.value)} rows={3} spellCheck={false} style={{ ...input, fontFamily: 'var(--q-mono)', fontSize: 11 }} disabled={busy} />
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
-            {TOKEN_HINTS.map((t) => (
-              <button key={t} onClick={() => setClassDraft((c) => (c.split(/\s+/).includes(t) ? c : `${c} ${t}`.trim()))} style={{ ...btn, fontSize: 10, padding: '2px 6px', fontFamily: 'var(--q-mono)' }}>+ {t}</button>
-            ))}
-          </div>
-          <button onClick={() => onEdit({ kind: 'classes', value: classDraft })} disabled={busy || classSame} style={{ ...btn, marginTop: 8, opacity: busy || classSame ? 0.5 : 1 }}>Save classes</button>
+    <details className="ve-fold">
+      <summary><ChevronDown aria-hidden /> For developers: classes</summary>
+      <div>
+        <textarea value={classDraft} onChange={(e) => setClassDraft(e.target.value)} rows={3} spellCheck={false} aria-label="Tailwind classes" className="q-in ve-code" disabled={busy} />
+        <div className="ve-hints">
+          {TOKEN_HINTS.map((t) => (
+            <button key={t} type="button" onClick={() => setClassDraft((c) => (c.split(/\s+/).includes(t) ? c : `${c} ${t}`.trim()))} className="st-pick">{t}</button>
+          ))}
         </div>
-      )}
-    </div>
+        <button type="button" onClick={() => onEdit({ kind: 'classes', value: classDraft })} disabled={busy || classSame} className="q-btn q-btn-gl q-btn-s">Save the classes</button>
+      </div>
+    </details>
   )
 }
 
@@ -789,9 +750,9 @@ function ClassesField({ node, busy, onEdit }: { node: EditorNode; busy: boolean;
 // Texts are placeholders the merchant overwrites right away (the new element is selected).
 const PALETTE: Array<{ id: string; label: string; icon: React.ElementType; snippet: string }> = [
   { id: 'button', label: 'Button', icon: RectangleHorizontal, snippet: '<Link href="/collections/all" className="inline-flex items-center gap-2 bg-accent text-accent-text rounded-store px-6 py-3 font-semibold hover:opacity-90 transition">Button text <ArrowRight size={16} /></Link>' },
-  { id: 'outline', label: 'Outline button', icon: RectangleHorizontal, snippet: '<Link href="/collections/all" className="inline-flex items-center gap-2 border border-border text-text rounded-store px-6 py-3 font-semibold hover:bg-surface transition">Button text</Link>' },
+  { id: 'outline', label: 'Light button', icon: RectangleHorizontal, snippet: '<Link href="/collections/all" className="inline-flex items-center gap-2 border border-border text-text rounded-store px-6 py-3 font-semibold hover:bg-surface transition">Button text</Link>' },
   { id: 'heading', label: 'Heading', icon: Heading, snippet: '<h2 className="font-heading text-3xl md:text-4xl text-text">New heading</h2>' },
-  { id: 'text', label: 'Text', icon: Type, snippet: '<p className="text-muted leading-relaxed">New paragraph — click it to write your text.</p>' },
+  { id: 'text', label: 'Text', icon: Type, snippet: '<p className="text-muted leading-relaxed">New paragraph. Click it to write your text.</p>' },
   { id: 'divider', label: 'Divider', icon: Minus, snippet: '<hr className="border-border my-8" />' },
   {
     id: 'section',
@@ -811,20 +772,17 @@ const PALETTE: Array<{ id: string; label: string; icon: React.ElementType; snipp
 
 function PositionToggle({ node, value, onChange }: { node: EditorNode; value: 'after' | 'inside'; onChange: (v: 'after' | 'inside') => void }) {
   return (
-    <div style={{ display: 'flex', borderRadius: 7, border: '1px solid rgb(var(--q-ink-rgb) / .1)', overflow: 'hidden', alignSelf: 'flex-start' }}>
-      {(['after', 'inside'] as const).map((p) => {
-        const allowed = p === 'after' ? node.canDelete : node.canInsertInside
-        return (
-          <button key={p} disabled={!allowed} onClick={() => onChange(p)} style={{ ...btn, border: 'none', borderRadius: 0, fontSize: 10, padding: '3px 8px', opacity: allowed ? 1 : 0.35, background: value === p ? 'rgb(var(--q-acc-rgb) / .16)' : 'transparent' }}>
-            {p === 'after' ? 'After this' : 'Inside this'}
-          </button>
-        )
-      })}
+    <div className="q-seg" role="radiogroup" aria-label="Where to add it">
+      {(['after', 'inside'] as const).map((p) => (
+        <button key={p} type="button" role="radio" aria-checked={value === p} disabled={p === 'after' ? !node.canDelete : !node.canInsertInside} onClick={() => onChange(p)}>
+          {p === 'after' ? 'After it' : 'Inside it'}
+        </button>
+      ))}
     </div>
   )
 }
 
-/** "Add element": ready-made blocks and an image upload, after / inside the selection. */
+/** "Add something": ready-made blocks and an image upload, after / inside the selection. */
 function AddBlock({ node, busy, onInsert, onImage, blocks, onRemoveBlock, brandPhotos }: {
   node: EditorNode
   busy: boolean
@@ -840,38 +798,34 @@ function AddBlock({ node, busy, onInsert, onImage, blocks, onRemoveBlock, brandP
   const fileRef = useRef<HTMLInputElement | null>(null)
   const possible = node.canDelete || node.canInsertInside
   return (
-    <div>
-      <p style={label}>Add element</p>
+    <section className="ve-part">
+      <h3 className="q-h3">Add something</h3>
       {!possible ? (
-        <p style={{ fontSize: 11, color: 'var(--q-fg4)', margin: 0 }}>Nothing can be added here — select a container or a neighbouring element.</p>
+        <p>Nothing fits here. Pick a section, or the thing next to it.</p>
       ) : (
         <>
           <PositionToggle node={node} value={position} onChange={setPosition} />
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 5, marginTop: 8 }}>
+          <div className="ve-tiles">
             {PALETTE.map((b) => (
-              <button key={b.id} disabled={busy} onClick={() => onInsert(position, b.snippet)} style={{ ...btn, justifyContent: 'flex-start', fontWeight: 500, opacity: busy ? 0.5 : 1 }}>
-                <b.icon size={11} /> {b.label}
-              </button>
+              <button key={b.id} type="button" disabled={busy} onClick={() => onInsert(position, b.snippet)}><b.icon aria-hidden /> {b.label}</button>
             ))}
-            <button disabled={busy} onClick={() => fileRef.current?.click()} style={{ ...btn, justifyContent: 'flex-start', fontWeight: 500, opacity: busy ? 0.5 : 1 }}>
-              <ImagePlus size={11} /> Image
-            </button>
+            <button type="button" disabled={busy} onClick={() => fileRef.current?.click()}><ImagePlus aria-hidden /> Photo</button>
           </div>
           {brandPhotos.length > 0 && (
             <>
-              <p style={{ ...label, margin: '12px 0 6px' }}>Brand photos</p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+              <h4>From your brand kit</h4>
+              <div className="ve-photos">
                 {brandPhotos.map((url) => (
                   <button
                     key={url}
+                    type="button"
                     disabled={busy}
                     onClick={() => onInsert(position, `<img src="${url}" alt="" className="w-full h-auto rounded-store" />`)}
-                    title="Insert this photo"
-                    aria-label="Insert this photo from the brand kit"
-                    style={{ width: 44, height: 44, padding: 0, borderRadius: 8, overflow: 'hidden', border: '1px solid var(--q-line2)', background: 'var(--q-s2)', cursor: 'pointer', opacity: busy ? 0.5 : 1 }}
+                    title="Add this photo"
+                    aria-label="Add this photo from the brand kit"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={url} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                    <img src={url} alt="" loading="lazy" />
                   </button>
                 ))}
               </div>
@@ -879,21 +833,18 @@ function AddBlock({ node, busy, onInsert, onImage, blocks, onRemoveBlock, brandP
           )}
           {blocks && (
             <>
-              <p style={{ ...label, margin: '12px 0 6px' }}>My elements</p>
+              <h4>Your saved elements</h4>
               {blocks.length === 0 ? (
-                <p style={{ fontSize: 11, color: 'var(--q-fg4)', margin: 0, lineHeight: 1.5 }}>Nothing saved yet — select an element you like and use “Save to My elements”.</p>
+                <p>Nothing here yet. Save an element you like and use it again in any of your stores.</p>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 180, overflowY: 'auto' }}>
+                <ul className="ve-mine">
                   {blocks.map((b) => (
-                    <div key={b.id} style={{ display: 'flex', gap: 4 }}>
-                      <button disabled={busy} onClick={() => onInsert(position, b.snippet)} title="Insert" style={{ ...btn, flex: 1, minWidth: 0, justifyContent: 'flex-start', fontWeight: 500, opacity: busy ? 0.5 : 1 }}>
-                        <Bookmark size={11} style={{ flexShrink: 0 }} />
-                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.name}</span>
-                      </button>
-                      <button onClick={() => onRemoveBlock(b.id)} title="Remove from My elements (the store is not changed)" style={{ ...btn, color: 'var(--q-fg3)', padding: '5px 7px' }}><X size={11} /></button>
-                    </div>
+                    <li key={b.id}>
+                      <button type="button" disabled={busy} onClick={() => onInsert(position, b.snippet)} title="Add it to the store"><Plus aria-hidden /> <span>{b.name}</span></button>
+                      <button type="button" onClick={() => onRemoveBlock(b.id)} title="Forget it. The store stays as it is." aria-label={`Forget ${b.name}`} className="st-ic"><X aria-hidden /></button>
+                    </li>
                   ))}
-                </div>
+                </ul>
               )}
             </>
           )}
@@ -901,69 +852,75 @@ function AddBlock({ node, busy, onInsert, onImage, blocks, onRemoveBlock, brandP
             ref={fileRef}
             type="file"
             accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
-            style={{ display: 'none' }}
+            hidden
             onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onImage(f, position) }}
           />
         </>
       )}
-    </div>
+    </section>
   )
 }
 
-/** "Create with AI": the model writes a static element after / inside / instead of the selection. */
+/** "Have it written": the model makes a static element after / inside / instead of the selection. */
 function AiBlock({ node, busy, onRun }: { node: EditorNode; busy: boolean; onRun: (mode: 'after' | 'inside' | 'replace', instruction: string) => Promise<boolean> }) {
   const [prompt, setPrompt] = useState('')
   const ready = prompt.trim().length >= 3 && !busy
   const go = async (mode: 'after' | 'inside' | 'replace') => { if (await onRun(mode, prompt.trim())) setPrompt('') }
   return (
-    <div>
-      <p style={label}>✦ Create with AI <span style={{ color: 'var(--q-fg4)', textTransform: 'none', letterSpacing: 0 }}>· 1 credit</span></p>
+    <section className="ve-part">
+      <h3 className="q-h3">Describe a new one <span className="q-tag" data-c="yellow">1 credit</span></h3>
       <textarea
         value={prompt}
         onChange={(e) => setPrompt(e.target.value)}
         rows={3}
         disabled={busy}
-        placeholder="e.g. a gold “Shop now” button with an arrow · three benefit cards with icons · a customer quote"
-        style={input}
+        aria-label="What to make"
+        placeholder="Three cards with an icon: fast delivery, free returns, made by hand"
+        className="q-in"
       />
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 6 }}>
-        <button disabled={!ready || !node.canDelete} onClick={() => void go('after')} style={{ ...btn, opacity: ready && node.canDelete ? 1 : 0.4 }}><Sparkles size={11} /> Add after</button>
-        <button disabled={!ready || !node.canInsertInside} onClick={() => void go('inside')} style={{ ...btn, opacity: ready && node.canInsertInside ? 1 : 0.4 }}><Sparkles size={11} /> Add inside</button>
-        <button disabled={!ready || !node.static} title={node.static ? '' : 'Shows live data — rewrite it in Chat'} onClick={() => void go('replace')} style={{ ...btn, opacity: ready && node.static ? 1 : 0.4 }}><Sparkles size={11} /> Rewrite this</button>
+      <div className="ve-two">
+        <button type="button" disabled={!ready || !node.canDelete} onClick={() => void go('after')} className="q-btn q-btn-gl q-btn-s">Add after it</button>
+        <button type="button" disabled={!ready || !node.canInsertInside} onClick={() => void go('inside')} className="q-btn q-btn-gl q-btn-s">Add inside it</button>
+        <button type="button" disabled={!ready || !node.static} title={node.static ? undefined : 'This one shows live data from your store. Rewrite it in Chat.'} onClick={() => void go('replace')} className="q-btn q-btn-gl q-btn-s">Put it in its place</button>
       </div>
-      {busy && <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: '6px 0 0' }}>Working…</p>}
-    </div>
+      {busy && <p role="status">Working on it…</p>}
+    </section>
   )
 }
 
-/** "Save to My elements": stores the selected plain element for reuse in any store. */
+/** Stores the selected plain element for reuse in any of the merchant's stores. */
 function SaveBlock({ node, busy, onSave }: { node: EditorNode; busy: boolean; onSave: (name: string) => Promise<boolean> }) {
   const [name, setName] = useState((node.text ?? '').replace(/\s+/g, ' ').trim().slice(0, 40))
   const [saved, setSaved] = useState(false)
   const ready = name.trim().length > 0 && !busy && node.static
   return (
-    <div>
-      <p style={label}>Save to My elements</p>
+    <section className="ve-part">
+      <h3 className="q-h3">Keep it for later</h3>
       {!node.static ? (
-        <p style={{ fontSize: 11, color: 'var(--q-fg4)', margin: 0, lineHeight: 1.5 }}>This element shows live data or code — only plain elements (text, buttons, images, sections you built) can be saved.</p>
+        <p>This one shows live data from your store. Plain texts, buttons, photos and sections can be saved.</p>
       ) : (
-        <div style={{ display: 'flex', gap: 5 }}>
-          <input value={name} onChange={(e) => { setName(e.target.value); setSaved(false) }} maxLength={60} placeholder="Name, e.g. Gold CTA button" disabled={busy} style={{ ...input, flex: 1, minWidth: 0 }} />
-          <button disabled={!ready || saved} onClick={() => void onSave(name.trim()).then((ok) => setSaved(ok))} style={{ ...btn, opacity: ready && !saved ? 1 : 0.4, flexShrink: 0 }}>
-            {saved ? <><Check size={11} /> Saved</> : <><BookmarkPlus size={11} /> Save</>}
-          </button>
+        <div className="ve-keep">
+          <input value={name} onChange={(e) => { setName(e.target.value); setSaved(false) }} maxLength={60} placeholder="Gold button" aria-label="Its name" disabled={busy} className="q-in" />
+          <button type="button" disabled={!ready || saved} onClick={() => void onSave(name.trim()).then((ok) => setSaved(ok))} className="q-btn q-btn-gl q-btn-s">{saved ? 'Saved' : 'Save'}</button>
         </div>
       )}
-    </div>
+    </section>
   )
 }
 
 /** Two-step delete (no browser confirm dialog). */
 function DeleteButton({ disabled, onDelete }: { disabled: boolean; onDelete: () => void }) {
   const [armed, setArmed] = useState(false)
-  return armed ? (
-    <button onClick={() => { setArmed(false); onDelete() }} style={{ ...btn, color: 'var(--q-danger-text)', borderColor: 'rgb(var(--q-danger-rgb) / .5)' }}><Trash2 size={11} /> Confirm delete</button>
-  ) : (
-    <button disabled={disabled} onClick={() => setArmed(true)} style={{ ...btn, color: 'var(--q-danger-text)', opacity: disabled ? 0.4 : 1 }}><Trash2 size={11} /> Delete</button>
+  return (
+    <div className="ve-part">
+      {armed ? (
+        <div className="ve-two">
+          <button type="button" onClick={() => { setArmed(false); onDelete() }} className="q-btn q-btn-s st-red">Yes, remove it</button>
+          <button type="button" onClick={() => setArmed(false)} className="q-btn q-btn-gl q-btn-s">Keep it</button>
+        </div>
+      ) : (
+        <button type="button" disabled={disabled} onClick={() => setArmed(true)} className="q-btn q-btn-gl q-btn-s"><Trash2 aria-hidden /> Remove from the page</button>
+      )}
+    </div>
   )
 }

@@ -9,7 +9,8 @@ import { PromoCountdown } from '@/components/promo/PromoCountdown'
 import { PurchaseButtons } from './PurchaseButtons'
 import { AgencyPortalButton } from './AgencyPortalButton'
 import { AgencyUpgradeButton } from './AgencyUpgradeButton'
-import { quanteHref } from '@/lib/domains'
+import { siteHref } from '@/lib/domains'
+import './billing.css'
 import { ensureWelcomeGrant } from '@/app/api/credits/welcome-grant'
 import { getBalance } from '@/lib/credits'
 
@@ -22,14 +23,21 @@ interface LedgerEntry {
 }
 
 const REASON_LABELS: Record<string, string> = {
-  welcome_grant:  'Welcome grant',
-  generate:       'Generate store',
-  iterate:        'Iterate',
-  section:        'Regenerate section',
-  export:         'Export',
-  purchase:       'Purchase',
+  welcome_grant:  'Welcome credits',
+  generate:       'New store',
+  iterate:        'Change by chat',
+  section:        'New section',
+  export:         'Code export',
+  purchase:       'Credit pack',
   refund:         'Refund',
+  qgent_swarm:    'Audit',
+  qgent_review:   'Code review',
+  qgent_apply:    'Code fix',
 }
+
+const STATUS_COLOR: Record<string, string> = { active: 'green', trialing: 'blue', past_due: 'yellow' }
+
+const weekday = (daysAgo: number) => new Date(Date.now() - daysAgo * 86400000).toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' })
 
 function timeAgo(dateStr: string): string {
   const mins = Math.floor((Date.now() - new Date(dateStr).getTime()) / 60000)
@@ -57,13 +65,15 @@ function buildSparkline(history: LedgerEntry[]): number[] {
 }
 
 function formatDate(iso: string | null): string {
-  if (!iso) return '—'
+  if (!iso) return 'Not known'
   return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 interface Props {
   searchParams: Promise<{ success?: string; cancelled?: string; credits?: string; agency_success?: string }>
 }
+
+export const metadata = { title: 'Credits and billing' }
 
 export default async function BillingPage({ searchParams }: Props) {
   const params = await searchParams
@@ -83,13 +93,6 @@ export default async function BillingPage({ searchParams }: Props) {
 
   // ── Agency view ─────────────────────────────────────────────────────────────
   if (isAgency) {
-    const statusColors: Record<string, string> = {
-      active: 'var(--q-ok)',
-      past_due: 'var(--q-warn)',
-      canceled: 'var(--q-fg3)',
-      trialing: 'var(--q-acc)',
-    }
-    const statusColor = statusColors[record.subscription_status ?? ''] ?? 'var(--q-fg3)'
     // Yearly or monthly: read from the subscription itself (best effort; monthly when unknown).
     let yearly = false
     if (stripeReady && record.stripe_subscription_id) {
@@ -101,84 +104,41 @@ export default async function BillingPage({ searchParams }: Props) {
 
     return (
       <div className="q-billing-wrap">
-
-        {/* Page header */}
-        <div style={{ marginBottom: 4 }}>
-          <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.07em', color: 'var(--q-fg4)', margin: '0 0 8px' }}>billing</p>
-          <h1 className="q-h1">Credits &amp; <em>Billing</em></h1>
-        </div>
+        <header><h1 className="q-h1">Credits <em>and billing</em></h1></header>
 
         {params.agency_success && (
-          <div style={{ padding: '10px 14px', borderRadius: 8, border: '1px solid rgb(var(--q-ok-rgb) / .3)', background: 'rgb(var(--q-ok-rgb) / .07)', fontSize: 13, color: 'var(--q-ok-text)' }}>
-            Agency plan activated — unlimited stores, and generations, edits and Qads without credits (fair use).
+          <div className="q-note" data-c="ok" style={{ margin: 0 }}>
+            The Agency plan is on: unlimited stores, and generations, edits and ads without credits (fair use).
           </div>
         )}
 
-        {/* Subscription card */}
-        <div style={{ borderRadius: 14, border: '1px solid rgb(var(--q-ink-rgb) / .07)', background: 'var(--q-s1)', boxShadow: '0 0 60px rgb(var(--q-acc-rgb) / .08)', padding: '20px 22px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+        <section className="q-card q-pad bl-agency" id="agency">
+          <div className="q-row">
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                <span style={{
-                  fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 700,
-                  textTransform: 'uppercase', letterSpacing: '.07em',
-                  padding: '2px 8px', borderRadius: 99,
-                  background: 'rgb(var(--q-ok-rgb) / .12)',
-                  color: 'var(--q-ok-text)', border: '1px solid rgb(var(--q-ok-rgb) / .25)',
-                }}>
-                  Agency
-                </span>
-                <span style={{
-                  fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600,
-                  textTransform: 'uppercase', letterSpacing: '.06em',
-                  color: statusColor,
-                }}>
-                  {record.subscription_status ?? 'unknown'}
-                </span>
-              </div>
-              <p style={{ fontSize: 28, fontWeight: 700, fontFamily: 'var(--q-mono)', letterSpacing: '-.03em', color: 'var(--q-fg)', margin: 0 }}>
-                ${(yearly ? AGENCY_ANNUAL_USD : AGENCY_MONTHLY_USD).toLocaleString('en-US')}
-                <span style={{ fontSize: 14, fontWeight: 400, color: 'var(--q-fg3)', marginLeft: 4 }}>{yearly ? '/year' : '/month'}</span>
+              <p style={{ display: 'flex', gap: 8, margin: '0 0 14px' }}>
+                <span className="q-tag">Agency</span>
+                <span className="q-tag" data-c={STATUS_COLOR[record.subscription_status ?? '']}>{(record.subscription_status ?? 'unknown').replace('_', ' ')}</span>
+              </p>
+              <p className="bl-price">
+                ${(yearly ? AGENCY_ANNUAL_USD : AGENCY_MONTHLY_USD).toLocaleString('en-US')} <small>{yearly ? 'a year' : 'a month'}</small>
               </p>
             </div>
             <AgencyPortalButton stripeReady={stripeReady} />
           </div>
-
-          <div className="billing-info-grid">
-            <div style={{ background: 'rgb(var(--q-ink-rgb) / .03)', borderRadius: 8, padding: '10px 14px' }}>
-              <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', color: 'var(--q-fg4)', textTransform: 'uppercase', letterSpacing: '.06em', margin: '0 0 4px' }}>
-                Next billing
-              </p>
-              <p style={{ fontSize: 14, fontWeight: 500, color: 'var(--q-fg)', margin: 0 }}>
-                {formatDate(record.current_period_end)}
-              </p>
-            </div>
-            <div style={{ background: 'rgb(var(--q-ink-rgb) / .03)', borderRadius: 8, padding: '10px 14px' }}>
-              <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', color: 'var(--q-fg4)', textTransform: 'uppercase', letterSpacing: '.06em', margin: '0 0 4px' }}>
-                Active stores
-              </p>
-              <p style={{ fontSize: 14, fontWeight: 500, color: 'var(--q-fg)', margin: 0 }}>
-                {projectCount ?? 0} · no limit
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Features */}
-        <section>
-          <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.07em', color: 'var(--q-fg4)', marginBottom: 12 }}>
-            What{"'"}s included
-          </p>
-          <div style={{ borderRadius: 10, border: '1px solid rgb(var(--q-ink-rgb) / .07)', overflow: 'hidden' }}>
-            {AGENCY_FEATURES.map(({ text, soon }, i, arr) => (
-              <div key={text} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 16px', borderBottom: i < arr.length - 1 ? '1px solid rgb(var(--q-ink-rgb) / .05)' : 'none' }}>
-                <span style={{ fontSize: 13, color: soon ? 'var(--q-fg3)' : 'var(--q-fg)' }}>{text}</span>
-                <span style={{ fontSize: soon ? 11 : 13, color: soon ? 'var(--q-fg3)' : 'var(--q-ok-text)', fontFamily: 'var(--q-mono)', whiteSpace: 'nowrap' }}>{soon ? 'Coming soon' : '✓'}</span>
-              </div>
-            ))}
-          </div>
+          <dl className="bl-facts">
+            <div><dt>Next payment</dt><dd>{formatDate(record.current_period_end)}</dd></div>
+            <div><dt>Active stores</dt><dd>{projectCount ?? 0}, no limit</dd></div>
+          </dl>
         </section>
 
+        <section>
+          <h2 className="q-h2">What is included</h2>
+          <ul className="bl-list q-card">
+            {AGENCY_FEATURES.map(({ text, soon }) => (
+              <li key={text}><span>{text}</span>{soon && <span className="q-tag" data-c="yellow">Coming soon</span>}</li>
+            ))}
+          </ul>
+        </section>
       </div>
     )
   }
@@ -219,153 +179,96 @@ export default async function BillingPage({ searchParams }: Props) {
 
   return (
     <div className="q-billing-wrap">
+      <header><h1 className="q-h1">Credits <em>and billing</em></h1></header>
 
-      {/* Page header */}
-      <div style={{ marginBottom: 4 }}>
-        <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.07em', color: 'var(--q-fg4)', margin: '0 0 8px' }}>billing</p>
-        <h1 className="q-h1">Credits &amp; <em>Billing</em></h1>
-      </div>
-
-      {/* Notifications */}
       {params.success && (
-        <div style={{ padding: '10px 14px', borderRadius: 8, border: '1px solid rgb(var(--q-ok-rgb) / .3)', background: 'rgb(var(--q-ok-rgb) / .07)', fontSize: 13, color: 'var(--q-ok-text)' }}>
-          Payment confirmed — {params.credits} credits added to your account.
-        </div>
+        <div className="q-note" data-c="ok" style={{ margin: 0 }}>Payment received. {params.credits} credits were added to your account.</div>
       )}
       {params.cancelled && (
-        <div style={{ padding: '10px 14px', borderRadius: 8, border: '1px solid rgb(var(--q-ink-rgb) / .07)', background: 'rgb(var(--q-ink-rgb) / .03)', fontSize: 13, color: 'var(--q-fg3)' }}>
-          Payment cancelled. No credits were charged.
-        </div>
+        <div className="q-note" style={{ margin: 0 }}>Payment cancelled. Nothing was charged.</div>
       )}
 
-      {/* Balance hero */}
-      <div style={{ borderRadius: 14, border: '1px solid rgb(var(--q-ink-rgb) / .07)', background: 'var(--q-s1)', boxShadow: '0 0 60px rgb(var(--q-acc-rgb) / .08)', padding: '20px 22px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 20 }}>
+      {/* Balance + a week of use */}
+      <section className="q-card q-pad bl-balance">
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 12 }}>
-            <span style={{ width: 7, height: 7, borderRadius: '50%', background: isLow ? 'var(--q-warn)' : 'var(--q-acc)', boxShadow: isLow ? '0 0 8px rgb(var(--q-warn-rgb) / .6)' : '0 0 8px rgb(var(--q-acc-rgb) / .6)', flexShrink: 0, animation: 'dot-pulse 2.4s ease-in-out infinite' }} />
-            <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.07em', color: 'var(--q-fg3)', margin: 0 }}>
-              Credit balance
-            </p>
-          </div>
-          <div style={{ textShadow: '0 0 40px rgb(var(--q-acc-rgb) / .4)' }}>
-            <p style={{ fontSize: 'clamp(40px, 10.7vw, 64px)', fontWeight: 700, fontFamily: 'var(--q-mono)', letterSpacing: '-.04em', color: 'var(--q-fg)', lineHeight: 1, margin: '0 0 6px' }}>
-              {balance}
-            </p>
-          </div>
-          <p style={{ fontSize: 12, color: 'var(--q-fg3)', margin: 0 }}>credits remaining</p>
-          {verificationRequired ? (
-            <p style={{ fontSize: 11, color: 'var(--q-warn-text)', margin: '8px 0 0' }}>
-              Verify your email to receive your {CREDIT_COSTS.welcome_grant} free credits.
-            </p>
-          ) : isLow && (
-            <p style={{ fontSize: 11, color: 'var(--q-warn-text)', marginTop: 8, margin: '8px 0 0' }}>Low balance — top up to keep building.</p>
-          )}
+          <p className="bl-num">{balance}</p>
+          <p className="bl-unit">credits to use</p>
+          {verificationRequired
+            ? <p className="q-sub">Verify your email to receive your {CREDIT_COSTS.welcome_grant} free credits.</p>
+            : isLow && <p className="q-sub">Running low. A new store takes {CREDIT_COSTS.generate}.</p>}
         </div>
-
-        {/* Sparkline */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
-          <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', color: 'var(--q-fg4)', textTransform: 'uppercase', letterSpacing: '.06em', margin: 0 }}>
-            {totalUsed > 0 ? `−${totalUsed} used` : 'no usage yet'}
-          </p>
-          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 3, height: 36 }}>
-            {sparkline.map((val, i) => (
-              <div
-                key={i}
-                style={{
-                  width: 8, borderRadius: 3,
-                  height: val === 0 ? 4 : Math.max(4, Math.round((val / sparkMax) * 36)),
-                  background: val === 0 ? 'rgb(var(--q-ink-rgb) / .07)' : 'rgb(var(--q-acc-rgb) / .55)',
-                  transition: 'height 0.3s',
-                }}
-              />
+        <figure className="bl-week">
+          <div className="bl-bars" role="img" aria-label={`Credits used in the last seven days: ${sparkline.map((n) => n).join(', ')}`}>
+            {sparkline.map((n, i) => (
+              <div key={i}><b>{n || ''}</b><i style={{ height: n === 0 ? 4 : Math.max(8, Math.round((n / sparkMax) * 92)) }} data-zero={n === 0 || undefined} /><span>{weekday(6 - i)}</span></div>
             ))}
           </div>
-          <p style={{ fontSize: 10, color: 'var(--q-fg4)', margin: 0 }}>7-day usage</p>
-        </div>
-      </div>
-
-      {/* Agency upsell */}
-      <div id="agency" style={{ scrollMarginTop: 80, borderRadius: 12, border: '1px solid rgb(var(--q-ok-rgb) / .15)', background: 'rgb(var(--q-ok-rgb) / .04)', padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
-        <div>
-          <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg)', margin: '0 0 3px' }}>
-            Agency plan — ${AGENCY_MONTHLY_USD}/month, or ${AGENCY_ANNUAL_USD.toLocaleString('en-US')}/year
-            <span className="q-save">2 months free · save {annualSavingsPercent(AGENCY_MONTHLY_USD, AGENCY_ANNUAL_USD)} %</span>
-          </p>
-          <p style={{ fontSize: 12, color: 'var(--q-fg3)', margin: 0 }}>{AGENCY_SUMMARY}</p>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <a href={quanteHref('/quante#cenik')} style={{ fontSize: 12, fontWeight: 600, textDecoration: 'none', color: 'var(--q-ok-text)', whiteSpace: 'nowrap' }}>
-            What&apos;s included →
-          </a>
-          <AgencyUpgradeButton stripeReady={stripeReady} />
-        </div>
-      </div>
+          <figcaption>{totalUsed > 0 ? `${totalUsed} credits used lately` : 'No credits used yet'}</figcaption>
+        </figure>
+      </section>
 
       {/* Credit packs */}
-      <section style={{ paddingTop: 4 }}>
-        <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.07em', color: 'var(--q-fg4)', marginBottom: 16 }}>Buy credits</p>
+      <section>
+        <h2 className="q-h2">Buy credits</h2>
+        <p className="q-sub" style={{ margin: '6px 0 18px' }}>Pay once. Credits stay yours for as long as you have the account.</p>
         {isCreditPromoActive() && (
-          <div className="q-promo-note">
-            <b>Holiday offer: every pack gets {CREDIT_PROMO.percent} % of its base credits on top.</b>
-            <span>Same price, more credits. <PromoCountdown endsAt={CREDIT_PROMO.endsAt} locale="en" /></span>
+          <div className="q-note" data-c="warn">
+            <b>Holiday offer: every pack gets {CREDIT_PROMO.percent} % of its base credits on top.</b>{' '}
+            Same price, more credits. <PromoCountdown endsAt={CREDIT_PROMO.endsAt} locale="en" />
           </div>
         )}
         {!stripeReady && (
-          <div style={{ marginBottom: 12, padding: '9px 12px', borderRadius: 7, border: '1px solid rgb(var(--q-warn-rgb) / .2)', background: 'rgb(var(--q-warn-rgb) / .05)', fontSize: 12, color: 'var(--q-warn-text)' }}>
-            Stripe not configured — add <code style={{ fontFamily: 'var(--q-mono)', background: 'rgb(var(--q-ink-rgb) / .07)', padding: '1px 5px', borderRadius: 3 }}>STRIPE_SECRET_KEY</code> to enable purchases.
-          </div>
+          <div className="q-note">Payments are not set up here. Add <code>STRIPE_SECRET_KEY</code> to turn them on.</div>
         )}
         <PurchaseButtons packs={CREDIT_PACKS} stripeReady={stripeReady} />
       </section>
 
-      {/* What costs what */}
-      <section>
-        <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.07em', color: 'var(--q-fg4)', marginBottom: 12 }}>What costs what</p>
-        <div style={{ borderRadius: 10, border: '1px solid rgb(var(--q-ink-rgb) / .07)', overflow: 'hidden' }}>
-          {[
-            ['Full generation',   `${CREDIT_COSTS.generate} cr`],
-            ['Iteration / patch', `${CREDIT_COSTS.iterate} cr`],
-            ['Regenerate section', `${CREDIT_COSTS.section} cr`],
-            ['Custom component',  `${CREDIT_COSTS.custom_component} cr`],
-            ['Export ZIP',        `${CREDIT_COSTS.export} cr · once per store`],
-            ['Welcome grant',     `+${CREDIT_COSTS.welcome_grant} cr free`],
-          ].map(([action, cost], i, arr) => (
-            <div key={action} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 16px', borderBottom: i < arr.length - 1 ? '1px solid rgb(var(--q-ink-rgb) / .05)' : 'none' }}>
-              <span style={{ fontSize: 13, color: 'var(--q-fg)' }}>{action}</span>
-              <span style={{ fontSize: 11, fontFamily: 'var(--q-mono)', color: cost.startsWith('+') ? 'var(--q-ok-text)' : 'var(--q-fg3)' }}>{cost}</span>
-            </div>
-          ))}
+      {/* Agency */}
+      <section id="agency" className="q-card q-pad bl-agency" style={{ scrollMarginTop: 80 }}>
+        <div className="q-row" style={{ alignItems: 'flex-end' }}>
+          <div style={{ flex: '1 1 320px' }}>
+            <p style={{ margin: '0 0 12px' }}><span className="q-tag">Two months free with the yearly plan, {annualSavingsPercent(AGENCY_MONTHLY_USD, AGENCY_ANNUAL_USD)} % less</span></p>
+            <h2 className="q-h2">Agency, for people who build for clients</h2>
+            <p className="q-sub" style={{ margin: '10px 0 0', color: 'var(--q-fg2)' }}>
+              {AGENCY_SUMMARY} <a href={siteHref('/agencies')}>What is included</a>
+            </p>
+          </div>
+          <AgencyUpgradeButton stripeReady={stripeReady} />
         </div>
       </section>
 
-      {/* History */}
-      <section>
-        <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.07em', color: 'var(--q-fg4)', marginBottom: 12 }}>History</p>
-        {history.length === 0 ? (
-          <div style={{ borderRadius: 10, border: '1px dashed rgb(var(--q-ink-rgb) / .09)', padding: '2rem', textAlign: 'center' }}>
-            <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: 0 }}>No transactions yet.</p>
-          </div>
-        ) : (
-          <div style={{ borderRadius: 10, border: '1px solid rgb(var(--q-ink-rgb) / .07)', overflow: 'hidden' }}>
-            <div className="billing-hist-row" style={{ padding: '8px 16px', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .07)', background: 'rgb(var(--q-ink-rgb) / .02)' }}>
-              <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--q-fg4)', margin: 0 }}>Action</p>
-              <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--q-fg4)', margin: 0, textAlign: 'right' }}>Amount</p>
-              <p className="billing-hist-hide" style={{ fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--q-fg4)', margin: 0, textAlign: 'right' }}>Balance</p>
-              <p className="billing-hist-hide" style={{ fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--q-fg4)', margin: 0, textAlign: 'right' }}>When</p>
-            </div>
-            {history.slice(0, 25).map((entry, idx) => (
-              <div key={entry.id} className="billing-hist-row" style={{ padding: '10px 16px', borderBottom: idx < Math.min(history.length, 25) - 1 ? '1px solid rgb(var(--q-ink-rgb) / .04)' : 'none' }}>
-                <span style={{ fontSize: 13, color: 'var(--q-fg)' }}>{REASON_LABELS[entry.reason] ?? entry.reason}</span>
-                <span style={{ fontSize: 12, fontFamily: 'var(--q-mono)', color: entry.delta > 0 ? 'var(--q-ok-text)' : 'var(--q-fg3)', textAlign: 'right' }}>
-                  {entry.delta > 0 ? `+${entry.delta}` : entry.delta}
-                </span>
-                <span className="billing-hist-hide" style={{ fontSize: 12, fontFamily: 'var(--q-mono)', color: 'var(--q-fg4)', textAlign: 'right' }}>{entry.balance_after}</span>
-                <span className="billing-hist-hide" style={{ fontSize: 11, color: 'var(--q-fg4)', textAlign: 'right', whiteSpace: 'nowrap' }}>{timeAgo(entry.created_at)}</span>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+      <div className="bl-two">
+        <section>
+          <h2 className="q-h2">What costs what</h2>
+          <ul className="bl-list q-card">
+            {[
+              ['A new store', CREDIT_COSTS.generate],
+              ['A change by chat', CREDIT_COSTS.iterate],
+              ['A new section', CREDIT_COSTS.section],
+              ['A component of its own', CREDIT_COSTS.custom_component],
+              ['The code as a ZIP, once per store', CREDIT_COSTS.export],
+              ['Audit by 20 agents', CREDIT_COSTS.qgent_swarm],
+            ].map(([action, cost]) => <li key={action}><span>{action}</span><b>{cost}</b></li>)}
+          </ul>
+          <p className="q-sub" style={{ marginTop: 14 }}><a href={siteHref('/pricing')}>The whole price list</a></p>
+        </section>
+
+        <section>
+          <h2 className="q-h2">History</h2>
+          {history.length === 0 ? (
+            <div className="q-card q-empty"><p className="q-sub">Nothing yet.</p></div>
+          ) : (
+            <ul className="bl-list q-card">
+              {history.slice(0, 25).map((entry) => (
+                <li key={entry.id}>
+                  <span>{REASON_LABELS[entry.reason] ?? entry.reason.replace(/_/g, ' ')}<small>{timeAgo(entry.created_at)}, balance {entry.balance_after}</small></span>
+                  <b data-in={entry.delta > 0 || undefined}>{entry.delta > 0 ? `+${entry.delta}` : `−${Math.abs(entry.delta)}`}</b>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
     </div>
   )
 }

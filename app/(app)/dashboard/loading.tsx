@@ -1,10 +1,10 @@
-import { ParticleZone } from '@ad/ui'
+import { Bag } from '@/components/cream/Bag'
 
-// Grideet is loading (server render): the logo formation, as in the app's other loading states.
-export default function GrideetLoading() {
+// The dashboard is loading (server render).
+export default function DashboardLoading() {
   return (
-    <div className="q-page-wrap" role="status" aria-label="Loading the dashboard">
-      <ParticleZone className="q-load-pz" shapes={['@logo', 'GRID']} />
+    <div className="q-page-wrap q-wait" role="status" aria-label="Loading the dashboard">
+      <Bag />
     </div>
   )
 }

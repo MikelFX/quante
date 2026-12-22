@@ -19,7 +19,7 @@ import { platformApiUrl, ensureStoreApiKey, setStoreConnectionEnv } from '@/lib/
 
 export const maxDuration = 60
 
-// Q-LIVE (Push to Live) is gated on an active hosting plan (a 30-day trial on the user's
+// Go live is gated on an active hosting plan (a 30-day trial on the user's
 // first live store only — once per user, audit R7 — then a hosting_subscriptions row with
 // status 'active' or 'trialing'), not on a credit balance — see getHostingGate below.
 // Users without a plan hit the existing 402 SUBSCRIPTION_REQUIRED upsell path; users
@@ -28,7 +28,7 @@ export const maxDuration = 60
 // There is no preview deploy any more (removed 2026-12-07, owner: the paid "Preview"
 // never showed the store — Vercel previews ran without the store's env vars behind
 // Vercel's login). Every not-live build is a draft (lib/hosting/draft-build.ts) that the
-// Studio shows; this route only puts a store on Q-LIVE.
+// Studio shows; this route only puts a store live.
 
 const TRIAL_MS = 30 * 24 * 60 * 60 * 1000
 
@@ -146,7 +146,7 @@ export async function POST(request: Request) {
   const project = await getOwnedProject<{ id: string; name: string | null }>(projectId, userId, 'id, name')
   if (!project) return NextResponse.json({ error: 'Project not found' }, { status: 404 })
 
-  // ── Q-LIVE (Push to Live) ────────────────────────────────────────────────────
+  // ── Go live ────────────────────────────────────────────────────
   // SECURITY (audit #7/#16): one shared gate — trial, subscription, Agency plan and
   // suspension. Fails closed on lookup errors.
   const gate = await getHostingGate(project.id)
@@ -429,7 +429,7 @@ export async function GET(request: Request) {
     const domain = row.domain as string | null
     let finalUrl = vercelStatus.url ?? row.url
 
-    // Only attach domain for Q-LIVE deploys (drafts have domain = null)
+    // Only attach domain for Go live deploys (drafts have domain = null)
     // Always use subdomain URL once domain is added — verified=false just means DNS
     // isn't confirmed yet, Vercel starts routing once propagation completes.
     // SECURITY (audit #38): attachDomain already treats "already on THIS project" as

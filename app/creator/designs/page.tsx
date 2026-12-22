@@ -2,6 +2,7 @@ import { auth } from '@clerk/nextjs/server'
 import { appHref } from '@/lib/domains'
 import { creatorCopy } from '../copy'
 import { creatorLang } from '../lang'
+import { Footer } from '@/components/cream/Footer'
 import { CreatorNav } from '../CreatorNav'
 import { DesignsClient } from './DesignsClient'
 
@@ -28,6 +29,7 @@ export default async function DesignsPage({ searchParams }: { searchParams: Prom
           </section>
         )}
       </main>
+      <Footer lang={lang} brief />
     </div>
   )
 }

@@ -1,7 +1,7 @@
 import { AGENT_TILES } from '@/lib/qgent/swarm/tiles'
 import { COST, LINKS, REPORT, cr } from '@/content/home'
-import { Pill } from './bits'
-import { RibbonSheet } from './Ribbon'
+import { Pill } from '@/components/cream/bits'
+import { RibbonSheet } from '@/components/cream/Ribbon'
 import { Section } from './Section'
 import { SiteCheck } from './SiteCheck'
 

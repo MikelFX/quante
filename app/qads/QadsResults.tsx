@@ -129,7 +129,7 @@ export function ResultsPending() {
         </div>
       </header>
       <div className="qr-grid">
-        {[0, 1, 2].map(i => <div key={i} className="qr-card glass ghost"><div className="qr-media" style={{ aspectRatio: i === 1 ? '4 / 5' : '9 / 16' }}><div className="qr-wait" /></div></div>)}
+        {[0, 1, 2].map(i => <div key={i} className="qr-card ghost"><div className="qr-media" style={{ aspectRatio: i === 1 ? '4 / 5' : '9 / 16' }}><div className="qr-wait" /></div></div>)}
       </div>
     </div>
   )
@@ -161,12 +161,12 @@ export function ResultsPanel({ detail, activeGenerationId, agency, onItemRegener
     <div className="qr">
       <header className="qr-head">
         <div className="qr-head-t">
-          <p className="qr-k">{style}{detail.generation.videoDurationSeconds ? ` · ${detail.generation.videoDurationSeconds} s` : ''}</p>
+          <p className="qr-k">{style}{detail.generation.videoDurationSeconds ? `, ${detail.generation.videoDurationSeconds} s` : ''}</p>
           <h2>{detail.generation.productName}</h2>
           <div className={'qr-prog' + (running ? ' run' : '')}><span style={{ width: `${Math.max(running ? 6 : 0, pct)}%` }} /></div>
           <p className="qr-sub">
-            {completedCount} of {detail.items.length} ready{running ? ' · still generating' : ''}
-            {sold && <span className="qr-sold"> · {salesLine(sold)} from its ad links</span>}
+            {completedCount} of {detail.items.length} ready{running ? ', still generating' : ''}
+            {sold && <span className="qr-sold">, {salesLine(sold)} from its ad links</span>}
           </p>
         </div>
         <a
@@ -231,7 +231,7 @@ export function ResultsPanel({ detail, activeGenerationId, agency, onItemRegener
         })}
       </div>
       {/* lib/qads/provenance: every stored photo and video is marked inside the file (AI Act Art. 50(2)). */}
-      <p className="qr-ai"><ShieldCheck aria-hidden="true" />Qads marks its photos and videos as AI-made inside the file (EU AI Act). When you post an ad, label it as AI-generated too.</p>
+      <p className="qr-ai"><ShieldCheck aria-hidden="true" />We mark the photos and videos as AI-made inside the file (EU AI Act). When you post an ad, label it as AI-generated too.</p>
     </div>
   )
 }
@@ -301,13 +301,13 @@ function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, edi
       if (!res.ok) {
         const data = await res.json().catch(() => ({})) as { error?: string; code?: string; balance?: number; needed?: number }
         if (data.error === 'billing_hold' || data.code === 'billing_hold') {
-          setRegenError('Your account is on a billing hold — contact support.')
+          setRegenError('Your account is on a billing hold. Contact support.')
         } else if (res.status === 402 || data.error === 'insufficient_credits') {
           setRegenError(`Not enough credits (${data.balance ?? '?'} / need ${data.needed ?? '?'}). Top up in Billing.`)
         } else if (res.status === 409) {
           setRegenError(data.error ?? 'This variant is already generating.')
         } else if (res.status === 429) {
-          setRegenError(data.error ?? 'Rate limit reached — please try again later.')
+          setRegenError(data.error ?? 'Rate limit reached. Please try again later.')
         } else if (data.error === 'reserve_failed') {
           setRegenError('Could not reserve credits. Please try again.')
         } else {
@@ -339,7 +339,7 @@ function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, edi
       })
       const data = await res.json().catch(() => ({})) as { error?: string; code?: string; balance?: number; needed?: number; credits?: number }
       if (!res.ok) {
-        if (data.error === 'billing_hold' || data.code === 'billing_hold') setRegenError('Your account is on a billing hold — contact support.')
+        if (data.error === 'billing_hold' || data.code === 'billing_hold') setRegenError('Your account is on a billing hold. Contact support.')
         else if (res.status === 402 || data.error === 'insufficient_credits') setRegenError(`Not enough credits (${data.balance ?? '?'} / need ${data.needed ?? '?'}). Top up in Billing.`)
         else setRegenError(data.error ?? 'Could not start the final. Please try again.')
         if (res.status === 409) onRegenerated()
@@ -359,7 +359,7 @@ function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, edi
   ]
 
   return (
-    <article className={'qr-card glass' + (done ? '' : failed ? ' failed' : ' busy')}>
+    <article className={'qr-card' + (done ? '' : failed ? ' failed' : ' busy')}>
       <div className="qr-media" style={{ aspectRatio: item.format.replace(':', ' / ') }}>
         {done && mediaUrl ? (
           item.kind === 'video'
@@ -376,7 +376,7 @@ function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, edi
           </div>
         )}
         <span className="qr-badges">
-          <span className="qr-badge">{item.kind === 'image' ? <ImageIcon aria-hidden="true" /> : <Film aria-hidden="true" />}{item.format} · v{item.variantIdx + 1}</span>
+          <span className="qr-badge">{item.kind === 'image' ? <ImageIcon aria-hidden="true" /> : <Film aria-hidden="true" />}{item.format} v{item.variantIdx + 1}</span>
           {quality === 'preview' && <span className="qr-badge q">Preview 720p</span>}
           {quality === 'final' && <span className="qr-badge q final">1080p</span>}
           {edited && <span className="qr-badge q final">{editQuality ? 'AI change' : 'Edited'}</span>}
@@ -603,7 +603,7 @@ function ItemStudio({ item, copy, generationId, voice, editOffer, voicedUrl, voi
           {tabs.length > 1
             ? <Seg label="Studio" value={tab} onChange={t => { setTab(t); setPicking(false) }} options={[{ id: 'voice', label: <><Mic aria-hidden="true" /> Voice & captions</> }, { id: 'edit', label: <><Wand2 aria-hidden="true" /> Edit</> }]} wide />
             : <h2 className="qy-h">{tab === 'voice' ? 'Voice & captions' : 'Edit'}</h2>}
-          <p className="qy-sub">{item.kind === 'video' ? 'Video' : 'Photo'} · {item.format} · version {item.variantIdx + 1}</p>
+          <p className="qy-sub">{item.kind === 'video' ? 'Video' : 'Photo'}, {item.format}, version {item.variantIdx + 1}</p>
         </header>
         {tab === 'voice' && voice ? (
           <VoiceStudio
@@ -666,7 +666,7 @@ export function HistoryPanel({ history, activeGenerationId, onSelect, onShared, 
     setBusy(null)
   }
   return (
-    <div className="qr-hist glass spot">
+    <div className="qr-hist">
       <p className="lbl qr-hist-k"><b>04</b>{cs ? 'Vaše knihovna' : 'Your library'}</p>
       <div className="qr-hist-h">
         <h2>{cs ? 'Vaše reklamy' : 'Your ads'}</h2>
@@ -682,7 +682,7 @@ export function HistoryPanel({ history, activeGenerationId, onSelect, onShared, 
                 <span className="qr-hist-ic" aria-hidden="true">{g.outputTypes.includes('video') ? <Film /> : <ImageIcon />}</span>
                 <span className="qr-hist-t">
                   <b>{g.productName}</b>
-                  <small>{new Date(g.createdAt).toLocaleDateString(cs ? 'cs-CZ' : 'en-GB', { day: 'numeric', month: 'short' })} · {STYLE_LABEL[g.style] ?? g.style} · {g.formats.join(', ')}</small>
+                  <small>{new Date(g.createdAt).toLocaleDateString(cs ? 'cs-CZ' : 'en-GB', { day: 'numeric', month: 'short' })}, {STYLE_LABEL[g.style] ?? g.style}, {g.formats.join(', ')}</small>
                 </span>
                 <span className="qr-hist-p" aria-label={cs ? `hotovo ${g.itemCounts.completed} z ${g.itemCounts.total}` : `${g.itemCounts.completed} of ${g.itemCounts.total} ready`}>
                   <span className="qr-ring" style={{ ['--p' as string]: pct }} aria-hidden="true" />
@@ -698,7 +698,7 @@ export function HistoryPanel({ history, activeGenerationId, onSelect, onShared, 
                 onClick={() => void toggleShare(g)}
                 title={cs
                   ? (g.shareCommunity ? 'Na komunitní zdi, kliknutím ji stáhnete' : 'Soukromá, kliknutím ji sdílíte na komunitní zeď')
-                  : (g.shareCommunity ? 'On the community wall — click to take it down' : 'Private — click to share on the community wall')}
+                  : (g.shareCommunity ? 'On the community wall, click to take it down' : 'Private, click to share on the community wall')}
               >
                 {cs ? (g.shareCommunity ? 'Sdíleno' : 'Soukromé') : (g.shareCommunity ? 'Shared' : 'Private')}
               </button>

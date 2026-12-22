@@ -1,5 +1,4 @@
-// Quante is a product, not a company (owner, 2026-10-28): the operator and copyright holder is
-// AssetraDigital, read from the website's company data. These checks keep the old
+// The operator and copyright holder is AssetraDigital (owner, 2026-10-28; one brand since 2026-12-22), read from the website's company data. These checks keep the old
 // "QuanteCode s.r.o." from coming back and keep unfilled operator fields off the legal pages.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -31,7 +30,7 @@ test('the operator is the AssetraDigital company from the website data', () => {
   assert.match(cfg, /import \{ company, contact \} from '@\/content\/assetra\/site'/)
   assert.match(cfg, /const companyName\s+= company\.name/)
   assert.match(src('content/assetra/site.ts'), /name: 'AssetraDigital',/) // no company yet (owner 2026-11-08)
-  assert.match(src('components/SiteFooter.tsx'), /A product of \{operator\.companyName\}/)
+  assert.match(src('components/cream/Footer.tsx'), /AssetraDigital/)
 })
 
 test('legal pages never print an unfilled operator field', () => {

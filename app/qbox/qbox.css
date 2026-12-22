@@ -1,88 +1,151 @@
-/* Qbox (/qbox): the /qads look (qads.css) plus the beta card, usage tiles, keys and quickstart.
-   Tokens only, Quante green, everything scoped under .qb (global CSS is never unloaded). */
+/* The Sandbox (/qbox, /qbox/authorize) and the agent-ready stores (/agent-shops) in the cream look
+   (CLAUDE.md §13zzg). The frame, the title and the buttons come from qads.css and paper-app.css; here
+   are the account cards, the keys, the black code card, the price tickets and the lists of facts.
+   Everything is scoped under .qb, colours are tokens. */
 
-.qb .qb-sub { margin-top: 18px; }
-.qb .qb-eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgb(var(--q-acc-rgb) / .4); color: var(--q-acc-text); font: 600 12px/1 var(--q-mono); letter-spacing: .12em; text-transform: uppercase; }
-.qb .qb-dot { width: 7px; height: 7px; background: var(--q-acc); box-shadow: 0 0 10px rgb(var(--q-acc-rgb) / .8); }
-.qb .qb-wrap { max-width: 860px; margin: clamp(28px, 5vw, 48px) auto 0; display: grid; gap: 18px; }
-.qb .qb-card { padding: clamp(18px, 3vw, 28px); border-radius: 24px; border: 1px solid var(--q-glass-border); background: linear-gradient(180deg, var(--q-glass1), var(--q-glass2)), var(--q-s1); box-shadow: inset 0 1px 0 var(--q-glass-hi), 0 30px 80px -40px var(--q-shadow); display: grid; gap: 14px; }
-.qb .qb-card form { display: grid; gap: 12px; }
-.qb .qb-card h2 { display: flex; align-items: center; gap: 10px; margin: 0; font: 650 20px/1.2 var(--q-sans); color: var(--q-fg); }
-.qb .qb-card h2 svg { width: 20px; height: 20px; color: var(--q-acc-text); }
-.qb .qb-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.qb .qb-muted { margin: 0; font: 400 14px/1.5 var(--q-sans); color: var(--q-fg3); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.qb .qb-label { font: 500 14px/1.4 var(--q-sans); color: var(--q-fg2); }
-.qb .qb-area { min-height: 90px; resize: vertical; }
-.qb .qb-ok { color: var(--q-acc-text); }
-.qb .qb-spin { width: 16px; height: 16px; animation: qb-spin 1s linear infinite; }
-@keyframes qb-spin { to { transform: rotate(360deg); } }
-.qb code { font: 500 13px/1.4 var(--q-mono); color: var(--q-fg2); overflow-wrap: anywhere; }
+.qz.qb .qz-main { padding: 0 18px; }
+.qb .qb-cube { display: block; width: 108px; height: auto; margin: 0 auto 14px; }
+.qb .qb-wrap { max-width: 980px; margin: clamp(26px, 4vw, 44px) auto 0; display: grid; gap: 18px; }
+.qb p { text-wrap: pretty; }
+.qb .qb-wait { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0; padding: 22px 0; font: 500 16px/1.4 var(--q-sans); color: var(--q-fg2); }
+.qb .qb-spin { width: 18px; height: 18px; animation: ad-qb-spin 1s linear infinite; }
+@keyframes ad-qb-spin { to { transform: rotate(360deg); } }
 
-.qb .qb-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.qb .qb-stats > div { padding: 16px 18px; border-radius: 18px; border: 1px solid var(--q-line2); background: var(--q-s1); display: grid; gap: 4px; }
-.qb .qb-stats b { font: 650 24px/1.1 var(--q-sans); color: var(--q-fg); }
-.qb .qb-stats span { font: 400 13px/1.35 var(--q-sans); color: var(--q-fg3); }
+/* ── a card and what stands in it ─────────────────────────────────────── */
+.qb .qb-card { display: grid; align-content: start; gap: 14px; margin: 0; padding: clamp(20px, 3vw, 30px); border: 2px solid var(--q-edge); border-radius: 24px; background: var(--q-s1); box-shadow: var(--q-lift); text-align: left; }
+.ad.hr .hq.qb .qb-card h2 { margin: 0; font: 480 30px/1.1 var(--q-disp); letter-spacing: -.025em; }
+.qb .qb-card p { margin: 0; font: 400 16px/1.55 var(--q-sans); color: var(--q-fg2); }
+.qb .qb-card a:not(.q-btn, .q-btn-gl) { color: var(--q-fg); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.qb .qb-card > :is(.q-btn, .q-btn-gl) { justify-self: start; }
+.qb .qb-card[data-c="green"] { background: var(--q-green); }
+.qb .qb-card[data-c="yellow"] { background: var(--q-yellow); }
+.qb .qb-door { justify-items: center; width: 100%; max-width: 560px; margin: 0 auto; background: var(--q-yellow); text-align: center; }
+.qb .qb-door > .q-btn { justify-self: center; min-width: 150px; }
+.qb .qb-label { font: 500 15px/1.45 var(--q-sans); color: var(--q-fg2); }
+.ad.hr .hq.qb .qb-in { width: 100%; min-height: 48px; padding: 0 15px; border: 2px solid var(--q-edge); background: var(--q-s1); color: var(--q-fg); font: 500 16px/1.3 var(--q-sans); outline: none; }
+.ad.hr .hq.qb .qb-in:focus-visible { box-shadow: 0 0 0 4px var(--q-pink); }
+.ad.hr .hq.qb .qb-area { min-height: 104px; padding: 13px 15px; line-height: 1.5; resize: vertical; }
+.qb code { font: 500 .9em/1.45 var(--q-code); overflow-wrap: anywhere; }
 
-.qb .qb-new { padding: 14px; border-radius: 16px; border: 1px solid rgb(var(--q-acc-rgb) / .45); background: rgb(var(--q-acc-rgb) / .08); display: grid; gap: 8px; }
-.qb .qb-new p { margin: 0; font: 500 14px/1.4 var(--q-sans); color: var(--q-fg); }
-.qb .qb-keyrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.qb .qb-keyrow code { flex: 1; min-width: 0; color: var(--q-fg); }
-.qb .qb-keys { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.qb .qb-keys li { display: flex; align-items: center; gap: 12px; justify-content: space-between; flex-wrap: wrap; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--q-line); }
-.qb .qb-keys li b { font: 600 14px/1.3 var(--q-sans); color: var(--q-fg); }
-.qb .qb-keyform { display: flex !important; gap: 10px; align-items: center; flex-wrap: wrap; }
-.qb .qb-keyform .qt-input { flex: 1; min-width: 200px; }
-.qb .qb-copy, .qb .qb-icon { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--q-line2); background: transparent; color: var(--q-fg2); font: 500 13px/1 var(--q-sans); cursor: pointer; }
-.qb .qb-copy:hover, .qb .qb-icon:hover { color: var(--q-fg); border-color: rgb(var(--q-acc-rgb) / .4); }
-.qb .qb-copy svg, .qb .qb-icon svg { width: 15px; height: 15px; }
-.qb .qb-icon { min-width: 40px; justify-content: center; padding: 0; }
-.qb .qb-code { margin: 0; padding: 16px; border-radius: 16px; background: var(--q-s2); border: 1px solid var(--q-line); color: var(--q-fg2); font: 500 12.5px/1.6 var(--q-mono); overflow-x: auto; white-space: pre; }
-.qb .qb-fine { margin: 4px 0 40px; text-align: center; font: 400 12px/1.5 var(--q-sans); color: var(--q-fg3); }
-
-@media (max-width: 640px) {
-  .qb .qb-stats { grid-template-columns: 1fr; }
+/* ── my account: the time left, the keys, what is running ─────────────── */
+.qb .qb-mine { display: grid; gap: 18px; }
+.qb .qb-bal { background: var(--q-yellow); }
+.qb .qb-big b { display: block; font: 480 clamp(58px, 7vw, 84px)/.95 var(--q-disp); letter-spacing: -.04em; color: var(--q-fg); font-variant-numeric: lining-nums; }
+.qb .qb-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; align-items: center; }
+.qb .qb-line label { grid-column: 1 / -1; font: 500 15px/1.3 var(--q-sans); color: var(--q-fg2); }
+.qb .qb-line :is(.q-btn, .q-btn-gl) { min-height: 48px; white-space: nowrap; }
+.qb .qb-line .q-btn-gl { padding: 0 20px; font: 600 15.5px/1.1 var(--q-sans); cursor: pointer; }
+.qb .qb-new { display: grid; gap: 9px; padding: 15px 16px; border: 2px solid var(--q-edge); border-radius: 16px; background: var(--q-green); }
+.qb .qb-new p { font-weight: 600; color: var(--q-fg); }
+.qb .qb-new > div { display: flex; align-items: center; gap: 12px; }
+.qb .qb-new code { flex: 1; min-width: 0; font-size: 14.5px; }
+.qb .qb-keys { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1.5px solid var(--q-line2); }
+.qb .qb-keys li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1.5px solid var(--q-line2); }
+.qb .qb-keys span { display: grid; gap: 2px; min-width: 0; }
+.qb .qb-keys b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 16px/1.3 var(--q-sans); }
+.qb .qb-keys code { font-size: 13.5px; color: var(--q-fg3); }
+.qb .qb-keys small { font: 400 14px/1.3 var(--q-sans); color: var(--q-fg3); }
+.qb .qb-keys button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--q-fg3); cursor: pointer; }
+.qb .qb-keys button:hover { background: var(--q-peach); color: var(--q-fg); }
+.qb .qb-keys svg { width: 18px; height: 18px; }
+.qb .qb-use { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border: 2px solid var(--q-edge); border-radius: 20px; background: var(--q-s1); overflow: hidden; }
+.qb .qb-use > div { padding: 15px 20px; }
+.qb .qb-use > div + div { border-left: 1.5px solid var(--q-line2); }
+.qb .qb-use dt { font: 400 14.5px/1.3 var(--q-sans); color: var(--q-fg3); }
+.qb .qb-use dd { margin: 4px 0 0; font: 600 17px/1.3 var(--q-sans); }
+@media (min-width: 860px) {
+  .qb .qb-mine[data-paid] { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  .qb .qb-mine .qb-use { grid-column: 1 / -1; }
+  .qb .qb-bal { align-content: space-between; }
 }
 
-/* Public docs (2026-11-05): integration tabs, price tiles, balance. */
-.qb .qb-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
-.qb .qb-tab { flex: none; min-height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--q-line); background: transparent; color: var(--q-fg3); font: 500 13px/1 var(--q-sans); cursor: pointer; white-space: nowrap; }
-.qb .qb-tab[aria-selected="true"] { color: var(--q-fg); border-color: rgb(var(--q-acc-rgb) / .5); background: rgb(var(--q-acc-rgb) / .08); }
-.qb .qb-card a { color: var(--q-acc-text); }
-.qb .qb-price { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.qb .qb-price > div { padding: 14px 16px; border-radius: 16px; border: 1px solid var(--q-line2); background: var(--q-s1); display: grid; gap: 4px; }
-.qb .qb-price b { font: 650 22px/1.1 var(--q-sans); color: var(--q-fg); }
-.qb .qb-price span { font: 400 13px/1.35 var(--q-sans); color: var(--q-fg3); }
-.qb .qb-list { margin: 0; padding-left: 18px; display: grid; gap: 6px; font: 400 14px/1.5 var(--q-sans); color: var(--q-fg2); }
-.qb .qb-big { margin: 0; font: 400 15px/1.3 var(--q-sans); color: var(--q-fg3); }
-.qb .qb-big b { font: 650 30px/1 var(--q-sans); color: var(--q-fg); margin-right: 6px; }
-@media (max-width: 640px) {
-  .qb .qb-price { grid-template-columns: 1fr; }
+/* ── the parts below: a heading, a line, and what it is about ─────────── */
+.qb .qb-sec { max-width: 980px; margin: clamp(60px, 8vw, 104px) auto 0; }
+.qb .qb-head { max-width: 640px; margin-bottom: 26px; }
+.ad.hr .hq.qb .qb-head h2 { margin: 0; font: 480 clamp(36px, 4.6vw, 56px)/1.02 var(--q-disp); letter-spacing: -.035em; }
+.qb .qb-head p { margin: 12px 0 0; font: 400 17px/1.55 var(--q-sans); color: var(--q-fg2); }
+.qb .qb-small { margin: 16px 0 0; font: 400 15px/1.55 var(--q-sans); color: var(--q-fg3); overflow-wrap: anywhere; }
+.qb .qb-small a { color: var(--q-fg); text-decoration: underline; text-underline-offset: 3px; }
+
+/* the code: picks like labels on a drawer, the code itself on a black card */
+.qb .qb-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.qb .qb-tabs button { min-height: 42px; padding: 0 16px; border: 2px solid var(--q-edge); border-radius: 99px; background: var(--q-s1); color: var(--q-fg); font: 600 14.5px/1 var(--q-sans); white-space: nowrap; cursor: pointer; }
+.qb .qb-tabs button:hover { background: var(--q-s2); }
+.qb .qb-tabs button[aria-selected="true"] { background: var(--q-yellow); }
+.qb .qb-black { position: relative; border-radius: 24px; background: var(--q-edge); color: var(--q-s1); }
+.qb .qb-black pre { margin: 0; padding: clamp(20px, 3vw, 30px); padding-right: 116px; min-height: 190px; overflow-x: auto; border-radius: inherit; font: 450 14.5px/1.7 var(--q-code); white-space: pre; scrollbar-color: var(--q-fg3) transparent; }
+.qb .qb-black pre[data-wrap] { white-space: pre-wrap; }
+.qb .qb-copy { display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex: none; min-height: 40px; min-width: 92px; padding: 0 14px; font: 600 14.5px/1 var(--q-sans); cursor: pointer; }
+.qb .qb-copy svg { width: 15px; height: 15px; }
+.qb .qb-black .qb-copy { position: absolute; z-index: 1; top: 14px; right: 14px; }
+
+/* the price: three tickets */
+.qb .qb-price { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.qb .qb-price li { padding: 20px 22px 22px; border: 2px solid var(--q-edge); border-radius: 20px; background: var(--q-pink); font: 500 16px/1.4 var(--q-sans); }
+.qb .qb-price li:nth-child(2) { background: var(--q-green); }
+.qb .qb-price li:nth-child(3) { background: var(--q-blue); }
+.qb .qb-price b { display: block; margin-bottom: 8px; font: 480 48px/1 var(--q-disp); letter-spacing: -.035em; font-variant-numeric: lining-nums; }
+
+/* facts: what it is on the left, the answer on the right */
+.qb .qb-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; margin: 28px 0 0; }
+.qb .qb-facts > div { padding: 15px 0; border-top: 1.5px solid var(--q-line2); }
+.qb .qb-facts dt { font: 600 16px/1.35 var(--q-sans); }
+.qb .qb-facts dd { margin: 4px 0 0; font: 400 16px/1.55 var(--q-sans); color: var(--q-fg2); }
+
+/* the counters */
+.qb .qb-nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin: 0; }
+.qb .qb-nums > div { display: flex; flex-direction: column; }
+.qb .qb-nums dd { order: -1; margin: 0 0 6px; font: 480 clamp(44px, 5vw, 64px)/1 var(--q-disp); letter-spacing: -.035em; font-variant-numeric: lining-nums; }
+.qb .qb-nums dt { font: 400 15.5px/1.4 var(--q-sans); color: var(--q-fg2); }
+
+.qb .qb-fine { max-width: 980px; margin: clamp(56px, 7vw, 88px) auto clamp(48px, 6vw, 72px); padding-top: 18px; border-top: 1.5px solid var(--q-line2); }
+.qb .qb-fine p { max-width: 760px; margin: 0 0 8px; font: 400 14.5px/1.55 var(--q-sans); color: var(--q-fg3); }
+
+/* ── "Connect … to your Sandbox?" (/qbox/authorize) ───────────────────── */
+.qb.qb-ask { display: grid; place-items: center; align-content: center; gap: 26px; padding: 32px 16px; }
+.qb .qb-ask-c { width: 100%; max-width: 480px; }
+.ad.hr .hq.qb .qb-ask-c .qz-h1 { font-size: 38px; line-height: 1.05; }
+.qb .qb-ask-c ul { display: grid; gap: 9px; margin: 0; padding: 16px 18px; list-style: none; border-radius: 16px; background: var(--q-s2); font: 500 16px/1.4 var(--q-sans); }
+.qb .qb-ask-c li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; }
+.qb .qb-ask-c li svg { width: 18px; height: 18px; margin-top: 2px; }
+.qb .qb-ask-c form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.qb .qb-ask-c form button { min-height: 50px; font: 600 16px/1 var(--q-sans); cursor: pointer; }
+.qb .qb-ask-c .qb-hint { font-size: 14.5px; color: var(--q-fg3); }
+
+/* ── the stores agents can shop in (/agent-shops) ─────────────────────── */
+.qb.qa .qz-main { padding-bottom: clamp(60px, 9vw, 120px); }
+.qa .qz-hero .q-bag { display: block; margin: 0 auto 10px; }
+.qa .qa-two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.qa .qa-list { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--q-edge); }
+.qa .qa-list li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) 140px auto; align-items: center; gap: 8px 20px; padding: 14px 4px; border-bottom: 1.5px solid var(--q-line2); font: 400 15.5px/1.4 var(--q-sans); color: var(--q-fg2); }
+.qa .qa-list li > a:first-child { font: 600 19px/1.3 var(--q-sans); color: var(--q-fg); text-decoration: none; }
+.qa .qa-list li > a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.qa .qa-list .q-tag { justify-self: start; }
+.qa .qa-list code { font-size: 13.5px; color: var(--q-fg3); }
+.qa .qb-black pre { max-height: 420px; padding-right: clamp(20px, 3vw, 30px); }
+.qa .qb-facts a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 760px) {
+  .qb.qa .qa-two { grid-template-columns: minmax(0, 1fr); }
+  .qa .qa-list li { grid-template-columns: minmax(0, 1fr) auto; }
+  .qb.qa .qb-black pre { padding: 20px 18px; }
+  .qb .qb-cube { width: 88px; }
+  .qb .qb-use { grid-template-columns: minmax(0, 1fr); }
+  .qb .qb-use > div { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 12px 18px; }
+  .qb .qb-use > div + div { border-left: 0; border-top: 1.5px solid var(--q-line2); }
+  .qb .qb-use dd { margin: 0; text-align: right; }
+  .qb .qb-keys li { grid-template-columns: minmax(0, 1fr) auto; }
+  .qb .qb-keys small { grid-column: 1; grid-row: 2; margin-top: -8px; }
+  .qb .qb-keys button { grid-row: 1 / span 2; grid-column: 2; }
+  .qb .qb-line:has(.q-btn-gl) { grid-template-columns: minmax(0, 1fr); }
+  .qb .qb-new > div { display: grid; }
+  .qb .qb-new .qb-copy { justify-self: start; }
+  .qb .qb-tabs { flex-wrap: nowrap; margin-inline: -16px; padding-inline: 16px; overflow-x: auto; scrollbar-width: none; }
+  .qb .qb-black { border-radius: 20px; }
+  .qb .qb-black pre { padding: 66px 18px 22px; font-size: 13.5px; }
+  .qb .qb-price { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .qb .qb-price li { display: grid; grid-template-columns: 118px minmax(0, 1fr); align-items: center; padding: 15px 18px; }
+  .qb .qb-price b { margin: 0; font-size: 38px; }
+  .qb .qb-facts { grid-template-columns: minmax(0, 1fr); }
+  .qb .qb-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 18px; }
 }
-
-/* "Agents at Quante" (QboxAgentNumbers.tsx): the public counters, moved here from the overview. */
-.qb .qb-stats4 { grid-template-columns: repeat(4, 1fr); margin: 12px 0; }
-.qb .qb-stats4 dd, .qb .qb-stats4 dt { margin: 0; }
-.qb .qb-agents a { overflow-wrap: anywhere; }
-@media (max-width: 720px) { .qb .qb-stats4 { grid-template-columns: repeat(2, 1fr); } }
-
-/* ── „Hrana“ glass (owner 2026-12-14: „qbox a eshopy pro agenty také“; CLAUDE.md §13zu) ──
-   /qbox, /qbox/authorize and /agent-shops: root `.ad.hr` › `.ad-q.hq.qb`. Cards are hrana.css panes
-   (`glass`), title + buttons + tokens from hrana-app.css; square pieces, neutral picks, green only on
-   the one action and on links. */
-.ad.hr.qz-root { overflow-x: clip; touch-action: manipulation; }
-.ad.hr .hq.qb { font-family: var(--sans); }
-.ad.hr .hq.qb .qz-h1 { line-height: 1.02; margin-bottom: 0; }
-.ad.hr .hq.qb .qz-hero { padding-top: clamp(40px, 8vh, 88px); }
-.ad.hr .hq.qb .qb-card.glass { border: 0; box-shadow: var(--gz-shadow); display: grid; }
-.ad.hr .hq.qb .qb-eyebrow { border-radius: 0; border: 0; padding: 0; color: var(--fg3); }
-.ad.hr .hq.qb .qb-dot { background: var(--pix, var(--go)); box-shadow: none; }
-.ad.hr .hq.qb .qb-card h2 svg { color: var(--fg); }
-.ad.hr .hq.qb :is(.qb-stats > div, .qb-price > div, .qb-keys li, .qb-new) { border: 0; border-radius: 0; background: var(--gz-chip); box-shadow: var(--gz-chip-in); }
-.ad.hr .hq.qb .qb-new { box-shadow: var(--gz-chip-in), 0 0 0 1px var(--fg); }
-.ad.hr .hq.qb :is(.qb-copy, .qb-icon, .qb-tab) { border: 0; border-radius: 0; background: var(--gz-chip); box-shadow: var(--gz-chip-in); color: var(--fg2); }
-.ad.hr .hq.qb :is(.qb-copy, .qb-icon, .qb-tab):hover { color: var(--fg); box-shadow: var(--gz-chip-in), 0 0 0 1px var(--line2); }
-.ad.hr .hq.qb .qb-tab[aria-selected="true"] { background: var(--fg); color: var(--bg); box-shadow: none; }
-.ad.hr .hq.qb .qb-code { border-radius: 0; border: 0; background: var(--gz-well); box-shadow: var(--gz-well-in); color: var(--fg2); }
-.ad.hr .hq.qb .qb-card a:not(.q-btn) { color: var(--goText); }
-.ad.hr .hq.qb .qb-ok { color: var(--goText); }
-.ad.hr .hq.qb a.q-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; text-decoration: none; font: 600 14px/1 var(--sans); }

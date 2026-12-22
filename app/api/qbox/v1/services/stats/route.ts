@@ -8,6 +8,6 @@ export const dynamic = 'force-dynamic'
 
 export async function GET() {
   const s = await serviceStats()
-  if (!s) return NextResponse.json({ error: 'Qbox services are not set up yet.' }, { status: 503 })
+  if (!s) return NextResponse.json({ error: 'Sandbox services are not set up yet.' }, { status: 503 })
   return NextResponse.json(s, { headers: { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=60' } })
 }

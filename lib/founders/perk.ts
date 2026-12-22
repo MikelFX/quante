@@ -11,7 +11,7 @@
 //      'none': the period already paid runs out, then `months` without a charge, then billing as
 //      before. The webhook syncs the row (status trialing, new period end). Stripe takes no payment.
 //   3. a store paused for unpaid hosting is let out of the pause (the free period now covers it); its
-//      owner presses Q-LIVE once to swap the maintenance page back for the store (perk.relaunch).
+//      owner presses Go live once to swap the maintenance page back for the store (perk.relaunch).
 // The trial update is a compare-and-set on the value read, and is put back when Stripe refuses, so a
 // retry never adds the months twice.
 
@@ -31,7 +31,7 @@ export async function grantHostingPerk(projectId: string | null, userId: string,
   if (error) return { ok: false, error: 'Could not read the store.' }
   if (!project || project.status === 'deleted') return { ok: false, error: 'The store was deleted, so there is nothing to host.' }
   const before = project.hosting_trial_ends_at as string | null
-  if (!before) return { ok: false, error: 'The store has never been on Q-LIVE.' }
+  if (!before) return { ok: false, error: 'The store has never been live.' }
 
   const { data: subs, error: subErr } = await supabaseAdmin.from('hosting_subscriptions')
     .select('stripe_subscription_id, current_period_end')

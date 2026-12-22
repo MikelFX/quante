@@ -46,7 +46,7 @@ const orderWord = (n: number) => `${n} order${n === 1 ? '' : 's'}`
 
 /** "5 orders · 2 450 Kč" — for the results header. */
 export function salesLine(t: OrderTally): string {
-  return [orderWord(t.orders), t.revenue.map(money).join(' + ')].filter(Boolean).join(' · ')
+  return [orderWord(t.orders), t.revenue.map(money).join(' + ')].filter(Boolean).join(', ')
 }
 
 /** The row on a finished card: what the ad's link brought, or the offer to make the link. */
@@ -57,7 +57,7 @@ export function AdLinkRow({ tally, onOpen }: { tally: OrderTally | null; onOpen:
         <ShoppingBag aria-hidden="true" />
         <span className="qa-row-t">
           <b>{salesLine(tally)}</b>
-          <small>from this ad’s link{tally.paid < tally.orders ? ` · ${tally.paid} paid` : ''}</small>
+          <small>from this ad’s link{tally.paid < tally.orders ? `, ${tally.paid} paid` : ''}</small>
         </span>
         <button type="button" onClick={onOpen}>Link</button>
       </div>
@@ -164,7 +164,7 @@ export function AdLinkStudio({ generationId, productName, version, mediaUrl, sal
         <figure className="qa-mock" style={{ ['--r' as string]: ratio }} data-net={network}>
           <figcaption className="qa-mock-h">
             <span className="qa-av" aria-hidden="true">{storeName.slice(0, 1).toUpperCase()}</span>
-            <span className="qa-mock-who"><b>{storeName}</b><small>Sponsored · {net.label}</small></span>
+            <span className="qa-mock-who"><b>{storeName}</b><small>Sponsored, {net.label}</small></span>
           </figcaption>
           <div className="qa-mock-m">
             {mediaUrl && (version.kind === 'video'
@@ -181,7 +181,7 @@ export function AdLinkStudio({ generationId, productName, version, mediaUrl, sal
       <div className="qy-side">
         <header className="qy-head">
           <h2 className="qy-h">Ad link</h2>
-          <p className="qy-sub">{version.kind === 'video' ? 'Video' : 'Photo'} · {version.format} · version {version.variantIdx + 1}</p>
+          <p className="qy-sub">{version.kind === 'video' ? 'Video' : 'Photo'}, {version.format}, version {version.variantIdx + 1}</p>
         </header>
         <div className="qy-body">
           <section className={'qa-stats' + (tally && tally.orders > 0 ? ' on' : '')} aria-live="polite">
@@ -246,8 +246,8 @@ export function AdLinkStudio({ generationId, productName, version, mediaUrl, sal
                   {ownBad
                     ? 'That isn’t a web address. Start with https://'
                     : target && stores.length === 0
-                      ? 'Orders are counted in your Quante stores. Publish a store to link it here, or use your own site’s address for your analytics.'
-                      : 'Orders are counted when the address is one of your Quante stores.'}
+                      ? 'Orders are counted in your stores made here. Publish a store to link it here, or use your own site’s address for your analytics.'
+                      : 'Orders are counted when the address is one of your stores made here.'}
                 </p>
               </>
             )}

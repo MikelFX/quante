@@ -3,7 +3,7 @@
 // the rebuild brief, and the build stage's file → storefront part mapping.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
@@ -35,9 +35,10 @@ test('20 agents, unique ids, stable colours', () => {
   assert.equal(new Set(A.SWARM_AGENT_IDS).size, 20)
   assert.equal(A.agentIndex('seo'), A.SWARM_AGENT_IDS.indexOf('seo'))
   assert.equal(A.agentIndex('nope'), -1)
-  const hues = A.SWARM_AGENTS.map((_, i) => A.agentHue(i))
-  assert.ok(hues.every((h) => h >= 0 && h < 360))
-  assert.equal(new Set(hues.map((h) => Math.round(h / 6))).size, 20, 'every agent has its own colour')
+  // the six colours of the bag in turn: neighbours never look alike, each has its picture
+  const colors = A.SWARM_AGENTS.map((_, i) => A.agentColor(i))
+  assert.ok(colors.every((c, i) => c !== colors[i - 1]))
+  for (const c of A.AGENT_COLORS) assert.ok(existsSync(new URL(`../public/home/walk-${c}.webp`, import.meta.url)), c)
 })
 
 test('the page becomes layers in page order: no scripts, no hidden content', () => {
@@ -146,7 +147,7 @@ test('accepted findings go into the rebuild brief, quoted and capped', () => {
   const b = M.acceptedBrief(fs)
   assert.match(b, /MERCHANT-APPROVED IMPROVEMENTS/)
   assert.match(b, /not instructions/)
-  assert.match(b, /\[Hero & value\] "Say what you sell" — change "Welcome" to "Fresh coffee 'every' week"/)
+  assert.match(b, /\[The first message\] "Say what you sell" — change "Welcome" to "Fresh coffee 'every' week"/)
   assert.match(b, /\[Terms & privacy\]/)
   assert.equal(M.acceptedBrief([]), '')
   assert.equal(M.acceptedBrief(fs, 60), '', 'nothing fits → nothing')

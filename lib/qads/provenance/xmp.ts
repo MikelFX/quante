@@ -22,7 +22,7 @@ export function aiXmpPacket(source: AiSource): string {
     ' xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/"',
     ' xmlns:xmp="http://ns.adobe.com/xap/1.0/"',
     ` Iptc4xmpExt:DigitalSourceType="${sourceTypeUri(source)}"`,
-    ' xmp:CreatorTool="Qads"/>',
+    ' xmp:CreatorTool="AssetraDigital Ads"/>',
     '</rdf:RDF>',
     '</x:xmpmeta>',
     '<?xpacket end="w"?>',

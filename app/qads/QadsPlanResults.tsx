@@ -1,7 +1,7 @@
 'use client'
 
 // Plan → Results (2026-12-21, owner: „aby to vážně měřilo reklamy a učilo se a zlepšovalo se“): the
-// loop measure → compare → next round, under a finished plan.
+// loop measure, compare, next round, under a finished plan.
 //   measured   visits through each ad's link (counted by the store), orders and revenue (store
 //              orders), and impressions / clicks / spend from an ad network's CSV export
 //   compared   hook type, format, kind, style, customer — revenue per 100 visits; under the owner's
@@ -95,7 +95,7 @@ export function PlanResults({
   const cur = ev.currency
   const money = (c: number) => formatMoney(c, cur)
 
-  // Versions to assign a CSV row to: "Ad 3 · version 2".
+  // Versions to assign a CSV row to: "Ad 3, version 2".
   const versionChoices = useMemo(() => {
     if (!rows) return []
     const conceptOf = new Map(rows.links.map((l) => [l.generationId, l.adIndex]))
@@ -106,7 +106,7 @@ export function PlanResults({
       if (c === undefined || !ref) return []
       const n = (perConcept.get(c) ?? 0) + 1
       perConcept.set(c, n)
-      return [{ ref, label: `Ad ${c + 1} · version ${n}`, concept: c }]
+      return [{ ref, label: `Ad ${c + 1}, version ${n}`, concept: c }]
     }).sort((a, b) => a.concept - b.concept)
   }, [rows])
 
@@ -122,7 +122,7 @@ export function PlanResults({
     return (
       <div className="qn-sec qn-r" id="qp-results" aria-busy="true">
         <h2 className="qn-h">How these ads did</h2>
-        <p className="qn-note">Reading the results…</p>
+        <p className="qn-note">Reading the results</p>
       </div>
     )
   }
@@ -185,10 +185,10 @@ export function PlanResults({
                     <small>{hookTypeLabel(ad.hookType)}{win ? <i className="qn-r-tag" data-s="win">leads</i> : lose ? <i className="qn-r-tag" data-s="lose">no order</i> : r.made && v < minVisits ? <i className="qn-r-tag" data-s="few">few data</i> : null}</small>
                   </td>
                   <td>{r.made ? `${r.versions} ${r.versions === 1 ? 'version' : 'versions'}` : <span className="qn-r-dim">not yet</span>}</td>
-                  <td>{r.made ? v : '–'}</td>
-                  <td>{r.made ? r.orders : '–'}</td>
-                  <td>{r.revenue[0] ? formatMoney(r.revenue[0].cents, r.revenue[0].currency) : r.made ? '0' : '–'}</td>
-                  <td>{r.spend[0] ? formatMoney(r.spend[0].cents, r.spend[0].currency) : '–'}</td>
+                  <td>{r.made ? v : ''}</td>
+                  <td>{r.made ? r.orders : ''}</td>
+                  <td>{r.revenue[0] ? formatMoney(r.revenue[0].cents, r.revenue[0].currency) : r.made ? '0' : ''}</td>
+                  <td>{r.spend[0] ? formatMoney(r.spend[0].cents, r.spend[0].currency) : ''}</td>
                 </tr>
               )
             })}
@@ -206,7 +206,7 @@ export function PlanResults({
             <input type="range" min={MIN_VISITS_RANGE[0]} max={100} step={5} value={minVisits} onChange={(e) => setMinVisits(Number(e.target.value))} aria-describedby="qp-thr-h" />
           </label>
           <p className="qn-note" id="qp-thr-h">
-            Fewer visits is luck, not a result. Below the line a group shows „few data“ and the next round tries it again.
+            Fewer visits is luck, not a result. Below that a group says “few data” and the next round tries it again.
           </p>
           {ev.dimensions.length === 0 ? (
             <p className="qn-note qn-r-empty">Nothing to compare yet: make ads from the plan and post them with their ad links.</p>
@@ -221,10 +221,10 @@ export function PlanResults({
                       <div key={g.key} className="qn-r-g" data-s={g.status}>
                         <div className="qn-r-g-t">
                           <span>{g.label}{STATUS_TEXT[g.status] && <i className="qn-r-tag" data-s={g.status}>{STATUS_TEXT[g.status]}</i>}</span>
-                          <span className="qn-r-g-n">{money(g.per100)} <small>/ 100 visits</small></span>
+                          <span className="qn-r-g-n">{money(g.per100)} <small>per 100 visits</small></span>
                         </div>
                         <span className="qn-r-bar" aria-hidden="true"><i style={{ width: `${(g.per100 / max) * 100}%` }} /></span>
-                        <small className="qn-r-g-s">{g.visits} visits · {g.orders} {g.orders === 1 ? 'order' : 'orders'}{g.costPerOrder !== null ? ` · ${money(g.costPerOrder)} per order` : ''}</small>
+                        <small className="qn-r-g-s">{g.visits} visits, {g.orders} {g.orders === 1 ? 'order' : 'orders'}{g.costPerOrder !== null ? `, ${money(g.costPerOrder)} spent per order` : ''}</small>
                       </div>
                     ))}
                   </div>
@@ -237,7 +237,7 @@ export function PlanResults({
         <div className="qn-card qn-r-learn">
           <p className="qn-l">What the plan learned</p>
           <ul>{ev.lessons.map((l) => <li key={l}>{l}</li>)}</ul>
-          <p className="qn-note">Rules on measured numbers only — no guesses, and no numbers end up in your ads.</p>
+          <p className="qn-note">These come from your measured numbers by simple rules. Nothing is guessed, and no number ends up in your ads.</p>
         </div>
       </div>
 
@@ -246,7 +246,7 @@ export function PlanResults({
           <p className="qn-l">Next round</p>
           <p className="qn-r-next-h">Round {round}: {adCount} new ads from what worked</p>
           <label className="qn-r-range">
-            <span>New ideas to test: <b>{explore} %</b></span>
+            <span>New ideas to test: <b>{explore}%</b></span>
             <Seg label="New ideas" size="sm" value={explore} onChange={setExplore} options={EXPLORE_STEPS.map((n) => ({ id: n, label: `${n}` }))} wide />
           </label>
           <div className="qn-r-mix" aria-hidden="true">
@@ -257,17 +257,17 @@ export function PlanResults({
             {ev.winners.length === 0
               ? 'Nothing has won yet, so every ad of the next round tries something new. Groups with few data get another chance.'
               : explore === 0
-                ? 'Only variations of the winners. Over time that runs out of ideas — a little testing keeps the plan learning.'
+                ? 'Only variations of the winners. Over time that runs out of ideas, so a little testing keeps the plan learning.'
                 : `${winners} ads build on the winners (a new first line, product or customer), ${fresh} test hooks and formats this round didn’t prove.`}
           </p>
         </div>
         <div className="qn-r-next-a">
           <button type="button" className="qz-go" disabled={writing} onClick={() => onWriteNext(explore, minVisits)}>
-            {writing ? 'Writing…' : `Write round ${round}`}
+            {writing ? 'Writing it' : `Write round ${round}`}
             <span className="cr">{agency ? 'Included' : `${COST} cr`}</span>
             <span className="ar" aria-hidden="true"><ArrowRight /></span>
           </button>
-          <p className="qk-fine">Like the first plan: it only suggests. Nothing is posted and nothing is spent on ads — the ad budget is always yours to approve.</p>
+          <p className="qk-fine">Like the first plan, it only suggests. Nothing gets posted and no ad money is spent until you do it yourself.</p>
         </div>
       </div>
     </div>
@@ -343,14 +343,14 @@ function ReportImport({ planId, currency, versions, disabled, onSaved }: {
         <div className="qn-r-imp-b">
           <Seg label="Network" size="sm" value={source} onChange={setSource} options={STAT_SOURCES.map((s) => ({ id: s.id, label: s.label.split(' (')[0] }))} wide />
           <p className="qn-note">
-            Found: {Object.values(report.found).join(' · ') || '—'}. {rows.length} rows{report.skipped ? `, ${report.skipped} skipped (totals or empty)` : ''}.
+            Columns found: {Object.values(report.found).join(', ') || 'none'}. {rows.length} rows{report.skipped ? `, ${report.skipped} skipped (totals or empty)` : ''}.
           </p>
           <ul className="qn-r-rows">
             {rows.slice(0, 60).map((r, i) => (
               <li key={i} data-ok={r.ref ? '' : undefined}>
                 <span className="qn-r-row-n" title={r.name}>{r.name}</span>
-                <span className="qn-r-row-v">{r.impressions} impr. · {r.clicks} clicks · {formatMoney(r.spendCents, r.currency)}</span>
-                <label className="vh" htmlFor={`qp-row-${i}`}>Which ad is „{r.name}“</label>
+                <span className="qn-r-row-v">{r.impressions} views, {r.clicks} clicks, {formatMoney(r.spendCents, r.currency)}</span>
+                <label className="vh" htmlFor={`qp-row-${i}`}>Which ad is “{r.name}”</label>
                 <select id={`qp-row-${i}`} className="qk-input qn-r-sel" value={r.ref ?? ''} onChange={(e) => setRows((prev) => assignRef(prev, i, e.target.value || null))}>
                   <option value="">Not one of these ads</option>
                   {versions.map((v) => <option key={v.ref} value={v.ref}>{v.label}</option>)}
@@ -362,7 +362,7 @@ function ReportImport({ planId, currency, versions, disabled, onSaved }: {
           <div className="qn-r-imp-a">
             <button type="button" className="qz-b" onClick={() => { setReport(null); setRows([]) }}>Cancel</button>
             <button type="button" className="qz-go" disabled={busy || matched.length === 0} onClick={() => void save()}>
-              {busy ? 'Saving…' : `Save ${matched.length} matched ${matched.length === 1 ? 'ad' : 'ads'}`}
+              {busy ? 'Saving' : `Save ${matched.length} matched ${matched.length === 1 ? 'ad' : 'ads'}`}
             </button>
           </div>
         </div>

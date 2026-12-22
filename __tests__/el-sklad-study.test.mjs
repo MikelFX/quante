@@ -89,7 +89,7 @@ test('„Chci podobný sklad“ fills the contact form with the product need and
   assert.match(page, /const need = product\.need/)
   assert.equal((page.match(/<SimilarCta need=\{need\} message=\{s\.cta\.message\} label=\{s\.cta\.label\}/g) || []).length, 2)
   assert.match(page, /id="pro-vas"/)
-  assert.match(page, /<Contact num=/)
+  assert.match(page, /<Contact \/>/)
   assert.ok(productBySlug('el-sklad').need)
   // every Czech text of the CTA has its translations
   const cs = new Set(ROWS_EL_SKLAD.map((r) => r[0]))
@@ -109,15 +109,13 @@ test('one page, one path: website host, sitemap, agents, links from the homepage
   assert.match(agentPage('el-sklad-studie').markdown, /Chci podobný sklad/)
 })
 
-test('styles: scoped to the Hrana root, tokens only, glass overrides strong enough to win', () => {
-  const css = read('packages/ui/styles/hrana.css')
-  const block = css.slice(css.indexOf('/* El. Sklad case study'))
-  for (const rule of block.split('}').map((r) => r.trim()).filter((r) => r && !r.startsWith('@media') && !r.startsWith('/*'))) {
-    const sel = rule.replace(/^@media[^{]*\{/, '').split('{')[0].trim()
-    if (sel) for (const one of sel.split(',')) assert.match(one.trim(), /^\.ad\.hr /, one)
+test('styles: scoped, tokens only; the teaser is no second main action', () => {
+  const css = read('packages/ui/styles/paper.css').replace(/\/\*[\s\S]*?\*\//g, '')
+  const rules = css.match(/[^{}]*\.cs-[^{}]*\{[^{}]*\}/g) ?? []
+  assert.ok(rules.length > 5)
+  for (const r of rules) {
+    for (const sel of r.slice(0, r.indexOf('{')).split(/,(?![^(]*\))/)) if (sel.includes('.cs-')) assert.match(sel.trim(), /\.ad\.hr /, sel)
+    assert.doesNotMatch(r, /#[0-9a-f]{3,8}\b|rgba?\(/i, r)
   }
-  assert.doesNotMatch(block, /#[0-9a-f]{3,8}\b|rgba?\(/i)
-  for (const m of block.matchAll(/^(.*)\{[^}]*--fn:/gm)) assert.match(m[1], /\.glass|li\.glass/, m[1])
-  // the strip on the homepage is not a second green action: a plain glass button
   assert.doesNotMatch(read('app/(site)/_components/case-study/parts.tsx'), /variant="pri"|SimilarCta/)
 })

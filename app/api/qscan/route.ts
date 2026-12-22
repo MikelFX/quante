@@ -32,7 +32,7 @@ function isMissingTable(error: { code?: string; message?: string } | null | unde
 
 export async function POST(request: Request) {
   const { userId } = await auth()
-  if (!userId) return NextResponse.json({ error: 'Sign in to scan a store.' }, { status: 401 })
+  if (!userId) return NextResponse.json({ error: 'Sign in first.' }, { status: 401 })
 
   let body: { url?: unknown; rights?: unknown }
   try {
@@ -41,13 +41,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 })
   }
   const url = typeof body?.url === 'string' ? normalizeScanUrl(body.url) : null
-  if (!url) return NextResponse.json({ error: 'Enter the address of a public website, e.g. mystore.com.' }, { status: 400 })
+  if (!url) return NextResponse.json({ error: 'Enter the address of a website anybody can open, for example mystore.com.' }, { status: 400 })
   if (body.rights !== true) {
-    return NextResponse.json({ error: 'Confirm that the store is yours or that you may use its content.' }, { status: 400 })
+    return NextResponse.json({ error: 'Confirm that the store is yours or that you may use what is in it.' }, { status: 400 })
   }
 
   const burst = rateLimit(`qscan:${userId}`, 2, 60_000)
-  if (!burst.allowed) return NextResponse.json({ error: 'One scan at a time — try again in a minute.' }, { status: 429 })
+  if (!burst.allowed) return NextResponse.json({ error: 'One store at a time. Try it again in a minute.' }, { status: 429 })
 
   // Daily cap, counted from qscan_scans (every status — a failed scan still fetched pages).
   const agency = await isAgencyUser(userId)
@@ -58,10 +58,10 @@ export async function POST(request: Request) {
   if (countErr) {
     if (isMissingTable(countErr)) {
       console.error('[qscan] qscan_scans missing — run supabase/migration-qscan.sql')
-      return NextResponse.json({ error: 'Qscan isn’t set up yet. Please try again later.' }, { status: 503 })
+      return NextResponse.json({ error: 'Importing a store is not set up yet. Try it later.' }, { status: 503 })
     }
     console.error('[qscan] count failed:', countErr.message)
-    return NextResponse.json({ error: 'Could not start the scan. Please try again.' }, { status: 503 })
+    return NextResponse.json({ error: 'We could not start. Try it again.' }, { status: 503 })
   }
   if ((count ?? 0) >= cap) {
     return NextResponse.json({ error: `Daily limit reached — ${cap} scans a day. Try again tomorrow.` }, { status: 429 })
@@ -72,7 +72,7 @@ export async function POST(request: Request) {
     .from('qscan_scans').insert({ id: scanId, user_id: userId, url: url.toString(), status: 'running' })
   if (insertErr) {
     console.error('[qscan] insert failed:', insertErr.message)
-    return NextResponse.json({ error: 'Could not start the scan. Please try again.' }, { status: 503 })
+    return NextResponse.json({ error: 'We could not start. Try it again.' }, { status: 503 })
   }
 
   const fail = async (message: string, status: number) => {

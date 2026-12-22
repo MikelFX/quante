@@ -1,6 +1,7 @@
 import { auth } from '@clerk/nextjs/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { MarketplaceBrowser } from './MarketplaceBrowser'
+import './marketplace.css'
 
 export interface MarketplaceListing {
   id: string
@@ -33,15 +34,10 @@ export default async function MarketplacePage() {
   }
 
   return (
-    <div style={{ flex: 1, overflowY: 'auto', padding: '32px 24px', maxWidth: 960, margin: '0 auto', width: '100%' }}>
+    <div className="q-page-wrap">
       <h1 className="q-h1">Marketplace</h1>
-      <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: '0 0 12px', lineHeight: 1.6 }}>
-        Components and starter stores published by other Quante users. Installing adds a copy directly into one of your projects.
-      </p>
-      <p style={{ fontSize: 12, color: 'var(--q-fg4)', margin: '0 0 28px', lineHeight: 1.6, padding: '9px 12px', borderRadius: 8, border: '1px solid rgb(var(--q-ink-rgb) / .07)', background: 'rgb(var(--q-ink-rgb) / .02)' }}>
-        Paid purchases are coming soon — for now only free listings can be installed.
-        Selling? Free components that pass validation are listed right away; paid listings and starter stores go to review first and appear here once approved.
-      </p>
+      <p className="q-lead">Parts of pages and whole stores other people made. Add one and you get your own copy, in your own store.</p>
+      <p className="q-note mk-note">For now you can take the free ones. A free part you share shows up here once it passes our check. Paid parts and whole stores we look at first.</p>
       <MarketplaceBrowser
         initialListings={(listings ?? []) as MarketplaceListing[]}
         ownedListingIds={ownedListingIds}

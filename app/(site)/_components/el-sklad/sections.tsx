@@ -40,7 +40,7 @@ export function ElSkladHero() {
           <div className="br-stage mod-stage rv" style={delay(0.15)}>
             {elSklad.showcase.stage.map((id, i) => {
               const p = L(elSkladScreen(id))
-              return <Phone key={id} src={p.src} dark={p.dark} alt={`El. Sklad: ${p.title}. ${p.text}`} className={['l', 'c', 'r'][i]} />
+              return <Phone key={id} src={p.src} alt={`El. Sklad: ${p.title}. ${p.text}`} className={['l', 'c', 'r'][i]} />
             })}
           </div>
         </div>
@@ -55,7 +55,7 @@ export function ElSkladTourSection() {
   return (
     <InView className="sec" id={elSklad.hero.secondaryCta.target}>
       <div className="w">
-        <SectionLabel num="01">{tour.label}</SectionLabel>
+        <SectionLabel>{tour.label}</SectionLabel>
         <SectionTitle>{tour.title}</SectionTitle>
         <Sub>{tour.sub}</Sub>
         <div className="rv" style={delay(0.1)}><ElSkladTour steps={tour.steps} /></div>
@@ -70,12 +70,12 @@ export function ElSkladFeatures() {
   return (
     <InView className="sec" id="co-umi">
       <div className="w">
-        <SectionLabel num="02">{elSklad.features.label}</SectionLabel>
+        <SectionLabel>{elSklad.features.label}</SectionLabel>
         <SectionTitle>{elSklad.features.title}</SectionTitle>
         <div className="bento">
           {elSklad.features.items.map((f, i) => (
             <Card key={f.title} className="w4" reveal delaySec={0.08 * ((i % 3) + 1)}>
-              <div className="ch"><h3>{f.title}</h3><span>{String(i + 1).padStart(2, '0')}</span></div>
+              <div className="ch"><h3>{f.title}</h3></div>
               <p className="mod-text">{f.text}</p>
             </Card>
           ))}
@@ -91,16 +91,14 @@ export function ElSkladOffice() {
   return (
     <InView className="sec" id="kancelar">
       <div className="w">
-        <SectionLabel num="03">{o.label}</SectionLabel>
+        <SectionLabel>{o.label}</SectionLabel>
         <SectionTitle>{o.title}</SectionTitle>
         <Sub>{o.text}</Sub>
         <div className="et-pc rv" style={delay(0.12)}>
-          <div className="glow" aria-hidden="true" />
           <div className="pr-br glass">
             <div className="pr-bar" aria-hidden="true"><i /><i /><i /><span>El. Sklad · Sklad 3D</span></div>
             <div className="pr-body et-pc-body">
-              <Image className="br-dk" src={o.shot.dark} alt={o.shot.alt} width={1440} height={900} sizes="(max-width: 900px) 92vw, 1100px" />
-              <Image className="br-lt" src={o.shot.src} alt="" width={1440} height={900} sizes="(max-width: 900px) 92vw, 1100px" />
+              <Image src={o.shot.src} alt={o.shot.alt} width={1440} height={900} sizes="(max-width: 900px) 92vw, 1100px" />
             </div>
           </div>
         </div>
@@ -114,7 +112,7 @@ export function ElSkladSteps() {
   return (
     <InView className="sec" id="jak-funguje">
       <div className="w">
-        <SectionLabel num="04">{elSklad.steps.label}</SectionLabel>
+        <SectionLabel>{elSklad.steps.label}</SectionLabel>
         <SectionTitle>{elSklad.steps.title}</SectionTitle>
         <Timeline steps={elSklad.steps.steps} />
       </div>
@@ -127,7 +125,7 @@ export function ElSkladFacts() {
   return (
     <InView className="sec" id="stav">
       <div className="w">
-        <SectionLabel num="05">{elSklad.facts.label}</SectionLabel>
+        <SectionLabel>{elSklad.facts.label}</SectionLabel>
         <SectionTitle>{elSklad.facts.title}</SectionTitle>
         <ul className="plist">
           <li><span className="n">{t('Stav')}</span><i /><b>{t(elSklad.statusLabel)}</b></li>
@@ -143,5 +141,5 @@ export function ElSkladFacts() {
 
 /** „Chci podobné“ (fills the contact form below), our other products, and the form itself. */
 export function ElSkladEnd() {
-  return <ProductClose slug="el-sklad" num="06" />
+  return <ProductClose slug="el-sklad" />
 }

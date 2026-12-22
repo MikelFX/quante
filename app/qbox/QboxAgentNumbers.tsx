@@ -4,11 +4,11 @@ import { APP_ORIGIN } from '@/lib/domains'
 
 const STATS_URL = `${APP_ORIGIN}/api/agent/v1/stats`
 
-// /qbox: "Agents at Quante" — the public counters from GET /api/agent/v1/stats (owner 2026-11-06).
-// They used to sit on the Quante overview; since 2026-12-09 (owner: three zeros across the front
+// /qbox: "Agents who came by": the public counters from GET /api/agent/v1/stats (owner 2026-11-06).
+// They used to sit on the overview; since 2026-12-09 (owner: three zeros across the front
 // page, and most "agents" are search crawlers) they live here, with the agents' own product.
 // Every number is read live from the API; nothing is typed. A figure the API does not have shows
-// "—", and "sold" says the marketplace is coming until it is live.
+// "–", and "sold" says the marketplace is coming until it is live.
 interface Stats {
   agentsWelcomed: number | null
   agentsToday: number | null
@@ -20,7 +20,7 @@ interface Stats {
   topAgents: { agent: string; agents: number }[] | null
 }
 
-const fmt = (n: number | null | undefined) => (typeof n === 'number' ? n.toLocaleString('en-GB') : '—')
+const fmt = (n: number | null | undefined) => (typeof n === 'number' ? n.toLocaleString('en-GB') : '–')
 
 export function QboxAgentNumbers() {
   const [s, setS] = useState<Stats | null>(null)
@@ -32,27 +32,27 @@ export function QboxAgentNumbers() {
       .catch(() => {})
     return () => ctl.abort()
   }, [])
+  const live = s?.marketplace === 'live'
   const items: { n: string; l: string }[] = [
-    { n: fmt(s?.agentsWelcomed), l: s?.agentsToday ? `agents and crawlers welcomed (${fmt(s.agentsToday)} today)` : 'agents and crawlers welcomed' },
-    { n: fmt(s?.agentsPaid), l: 'agents bought' },
-    { n: fmt(s?.paidCalls), l: 'paid calls' },
-    s?.marketplace === 'live'
-      ? { n: fmt(s.sellers), l: s.tradesBetweenAgents ? `agents sold (${fmt(s.tradesBetweenAgents)} trades between agents)` : 'agents sold' }
-      : { n: '…', l: 'agents sold: the marketplace is coming' },
+    { n: fmt(s?.agentsWelcomed), l: s?.agentsToday ? `agents and crawlers visited, ${fmt(s.agentsToday)} of them today` : 'agents and crawlers visited' },
+    { n: fmt(s?.agentsPaid), l: 'of them bought something' },
+    { n: fmt(s?.paidCalls), l: 'paid calls so far' },
+    { n: live ? fmt(s?.sellers) : '…', l: live ? 'agents sell here' : 'agents selling, coming soon' },
   ]
   const top = s?.topAgents?.filter((t) => t.agent !== 'browser').slice(0, 5) ?? []
   return (
-    <div className="qb-card glass qb-agents" aria-live="polite">
-      <h2>Agents at Quante</h2>
-      <dl className="qb-stats qb-stats4">
-        {items.map((it) => (
-          <div key={it.l}><dd><b>{it.n}</b></dd><dt><span>{it.l}</span></dt></div>
-        ))}
+    <section className="qb-sec" aria-live="polite">
+      <div className="qb-head">
+        <h2>Agents who came by</h2>
+        <p>Counted without names: one agent is one address and program a day. Search robots count too.</p>
+      </div>
+      <dl className="qb-nums">
+        {items.map((it) => <div key={it.l}><dd>{it.n}</dd><dt>{it.l}</dt></div>)}
       </dl>
-      <p className="qb-muted">
-        {top.length > 0 && <>Most often here: {top.map((a) => a.agent).join(', ')}. </>}
-        Counted anonymously: an agent = a fingerprint of address and client per day; search crawlers count too. The numbers are public: <a href={STATS_URL}>{STATS_URL.replace(/^https?:\/\//, '')}</a>.
+      <p className="qb-small">
+        {top.length > 0 && <>Most often: {top.map((a) => a.agent).join(', ')}. </>}
+        The same numbers for machines: <a href={STATS_URL}>{STATS_URL.replace(/^https?:\/\//, '')}</a>
       </p>
-    </div>
+    </section>
   )
 }

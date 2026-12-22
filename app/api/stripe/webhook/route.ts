@@ -1818,7 +1818,7 @@ async function handleDomainPurchase(session: Stripe.Checkout.Session, userId: st
         .eq('domain', domain)
         .maybeSingle()
       if (holder && (holder as { stripe_session_id?: string | null }).stripe_session_id === session.id) return
-      await refundDomainSession(session, domain, userId, pending.id, 'Domain is already claimed on Quante')
+      await refundDomainSession(session, domain, userId, pending.id, 'Domain is already claimed on AssetraDigital')
       return
     }
     // Unknown DB error: release the pending claim and let Stripe retry.

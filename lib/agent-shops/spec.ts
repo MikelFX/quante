@@ -1,5 +1,5 @@
 // The agent-shop format, version 1 — the open description of an online store for AI agents that
-// every Quante store serves (lib/store-template/agent-shop.ts) and the registry reads
+// every store we make serves (lib/store-template/agent-shop.ts) and the registry reads
 // (./model.ts). One source for quantecode.com/agent-shops (the page and its Markdown for agents);
 // docs/agents/agent-shop.md points here. Any store on any platform may adopt it.
 import { APP_ORIGIN } from '@/lib/domains'
@@ -63,13 +63,13 @@ The same as MCP tools at \`interfaces.mcp\` (Streamable HTTP, no key): get_shop,
 ## The registry
 
 - Directory of listed stores, free: ${APP_ORIGIN}/api/agent/v1/shops (\`?country=CZ\`)
-- Product search across all of them: ${APP_ORIGIN}/api/agent/v1/shops/search?q=… — $${agentToolUsd('shops').toFixed(2)} per call, x402 USDC with no account (or a Qbox balance); not charged when nothing is found
+- Product search across all of them: ${APP_ORIGIN}/api/agent/v1/shops/search?q=… — $${agentToolUsd('shops').toFixed(2)} per call, x402 USDC with no account (or a Sandbox balance); not charged when nothing is found
 - MCP: ${APP_ORIGIN}/api/mcp — list_agent_shops (free), find_products (paid)
 
 The registry re-reads every listed store daily; a store that does not answer three days in a row is hidden until it answers again.
 
 ## Listing a store
 
-Every store built with Quante is agent-ready once it is published. Its owner lists it in the Quante Dashboard → the store → Agents: ${CREDIT_COSTS.agent_shop_listing} credits once per store (included in the Agency plan). Stores on other platforms: the format is open — the registry will accept them once their owner can prove the address is theirs (coming next).
+Every store made in AssetraDigital Studio is agent-ready once it is live. Its owner lists it in the dashboard, on the store, under Agents: ${CREDIT_COSTS.agent_shop_listing} credits once per store (included in the Agency plan). Stores on other platforms: the format is open — the registry will accept them once their owner can prove the address is theirs (coming next).
 `
 }

@@ -4,9 +4,9 @@ import { QscanClient } from './QscanClient'
 import { buildMetadata } from '@/lib/seo'
 
 export const metadata = buildMetadata({
-  title: 'Qscan — rebuild your store from its address',
+  title: 'Import a store: bring yours over',
   description:
-    'Paste your e-shop’s address. Qscan takes its products, photos, videos and copy and builds a new, better-looking store in Quante.',
+    'Paste the address of your store. We take its products, photos, videos and words and build you a new one that looks far better.',
   path: '/qscan',
 })
 
@@ -16,7 +16,7 @@ export default async function QscanPage({ searchParams }: { searchParams: Search
   return <QscanClient {...await pageLocale(await searchParams)} />
 }
 
-/** The visitor's Quante language (lib/quante-lang.ts) for the shared Quante header. */
+/** The visitor's language (lib/quante-lang.ts) for the shared header. */
 async function pageLocale(q: Record<string, string | string[] | undefined>) {
   const [jar, head] = await Promise.all([cookies(), headers()])
   const navLang = pickSiteLang({ query: Array.isArray(q.lang) ? q.lang[0] : q.lang, cookie: jar.get(LANG_COOKIE)?.value, acceptLanguage: head.get('accept-language') })

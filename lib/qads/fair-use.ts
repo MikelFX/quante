@@ -17,7 +17,7 @@ export type AgencyRenderResult =
   | { ok: false; error: 'fair_use' | 'unavailable'; message: string }
 
 export const AGENCY_QADS_FAIR_USE_MESSAGE =
-  `Fair-use limit reached — the Agency plan includes ${AGENCY_FAIR_USE.qadsVideoSecondsPerDay} seconds of Qads video and ${AGENCY_FAIR_USE.qadsPhotosPerDay} photos a day. Try again later.`
+  `Fair-use limit reached. The Agency plan includes ${AGENCY_FAIR_USE.qadsVideoSecondsPerDay} seconds of ad video and ${AGENCY_FAIR_USE.qadsPhotosPerDay} photos a day. Try again later.`
 
 /** @param videoSeconds total seconds of video about to render (clips × duration), whole number */
 export async function reserveAgencyRenders(userId: string, generationId: string, videoSeconds: number, images: number): Promise<AgencyRenderResult> {

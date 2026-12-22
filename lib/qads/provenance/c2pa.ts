@@ -17,7 +17,7 @@ import { sourceTypeUri, type AiSource } from './xmp.ts'
 /** What the library signs here — the types Qads stores, tested in __tests__/qads-provenance.test.mjs. */
 export const C2PA_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/quicktime'])
 
-export const C2PA_SOFTWARE = { name: 'Qads', version: '1' } as const
+export const C2PA_SOFTWARE = { name: 'AssetraDigital Ads', version: '1' } as const
 
 type C2paModule = typeof import('@contentauth/c2pa-node')
 interface Kit { mod: C2paModule; signer: LocalSigner; context: C2paContext }

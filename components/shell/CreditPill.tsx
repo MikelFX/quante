@@ -12,7 +12,9 @@ interface BalanceData {
 
 const VERIFY_HINT = 'Verify your email to receive your free credits'
 
-export function CreditPill({ compact = false }: { compact?: boolean }) {
+/** The balance in the app's bar and list of pages: a coin and a number, "Agency" on that plan. Leads
+ *  to Billing. `words` spells the unit out. Styles: app/(app)/app.css. */
+export function CreditPill({ words = false }: { words?: boolean }) {
   const [data, setData] = useState<BalanceData | null>(null)
 
   useEffect(() => {
@@ -22,105 +24,21 @@ export function CreditPill({ compact = false }: { compact?: boolean }) {
       .catch(() => setData({ balance: 0 }))
   }, [])
 
-  const isAgency = data?.tier === 'agency'
+  if (data?.tier === 'agency') return <Link href="/billing" className="ad-app-coins"><i aria-hidden="true" />Agency</Link>
 
-  if (isAgency) {
-    return (
-      <Link href="/billing" style={{ textDecoration: 'none' }}>
-        <div style={{
-          display: 'inline-flex', alignItems: 'center', gap: 6,
-          padding: compact ? '3px 8px' : '5px 10px',
-          borderRadius: 6,
-          background: 'rgb(var(--q-ok-rgb) / .08)',
-          border: '1px solid rgb(var(--q-ok-rgb) / .2)',
-          cursor: 'pointer',
-          transition: 'background 0.15s, border-color 0.15s',
-        }}
-          onMouseEnter={(e) => {
-            ;(e.currentTarget as HTMLDivElement).style.background = 'rgb(var(--q-ok-rgb) / .13)'
-            ;(e.currentTarget as HTMLDivElement).style.borderColor = 'rgb(var(--q-ok-rgb) / .35)'
-          }}
-          onMouseLeave={(e) => {
-            ;(e.currentTarget as HTMLDivElement).style.background = 'rgb(var(--q-ok-rgb) / .08)'
-            ;(e.currentTarget as HTMLDivElement).style.borderColor = 'rgb(var(--q-ok-rgb) / .2)'
-          }}
-        >
-          <span style={{
-            width: 6, height: 6, borderRadius: '50%',
-            background: 'var(--q-ok)',
-            boxShadow: '0 0 6px rgb(var(--q-ok-rgb) / .65)',
-            flexShrink: 0,
-            animation: 'dot-pulse 2.4s ease-in-out infinite',
-          }} />
-          <span style={{
-            fontFamily: 'var(--q-mono)',
-            fontSize: compact ? 10 : 11,
-            fontWeight: 600,
-            color: 'var(--q-ok-text)',
-            letterSpacing: '.03em',
-            textTransform: 'uppercase',
-          }}>
-            Agency
-          </span>
-        </div>
-      </Link>
-    )
-  }
-
-  const needsVerification = data?.verificationRequired === true
-
+  const balance = data?.balance ?? 0
+  const verify = data?.verificationRequired === true
   return (
     <Link
       href="/billing"
-      style={{ textDecoration: 'none' }}
-      title={needsVerification ? VERIFY_HINT : undefined}
-      aria-label={needsVerification ? `${data?.balance ?? 0} credits. ${VERIFY_HINT}.` : undefined}
+      className="ad-app-coins"
+      data-verify={verify || undefined}
+      title={verify ? VERIFY_HINT : undefined}
+      aria-label={data === null ? 'Credits' : verify ? `${balance} credits. ${VERIFY_HINT}.` : `${balance} credits`}
     >
-      <div style={{
-        display: 'inline-flex', alignItems: 'center', gap: 6,
-        padding: compact ? '3px 8px' : '5px 10px',
-        borderRadius: 6,
-        background: 'rgb(var(--q-acc-rgb) / .08)',
-        border: '1px solid rgb(var(--q-acc-rgb) / .18)',
-        cursor: 'pointer',
-        transition: 'background 0.15s, border-color 0.15s',
-      }}
-        onMouseEnter={(e) => {
-          ;(e.currentTarget as HTMLDivElement).style.background = 'rgb(var(--q-acc-rgb) / .13)'
-          ;(e.currentTarget as HTMLDivElement).style.borderColor = 'rgb(var(--q-acc-rgb) / .3)'
-        }}
-        onMouseLeave={(e) => {
-          ;(e.currentTarget as HTMLDivElement).style.background = 'rgb(var(--q-acc-rgb) / .08)'
-          ;(e.currentTarget as HTMLDivElement).style.borderColor = 'rgb(var(--q-acc-rgb) / .18)'
-        }}
-      >
-        <span style={{
-          width: 6, height: 6, borderRadius: '50%',
-          background: 'var(--q-acc)',
-          boxShadow: '0 0 6px rgb(var(--q-acc-rgb) / .65)',
-          flexShrink: 0,
-          animation: 'dot-pulse 2.4s ease-in-out infinite',
-        }} />
-        <span style={{
-          fontFamily: 'var(--q-mono)',
-          fontSize: compact ? 11 : 12,
-          fontWeight: 500,
-          color: data === null ? 'var(--q-fg3)' : 'var(--q-acc-hi)',
-          letterSpacing: '-.01em',
-          minWidth: 20,
-        }}>
-          {data === null ? '…' : (data.balance ?? 0)}
-        </span>
-        {needsVerification && (
-          <span style={{
-            fontSize: compact ? 10 : 11,
-            color: 'var(--q-warn-text)',
-            whiteSpace: 'nowrap',
-          }}>
-            {compact ? 'verify email' : 'Verify email for free credits'}
-          </span>
-        )}
-      </div>
+      <i aria-hidden="true" />
+      {data === null ? '…' : balance}
+      {verify ? <small>verify your email</small> : words && <small>credits</small>}
     </Link>
   )
 }

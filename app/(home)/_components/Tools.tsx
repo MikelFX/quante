@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import { TOOLS } from '@/content/home'
-import { Arrow } from './bits'
-import { BagLead, RibbonSheet } from './Ribbon'
+import { Arrow } from '@/components/cream/bits'
+import { BagLead, RibbonSheet } from '@/components/cream/Ribbon'
 import { Badge, Section } from './Section'
 
 const H = { studio: 429, ads: 429, audit: 434, edit: 460, sandbox: 409 } as const
@@ -29,7 +29,7 @@ export function Tools() {
       <ul className="cm-cards">
         {TOOLS.map((t) => (
           <li key={t.id} className={t.id}>
-            <a href={t.href}>
+            <a href={t.page}>
               <Image src={`/home/i-${t.id}.webp`} alt="" width={460} height={H[t.id]} sizes="(max-width: 680px) 42vw, 240px" />
               <h3>{t.name}</h3>
               <b>— {t.line}</b>

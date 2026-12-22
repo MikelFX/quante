@@ -18,7 +18,7 @@ export async function paidCaller(req: Request): Promise<Caller | NextResponse> {
   const c = await authorize(req)
   if (c instanceof NextResponse) return c
   if (c.member.tier !== 'paid') {
-    return NextResponse.json({ error: 'Paid agent tools need Qbox paid access, which is not open yet.' }, { status: 403, headers: CORS })
+    return NextResponse.json({ error: 'Paid agent tools need a paid Sandbox account, which is not open yet.' }, { status: 403, headers: CORS })
   }
   return c
 }

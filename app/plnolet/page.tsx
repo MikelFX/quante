@@ -98,7 +98,7 @@ export default function PlnoletPage() {
               </tbody>
             </table>
           </div>
-          <p className="pn-note">Napojení na e-shopy postavené v Quante (přepínač v nastavení obchodu) připravujeme.</p>
+          <p className="pn-note">Napojení na e-shopy postavené u nás (přepínač v nastavení obchodu) připravujeme.</p>
         </section>
 
         <section className="pn-sec" id="api">

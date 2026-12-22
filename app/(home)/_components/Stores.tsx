@@ -1,8 +1,8 @@
 import Image from 'next/image'
 import { LINKS, SAMPLES } from '@/content/home'
-import { Pill } from './bits'
+import { Pill } from '@/components/cream/bits'
+import { BagLead, RibbonSheet } from '@/components/cream/Ribbon'
 import { Phone } from './Phone'
-import { BagLead, RibbonSheet } from './Ribbon'
 import { Section } from './Section'
 import { SellerTabs } from './SellerTabs'
 
@@ -43,9 +43,9 @@ export function Storefront() {
           <header><b>Hlína</b><span>Mugs</span><span>Bowls</span><span>Vases</span></header>
           <div className="top">
             <div><h3>Made slowly.<br /><em>Used daily.</em></h3><p>Stoneware thrown by hand, glazed in three quiet colors.</p><u>Shop the kiln</u></div>
-            <Image src="/quante/hlina-mlha-foto.webp" alt="A hand-thrown mug from the sample store" width={300} height={396} sizes="260px" />
+            <Image src="/samples/hlina-mlha-foto.webp" alt="A hand-thrown mug from the sample store" width={300} height={396} sizes="260px" />
           </div>
-          <ul>{GOODS.map((g) => <li key={g.img}><Image src={`/quante/prod/${g.img}.webp`} alt="" width={480} height={320} sizes="180px" /><span>{g.name}</span><b>{g.price}</b></li>)}</ul>
+          <ul>{GOODS.map((g) => <li key={g.img}><Image src={`/samples/prod/${g.img}.webp`} alt="" width={480} height={320} sizes="180px" /><span>{g.name}</span><b>{g.price}</b></li>)}</ul>
         </div>
         <span className="cm-tag layout">Layout<svg viewBox="0 0 60 44" aria-hidden="true"><path d="M1 1h58v42H1zM1 10h58M34 10v18M1 28h58M20 28v15M40 28v15" /></svg></span>
         <span className="cm-tag copy">Copy<svg viewBox="0 0 60 44" aria-hidden="true"><path d="M2 6h40M2 16h54M2 26h48M2 36h26" /></svg></span>

@@ -60,13 +60,12 @@ export function pixelBootstrap(pixelId = OAI_PIXEL_ID, debug = OAI_PIXEL_DEBUG):
   )
 }
 
-/** Words of the consent panel: Czech on the Quante pages, English on /en and in the app. `short`
- *  is the one-line question phones show (the full text is one tap away, on /cookies). */
-/** The bar's words: the page's language, or `lang` where the page speaks the visitor's choice
- *  (the Quante tool pages, components/useToolLang.ts). */
+/** The consent bar's words: the page's own language, or `lang` where the page speaks the visitor's
+ *  choice (the tool pages, components/useToolLang.ts). `short` is the one-line question phones show
+ *  (the full text is one tap away, on /cookies). */
 type ConsentLang = 'cs' | 'en' | 'de' | 'ru'
 export function consentCopy(pathname: string, lang?: ConsentLang | null) {
-  // the bar lives on quantecode.com only (pixelAllowed), where „/“ is the Czech Quante overview
+  // the bar lives on the app's host only (pixelAllowed); its „/“ is a redirect, so Czech is just the default
   const l = lang ?? (pathname === '/' ? 'cs' : pageLang(pathname))
   if (l === 'de') return CONSENT_DE
   if (l === 'ru') return CONSENT_RU

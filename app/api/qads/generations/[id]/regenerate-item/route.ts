@@ -169,7 +169,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
   if (!agency && (await countRecentReserves(userId)) > QADS_RESERVES_PER_HOUR) {
     await refundGeneratorCredits({ userId, amount: cost, generationId, reason: 'qads_rate_limited' })
     await releaseClaim()
-    return NextResponse.json({ error: `Rate limit reached — max ${QADS_RESERVES_PER_HOUR} Qads renders per hour.` }, { status: 429 })
+    return NextResponse.json({ error: `Rate limit reached — max ${QADS_RESERVES_PER_HOUR} ad renders per hour.` }, { status: 429 })
   }
 
   const charged = agency ? 0 : cost

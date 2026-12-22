@@ -23,7 +23,6 @@ registerHooks({
 const read = (p) => readFileSync(new URL(p, ROOT), 'utf8')
 const { aiPackages } = await import('../content/assetra/ai.ts')
 const { LEAD_NEEDS } = await import('../lib/assetra/lead.ts')
-const { nav } = await import('../content/assetra/site.ts')
 
 test('two or three packages, each with a price „od“ and a time to a prototype', () => {
   const items = aiPackages.items
@@ -49,13 +48,12 @@ test('no VAT, company or invented-promise wording (VAT undecided, no company yet
   assert.match(aiPackages.fine, /konzultac/i)
 })
 
-test('the homepage renders the section right after the services, and the nav links to it', () => {
+test('/custom renders the section right after the services, as #ceny', () => {
   const page = read('app/(site)/(web)/l/[lang]/custom/page.tsx')
   assert.ok(page.indexOf('<AiServices />') < page.indexOf('<AiPackages />'))
   assert.ok(page.indexOf('<AiPackages />') < page.indexOf('<AiAudience />'))
   const sections = read('app/(site)/_components/ai/sections.tsx')
   assert.match(sections, /id="ceny"/)
-  assert.ok(nav.some((n) => n.id === 'ceny'))
   assert.doesNotMatch(sections.slice(sections.indexOf('function AiPackages'), sections.indexOf('function AiAudience')), /\d{2} \d{3}/, 'no price typed into markup')
 })
 

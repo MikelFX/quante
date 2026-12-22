@@ -27,7 +27,7 @@ export function LegalDoc({ doc: d0 }: { doc: LegalDocument }) {
   return (
     <InView className="doc-page" initial>
       <div className="w">
-        <SectionLabel num="§">{t('Dokumenty')}</SectionLabel>
+        <SectionLabel>{t('Dokumenty')}</SectionLabel>
         <SectionTitle as="h1">{doc.title}</SectionTitle>
         <p className="sub">{doc.lead}</p>
         {lang !== 'cs' && (

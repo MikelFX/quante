@@ -7,7 +7,7 @@ import { BeforeAfter } from './BeforeAfter'
 
 // „Nový web místo zastaralého“ (owner 2026-12-18, content/assetra/pro.ts): the homepage card and the
 // personal page /pro/<firma>. Prices only from the /web-eshop price list (renewalPrices). Styles .rw-*,
-// .ba-*, .pro-* at the end of packages/ui/styles/hrana.css.
+// .ba-*, .pro-* at the end of packages/ui/styles/paper.css.
 
 const needOf = (plan: ProPage['plan']) => (plan === 'E-shop' ? 'E-shop' : 'Firemní web')
 
@@ -16,7 +16,7 @@ function RenewalPrice({ plan }: { plan: ProPage['plan'] }) {
   const p = renewalPrices(plan)
   return (
     <div className="rw-price">
-      <p className="rw-up"><b>{p.upfront}</b> {t('předem')}</p>
+      <p className="rw-up"><b>{t(p.upfront)}</b> {t('předem')}</p>
       <p className="rw-mo"><span>{t('od')}</span> <b>{p.monthly}</b> <span>{t('Kč měsíčně')}</span></p>
       <p className="rw-inc">{tf('Hosting, správa a drobné úpravy v ceně · minimálně {n} měsíců', { n: p.months })}</p>
       <p className="rw-once">{tf('nebo jednorázově od {price} Kč', { price: p.oneOff })}</p>
@@ -79,7 +79,7 @@ export function ProPageView({ page }: { page: ProPage }) {
       </InView>
       <InView className="sec" id="co-se-zmeni">
         <div className="w">
-          <SectionLabel num="01">{t('Co se změní')}</SectionLabel>
+          <SectionLabel>{t('Co se změní')}</SectionLabel>
           <SectionTitle>{t('Co návrh řeší')}</SectionTitle>
           <ul className="cs-ba pro-changes">
             {p.changes.map((c, i) => (
@@ -96,7 +96,7 @@ export function ProPageView({ page }: { page: ProPage }) {
         <div className="w">
           <div className="cs-cta pro-offer glass rv">
             <div>
-              <SectionLabel num="02">{t('Cena')}</SectionLabel>
+              <SectionLabel>{t('Cena')}</SectionLabel>
               <SectionTitle>{t('Bez vstupní investice')}</SectionTitle>
               <Sub>{t('Návrh nového webu ukážeme zdarma. Když se vám bude líbit, web postavíme a dál se o něj staráme za měsíční paušál. Doména, kód i data zůstávají vaše.')}</Sub>
               <div className="ctas">
@@ -108,7 +108,7 @@ export function ProPageView({ page }: { page: ProPage }) {
           </div>
         </div>
       </InView>
-      <Contact num="03" />
+      <Contact />
     </>
   )
 }
