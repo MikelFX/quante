@@ -1,10 +1,8 @@
-// The language a visitor reads Quante in (owner 2026-12-10: „z české stránky se začíná anglicky“).
-// The Quante overview is Czech at quantecode.com/ and English at /en; whichever one the visitor
-// last read is remembered in the first-party cookie `q_lang` on quantecode.com (a preference they
-// chose by reading or by the CS/EN switch — no consent needed, named in the cookie policy). The
-// app pages that a visitor reaches from the overview before and right after sign-up (/start, the
-// shared Quante header on /qads, /qscan, /qgent) read it, so the language holds through sign-up:
-// Clerk's sign-up runs on the same host and leaves the cookie alone. Pure: no I/O.
+// The language a visitor reads the tool pages in (owner 2026-12-10: „z české stránky se začíná
+// anglicky“). What they picked is remembered in the first-party cookie `q_lang` (a preference, no
+// consent needed, named in the cookie policy); /start, /qads, /qscan, /qgent, /creator, /founders
+// read it, so the language holds from the website through sign-up: Clerk runs on the same host and
+// leaves the cookie alone. Pure: no I/O.
 
 import { isSiteLang, type SiteLang } from './site-lang'
 
@@ -20,17 +18,16 @@ export const asLang = (v: unknown): QuanteLang | null => (v === 'cs' || v === 'e
 
 /**
  * The language for an app page that speaks Czech and English: `?lang=`, then the cookie, else Czech —
- * the same default as the Quante pages and the website (owner 2026-12-16: the language is picked by
- * hand, never guessed from the country or the browser; quantecode.com/ opened in Czech while /qads
- * guessed English from the browser). German and Russian read these pages in English.
+ * the same default as the website (owner 2026-12-16: the language is picked by hand, never guessed
+ * from the country or the browser). German and Russian read these pages in English.
  */
 export function pickLang({ query, cookie }: { query?: unknown; cookie?: unknown; acceptLanguage?: string | null }): QuanteLang {
   return asLang(query) ?? asLang(cookie) ?? 'cs'
 }
 
 /** All four languages (lib/site-lang.ts) for the app pages that are translated into all of them:
- *  /start, the shared Quante header on the tool pages, the consent bar and the announcement bar
- *  (2026-12-16). `?lang=` → cookie → Czech, exactly like the Quante pages (chooseLang). */
+ *  /start, the bar and the footer of the tool pages, the consent bar and the announcement bar
+ *  (2026-12-16). `?lang=` → cookie → Czech, exactly like the website (chooseLang). */
 export function pickSiteLang({ query, cookie }: { query?: unknown; cookie?: unknown; acceptLanguage?: string | null }): SiteLang {
   if (isSiteLang(query)) return query
   if (isSiteLang(cookie)) return cookie

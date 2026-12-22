@@ -1,6 +1,6 @@
 // The 20 Qgent agents as tiles (owner 2026-12-10: „Dvacet agentů je zatím jen číslo … mřížka
-// dvaceti dlaždic se jménem agenta a jedním skutečným nálezem“). Shown on /quante/qgent and drawn
-// into its share image (/og/qgent). One tile per agent of SWARM_AGENTS, in the same order.
+// dvaceti dlaždic se jménem agenta a jedním skutečným nálezem“). Shown on /audit
+// (app/(home)/audit). One tile per agent of SWARM_AGENTS, in the same order.
 //
 // `rule` tiles quote a finding title exactly as the free rule checks write it (checks.ts; a number
 // stands where the check prints a count) — a test keeps them in step. The six agents that read the

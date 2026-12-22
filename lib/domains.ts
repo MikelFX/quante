@@ -159,7 +159,7 @@ export function isQuantePath(pathname: string): boolean {
 /**
  * The language of a page that does not follow the visitor's choice, from its path alone: the website
  * and Plnolet are Czech, the app (its own English pages) English. Pages that follow the choice
- * (followsLang: the Quante pages) take it from `?lang=` / the cookie (lib/site-lang.ts) — proxy.ts
+ * (followsLang: the website's WEB_LANG_PATHS) take it from `?lang=` / the cookie (lib/site-lang.ts) — proxy.ts
  * sends their Content-Language, LANG_SCRIPT their <html lang>; for them this answers the default.
  * The website's homepage, pricing and tool pages are English (ENGLISH_SITE_PATHS).
  */
