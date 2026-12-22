@@ -1,5 +1,5 @@
 /* Plnolet (age verification for e-shops): the service page, the merchant account and the shopper's
-   verification window. The cream look through the --q-* tokens (no hex; CLAUDE.md §13zze). Every selector under
+   verification window. The cream look through the --q-* tokens (no hex; CLAUDE.md §13zzg). Every selector under
    .pn, keyframes prefixed pn-: global CSS is never unloaded on client navigation. */
 
 .pn { min-height: 100vh; display: flex; flex-direction: column; background: var(--q-bg); color: var(--q-fg); font-family: var(--q-sans); }

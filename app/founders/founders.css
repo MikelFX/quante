@@ -1,4 +1,4 @@
-/* The first 20 stores (/founders, CLAUDE.md §13zza, look §13zze): twenty places on a shelf, a bag stands
+/* The first 20 stores (/founders, CLAUDE.md §13zza, look §13zzg): twenty places on a shelf, a bag stands
    where a store already is. Cards, fields and buttons come from qbox.css and paper-app.css.
    Everything is scoped under .fdp, colours are tokens. */
 .fdp .fdp-seats { display: grid; justify-items: center; gap: 18px; padding-bottom: 14px; }

@@ -1,5 +1,5 @@
 /* The pieces shared by the tools, the app and the sign-in pages in the cream look (owner 2026-12-22,
-   CLAUDE.md §13zze): the page title, the two buttons, fields, chips. The page root is `.ad.hr`
+   CLAUDE.md §13zzg): the page title, the two buttons, fields, chips. The page root is `.ad.hr`
    (paper.css: paper, type, cards), inside it an element with `.hq`; loaded after paper.css. Values come
    from app-tokens.css (--q-*) and paper.css (--pp-*), no colour literals here.
    Tested in __tests__/paper-app.test.mjs. */

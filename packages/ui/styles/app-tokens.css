@@ -1,5 +1,5 @@
 /* The app's tokens (--q-*), global on :root so portals and pop-ups outside the shell get them too:
-   cream paper, ink, orange for what to press (owner 2026-12-22, CLAUDE.md §13zze). One theme. The website
+   cream paper, ink, orange for what to press (owner 2026-12-22, CLAUDE.md §13zzg). One theme. The website
    and the page backgrounds use the tokens of paper.css (.ad.hr), the English pages those of cream.css
    (.cm); the values are the same. Colours that carry text have a -text variant (4.5:1 on paper).
    Never write a hex colour in app code: pick a token. */

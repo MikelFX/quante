@@ -1,5 +1,5 @@
 /* The tool pages: /studio, /ads, /audit, /edit, /sandbox, /agencies (owner 2026-12-22, CLAUDE.md
-   §13zze). Same paper, ink and rules as home.css; every page has its own colour and its own scene.
+   §13zzg). Same paper, ink and rules as home.css; every page has its own colour and its own scene.
    Everything under .cm (tested together with home.css). */
 .cm-sec.peach { --sheet: #ffd0bb; } .cm-sec.lilac { --sheet: #e2ccf2; }
 .cm-tool { display: block; }

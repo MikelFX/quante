@@ -15,7 +15,7 @@ import type { ShopManifest } from '@/types/manifest'
 import type { CodeVersionFiles } from '@/types/store-code'
 import { AGENT_SHOP_FILES, AGENT_SHOP_LINK, AGENT_SHOP_REWRITES } from './agent-shop.ts'
 import { FEED_FILES, FEED_REWRITES } from './feeds.ts'
-import { ATTRIBUTION_FILES } from './attribution.ts'
+import { AD_VISIT_FILES, ATTRIBUTION_FILES } from './attribution.ts'
 import { COOKIE_BANNER, MARKETING_FILES } from './marketing.ts'
 import { I18N_FILES } from './i18n.ts'
 import { STORE_LANGS, STORE_LANG_NAMES, STORE_STRINGS } from './i18n-strings.ts'
@@ -60,7 +60,10 @@ export function toStoreSlug(s: string): string {
 //       French; the fixed words written per language, the store's own texts translated once by the
 //       platform and put over the page in the browser; legal pages in the visitor's language; the
 //       order button says the order means paying — lib/store-template/i18n.ts, i18n-strings.ts)
-export const SCAFFOLD_VERSION = 11
+//  12 = ad-link visits 2026-12-21 (a visit through a Qads ad link is counted per ad and day —
+//       only the ad's ref, no cookie or identifier — for Plan results: app/api/ad-click,
+//       lib/store-template/attribution.ts)
+export const SCAFFOLD_VERSION = 12
 
 // ─── Store theme (config.design → CSS variables) ──────────────────────────────
 // data/config.ts `design` is the single source of the store's colors / fonts / radius:
@@ -1401,6 +1404,8 @@ export const PLATFORM_LOCKED_FILES: ReadonlySet<string> = new Set([
   ...Object.keys(AGENT_SHOP_FILES),
   // Ad attribution (2026-12-07): which ad link brought an order, kept only after cookie consent.
   ...Object.keys(ATTRIBUTION_FILES),
+  // Ad-link visits (2026-12-21): a visit through an ad link counted per ad and day, no identifier.
+  ...Object.keys(AD_VISIT_FILES),
   // Product feeds (2026-12-07): the catalog for Google, Meta, Heureka and Zboží.cz.
   ...Object.keys(FEED_FILES),
   // Consent + pixels (2026-12-07): what the visitor allowed, and the ad networks' pixels after it.
@@ -1852,6 +1857,8 @@ function buildCodeGenScaffold(): GeneratedFile[] {
   // instrumentation-client.ts + lib/attribution.ts: the ad link's utm_* and click ids, kept in a
   // first-party cookie only after cookie consent, sent with the order by app/api/checkout.
   for (const [name, content] of Object.entries(ATTRIBUTION_FILES)) add(name, content)
+  // app/api/ad-click: a visit through an ad link (only the ad's ref) passed on to the platform.
+  for (const [name, content] of Object.entries(AD_VISIT_FILES)) add(name, content)
 
   // ── Product feeds (LOCKED, 2026-12-07) ────────────────────────────────────
   // /feeds/{google,meta,heureka,zbozi}.xml + /feeds/check.json (rewritten to app/api/feeds/[file]).

@@ -1,4 +1,4 @@
-/* The page a supplier opens from its order e-mail (cream look, CLAUDE.md §13zze). Tokens only. */
+/* The page a supplier opens from its order e-mail (cream look, CLAUDE.md §13zzg). Tokens only. */
 .so-page { min-height: 100dvh; padding: 48px 20px 80px; background: var(--q-bg); color: var(--q-fg); font: 400 16px/1.5 var(--q-sans); }
 .so-page > main { max-width: 620px; margin: 0 auto; }
 .so-page h1 { margin: 6px 0 8px; font: 480 clamp(30px, 6vw, 42px)/1.08 var(--q-disp); letter-spacing: -.02em; text-wrap: balance; }

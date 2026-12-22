@@ -3,7 +3,7 @@
 // /founders (CLAUDE.md §13zza). Public: what a founder gets, the terms and the real places left (GET
 // /api/founders). Signed in: apply with one of your live stores (a sentence for the Studio page + the
 // consent to be shown), see the state, leave the program. Nothing here spends credits. Cream look
-// (§13zze): cards and fields come from qbox.css, the rest is founders.css.
+// (§13zzg): cards and fields come from qbox.css, the rest is founders.css.
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useUser } from '@clerk/nextjs'

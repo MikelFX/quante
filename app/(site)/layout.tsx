@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 }
 
 /** The website pages in the visitor's language: cream paper (packages/ui/styles/paper.css, owner
- *  2026-12-22, CLAUDE.md §13zze). One floating piece: the assistant's button ((web)/…/layout.tsx). */
+ *  2026-12-22, CLAUDE.md §13zzg). One floating piece: the assistant's button ((web)/…/layout.tsx). */
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="ad hr" id="top">

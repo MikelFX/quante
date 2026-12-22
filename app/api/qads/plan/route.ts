@@ -19,7 +19,9 @@ import { CREDIT_COSTS } from '@/lib/config'
 import { kitPromptBlock } from '@/lib/brand-kit/model'
 import { getBrandKit } from '@/lib/brand-kit/store'
 import { loadStoreProducts } from '@/lib/qads/store-catalog'
-import { PlanInputSchema, buildPlanMessage, isUsablePlan, type PlanInput } from '@/lib/qads/plan/model'
+import { PlanInputSchema, buildPlanMessage, isUsablePlan, type Plan, type PlanInput } from '@/lib/qads/plan/model'
+import { conceptResults, evaluate, resultsPromptBlock, winnerAdCount } from '@/lib/qads/plan/results'
+import { loadPlanResultRows } from '@/lib/qads/plan/results-store'
 import { RESEARCH_NOTE, researchCompetitors } from '@/lib/qads/plan/ad-library'
 import { runPlan } from '@/lib/qads/plan/run'
 
@@ -102,6 +104,29 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: `You can write ${PER_USER_HOUR} plans per hour. Try again later.` }, { status: 429 })
   }
 
+  // A next round: the earlier plan must be this owner's finished plan of the same store; its
+  // measured results go to the writer as data (free to read, nothing charged yet).
+  let previous: { planId: string; round: number; adCount: number } | null = null
+  let resultsBlock = ''
+  if (input.previous) {
+    const { data: prev } = await supabaseAdmin
+      .from(TABLE).select('id, project_id, plan').eq('id', input.previous.planId).eq('user_id', userId).eq('status', 'done').maybeSingle()
+    const prevPlan = (prev as { plan?: Plan | null } | null)?.plan
+    if (!prev || prev.project_id !== project.id || !prevPlan?.ads?.length) {
+      return NextResponse.json({ error: 'The earlier plan was not found for this store.' }, { status: 404 })
+    }
+    try {
+      const rows = await loadPlanResultRows(userId, prev.id)
+      const results = conceptResults(prevPlan, rows.links, rows.versions, rows.orders, rows.clicks, rows.stats)
+      const ev = evaluate(prevPlan, results, { minVisits: input.previous.minVisits })
+      resultsBlock = resultsPromptBlock(prevPlan, results, ev, { winnerAds: winnerAdCount(input.adCount, input.previous.explore, ev), adCount: input.adCount })
+    } catch (err) {
+      console.error('[qads/plan] results for the next round failed:', err instanceof Error ? err.message : err)
+      return NextResponse.json({ error: 'Could not read the last round’s results. Try again.' }, { status: 500 })
+    }
+    previous = { planId: prev.id, round: Math.max(1, Number(prevPlan.round) || 1), adCount: prevPlan.ads.length }
+  }
+
   const products = await loadStoreProducts(project.id)
   const brand = await getBrandKit(project.id, userId)
   const brandNotes = kitPromptBlock(brand.kit)
@@ -141,11 +166,13 @@ export async function POST(request: Request) {
     input,
     competitorAds: research.ads,
     researchNote: RESEARCH_NOTE[research.status],
+    results: resultsBlock,
   })
   const run = await runPlan(message, {
     input,
     productNames: products.map((p) => p.name),
     competitorAdIds: research.ads.map((a) => a.id),
+    previous,
   })
   if (!run.ok) return fail(run.error, 502, !agency)
   if (!isUsablePlan(run.plan)) return fail('The plan came back empty. Try again.', 502, !agency)

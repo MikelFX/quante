@@ -27,7 +27,7 @@ export default function RootLayout({
 }: {
   children: React.ReactNode
 }) {
-  // One look for everything we own: cream paper (owner 2026-12-22, CLAUDE.md §13zze). data-theme is
+  // One look for everything we own: cream paper (owner 2026-12-22, CLAUDE.md §13zzg). data-theme is
   // constant (the older stylesheets key their light rules on it); data-motion is the visitor's
   // animation switch, applied by MotionScript before the first paint. Clerk is not here: only the
   // app's layouts load it (components/auth/QuanteClerk.tsx).

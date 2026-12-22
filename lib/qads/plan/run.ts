@@ -10,7 +10,7 @@ export type PlanRun = { ok: true; plan: Plan } | { ok: false; error: string }
 
 export async function runPlan(
   message: string,
-  ctx: { input: PlanInput; productNames: string[]; competitorAdIds: string[] },
+  ctx: { input: PlanInput; productNames: string[]; competitorAdIds: string[]; previous?: { planId: string; round: number; adCount: number } | null },
 ): Promise<PlanRun> {
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), PLAN_TIMEOUT_MS)

@@ -1,6 +1,6 @@
 import { Hanken_Grotesk, JetBrains_Mono, Newsreader, Onest, Source_Serif_4 } from 'next/font/google'
 
-// One pair of faces for everything we own (owner 2026-12-22, CLAUDE.md §13zze): Newsreader for headlines
+// One pair of faces for everything we own (owner 2026-12-22, CLAUDE.md §13zzg): Newsreader for headlines
 // and names, Hanken Grotesk for the rest. next/font preloads every listed subset, so only latin +
 // latin-ext (Czech) of these two are; the others arrive by unicode-range when a page needs them.
 const serif = Newsreader({ subsets: ['latin', 'latin-ext'], style: ['normal', 'italic'], axes: ['opsz'], variable: '--cm-serif', display: 'swap' })

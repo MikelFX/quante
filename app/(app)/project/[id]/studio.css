@@ -1,4 +1,4 @@
-/* The Studio (StudioClient.tsx) in the cream look (owner 2026-12-22, CLAUDE.md §13zze): its one bar, the
+/* The Studio (StudioClient.tsx) in the cream look (owner 2026-12-22, CLAUDE.md §13zzg): its one bar, the
    list of modes, the tabs of a phone, the talk, the store's pane and small shared pieces of the panels.
    Buttons, cards, stickers and notes are packages/ui/styles/paper-app.css, fields app/(app)/app.css. Tokens only. */
 .st-root { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--q-bg); }

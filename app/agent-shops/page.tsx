@@ -1,7 +1,7 @@
 // /agent-shops: the registry of agent-ready stores (lib/agent-shops), what the open
 // /.well-known/agent-shop.json format is, how an agent buys, how a store gets listed, and the stores
 // listed so far. Its Markdown for agents is lib/agent-shops/spec.ts (/agent-shops.md).
-// Cream look (CLAUDE.md §13zze), styles app/qbox/qbox.css.
+// Cream look (CLAUDE.md §13zzg), styles app/qbox/qbox.css.
 import Link from 'next/link'
 import { cookies, headers } from 'next/headers'
 import { Bag } from '@/components/cream/Bag'
