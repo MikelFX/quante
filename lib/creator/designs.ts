@@ -26,7 +26,7 @@ export const rowToDesign = (r: DesignRow, assets: SavedAssets = {}): Design => (
   name: r.name, description: r.description, style: r.style, colors: r.colors ?? [], fonts: r.fonts ?? [],
   tone: r.tone as Design['tone'], formats: (r.formats ?? []) as Design['formats'], bans: r.bans, references: r.refs ?? [],
   captionStyle: r.caption_style, language: r.language as Design['language'], category: r.category as Design['category'],
-  visibility: r.visibility as Design['visibility'], kit: normalizeKit(r.kit, assets),
+  visibility: r.visibility as Design['visibility'], kit: normalizeKit(r.kit, assets, r.colors ?? []),
 })
 
 export const designToRow = (d: Design) => ({
@@ -71,7 +71,7 @@ export async function loadByShareToken(token: string): Promise<DesignRow | null>
 /** Freezes a design with the files its kit uses. For somebody else: without the author's logo, own
  *  font and reference files — the look travels, their things do not. */
 export function freeze(d: Design, assets: SavedAssets, forOthers: boolean): DesignSnapshot {
-  const kit = forOthers ? kitForOthers(d.kit) : d.kit
+  const kit = forOthers ? kitForOthers(d.kit, assets) : d.kit
   const kitAssets = Object.fromEntries(kitAssetIds(kit).filter((id) => assets[id]).map((id) => [id, assets[id]]))
   return { ...d, references: forOthers ? [] : d.references, fonts: kitFontNames(kit, kitAssets), kit, kitAssets }
 }

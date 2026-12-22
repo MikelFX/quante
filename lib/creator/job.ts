@@ -4,7 +4,8 @@ import 'server-only'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { refundGeneratorCredits } from '@/lib/qads/credits'
 import type { QadsItemRef } from '@/lib/qads/items'
-import { DEFAULT_KIT, type DesignKit } from './kit'
+import { DEFAULT_KIT, kitEnd, kitRoles, type DesignKit } from './kit'
+import type { TextPlan } from './kit-text'
 import { CREATOR_FORMATS, type CreatorFormat, type DesignSnapshot, type JobSettings, type SavedAssets } from './model'
 import type { PromptParts } from './prompt'
 
@@ -36,6 +37,11 @@ export const formatOf = (j: Pick<JobRow, 'format'>): CreatorFormat => CREATOR_FO
 export const hasVideo = (j: Pick<JobRow, 'inputs'>) => j.inputs.some((i) => i.kind === 'video')
 /** The font, logo and graphics of the job's design, as they were when it started. */
 export const kitOf = (j: Pick<JobRow, 'design_snapshot'>): { kit: DesignKit; assets: SavedAssets } => ({ kit: j.design_snapshot?.kit ?? DEFAULT_KIT, assets: j.design_snapshot?.kitAssets ?? {} })
+/** What a piece has room for: its length and slides, its design's closing card and places for words. */
+export const planOf = (j: JobRow): TextPlan => {
+  const { kit } = kitOf(j)
+  return { seconds: j.kind === 'video' ? j.seconds : 0, slides: j.slides, end: kitEnd(kit), roles: kitRoles(kit) }
+}
 
 /** The design of a piece, for its next version. The author was paid for the piece already. */
 export const designOf = (j: Pick<JobRow, 'design_id' | 'design_snapshot' | 'listing_id'>) =>

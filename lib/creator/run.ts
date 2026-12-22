@@ -26,8 +26,8 @@ import type { MediaGenerationInput } from '@/lib/qads/media/types'
 import { KIT_BUCKET } from './asset-store'
 import { finish } from './deliver'
 import type { JobDesign } from './designs'
-import { STALE_MS, claim, failJob, formatOf, itemsOf, kitOf, loadJob, patch, settingsOf, type InputFile, type ItemRow, type JobRow } from './job'
-import { kitPromptNote } from './kit'
+import { STALE_MS, claim, failJob, formatOf, itemsOf, kitOf, loadJob, patch, planOf, settingsOf, type InputFile, type ItemRow, type JobRow } from './job'
+import { kitCharacter, kitPromptNote } from './kit'
 import { CREATOR_FORMATS, CREATOR_INPUT_BUCKET, designPromptBlock, type JobSettings } from './model'
 import { CREATOR_SYSTEM, CREATOR_SCHEMA, assemblePrompt, createUserText, iterateUserText, normalizeAnswer, sampleTimes, type PromptParts } from './prompt'
 import { FABLE, creatorQuote } from './pricing'
@@ -198,7 +198,8 @@ const noteOf = (job: JobRow) => { const { kit, assets } = kitOf(job); return kit
 /** The design's character when it plays in the scene itself (as a sticker it is laid over later). */
 function sceneCharacter(job: JobRow): string | null {
   const { kit, assets } = kitOf(job)
-  return kit.character.mode === 'scene' && kit.character.asset ? assets[kit.character.asset]?.path ?? null : null
+  const id = kitCharacter(kit)
+  return id ? assets[id]?.path ?? null : null
 }
 
 async function prepareAndSubmit(job: JobRow): Promise<void> {
@@ -315,7 +316,7 @@ async function askFable(job: JobRow, effort: 'max' | 'high'): Promise<FableResul
     } catch {
       return { kind: 'error', message: 'The plan came back unreadable. Your credits were returned — please try again.' }
     }
-    return { kind: 'ok', answer: normalizeAnswer(parsed, settings, kitOf(job).kit.end.kind !== 'none'), usage }
+    return { kind: 'ok', answer: normalizeAnswer(parsed, settings, planOf(job)), usage }
   } catch (err) {
     if (ctrl.signal.aborted) return { kind: 'timeout' }
     console.error('[creator] Fable call failed:', err instanceof Error ? err.message : err)

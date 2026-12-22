@@ -5,7 +5,8 @@
 // The words on the picture are a list of their own (prompt.text): our typesetting puts them there in
 // the design's font (kit.ts), the render model is asked for a picture without any.
 // Tested in __tests__/creator.test.mjs.
-import { TEXT_MAX, TEXT_ROLES, planTexts, type OverlayText } from './kit.ts'
+import { TEXT_MAX, TEXT_ROLES } from './kit.ts'
+import { planTexts, type OverlayText, type TextPlan } from './kit-text.ts'
 import { CREATOR_FORMATS, type JobSettings } from './model.ts'
 
 export const CREATOR_SYSTEM = `You are the creative director of a social-media content studio. You receive a customer's upload (frames of a video in time order, or photos), their intent, the output format, and optionally a saved design.
@@ -114,11 +115,8 @@ const num = (v: unknown, lo: number, hi: number, def: number) => {
   return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : def
 }
 
-/** What planTexts needs to know about a piece; `endCard` = the design closes a video with one. */
-export const textPlan = (s: JobSettings, endCard: boolean) => ({ seconds: s.kind === 'video' ? s.seconds : 0, slides: s.slides, endCard })
-
 /** Cleans Fable's JSON. Anything missing gets a safe value; the words get their places in time. */
-export function normalizeAnswer(raw: unknown, settings: JobSettings, endCard = false): CreatorAnswer {
+export function normalizeAnswer(raw: unknown, settings: JobSettings, plan: TextPlan = { seconds: settings.kind === 'video' ? settings.seconds : 0, slides: settings.slides, end: 0 }): CreatorAnswer {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
   const a = (r.analysis && typeof r.analysis === 'object' ? r.analysis : {}) as Record<string, unknown>
   const p = (r.prompt && typeof r.prompt === 'object' ? r.prompt : {}) as Record<string, unknown>
@@ -130,7 +128,7 @@ export function normalizeAnswer(raw: unknown, settings: JobSettings, endCard = f
       objects: s(o.objects, 400), text: s(o.text, 300), transition: s(o.transition, 200),
     }
   })
-  const text = planTexts(p.text, textPlan(settings, endCard))
+  const text = planTexts(p.text, plan)
   return {
     analysis: {
       summary: s(a.summary, 2000), scenes, pace: s(a.pace, 300), sound: s(a.sound, 300), palette: list(a.palette, 10, 40),

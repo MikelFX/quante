@@ -8,14 +8,15 @@ import { anthropic, MODELS, messageText } from '@/lib/claude'
 import { markAiOutput } from '@/lib/qads/provenance/mark'
 import { checkShape, strayText, OCR_SCHEMA, OCR_SYSTEM, type CheckIssue, type ObservedFrame } from './check'
 import { composite } from './composite'
-import { OUTPUT_BUCKET, STALE_MS, failJob, formatOf, hasVideo, itemsOf, kitOf, lastRound, loadJob, patch, settingsOf, type ItemRow, type JobOutput, type JobRow } from './job'
+import { OUTPUT_BUCKET, STALE_MS, failJob, formatOf, hasVideo, itemsOf, kitOf, lastRound, loadJob, patch, planOf, settingsOf, type ItemRow, type JobOutput, type JobRow } from './job'
 import { outputsKept } from './keep'
-import { planTexts, shownTexts, type OverlayText } from './kit'
+import { shownTexts } from './kit-layout'
+import { planTexts, type OverlayText } from './kit-text'
 import { bookUse } from './library'
 import { cover, download, frames, probe, withTemp } from './media'
 import { CHECK_USD, actualUsd, renderUsd } from './pricing'
 import { cropTo } from './model'
-import { fixNote, sampleTimes, textPlan } from './prompt'
+import { fixNote, sampleTimes } from './prompt'
 
 const OCR_TIMEOUT_MS = 60_000
 const MAX_RETRIES = 1
@@ -203,7 +204,7 @@ export async function retext(job: JobRow, raw: unknown): Promise<RetextResult> {
   const s = settingsOf(job)
   const renders = lastRound(await itemsOf(job.generation_id), s).filter((i) => i.storage_bucket && i.storage_path)
   if (!renders.length) return 'gone'
-  const texts = planTexts(raw, textPlan(s, kitOf(job).kit.end.kind !== 'none'))
+  const texts = planTexts(raw, planOf(job))
   const cutoff = new Date(Date.now() - STALE_MS).toISOString()
   const { data: won } = await supabaseAdmin.from('creator_jobs').update({ claimed_at: new Date().toISOString() }).eq('id', job.id).eq('status', 'completed').or(`claimed_at.is.null,claimed_at.lt.${cutoff}`).select('id').maybeSingle()
   if (!won) return 'busy'

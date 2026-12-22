@@ -55,7 +55,7 @@ export function ListingPanel({ lang, design, onClose }: { lang: 'cs' | 'en'; des
     <div className="cr-offer">
       <button type="button" className="cr-link" onClick={onClose}>← {d.back}</button>
       <div className="cr-offer-in">
-        <KitPreview kit={kitForOthers(design.kit)} assets={design.assets} canvas={canvasOf('reel')} texts={texts} seconds={SAMPLE_SECONDS} bg={backdropFor(design.id, design.kit)} play label={design.name} />
+        <KitPreview kit={kitForOthers(design.kit, design.assets)} assets={design.assets} canvas={canvasOf('reel')} texts={texts} seconds={SAMPLE_SECONDS} bg={backdropFor(design.id, design.kit)} play label={design.name} />
         <form className="cr-card" onSubmit={(e) => { e.preventDefault(); send('PUT') }}>
           <h1>{d.oTitle}: {design.name}</h1>
           <p className="cr-muted">{d.oLead}</p>

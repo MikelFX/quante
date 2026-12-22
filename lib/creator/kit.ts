@@ -1,16 +1,22 @@
-// Content Creator — the design kit: the font, text style, logo (still and moving) and own graphics a
-// design carries, and the one layout that turns them into layers on a finished picture. Pure and used
-// twice: the browser draws the layers as DOM (KitPreview.tsx), the server draws the same layers as
-// transparent PNGs and burns them in with ffmpeg (composite.ts). With a kit the render model is asked
-// for a picture WITHOUT words; the words are ours, so they can never be misspelled.
+// Content Creator — the design kit: a design is a stack of layers (texts, shapes, pictures, a frame)
+// the owner places freely on the picture, each with its own look, time and movement, plus the brand's
+// colours and the look of the picture itself. This file is the model: what a kit may hold and how one
+// from the browser or the database is cleaned. kit-text.ts breaks the words into lines, kit-layout.ts
+// turns a kit into drawn layers, kit-motion.ts moves them — the browser's preview (KitPreview.tsx) and
+// the finished file (composite.ts) use the same ones. With a kit the render model is asked for a
+// picture WITHOUT words; the words are ours, so they can never be misspelled.
 // Tested in __tests__/creator-kit.test.mjs.
 import { FONT_LIBRARY, type FontMetrics } from './font-metrics.ts'
-import { BADGES, BUTTONS, FRAMES, FRAME_INSET, badgeSvg, buttonSvg, frameSvg, plateSvg, type BadgeKind, type ButtonKind, type FrameKind } from './kit-svg.ts'
+import { FRAMES, PLATES, SHAPES, type FrameKind, type PlateKind, type ShapeKind } from './kit-svg.ts'
+import { extent, parsePath, pathOf } from './outline.ts'
+import { STOCK } from './stock.ts'
+import { ENTERS, EXITS, LOOPS, type EnterKind, type ExitKind, type LoopKind } from './kit-motion.ts'
 
 // ─── Assets ──────────────────────────────────────────────────────────────────────────────────────
-export const ASSET_SLOTS = ['logo', 'logoMotion', 'font', 'character', 'frame', 'headline', 'badge', 'button', 'end'] as const
+/** 'photo' = the owner's own picture, 'module' = an element of their own: layers saved together. */
+export const ASSET_SLOTS = ['logo', 'logoMotion', 'font', 'character', 'frame', 'headline', 'badge', 'button', 'end', 'photo', 'module'] as const
 export type AssetSlot = (typeof ASSET_SLOTS)[number]
-/** The parts of the interface a merchant can have drawn ("the whole look" = all of them at once). */
+/** The parts a customer can have drawn ("the whole look" = all of them at once). */
 export const GRAPHIC_SLOTS = ['character', 'frame', 'headline', 'badge', 'button', 'end'] as const
 export type GraphicSlot = (typeof GRAPHIC_SLOTS)[number]
 export const isGraphicSlot = (v: unknown): v is GraphicSlot => GRAPHIC_SLOTS.includes(v as GraphicSlot)
@@ -30,115 +36,164 @@ export interface KitAsset {
 export type KitAssets = Record<string, KitAsset>
 
 // ─── The kit ─────────────────────────────────────────────────────────────────────────────────────
-export const TEXT_LOOKS = ['plain', 'shadow', 'outline', 'box', 'lines', 'torn', 'ribbon', 'brush', 'own'] as const
-export type TextLook = (typeof TEXT_LOOKS)[number]
-export const TEXT_MOTIONS = ['none', 'fade', 'rise', 'pop', 'words'] as const
-export type TextMotion = (typeof TEXT_MOTIONS)[number]
-export const TEXT_SIZES = ['S', 'M', 'L'] as const
-export const TEXT_PLACES = ['top', 'middle', 'bottom'] as const
-export const LOGO_PLACES = ['tl', 'tc', 'tr', 'bl', 'bc', 'br'] as const
-export type LogoPlace = (typeof LOGO_PLACES)[number]
-export const LOGO_WHEN = ['always', 'start', 'end'] as const
-/** A plate under the logo, for a dark logo on dark pictures and the other way round. */
-export const LOGO_BACKS = ['none', 'light', 'dark'] as const
-const BACK_COLOR = { none: '', light: '#ffffff', dark: '#0d0c0b' } as const
+/** Words written for each piece; every other text is the design's own and always the same. */
+export const TEXT_ROLES = ['headline', 'sub', 'badge', 'cta'] as const
+export type TextRole = (typeof TEXT_ROLES)[number]
+export const TEXT_MAX: Record<TextRole, number> = { headline: 70, sub: 90, badge: 24, cta: 32 }
 
+export const LAYER_KINDS = ['text', 'shape', 'art', 'image', 'frame'] as const
+export type LayerKind = (typeof LAYER_KINDS)[number]
+export const LAYER_MAX = 30
+export const OWN_TEXT_MAX = 120
+
+/** A hex colour, or "@0" … "@7" = that colour of the design, so one change recolours everything. */
+export type Color = string
+/** "@0" = the brand's font for titles, "@1" = the one for everything else; or a font of its own. */
+export const BRAND_FONT = /^@[01]$/
+/** Where a layer sits: its middle in % of the width and height, its size in % of the WIDTH, turned by r°. */
+export interface Box { x: number; y: number; w: number; h: number; r: number }
+/** From `s` seconds after the start (or before the end) to `e` seconds after the start (or before the
+ *  end), so a design fits a clip of any length. b 'end' with e 0 = until the end. */
+export interface Span { a: 'start' | 'end'; s: number; b: 'start' | 'end'; e: number }
+export interface Anim { in: EnterKind; inD: number; out: ExitKind; outD: number; loop: LoopKind; amp: number; every: number }
+/** One colour, or a gradient to `b`; oa / ob = opacity in %. angle 0 = to the right, 90 = down. */
+export interface Paint { a: Color; b: Color | null; oa: number; ob: number; angle: number }
+export interface Line { w: number; c: Color }
+/** 'glow' = light from behind, 'block' = the thing has a depth (3D). */
+export const SHADOWS = ['none', 'soft', 'hard', 'glow', 'block'] as const
+export interface Shadow { kind: (typeof SHADOWS)[number]; c: Color; size: number }
+export const SHOW_ON = ['both', 'video', 'photo'] as const
+export const ACCENTS = ['none', 'first', 'last', 'longest'] as const
+export const TINTS = ['none', 'white', 'black'] as const
+export const MASKS = ['none', 'round', 'circle'] as const
+
+interface Base {
+  id: string
+  name: string
+  /** Layers with the same word here move and grow together ('' = by itself). */
+  group: string
+  hide: boolean
+  lock: boolean
+  on: (typeof SHOW_ON)[number]
+  opacity: number
+  /** Its place on 9:16; `post` = its own place on 4:5, or null = worked out from the tall one. */
+  tall: Box
+  post: Box | null
+  /** Shown exactly while these words are (and only when a piece has them); null = `time` decides. */
+  follow: TextRole | null
+  time: Span
+  anim: Anim
+}
+export interface TextLayer extends Base {
+  kind: 'text'
+  role: TextRole | 'own'
+  /** The words of an own text. */
+  text: string
+  /** "@0" / "@1" = the brand's fonts, a library font id or the id of the owner's uploaded font. */
+  font: string
+  /** Height of a capital letter in px of a 1080 px wide picture; long words get smaller to fit the box. */
+  cap: number
+  rows: number
+  align: 'left' | 'center' | 'right'
+  valign: 'top' | 'middle' | 'bottom'
+  upper: boolean
+  spacing: number
+  line: number
+  fill: Paint
+  /** Only the outline is drawn. */
+  hollow: boolean
+  outline: Line
+  shadow: Shadow
+  accent: { mode: (typeof ACCENTS)[number]; c: Color }
+  curve: number
+  plate: { kind: PlateKind; fill: Paint; pad: number; radius: number; line: Line; asset: string | null }
+  /** Sits right under what another text layer really shows (however many lines that is). */
+  under: string | null
+}
+export interface ShapeLayer extends Base { kind: 'shape'; shape: ShapeKind; fill: Paint; line: Line; radius: number; detail: number; shadow: Shadow }
+/** One line or area of a drawing: `d` = an SVG path in the drawing's own units, fill null = only its line. */
+export interface ArtPath { d: string; fill: Paint | null; line: Line; round: boolean }
+/** A drawing of one's own (by hand or written by the AI): `vw` × `vh` units stretched into the box. */
+export interface ArtLayer extends Base { kind: 'art'; paths: ArtPath[]; vw: number; vh: number; flip: boolean; shadow: Shadow }
+export interface ImageLayer extends Base {
+  kind: 'image'
+  asset: string | null
+  /** A logo's moving version, shown in videos. */
+  moving: string | null
+  /** The place of the brand's logo: with no picture of its own it shows the brand kit's. */
+  logo: boolean
+  /** Not laid over the picture: the render model puts the character into the scene itself. */
+  scene: boolean
+  cover: boolean
+  mask: (typeof MASKS)[number]
+  radius: number
+  flip: boolean
+  tint: (typeof TINTS)[number]
+  outline: Line
+  shadow: Shadow
+}
+/** Runs around the whole picture; `thick` in % of its usual size. */
+export interface FrameLayer extends Base { kind: 'frame'; frame: FrameKind; color: Color; thick: number; asset: string | null }
+export type Layer = TextLayer | ShapeLayer | ArtLayer | ImageLayer | FrameLayer
+
+/** How the picture under the layers is graded; all 0 = as it was made. */
+export interface Look { light: number; contrast: number; color: number; warm: number; vignette: number }
+
+/** The brand kit: colours, two fonts and the logo in one place, and the layers built from them. */
 export interface DesignKit {
-  text: {
-    /** A library font id or the id of the owner's uploaded font. */
-    heading: string
-    body: string
-    upper: boolean
-    look: TextLook
-    color: string
-    back: string
-    size: (typeof TEXT_SIZES)[number]
-    place: (typeof TEXT_PLACES)[number]
-    align: 'left' | 'center'
-    motion: TextMotion
-    asset: string | null
-  }
-  logo: { still: string | null; motion: string | null; show: 'still' | 'motion'; place: LogoPlace; size: number; when: (typeof LOGO_WHEN)[number]; back: (typeof LOGO_BACKS)[number] }
-  character: { asset: string | null; mode: 'scene' | 'sticker'; side: 'left' | 'right'; size: number }
-  frame: { kind: FrameKind; color: string; asset: string | null }
-  badge: { kind: BadgeKind; color: string; asset: string | null }
-  button: { kind: ButtonKind; color: string; asset: string | null }
-  end: { kind: 'none' | 'color' | 'own'; color: string; asset: string | null }
+  v: 2
+  colors: string[]
+  /** For titles, for everything else. */
+  fonts: [string, string]
+  /** The brand's logo and its moving version. */
+  logo: string | null
+  moving: string | null
+  look: Look
+  /** What the layers lie on while one draws, and in a picture taken straight from the editor. A piece
+   *  made by the AI has its own picture there instead. */
+  back: Back
+  layers: Layer[]
 }
+export const BACKS = ['sample', 'photo', 'color', 'none'] as const
+/** 'sample' = our own demo shot, 'none' = see-through. */
+export interface Back { kind: (typeof BACKS)[number]; asset: string | null; color: Color }
 
+// ─── Making layers ───────────────────────────────────────────────────────────────────────────────
+export const NO_BACK: Back = { kind: 'sample', asset: null, color: '@0' }
+export const NO_LOOK: Look = { light: 0, contrast: 0, color: 0, warm: 0, vignette: 0 }
+export const solid = (a: Color, oa = 100): Paint => ({ a, b: null, oa, ob: 100, angle: 90 })
+export const fade = (a: Color, b: Color, angle = 90, oa = 100, ob = 100): Paint => ({ a, b, oa, ob, angle })
+export const box = (x: number, y: number, w: number, h: number, r = 0): Box => ({ x, y, w, h, r })
+export const FULL: Box = { x: 50, y: 50, w: 100, h: 178, r: 0 }
+export const ALWAYS: Span = { a: 'start', s: 0, b: 'end', e: 0 }
+export const STILL: Anim = { in: 'none', inD: 0.4, out: 'none', outD: 0.25, loop: 'none', amp: 40, every: 3 }
+const NO_LINE: Line = { w: 0, c: '#0d0c0b' }
+const NO_SHADOW: Shadow = { kind: 'none', c: '#000000', size: 40 }
+
+const BASE: Base = { id: '', name: '', group: '', hide: false, lock: false, on: 'both', opacity: 100, tall: box(50, 50, 40, 20), post: null, follow: null, time: ALWAYS, anim: STILL }
+export const TEXT: TextLayer = {
+  ...BASE, kind: 'text', role: 'own', text: '', font: 'archivo', cap: 60, rows: 4, align: 'left', valign: 'top', upper: false, spacing: 0, line: 100, fill: solid('#ffffff'), hollow: false,
+  outline: NO_LINE, shadow: NO_SHADOW, accent: { mode: 'none', c: '@1' }, curve: 0, plate: { kind: 'none', fill: solid('#0d0c0b'), pad: 100, radius: 10, line: NO_LINE, asset: null }, under: null,
+}
+export const SHAPE: ShapeLayer = { ...BASE, kind: 'shape', shape: 'rect', fill: solid('@1'), line: NO_LINE, radius: 0, detail: 50, shadow: NO_SHADOW }
+export const ART: ArtLayer = { ...BASE, kind: 'art', paths: [], vw: 100, vh: 100, flip: false, shadow: NO_SHADOW }
+export const IMAGE: ImageLayer = { ...BASE, kind: 'image', asset: null, moving: null, logo: false, scene: false, cover: false, mask: 'none', radius: 12, flip: false, tint: 'none', outline: NO_LINE, shadow: NO_SHADOW }
+export const FRAME: FrameLayer = { ...BASE, kind: 'frame', tall: FULL, frame: 'line', color: '#ffffff', thick: 100, asset: null }
+
+/** What a design starts with when nothing has been chosen. */
 export const DEFAULT_KIT: DesignKit = {
-  text: { heading: 'archivo', body: 'inter', upper: false, look: 'shadow', color: '#ffffff', back: '#0d0c0b', size: 'M', place: 'top', align: 'left', motion: 'rise', asset: null },
-  logo: { still: null, motion: null, show: 'still', place: 'br', size: 22, when: 'always', back: 'none' },
-  character: { asset: null, mode: 'sticker', side: 'right', size: 38 },
-  frame: { kind: 'none', color: '#ffffff', asset: null },
-  badge: { kind: 'circle', color: '#e0317f', asset: null },
-  button: { kind: 'pill', color: '#ff5e24', asset: null },
-  end: { kind: 'none', color: '#faf6ee', asset: null },
+  v: 2, colors: ['#1d1b18', '#ff5e24', '#faf6ee'], fonts: ['archivo', 'inter'], logo: null, moving: null, look: NO_LOOK, back: NO_BACK,
+  layers: [
+    { ...TEXT, id: 'title', font: '@0', role: 'headline', follow: 'headline', tall: box(47.5, 27, 82, 34), cap: 70, shadow: { kind: 'soft', c: '#000000', size: 45 }, anim: { ...STILL, in: 'rise', out: 'fade' } },
+    { ...TEXT, id: 'sub', role: 'sub', follow: 'sub', font: '@1', tall: box(47.5, 50, 82, 12), cap: 31, under: 'title', shadow: { kind: 'soft', c: '#000000', size: 45 }, anim: { ...STILL, in: 'fade', out: 'fade' } },
+    { ...TEXT, id: 'cta', role: 'cta', follow: 'cta', font: '@1', rows: 1, tall: box(47.5, 74, 82, 12), cap: 34, valign: 'bottom', plate: { ...TEXT.plate, kind: 'pill', fill: solid('@1') }, anim: { ...STILL, in: 'pop', out: 'fade' } },
+  ],
 }
 
-const obj = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {})
-const pick = <T extends string>(v: unknown, list: readonly T[], def: T): T => (list.includes(v as T) ? (v as T) : def)
-const hex = (v: unknown, def: string) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v.trim()) ? v.trim().toLowerCase() : def)
-const range = (v: unknown, lo: number, hi: number, def: number) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n > 0 ? Math.min(hi, Math.max(lo, n)) : def }
-
-export const libraryFont = (id: string) => FONT_LIBRARY.find((f) => f.id === id)
-
-/**
- * Cleans a kit from the browser or the database. An asset is kept only when it is in `assets` (the
- * caller loads those from the owner's own rows) and made for that slot, so a kit can never point at
- * somebody else's file. "own" without its graphic falls back to the built-in look.
- */
-export function normalizeKit(raw: unknown, assets: KitAssets): DesignKit {
-  const r = obj(raw)
-  const d = DEFAULT_KIT
-  const t = obj(r.text); const l = obj(r.logo); const c = obj(r.character); const f = obj(r.frame); const b = obj(r.badge); const u = obj(r.button); const e = obj(r.end)
-  const own = (v: unknown, slot: AssetSlot) => (typeof v === 'string' && assets[v]?.slot === slot ? v : null)
-  const font = (v: unknown, def: string) => (typeof v === 'string' && (libraryFont(v) || (assets[v]?.slot === 'font' && assets[v].font)) ? v : def)
-  const kindOf = <T extends string>(v: unknown, list: readonly T[], def: T, asset: string | null) => { const k = pick(v, list, def); return k === 'own' && !asset ? def : k }
-  const textAsset = own(t.asset, 'headline')
-  const frameAsset = own(f.asset, 'frame')
-  const badgeAsset = own(b.asset, 'badge')
-  const buttonAsset = own(u.asset, 'button')
-  const endAsset = own(e.asset, 'end')
-  const still = own(l.still, 'logo')
-  const motion = own(l.motion, 'logoMotion')
-  return {
-    text: {
-      heading: font(t.heading, d.text.heading), body: font(t.body, d.text.body), upper: t.upper === true,
-      look: kindOf(t.look, TEXT_LOOKS, d.text.look, textAsset), color: hex(t.color, d.text.color), back: hex(t.back, d.text.back),
-      size: pick(t.size, TEXT_SIZES, d.text.size), place: pick(t.place, TEXT_PLACES, d.text.place), align: pick(t.align, ['left', 'center'] as const, d.text.align),
-      motion: pick(t.motion, TEXT_MOTIONS, d.text.motion), asset: textAsset,
-    },
-    logo: {
-      still, motion, show: l.show === 'motion' && motion ? 'motion' : 'still', place: pick(l.place, LOGO_PLACES, d.logo.place),
-      size: range(l.size, 8, 45, d.logo.size), when: pick(l.when, LOGO_WHEN, d.logo.when), back: pick(l.back, LOGO_BACKS, 'none'),
-    },
-    character: { asset: own(c.asset, 'character'), mode: pick(c.mode, ['scene', 'sticker'] as const, d.character.mode), side: pick(c.side, ['left', 'right'] as const, d.character.side), size: range(c.size, 18, 60, d.character.size) },
-    frame: { kind: kindOf(f.kind, FRAMES, 'none', frameAsset), color: hex(f.color, d.frame.color), asset: frameAsset },
-    badge: { kind: kindOf(b.kind, BADGES, d.badge.kind, badgeAsset), color: hex(b.color, d.badge.color), asset: badgeAsset },
-    button: { kind: kindOf(u.kind, BUTTONS, d.button.kind, buttonAsset), color: hex(u.color, d.button.color), asset: buttonAsset },
-    end: { kind: kindOf(e.kind, ['none', 'color', 'own'] as const, 'none', endAsset), color: hex(e.color, d.end.color), asset: endAsset },
-  }
+// ─── Colours ─────────────────────────────────────────────────────────────────────────────────────
+export function colorOf(kit: Pick<DesignKit, 'colors'>, c: Color): string {
+  return c[0] === '@' ? kit.colors[Number(c[1])] ?? '#0d0c0b' : c
 }
-
-/** Every asset a kit really uses. */
-export function kitAssetIds(k: DesignKit): string[] {
-  const ids = [
-    libraryFont(k.text.heading) ? null : k.text.heading, libraryFont(k.text.body) ? null : k.text.body, k.text.asset, k.logo.still, k.logo.motion,
-    k.character.asset, k.frame.asset, k.badge.asset, k.button.asset, k.end.asset,
-  ]
-  return [...new Set(ids.filter((x): x is string => !!x))]
-}
-
-/** The kit as somebody else gets it: never the author's logo, uploaded font or anything of theirs. */
-export function kitForOthers(k: DesignKit): DesignKit {
-  return {
-    ...k,
-    text: { ...k.text, heading: libraryFont(k.text.heading) ? k.text.heading : DEFAULT_KIT.text.heading, body: libraryFont(k.text.body) ? k.text.body : DEFAULT_KIT.text.body },
-    logo: { ...k.logo, still: null, motion: null, show: 'still' },
-  }
-}
-
 export function lum(color: string): number {
   const c = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
   return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
@@ -147,494 +202,182 @@ export const contrast = (a: string, b: string) => { const x = lum(a); const y = 
 /** Ink or white on this colour: white as soon as it reads well (big, bold words), otherwise ink. */
 export const inkOn = (color: string) => (contrast(color, '#ffffff') >= 3.4 || contrast(color, '#ffffff') >= contrast(color, '#0d0c0b') ? '#ffffff' : '#0d0c0b')
 
-// ─── Words on the picture ────────────────────────────────────────────────────────────────────────
-export const TEXT_ROLES = ['headline', 'sub', 'badge', 'cta'] as const
-export type TextRole = (typeof TEXT_ROLES)[number]
-export interface OverlayText { role: TextRole; text: string; start: number; end: number; slide: number }
-
-export const TEXT_MAX: Record<TextRole, number> = { headline: 70, sub: 90, badge: 24, cta: 32 }
-const ENTER = 0.35
-const LEAVE = 0.22
-export const END_SECONDS = 2.2
-const MIN_SHOW = 1.2
-
-/** One line, no emoji or symbols a font would not have, cut at a word. */
-export function cleanOverlay(v: unknown, max: number): string {
-  if (typeof v !== 'string') return ''
-  const t = v.replace(/\p{Extended_Pictographic}|\uFE0F|\u200D|[\u{E0000}-\u{E007F}]/gu, '').replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').replace(/\s+/g, ' ').trim()
-  if (t.length <= max) return t
-  const cut = t.slice(0, max + 1)
-  return (cut.lastIndexOf(' ') > max * 0.5 ? cut.slice(0, cut.lastIndexOf(' ')) : t.slice(0, max)).replace(/[\s,;:–-]+$/, '')
+/** Runs `f` over every colour a kit uses. */
+export function mapColors(kit: DesignKit, f: (c: Color) => Color): DesignKit {
+  const walk = <T>(v: T, key = ''): T => {
+    if (typeof v === 'string') return (['a', 'b', 'c', 'color'].includes(key) && /^(#[0-9a-f]{6}|@[0-7])$/i.test(v) ? f(v) : v) as T
+    if (Array.isArray(v)) return v.map((x) => walk(x)) as T
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x, k)])) as T
+    return v
+  }
+  return { ...kit, back: { ...kit.back, color: f(kit.back.color) }, layers: walk(kit.layers) }
+}
+/** Takes one colour out of the design: whatever used it keeps the colour it had. */
+export function dropColor(kit: DesignKit, i: number): DesignKit {
+  const gone = kit.colors[i]
+  const out = mapColors(kit, (c) => (c === `@${i}` ? gone : c[0] === '@' && Number(c[1]) > i ? `@${Number(c[1]) - 1}` : c))
+  return { ...out, colors: kit.colors.filter((_, j) => j !== i) }
 }
 
-/**
- * Cleans the words and their times: known roles, one badge and one call to action, headlines one after
- * another (never two at once in the same place), everything inside the clip and long enough to read.
- */
-export function planTexts(raw: unknown, o: { seconds: number; slides: number; endCard: boolean }): OverlayText[] {
-  const S = o.seconds
-  const last = o.endCard ? Math.max(MIN_SHOW, S - END_SECONDS) : S
-  const seen = new Set<string>()
-  const items = (Array.isArray(raw) ? raw : []).slice(0, 16).map((x) => {
+// ─── Cleaning ────────────────────────────────────────────────────────────────────────────────────
+type Raw = Record<string, unknown>
+const obj = (v: unknown): Raw => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Raw) : {})
+const pick = <T extends string>(v: unknown, list: readonly T[], def: T): T => (list.includes(v as T) ? (v as T) : def)
+const num = (v: unknown, lo: number, hi: number, def: number) => { const n = typeof v === 'number' ? v : NaN; return Number.isFinite(n) ? Math.round(Math.min(hi, Math.max(lo, n)) * 100) / 100 : def }
+const hue = (v: unknown, def: Color): Color => (typeof v === 'string' && /^(#[0-9a-f]{6}|@[0-7])$/i.test(v.trim()) ? v.trim().toLowerCase() : def)
+const line1 = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '')
+
+export const libraryFont = (id: string) => FONT_LIBRARY.find((f) => f.id === id)
+
+const paint = (v: unknown, d: Paint): Paint => { const r = obj(v); return { a: hue(r.a, d.a), b: r.b === null || r.b === undefined ? null : hue(r.b, d.a), oa: num(r.oa, 0, 100, d.oa), ob: num(r.ob, 0, 100, d.ob), angle: num(r.angle, 0, 360, d.angle) } }
+const lineOf = (v: unknown, d: Line): Line => { const r = obj(v); return { w: num(r.w, 0, 100, d.w), c: hue(r.c, d.c) } }
+const shadowOf = (v: unknown): Shadow => { const r = obj(v); return { kind: pick(r.kind, SHADOWS, 'none'), c: hue(r.c, '#000000'), size: num(r.size, 1, 100, 40) } }
+const boxOf = (v: unknown, d: Box): Box => { const r = obj(v); return { x: num(r.x, -60, 160, d.x), y: num(r.y, -60, 160, d.y), w: num(r.w, 1, 220, d.w), h: num(r.h, 0.4, 300, d.h), r: num(r.r, -180, 180, d.r) } }
+const spanOf = (v: unknown): Span => { const r = obj(v); return { a: pick(r.a, ['start', 'end'] as const, 'start'), s: num(r.s, 0, 60, 0), b: pick(r.b, ['start', 'end'] as const, 'end'), e: num(r.e, 0, 60, 0) } }
+const animOf = (v: unknown): Anim => {
+  const r = obj(v)
+  return { in: pick(r.in, ENTERS, 'none'), inD: num(r.inD, 0.1, 2, 0.4), out: pick(r.out, EXITS, 'none'), outD: num(r.outD, 0.1, 2, 0.25), loop: pick(r.loop, LOOPS, 'none'), amp: num(r.amp, 5, 100, 40), every: num(r.every, 0.6, 20, 3) }
+}
+
+export const ART_PATHS = 60
+export const ART_POINTS = 1600
+/** The paths of a drawing, read and written anew: only numbers can come through. */
+function pathsOf(v: unknown): ArtPath[] {
+  let points = 0
+  return (Array.isArray(v) ? v : []).slice(0, ART_PATHS).flatMap((x): ArtPath[] => {
     const r = obj(x)
-    const role = pick(r.role, TEXT_ROLES, 'headline')
-    const num = (v: unknown, def: number) => { const n = Number(v); return Number.isFinite(n) ? n : def }
-    return { role, text: cleanOverlay(r.text, TEXT_MAX[role]), start: num(r.start, 0), end: num(r.end, S), slide: Math.min(o.slides, Math.max(1, Math.round(num(r.slide, 1)))) }
-  }).filter((t) => {
-    const k = `${t.slide}|${t.text.toLowerCase()}`
-    if (!t.text || seen.has(k)) return false
-    seen.add(k)
-    return true
+    if (typeof r.d !== 'string') return []
+    const c = parsePath(r.d.slice(0, 20_000), ART_POINTS - points)
+    points += c.reduce((n, q) => n + q.n.length, 0)
+    const d = c.map((q) => pathOf(q.n, q.z)).join('')
+    const line = lineOf(r.line, NO_LINE)
+    const fill = r.fill ? paint(r.fill, solid('#0d0c0b')) : null
+    return d && (fill || line.w > 0) ? [{ d, fill, line, round: r.round !== false }] : []
   })
-  if (!(S > 0)) {
-    // Photos: one of each role per slide.
-    const taken = new Set<string>()
-    return items.filter((t) => { const k = `${t.slide}|${t.role}`; if (taken.has(k)) return false; taken.add(k); return true }).map((t) => ({ ...t, start: 0, end: 0 }))
-  }
-  const out: OverlayText[] = []
-  for (const role of TEXT_ROLES) {
-    const max = role === 'headline' ? 4 : role === 'sub' ? 3 : 1
-    const list = items.filter((t) => t.role === role).slice(0, max).sort((a, b) => a.start - b.start)
-    const lim = role === 'cta' && o.endCard ? S : last
-    let from = 0
-    list.forEach((t, i) => {
-      // Leave room for the ones still to come.
-      const room = lim - (list.length - 1 - i) * MIN_SHOW
-      const start = Math.min(Math.max(from, t.start), Math.max(from, room - MIN_SHOW))
-      const next = list[i + 1]
-      const want = next && next.start > start + MIN_SHOW ? Math.min(t.end, next.start) : t.end
-      const end = Math.min(room, Math.max(start + MIN_SHOW, want))
-      out.push({ ...t, slide: 1, start: r2(start), end: r2(end) })
-      from = end
-    })
-  }
-  return out
 }
-const r2 = (n: number) => Math.round(n * 100) / 100
-
-// ─── Measuring and breaking lines ────────────────────────────────────────────────────────────────
-export function widthOf(text: string, m: FontMetrics, size: number): number {
-  let w = 0
-  for (const ch of text) {
-    let c = ch.codePointAt(0) as number
-    if (c === 0xa0) c = 0x20
-    if (c < 0x20 || c > 0x7e) c = ch.normalize('NFD').codePointAt(0) as number
-    w += c >= 0x20 && c <= 0x7e ? m.adv[c - 0x20] : m.adv[0x6e - 0x20] * 1.15
-  }
-  return (w / m.upm) * size
+/** A drawing cut to what is really drawn, its box shaped like it (its width and place stay). */
+export function trimArt(l: ArtLayer): ArtLayer {
+  const lists = l.paths.map((p) => parsePath(p.d, ART_POINTS))
+  const e = extent(lists.flat().map((c) => ({ nodes: c.n, closed: c.z })))
+  if (!e) return l
+  const m = Math.max(0, ...l.paths.map((p) => p.line.w)) / 2
+  const [w, h] = [Math.max(1, e.w + 2 * m), Math.max(1, e.h + 2 * m)]
+  return { ...l, vw: Math.round(w * 10) / 10, vh: Math.round(h * 10) / 10, paths: l.paths.map((p, i) => ({ ...p, d: lists[i].map((c) => pathOf(c.n, c.z, (x, y) => [x - e.x + m, y - e.y + m])).join('') })), tall: { ...l.tall, h: Math.round(((l.tall.w * h) / w) * 100) / 100 }, post: l.post && { ...l.post, h: Math.round(((l.post.w * h) / w) * 100) / 100 } }
 }
-
-/** Words that may stand on one line; a one-letter word (a, v, s, k …) stays with the next one. */
-function wordsOf(text: string): string[] {
-  const out: string[] = []
-  for (const w of text.split(' ').filter(Boolean)) {
-    const prev = out[out.length - 1]
-    if (prev && /(^|\u00a0)\p{L}$/u.test(prev)) out[out.length - 1] = `${prev}\u00a0${w}`
-    else out.push(w)
-  }
-  return out
-}
-
-function greedy(words: string[], m: FontMetrics, size: number, maxW: number): string[] {
-  const lines: string[] = []
-  for (const w of words) {
-    const cur = lines[lines.length - 1]
-    if (cur !== undefined && widthOf(`${cur} ${w}`, m, size) <= maxW) lines[lines.length - 1] = `${cur} ${w}`
-    else lines.push(w)
-  }
-  return lines
-}
-
-/** As few lines as fit, then evened out: the narrowest width that still needs no more lines. */
-export function breakLines(text: string, m: FontMetrics, size: number, maxW: number): string[] {
-  const words = wordsOf(text)
-  const best = greedy(words, m, size, maxW)
-  let lo = maxW * 0.35
-  let hi = maxW
-  for (let i = 0; i < 12; i++) {
-    const mid = (lo + hi) / 2
-    const g = greedy(words, m, size, mid)
-    if (g.length <= best.length && g.every((l) => widthOf(l, m, size) <= maxW)) hi = mid
-    else lo = mid
-  }
-  return greedy(words, m, size, hi)
-}
-
-interface Fitted { lines: string[]; size: number; cap: number; pitch: number; w: number; h: number }
-
-/** The biggest text not above `cap` (px of a capital letter) that fits the box. */
-function fit(text: string, m: FontMetrics, cap: number, maxW: number, maxLines: number, maxH: number, upper: boolean): Fitted {
-  let c = cap
-  for (;;) {
-    const size = (c * m.upm) / m.cap
-    const lines = breakLines(text, m, size, maxW)
-    const pitch = upper ? c * 1.46 : Math.max(c * 1.62, size * 1.04)
-    const w = Math.max(...lines.map((l) => widthOf(l, m, size)))
-    const h = c + (lines.length - 1) * pitch
-    if ((lines.length <= maxLines && w <= maxW && h <= maxH) || c <= 20) return { lines, size, cap: c, pitch, w, h }
-    c *= 0.95
-  }
-}
-
-// ─── Layers ──────────────────────────────────────────────────────────────────────────────────────
-export type KitNode =
-  | { t: 'svg'; svg: string; x: number; y: number; w: number; h: number }
-  /** `clip` = the window the picture is seen through (a frame is drawn as three strips of itself). */
-  | { t: 'img'; asset: string; x: number; y: number; w: number; h: number; clip?: { x: number; y: number; w: number; h: number }; cover?: boolean; motion?: boolean }
-  | { t: 'rect'; x: number; y: number; w: number; h: number; color: string; r: number }
-  | { t: 'text'; text: string; font: string; size: number; lh: number; color: string; x: number; y: number; w: number; align: 'left' | 'center'; stroke?: { w: number; color: string }; shadow?: string }
-
-export interface KitLayer {
-  id: string
-  /** Where the layer sits on the format's canvas (px); its nodes are relative to this corner. */
-  x: number; y: number; w: number; h: number
-  /** Seconds; end 0 = until the end (and always for photos). */
-  start: number; end: number
-  motion: TextMotion
-  nodes: KitNode[]
-  /** The words this layer shows, for the check of the finished piece. */
-  words?: string
-}
-
-export interface KitCanvas { width: number; height: number; safe: { top: number; bottom: number; side: number } }
-
-const PAD = 30
-
-/** The font of a reference: the library, the owner's upload, or the default. */
-export function fontOf(ref: string, assets: KitAssets): { id: string; m: FontMetrics } {
-  const lib = libraryFont(ref)
-  if (lib) return { id: lib.id, m: lib.m }
-  const own = assets[ref]
-  if (own?.slot === 'font' && own.font) return { id: ref, m: own.font }
-  const d = libraryFont(DEFAULT_KIT.text.heading) as (typeof FONT_LIBRARY)[number]
-  return { id: d.id, m: d.m }
-}
-
-type Box = { x: number; y: number; w: number; h: number }
-
-function textNodes(f: Fitted, o: { font: { id: string; m: FontMetrics }; color: string; align: 'left' | 'center'; x: number; y: number; w: number; stroke?: string; shadow?: boolean }): KitNode[] {
-  const { m, id } = o.font
-  const asc = (m.asc / m.upm) * f.size
-  const lh = (m.asc + m.desc) / m.upm
-  const nodes: KitNode[] = []
-  const line = (text: string, i: number, extra: Partial<Extract<KitNode, { t: 'text' }>>): KitNode => ({
-    t: 'text', text, font: id, size: r2(f.size), lh, color: o.color, x: r2(o.x), y: r2(o.y + f.cap + i * f.pitch - asc), w: r2(o.w), align: o.align, ...extra,
-  })
-  if (o.stroke) f.lines.forEach((l, i) => nodes.push(line(l, i, { color: o.stroke as string, stroke: { w: r2(f.cap * 0.2), color: o.stroke as string } })))
-  const shadow = o.shadow ? `0 ${r2(f.cap * 0.05)}px ${r2(f.cap * 0.3)}px rgba(0,0,0,.55)` : undefined
-  f.lines.forEach((l, i) => nodes.push(line(l, i, shadow ? { shadow } : {})))
-  return nodes
-}
-
-const layer = (id: string, b: Box, start: number, end: number, motion: TextMotion, nodes: KitNode[], words?: string): KitLayer => ({
-  id, x: r2(b.x), y: r2(b.y), w: r2(b.w), h: r2(b.h), start, end, motion, nodes, ...(words ? { words } : {}),
-})
 
 /**
- * The layers of one finished picture, bottom to top. `seconds` 0 = a photo (nothing moves and every
- * word of the slide shows). Words keep clear of the frame, the logo, the character and the strips the
- * platform's own buttons cover.
+ * Cleans a kit from the browser or the database: known kinds and values only, numbers inside their
+ * limits. A file is kept only when it is in `assets` (the caller loads those from the owner's own rows)
+ * and of a kind that belongs there, so a kit can never point at somebody else's file.
  */
-export function layoutKit(kit: DesignKit, assets: KitAssets, cv: KitCanvas, o: { texts: OverlayText[]; seconds: number; slide?: number }): KitLayer[] {
-  const W = cv.width
-  const H = cv.height
-  const video = o.seconds > 0
-  const S = o.seconds
-  const endCard = video && kit.end.kind !== 'none' && S >= END_SECONDS + 2
-  const tEnd = endCard ? r2(S - END_SECONDS) : 0
-  const until = (t: number) => (video && t < S - 0.05 ? t : 0)
-  const texts = o.texts.filter((t) => t.slide === (o.slide ?? 1) || video)
-  const out: KitLayer[] = []
-
-  const [fs, ft, fb] = FRAME_INSET[kit.frame.kind]
-  const side = Math.max(cv.safe.side * W, fs * W + 26)
-  const area = { x: side, y: Math.max(cv.safe.top * H, ft * W + 26), w: W - 2 * side, h: 0 }
-  area.h = H - Math.max(cv.safe.bottom * H, fb * W + 26) - area.y
-
-  // Frame: over the picture, under the words.
-  const drawn = kit.frame.kind === 'own' && kit.frame.asset ? assets[kit.frame.asset] : undefined
-  if (drawn) out.push(layer('frame', { x: 0, y: 0, w: W, h: H }, 0, 0, 'none', frameStrips(drawn, W, H)))
-  else if (kit.frame.kind !== 'none' && kit.frame.kind !== 'own') out.push(layer('frame', { x: 0, y: 0, w: W, h: H }, 0, 0, 'none', [{ t: 'svg', svg: frameSvg(kit.frame.kind, W, H, kit.frame.color), x: 0, y: 0, w: W, h: H }]))
-
-  // Logo.
-  const logoId = video && kit.logo.show === 'motion' && kit.logo.motion ? kit.logo.motion : kit.logo.still ?? (kit.logo.motion || null)
-  const logo = logoId ? assets[logoId] : undefined
-  let logoTop = 0
-  let logoBottom = 0
-  if (logo && logo.w > 0 && logo.h > 0) {
-    let lw = (kit.logo.size / 100) * W
-    let lh = (lw * logo.h) / logo.w
-    const maxH = H * 0.16
-    if (lh > maxH) { lw *= maxH / lh; lh = maxH }
-    const p = kit.logo.place
-    const pad = kit.logo.back === 'none' ? 0 : plateRoom(lw, lh)
-    const x = p[1] === 'l' ? area.x + pad : p[1] === 'r' ? area.x + area.w - lw - pad : (W - lw) / 2
-    const y = p[0] === 't' ? area.y + pad : area.y + area.h - lh - pad
-    const start = video && kit.logo.when === 'end' ? r2(Math.max(0, (endCard ? tEnd : S) - 2.5)) : 0
-    const end = video && kit.logo.when === 'start' ? r2(Math.min(2.5, S * 0.4)) : 0
-    if (p[0] === 't') logoTop = lh + 2 * pad + 34
-    else logoBottom = lh + 2 * pad + 34
-    if (pad) out.push(logoPlate('logoBack', kit, { x, y, w: lw, h: lh }, pad, start, end, kit.logo.when === 'always' ? 'none' : 'fade'))
-    out.push(layer('logo', { x, y, w: lw, h: lh }, start, end, kit.logo.when === 'always' ? 'none' : 'fade', [{ t: 'img', asset: logo.id, x: 0, y: 0, w: lw, h: lh, ...(logo.loop ? { motion: true } : {}) }]))
-  }
-
-  // Character as a sticker, standing at the bottom of the readable area.
-  let stick: Box | null = null
-  const ch = kit.character.asset && kit.character.mode === 'sticker' ? assets[kit.character.asset] : undefined
-  if (ch && ch.w > 0) {
-    let w = (kit.character.size / 100) * W
-    let h = (w * ch.h) / ch.w
-    const maxH = area.h * 0.55
-    if (h > maxH) { w *= maxH / h; h = maxH }
-    const sameSide = logoBottom > 0 && (kit.logo.place[1] === (kit.character.side === 'left' ? 'l' : 'r'))
-    stick = { x: kit.character.side === 'left' ? area.x : area.x + area.w - w, y: area.y + area.h - h - (sameSide ? logoBottom : 0), w, h }
-    out.push(layer('character', stick, video ? 0.15 : 0, 0, video ? 'pop' : 'none', [{ t: 'img', asset: ch.id, x: 0, y: 0, w, h }]))
-  }
-
-  const heading = fontOf(kit.text.heading, assets)
-  const body = fontOf(kit.text.body, assets)
-  const up = (s: string) => (kit.text.upper ? s.toLocaleUpperCase() : s)
-  const motion: TextMotion = video ? kit.text.motion : 'none'
-  const plated = ['box', 'lines', 'torn', 'ribbon', 'brush'].includes(kit.text.look)
-
-  // Badge: the top corner the logo leaves free.
-  let badgeH = 0
-  const badge = texts.find((t) => t.role === 'badge')
-  if (badge && kit.badge.kind !== 'none') {
-    const own = kit.badge.kind === 'own' && kit.badge.asset ? assets[kit.badge.asset] : undefined
-    const s = 0.215 * W
-    const w = s
-    const h = own ? Math.min(s * 1.2, (s * own.h) / own.w) : s
-    const x = kit.logo.place === 'tr' && logo ? area.x : area.x + area.w - w
-    const inner = own ? { w: w * 0.68, h: h * 0.46 } : kit.badge.kind === 'tag' ? { w: w * 0.66, h: h * 0.34 } : { w: w * 0.74, h: h * 0.44 }
-    const f = fit(up(badge.text), heading.m, 40, inner.w, 2, inner.h, kit.text.upper)
-    const color = own ? own.ink ?? kit.text.color : inkOn(kit.badge.color)
-    const tx = kit.badge.kind === 'tag' ? w * 0.27 : (w - inner.w) / 2
-    badgeH = h
-    out.push(layer('badge', { x, y: area.y, w, h }, video ? Math.min(badge.start, Math.max(0, S - 2)) : 0, video ? until(badge.end) : 0, video ? 'pop' : 'none', [
-      own ? { t: 'img', asset: own.id, x: 0, y: 0, w, h } : { t: 'svg', svg: badgeSvg(kit.badge.kind, s, kit.badge.color), x: 0, y: 0, w: s, h: s },
-      ...textNodes(f, { font: heading, color, align: 'center', x: tx, y: (h - f.h) / 2, w: inner.w }),
-    ], badge.text))
-  }
-
-  // Call to action: on the end card when there is one, otherwise a button in the readable area.
-  const cta = texts.find((t) => t.role === 'cta')
-  const button = (text: string, maxW: number, cap: number) => {
-    const own = kit.button.kind === 'own' && kit.button.asset ? assets[kit.button.asset] : undefined
-    const kind = kit.button.kind === 'own' ? 'none' : kit.button.kind
-    const f = fit(text, body.m, cap, maxW * 0.74, 1, 999, false)
-    let w = f.w * 1.05 + f.cap * 3.4
-    let h = f.cap * 3.1
-    if (own) { h = Math.max(h * 1.25, (f.w / 0.72) * (own.h / own.w)); w = (h * own.w) / own.h; if (w > maxW) { w = maxW; h = (w * own.h) / own.w } }
-    if (kind === 'line' || kind === 'none') w = f.w * 1.05 + f.cap * 0.4
-    const color = own ? own.ink ?? '#ffffff' : kind === 'line' ? kit.button.color : kind === 'none' ? (plated ? kit.text.back : kit.text.color) : inkOn(kit.button.color)
-    const nodes: KitNode[] = []
-    if (own) nodes.push({ t: 'img', asset: own.id, x: 0, y: 0, w, h })
-    else if (kind !== 'none') nodes.push({ t: 'svg', svg: buttonSvg(kind, w, h, kit.button.color), x: 0, y: 0, w, h })
-    const lift = kind === 'box' ? h * 0.045 : 0
-    nodes.push(...textNodes(f, { font: body, color, align: 'center', x: 0, y: (h - f.cap) / 2 - lift, w, shadow: !own && (kind === 'line' || kind === 'none') }))
-    return { w, h, nodes }
-  }
-  let ctaH = 0
-  if (cta && !endCard) {
-    // Beside the character when there is room, otherwise above it.
-    const narrow = stick ? area.w - stick.w - 28 : area.w
-    const beside = !stick || narrow >= area.w * 0.42
-    const maxW = beside ? narrow : area.w
-    const b = button(cta.text, maxW, 34)
-    const left = stick && beside && kit.character.side === 'left' ? stick.x + stick.w + 28 : area.x
-    const logoIn = logoBottom && !(kit.text.align === 'left' && kit.logo.place === 'br' && b.w + logoWidth(kit, logo, W) < area.w) ? logoBottom : 0
-    const x = kit.text.align === 'center' ? left + (maxW - b.w) / 2 : left
-    const y = (stick && !beside ? stick.y - 20 : area.y + area.h - logoIn) - b.h
-    ctaH = area.y + area.h - y + 30
-    out.push(layer('cta', { x, y, w: b.w, h: b.h }, video ? cta.start : 0, video ? until(cta.end) : 0, video ? (motion === 'words' ? 'rise' : motion) : 'none', b.nodes, cta.text))
-  }
-
-  // Headlines with the line under them.
-  const heads = texts.filter((t) => t.role === 'headline')
-  const subs = texts.filter((t) => t.role === 'sub')
-  const blocks = heads.map((h) => ({ h: h as OverlayText | null, s: subs.find((s) => !video || (s.start < h.end - 0.3 && s.end > h.start + 0.3)) ?? null }))
-  for (const s of subs) if (!blocks.some((b) => b.s === s)) blocks.push({ h: null, s })
-
-  const place = kit.text.place
-  const topUsed = Math.max(logoTop, badgeH ? badgeH + 30 : 0)
-  const bottomBase = Math.max(ctaH, logoBottom)
-  let col = { x: area.x, w: area.w }
-  let bottomUsed = bottomBase
-  if (stick && place === 'bottom') {
-    const free = area.w - stick.w - 28
-    if (free >= area.w * 0.5) col = { x: kit.character.side === 'left' ? stick.x + stick.w + 28 : area.x, w: free }
-    else bottomUsed = Math.max(bottomBase, area.y + area.h - stick.y + 24)
-  }
-  const room = { y: area.y + topUsed, h: Math.max(200, area.h - topUsed - bottomUsed) }
-  const capOf = { S: 50, M: 68, L: 90 }[kit.text.size]
-  const own = kit.text.look === 'own' && kit.text.asset ? assets[kit.text.asset] : undefined
-
-  blocks.forEach((b, i) => {
-    const maxLines = H / W > 1.5 ? 4 : 3
-    const pad = own ? { x: 0, y: 0 } : kit.text.look === 'torn' || kit.text.look === 'brush' ? { x: 0.75, y: 0.95 } : kit.text.look === 'ribbon' ? { x: 1.35, y: 0.62 } : plated ? { x: 0.55, y: 0.55 } : { x: 0, y: 0 }
-    const text = b.h ? up(b.h.text) : ''
-    let f: Fitted | null = null
-    let plate: { w: number; h: number } | null = null
-    if (b.h) {
-      if (own) {
-        // The words sit in the middle of the drawn plate, which keeps its proportions.
-        const pw = col.w
-        const ph = Math.min((pw * own.h) / own.w, room.h * 0.6)
-        const w2 = (ph * own.w) / own.h
-        f = fit(text, heading.m, capOf, w2 * 0.7, 3, ph * 0.5, kit.text.upper)
-        const k = Math.min(1, Math.max(f.w / (w2 * 0.7), f.h / (ph * 0.5), 0.55))
-        plate = { w: w2 * k, h: ph * k }
-      } else {
-        f = fit(text, heading.m, capOf, col.w - capOf * pad.x * 2, maxLines, room.h * 0.6, kit.text.upper)
-        if (plated) plate = { w: f.w * 1.03 + f.cap * pad.x * 2, h: f.h + f.cap * pad.y * 2 }
+export function normalizeKit(raw: unknown, assets: KitAssets, colors?: string[]): DesignKit {
+  const r = obj(raw)
+  if (r.v !== 2 || !Array.isArray(r.layers)) return { ...DEFAULT_KIT, ...(colors?.length ? { colors } : {}) }
+  const files: KitAssets = { ...STOCK, ...assets }
+  const own = (v: unknown, ...slots: AssetSlot[]) => (typeof v === 'string' && files[v] && slots.includes(files[v].slot) ? v : null)
+  const known = (v: unknown): v is string => typeof v === 'string' && !!(libraryFont(v) || (assets[v]?.slot === 'font' && assets[v].font))
+  const font = (v: unknown) => (known(v) || (typeof v === 'string' && BRAND_FONT.test(v)) ? v as string : '@0')
+  const pair = Array.isArray(r.fonts) ? r.fonts : []
+  const seen = new Set<string>()
+  const layers = r.layers.slice(0, LAYER_MAX).map((x, i): Layer | null => {
+    const l = obj(x)
+    let id = typeof l.id === 'string' && /^[a-z0-9]{1,16}$/i.test(l.id) ? l.id : `l${i}`
+    while (seen.has(id)) id = `${id.slice(0, 12)}x${i}`
+    seen.add(id)
+    const kind = LAYER_KINDS.find((k) => k === l.kind)
+    if (!kind) return null
+    const base: Base = {
+      id, name: line1(l.name, 40), group: typeof l.group === 'string' && /^[a-z0-9]{1,16}$/i.test(l.group) ? l.group : '', hide: l.hide === true, lock: l.lock === true, on: pick(l.on, SHOW_ON, 'both'), opacity: num(l.opacity, 5, 100, 100),
+      tall: boxOf(l.tall, BASE.tall), post: l.post ? boxOf(l.post, boxOf(l.tall, BASE.tall)) : null, follow: TEXT_ROLES.find((x) => x === l.follow) ?? null, time: spanOf(l.time), anim: animOf(l.anim),
+    }
+    if (kind === 'text') {
+      const p = obj(l.plate)
+      const plateAsset = own(p.asset, 'headline', 'badge', 'button', 'character')
+      const plate = pick(p.kind, PLATES, 'none')
+      const role = pick(l.role, [...TEXT_ROLES, 'own'] as const, 'own')
+      const a = obj(l.accent)
+      return {
+        ...base, kind, role, text: role === 'own' ? line1(l.text, OWN_TEXT_MAX) : '', font: font(l.font), cap: num(l.cap, 14, 420, TEXT.cap), rows: Math.round(num(l.rows, 1, 8, TEXT.rows)),
+        align: pick(l.align, ['left', 'center', 'right'] as const, 'left'), valign: pick(l.valign, ['top', 'middle', 'bottom'] as const, 'top'), upper: l.upper === true,
+        spacing: num(l.spacing, -8, 60, 0), line: num(l.line, 60, 200, 100), fill: paint(l.fill, TEXT.fill), hollow: l.hollow === true, outline: lineOf(l.outline, NO_LINE), shadow: shadowOf(l.shadow),
+        accent: { mode: pick(a.mode, ACCENTS, 'none'), c: hue(a.c, '@1') }, curve: Math.round(num(l.curve, -100, 100, 0)), under: typeof l.under === 'string' ? l.under : null,
+        plate: { kind: plate === 'own' && !plateAsset ? 'none' : plate, fill: paint(p.fill, TEXT.plate.fill), pad: num(p.pad, 0, 300, 100), radius: num(p.radius, 0, 100, 10), line: lineOf(p.line, NO_LINE), asset: plateAsset },
       }
     }
-    const s = b.s ? fit(b.s.text, body.m, Math.max(24, capOf * 0.44), col.w - (plated ? 40 : 0), 3, room.h * 0.3, false) : null
-    const headH = plate ? plate.h : f ? f.h + (kit.text.upper ? 0 : f.cap * 0.3) : 0
-    const subPlate = s && (plated || own) ? { w: s.w * 1.03 + s.cap * 1.5, h: s.h + s.cap * 1.5 } : null
-    const subH = subPlate ? subPlate.h : s ? s.h + s.cap * 0.3 : 0
-    const gap = f && s ? (plate ? 16 : capOf * 0.5) : 0
-    const total = headH + gap + subH
-    const y0 = place === 'top' ? room.y : place === 'bottom' ? room.y + room.h - total : room.y + (room.h - total) / 2
-    const alignX = (w: number) => (kit.text.align === 'center' ? col.x + (col.w - w) / 2 : col.x)
-
-    if (f && b.h) {
-      const start = video ? b.h.start : 0
-      const end = video ? until(b.h.end) : 0
-      const w = plate ? plate.w : Math.min(col.w, f.w * 1.04)
-      const x = alignX(w)
-      const color = own ? own.ink ?? kit.text.color : kit.text.color
-      const nodes: KitNode[] = []
-      const P = PAD
-      const ty = plate ? P + (plate.h - f.h) / 2 : P
-      if (own && plate) nodes.push({ t: 'img', asset: own.id, x: P, y: P, w: plate.w, h: plate.h })
-      else if (kit.text.look === 'box' && plate) nodes.push({ t: 'rect', x: P, y: P, w: plate.w, h: plate.h, color: kit.text.back, r: 10 })
-      else if (kit.text.look === 'lines' && plate) {
-        const px = f.cap * pad.x
-        const lineH = Math.max(f.pitch + 1, f.cap * 1.9)
-        f.lines.forEach((l, n) => {
-          const lw = widthOf(l, heading.m, (f as Fitted).size) * 1.03 + px * 2
-          nodes.push({ t: 'rect', x: P + (kit.text.align === 'center' ? ((plate as { w: number }).w - lw) / 2 : 0), y: ty + n * (f as Fitted).pitch - (lineH - (f as Fitted).cap) / 2, w: lw, h: lineH, color: kit.text.back, r: 8 })
-        })
-      } else if (plate && (kit.text.look === 'torn' || kit.text.look === 'ribbon' || kit.text.look === 'brush')) nodes.push({ t: 'svg', svg: plateSvg(kit.text.look, plate.w, plate.h, kit.text.back), x: P, y: P, w: plate.w, h: plate.h })
-      const tx = P + (plate && kit.text.align === 'left' && !own && kit.text.look !== 'ribbon' ? f.cap * pad.x : 0)
-      const inner = plate && (kit.text.align === 'center' || own || kit.text.look === 'ribbon') ? 'center' : kit.text.align
-      const words = textNodes(f, { font: heading, color, align: inner, x: tx, y: ty, w: P + w - tx, stroke: kit.text.look === 'outline' ? kit.text.back : undefined, shadow: kit.text.look === 'shadow' })
-      const box = { x: x - P, y: y0 - P, w: w + 2 * P, h: headH + 2 * P }
-      if (motion === 'words') {
-        if (nodes.length) out.push(layer(`plate${i}`, box, start, end, 'fade', nodes))
-        const single = f
-        let n = 0
-        single.lines.forEach((l, li) => {
-          const lw = widthOf(l, heading.m, single.size)
-          let cx = tx + (inner === 'center' ? (P + w - tx - lw) / 2 : 0)
-          for (const word of l.split(' ')) {
-            const ww = widthOf(word, heading.m, single.size)
-            const one = textNodes({ ...single, lines: [word] }, { font: heading, color, align: 'left', x: PAD, y: PAD, w: ww * 1.2, stroke: kit.text.look === 'outline' ? kit.text.back : undefined, shadow: kit.text.look === 'shadow' })
-            const wb = { x: box.x + cx - PAD, y: box.y + ty + li * single.pitch - PAD, w: ww * 1.04 + 2 * PAD, h: single.cap * 1.35 + 2 * PAD }
-            out.push(layer(`w${i}-${n}`, wb, r2(Math.min(start + n * 0.12, Math.max(start, (end || S) - 0.8))), end, 'pop', one, word.replace(/\u00a0/g, ' ')))
-            cx += widthOf(`${word} `, heading.m, single.size)
-            n++
-          }
-        })
-      } else out.push(layer(`headline${i}`, box, start, end, motion, [...nodes, ...words], b.h.text))
+    if (kind === 'shape') return { ...base, kind, shape: pick(l.shape, SHAPES, 'rect'), fill: paint(l.fill, SHAPE.fill), line: lineOf(l.line, NO_LINE), radius: num(l.radius, 0, 100, 0), detail: num(l.detail, 0, 100, 50), shadow: shadowOf(l.shadow) }
+    if (kind === 'art') {
+      const paths = pathsOf(l.paths)
+      return paths.length ? { ...base, kind, paths, vw: num(l.vw, 1, 4000, 100), vh: num(l.vh, 1, 4000, 100), flip: l.flip === true, shadow: shadowOf(l.shadow) } : null
     }
-    if (s && b.s) {
-      const w = subPlate ? subPlate.w : Math.min(col.w, s.w * 1.05)
-      const nodes: KitNode[] = subPlate ? [{ t: 'rect', x: PAD, y: PAD, w: subPlate.w, h: subPlate.h, color: kit.text.back, r: 8 }] : []
-      const tx = PAD + (subPlate && kit.text.align === 'left' ? s.cap * 0.75 : 0)
-      nodes.push(...textNodes(s, { font: body, color: own ? inkOn(kit.text.back) : kit.text.color, align: kit.text.align, x: tx, y: PAD + (subPlate ? s.cap * 0.75 : 0), w: PAD + w - tx, shadow: !subPlate }))
-      const start = video ? Math.max(b.s.start, b.h ? b.h.start + 0.2 : 0) : 0
-      const end = video ? until(b.h ? Math.min(b.s.end, b.h.end) : b.s.end) : 0
-      out.push(layer(`sub${i}`, { x: alignX(w) - PAD, y: y0 + headH + gap - PAD, w: w + 2 * PAD, h: subH + 2 * PAD }, r2(start), end, motion === 'words' ? 'fade' : motion, nodes, b.s.text))
+    if (kind === 'frame') {
+      const asset = own(l.asset, 'frame')
+      const frame = pick(l.frame, FRAMES, 'line')
+      return { ...base, kind, tall: FULL, post: null, frame: frame === 'own' && !asset ? 'line' : frame, color: hue(l.color, '#ffffff'), thick: num(l.thick, 30, 250, 100), asset }
     }
-  })
-
-  // The character never stands behind the words above it: it gets smaller instead.
-  const figure = out.find((l) => l.id === 'character')
-  if (figure && stick && place !== 'bottom') {
-    const words = Math.max(area.y, ...out.filter((l) => /^(headline|plate|sub)/.test(l.id)).map((l) => l.y + l.h - PAD))
-    const foot = stick.y + stick.h
-    const k = Math.max(0.4, (foot - words - 18) / stick.h)
-    if (k < 1) {
-      const w = stick.w * k
-      const h = stick.h * k
-      Object.assign(figure, { x: r2(kit.character.side === 'left' ? stick.x : stick.x + stick.w - w), y: r2(foot - h), w: r2(w), h: r2(h), nodes: figure.nodes.map((n) => ({ ...n, w: r2(w), h: r2(h) })) })
+    const asset = own(l.asset, 'logo', 'character', 'headline', 'badge', 'button', 'end', 'frame', 'photo')
+    const moving = own(l.moving, 'logoMotion')
+    return {
+      ...base, kind, asset, moving, logo: l.logo === true || !!moving || (!!asset && files[asset].slot === 'logo'), scene: l.scene === true && !!asset && files[asset].slot === 'character', cover: l.cover === true,
+      mask: pick(l.mask, MASKS, 'none'), radius: num(l.radius, 0, 50, 12), flip: l.flip === true, tint: pick(l.tint, TINTS, 'none'), outline: lineOf(l.outline, NO_LINE), shadow: shadowOf(l.shadow),
     }
+  }).filter((l): l is Layer => !!l)
+  const texts = new Set(layers.filter((l) => l.kind === 'text').map((l) => l.id))
+  for (const l of layers) if (l.kind === 'text' && l.under && (l.under === l.id || !texts.has(l.under) || (layers.find((x) => x.id === l.under) as TextLayer).under)) l.under = null
+  const k = obj(r.look)
+  const b = obj(r.back)
+  const ground = own(b.asset, 'photo', 'end', 'character')
+  const kind = pick(b.kind, BACKS, 'sample')
+  const palette = (colors ?? (Array.isArray(r.colors) ? r.colors : [])).filter((c): c is string => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)).slice(0, 8).map((c) => c.toLowerCase())
+  return {
+    v: 2, colors: palette, fonts: [known(pair[0]) ? pair[0] : DEFAULT_KIT.fonts[0], known(pair[1]) ? pair[1] : DEFAULT_KIT.fonts[1]], logo: own(r.logo, 'logo'), moving: own(r.moving, 'logoMotion'), layers,
+    back: { kind: kind === 'photo' && !ground ? 'sample' : kind, asset: kind === 'photo' ? ground : null, color: hue(b.color, '@0') },
+    look: { light: num(k.light, -50, 50, 0), contrast: num(k.contrast, -50, 50, 0), color: num(k.color, -100, 100, 0), warm: num(k.warm, -50, 50, 0), vignette: num(k.vignette, 0, 100, 0) },
   }
-
-  // End card: over everything, the logo and the call to action.
-  if (endCard) {
-    const endAsset = kit.end.kind === 'own' && kit.end.asset ? assets[kit.end.asset] : undefined
-    out.push(layer('end', { x: 0, y: 0, w: W, h: H }, tEnd, 0, 'fade', [endAsset ? { t: 'img', asset: endAsset.id, x: 0, y: 0, w: W, h: H, cover: true } : { t: 'rect', x: 0, y: 0, w: W, h: H, color: kit.end.color, r: 0 }]))
-    const cy = area.y + area.h / 2
-    let y = cy
-    if (logo) {
-      let lw = W * 0.5
-      let lh = (lw * logo.h) / logo.w
-      if (lh > H * 0.24) { lw *= (H * 0.24) / lh; lh = H * 0.24 }
-      const top = cy - (cta ? lh * 0.5 + 90 : lh / 2)
-      const need = kit.logo.back !== 'none' && (endAsset || (lum(kit.end.color) > 0.4) !== (kit.logo.back === 'light'))
-      if (need) out.push(logoPlate('endBack', kit, { x: (W - lw) / 2, y: top, w: lw, h: lh }, plateRoom(lw, lh), r2(tEnd + 0.15), 0, 'pop'))
-      out.push(layer('endLogo', { x: (W - lw) / 2, y: top, w: lw, h: lh }, r2(tEnd + 0.15), 0, 'pop', [{ t: 'img', asset: logo.id, x: 0, y: 0, w: lw, h: lh, ...(logo.loop ? { motion: true } : {}) }]))
-      y = top + lh + 70 + (need ? plateRoom(lw, lh) : 0)
-    }
-    if (cta) {
-      const b = button(cta.text, area.w * 0.86, 42)
-      out.push(layer('endCta', { x: (W - b.w) / 2, y: logo ? y : cy - b.h / 2, w: b.w, h: b.h }, r2(tEnd + 0.3), 0, 'pop', b.nodes, cta.text))
-    }
-  }
-  return out
 }
 
-/** A drawn frame on any format: its corners keep their shape, only the straight middle stretches. */
-function frameStrips(a: KitAsset, W: number, H: number): KitNode[] {
-  const h = (W * a.h) / a.w
-  const s = Math.min(0.28 * W, h * 0.3, H * 0.3)
-  const mh = ((H - 2 * s) * h) / (h - 2 * s)
-  return [
-    { t: 'img', asset: a.id, x: 0, y: r2(s - (s / h) * mh), w: W, h: r2(mh), clip: { x: 0, y: r2(s - 0.5), w: W, h: r2(H - 2 * s + 1) } },
-    { t: 'img', asset: a.id, x: 0, y: 0, w: W, h: r2(h), clip: { x: 0, y: 0, w: W, h: r2(s) } },
-    { t: 'img', asset: a.id, x: 0, y: r2(H - h), w: W, h: r2(h), clip: { x: 0, y: r2(H - s), w: W, h: r2(s) } },
-  ]
+// ─── Reading a kit ───────────────────────────────────────────────────────────────────────────────
+/** The font a layer's reference really means. */
+export const fontRef = (k: Pick<DesignKit, 'fonts'>, ref: string) => (BRAND_FONT.test(ref) ? k.fonts[Number(ref[1])] : ref)
+/** The fonts a kit sets its words in. */
+export const kitFonts = (k: DesignKit): string[] => [...new Set(k.layers.flatMap((l) => (l.kind === 'text' ? [fontRef(k, l.font)] : [])))]
+/** The files a picture shows: its own, or the brand's logo in the place of a logo. */
+export const pictureOf = (k: Pick<DesignKit, 'logo' | 'moving'>, l: ImageLayer): { asset: string | null; moving: string | null } =>
+  l.logo && !l.asset && !l.moving ? { asset: k.logo, moving: k.moving } : { asset: l.asset, moving: l.moving }
+
+/** Every file of the owner a kit really uses (the built-in stickers are not files of theirs). */
+export function kitAssetIds(k: DesignKit): string[] {
+  const ids = [...[...kitFonts(k), ...k.fonts].filter((f) => !libraryFont(f)), k.logo, k.moving, k.back.asset, ...k.layers.flatMap((l) => (l.kind === 'text' ? [l.plate.kind === 'own' ? l.plate.asset : null] : l.kind === 'image' ? [l.asset, l.moving] : l.kind === 'frame' ? [l.asset] : []))]
+  return [...new Set(ids.filter((x): x is string => !!x && !STOCK[x]))]
 }
 
-const plateRoom = (w: number, h: number) => Math.min(w, h) * 0.22 + 8
-const logoPlate = (id: string, kit: DesignKit, b: Box, pad: number, start: number, end: number, motion: TextMotion): KitLayer =>
-  layer(id, { x: b.x - pad, y: b.y - pad, w: b.w + 2 * pad, h: b.h + 2 * pad }, start, end, motion, [{ t: 'rect', x: 0, y: 0, w: b.w + 2 * pad, h: b.h + 2 * pad, color: BACK_COLOR[kit.logo.back], r: 16 }])
-
-function logoWidth(kit: DesignKit, logo: KitAsset | undefined, W: number): number {
-  return logo ? (kit.logo.size / 100) * W + 30 : 0
+/** The kit as somebody else gets it: never the author's logo, photos or uploaded font; their places stay. */
+export function kitForOthers(k: DesignKit, assets: KitAssets): DesignKit {
+  const theirs = (l: ImageLayer) => l.logo || (!!l.asset && assets[l.asset]?.slot === 'photo')
+  const font = (f: string, i: 0 | 1) => (libraryFont(f) ? f : DEFAULT_KIT.fonts[i])
+  return { ...k, fonts: [font(k.fonts[0], 0), font(k.fonts[1], 1)], logo: null, moving: null, back: k.back.kind === 'photo' ? NO_BACK : k.back, layers: k.layers.map((l) => (l.kind === 'text' && !BRAND_FONT.test(l.font) && !libraryFont(l.font) ? { ...l, font: '@0' } : l.kind === 'image' && theirs(l) ? { ...l, asset: null, moving: null } : l)) }
 }
 
-/** The words a finished piece must show (each once), read from the layers themselves. */
-export function shownTexts(layers: KitLayer[], o: { texts: OverlayText[] }): string[] {
-  const have = layers.map((l) => l.words ?? '').join(' ').replace(/\u00a0/g, ' ')
-  return o.texts.filter((t) => t.text.split(' ').every((w) => have.includes(w))).map((t) => t.text)
+const shown = (k: DesignKit) => k.layers.filter((l) => !l.hide)
+/** The words a design has a place for. */
+export const kitRoles = (k: DesignKit): TextRole[] => TEXT_ROLES.filter((r) => shown(k).some((l) => l.kind === 'text' && l.role === r))
+/** Seconds at the end that a layer over the whole picture covers (the closing card); 0 = none. */
+export function kitEnd(k: DesignKit): number {
+  const covers = shown(k).filter((l) => (l.kind === 'shape' || (l.kind === 'image' && l.cover && !!l.asset)) && !l.follow && l.on !== 'photo' && l.time.a === 'end' && l.tall.w >= 99 && l.tall.h >= 170 && l.opacity > 90 && (l.kind !== 'shape' || (l.shape === 'rect' && l.fill.oa > 90)))
+  return Math.max(0, ...covers.map((l) => l.time.s))
 }
+/** The character the render model is to put into the scene itself. */
+export const kitCharacter = (k: DesignKit): string | null => (shown(k).find((l) => l.kind === 'image' && l.scene) as ImageLayer | undefined)?.asset ?? null
 
-// ─── Movement, as numbers both sides use ─────────────────────────────────────────────────────────
-export const MOTION = { enter: ENTER, leave: LEAVE, rise: 46, popFrom: 0.72, popOver: 1.05 } as const
-
-/** Opacity, shift (px) and scale of a layer at a time — the browser's keyframes and the test use this. */
-export function motionAt(l: Pick<KitLayer, 'start' | 'end' | 'motion'>, t: number): { a: number; dy: number; k: number } {
-  if (t < l.start || (l.end > 0 && t >= l.end)) return { a: 0, dy: 0, k: 1 }
-  if (l.motion === 'none') return { a: 1, dy: 0, k: 1 }
-  const p = Math.min(1, (t - l.start) / ENTER)
-  const e = 1 - (1 - p) ** 3
-  const leave = l.end > 0 ? Math.min(1, Math.max(0, (l.end - t) / LEAVE)) : 1
-  const k = l.motion === 'pop' ? (p < 0.7 ? MOTION.popFrom + (MOTION.popOver - MOTION.popFrom) * (p / 0.7) : MOTION.popOver + (1 - MOTION.popOver) * ((p - 0.7) / 0.3)) : 1
-  return { a: r2(Math.min(l.motion === 'pop' ? Math.min(1, p * 2) : e, leave)), dy: l.motion === 'rise' ? r2((1 - e) * MOTION.rise) : 0, k: Math.round(k * 1000) / 1000 }
-}
-
-/** What the render model is told when our layer carries the words. */
+/** What the render model is told when our layers carry the words. */
 export function kitPromptNote(kit: DesignKit, assets: KitAssets, o: { characterRef?: boolean }): string {
-  const where = { top: 'the upper third', middle: 'the middle', bottom: 'the lower third' }[kit.text.place]
+  const titles = shown(kit).filter((l) => l.kind === 'text' && l.role === 'headline' && l.time.a === 'start')
+  const where = [...new Set(titles.map((l) => (l.tall.y < 38 ? 'the upper third' : l.tall.y > 62 ? 'the lower third' : 'the middle')))]
+  const end = kitEnd(kit)
   const lines = [
     'On-screen text: none. Do not show any words, letters, numbers, captions, buttons, frames or logos; they are added afterwards.',
-    `Composition: keep ${where} calm and uncluttered, because the title is placed there${kit.end.kind !== 'none' ? '; the last two seconds are covered by an end card, so nothing important may happen there' : ''}.`,
+    ...(where.length || end ? [`Composition: ${where.length ? `keep ${where.join(' and ')} calm and uncluttered, because the title is placed there` : 'keep the product clear of the edges'}${end ? `; the last ${end} seconds are covered by a closing card, so nothing important may happen there` : ''}.`] : []),
   ]
-  if (o.characterRef && kit.character.asset && assets[kit.character.asset]) lines.push('Character: the LAST reference picture shows the brand\'s own drawn character. Put this character into the scene as a living part of it, with exactly the same shape, colours and proportions in every shot.')
+  const who = kitCharacter(kit)
+  if (o.characterRef && who && assets[who]) lines.push('Character: the LAST reference picture shows the brand\'s own drawn character. Put this character into the scene as a living part of it, with exactly the same shape, colours and proportions in every shot.')
   return lines.join('\n')
 }
