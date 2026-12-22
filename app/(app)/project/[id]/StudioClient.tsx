@@ -711,7 +711,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
   const showSubscribeOptions = !hostingInfo.subscribed && (hostingInfo.trialEndsAt !== null || trialUsedElsewhere)
   const showHostingBanner = trialUsedElsewhere || (hostingInfo.trialEndsAt !== null && !hostingInfo.subscribed
     && (hostingInfo.suspendedAt !== null || trialExpired || (trialDaysLeft !== null && trialDaysLeft <= 7)))
-  const trialUsedText = 'Your free trial was already used on another store — subscribe to go live.'
+  const trialUsedText = 'Your free month went to another store. This one needs its own hosting.'
 
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -2933,7 +2933,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
     await saveCodeProducts(next)
   }
 
-  function editProductWithQuante(name: string) {
+  function editProductInChat(name: string) {
     setAdminMode(false)
     setDesktopTab('chat')
     setActiveTab('chat')
@@ -3085,22 +3085,18 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const d = sectionDraft as any
     const set = (key: string, val: unknown) => setSectionDraft((prev: unknown) => ({ ...(prev as object), props: { ...(prev as any).props, [key]: val } }))
-    const inputStyle = { width: '100%', fontSize: 12, borderRadius: 6, border: '1px solid var(--border)', background: 'var(--secondary)', color: 'var(--foreground)', padding: '6px 8px', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' as const }
-    const taStyle = { ...inputStyle, resize: 'none' as const }
-    const label = (t: string) => <p style={{ fontSize: 13, color: 'var(--q-fg3)', marginBottom: 3, marginTop: 8 }}>{t}</p>
+    const label = (t: string) => <p className="st-lab">{t}</p>
 
     if (d.type === 'hero') return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-        {label('Headline')}<textarea rows={2} style={taStyle} value={d.props.headline ?? ''} onChange={e => set('headline', e.target.value)} />
+        {label('Headline')}<textarea rows={2} className="q-in" value={d.props.headline ?? ''} onChange={e => set('headline', e.target.value)} />
         {label('Subheadline')}<input className="q-in" value={d.props.subheadline ?? ''} onChange={e => set('subheadline', e.target.value)} />
         {label('CTA text')}<input className="q-in" value={d.props.ctaLabel ?? ''} onChange={e => set('ctaLabel', e.target.value)} />
         {label('CTA link')}<input className="q-in" value={d.props.ctaHref ?? ''} onChange={e => set('ctaHref', e.target.value)} />
         {label('Image URL')}
         <div style={{ display: 'flex', gap: 6 }}>
           <input className="q-in" style={{ flex: 1 }} value={d.props.imageSrc ?? ''} onChange={e => set('imageSrc', e.target.value)} placeholder="https://..." />
-          <button onClick={() => openImagePicker(url => set('imageSrc', url), sectionImageInputRef)} className="q-btn q-btn-gl q-btn-s" style={{ flexShrink: 0 }}>
-            {isUploadingImage ? '…' : '↑'}
-          </button>
+          <button onClick={() => openImagePicker(url => set('imageSrc', url), sectionImageInputRef)} disabled={isUploadingImage} aria-label="Upload a picture" className="q-btn q-btn-gl q-btn-s"><ImageIcon /></button>
         </div>
       </div>
     )
@@ -3123,7 +3119,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
 
     if (d.type === 'richText') return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-        {label('Content')}<textarea rows={5} style={taStyle} value={d.props.content ?? ''} onChange={e => set('content', e.target.value)} />
+        {label('Content')}<textarea rows={5} className="q-in" value={d.props.content ?? ''} onChange={e => set('content', e.target.value)} />
       </div>
     )
 
@@ -3134,7 +3130,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
         {(d.props.items as Array<{ question: string; answer: string }>).map((item, i) => (
           <div key={i} style={{ marginBottom: 8, padding: 8, borderRadius: 14, border: '1.5px solid var(--q-edge)', background: 'var(--q-s2)' }}>
             <input className="q-in" style={{ marginBottom: 4 }} placeholder="Question" value={item.question} onChange={e => { const items = [...d.props.items]; items[i] = { ...items[i], question: e.target.value }; set('items', items) }} />
-            <textarea rows={2} style={taStyle} placeholder="Answer" value={item.answer} onChange={e => { const items = [...d.props.items]; items[i] = { ...items[i], answer: e.target.value }; set('items', items) }} />
+            <textarea rows={2} className="q-in" placeholder="Answer" value={item.answer} onChange={e => { const items = [...d.props.items]; items[i] = { ...items[i], answer: e.target.value }; set('items', items) }} />
             <button onClick={() => { const items = d.props.items.filter((_: unknown, j: number) => j !== i); set('items', items) }} className="st-link st-red-t" style={{ marginTop: 2 }}>Remove</button>
           </div>
         ))}
@@ -3149,7 +3145,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
         {(d.props.features as Array<{ title: string; description: string; icon?: string }>).map((f, i) => (
           <div key={i} style={{ marginBottom: 8, padding: 8, borderRadius: 14, border: '1.5px solid var(--q-edge)', background: 'var(--q-s2)' }}>
             <input className="q-in" style={{ marginBottom: 4 }} placeholder="Title" value={f.title} onChange={e => { const items = [...d.props.features]; items[i] = { ...items[i], title: e.target.value }; set('features', items) }} />
-            <textarea rows={2} style={taStyle} placeholder="Description" value={f.description} onChange={e => { const items = [...d.props.features]; items[i] = { ...items[i], description: e.target.value }; set('features', items) }} />
+            <textarea rows={2} className="q-in" placeholder="Description" value={f.description} onChange={e => { const items = [...d.props.features]; items[i] = { ...items[i], description: e.target.value }; set('features', items) }} />
             <button onClick={() => set('features', d.props.features.filter((_: unknown, j: number) => j !== i))} className="st-link st-red-t" style={{ marginTop: 2 }}>Remove</button>
           </div>
         ))}
@@ -3165,7 +3161,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           <div key={i} style={{ marginBottom: 8, padding: 8, borderRadius: 14, border: '1.5px solid var(--q-edge)', background: 'var(--q-s2)' }}>
             <input className="q-in" style={{ marginBottom: 4 }} placeholder="Author name" value={item.author} onChange={e => { const items = [...d.props.items]; items[i] = { ...items[i], author: e.target.value }; set('items', items) }} />
             <input className="q-in" style={{ marginBottom: 4 }} placeholder="Role (optional)" value={item.role ?? ''} onChange={e => { const items = [...d.props.items]; items[i] = { ...items[i], role: e.target.value }; set('items', items) }} />
-            <textarea rows={2} style={taStyle} placeholder="Quote" value={item.quote} onChange={e => { const items = [...d.props.items]; items[i] = { ...items[i], quote: e.target.value }; set('items', items) }} />
+            <textarea rows={2} className="q-in" placeholder="Quote" value={item.quote} onChange={e => { const items = [...d.props.items]; items[i] = { ...items[i], quote: e.target.value }; set('items', items) }} />
             <button onClick={() => set('items', d.props.items.filter((_: unknown, j: number) => j !== i))} className="st-link st-red-t" style={{ marginTop: 2 }}>Remove</button>
           </div>
         ))}
@@ -3180,9 +3176,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           <div key={i} style={{ marginBottom: 8, padding: 8, borderRadius: 14, border: '1.5px solid var(--q-edge)', background: 'var(--q-s2)' }}>
             <div style={{ display: 'flex', gap: 4, marginBottom: 4 }}>
               <input className="q-in" style={{ flex: 1 }} placeholder="Image URL" value={img.src} onChange={e => { const items = [...d.props.images]; items[i] = { ...items[i], src: e.target.value }; set('images', items) }} />
-              <button onClick={() => openImagePicker(url => { const items = [...d.props.images]; items[i] = { ...items[i], src: url }; set('images', items) }, sectionImageInputRef)} className="q-btn q-btn-gl q-btn-s" style={{ flexShrink: 0 }}>
-                {isUploadingImage ? '…' : '↑'}
-              </button>
+              <button onClick={() => openImagePicker(url => { const items = [...d.props.images]; items[i] = { ...items[i], src: url }; set('images', items) }, sectionImageInputRef)} disabled={isUploadingImage} aria-label="Upload a picture" className="q-btn q-btn-gl q-btn-s"><ImageIcon /></button>
             </div>
             <input className="q-in" placeholder="Alt text" value={img.alt} onChange={e => { const items = [...d.props.images]; items[i] = { ...items[i], alt: e.target.value }; set('images', items) }} />
             <button onClick={() => set('images', d.props.images.filter((_: unknown, j: number) => j !== i))} className="st-link st-red-t" style={{ marginTop: 2 }}>Remove</button>
@@ -3192,360 +3186,195 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       </div>
     )
 
-    return <p style={{ fontSize: 14.5, color: 'var(--q-fg3)', padding: '8px 0' }}>Use AI to edit this section type.</p>
+    return <p style={{ fontSize: 14.5, color: 'var(--q-fg3)', padding: '8px 0' }}>This section is edited in the chat.</p>
   }
 
   // ── Products panel ────────────────────────────────────────────────────────────
-  const inputSt = { width: '100%', fontSize: 12, borderRadius: 6, border: '1px solid var(--border)', background: 'var(--secondary)', color: 'var(--foreground)', padding: '6px 8px', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' as const }
-  const taSt = { ...inputSt, resize: 'none' as const }
-  const fldLabel = (t: string) => <p style={{ fontSize: 13, color: 'var(--q-fg3)', marginBottom: 3, marginTop: 8 }}>{t}</p>
 
   // Shared eyebrow label style (used in Publish + Theme panels)
-  const eyebrowSt: React.CSSProperties = { fontSize: 13, fontWeight: 600, color: 'var(--q-fg3)', marginBottom: 8 }
 
-  const ProductsPanel = (
-    <div style={{ flex: 1, overflowY: 'auto' }}>
-      {/* hidden file input for product images */}
-      <input ref={imageInputRef} type="file" accept={UPLOAD_IMAGE_ACCEPT} style={{ display: 'none' }} onChange={async e => {
+  const ProductsPanel = (() => {
+    const uploads = [imageInputRef, sectionImageInputRef].map((ref, i) => (
+      <input key={i} ref={ref} type="file" accept={UPLOAD_IMAGE_ACCEPT} style={{ display: 'none' }} onChange={async e => {
         const file = e.target.files?.[0]
         e.target.value = ''
         if (!file || !pendingImageTarget) return
         await handleUploadImage(file, pendingImageTarget)
         setPendingImageTarget(null)
       }} />
-      <input ref={sectionImageInputRef} type="file" accept={UPLOAD_IMAGE_ACCEPT} style={{ display: 'none' }} onChange={async e => {
-        const file = e.target.files?.[0]
-        e.target.value = ''
-        if (!file || !pendingImageTarget) return
-        await handleUploadImage(file, pendingImageTarget)
-        setPendingImageTarget(null)
-      }} />
+    ))
+    const shell = (children: React.ReactNode) => <div className="st-scroll">{uploads}{children}</div>
+    const nothing = (title: string, text: React.ReactNode, more?: React.ReactNode) => shell(
+      <div className="q-empty"><Bag size={86} /><h3 className="q-h2">{title}</h3><p className="q-sub">{text}</p>{more}</div>
+    )
 
-      {!hasGeneratedOnce ? (
-        <div style={{ textAlign: 'center', padding: '3rem 1rem' }}>
-          <p style={{ fontSize: 16, color: 'var(--q-fg3)' }}>Generate a store first.</p>
-        </div>
-      ) : productDraft ? (
-        // ── Product form ──
-        <div style={{ padding: '12px 14px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-            <p style={{ fontSize: 15, fontWeight: 600 }}>{(currentManifest ? currentManifest.catalog.products.some(p => p.id === productDraft.id) : (codeProducts ?? []).some(p => p.id === productDraft.id)) ? 'Edit product' : 'New product'}</p>
-            <button onClick={() => setProductDraft(null)} className="st-link">✕ Cancel</button>
+    if (!hasGeneratedOnce) return nothing('No products yet.', 'They come with your store. Describe it in the chat first.')
+
+    const currencyNow = currentManifest?.catalog.currency ?? codeCurrency
+    if (productDraft) {
+      const known = currentManifest ? currentManifest.catalog.products.some(p => p.id === productDraft.id) : (codeProducts ?? []).some(p => p.id === productDraft.id)
+      const set = (patch: Partial<ProductDraft>) => setProductDraft(d => d ? { ...d, ...patch } : d)
+      const badGtin = productDraft.gtin.trim() !== '' && !validGtin(productDraft.gtin)
+      const saving = isSavingManifest || isSavingProducts
+      return shell(
+        <div className="st-form">
+          <div className="q-row">
+            <h3 className="q-h3">{known ? 'Edit the product' : 'New product'}</h3>
+            <button onClick={() => setProductDraft(null)} className="st-link">Cancel</button>
           </div>
 
-          {/* Image */}
-          <div style={{ marginBottom: 10 }}>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {productDraft.images.map((img, i) => (
-                <div key={i} style={{ position: 'relative' }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={img} alt="" style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 14, border: '2px solid var(--q-edge)' }} />
-                  <button onClick={() => setProductDraft(d => d ? { ...d, images: d.images.filter((_, j) => j !== i) } : d)} className="q-btn q-btn-s st-red" style={{ position: 'absolute', top: -4, right: -4, width: 16 }}>✕</button>
-                </div>
-              ))}
-              <button
-                onClick={() => openImagePicker(url => setProductDraft(d => d ? { ...d, images: [...d.images, url] } : d), imageInputRef)}
-                disabled={isUploadingImage}
-                className="q-btn q-btn-gl q-btn-s" style={{ width: 64 }}
-              >
-                {isUploadingImage ? '…' : '+'}
-              </button>
-            </div>
-            {/* AI image suggest */}
-            <button
-              onClick={handleImageSuggest}
-              disabled={isSuggestingImages || !productDraft.name.trim()}
-              className="q-btn q-btn-gl q-btn-s" style={{ marginTop: 8, width: '100%' }}
-            >
-              {isSuggestingImages ? '✦ Finding images…' : '✦ Find product images · 1 credit'}
-            </button>
-            {/* Suggested images grid */}
-            {suggestedImages && suggestedImages.length > 0 && (
-              <div style={{ marginTop: 8 }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                  <p style={{ fontSize: 13, color: 'var(--q-fg3)' }}>Click to add</p>
-                  <button onClick={() => setSuggestedImages(null)} className="st-link">✕ Close</button>
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4 }}>
-                  {suggestedImages.slice(0, 9).map((img, i) => (
-                    <button
-                      key={i}
-                      onClick={() => {
-                        setProductDraft(d => d ? { ...d, images: d.images.includes(img.url) ? d.images : [...d.images, img.url] } : d)
-                      }}
-                      title={`Photo by ${img.credit} on Unsplash`}
-                      className="q-btn q-btn-gl q-btn-s" style={{ overflow: 'hidden', aspectRatio: '1' }}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={img.thumb} alt={img.alt} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-                    </button>
-                  ))}
-                </div>
-                <p style={{ fontSize: 13, color: 'var(--q-fg3)', marginTop: 4, textAlign: 'center' }}>Photos via Unsplash</p>
+          <div className="st-photos">
+            {productDraft.images.map((img, i) => (
+              <div key={i}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={img} alt="" />
+                <button onClick={() => set({ images: productDraft.images.filter((_, j) => j !== i) })} aria-label="Remove the photo"><X /></button>
               </div>
-            )}
+            ))}
+            <button onClick={() => openImagePicker(url => setProductDraft(d => d ? { ...d, images: [...d.images, url] } : d), imageInputRef)} disabled={isUploadingImage}>
+              <Plus /> {isUploadingImage ? 'Uploading…' : 'Photo'}
+            </button>
           </div>
+          <button onClick={handleImageSuggest} disabled={isSuggestingImages || !productDraft.name.trim()} className="q-btn q-btn-gl q-btn-s">
+            <Sparkles /> {isSuggestingImages ? 'Looking for photos…' : 'Find photos for it, 1 credit'}
+          </button>
+          {suggestedImages && suggestedImages.length > 0 && (
+            <div className="st-card">
+              <div className="q-row">
+                <h4 className="q-h3">Tap a photo to add it</h4>
+                <button onClick={() => setSuggestedImages(null)} aria-label="Close" className="st-ic"><X /></button>
+              </div>
+              <div className="st-found">
+                {suggestedImages.slice(0, 9).map((img, i) => (
+                  <button
+                    key={i}
+                    data-on={productDraft.images.includes(img.url) || undefined}
+                    onClick={() => setProductDraft(d => d ? { ...d, images: d.images.includes(img.url) ? d.images : [...d.images, img.url] } : d)}
+                    title={`Photo by ${img.credit} on Unsplash`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={img.thumb} alt={img.alt} />
+                  </button>
+                ))}
+              </div>
+              <p className="st-dim">Photos from Unsplash</p>
+            </div>
+          )}
 
-          {fldLabel('Name *')}
-          <input style={inputSt} value={productDraft.name} onChange={e => setProductDraft(d => d ? { ...d, name: e.target.value, slug: toSlug(e.target.value) } : d)} />
-          {fldLabel('Price')}
-          <input style={inputSt} type="number" min="0" step="0.01" value={productDraft.price} onChange={e => setProductDraft(d => d ? { ...d, price: e.target.value } : d)} placeholder={`${currentManifest?.catalog.currency ?? codeCurrency} 0.00`} />
-          {fldLabel('Compare-at price (original / sale)')}
-          <input style={inputSt} type="number" min="0" step="0.01" value={productDraft.compareAtPrice} onChange={e => setProductDraft(d => d ? { ...d, compareAtPrice: e.target.value } : d)} placeholder="Leave empty if not on sale" />
-          {fldLabel('Description')}
-          <textarea rows={3} style={taSt} value={productDraft.description} onChange={e => setProductDraft(d => d ? { ...d, description: e.target.value } : d)} />
-          {fldLabel('Slug')}
-          <input style={inputSt} value={productDraft.slug} onChange={e => setProductDraft(d => d ? { ...d, slug: toSlug(e.target.value) } : d)} />
-          {fldLabel('Tags (comma-separated)')}
-          <input style={inputSt} value={productDraft.tags} onChange={e => setProductDraft(d => d ? { ...d, tags: e.target.value } : d)} placeholder="skincare, serum, bestseller" />
+          <label className="q-field">Name<input className="q-in" value={productDraft.name} onChange={e => set({ name: e.target.value, slug: toSlug(e.target.value) })} /></label>
+          <div className="st-two">
+            <label className="q-field">Price in {currencyNow}<input className="q-in" type="number" min="0" step="0.01" value={productDraft.price} onChange={e => set({ price: e.target.value })} placeholder="0.00" /></label>
+            <label className="q-field">Price before the sale<input className="q-in" type="number" min="0" step="0.01" value={productDraft.compareAtPrice} onChange={e => set({ compareAtPrice: e.target.value })} placeholder="No sale" /></label>
+          </div>
+          <label className="q-field">Description<textarea rows={4} className="q-in" value={productDraft.description} onChange={e => set({ description: e.target.value })} /></label>
+          <label className="q-field">Address of its page<input className="q-in" value={productDraft.slug} onChange={e => set({ slug: toSlug(e.target.value) })} /></label>
+          <label className="q-field">Tags, with commas between them<input className="q-in" value={productDraft.tags} onChange={e => set({ tags: e.target.value })} placeholder="skincare, serum, bestseller" /></label>
           {!currentManifest && (
             <>
-              {fldLabel('SKU (optional)')}
-              <input style={inputSt} value={productDraft.sku} onChange={e => setProductDraft(d => d ? { ...d, sku: e.target.value } : d)} placeholder="e.g. TSHIRT-BLK-M" />
-              {fldLabel('Brand (optional)')}
-              <input style={inputSt} value={productDraft.brand} maxLength={70} onChange={e => setProductDraft(d => d ? { ...d, brand: e.target.value } : d)} placeholder={`Who makes it (empty = ${projectName || 'your store'})`} />
-              {fldLabel('EAN barcode (optional)')}
-              <input style={inputSt} inputMode="numeric" value={productDraft.gtin} onChange={e => setProductDraft(d => d ? { ...d, gtin: e.target.value } : d)} placeholder="e.g. 8594001021499" />
-              <p style={{ fontSize: 13.5, lineHeight: 1.4, marginTop: 4, color: productDraft.gtin.trim() && !validGtin(productDraft.gtin) ? 'var(--q-danger-text)' : 'var(--q-fg3)' }}>
-                {productDraft.gtin.trim() && !validGtin(productDraft.gtin)
-                  ? 'Not a valid barcode — check the digits.'
-                  : 'Google Shopping, Heureka and Zboží.cz match products by brand and barcode.'}
+              <div className="st-two">
+                <label className="q-field">Your code (SKU)<input className="q-in" value={productDraft.sku} onChange={e => set({ sku: e.target.value })} placeholder="TSHIRT-BLK-M" /></label>
+                <label className="q-field">Barcode (EAN)<input className="q-in" inputMode="numeric" aria-invalid={badGtin || undefined} value={productDraft.gtin} onChange={e => set({ gtin: e.target.value })} placeholder="8594001021499" /></label>
+              </div>
+              <label className="q-field">Brand<input className="q-in" value={productDraft.brand} maxLength={70} onChange={e => set({ brand: e.target.value })} placeholder={`Who makes it (empty means ${projectName || 'your store'})`} /></label>
+              <p className="st-dim" data-err={badGtin || undefined}>
+                {badGtin
+                  ? 'This is not a valid barcode. Please check the digits.'
+                  : 'Google Shopping, Heureka and Zboží.cz match products by the brand and the barcode.'}
               </p>
             </>
           )}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10 }}>
-            <input type="checkbox" id="avail" checked={productDraft.available} onChange={e => setProductDraft(d => d ? { ...d, available: e.target.checked } : d)} />
-            <label htmlFor="avail" style={{ fontSize: 14.5, color: 'var(--q-fg)', cursor: 'pointer' }}>Available for purchase</label>
-          </div>
-          <button
-            onClick={handleProductSave}
-            disabled={isSavingManifest || isSavingProducts || !productDraft.name.trim()}
-            className="q-btn q-btn-s" style={{ marginTop: 14, width: '100%' }}
-          >
-            {isSavingManifest || isSavingProducts ? 'Saving…' : 'Save product'}
+          <label className="st-check">
+            <input type="checkbox" checked={productDraft.available} onChange={e => set({ available: e.target.checked })} /> People can buy it
+          </label>
+          <button onClick={handleProductSave} disabled={saving || !productDraft.name.trim()} className="q-btn">
+            {saving ? 'Saving…' : 'Save the product'}
           </button>
+          {!currentManifest && <p className="st-dim" style={{ textAlign: 'center' }}>Shoppers see it after your next Publish.</p>}
+        </div>
+      )
+    }
+
+    if (!currentManifest && codeProducts === null) return shell(<p className="st-dim" style={{ padding: '0 18px' }}>Loading the products…</p>)
+    if (!currentManifest && !codeProductsEditable) {
+      return nothing('Edit them in the chat.', <>The product file of this store can&apos;t be opened here. Write for example &quot;change the price of the mug to 499&quot;.</>)
+    }
+
+    const list: StoreProduct[] = currentManifest ? currentManifest.catalog.products as unknown as StoreProduct[] : codeProducts ?? []
+    return shell(
+      <>
+        <div className="st-listhead">
+          <span className="st-dim">{list.length} {list.length === 1 ? 'product' : 'products'}</span>
+          {selectedProductIds.size > 0 && (
+            <button onClick={currentManifest ? handleBulkDeleteProducts : handleCodeBulkDelete} disabled={isSavingProducts} className="q-btn q-btn-gl q-btn-s st-red-t">
+              Delete {selectedProductIds.size}
+            </button>
+          )}
           {!currentManifest && (
-            <p style={{ fontSize: 13, color: 'var(--q-fg3)', marginTop: 8, textAlign: 'center' }}>Changes go live with your next deploy.</p>
+            <button onClick={() => setCatalogOpen(true)} title="Products from suppliers who ship to your customers for you" className="q-btn q-btn-gl q-btn-s">
+              <Package /> Catalog
+            </button>
           )}
+          <button onClick={() => setProductDraft(emptyProduct())} className="q-btn q-btn-s"><Plus /> Add</button>
         </div>
-      ) : currentManifest ? (
-        // ── Product list (manifest) ──
-        <>
-          {/* Header */}
-          <div style={{ padding: '10px 14px', borderBottom: '1.5px solid var(--q-line)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
-            <span style={{ fontSize: 13.5, color: 'var(--q-fg3)' }}>
-              {currentManifest.catalog.products.length} products · {currentManifest.catalog.currency}
-            </span>
-            <div style={{ display: 'flex', gap: 6 }}>
-              {selectedProductIds.size > 0 && (
-                <button
-                  onClick={handleBulkDeleteProducts}
-                  className="q-btn q-btn-gl q-btn-s st-red-t"
-                >
-                  <Trash2 size={11} /> Delete {selectedProductIds.size}
-                </button>
-              )}
-              <button
-                onClick={() => setProductDraft(emptyProduct())}
-                className="q-btn q-btn-gl q-btn-s"
-              >
-                <Plus size={11} /> Add product
-              </button>
-            </div>
-          </div>
 
-          {/* List */}
-          {currentManifest.catalog.products.length === 0 ? (
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '3rem 1.5rem', gap: 8 }}>
-              <Package size={28} style={{ color: 'var(--q-fg3)' }} />
-              <p style={{ fontSize: 15, color: 'var(--q-fg3)', textAlign: 'center' }}>No products yet.</p>
-              <button onClick={() => setProductDraft(emptyProduct())} className="st-link">Add your first product →</button>
-            </div>
-          ) : currentManifest.catalog.products.map(p => {
-            const isSelected = selectedProductIds.has(p.id)
-            return (
-              <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderBottom: '1.5px solid var(--q-line)', background: isSelected ? 'var(--q-yellow)' : 'transparent' }}>
-                {/* Checkbox */}
-                <input
-                  type="checkbox"
-                  checked={isSelected}
-                  onChange={() => setSelectedProductIds(prev => { const next = new Set(prev); if (next.has(p.id)) next.delete(p.id); else next.add(p.id); return next })}
-                  style={{ width: 14, height: 14, accentColor: 'var(--q-acc)', flexShrink: 0, cursor: 'pointer' }}
-                />
+        {catalogOpen && !currentManifest && (
+          <CatalogPanel
+            projectId={projectId}
+            currency={codeCurrency}
+            onClose={() => setCatalogOpen(false)}
+            onAdded={(product) => { setCodeProducts(prev => [...(prev ?? []), product]); setProductsSavedNote(true) }}
+          />
+        )}
+        {productsSavedNote && !currentManifest && <p className="q-note" data-c="ok" style={{ margin: '0 18px 12px' }}>Saved. Shoppers see it after your next Publish.</p>}
 
-                {/* Thumbnail */}
-                {p.images[0] ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.images[0]} alt={p.name} style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 14, flexShrink: 0, border: '1.5px solid var(--q-edge)' }} />
-                ) : (
-                  <div style={{ width: 40, height: 40, borderRadius: 14, background: 'var(--q-s2)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid var(--q-edge)' }}>
-                    <Package size={16} style={{ color: 'var(--q-fg3)' }} />
+        {list.length === 0 ? (
+          <div className="q-empty"><Bag size={86} /><h3 className="q-h2">No products yet.</h3><p className="q-sub">Add the first one and it shows in your store.</p></div>
+        ) : (
+          <ul className="st-list">
+            {list.map(p => {
+              const sale = !!p.compareAtPrice && p.compareAtPrice > p.price
+              return (
+                <li key={p.id} data-on={selectedProductIds.has(p.id) || undefined}>
+                  <input
+                    type="checkbox"
+                    aria-label={`Select ${p.name}`}
+                    checked={selectedProductIds.has(p.id)}
+                    onChange={() => setSelectedProductIds(prev => { const next = new Set(prev); if (next.has(p.id)) next.delete(p.id); else next.add(p.id); return next })}
+                  />
+                  {p.images[0]
+                    // eslint-disable-next-line @next/next/no-img-element
+                    ? <img src={p.images[0]} alt="" />
+                    : <i><Package /></i>}
+                  <div>
+                    <b>{p.name}</b>
+                    <p>
+                      {p.price} {currencyNow}
+                      {sale && <> <s>{p.compareAtPrice}</s></>}
+                      {p.sku && ` · ${p.sku}`}
+                      {p.id.startsWith('sup-') && <span title="From the catalog: the supplier ships it"> · supplier</span>}
+                    </p>
+                    {(sale || p.available === false) && (
+                      <p>{sale && <span className="q-tag" data-c="yellow">Sale</span>} {p.available === false && <span className="q-tag" data-c="peach">Not for sale</span>}</p>
+                    )}
                   </div>
-                )}
-
-                {/* Name + price */}
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ fontSize: 15, fontWeight: 500, color: 'var(--q-fg)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>{p.name}</p>
-                  <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', marginTop: 2 }}>
-                    {currentManifest.catalog.currency} {p.price}
-                    {p.compareAtPrice && p.compareAtPrice > p.price && (
-                      <span style={{ marginLeft: 6, textDecoration: 'line-through', opacity: 0.5 }}>{p.compareAtPrice}</span>
-                    )}
-                    {p.compareAtPrice && p.compareAtPrice > p.price && (
-                      <span style={{ marginLeft: 6, color: 'var(--q-fg)', fontWeight: 600 }}>SALE</span>
-                    )}
-                    {!p.available && <span style={{ marginLeft: 6, color: 'var(--q-danger-text)' }}>· unavailable</span>}
-                  </p>
-                </div>
-
-                {/* Edit */}
-                <button
-                  onClick={() => setProductDraft({ id: p.id, name: p.name, description: p.description, price: String(p.price), compareAtPrice: p.compareAtPrice ? String(p.compareAtPrice) : '', slug: p.slug, tags: (p.tags ?? []).join(', '), images: p.images, available: p.available, sku: '', brand: '', gtin: '' })}
-                  className="q-btn q-btn-gl q-btn-s" style={{ flexShrink: 0 }}
-                >
-                  Edit
-                </button>
-
-                {/* Delete */}
-                <button
-                  onClick={() => handleProductDelete(p.id)}
-                  title="Delete product"
-                  className="st-ic" style={{ flexShrink: 0 }}
-                >
-                  <Trash2 size={14} />
-                </button>
-              </div>
-            )
-          })}
-        </>
-      ) : codeProducts === null ? (
-        <div style={{ textAlign: 'center', padding: '3rem 1rem' }}>
-          <p style={{ fontSize: 15, color: 'var(--q-fg3)' }}>Loading products…</p>
-        </div>
-      ) : !codeProductsEditable ? (
-        <div style={{ textAlign: 'center', padding: '3rem 1.5rem' }}>
-          <p style={{ fontSize: 15, color: 'var(--q-fg3)', lineHeight: 1.5 }}>
-            This store&apos;s product file can&apos;t be edited directly.<br />
-            Use the chat to add or edit products — e.g. &quot;change the price of X to 499&quot;.
-          </p>
-        </div>
-      ) : (
-        // ── Product list (code-gen store — edits create a new version) ──
-        <>
-          {/* Header */}
-          <div style={{ padding: '10px 14px', borderBottom: '1.5px solid var(--q-line)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
-            <span style={{ fontSize: 13.5, color: 'var(--q-fg3)' }}>
-              {codeProducts.length} products · {codeCurrency}
-            </span>
-            <div style={{ display: 'flex', gap: 6 }}>
-              {selectedProductIds.size > 0 && (
-                <button
-                  onClick={handleCodeBulkDelete}
-                  disabled={isSavingProducts}
-                  className="q-btn q-btn-gl q-btn-s st-red-t"
-                >
-                  <Trash2 size={11} /> Delete {selectedProductIds.size}
-                </button>
-              )}
-              <button
-                onClick={() => setCatalogOpen(true)}
-                title="Products from suppliers who ship to your customers for you"
-                className="q-btn q-btn-gl q-btn-s"
-              >
-                <Package size={11} /> Catalog
-              </button>
-              <button
-                onClick={() => setProductDraft(emptyProduct())}
-                className="q-btn q-btn-gl q-btn-s"
-              >
-                <Plus size={11} /> Add product
-              </button>
-            </div>
-          </div>
-
-          {catalogOpen && (
-            <CatalogPanel
-              projectId={projectId}
-              currency={codeCurrency}
-              onClose={() => setCatalogOpen(false)}
-              onAdded={(product) => { setCodeProducts(prev => [...(prev ?? []), product]); setProductsSavedNote(true) }}
-            />
-          )}
-
-          {/* Saved note */}
-          {productsSavedNote && (
-            <div style={{ padding: '8px 14px', borderBottom: '1.5px solid var(--q-line)', background: 'var(--q-green)' }}>
-              <p style={{ fontSize: 13.5, color: 'var(--q-ok-text)', margin: 0 }}>✓ Saved — changes go live with your next deploy.</p>
-            </div>
-          )}
-
-          {/* List */}
-          {codeProducts.length === 0 ? (
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '3rem 1.5rem', gap: 8 }}>
-              <Package size={28} style={{ color: 'var(--q-fg3)' }} />
-              <p style={{ fontSize: 15, color: 'var(--q-fg3)', textAlign: 'center' }}>No products yet.</p>
-              <button onClick={() => setProductDraft(emptyProduct())} className="st-link">Add your first product →</button>
-            </div>
-          ) : codeProducts.map(p => {
-            const isSelected = selectedProductIds.has(p.id)
-            return (
-              <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderBottom: '1.5px solid var(--q-line)', background: isSelected ? 'var(--q-yellow)' : 'transparent' }}>
-                <input
-                  type="checkbox"
-                  checked={isSelected}
-                  onChange={() => setSelectedProductIds(prev => { const next = new Set(prev); if (next.has(p.id)) next.delete(p.id); else next.add(p.id); return next })}
-                  style={{ width: 14, height: 14, accentColor: 'var(--q-acc)', flexShrink: 0, cursor: 'pointer' }}
-                />
-                {p.images[0] ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.images[0]} alt={p.name} style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 14, flexShrink: 0, border: '1.5px solid var(--q-edge)' }} />
-                ) : (
-                  <div style={{ width: 40, height: 40, borderRadius: 14, background: 'var(--q-s2)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid var(--q-edge)' }}>
-                    <Package size={16} style={{ color: 'var(--q-fg3)' }} />
-                  </div>
-                )}
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ fontSize: 15, fontWeight: 500, color: 'var(--q-fg)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>{p.name}</p>
-                  <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', marginTop: 2 }}>
-                    {codeCurrency} {p.price}
-                    {p.compareAtPrice && p.compareAtPrice > p.price && (
-                      <span style={{ marginLeft: 6, textDecoration: 'line-through', opacity: 0.5 }}>{p.compareAtPrice}</span>
-                    )}
-                    {p.compareAtPrice && p.compareAtPrice > p.price && (
-                      <span style={{ marginLeft: 6, color: 'var(--q-fg)', fontWeight: 600 }}>SALE</span>
-                    )}
-                    {p.sku && <span style={{ marginLeft: 6, color: 'var(--q-fg3)' }}>{p.sku}</span>}
-                    {p.available === false && <span style={{ marginLeft: 6, color: 'var(--q-danger-text)' }}>· unavailable</span>}
-                    {p.id.startsWith('sup-') && <span style={{ marginLeft: 6, color: 'var(--q-fg3)' }} title="From the catalog: the supplier ships it">· supplier</span>}
-                  </p>
-                </div>
-                <button
-                  onClick={() => setProductDraft({ id: p.id, name: p.name, description: p.description ?? '', price: String(p.price), compareAtPrice: p.compareAtPrice ? String(p.compareAtPrice) : '', slug: p.slug, tags: (p.tags ?? []).join(', '), images: p.images, available: p.available !== false, sku: p.sku ?? '', brand: p.brand ?? '', gtin: p.gtin ?? '' })}
-                  className="q-btn q-btn-gl q-btn-s" style={{ flexShrink: 0 }}
-                >
-                  Edit
-                </button>
-                <button
-                  onClick={() => editProductWithQuante(p.name)}
-                  title="Edit with Quante (AI chat)"
-                  className="q-btn q-btn-gl q-btn-s" style={{ flexShrink: 0 }}
-                >
-                  ✦ Quante
-                </button>
-                <button
-                  onClick={() => handleCodeProductDelete(p.id)}
-                  title="Delete product"
-                  className="st-ic" style={{ flexShrink: 0 }}
-                >
-                  <Trash2 size={14} />
-                </button>
-              </div>
-            )
-          })}
-        </>
-      )}
-    </div>
-  )
+                  <button
+                    onClick={() => setProductDraft({ id: p.id, name: p.name, description: p.description ?? '', price: String(p.price), compareAtPrice: p.compareAtPrice ? String(p.compareAtPrice) : '', slug: p.slug, tags: (p.tags ?? []).join(', '), images: p.images, available: p.available !== false, sku: p.sku ?? '', brand: p.brand ?? '', gtin: p.gtin ?? '' })}
+                    className="q-btn q-btn-gl q-btn-s"
+                  >
+                    Edit
+                  </button>
+                  {!currentManifest && (
+                    <button onClick={() => editProductInChat(p.name)} title="Change it in the chat" aria-label={`Change ${p.name} in the chat`} className="st-ic"><Sparkles /></button>
+                  )}
+                  <button onClick={() => (currentManifest ? handleProductDelete(p.id) : handleCodeProductDelete(p.id))} title="Delete" aria-label={`Delete ${p.name}`} className="st-ic"><Trash2 /></button>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </>
+    )
+  })()
 
   // ── Studio modes (desktop rail) ──────────────────────────────────────────────
   const STUDIO_MODES: { id: DesktopTab; icon: React.ElementType; label: string }[] = [
@@ -4079,8 +3908,8 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       onPreview={postThemePreview}
       onSaved={() => { fetchVersions(); fetchPublishState() }}
       publishHint={draftMode
-        ? 'Changes show instantly in the Studio and are saved as a draft. Click Publish to make them live.'
-        : 'Changes show instantly in the Studio and are saved to your store. They go live with Q-LIVE.'}
+        ? 'You see every change right away. Shoppers see it after you Publish.'
+        : 'You see every change right away. Shoppers see it once your store goes live.'}
     />
   ) : null
 
@@ -4253,425 +4082,169 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
     </div>
   )
 
+  // Hosting, offered where the free month can't be used again
+  const HostingOffer = (
+    <div className="q-note" data-c="warn">
+      <p style={{ margin: '0 0 10px' }}>{trialUsedText}</p>
+      <div className="q-row" style={{ justifyContent: 'flex-start' }}>
+        <button onClick={() => handleHostingSubscribe('year')} disabled={isSubscribing} className="q-btn q-btn-s">{isSubscribing ? '…' : '$99 a year'}</button>
+        <button onClick={() => handleHostingSubscribe('month')} disabled={isSubscribing} className="q-btn q-btn-gl q-btn-s">{isSubscribing ? '…' : '$9.99 a month'}</button>
+      </div>
+    </div>
+  )
+
   const PublishPanel = (
     <>
-    <div style={{ padding: '16px 14px', display: 'flex', flexDirection: 'column', gap: 20 }}>
-
-      {/* ── 0. Domain section ────────────────────────────────────────────────── */}
-      <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', overflow: 'hidden', flexShrink: 0 }}>
-        <div style={{ padding: '14px 16px', borderBottom: '1.5px solid var(--q-line)', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ fontSize: 17 }}>🌐</span>
-          <div>
-            <p style={{ margin: 0, fontSize: 15, fontWeight: 600, color: 'var(--q-fg)' }}>Your Domain</p>
-            <p style={{ margin: '2px 0 0', fontSize: 13.5, color: 'var(--q-fg3)' }}>Buy a domain or connect one you already own</p>
-          </div>
-        </div>
-        <div style={{ padding: '16px' }}>
-          {/* Search */}
-          <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
-            <input
-              value={domainQuery}
-              onChange={e => setDomainQuery(e.target.value)}
-              onKeyDown={e => { if (e.key === 'Enter') handleDomainSearch() }}
-              placeholder="mystorename"
-              className="q-in" style={{ flex: 1 }}
-            />
-            <button
-              onClick={handleDomainSearch}
-              disabled={domainSearching || !domainQuery.trim()}
-              className="q-btn q-btn-gl q-btn-s" style={{ flexShrink: 0 }}
-            >
-              {domainSearching ? '…' : 'Search'}
+    <div className="st-cards">
+      {/* ── Is it live? ── */}
+      {(deployStatus === 'ready' || (liveDeployment?.domain && liveDeployment?.status === 'ready')) && liveUrl ? (
+        <section className="st-card" data-c="green">
+          <h3 className="q-h3">Your store is live</h3>
+          <p className="st-addr">{liveDomain ?? liveUrl}</p>
+          <div className="st-acts3">
+            <a href={liveUrl} target="_blank" rel="noopener noreferrer" className="q-btn q-btn-s">Open it</a>
+            <button onClick={() => navigator.clipboard.writeText(liveUrl ?? '')} className="q-btn q-btn-gl q-btn-s">Copy link</button>
+            <button onClick={handleDeploy} disabled={isDeploying} title="Build the live store again. It is part of your hosting." className="q-btn q-btn-gl q-btn-s">
+              {isDeploying ? 'Building…' : 'Rebuild'}
             </button>
           </div>
-
-          {/* Search feedback — error, empty state, or results. Without
-              at least one branch here the Search button reads as broken
-              because nothing visible changes when the query returns
-              zero available TLDs or when Namecheap credentials fail. */}
-          {domainSearchError ? (
-            <div style={{
-              padding: '10px 12px',
-              borderRadius: 14,
-              marginBottom: 16,
-              background: 'var(--q-peach)',
-              border: '2px solid var(--q-edge)',
-            }}>
-              <p style={{ margin: 0, fontSize: 14.5, color: 'var(--q-danger-text)' }}>{domainSearchError}</p>
-            </div>
-          ) : domainSearched && !domainSearching && domainResults.length === 0 ? (
-            <div style={{ padding: '10px 12px', borderRadius: 14, marginBottom: 16, background: 'var(--q-s2)', border: '2px solid var(--q-edge)' }}>
-              <p style={{ margin: 0, fontSize: 14.5, color: 'var(--q-fg3)' }}>
-                No available domains for <span style={{ color: 'var(--q-fg2)' }}>{domainQuery}</span>. Try a different name.
-              </p>
-            </div>
-          ) : null}
-
-          {/* Search results */}
-          {domainResults.length > 0 && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 16 }}>
-              {domainResults.map(r => (
-                <div key={r.domain} style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '9px 12px',
-                  borderRadius: 14,
-                  border: '2px solid var(--q-edge)',
-                  background: r.available ? 'var(--q-green)' : 'var(--q-s2)',
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <div style={{ width: 6, height: 6, borderRadius: '50%', background: r.available ? 'var(--q-ok)' : 'var(--q-dim)', flexShrink: 0 }} />
-                    <span style={{ fontSize: 15, color: r.available ? 'var(--q-fg)' : 'var(--q-fg3)' }}>{r.domain}</span>
-                  </div>
-                  {r.available ? (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <span style={{ fontSize: 14.5, color: 'var(--q-fg3)' }}>${r.price.toFixed(2)}/yr</span>
-                      <button
-                        onClick={() => handleDomainBuy(r.domain, r.price)}
-                        disabled={domainPurchasing}
-                        className="q-btn q-btn-s"
-                      >
-                        Buy
-                      </button>
-                    </div>
-                  ) : (
-                    <span style={{ fontSize: 13.5, color: 'var(--q-fg3)' }}>taken</span>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Domains connected to THIS project only — was previously merged with
-              unassigned domains from every other project on the account (any domain
-              with project_id === null matched every project's filter), which made an
-              owned-but-unclaimed domain look like it had leaked in from somewhere else.
-              Fixed 2026-08-21: split into this section (already connected) and the
-              "Available to connect" section below (yours, but not attached anywhere
-              yet) with an explicit action to attach one, instead of passively listing
-              it as if it already belonged here. */}
-          {ownedDomains.filter(d => d.project_id === projectId).length > 0 && (
-            <div style={{ marginBottom: 16 }}>
-              <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: '0 0 8px' }}>Your domains</p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                {ownedDomains.filter(d => d.project_id === projectId).map(d => (
-                  <div key={d.id} style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '8px 12px',
-                    borderRadius: 14,
-                    border: '2px solid var(--q-edge)',
-                    background: 'var(--q-s2)',
-                  }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <div style={{ width: 6, height: 6, borderRadius: '50%', background: d.status === 'active' ? 'var(--q-ok)' : d.status === 'pending' ? 'var(--q-warn)' : 'var(--q-danger)' }} />
-                      <span style={{ fontSize: 14.5, color: 'var(--q-fg2)' }}>{d.domain}</span>
-                    </div>
-                    <span style={{ fontSize: 13, color: 'var(--q-fg3)' }}>
-                      {d.dns_verified ? 'verified' : d.status}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Domains this account owns but hasn't attached to any store yet (bought via
-              the general /domains page without picking a project). Shown separately,
-              clearly labeled, with an explicit "Connect" action — not silently merged
-              into the list above. */}
-          {ownedDomains.filter(d => !d.project_id).length > 0 && (
-            <div style={{ marginBottom: 16 }}>
-              <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: '0 0 8px' }}>Available to connect</p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                {ownedDomains.filter(d => !d.project_id).map(d => (
-                  <div key={d.id} style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '8px 12px',
-                    borderRadius: 14,
-                    border: '2px solid var(--q-edge)',
-                    background: 'var(--q-s2)',
-                  }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <div style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--q-fg4)' }} />
-                      <span style={{ fontSize: 14.5, color: 'var(--q-fg2)' }}>{d.domain}</span>
-                    </div>
-                    <button
-                      onClick={() => handleDomainAssign(d.id)}
-                      disabled={domainAssigning === d.id}
-                      className="q-btn q-btn-gl q-btn-s"
-                    >
-                      {domainAssigning === d.id ? '…' : 'Connect'}
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Connect own domain */}
-          <div>
-            <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: '0 0 8px' }}>Connect existing domain</p>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <input
-                value={domainConnectInput}
-                onChange={e => setDomainConnectInput(e.target.value)}
-                placeholder="yourstore.com"
-                className="q-in" style={{ flex: 1 }}
-              />
-              <button
-                onClick={handleDomainConnect}
-                disabled={domainConnecting || !domainConnectInput.trim()}
-                className="q-btn q-btn-gl q-btn-s" style={{ flexShrink: 0 }}
-              >
-                {domainConnecting ? '…' : 'Connect'}
-              </button>
-            </div>
-            {domainConnectResult && (
-              <div style={{ marginTop: 12, padding: '12px 14px', borderRadius: 14, background: 'var(--q-yellow)', border: '2px solid var(--q-edge)' }}>
-                <p style={{ margin: '0 0 8px', fontSize: 13.5, color: 'var(--q-fg)', fontWeight: 600 }}>Add this DNS record:</p>
-                <pre style={{ margin: 0, fontSize: 13.5, color: 'var(--q-fg2)', fontFamily: 'var(--q-code)', whiteSpace: 'pre-wrap' }}>{domainConnectResult.instructions}</pre>
-                <button
-                  onClick={() => navigator.clipboard.writeText(domainConnectResult!.dnsValue)}
-                  className="st-link" style={{ marginTop: 8 }}
-                >
-                  Copy DNS value
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* ── 1. Checklist ─────────────────────────────────────────────────────── */}
-      {publishChecklist.length > 0 && (
-        <section>
-          <p style={eyebrowSt}>{checklistAllOk ? 'Ready to publish' : 'Complete before publishing'}</p>
-          <div style={{
-            borderRadius: 18,
-            border: '2px solid var(--q-edge)',
-            background: checklistAllOk ? 'var(--q-green)' : 'var(--q-yellow)',
-            padding: '12px 14px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 7,
-          }}>
-            {publishChecklist.map((item) => {
-              // Builder-tab items jump within the Builder rail; the rest now live
-              // in Admin -> Settings (moved there in the IA restructure), so those
-              // open Admin mode straight to the right sub-tab instead of a Builder
-              // tab that no longer has this content.
-              const builderFix: Record<string, DesktopTab | undefined> = {
-                products: 'products',
-                product_images: 'products',
-              }
-              const settingsFix: Record<string, typeof settingsTab | undefined> = {
-                merchant: 'business',
-                legal: 'business',
-                payment: 'payments',
-                shipping: 'shipping',
-              }
-              const builderMode = builderFix[item.id]
-              const settingsMode = settingsFix[item.id]
-              return (
-                <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <span style={{ flexShrink: 0, fontSize: 15, lineHeight: 1, color: item.ok ? 'var(--q-ok-text)' : 'var(--q-danger-text)' }}>
-                    {item.ok ? '✓' : '✗'}
-                  </span>
-                  <span style={{ flex: 1, fontSize: 14.5, color: item.ok ? 'var(--q-fg)' : 'var(--q-fg3)', lineHeight: 1.4 }}>
-                    {item.label}
-                  </span>
-                  {!item.ok && builderMode && (
-                    <button
-                      onClick={() => { setDesktopTab(builderMode); setActiveTab(builderMode) }}
-                      className="st-link" style={{ flexShrink: 0 }}
-                    >
-                      Fix →
-                    </button>
-                  )}
-                  {!item.ok && settingsMode && (
-                    <button
-                      onClick={() => { setSettingsTab(settingsMode); setAdminTab('settings'); setAdminMode(true) }}
-                      className="st-link" style={{ flexShrink: 0 }}
-                    >
-                      Fix →
-                    </button>
-                  )}
-                </div>
-              )
-            })}
-          </div>
+        </section>
+      ) : deployStatus === 'building' || (liveDeployment?.domain && liveDeployment?.status === 'building') ? (
+        <section className="st-card" data-c="yellow">
+          <h3 className="q-h3">Going live…</h3>
+          <p className="st-dim">It takes a minute or two.{liveDeployment?.domain ? ` The address will be ${liveDeployment.domain}.` : ''}</p>
+        </section>
+      ) : (
+        <section className="st-card" data-c="yellow">
+          <h3 className="q-h3">Put your store online</h3>
+          <p className="st-dim">
+            It gets its own address right away and costs no credits. Until then only you see it, here in the Studio.
+            {!hostingInfo.subscribed && !hostingInfo.trialEndsAt && !trialUsedElsewhere && ' The first launch starts 30 days of free hosting.'}
+          </p>
+          {trialUsedElsewhere && HostingOffer}
+          {hasGeneratedOnce
+            ? <button onClick={handleDeploy} disabled={isDeploying || !checklistAllOk} className="q-btn">{isDeploying ? 'Going live…' : checklistAllOk ? 'Go live' : 'Finish the list below first'}</button>
+            : <p className="st-dim">Describe your store in the chat first.</p>}
         </section>
       )}
 
-      {/* ── 2. Deploy / Live status ──────────────────────────────────────────── */}
-      <section>
-        <p style={eyebrowSt}>Deploy</p>
-        {(deployStatus === 'ready' || (liveDeployment?.domain && liveDeployment?.status === 'ready')) && liveUrl ? (
-          /* Live card */
-          <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-green)', padding: '14px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
-              <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--q-ok)', flexShrink: 0 }} />
-              <span style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--q-ok-text)' }}>Q-LIVE</span>
-            </div>
-            <p style={{ fontSize: 15, color: 'var(--q-fg)', wordBreak: 'break-all', marginBottom: 12 }}>
-              {liveDomain ?? liveUrl}
-            </p>
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              <a
-                href={liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="q-btn q-btn-s" style={{ flex: 1, minWidth: 80 }}
-              >
-                Visit ↗
-              </a>
-              <button
-                onClick={() => navigator.clipboard.writeText(liveUrl ?? '')}
-                className="q-btn q-btn-gl q-btn-s"
-              >
-                Copy
-              </button>
-              <button
-                onClick={handleDeploy}
-                disabled={isDeploying}
-                title="Rebuild your store on Q-LIVE — included in your hosting plan"
-                className="q-btn q-btn-gl q-btn-s"
-              >
-                {isDeploying ? '…' : '⟳ Q-LIVE'}
-              </button>
-            </div>
-          </div>
-        ) : deployStatus === 'building' || (liveDeployment?.domain && liveDeployment?.status === 'building') ? (
-          /* Building card */
-          <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-yellow)', padding: '14px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-              <div style={{ width: 10, height: 10, borderRadius: '50%', border: '2px solid var(--q-edge)', borderTopColor: 'var(--q-warn)', animation: 'spin 0.9s linear infinite', flexShrink: 0 }} />
-              <span style={{ fontSize: 14.5, fontWeight: 500, color: 'var(--q-warn-text)' }}>Building — check back in a minute</span>
-            </div>
-            {liveDeployment?.domain && (
-              <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', marginTop: 4 }}>
-                Will be live at: {liveDeployment.domain}
-              </p>
-            )}
-          </div>
-        ) : (
-          /* Not deployed yet */
-          <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', padding: '16px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>Put your store on Q-LIVE</p>
-            <p style={{ fontSize: 14.5, color: 'var(--q-fg3)', lineHeight: 1.5, margin: 0 }}>
-              <strong style={{ color: 'var(--q-fg)' }}>Q-LIVE</strong> puts your store live on your <span>.stores.quantecode.com</span> address (no credits — included with hosting). Until then you see your store here in the Studio.
-            </p>
-            {!hostingInfo.subscribed && !hostingInfo.trialEndsAt && !trialUsedElsewhere && (
-              <p style={{ fontSize: 13.5, color: 'var(--q-warn-text)', margin: 0 }}>Your first Q-LIVE starts your 30-day free hosting trial.</p>
-            )}
-            {trialUsedElsewhere && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '10px 12px', borderRadius: 14, border: '2px solid var(--q-edge)', background: 'var(--q-yellow)' }}>
-                <p style={{ fontSize: 13.5, color: 'var(--q-warn-text)', margin: 0, lineHeight: 1.5 }}>{trialUsedText}</p>
-                <div style={{ display: 'flex', gap: 6 }}>
-                  <button onClick={() => handleHostingSubscribe('year')} disabled={isSubscribing} className="q-btn q-btn-s">
-                    {isSubscribing ? '…' : 'Subscribe · $99/year'}
-                  </button>
-                  <button onClick={() => handleHostingSubscribe('month')} disabled={isSubscribing} className="q-btn q-btn-gl q-btn-s">
-                    {isSubscribing ? '…' : '$9.99/mo'}
-                  </button>
-                </div>
-              </div>
-            )}
-            {!hasGeneratedOnce ? (
-              <p style={{ fontSize: 14.5, color: 'var(--q-fg3)', margin: 0, textAlign: 'center' }}>Generate a store first</p>
-            ) : (
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button
-                  onClick={handleDeploy}
-                  disabled={isDeploying || !checklistAllOk}
-                  className="q-btn q-btn-s" style={{ flex: 1 }}
-                >
-                  {isDeploying ? '⟳ …' : !checklistAllOk ? 'Complete checklist' : 'Q-LIVE'}
-                </button>
-              </div>
-            )}
+      {/* ── What is still missing (stores made from a manifest) ── */}
+      {publishChecklist.length > 0 && (
+        <section className="st-card">
+          <h3 className="q-h3">{checklistAllOk ? 'Everything is ready' : 'Before you go live'}</h3>
+          <ul className="st-todo">
+            {publishChecklist.map((item) => {
+              // Products are fixed here in the Studio, the rest in Admin, Settings.
+              const builderFix: Record<string, DesktopTab | undefined> = { products: 'products', product_images: 'products' }
+              const settingsFix: Record<string, typeof settingsTab | undefined> = { merchant: 'business', legal: 'business', payment: 'payments', shipping: 'shipping' }
+              const builderMode = builderFix[item.id]
+              const settingsMode = settingsFix[item.id]
+              return (
+                <li key={item.id} data-ok={item.ok || undefined}>
+                  <i>{item.ok ? <Check /> : null}</i>
+                  <span>{item.label}</span>
+                  {!item.ok && builderMode && <button onClick={() => { setDesktopTab(builderMode); setActiveTab(builderMode) }} className="st-link">Do it</button>}
+                  {!item.ok && settingsMode && <button onClick={() => { setSettingsTab(settingsMode); setAdminTab('settings'); setAdminMode(true) }} className="st-link">Do it</button>}
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
+
+      {/* ── Domain: buy one or connect your own ── */}
+      <section className="st-card">
+        <h3 className="q-h3">Your own domain</h3>
+        <form className="st-ask" onSubmit={e => { e.preventDefault(); handleDomainSearch() }}>
+          <label className="q-field">Find a new one<input value={domainQuery} onChange={e => setDomainQuery(e.target.value)} placeholder="mystorename" className="q-in" /></label>
+          <button type="submit" disabled={domainSearching || !domainQuery.trim()} className="q-btn q-btn-gl q-btn-s">{domainSearching ? 'Searching…' : 'Search'}</button>
+        </form>
+
+        {/* Always say what came back: an error, nothing free, or the list */}
+        {domainSearchError
+          ? <p className="q-note" data-c="err">{domainSearchError}</p>
+          : domainSearched && !domainSearching && domainResults.length === 0
+            ? <p className="q-note">Nothing free for {domainQuery}. Try another name.</p>
+            : null}
+        {domainResults.length > 0 && (
+          <ul className="st-rows">
+            {domainResults.map(r => (
+              <li key={r.domain} data-off={!r.available || undefined}>
+                <b>{r.domain}</b>
+                {r.available
+                  ? <><span>${r.price.toFixed(2)} a year</span><button onClick={() => handleDomainBuy(r.domain, r.price)} disabled={domainPurchasing} className="q-btn q-btn-s">Buy</button></>
+                  : <span>Taken</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {/* Domains of THIS store, then the account's domains that no store uses yet (2026-08-21: never mixed). */}
+        {ownedDomains.some(d => d.project_id === projectId) && (
+          <ul className="st-rows">
+            {ownedDomains.filter(d => d.project_id === projectId).map(d => (
+              <li key={d.id}>
+                <b>{d.domain}</b>
+                <span className="q-tag" data-c={d.status === 'active' ? 'green' : d.status === 'pending' ? 'yellow' : 'peach'}>{d.dns_verified ? 'Connected' : d.status}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {ownedDomains.some(d => !d.project_id) && (
+          <>
+            <p className="st-lab">Yours, not used yet</p>
+            <ul className="st-rows">
+              {ownedDomains.filter(d => !d.project_id).map(d => (
+                <li key={d.id}>
+                  <b>{d.domain}</b>
+                  <button onClick={() => handleDomainAssign(d.id)} disabled={domainAssigning === d.id} className="q-btn q-btn-gl q-btn-s">{domainAssigning === d.id ? 'Connecting…' : 'Connect'}</button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+
+        <form className="st-ask" onSubmit={e => { e.preventDefault(); handleDomainConnect() }}>
+          <label className="q-field">Connect one you have<input value={domainConnectInput} onChange={e => setDomainConnectInput(e.target.value)} placeholder="yourstore.com" className="q-in" /></label>
+          <button type="submit" disabled={domainConnecting || !domainConnectInput.trim()} className="q-btn q-btn-gl q-btn-s">{domainConnecting ? 'Connecting…' : 'Connect'}</button>
+        </form>
+        {domainConnectResult && (
+          <div className="q-note" data-c="warn">
+            <b>Add this record where you bought the domain:</b>
+            <pre className="st-code">{domainConnectResult.instructions}</pre>
+            <button onClick={() => navigator.clipboard.writeText(domainConnectResult!.dnsValue)} className="st-link">Copy the value</button>
           </div>
         )}
       </section>
 
-      {/* ── 3. Export (custom-domain reconnect + Earnings/Payout + Hosting now
-             live in Admin -> Settings, since "Your Domain" above already covers
-             first-time buy/connect) ───────────────────────────────────────── */}
-      <section>
-        <p style={eyebrowSt}>Export</p>
-        <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', padding: '14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <p style={{ fontSize: 14.5, color: 'var(--q-fg3)', lineHeight: 1.5, margin: 0 }}>
-            Download your store as a standalone Next.js project. Runs with <span style={{ color: 'var(--q-fg)' }}>npm install && npm run dev</span> — deploy anywhere.
-          </p>
-          <div style={{ display: 'flex', gap: 6 }}>
-            <button
-              onClick={() => handleExport(false)}
-              disabled={!hasGeneratedOnce || isExporting}
-              className="q-btn q-btn-gl q-btn-s" style={{ flex: 1 }}
-            >
-              {isExporting ? '…' : '↓ ZIP'} <span style={{ fontSize: 13, color: 'var(--q-fg3)', marginLeft: 4 }}>{CREDIT_COSTS.export} cr · once</span>
-            </button>
-            <button
-              onClick={() => handleExport(true)}
-              disabled={!hasGeneratedOnce || isExportingAdmin}
-              className="q-btn q-btn-gl q-btn-s" style={{ flex: 1 }}
-            >
-              {isExportingAdmin ? '…' : '↓ ZIP + Admin'}
-            </button>
-          </div>
+      {/* ── Export (payouts and hosting are in Admin, Settings) ── */}
+      <section className="st-card">
+        <h3 className="q-h3">Take the code with you</h3>
+        <p className="st-dim">The whole store as a Next.js project. It runs anywhere and you pay for it once.</p>
+        <div className="st-acts2">
+          <button onClick={() => handleExport(false)} disabled={!hasGeneratedOnce || isExporting} className="q-btn q-btn-gl q-btn-s">
+            {isExporting ? 'Exporting…' : `Store, ${CREDIT_COSTS.export} credits`}
+          </button>
+          <button onClick={() => handleExport(true)} disabled={!hasGeneratedOnce || isExportingAdmin} className="q-btn q-btn-gl q-btn-s">
+            {isExportingAdmin ? 'Exporting…' : 'With the admin'}
+          </button>
         </div>
       </section>
-
-      <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>
     </div>
 
-    {/* Registrant contact modal — gates every domain purchase behind real
-        WHOIS data. Backdrop click cancels rather than dismissing silently,
-        since we haven't charged anything yet at this point. */}
+    {/* Who the domain will belong to: asked before every purchase, nothing is charged yet */}
     {pendingBuyDomain && (
-      <>
-        <div
-          onClick={() => !domainPurchasing && setPendingBuyDomain(null)}
-          style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgb(var(--q-ink-rgb) / .38)' }}
-        />
-        <div style={{
-          position: 'fixed',
-          inset: 0,
-          zIndex: 101,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '1rem',
-          pointerEvents: 'none',
-        }}>
-          <div style={{
-            pointerEvents: 'all',
-            width: '100%',
-            maxWidth: 460,
-            background: 'var(--q-s1)',
-            border: '2px solid var(--q-edge)',
-            borderRadius: 18,
-            boxShadow: 'var(--q-lift)',
-            padding: '18px',
-            maxHeight: '85vh',
-            overflowY: 'auto',
-          }}>
-            <DomainRegistrantForm
-              domain={pendingBuyDomain.domain}
-              price={pendingBuyDomain.price}
-              submitting={domainPurchasing}
-              theme="dark"
-              onCancel={() => setPendingBuyDomain(null)}
-              onSubmit={handleConfirmDomainPurchase}
-            />
-          </div>
+      <div className="st-over" onClick={e => { if (e.target === e.currentTarget && !domainPurchasing) setPendingBuyDomain(null) }}>
+        <div className="st-sheet">
+          <DomainRegistrantForm
+            domain={pendingBuyDomain.domain}
+            price={pendingBuyDomain.price}
+            submitting={domainPurchasing}
+            onCancel={() => setPendingBuyDomain(null)}
+            onSubmit={handleConfirmDomainPurchase}
+          />
         </div>
-      </>
+      </div>
     )}
     </>
   )
@@ -4892,736 +4465,401 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
     { id: 'settings',   label: 'Settings',   icon: Settings2       },
   ]
 
-  const INSIGHT_SEVERITY: Record<InsightCard['severity'], { border: string; bg: string; color: string; label: string }> = {
-    good:       { border: 'rgb(var(--q-ok-rgb) / .3)',  bg: 'rgb(var(--q-ok-rgb) / .05)',  color: 'var(--q-ok-text)', label: 'Good'       },
-    suggestion: { border: 'rgb(var(--q-acc-rgb) / .3)', bg: 'rgb(var(--q-acc-rgb) / .05)', color: 'var(--q-acc-hi)', label: 'Suggestion' },
-    warning:    { border: 'rgb(var(--q-warn-rgb) / .3)',  bg: 'rgb(var(--q-warn-rgb) / .05)',  color: 'var(--q-warn-text)', label: 'Warning'    },
+  const INSIGHT_SEVERITY: Record<InsightCard['severity'], { c: string; label: string }> = {
+    good:       { c: 'green',  label: 'Works well' },
+    suggestion: { c: 'blue',   label: 'Idea' },
+    warning:    { c: 'yellow', label: 'Look at this' },
   }
+  const money = (amount: number, cur: string) => `${amount.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} ${cur}`
+  const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+  const loadingRows = <div className="st-ghosts" aria-label="Loading">{[1, 2, 3].map(i => <i key={i} />)}</div>
+  const copyStoreLink = () => navigator.clipboard.writeText(liveUrl ?? '')
 
   const AdminInsights = (
-    <div style={{ flex: 1, overflowY: 'auto', padding: '24px 20px', maxWidth: 680 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 4 }}>
-        <h2 style={{ fontSize: 17, fontWeight: 600, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Sparkles size={16} style={{ color: 'var(--q-fg)' }} /> AI Insights
-        </h2>
-        <button
-          onClick={handleInsightsRefresh}
-          disabled={insightsRefreshing}
-          className="q-btn q-btn-gl q-btn-s"
-        >
-          <RefreshCw size={11} style={insightsRefreshing ? { animation: 'spin 1s linear infinite' } : undefined} />
-          {insightsRefreshing ? 'Analyzing…' : '✦ Refresh · 1 credit'}
-        </button>
-      </div>
-      <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '0 0 16px' }}>
-        {insightsUpdatedAt
-          ? `Last analyzed ${new Date(insightsUpdatedAt).toLocaleString()}`
-          : 'Quante analyzes your catalog, prices and sales, then suggests improvements.'}
-      </p>
-
-      {insightsError && (
-        <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-peach)', padding: '10px 14px', marginBottom: 14 }}>
-          <p style={{ fontSize: 14.5, color: 'var(--q-danger-text)', margin: 0 }}>{insightsError}</p>
+    <div className="st-page">
+      <header>
+        <div>
+          <h1 className="q-h1">Insights</h1>
+          <p className="q-sub">{insightsUpdatedAt ? `Last look ${new Date(insightsUpdatedAt).toLocaleString('en-GB')}` : 'What we would change in your store, and why.'}</p>
         </div>
-      )}
-
-      {(!insightCards || insightCards.length === 0) && !insightsRefreshing ? (
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '3rem 1.5rem', gap: 10, borderRadius: 18, border: '2px dashed var(--q-line2)' }}>
-          <Sparkles size={26} style={{ color: 'var(--q-fg3)' }} />
-          <p style={{ fontSize: 15, color: 'var(--q-fg3)', textAlign: 'center', maxWidth: 380, lineHeight: 1.5, margin: 0 }}>
-            No analysis yet. Run your first one — Quante reviews product images, descriptions, pricing and sales data, and returns concrete recommendations.
-          </p>
-          <button
-            onClick={handleInsightsRefresh}
-            disabled={insightsRefreshing}
-            className="q-btn q-btn-s" style={{ marginTop: 4 }}
-          >
-            Analyze my store · 1 credit
+        {insightCards && insightCards.length > 0 && (
+          <button onClick={handleInsightsRefresh} disabled={insightsRefreshing} className="q-btn q-btn-gl">
+            {insightsRefreshing ? 'Looking…' : 'Look again, 1 credit'}
           </button>
-        </div>
-      ) : insightCards && insightCards.length > 0 ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          {(['finance', 'ux'] as const).map(cat => {
-            const cards = insightCards.filter(c => c.category === cat)
-            if (cards.length === 0) return null
-            return (
-              <div key={cat}>
-                <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg3)', marginBottom: 8 }}>
-                  {cat === 'finance' ? 'Finance & pricing' : 'Store experience'}
-                </p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {cards.map((c, i) => {
-                    const sv = INSIGHT_SEVERITY[c.severity]
-                    return (
-                      <div key={i} style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: sv.bg, padding: '12px 14px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                          <span style={{ fontSize: 13, fontWeight: 700, color: sv.color }}>{sv.label}</span>
-                          <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>{c.title}</p>
-                        </div>
-                        <p style={{ fontSize: 14.5, color: 'var(--q-fg2)', lineHeight: 1.55, margin: 0 }}>{c.body}</p>
-                      </div>
-                    )
-                  })}
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      ) : null}
+        )}
+      </header>
+
+      {insightsError && <p className="q-note" data-c="err">{insightsError}</p>}
+
+      {(!insightCards || insightCards.length === 0) ? (
+        <section className="st-card">
+          <div className={insightsRefreshing ? 'q-empty q-wait' : 'q-empty'}>
+            <Bag size={110} color="yellow" />
+            <h2 className="q-h2">{insightsRefreshing ? 'Reading your store…' : 'What could sell better?'}</h2>
+            <p className="q-sub" style={{ maxWidth: '46ch' }}>We go through your photos, words, prices and sales and tell you what to change first.</p>
+            {!insightsRefreshing && <button onClick={handleInsightsRefresh} className="q-btn">Look at my store, 1 credit</button>}
+          </div>
+        </section>
+      ) : (['finance', 'ux'] as const).map(cat => {
+        const cards = insightCards.filter(c => c.category === cat)
+        if (cards.length === 0) return null
+        return (
+          <section key={cat} className="st-group">
+            <h2 className="q-h2">{cat === 'finance' ? 'Prices and money' : 'How the store works'}</h2>
+            <div className="st-pair">
+              {cards.map((c, i) => (
+                <article key={i} className="st-card">
+                  <span className="q-tag" data-c={INSIGHT_SEVERITY[c.severity].c}>{INSIGHT_SEVERITY[c.severity].label}</span>
+                  <h3 className="q-h3">{c.title}</h3>
+                  <p className="st-dim">{c.body}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+        )
+      })}
     </div>
   )
 
   const AdminDashboard = (
-    <div style={{ flex: 1, overflowY: 'auto', padding: '24px 20px', display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 680 }}>
-
-      {/* Store live banner */}
-      {liveUrl ? (
-        <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-green)', padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-            <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--q-ok)', flexShrink: 0 }} />
-            <div style={{ minWidth: 0 }}>
-              <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-ok-text)', margin: '0 0 2px' }}>Store live</p>
-              <p style={{ fontSize: 15, color: 'var(--q-fg)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>
-                {liveDomain ?? liveUrl}
-              </p>
-            </div>
-          </div>
-          <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-            <button
-              onClick={() => navigator.clipboard.writeText(liveUrl ?? '')}
-              title="Copy link"
-              className="q-btn q-btn-gl q-btn-s"
-            >
-              <Share2 size={11} /> Share
-            </button>
-            <a href={liveUrl} target="_blank" rel="noopener noreferrer" className="q-btn q-btn-s">
-              Visit ↗
-            </a>
-          </div>
-        </div>
-      ) : (
-        <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-          <div>
-            <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)', margin: '0 0 2px' }}>Store not live yet</p>
-            <p style={{ fontSize: 14.5, color: 'var(--q-fg3)', margin: 0 }}>Deploy in the Builder to go live and start selling.</p>
-          </div>
-          <button onClick={() => setAdminMode(false)} className="q-btn q-btn-s" style={{ flexShrink: 0 }}>
-            Go to Builder
-          </button>
-        </div>
-      )}
-
-      {/* Store Health Score */}
-      <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-s1)', padding: '16px 18px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-          <h3 style={{ fontSize: 15, fontWeight: 600, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <CheckCircle size={14} style={{ color: healthData?.readyToSell ? 'var(--q-ok-text)' : 'var(--q-fg3)' }} />
-            Ready to sell
-          </h3>
-          {healthData && (
-            <span style={{
-              fontSize: 14.5,
-              fontWeight: 700,
-              color: healthData.score === 100 ? 'var(--q-ok-text)' : healthData.score >= 50 ? 'var(--q-warn-text)' : 'var(--q-danger-text)',
-            }}>
-              {healthData.score}%
-            </span>
-          )}
-        </div>
-
-        {!healthData ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            {[1, 2, 3].map(i => (
-              <div key={i} style={{ height: 28, borderRadius: 14, background: 'var(--q-s2)', animation: 'pulse 1.5s ease-in-out infinite' }} />
-            ))}
-          </div>
-        ) : (
-          <>
-            <div style={{ height: 5, borderRadius: 3, background: 'var(--q-s2)', overflow: 'hidden', marginBottom: 14 }}>
-              <div style={{
-                height: '100%',
-                width: `${healthData.score}%`,
-                borderRadius: 3,
-                background: healthData.score === 100 ? 'var(--q-ok)' : 'var(--q-acc)',
-              }} />
-            </div>
-
-            {healthActionError && (
-              <p style={{ fontSize: 13.5, color: 'var(--q-danger-text)', margin: '0 0 10px' }}>{healthActionError}</p>
-            )}
-
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              {healthData.items.map((item, i) => (
-                <div key={item.id} style={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: 10,
-                  padding: '8px 0',
-                  borderBottom: i < healthData.items.length - 1 ? '1.5px solid var(--q-line)' : 'none',
-                }}>
-                  {item.done
-                    ? <CheckCircle size={15} style={{ color: 'var(--q-ok-text)', flexShrink: 0, marginTop: 1 }} />
-                    : <AlertCircle size={15} style={{ color: 'var(--q-fg3)', flexShrink: 0, marginTop: 1 }} />}
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ fontSize: 15, fontWeight: 600, color: item.done ? 'var(--q-fg)' : 'var(--q-fg2)', margin: 0 }}>{item.label}</p>
-                    <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '2px 0 0', lineHeight: 1.4 }}>{item.detail}</p>
-                  </div>
-                  {!item.done && item.actionLabel && (
-                    <button
-                      onClick={() => handleHealthAction(item)}
-                      disabled={item.id === 'legal_pages' && isGeneratingLegal}
-                      className="q-btn q-btn-gl q-btn-s" style={{ flexShrink: 0 }}
-                    >
-                      {item.id === 'legal_pages' && isGeneratingLegal ? '…' : item.actionLabel}
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
-
-      {/* Metrics */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 10 }}>
-        {[
-          { label: 'Revenue', value: orderRevenue > 0 ? `${currency} ${orderRevenue.toFixed(2)}` : null, empty: 'No sales yet', icon: TrendingUp, color: 'var(--q-ok-text)' },
-          { label: 'Orders',  value: orders.length > 0 ? String(orders.length) : null, empty: '0', icon: ClipboardList, color: 'var(--q-warn-text)' },
-          { label: 'Customers', value: customers.length > 0 ? String(customers.length) : null, empty: '0', icon: Users, color: 'var(--q-acc-hi)' },
-          { label: 'Products', value: productCount > 0 ? String(productCount) : null, empty: '0', icon: ShoppingBag, color: 'var(--q-acc-text)' },
-        ].map(({ label, value, empty, icon: Icon, color }) => (
-          <div key={label} style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-s1)', padding: '14px 16px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-              <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: 0 }}>{label}</p>
-              <Icon size={13} style={{ color: 'var(--q-fg3)' }} />
-            </div>
-            {value ? (
-              <p style={{ fontSize: 22, fontWeight: 700, color, margin: 0 }}>{value}</p>
-            ) : (
-              <p style={{ fontSize: 15, color: 'var(--q-fg3)', margin: 0 }}>{empty}</p>
-            )}
-          </div>
-        ))}
-      </div>
-
-      {/* Revenue chart */}
-      <RevenueChart projectId={projectId} />
-
-      {/* Orders empty state — shown prominently when no orders yet */}
-      {orders.length === 0 && !ordersError && liveUrl && (
-        <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', padding: '24px 20px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
-          <ClipboardList size={32} style={{ color: 'var(--q-fg3)' }} />
-          <p style={{ fontSize: 16.5, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>No orders yet</p>
-          <p style={{ fontSize: 15, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.5, maxWidth: 320 }}>
-            Share your store link to make your first sale. Orders appear here automatically.
-          </p>
-          <button
-            onClick={() => navigator.clipboard.writeText(liveUrl ?? '')}
-            className="q-btn q-btn-gl q-btn-s"
-          >
-            <Share2 size={13} /> Copy store link
-          </button>
-        </div>
-      )}
-
-      {/* Hosting */}
-      <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+    <div className="st-page">
+      <header>
         <div>
-          <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '0 0 6px' }}>Hosting</p>
-          {hostingInfo.subscribed ? (
-            <p style={{ fontSize: 15, fontWeight: 500, color: 'var(--q-ok-text)', margin: 0 }}>● Hosting active</p>
-          ) : trialUsedElsewhere ? (
-            <p style={{ fontSize: 15, fontWeight: 500, color: 'var(--q-warn-text)', margin: 0, lineHeight: 1.5 }}>
-              ● {trialUsedText}
-            </p>
-          ) : hostingInfo.trialEndsAt ? (
-            <p style={{ fontSize: 15, fontWeight: 500, color: trialExpired ? 'var(--q-danger-text)' : 'var(--q-warn-text)', margin: 0 }}>
-              ● {hostingInfo.suspendedAt ? 'Store paused' : trialExpired ? 'Trial ended' : `Free trial · ${trialDaysLeft} day${trialDaysLeft !== 1 ? 's' : ''} left`}
-            </p>
-          ) : (
-            <p style={{ fontSize: 15, color: 'var(--q-fg3)', margin: 0 }}>Not deployed</p>
-          )}
+          <h1 className="q-h1">{projectName}</h1>
+          <p className="q-sub">{liveUrl ? (liveDomain ?? liveUrl) : 'Only you see this store so far.'}</p>
         </div>
-        {showSubscribeOptions && (
-          <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-            <button onClick={() => handleHostingSubscribe('year')} disabled={isSubscribing} className="q-btn q-btn-s">
-              {isSubscribing ? '…' : '$99/year'}
-            </button>
-            <button onClick={() => handleHostingSubscribe('month')} disabled={isSubscribing} className="q-btn q-btn-gl q-btn-s">
-              {isSubscribing ? '…' : '$9.99/mo'}
-            </button>
+        {liveUrl ? (
+          <div className="q-row">
+            <button onClick={copyStoreLink} className="q-btn q-btn-gl">Copy link</button>
+            <a href={liveUrl} target="_blank" rel="noopener noreferrer" className="q-btn">Open the store</a>
           </div>
-        )}
+        ) : <button onClick={() => { setAdminMode(false); setDesktopTab('publish'); setActiveTab('publish') }} className="q-btn">Go live</button>}
+      </header>
+
+      <div className="st-nums">
+        {[
+          { label: 'Paid sales', value: money(storeOrderRevenue || orderRevenue, currency), c: 'green' },
+          { label: 'Orders', value: String(storeOrders.length || orders.length), c: 'yellow' },
+          { label: 'Customers', value: String(customers.length), c: 'pink' },
+          { label: 'Products', value: String(currentManifest ? productCount : codeProducts?.length ?? 0), c: 'blue' },
+        ].map(({ label, value, c }) => <div key={label} data-c={c}><span>{label}</span><b>{value}</b></div>)}
       </div>
 
-      {/* Quick actions */}
-      <div>
-        <p style={{ fontSize: 13, color: 'var(--q-fg3)', marginBottom: 10 }}>Quick actions</p>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-          {[
-            { label: 'View orders', sub: 'Revenue + order history', action: () => { setAdminTab('orders'); handleLoadOrders() }, icon: ClipboardList },
-            { label: 'Products', sub: 'Inventory management', action: () => setAdminTab('products'), icon: ShoppingBag },
-            { label: 'Customers', sub: 'Profiles + order history', action: () => { setAdminTab('customers'); handleLoadCustomers() }, icon: Users },
-            { label: 'Settings', sub: 'Business, payments, shipping, domain', action: () => setAdminTab('settings'), icon: Settings2 },
-            { label: 'AI Builder', sub: 'Edit design + content', action: () => setAdminMode(false), icon: Paintbrush },
-          ].map(({ label, sub, action, icon: Icon }) => (
-            <button key={label} onClick={action} style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '12px 14px', borderRadius: 18, border: '2px solid var(--q-edge)', background: 'transparent', color: 'var(--q-fg)', cursor: 'pointer', textAlign: 'left' }}
-            >
-              <Icon size={16} style={{ color: 'var(--q-fg3)' }} />
-              <div>
-                <p style={{ fontSize: 15, fontWeight: 600, margin: '0 0 2px' }}>{label}</p>
-                <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: 0 }}>{sub}</p>
+      <div className="st-split">
+        <div className="st-stack">
+          <RevenueChart projectId={projectId} />
+          {liveUrl && storeOrders.length === 0 && orders.length === 0 && !ordersError && (
+            <section className="st-card" data-c="yellow">
+              <h2 className="q-h3">No orders yet</h2>
+              <p className="st-dim">Send the link to the first people. Orders show here by themselves.</p>
+              <button onClick={copyStoreLink} className="q-btn q-btn-gl q-btn-s" style={{ justifySelf: 'start' }}>Copy the store&apos;s link</button>
+            </section>
+          )}
+          <section className="st-card">
+            <div className="q-row">
+              <h2 className="q-h3">Hosting</h2>
+              {hostingInfo.subscribed
+                ? <span className="q-tag" data-c="green">Paid</span>
+                : hostingInfo.trialEndsAt && !trialUsedElsewhere
+                  ? <span className="q-tag" data-c={trialExpired ? 'peach' : 'yellow'}>{hostingInfo.suspendedAt ? 'Paused' : trialExpired ? 'Free month ended' : `${trialDaysLeft} day${trialDaysLeft !== 1 ? 's' : ''} free`}</span>
+                  : null}
+            </div>
+            <p className="st-dim">{hostingInfo.subscribed ? 'Your store runs and renews by itself.' : trialUsedElsewhere ? trialUsedText : hostingInfo.trialEndsAt ? 'Keep the store online with $9.99 a month or $99 a year.' : 'The first month is free. It starts when the store goes live.'}</p>
+            {showSubscribeOptions && (
+              <div className="q-row" style={{ justifyContent: 'flex-start' }}>
+                <button onClick={() => handleHostingSubscribe('year')} disabled={isSubscribing} className="q-btn q-btn-s">{isSubscribing ? '…' : '$99 a year'}</button>
+                <button onClick={() => handleHostingSubscribe('month')} disabled={isSubscribing} className="q-btn q-btn-gl q-btn-s">{isSubscribing ? '…' : '$9.99 a month'}</button>
               </div>
-            </button>
-          ))}
+            )}
+          </section>
         </div>
+
+        <section className="st-card">
+          <div className="q-row">
+            <h2 className="q-h2">Ready to sell?</h2>
+            {healthData && <span className="q-tag" data-c={healthData.score === 100 ? 'green' : 'yellow'}>{healthData.items.filter(i => i.done).length} of {healthData.items.length}</span>}
+          </div>
+          {!healthData ? loadingRows : (
+            <>
+              {healthActionError && <p className="q-note" data-c="err">{healthActionError}</p>}
+              <ul className="st-todo" data-lines>
+                {healthData.items.map(item => (
+                  <li key={item.id} data-ok={item.done || undefined}>
+                    <i>{item.done ? <Check /> : null}</i>
+                    <span><b>{item.label}</b>{item.detail}</span>
+                    {!item.done && item.actionLabel && (
+                      <button onClick={() => handleHealthAction(item)} disabled={item.id === 'legal_pages' && isGeneratingLegal} className="q-btn q-btn-gl q-btn-s">
+                        {item.id === 'legal_pages' && isGeneratingLegal ? 'Writing…' : item.actionLabel}
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
       </div>
     </div>
   )
 
   const AdminOrders = (
-    <div style={{ flex: 1, overflowY: 'auto', padding: '24px 20px', display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 720 }}>
-
-      {/* Tab switcher: Store orders vs Stripe */}
-      <div style={{ display: 'flex', gap: 4, background: 'var(--q-s2)', borderRadius: 14, padding: 4, alignSelf: 'flex-start' }}>
-        {[
-          { id: 'store' as const, label: 'All orders' },
-          { id: 'stripe' as const, label: 'Paid · items' },
-        ].map(({ id, label }) => (
-          <button
-            key={id}
-            onClick={() => {
-              setOrdersTab(id)
-              if (id === 'store' && storeOrders.length === 0) handleLoadStoreOrders()
-              if (id === 'stripe' && orders.length === 0 && !ordersError) handleLoadOrders()
-            }}
-            className="st-pick" data-on={ordersTab === id || undefined}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+    <div className="st-page">
+      <header>
+        <div>
+          <h1 className="q-h1">Orders</h1>
+          <p className="q-sub">{storeOrders.length > 0 ? `${storeOrders.length} orders, ${money(storeOrderRevenue, currency)} paid` : 'Everything people bought in your store.'}</p>
+        </div>
+        <div className="q-row">
+          <div className="q-seg" role="radiogroup" aria-label="Which orders">
+            {[
+              { id: 'store' as const, label: 'All orders' },
+              { id: 'stripe' as const, label: 'Your own Stripe' },
+            ].map(({ id, label }) => (
+              <button
+                key={id}
+                role="radio"
+                aria-checked={ordersTab === id}
+                onClick={() => {
+                  setOrdersTab(id)
+                  if (id === 'store' && storeOrders.length === 0) handleLoadStoreOrders()
+                  if (id === 'stripe' && orders.length === 0 && !ordersError) handleLoadOrders()
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <button onClick={ordersTab === 'store' ? handleLoadStoreOrders : handleLoadOrders} title="Load again" aria-label="Load again" className="st-ic"><RefreshCw /></button>
+        </div>
+      </header>
 
       {ordersTab === 'store' ? (
-        /* ── Supabase store_orders (bank transfer, COD, Comgate/GoPay/PayPal etc.) ── */
-        isLoadingStoreOrders ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {[1, 2, 3].map(i => (
-              <div key={i} style={{ height: 56, borderRadius: 14, background: 'var(--q-s2)', animation: 'pulse 1.5s ease-in-out infinite' }} />
-            ))}
-          </div>
-        ) : storeOrders.length === 0 ? (
-          <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', padding: '32px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
-            <ClipboardList size={36} style={{ color: 'var(--q-fg3)' }} />
-            <p style={{ fontSize: 16.5, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>No orders yet</p>
-            <p style={{ fontSize: 14.5, color: 'var(--q-fg3)', margin: 0 }}>Orders via bank transfer, cash on delivery, or other connected payment/shipping providers will appear here.</p>
-            <button onClick={handleLoadStoreOrders} className="st-link">↻ Refresh</button>
-          </div>
+        // every order of the store: card, gateways, bank transfer, cash on delivery
+        isLoadingStoreOrders ? loadingRows : storeOrders.length === 0 ? (
+          <section className="st-card"><div className="q-empty">
+            <Bag size={110} color="pink" />
+            <h2 className="q-h2">No orders yet.</h2>
+            <p className="q-sub" style={{ maxWidth: '44ch' }}>Card, bank transfer or cash on delivery: every order shows here by itself.</p>
+            {liveUrl && <button onClick={copyStoreLink} className="q-btn q-btn-gl">Copy the store&apos;s link</button>}
+          </div></section>
         ) : (
-          <>
-            {/* Summary */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-              <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-green)', padding: '14px 16px' }}>
-                <p style={{ fontSize: 13, color: 'var(--q-fg3)', marginBottom: 6 }}>Revenue (paid)</p>
-                <p style={{ fontSize: 24, fontWeight: 700, color: 'var(--q-ok-text)', margin: 0 }}>
-                  {currency} {storeOrderRevenue.toFixed(2)}
-                </p>
-              </div>
-              <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-s1)', padding: '14px 16px' }}>
-                <p style={{ fontSize: 13, color: 'var(--q-fg3)', marginBottom: 6 }}>Orders</p>
-                <p style={{ fontSize: 24, fontWeight: 700, color: 'var(--q-fg)', margin: 0 }}>{storeOrders.length}</p>
-              </div>
-            </div>
-
-            {/* Orders list */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {storeOrders.map((o) => {
-                const isZasilkovna = o.shippingMethod === 'zasilkovna'
-                const shipped = o.status === 'shipped'
-                const paid = o.paymentStatus === 'paid'
-                // Gateway test mode: notifications set 'test_paid' — never real money.
-                const testPaid = o.paymentStatus === 'test_paid'
-
-                return (
-                  <div key={o.id} style={{ borderRadius: 18, border: '2px solid var(--q-edge)', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    {/* Row 1: customer + amount */}
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
-                      <div style={{ minWidth: 0 }}>
-                        <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          {o.customerName !== '—' ? o.customerName : o.customerEmail}
-                        </p>
-                        {o.customerName !== '—' && (
-                          <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '1px 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.customerEmail}</p>
-                        )}
-                        <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: '3px 0 0' }}>#{o.orderNumber}</p>
-                      </div>
-                      <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                        <p style={{ fontSize: 16, fontWeight: 700, color: paid ? 'var(--q-ok-text)' : 'var(--q-fg)', margin: 0 }}>
-                          {o.amount.toFixed(2)} {o.currency}
-                        </p>
-                        <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: '2px 0 0' }}>{new Date(o.createdAt).toLocaleDateString('en-GB')}</p>
-                      </div>
+          <div className="st-orders">
+            {storeOrders.map((o) => {
+              const isZasilkovna = o.shippingMethod === 'zasilkovna'
+              const shipped = o.status === 'shipped'
+              const paid = o.paymentStatus === 'paid'
+              // A gateway's test mode sends 'test_paid': never real money.
+              const testPaid = o.paymentStatus === 'test_paid'
+              const zRes = shipmentResults[o.id]
+              const dRes = dhlResults[o.id]
+              const gRes = glsResults[o.id]
+              const bRes = byrdResults[o.id]
+              const tracking = o.trackingCode ?? zRes?.barcode ?? dRes?.trackingNumber ?? gRes?.parcelNumber ?? bRes?.trackingNumber
+              const trackUrl = o.trackingUrl ?? dRes?.trackingUrl ?? gRes?.trackingUrl ?? bRes?.trackingUrl ?? null
+              const label = dRes?.labelBase64
+                ? { prefix: 'DHL', base64: dRes.labelBase64 }
+                : gRes?.labelBase64 ? { prefix: 'GLS', base64: gRes.labelBase64 } : null
+              const shipErr = zRes?.error ?? dRes?.error ?? gRes?.error ?? bRes?.error
+              const creatingAny = creatingShipment === o.id || creatingDhlShipment === o.id || creatingGlsShipment === o.id || sendingToByrd === o.id
+              const byrdRef = o.fulfillmentRef ?? bRes?.byrdId ?? null
+              const byrdStatus = bRes?.status ?? o.fulfillmentStatus ?? 'new'
+              const defaultCarrier: 'packeta' | 'dhl' | 'gls' =
+                (o.shippingMethod === 'zasilkovna' || o.shippingMethod === 'packeta_international') && o.zasilkovnaBranchId
+                  ? 'packeta'
+                  : o.shippingMethod === 'dhl' ? 'dhl' : 'gls'
+              const carrier = shipmentCarrier[o.id] ?? defaultCarrier
+              return (
+                <article key={o.id} className="st-card">
+                  <div className="st-order">
+                    <div>
+                      <b>{o.customerName !== '—' ? o.customerName : o.customerEmail}</b>
+                      <p>{o.customerName !== '—' && <>{o.customerEmail}<br /></>}Order {o.orderNumber}, {day(o.createdAt)}</p>
                     </div>
-
-                    {/* Row 2: badges */}
-                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                      <span style={{ fontSize: 13, fontWeight: 600, padding: '2px 7px', borderRadius: 99, background: paid ? 'var(--q-green)' : 'var(--q-yellow)', color: paid ? 'var(--q-ok-text)' : 'var(--q-warn-text)' }}>
-                        {paid ? 'Paid' : testPaid ? 'Test payment — not real' : o.paymentStatus}
-                      </span>
-                      <span style={{ fontSize: 13, fontWeight: 600, padding: '2px 7px', borderRadius: 99, background: 'var(--q-s2)', color: 'var(--q-fg3)' }}>
-                        {o.paymentMethod}
-                      </span>
-                      {isZasilkovna && (
-                        <span style={{ fontSize: 13, fontWeight: 600, padding: '2px 7px', borderRadius: 99, background: 'var(--q-yellow)', color: 'var(--q-fg)' }}>
-                          📦 {o.zasilkovnaBranchCountry && o.zasilkovnaBranchCountry !== 'cz'
-                            ? `Packeta International · ${o.zasilkovnaBranchCountry.toUpperCase()}`
-                            : 'Packeta'}
-                          {o.zasilkovnaBranchId ? ` #${o.zasilkovnaBranchId}` : ''}
-                        </span>
-                      )}
-                      {shipped && (
-                        <span style={{ fontSize: 13, fontWeight: 600, padding: '2px 7px', borderRadius: 99, background: 'var(--q-green)', color: 'var(--q-ok-text)' }}>
-                          ✓ Shipped
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Create shipment — unified carrier dropdown */}
-                    {(() => {
-                      const zRes = shipmentResults[o.id]
-                      const dRes = dhlResults[o.id]
-                      const gRes = glsResults[o.id]
-                      const bRes = byrdResults[o.id]
-                      const tracking = o.trackingCode ?? zRes?.barcode ?? dRes?.trackingNumber ?? gRes?.parcelNumber ?? bRes?.trackingNumber
-                      const trackUrl = o.trackingUrl ?? dRes?.trackingUrl ?? gRes?.trackingUrl ?? bRes?.trackingUrl ?? null
-                      const label = dRes?.labelBase64
-                        ? { prefix: 'DHL', base64: dRes.labelBase64 }
-                        : gRes?.labelBase64 ? { prefix: 'GLS', base64: gRes.labelBase64 } : null
-                      const shipErr = zRes?.error ?? dRes?.error ?? gRes?.error ?? bRes?.error
-                      const creatingAny = creatingShipment === o.id || creatingDhlShipment === o.id || creatingGlsShipment === o.id || sendingToByrd === o.id
-                      const byrdRef = o.fulfillmentRef ?? bRes?.byrdId ?? null
-                      const byrdStatus = bRes?.status ?? o.fulfillmentStatus ?? 'new'
-                      const defaultCarrier: 'packeta' | 'dhl' | 'gls' =
-                        (o.shippingMethod === 'zasilkovna' || o.shippingMethod === 'packeta_international') && o.zasilkovnaBranchId
-                          ? 'packeta'
-                          : o.shippingMethod === 'dhl' ? 'dhl' : 'gls'
-                      const carrier = shipmentCarrier[o.id] ?? defaultCarrier
-                      return (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 4 }}>
-                          {shipped || tracking ? (
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                              <span style={{ fontSize: 13.5, color: 'var(--q-ok-text)', fontWeight: 600 }}>
-                                {tracking}
-                              </span>
-                              {trackUrl && (
-                                <a href={trackUrl} target="_blank" rel="noopener noreferrer"
-                                  style={{ fontSize: 13, color: 'var(--q-fg)', textDecoration: 'none' }}>
-                                  Track →
-                                </a>
-                              )}
-                              {label && (
-                                <button
-                                  onClick={() => downloadLabelPdf(`${label.prefix}-${o.orderNumber}.pdf`, label.base64)}
-                                  className="q-btn q-btn-gl q-btn-s"
-                                >
-                                  ⬇ PDF Label
-                                </button>
-                              )}
-                            </div>
-                          ) : byrdRef ? (
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                              <span style={{ fontSize: 13.5, color: 'var(--q-fg)' }}>
-                                byrd · {byrdStatus} · {byrdRef}
-                              </span>
-                              <button
-                                onClick={() => handleRefreshByrd(o.id)}
-                                disabled={refreshingByrd === o.id}
-                                title="Check byrd for the current status and tracking number"
-                                className="q-btn q-btn-gl q-btn-s"
-                              >
-                                {refreshingByrd === o.id ? 'Checking…' : '↻ Refresh tracking'}
-                              </button>
-                              {shipErr && <span style={{ fontSize: 13.5, color: 'var(--q-danger-text)' }}>{shipErr}</span>}
-                            </div>
-                          ) : (
-                            <>
-                              {shipErr && <p style={{ fontSize: 13.5, color: 'var(--q-danger-text)', margin: 0 }}>{shipErr}</p>}
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                                <select
-                                  value={carrier}
-                                  onChange={e => setShipmentCarrier(p => ({ ...p, [o.id]: e.target.value as 'packeta' | 'dhl' | 'gls' | 'byrd' }))}
-                                  className="q-in"
-                                >
-                                  <option value="packeta" disabled={!o.zasilkovnaBranchId}>📦 Packeta{!o.zasilkovnaBranchId ? ' (no pickup point)' : ''}</option>
-                                  <option value="dhl">✈️ DHL Express</option>
-                                  <option value="gls">🚚 GLS</option>
-                                  <option value="byrd" disabled={!hasByrdApiKey || !hasByrdApiSecret}>🏭 byrd fulfillment{!hasByrdApiKey || !hasByrdApiSecret ? ' (not configured)' : ''}</option>
-                                </select>
-                                {carrier !== 'gls' && carrier !== 'byrd' && (
-                                  <input
-                                    type="number" min="0.1" step="0.1" placeholder="kg"
-                                    value={shipmentWeights[o.id] ?? ''}
-                                    onChange={e => setShipmentWeights(p => ({ ...p, [o.id]: e.target.value }))}
-                                    title="Shipment weight in kg"
-                                    className="q-in" style={{ width: 56 }}
-                                  />
-                                )}
-                                <button
-                                  onClick={() => {
-                                    const w = parseFloat(shipmentWeights[o.id] ?? '1') || 1
-                                    if (carrier === 'packeta') handleCreateShipment(o.id, w)
-                                    else if (carrier === 'dhl') handleCreateDhlShipment(o.id, { weight: w })
-                                    else if (carrier === 'byrd') handleSendToByrd(o.id)
-                                    else handleCreateGlsShipment(o.id)
-                                  }}
-                                  disabled={creatingAny || !paid}
-                                  title={!paid ? 'Order must be paid first' : 'Create shipment with the selected carrier'}
-                                  className="q-btn q-btn-gl q-btn-s"
-                                >
-                                  {creatingAny ? (carrier === 'byrd' ? 'Sending…' : 'Creating…') : shipErr ? '↻ Retry' : carrier === 'byrd' ? '🏭 Send to fulfillment' : '📦 Create shipment'}
-                                </button>
-                              </div>
-                            </>
-                          )}
-                          {o.invoiceUrl && (
-                            <a href={o.invoiceUrl} target="_blank" rel="noopener noreferrer"
-                              style={{ fontSize: 13, color: 'var(--q-fg3)', textDecoration: 'none', alignSelf: 'flex-start' }}>
-                              Invoice →
-                            </a>
-                          )}
-                        </div>
-                      )
-                    })()}
+                    <strong>{money(o.amount, o.currency)}</strong>
                   </div>
-                )
-              })}
-            </div>
-
-            <button onClick={handleLoadStoreOrders} className="st-link" style={{ alignSelf: 'flex-start' }}>↻ Refresh</button>
-          </>
-        )
-      ) : (
-        /* ── Stripe orders ── */
-        ordersError === 'no_key' ? (
-          // Stripe checkout runs through Quante's own managed account (see
-          // "Payments managed by Quante" in Settings -> Payments) — there is no
-          // per-project Stripe key to add, so this used to link to a Settings
-          // field that never existed. This tab only has data for the rare
-          // project with its own connected Stripe account.
-          <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-yellow)', padding: '28px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
-            <Settings2 size={32} style={{ color: 'var(--q-fg3)' }} />
-            <p style={{ fontSize: 16.5, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>No Stripe orders here</p>
-            <p style={{ fontSize: 15, color: 'var(--q-fg3)', lineHeight: 1.5, maxWidth: 320, margin: 0 }}>
-              Card payments run through Quante&apos;s managed Stripe account, not a key you configure — check the &quot;All orders&quot; tab.
-            </p>
-            <button onClick={() => setOrdersTab('store')} className="q-btn q-btn-s">
-              View all orders
-            </button>
-          </div>
-        ) : isLoadingOrders ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {[1, 2, 3].map(i => (
-              <div key={i} style={{ height: 56, borderRadius: 14, background: 'var(--q-s2)', animation: 'pulse 1.5s ease-in-out infinite' }} />
-            ))}
-          </div>
-        ) : ordersError ? (
-          <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-peach)', padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-            <p style={{ fontSize: 15, color: 'var(--q-danger-text)', margin: 0 }}>{ordersError}</p>
-            <button onClick={handleLoadOrders} className="q-btn q-btn-gl q-btn-s st-red-t" style={{ flexShrink: 0 }}>Retry</button>
-          </div>
-        ) : orders.length === 0 ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', padding: '32px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
-              <ClipboardList size={36} style={{ color: 'var(--q-fg3)' }} />
-              <p style={{ fontSize: 17, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>No orders yet</p>
-              <p style={{ fontSize: 15, color: 'var(--q-fg3)', lineHeight: 1.55, maxWidth: 300, margin: 0 }}>
-                Share your store link to make your first sale — orders appear here automatically.
-              </p>
-              {liveUrl && (
-                <button
-                  onClick={() => navigator.clipboard.writeText(liveUrl ?? '')}
-                  className="q-btn q-btn-gl q-btn-s"
-                >
-                  <Share2 size={13} /> Copy store link
-                </button>
-              )}
-            </div>
-            <button onClick={handleLoadOrders} className="st-link" style={{ alignSelf: 'center' }}>↻ Refresh</button>
-          </div>
-        ) : (
-          <>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-              <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-green)', padding: '14px 16px' }}>
-                <p style={{ fontSize: 13, color: 'var(--q-fg3)', marginBottom: 6 }}>Revenue</p>
-                <p style={{ fontSize: 24, fontWeight: 700, color: 'var(--q-ok-text)', margin: 0 }}>
-                  {currency} {orderRevenue.toFixed(2)}
-                </p>
-              </div>
-              <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-s1)', padding: '14px 16px' }}>
-                <p style={{ fontSize: 13, color: 'var(--q-fg3)', marginBottom: 6 }}>Orders</p>
-                <p style={{ fontSize: 24, fontWeight: 700, color: 'var(--q-fg)', margin: 0 }}>{orders.length}</p>
-              </div>
-            </div>
-            <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', overflow: 'auto' }}>
-              <div style={{ minWidth: 460, display: 'grid', gridTemplateColumns: '1fr 1fr auto auto', gap: 12, padding: '9px 16px', borderBottom: '1.5px solid var(--q-line)', background: 'var(--q-s2)' }}>
-                {['Customer', 'Items', 'Amount', 'Date'].map(h => (
-                  <p key={h} style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg3)', margin: 0 }}>{h}</p>
-                ))}
-              </div>
-              {orders.map((o, idx) => (
-                <div key={o.id} style={{ minWidth: 460, display: 'grid', gridTemplateColumns: '1fr 1fr auto auto', gap: 12, padding: '12px 16px', borderBottom: idx < orders.length - 1 ? '1.5px solid var(--q-line)' : 'none', alignItems: 'center' }}>
-                  <div style={{ minWidth: 0 }}>
-                    <p style={{ fontSize: 15, fontWeight: 500, color: 'var(--q-fg)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>
-                      {o.customerName !== '—' ? o.customerName : o.customerEmail}
-                    </p>
-                    {o.customerName !== '—' && (
-                      <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: '2px 0 0' }}>{o.customerEmail}</p>
+                  <div className="st-chips">
+                    <span className="q-tag" data-c={paid ? 'green' : 'yellow'}>{paid ? 'Paid' : testPaid ? 'Test, not real money' : o.paymentStatus}</span>
+                    <span className="q-tag">{o.paymentMethod}</span>
+                    {isZasilkovna && (
+                      <span className="q-tag" data-c="pink">
+                        {o.zasilkovnaBranchCountry && o.zasilkovnaBranchCountry !== 'cz' ? `Packeta ${o.zasilkovnaBranchCountry.toUpperCase()}` : 'Packeta'}
+                        {o.zasilkovnaBranchId ? `, point ${o.zasilkovnaBranchId}` : ''}
+                      </span>
                     )}
+                    {shipped && <span className="q-tag" data-c="blue">Shipped</span>}
                   </div>
-                  <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>
-                    {o.items.map(i => `${i.qty}× ${i.name}`).join(', ') || '—'}
-                  </p>
-                  <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-ok-text)', whiteSpace: 'nowrap', margin: 0 }}>
-                    {o.amount.toFixed(2)} {o.currency}
-                  </p>
-                  <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', whiteSpace: 'nowrap', margin: 0 }}>
-                    {new Date(o.createdAt).toLocaleDateString('en-GB')}
-                  </p>
-                </div>
-              ))}
-            </div>
-            <button onClick={handleLoadOrders} className="st-link" style={{ alignSelf: 'flex-start' }}>↻ Refresh</button>
-          </>
-        )
-      )}
 
-      <style>{`@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}} @keyframes spin{to{transform:rotate(360deg)}}`}</style>
+                  {shipErr && !(shipped || tracking) && <p className="q-note" data-c="err">{shipErr}</p>}
+                  <div className="st-ship">
+                    {shipped || tracking ? (
+                      <>
+                        {tracking && <span>Parcel {tracking}</span>}
+                        {trackUrl && <a href={trackUrl} target="_blank" rel="noopener noreferrer" className="q-link">Where is it?</a>}
+                        {label && <button onClick={() => downloadLabelPdf(`${label.prefix}-${o.orderNumber}.pdf`, label.base64)} className="q-btn q-btn-gl q-btn-s">Label (PDF)</button>}
+                      </>
+                    ) : byrdRef ? (
+                      <>
+                        <span>byrd warehouse: {byrdStatus}, {byrdRef}</span>
+                        <button onClick={() => handleRefreshByrd(o.id)} disabled={refreshingByrd === o.id} title="Ask byrd for the status and the tracking number" className="q-btn q-btn-gl q-btn-s">
+                          {refreshingByrd === o.id ? 'Asking…' : 'Check again'}
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <select
+                          value={carrier}
+                          aria-label="Carrier"
+                          onChange={e => setShipmentCarrier(p => ({ ...p, [o.id]: e.target.value as 'packeta' | 'dhl' | 'gls' | 'byrd' }))}
+                          className="q-in"
+                        >
+                          <option value="packeta" disabled={!o.zasilkovnaBranchId}>Packeta{!o.zasilkovnaBranchId ? ' (no pickup point)' : ''}</option>
+                          <option value="dhl">DHL Express</option>
+                          <option value="gls">GLS</option>
+                          <option value="byrd" disabled={!hasByrdApiKey || !hasByrdApiSecret}>byrd warehouse{!hasByrdApiKey || !hasByrdApiSecret ? ' (not set up)' : ''}</option>
+                        </select>
+                        {carrier !== 'gls' && carrier !== 'byrd' && (
+                          <input
+                            type="number" min="0.1" step="0.1" placeholder="kg"
+                            value={shipmentWeights[o.id] ?? ''}
+                            onChange={e => setShipmentWeights(p => ({ ...p, [o.id]: e.target.value }))}
+                            aria-label="Weight in kilograms"
+                            className="q-in" style={{ width: 74 }}
+                          />
+                        )}
+                        <button
+                          onClick={() => {
+                            const w = parseFloat(shipmentWeights[o.id] ?? '1') || 1
+                            if (carrier === 'packeta') handleCreateShipment(o.id, w)
+                            else if (carrier === 'dhl') handleCreateDhlShipment(o.id, { weight: w })
+                            else if (carrier === 'byrd') handleSendToByrd(o.id)
+                            else handleCreateGlsShipment(o.id)
+                          }}
+                          disabled={creatingAny || !paid}
+                          title={!paid ? 'The order must be paid first' : undefined}
+                          className="q-btn q-btn-s"
+                        >
+                          {creatingAny ? 'One moment…' : shipErr ? 'Try again' : carrier === 'byrd' ? 'Send to byrd' : 'Create the parcel'}
+                        </button>
+                      </>
+                    )}
+                    {o.invoiceUrl && <a href={o.invoiceUrl} target="_blank" rel="noopener noreferrer" className="q-link" style={{ marginLeft: 'auto' }}>Invoice</a>}
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+        )
+      ) : ordersError === 'no_key' ? (
+        // Card payments run through our managed Stripe account (Settings, Payments): there is no key to
+        // add, this view only has data for a project with a connected Stripe account of its own.
+        <section className="st-card"><div className="q-empty">
+          <h2 className="q-h2">No Stripe account of yours.</h2>
+          <p className="q-sub" style={{ maxWidth: '46ch' }}>We take the card payments for you, so there is nothing to set up. You find them under All orders.</p>
+          <button onClick={() => setOrdersTab('store')} className="q-btn q-btn-gl">Show all orders</button>
+        </div></section>
+      ) : isLoadingOrders ? loadingRows : ordersError ? (
+        <div className="q-note q-row" data-c="err"><span>{ordersError}</span><button onClick={handleLoadOrders} className="q-btn q-btn-gl q-btn-s">Try again</button></div>
+      ) : orders.length === 0 ? (
+        <section className="st-card"><div className="q-empty">
+          <Bag size={110} color="pink" />
+          <h2 className="q-h2">No orders yet.</h2>
+          {liveUrl && <button onClick={copyStoreLink} className="q-btn q-btn-gl">Copy the store&apos;s link</button>}
+        </div></section>
+      ) : (
+        <section className="st-card st-wide">
+          <table className="q-table">
+            <thead><tr>{['Customer', 'Items', 'Amount', 'Date'].map(h => <th key={h}>{h}</th>)}</tr></thead>
+            <tbody>
+              {orders.map(o => (
+                <tr key={o.id}>
+                  <td><b>{o.customerName !== '—' ? o.customerName : o.customerEmail}</b>{o.customerName !== '—' && <><br />{o.customerEmail}</>}</td>
+                  <td>{o.items.map(i => `${i.qty}× ${i.name}`).join(', ')}</td>
+                  <td style={{ whiteSpace: 'nowrap' }}>{money(o.amount, o.currency)}</td>
+                  <td style={{ whiteSpace: 'nowrap' }}>{day(o.createdAt)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
     </div>
   )
 
-  const inpSt: React.CSSProperties = { width: '100%', fontSize: 15, padding: '8px 10px', borderRadius: 14, border: '1.5px solid var(--q-edge)', background: 'var(--q-s2)', color: 'var(--q-fg)', outline: 'none', boxSizing: 'border-box' }
-
   const AdminCustomers = (
-    <div style={{ flex: 1, overflowY: 'auto', padding: '24px 20px', display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 720 }}>
-
-      {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
+    <div className="st-page">
+      <header>
         <div>
-          <h2 style={{ fontSize: 17, fontWeight: 700, color: 'var(--q-fg)', margin: '0 0 2px' }}>Customers</h2>
-          <p style={{ fontSize: 14.5, color: 'var(--q-fg3)', margin: 0 }}>
-            {customers.length > 0 ? `${customers.length} unique customer${customers.length !== 1 ? 's' : ''}` : 'Aggregated from store orders'}
-          </p>
+          <h1 className="q-h1">Customers</h1>
+          <p className="q-sub">{customers.length > 0 ? `${customers.length} ${customers.length === 1 ? 'person' : 'people'} bought from you` : 'Everyone who bought from you.'}</p>
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          {customers.length > 0 && (
-            <button
-              onClick={exportCustomersCsv}
-              className="q-btn q-btn-gl q-btn-s"
-            >
-              ↓ Export CSV
-            </button>
-          )}
-          <button
-            onClick={handleLoadCustomers}
-            disabled={isLoadingCustomers}
-            className="q-btn q-btn-gl q-btn-s"
-          >
-            {isLoadingCustomers ? '…' : '↻ Refresh'}
-          </button>
+        <div className="q-row">
+          {customers.length > 0 && <button onClick={exportCustomersCsv} className="q-btn q-btn-gl">Download as CSV</button>}
+          <button onClick={handleLoadCustomers} disabled={isLoadingCustomers} title="Load again" aria-label="Load again" className="st-ic"><RefreshCw /></button>
         </div>
-      </div>
+      </header>
 
-      {isLoadingCustomers ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {[1, 2, 3, 4].map(i => (
-            <div key={i} style={{ height: 60, borderRadius: 18, background: 'var(--q-s2)', animation: 'pulse 1.5s ease-in-out infinite' }} />
-          ))}
-        </div>
-      ) : customers.length === 0 ? (
-        <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', padding: '40px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
-          <Users size={36} style={{ color: 'var(--q-fg3)' }} />
-          <p style={{ fontSize: 16.5, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>No customers yet</p>
-          <p style={{ fontSize: 15, color: 'var(--q-fg3)', margin: 0, maxWidth: 280, lineHeight: 1.5 }}>
-            Customers appear here once orders come in from your live store.
-          </p>
-        </div>
+      {isLoadingCustomers ? loadingRows : customers.length === 0 ? (
+        <section className="st-card"><div className="q-empty">
+          <Bag size={110} color="green" />
+          <h2 className="q-h2">Nobody yet.</h2>
+          <p className="q-sub">They show here with the first order.</p>
+        </div></section>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {customers.map((c) => (
-            <div key={c.email} style={{ borderRadius: 18, border: '2px solid var(--q-edge)', padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
-              {/* Avatar */}
-              <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--q-yellow)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid var(--q-edge)' }}>
-                <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--q-fg)' }}>
-                  {(c.name || c.email).charAt(0).toUpperCase()}
-                </span>
-              </div>
-
-              {/* Info */}
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {c.name || '—'}
-                </p>
-                <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '2px 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.email}</p>
-                {c.phone && (
-                  <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '1px 0 0' }}>{c.phone}</p>
-                )}
-              </div>
-
-              {/* Stats */}
-              <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                <p style={{ fontSize: 15, fontWeight: 700, color: 'var(--q-ok-text)', margin: 0 }}>
-                  {c.currency} {c.totalSpent.toFixed(2)}
-                </p>
-                <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '2px 0 0' }}>
-                  {c.orderCount} order{c.orderCount !== 1 ? 's' : ''}
-                </p>
-                <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: '2px 0 0' }}>
-                  {new Date(c.lastOrderAt).toLocaleDateString('en-GB')}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
+        <section className="st-card" style={{ padding: '4px 0' }}>
+          <ul className="st-people">
+            {customers.map((c) => (
+              <li key={c.email}>
+                <i>{(c.name || c.email).charAt(0).toUpperCase()}</i>
+                <div><b>{c.name || c.email}</b><p>{c.name ? c.email : ''}{c.phone ? `${c.name ? ', ' : ''}${c.phone}` : ''}</p></div>
+                <div><b>{money(c.totalSpent, c.currency)}</b><p>{c.orderCount} order{c.orderCount !== 1 ? 's' : ''}, last {day(c.lastOrderAt)}</p></div>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   )
 
   const ADMIN_SETTINGS_TABS: { id: typeof settingsTab; label: string }[] = [
-    { id: 'business', label: 'Business & legal' },
+    { id: 'business', label: 'Your business' },
     { id: 'payments', label: 'Payments' },
     { id: 'shipping', label: 'Shipping' },
-    { id: 'domain', label: 'Domain & hosting' },
-    { id: 'market', label: 'Market & language' },
-    { id: 'emails', label: 'Emails' },
-    { id: 'tracking', label: 'Ads & tracking' },
-    { id: 'payout', label: 'Payout' },
+    { id: 'domain', label: 'Domain and hosting' },
+    { id: 'market', label: 'Market and languages' },
+    { id: 'emails', label: 'E-mails' },
+    { id: 'tracking', label: 'Ads and tracking' },
+    { id: 'payout', label: 'Payouts' },
   ]
 
-  const AdminSettings = (
-    <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
-      {/* Sub-tabs — restructured (Studio IA wave 2, step 3) from one long scroll
-          into pills, and now also absorbs MerchantPanel's content plus the
-          Earnings/Payout and Hosting blocks that used to live stacked under
-          Builder -> Publish. */}
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', padding: '16px 20px 14px', borderBottom: '1.5px solid var(--q-line)', flexShrink: 0 }}>
-        {ADMIN_SETTINGS_TABS.map(({ id, label }) => {
-          const active = settingsTab === id
-          return (
-            <button
-              key={id}
-              onClick={() => setSettingsTab(id)}
-              className="st-pick" data-on={active || undefined}
-            >
-              {label}
-            </button>
-          )
-        })}
-      </div>
+  // A carrier's keys: they are stored encrypted, only "saved" is ever shown back.
+  const secretField = (name: string, saved: boolean, value: string, onChange: (v: string) => void, placeholder: string, secret = false) => (
+    <label className="q-field">
+      <span>{name} {saved && <em className="st-saved">saved</em>}</span>
+      <input type={secret ? 'password' : 'text'} autoComplete="off" value={value} onChange={e => onChange(e.target.value)} placeholder={saved ? '••••••••••••' : placeholder} className="q-in" />
+    </label>
+  )
+  const carrierCard = (name: string, text: React.ReactNode, ready: boolean, fields: React.ReactNode, save: { run: () => void; busy: boolean; off: boolean }) => (
+    <section className="st-card">
+      <div className="q-row"><h2 className="q-h3">{name}</h2>{ready && <span className="q-tag" data-c="green">Works</span>}</div>
+      <p className="st-dim">{text}</p>
+      {fields}
+      <button onClick={save.run} disabled={save.busy || save.off} className="q-btn q-btn-s" style={{ justifySelf: 'start' }}>{save.busy ? 'Saving…' : 'Save'}</button>
+    </section>
+  )
+  const outside = (href: string, label: string) => <a href={href} target="_blank" rel="noopener noreferrer" className="q-link">{label}</a>
 
-      <div style={{ flex: 1, overflowY: 'auto', padding: '20px', display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 620 }}>
+  const AdminSettings = (
+    <div className="st-page" data-narrow>
+      <header><div><h1 className="q-h1">Settings</h1></div></header>
+      <nav className="st-chips" aria-label="Settings">
+        {ADMIN_SETTINGS_TABS.map(({ id, label }) => (
+          <button key={id} onClick={() => setSettingsTab(id)} aria-current={settingsTab === id ? 'page' : undefined} className="st-pick" data-on={settingsTab === id || undefined}>{label}</button>
+        ))}
+      </nav>
 
       {settingsTab === 'business' && <MerchantPanel projectId={projectId} onBalanceRefresh={refreshBalance} section="business" />}
-
+      {settingsTab === 'emails' && <MerchantPanel projectId={projectId} onBalanceRefresh={refreshBalance} section="emails" />}
+      {settingsTab === 'payments' && <MerchantPanel projectId={projectId} onBalanceRefresh={refreshBalance} section="payments" />}
       {settingsTab === 'market' && (
         <>
           <MerchantPanel projectId={projectId} onBalanceRefresh={refreshBalance} section="market" />
@@ -5632,11 +4870,6 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           />
         </>
       )}
-
-      {settingsTab === 'emails' && <MerchantPanel projectId={projectId} onBalanceRefresh={refreshBalance} section="emails" />}
-
-      {settingsTab === 'payments' && <MerchantPanel projectId={projectId} onBalanceRefresh={refreshBalance} section="payments" />}
-
       {settingsTab === 'tracking' && (
         <MarketingPanel
           projectId={projectId}
@@ -5647,424 +4880,152 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
 
       {settingsTab === 'shipping' && (
         <>
-      <MerchantPanel projectId={projectId} onBalanceRefresh={refreshBalance} section="shipping" />
-
-      {/* Zásilkovna */}
-      <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', overflow: 'hidden', flexShrink: 0 }}>
-        <div style={{ padding: '14px 18px', borderBottom: '1.5px solid var(--q-line)', background: 'var(--q-yellow)', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 17 }}>📦</span>
-          <div>
-            <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>Zásilkovna / Packeta</p>
-            <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '2px 0 0' }}>
-              API keys for the pickup-point widget and shipment creation. Find both in your
-              {' '}<a href="https://client.packeta.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--q-fg)', textDecoration: 'none' }}>Packeta client zone</a>.
-            </p>
+          <MerchantPanel projectId={projectId} onBalanceRefresh={refreshBalance} section="shipping" />
+          <h2 className="q-h2">Parcels in one click</h2>
+          <p className="q-sub">Connect a carrier and you create its parcels right from an order.</p>
+          <div className="st-pair">
+            {carrierCard('Packeta (Zásilkovna)',
+              <>Pickup points and parcels. Both keys are in the {outside('https://client.packeta.com', 'Packeta client zone')}.</>,
+              hasZasilkovnaKey && hasZasilkovnaPassword,
+              <>
+                {secretField('API key for the map', hasZasilkovnaKey, zasilkovnaKey, setZasilkovnaKey, 'The public key')}
+                {secretField('API password for parcels', hasZasilkovnaPassword, zasilkovnaPassword, setZasilkovnaPassword, 'The private password', true)}
+              </>,
+              { run: handleSaveZasilkovna, busy: isSavingZasilkovna, off: !zasilkovnaKey && !zasilkovnaPassword })}
+            {carrierCard('GLS',
+              <>The login of your account in the {outside('https://www.mygls.cz', 'MyGLS client zone')}.</>,
+              hasGlsUsername && hasGlsPassword && hasGlsClientNumber,
+              <>
+                {secretField('E-mail', hasGlsUsername, glsUsername, setGlsUsername, 'name@company.com')}
+                {secretField('Password', hasGlsPassword, glsPassword, setGlsPassword, 'The MyGLS password', true)}
+                <div className="st-two">
+                  {secretField('Client number', hasGlsClientNumber, glsClientNumber, setGlsClientNumber, '100123456')}
+                  <label className="q-field">Country
+                    <select value={glsCountry} onChange={e => setGlsCountry(e.target.value)} className="q-in">
+                      <option value="cz">Czechia</option>
+                      <option value="sk">Slovakia</option>
+                      <option value="hu">Hungary</option>
+                      <option value="ro">Romania</option>
+                      <option value="si">Slovenia</option>
+                      <option value="hr">Croatia</option>
+                    </select>
+                  </label>
+                </div>
+              </>,
+              { run: handleSaveGls, busy: isSavingGls, off: !glsUsername && !glsPassword && !glsClientNumber })}
+            {carrierCard('DHL Express',
+              <>Worldwide. The keys are at {outside('https://developer.dhl.com', 'developer.dhl.com')} under MyDHL API.</>,
+              hasDhlApiKey && hasDhlApiSecret && hasDhlAccount,
+              <>
+                {secretField('API key', hasDhlApiKey, dhlApiKey, setDhlApiKey, 'The key')}
+                {secretField('API secret', hasDhlApiSecret, dhlApiSecret, setDhlApiSecret, 'The secret', true)}
+                {secretField('Account number', hasDhlAccount, dhlAccountNumber, setDhlAccountNumber, '123456789')}
+              </>,
+              { run: handleSaveDhl, busy: isSavingDhl, off: !dhlApiKey && !dhlApiSecret && !dhlAccountNumber })}
+            {carrierCard('byrd warehouse',
+              <>They keep your goods and send the orders for you. Ask for the keys at {outside('https://developers.getbyrd.com', 'developers.getbyrd.com')}. Your product codes must be the same as theirs.</>,
+              hasByrdApiKey && hasByrdApiSecret,
+              <>
+                {secretField('API key', hasByrdApiKey, byrdApiKey, setByrdApiKey, 'The key')}
+                {secretField('API secret', hasByrdApiSecret, byrdApiSecret, setByrdApiSecret, 'The secret', true)}
+              </>,
+              { run: handleSaveByrd, busy: isSavingByrd, off: !byrdApiKey && !byrdApiSecret })}
           </div>
-        </div>
-        <div style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div>
-            <label style={{ fontSize: 13.5, color: 'var(--q-fg3)', display: 'block', marginBottom: 5 }}>
-              API key — widget (public)
-              {hasZasilkovnaKey && <span style={{ color: 'var(--q-ok-text)', marginLeft: 8 }}>✓ set</span>}
-            </label>
-            <input
-              value={zasilkovnaKey}
-              onChange={e => setZasilkovnaKey(e.target.value)}
-              placeholder={hasZasilkovnaKey ? '••••••••••••••••' : 'Enter widget API key…'}
-              className="q-in"
-            />
-          </div>
-          <div>
-            <label style={{ fontSize: 13.5, color: 'var(--q-fg3)', display: 'block', marginBottom: 5 }}>
-              API password — shipments (private)
-              {hasZasilkovnaPassword && <span style={{ color: 'var(--q-ok-text)', marginLeft: 8 }}>✓ set</span>}
-            </label>
-            <input
-              type="password"
-              value={zasilkovnaPassword}
-              onChange={e => setZasilkovnaPassword(e.target.value)}
-              placeholder={hasZasilkovnaPassword ? '••••••••••••••••' : 'Enter API password…'}
-              className="q-in"
-            />
-          </div>
-          <button
-            onClick={handleSaveZasilkovna}
-            disabled={isSavingZasilkovna || (!zasilkovnaKey && !zasilkovnaPassword)}
-            className="q-btn q-btn-s" style={{ width: '100%' }}
-          >
-            {isSavingZasilkovna ? 'Saving…' : 'Save Packeta keys'}
-          </button>
-          {(hasZasilkovnaKey && hasZasilkovnaPassword) && (
-            <p style={{ fontSize: 13.5, color: 'var(--q-ok-text)', margin: 0 }}>
-              ✓ Packeta is configured — the &quot;Create shipment&quot; button is active in Orders.
-            </p>
-          )}
-        </div>
-      </div>
-
-      {/* DHL Express */}
-      <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', overflow: 'hidden', flexShrink: 0 }}>
-        <div style={{ padding: '14px 18px', borderBottom: '1.5px solid var(--q-line)', background: 'var(--q-yellow)', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 17 }}>✈️</span>
-          <div>
-            <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>DHL Express — worldwide shipping</p>
-            <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '2px 0 0' }}>
-              Find your credentials at{' '}
-              <a href="https://developer.dhl.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--q-fg)', textDecoration: 'none' }}>developer.dhl.com</a>
-              {' '}→ MyDHL+ API.
-            </p>
-          </div>
-        </div>
-        <div style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div>
-            <label style={{ fontSize: 13.5, color: 'var(--q-fg3)', display: 'block', marginBottom: 5 }}>
-              API Key{hasDhlApiKey && <span style={{ color: 'var(--q-ok-text)', marginLeft: 8 }}>✓ set</span>}
-            </label>
-            <input value={dhlApiKey} onChange={e => setDhlApiKey(e.target.value)} placeholder={hasDhlApiKey ? '••••••••••••••••' : 'DHL API Key…'} className="q-in" />
-          </div>
-          <div>
-            <label style={{ fontSize: 13.5, color: 'var(--q-fg3)', display: 'block', marginBottom: 5 }}>
-              API Secret{hasDhlApiSecret && <span style={{ color: 'var(--q-ok-text)', marginLeft: 8 }}>✓ set</span>}
-            </label>
-            <input type="password" value={dhlApiSecret} onChange={e => setDhlApiSecret(e.target.value)} placeholder={hasDhlApiSecret ? '••••••••••••••••' : 'DHL API Secret…'} className="q-in" />
-          </div>
-          <div>
-            <label style={{ fontSize: 13.5, color: 'var(--q-fg3)', display: 'block', marginBottom: 5 }}>
-              Account Number{hasDhlAccount && <span style={{ color: 'var(--q-ok-text)', marginLeft: 8 }}>✓ set</span>}
-            </label>
-            <input value={dhlAccountNumber} onChange={e => setDhlAccountNumber(e.target.value)} placeholder={hasDhlAccount ? '••••••••' : '123456789'} className="q-in" />
-          </div>
-          <button
-            onClick={handleSaveDhl}
-            disabled={isSavingDhl || (!dhlApiKey && !dhlApiSecret && !dhlAccountNumber)}
-            className="q-btn q-btn-s" style={{ width: '100%' }}
-          >
-            {isSavingDhl ? 'Saving…' : 'Save DHL keys'}
-          </button>
-          {(hasDhlApiKey && hasDhlApiSecret && hasDhlAccount) && (
-            <p style={{ fontSize: 13.5, color: 'var(--q-ok-text)', margin: 0 }}>
-              ✓ DHL configured — the &quot;Send DHL&quot; button is active in Orders.
-            </p>
-          )}
-        </div>
-      </div>
-
-      {/* GLS */}
-      <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', overflow: 'hidden', flexShrink: 0 }}>
-        <div style={{ padding: '14px 18px', borderBottom: '1.5px solid var(--q-line)', background: 'rgba(0,102,204,.05)', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 17 }}>🚚</span>
-          <div>
-            <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>GLS — parcel delivery</p>
-            <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '2px 0 0' }}>
-              Use your MyGLS account credentials from the{' '}
-              <a href="https://www.mygls.cz" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--q-fg)', textDecoration: 'none' }}>MyGLS client zone</a>.
-            </p>
-          </div>
-        </div>
-        <div style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div>
-            <label style={{ fontSize: 13.5, color: 'var(--q-fg3)', display: 'block', marginBottom: 5 }}>
-              Username (e-mail){hasGlsUsername && <span style={{ color: 'var(--q-ok-text)', marginLeft: 8 }}>✓ set</span>}
-            </label>
-            <input value={glsUsername} onChange={e => setGlsUsername(e.target.value)} placeholder={hasGlsUsername ? '••••••••••••' : 'name@company.com'} className="q-in" />
-          </div>
-          <div>
-            <label style={{ fontSize: 13.5, color: 'var(--q-fg3)', display: 'block', marginBottom: 5 }}>
-              Password{hasGlsPassword && <span style={{ color: 'var(--q-ok-text)', marginLeft: 8 }}>✓ set</span>}
-            </label>
-            <input type="password" value={glsPassword} onChange={e => setGlsPassword(e.target.value)} placeholder={hasGlsPassword ? '••••••••••••••••' : 'MyGLS password…'} className="q-in" />
-          </div>
-          <div>
-            <label style={{ fontSize: 13.5, color: 'var(--q-fg3)', display: 'block', marginBottom: 5 }}>
-              Client number{hasGlsClientNumber && <span style={{ color: 'var(--q-ok-text)', marginLeft: 8 }}>✓ set</span>}
-            </label>
-            <input value={glsClientNumber} onChange={e => setGlsClientNumber(e.target.value)} placeholder={hasGlsClientNumber ? '••••••••' : '100123456'} className="q-in" />
-          </div>
-          <div>
-            <label style={{ fontSize: 13.5, color: 'var(--q-fg3)', display: 'block', marginBottom: 5 }}>
-              Account country
-            </label>
-            <select
-              value={glsCountry}
-              onChange={e => setGlsCountry(e.target.value)}
-              className="q-in"
-            >
-              <option value="cz">Czech Republic</option>
-              <option value="sk">Slovakia</option>
-              <option value="hu">Hungary</option>
-              <option value="ro">Romania</option>
-              <option value="si">Slovenia</option>
-              <option value="hr">Croatia</option>
-            </select>
-          </div>
-          <button
-            onClick={handleSaveGls}
-            disabled={isSavingGls || (!glsUsername && !glsPassword && !glsClientNumber)}
-            className="q-btn q-btn-s" style={{ width: '100%' }}
-          >
-            {isSavingGls ? 'Saving…' : 'Save GLS credentials'}
-          </button>
-          {(hasGlsUsername && hasGlsPassword && hasGlsClientNumber) && (
-            <p style={{ fontSize: 13.5, color: 'var(--q-ok-text)', margin: 0 }}>
-              ✓ GLS configured — pick GLS in the &quot;Create shipment&quot; dropdown in Orders.
-            </p>
-          )}
-        </div>
-      </div>
-
-      {/* byrd fulfillment */}
-      <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', overflow: 'hidden', flexShrink: 0 }}>
-        <div style={{ padding: '14px 18px', borderBottom: '1.5px solid var(--q-line)', background: 'var(--q-green)', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 17 }}>🏭</span>
-          <div>
-            <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>byrd — fulfillment warehouse</p>
-            <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '2px 0 0' }}>
-              byrd stores your products and ships orders for you. Request API credentials at{' '}
-              <a href="https://developers.getbyrd.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--q-fg)', textDecoration: 'none' }}>developers.getbyrd.com</a>.
-              Product SKUs must match the ones registered in your byrd account.
-            </p>
-          </div>
-        </div>
-        <div style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div>
-            <label style={{ fontSize: 13.5, color: 'var(--q-fg3)', display: 'block', marginBottom: 5 }}>
-              API Key{hasByrdApiKey && <span style={{ color: 'var(--q-ok-text)', marginLeft: 8 }}>✓ set</span>}
-            </label>
-            <input value={byrdApiKey} onChange={e => setByrdApiKey(e.target.value)} placeholder={hasByrdApiKey ? '••••••••••••••••' : 'byrd API key…'} className="q-in" />
-          </div>
-          <div>
-            <label style={{ fontSize: 13.5, color: 'var(--q-fg3)', display: 'block', marginBottom: 5 }}>
-              API Secret{hasByrdApiSecret && <span style={{ color: 'var(--q-ok-text)', marginLeft: 8 }}>✓ set</span>}
-            </label>
-            <input type="password" value={byrdApiSecret} onChange={e => setByrdApiSecret(e.target.value)} placeholder={hasByrdApiSecret ? '••••••••••••••••' : 'byrd API secret…'} className="q-in" />
-          </div>
-          <button
-            onClick={handleSaveByrd}
-            disabled={isSavingByrd || (!byrdApiKey && !byrdApiSecret)}
-            className="q-btn q-btn-s" style={{ width: '100%' }}
-          >
-            {isSavingByrd ? 'Saving…' : 'Save byrd credentials'}
-          </button>
-          {(hasByrdApiKey && hasByrdApiSecret) && (
-            <p style={{ fontSize: 13.5, color: 'var(--q-ok-text)', margin: 0 }}>
-              ✓ byrd configured — pick byrd fulfillment in the &quot;Create shipment&quot; dropdown in Orders.
-            </p>
-          )}
-        </div>
-      </div>
         </>
       )}
 
       {settingsTab === 'domain' && (
-        <>
-      {/* Custom domain */}
-      <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', overflow: 'hidden', flexShrink: 0 }}>
-        <div style={{ padding: '14px 18px', borderBottom: '1.5px solid var(--q-line)', background: 'var(--q-s2)' }}>
-          <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>Custom domain</p>
-          <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '2px 0 0' }}>Connect your own domain. Works with any registrar — just add a CNAME record.</p>
-        </div>
-        <div style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {liveDeployment?.customDomain && !domainResult && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 14, background: 'var(--q-s2)', border: '1.5px solid var(--q-edge)' }}>
-              <span style={{ fontSize: 13.5, color: liveDeployment.customDomainVerified ? 'var(--q-ok-text)' : 'var(--q-warn-text)' }}>
-                {liveDeployment.customDomainVerified ? '✓' : '⚠'}
-              </span>
-              <span style={{ flex: 1, fontSize: 14.5, color: 'var(--q-fg)' }}>{liveDeployment.customDomain}</span>
-              <span style={{ fontSize: 13, color: liveDeployment.customDomainVerified ? 'var(--q-ok-text)' : 'var(--q-warn-text)' }}>
-                {liveDeployment.customDomainVerified ? 'active' : 'pending DNS'}
-              </span>
-            </div>
-          )}
-          <div style={{ display: 'flex', gap: 8 }}>
-            <input value={customDomainInput} onChange={e => setCustomDomainInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleAddDomain()} placeholder="yourdomain.com" className="q-in" style={{ flex: 1 }} />
-            <button onClick={handleAddDomain} disabled={isAddingDomain || !customDomainInput.trim()} className="q-btn q-btn-s" style={{ flexShrink: 0 }}>
-              {isAddingDomain ? '…' : 'Connect'}
-            </button>
-          </div>
-          {domainResult && (
-            <div style={{ borderRadius: 14, background: domainResult.verified ? 'var(--q-green)' : 'var(--q-yellow)', border: '2px solid var(--q-edge)', padding: '10px 12px' }}>
-              {domainResult.verified ? (
-                <p style={{ fontSize: 14.5, color: 'var(--q-ok-text)', fontWeight: 600, margin: 0 }}>✓ Domain connected and live!</p>
-              ) : (
-                <>
-                  <p style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--q-fg)', marginBottom: 6 }}>Add this DNS record at your registrar:</p>
-                  <div style={{ fontSize: 13.5, background: 'rgb(var(--q-ink-rgb) / .38)', borderRadius: 14, padding: '8px 10px', color: 'var(--q-fg)', marginBottom: 6 }}>
-                    {domainResult.dnsInstructions ?? `CNAME  @  →  cname.vercel-dns.com`}
-                  </div>
-                  <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: 0 }}>DNS changes can take up to 48 hours. Click Connect again to re-check.</p>
-                </>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
+        <div className="st-pair">
+          <section className="st-card">
+            <h2 className="q-h3">Your own domain</h2>
+            <p className="st-dim">Bought anywhere. You add one record where you bought it and we do the rest.</p>
+            {liveDeployment?.customDomain && !domainResult && (
+              <ul className="st-rows">
+                <li><b>{liveDeployment.customDomain}</b><span className="q-tag" data-c={liveDeployment.customDomainVerified ? 'green' : 'yellow'}>{liveDeployment.customDomainVerified ? 'Works' : 'Waiting for DNS'}</span></li>
+              </ul>
+            )}
+            <form className="st-ask" onSubmit={e => { e.preventDefault(); handleAddDomain() }}>
+              <label className="q-field">Domain<input value={customDomainInput} onChange={e => setCustomDomainInput(e.target.value)} placeholder="yourdomain.com" className="q-in" /></label>
+              <button type="submit" disabled={isAddingDomain || !customDomainInput.trim()} className="q-btn q-btn-s">{isAddingDomain ? 'Connecting…' : 'Connect'}</button>
+            </form>
+            {domainResult && (domainResult.verified
+              ? <p className="q-note" data-c="ok">Your store runs on its own domain.</p>
+              : (
+                <div className="q-note" data-c="warn">
+                  <b>Add this record where you bought the domain:</b>
+                  <pre className="st-code">{domainResult.dnsInstructions ?? 'CNAME  @  cname.vercel-dns.com'}</pre>
+                  It can take up to 48 hours. Press Connect again to check it.
+                </div>
+              ))}
+          </section>
 
-      {/* Hosting plan — moved here from Builder -> Publish, which now only
-          keeps the first-time domain buy/connect flow. */}
-      <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', overflow: 'hidden', flexShrink: 0 }}>
-        <div style={{ padding: '14px 18px', borderBottom: '1.5px solid var(--q-line)', background: 'var(--q-s2)' }}>
-          <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>Hosting</p>
+          <section className="st-card">
+            <div className="q-row">
+              <h2 className="q-h3">Hosting</h2>
+              {hostingInfo.subscribed
+                ? <span className="q-tag" data-c="green">Paid</span>
+                : showSubscribeOptions && !trialUsedElsewhere
+                  ? <span className="q-tag" data-c={trialExpired ? 'peach' : 'yellow'}>{hostingInfo.suspendedAt ? 'Paused' : trialExpired ? 'Free month ended' : `${trialDaysLeft} day${trialDaysLeft !== 1 ? 's' : ''} free`}</span>
+                  : null}
+            </div>
+            {hostingInfo.subscribed ? (
+              <p className="st-dim">{hostingInfo.subscriptionEndsAt ? `${hostingInfo.cancelAtPeriodEnd ? 'It ends' : 'It renews'} on ${day(hostingInfo.subscriptionEndsAt)}.` : 'Your store runs.'}</p>
+            ) : showSubscribeOptions ? (
+              <>
+                <p className="st-dim">
+                  {trialUsedElsewhere
+                    ? trialUsedText
+                    : hostingInfo.suspendedAt
+                      ? 'Visitors see a maintenance page. Your data is safe and the store comes back right after you pay.'
+                      : 'Keep the store online after the free month.'}
+                </p>
+                <div className="st-acts2">
+                  <button onClick={() => handleHostingSubscribe('year')} disabled={isSubscribing} className="q-btn q-btn-s">{isSubscribing ? '…' : '$99 a year'}</button>
+                  <button onClick={() => handleHostingSubscribe('month')} disabled={isSubscribing} className="q-btn q-btn-gl q-btn-s">{isSubscribing ? '…' : '$9.99 a month'}</button>
+                </div>
+              </>
+            ) : <p className="st-dim">The first month is free. It starts when your store goes live.</p>}
+          </section>
         </div>
-        <div style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {hostingInfo.subscribed ? (
-            <>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--q-ok)', flexShrink: 0 }} />
-                <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)' }}>Hosting active</span>
-              </div>
-              {hostingInfo.subscriptionEndsAt && (
-                <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: 0 }}>
-                  {hostingInfo.cancelAtPeriodEnd ? 'Ends' : 'Renews'} {new Date(hostingInfo.subscriptionEndsAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
-                </p>
-              )}
-            </>
-          ) : showSubscribeOptions ? (
-            <>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                <span style={{ width: 7, height: 7, borderRadius: '50%', background: trialExpired ? 'var(--q-danger)' : 'var(--q-warn)', flexShrink: 0 }} />
-                <span style={{ fontSize: 15, fontWeight: 600, color: trialExpired ? 'var(--q-danger-text)' : 'var(--q-warn-text)' }}>
-                  {hostingInfo.suspendedAt
-                    ? 'Store paused — hosting expired'
-                    : trialUsedElsewhere
-                      ? 'Free trial already used'
-                      : trialExpired ? 'Free trial ended' : `Free trial · ${trialDaysLeft} day${trialDaysLeft !== 1 ? 's' : ''} left`}
-                </span>
-              </div>
-              {trialUsedElsewhere && (
-                <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.5 }}>
-                  {trialUsedText}
-                </p>
-              )}
-              {hostingInfo.suspendedAt && (
-                <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.5 }}>
-                  Visitors see a maintenance page. Your data is safe — subscribe and the store goes back online automatically.
-                </p>
-              )}
-              <button
-                onClick={() => handleHostingSubscribe('year')}
-                disabled={isSubscribing}
-                className="q-btn q-btn-s" style={{ width: '100%' }}
-              >
-                {isSubscribing ? '…' : 'Subscribe · $99/year'}
-              </button>
-              <button
-                onClick={() => handleHostingSubscribe('month')}
-                disabled={isSubscribing}
-                className="q-btn q-btn-gl q-btn-s" style={{ width: '100%' }}
-              >
-                {isSubscribing ? '…' : 'Or $9.99/month'}
-              </button>
-            </>
-          ) : (
-            <p style={{ fontSize: 14.5, color: 'var(--q-fg3)', margin: 0 }}>Deploy your store to start your 30-day free trial.</p>
-          )}
-        </div>
-      </div>
-        </>
       )}
 
       {settingsTab === 'payout' && (
-        <>
-      {/* Earnings + Payout — moved here from Builder -> Publish. */}
-      <p style={eyebrowSt}>Earnings <span style={{ color: 'var(--q-fg3)', marginLeft: 4 }}>5% platform fee</span></p>
-      <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', padding: '14px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <div style={{ flex: 1, background: 'var(--q-s2)', borderRadius: 14, padding: '10px 12px' }}>
-            <p style={{ fontSize: 13, color: 'var(--q-fg3)', marginBottom: 4 }}>Available</p>
-            <p style={{ fontSize: 20, fontWeight: 700, color: 'var(--q-ok-text)', margin: 0 }}>
-              {earnings ? `${earnings.currency} ${earnings.available.toFixed(2)}` : '—'}
-            </p>
-          </div>
-          <div style={{ flex: 1, background: 'var(--q-s2)', borderRadius: 14, padding: '10px 12px' }}>
-            <p style={{ fontSize: 13, color: 'var(--q-fg3)', marginBottom: 4 }}>Sales</p>
-            <p style={{ fontSize: 20, fontWeight: 700, color: 'var(--q-fg)', margin: 0 }}>
-              {earnings ? String(earnings.saleCount) : '—'}
-            </p>
-          </div>
-        </div>
-        {(earnings?.heldCents ?? 0) > 0 && (
-          <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.5 }}>
-            {earnings!.currency} {((earnings!.heldCents ?? 0) / 100).toFixed(2)} is still in the {earnings!.holdDays ? `${earnings!.holdDays}-day ` : ''}hold period and becomes available afterwards.
-          </p>
-        )}
-        <div style={{ borderTop: '1.5px solid var(--q-line)', paddingTop: 12 }}>
-          <p style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--q-fg)', marginBottom: 8 }}>Payout account</p>
-          <input
-            value={holderInput}
-            onChange={e => setHolderInput(e.target.value)}
-            placeholder="Account holder name"
-            className="q-in" style={{ width: '100%', marginBottom: 6, boxSizing: 'border-box' }}
-          />
-          <input
-            value={ibanInput}
-            onChange={e => setIbanInput(e.target.value)}
-            placeholder="Your IBAN"
-            className="q-in" style={{ width: '100%', marginBottom: 8, boxSizing: 'border-box' }}
-          />
-          {payoutAccountWillChange && (
-            <p style={{ fontSize: 13.5, color: 'var(--q-warn-text)', lineHeight: 1.5, margin: '0 0 8px' }}>
-              Changing the IBAN or account holder pauses payouts for 7 days and the new account has to be re-verified before the next payout.
-            </p>
-          )}
-          {!payoutAccount?.iban && (ibanInput.trim() || holderInput.trim()) && (
-            <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', lineHeight: 1.5, margin: '0 0 8px' }}>
-              After you add a payout account there is a 7-day waiting period, and we verify the account holder before the first payout.
-            </p>
-          )}
-          {payoutAccount?.iban && !payoutAccountWillChange && payoutAccount.identity_verified === false && (
-            <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', lineHeight: 1.5, margin: '0 0 8px' }}>
-              Awaiting identity verification — we check that the account holder matches the store owner before the first payout.
-            </p>
-          )}
-          {payoutAccount?.iban && !payoutAccountWillChange && payoutsPausedUntil && (
-            <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', lineHeight: 1.5, margin: '0 0 8px' }}>
-              Payouts are in the security waiting period after the payout account was added or changed — available from {new Date(payoutsPausedUntil).toLocaleDateString('en-GB')}.
-            </p>
-          )}
-          {payoutAccount?.iban && payableBalances.length > 1 && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-              <label htmlFor="payout-currency" style={{ fontSize: 13.5, color: 'var(--q-fg3)', whiteSpace: 'nowrap' }}>Pay out</label>
-              <select
-                id="payout-currency"
-                value={selectedPayoutCurrency ?? ''}
-                onChange={e => setPayoutCurrency(e.target.value)}
-                className="q-in" style={{ flex: 1 }}
-              >
-                {payableBalances.map(b => (
-                  <option key={b.currency} value={b.currency}>{b.currency} {(b.availableCents / 100).toFixed(2)}</option>
-                ))}
-              </select>
+        <div className="st-pair">
+          <section className="st-card" data-c="green">
+            <h2 className="q-h3">Money from card payments</h2>
+            <div className="st-nums" data-two>
+              <div><span>You can take</span><b>{earnings ? money(earnings.available, earnings.currency) : '…'}</b></div>
+              <div><span>Sales</span><b>{earnings ? String(earnings.saleCount) : '…'}</b></div>
             </div>
-          )}
-          <div style={{ display: 'flex', gap: 6 }}>
-            <button
-              onClick={handleSaveIban}
-              disabled={isSavingIban || !ibanInput.trim() || !holderInput.trim()}
-              className="q-btn q-btn-gl q-btn-s" style={{ flex: 1 }}
-            >
-              {isSavingIban ? '…' : payoutAccount?.iban ? 'Update IBAN' : 'Save IBAN'}
-            </button>
-            {payoutAccount?.iban && !payoutAccountWillChange && payableBalances.length > 0 && (
-              <button
-                onClick={handleRequestPayout}
-                disabled={isRequestingPayout || !selectedPayoutCurrency}
-                className="q-btn q-btn-s" style={{ flex: 1 }}
-              >
-                {isRequestingPayout ? '…' : 'Request payout'}
-              </button>
-            )}
-          </div>
-          {payoutMsg && (
-            <p style={{ fontSize: 13.5, marginTop: 8, color: payoutMsgIsError ? 'var(--q-danger-text)' : 'var(--q-ok-text)', lineHeight: 1.5, margin: '8px 0 0' }}>
-              {payoutMsg}
+            <p className="st-dim">
+              We keep a 5% fee from each sale.
+              {(earnings?.heldCents ?? 0) > 0 && ` Another ${money((earnings!.heldCents ?? 0) / 100, earnings!.currency)} waits${earnings!.holdDays ? ` ${earnings!.holdDays} days` : ''} before you can take it.`}
             </p>
-          )}
-        </div>
-      </div>
-        </>
-      )}
+            {payoutAccount?.iban && payableBalances.length > 1 && (
+              <label className="q-field">Which currency
+                <select value={selectedPayoutCurrency ?? ''} onChange={e => setPayoutCurrency(e.target.value)} className="q-in">
+                  {payableBalances.map(b => <option key={b.currency} value={b.currency}>{money(b.availableCents / 100, b.currency)}</option>)}
+                </select>
+              </label>
+            )}
+            {payoutAccount?.iban && !payoutAccountWillChange && payableBalances.length > 0 && (
+              <button onClick={handleRequestPayout} disabled={isRequestingPayout || !selectedPayoutCurrency} className="q-btn">{isRequestingPayout ? 'Sending…' : 'Send it to my account'}</button>
+            )}
+          </section>
 
-      </div>
+          <section className="st-card">
+            <h2 className="q-h3">Your bank account</h2>
+            <label className="q-field">Name on the account<input value={holderInput} onChange={e => setHolderInput(e.target.value)} className="q-in" /></label>
+            <label className="q-field">IBAN<input value={ibanInput} onChange={e => setIbanInput(e.target.value)} className="q-in" /></label>
+            {payoutAccountWillChange && <p className="q-note" data-c="warn">After a change payouts stop for 7 days and we check the new account first.</p>}
+            {!payoutAccount?.iban && (ibanInput.trim() || holderInput.trim()) && <p className="st-dim">The first payout waits 7 days and we check whose account it is.</p>}
+            {payoutAccount?.iban && !payoutAccountWillChange && payoutAccount.identity_verified === false && <p className="st-dim">We are checking that the account belongs to the store&apos;s owner. The first payout goes after that.</p>}
+            {payoutAccount?.iban && !payoutAccountWillChange && payoutsPausedUntil && <p className="st-dim">Payouts open on {day(payoutsPausedUntil)}, seven days after the account changed.</p>}
+            <button onClick={handleSaveIban} disabled={isSavingIban || !ibanInput.trim() || !holderInput.trim()} className="q-btn q-btn-gl" style={{ justifySelf: 'start' }}>{isSavingIban ? 'Saving…' : 'Save the account'}</button>
+            {payoutMsg && <p className="q-note" data-c={payoutMsgIsError ? 'err' : 'ok'}>{payoutMsg}</p>}
+          </section>
+        </div>
+      )}
     </div>
   )
 

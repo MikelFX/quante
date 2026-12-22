@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import {
-  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer,
 } from 'recharts'
 
@@ -17,7 +17,6 @@ export function RevenueChart({ projectId }: Props) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    setLoading(true)
     fetch(`/api/projects/${projectId}/revenue?days=${days}`)
       .then(r => r.json())
       .then(d => { setData(d.chartData ?? []); setCurrency(d.currency ?? 'CZK') })
@@ -26,66 +25,50 @@ export function RevenueChart({ projectId }: Props) {
   }, [projectId, days])
 
   const hasData = data.some(d => d.revenue > 0)
+  const total = data.reduce((sum, d) => sum + d.revenue, 0)
 
   return (
-    <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-s1)', padding: '16px 18px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-        <p style={{ fontSize: 14.5, color: 'var(--q-fg3)', margin: 0 }}>
-          Revenue ({currency})
-        </p>
-        <div style={{ display: 'flex', gap: 3, background: 'var(--q-s2)', borderRadius: 14, padding: 3 }}>
+    <section className="st-card">
+      <div className="q-row">
+        <div>
+          <h2 className="q-h3">Paid sales</h2>
+          <p className="st-addr" style={{ margin: '3px 0 0' }}>{total.toLocaleString('en-US', { maximumFractionDigits: 2 })} {currency}</p>
+        </div>
+        <div className="q-seg" role="radiogroup" aria-label="How many days">
           {([7, 30, 90] as const).map(d => (
-            <button
-              key={d}
-              onClick={() => setDays(d)}
-              className="st-pick" data-on={days === d || undefined}
-            >
-              {d}d
-            </button>
+            <button key={d} role="radio" aria-checked={days === d} onClick={() => { setLoading(true); setDays(d) }}>{d} days</button>
           ))}
         </div>
       </div>
 
-      {loading ? (
-        <div style={{ height: 140, borderRadius: 14, background: 'var(--q-s2)', animation: 'pulse 1.5s ease-in-out infinite' }} />
-      ) : !hasData ? (
-        <div style={{ height: 140, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <p style={{ fontSize: 15, color: 'var(--q-fg3)', margin: 0 }}>No paid orders in this period</p>
+      {loading || !hasData ? (
+        <div style={{ height: 170, display: 'grid', placeItems: 'center' }}>
+          <p className="st-dim">{loading ? 'Loading…' : 'No paid order in this time.'}</p>
         </div>
       ) : (
-        <ResponsiveContainer width="100%" height={140}>
-          <AreaChart data={data} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
-            <defs>
-              <linearGradient id="rev-grad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--q-ok)" stopOpacity={0.25} />
-                <stop offset="95%" stopColor="var(--q-ok)" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--q-ink-rgb) / .05)" vertical={false} />
+        <ResponsiveContainer width="100%" height={190}>
+          <BarChart data={data} margin={{ top: 6, right: 0, left: -14, bottom: 0 }}>
+            <CartesianGrid stroke="var(--q-line)" vertical={false} />
             <XAxis
               dataKey="date"
-              tickFormatter={v => { const d = new Date(v); return `${d.getDate()}/${d.getMonth() + 1}` }}
-              tick={{ fill: 'var(--q-fg4)', fontSize: 10 }}
-              axisLine={false} tickLine={false}
-              interval={Math.floor(data.length / 6)}
+              tickFormatter={v => { const d = new Date(v); return `${d.getDate()}. ${d.getMonth() + 1}.` }}
+              tick={{ fill: 'var(--q-fg3)', fontSize: 13 }}
+              axisLine={{ stroke: 'var(--q-edge)', strokeWidth: 2 }} tickLine={false}
+              interval={Math.max(0, Math.floor(data.length / 6))}
             />
-            <YAxis tick={{ fill: 'var(--q-fg4)', fontSize: 10 }} axisLine={false} tickLine={false} />
+            <YAxis tick={{ fill: 'var(--q-fg3)', fontSize: 13 }} axisLine={false} tickLine={false} />
             <Tooltip
-              contentStyle={{ background: 'var(--q-s3)', border: '1px solid rgb(var(--q-ink-rgb) / .1)', borderRadius: 8, fontSize: 12 }}
-              labelStyle={{ color: 'var(--q-fg3)', marginBottom: 4 }}
-              itemStyle={{ color: 'var(--q-ok-text)' }}
-              formatter={(v) => [`${currency} ${Number(v).toFixed(2)}`, 'Revenue']}
-              labelFormatter={v => new Date(v as string).toLocaleDateString('en-GB')}
+              cursor={{ fill: 'var(--q-s3)' }}
+              contentStyle={{ background: 'var(--q-s1)', border: '2px solid var(--q-edge)', borderRadius: 14, fontSize: 14.5, padding: '9px 13px' }}
+              labelStyle={{ color: 'var(--q-fg3)' }}
+              itemStyle={{ color: 'var(--q-fg)', fontWeight: 600 }}
+              formatter={(v) => [`${Number(v).toLocaleString('en-US')} ${currency}`, 'Sales']}
+              labelFormatter={v => new Date(v as string).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}
             />
-            <Area
-              type="monotone" dataKey="revenue"
-              stroke="var(--q-ok)" strokeWidth={2}
-              fill="url(#rev-grad)"
-              dot={false} activeDot={{ r: 4, fill: 'var(--q-ok)' }}
-            />
-          </AreaChart>
+            <Bar dataKey="revenue" fill="var(--q-acc)" radius={[6, 6, 0, 0]} maxBarSize={34} />
+          </BarChart>
         </ResponsiveContainer>
       )}
-    </div>
+    </section>
   )
 }

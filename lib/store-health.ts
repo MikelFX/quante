@@ -115,58 +115,58 @@ export function computeStoreHealth(input: StoreHealthInput): StoreHealthResult {
       done: merchantComplete,
       detail: merchantComplete
         ? `${merchant!.name} · ${merchant!.taxId}`
-        : 'Add your business name, tax/registration ID and address in the Publish panel.',
-      actionLabel: 'Add business info',
+        : 'Your name, tax number and address.',
+      actionLabel: 'Fill in',
       actionTarget: 'publish',
     },
     {
       id: 'legal_pages',
-      label: 'Legal pages (4)',
+      label: 'Legal pages',
       done: legalPagesDone,
       detail: legalPagesDone
-        ? 'Terms, privacy policy, cookies and contact pages generated.'
-        : `${legalPagesPresent}/4 pages done — generate them from the Publish panel ("Generate legal pages").`,
-      actionLabel: 'Generate pages',
+        ? 'Terms, privacy, cookies and contact are written.'
+        : `${legalPagesPresent} of 4 pages are written.`,
+      actionLabel: 'Write them',
       actionTarget: 'legal',
     },
     {
       id: 'payment',
-      label: 'Payment method',
+      label: 'Payments',
       done: paymentActive,
       detail: paymentActive
-        ? 'At least one payment method is active.'
-        : 'Enable bank transfer, cash on delivery, or a payment gateway in the Publish panel.',
-      actionLabel: 'Set up payments',
+        ? 'People can pay you.'
+        : 'Card, bank transfer or cash on delivery.',
+      actionLabel: 'Set up',
       actionTarget: 'publish',
     },
     {
       id: 'shipping',
-      label: 'Shipping with pricing',
+      label: 'Shipping',
       done: shippingDone,
       detail: shippingDone
-        ? `${shippingMethods.length} shipping method${shippingMethods.length === 1 ? '' : 's'} set up.`
-        : 'Add at least one shipping method with a price in the Publish panel.',
-      actionLabel: 'Set up shipping',
+        ? `${shippingMethods.length} way${shippingMethods.length === 1 ? '' : 's'} to deliver.`
+        : 'At least one way to deliver, with a price.',
+      actionLabel: 'Set up',
       actionTarget: 'publish',
     },
     {
       id: 'email_test',
-      label: 'Test order email',
+      label: 'Test e-mail',
       done: emailTested,
       detail: emailTested
-        ? `Test email sent ${new Date(emailTestSentAt as string).toLocaleDateString('en-US')}.`
-        : 'Send a test order confirmation email to your own address.',
-      actionLabel: 'Send test',
+        ? `Sent on ${new Date(emailTestSentAt as string).toLocaleDateString('en-GB')}.`
+        : 'Send yourself the e-mail your customers get.',
+      actionLabel: 'Send it',
       actionTarget: 'publish',
     },
     {
       id: 'product',
-      label: 'Product with photo & price',
+      label: 'A product to sell',
       done: !!sellableProduct,
       detail: sellableProduct
         ? `"${sellableProduct.name}" is ready to sell.`
-        : 'Add at least one product with a photo, price, and stock.',
-      actionLabel: 'Add product',
+        : 'At least one product with a photo and a price.',
+      actionLabel: 'Add it',
       actionTarget: 'products',
     },
     {
@@ -174,9 +174,9 @@ export function computeStoreHealth(input: StoreHealthInput): StoreHealthResult {
       label: 'Cookie banner',
       done: cookieBarDone,
       detail: cookieBarDone
-        ? 'A cookie consent banner is part of this store.'
-        : 'This store is missing a cookie consent banner.',
-      actionLabel: 'Open Builder',
+        ? 'Your store asks visitors about cookies.'
+        : 'Your store does not ask about cookies yet.',
+      actionLabel: 'Open Studio',
       actionTarget: 'theme',
     },
   ]
