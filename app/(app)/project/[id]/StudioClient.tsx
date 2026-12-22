@@ -104,7 +104,7 @@ interface Props {
   // Server-computed (page.tsx): the store is live, may deploy to production and the
   // draft/publish migration has run — chat edits are staged drafts until Publish.
   draftMode?: boolean
-  // Server-computed (page.tsx, hosting_trial_ends_at set = it went on Q-LIVE once). A
+  // Server-computed (page.tsx, hosting_trial_ends_at set = it went live once). A
   // store that never did has no domain yet: the Studio shows its draft by the draft's
   // own URL (lib/hosting/draft-build.ts), never the not-yet-attached subdomain.
   everLive?: boolean
@@ -398,13 +398,13 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
     hostingInfo.suspendedAt !== null
     || (hostingInfo.trialEndsAt !== null && new Date(hostingInfo.trialEndsAt).getTime() <= Date.now())
   ))
-  // Every build that is not on Q-LIVE is a draft that only exists at its own *.vercel.app
+  // Every build that is not live is a draft that only exists at its own *.vercel.app
   // URL: a live store's unpublished edits (the store domain keeps serving the published
   // build), a paused store's edits (the domain shows the paused page) and every build of
-  // a store that is not on Q-LIVE yet (it has no domain at all). The Studio must show
+  // a store that is not live yet (it has no domain at all). The Studio must show
   // that URL as-is instead of the store domain.
   const keepRawPreview = hostingPaused || draftMode || !everLive
-  // The store's own address, only once it has one (Q-LIVE attaches it).
+  // The store's own address, only once it has one (Go live attaches it).
   const liveStoreUrl = everLive ? storeUrl : null
   // Preview + logs state (new code-gen approach)
   const [previewUrl, setPreviewUrl] = useState<string | null>(
@@ -412,7 +412,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       const u = latestDeployment?.url ?? null
       const safe = (u && !u.includes('://null') && u !== 'null') ? u : null
       // A live store's published build: show it on the store domain. Drafts (a live
-      // store's staged build, a paused store, a store not on Q-LIVE yet) keep their own URL.
+      // store's staged build, a paused store, a store not live yet) keep their own URL.
       if (safe?.includes('vercel.app') && liveStoreUrl && !hostingPaused && latestDeployment?.target !== 'staged') return liveStoreUrl
       return safe ?? liveStoreUrl ?? null
     })()
@@ -489,7 +489,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
   const [isPublishing, setIsPublishing] = useState(false)
   // Visual editor v1 (sandboxed live preview with click-to-edit, VisualEditor.tsx)
   const [visualEdit, setVisualEdit] = useState(false)
-  // Phone: the top bar's actions (Export, Logs, Publish, Q-LIVE …) live in a "More" menu.
+  // Phone: the top bar's actions (Export, Logs, Publish, Go live …) live in a "More" menu.
   const [showMobileMenu, setShowMobileMenu] = useState(false)
   // ?tab=edit: open the editor as soon as the desktop layout and a built store are known.
   const [wantVisualEdit, setWantVisualEdit] = useState(false)
@@ -1771,7 +1771,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           fetchVersions()
           const genUrl = resolveUrl(newPreviewUrl)
           if (genUrl) setPreviewUrl(genUrl)
-          // The draft builds and shows below the Q-LIVE bar; Q-LIVE (Push to Live) is what
+          // The draft builds and shows below the Go live bar; Go live is what
           // puts it on the store's address.
           setPreviewReady(false)
           setShowPushToLive(true)

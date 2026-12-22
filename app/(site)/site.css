@@ -55,7 +55,7 @@
 /* the bento .card spans 12 columns by default; here the two path cards share one row */
 .ad .paths .card{grid-column:auto}
 
-/* ── Quante pages (/quante, /quante/<modul>) ────────────────────────────── */
+/* ── Product pages (/kapsa, /el-sklad, /docthink, /produkty) ─────────────── */
 .ad .bento .card.w4{grid-column:span 4}
 @media (max-width:1080px){.ad .bento .card.w4{grid-column:span 6}}
 @media (max-width:640px){.ad .bento .card.w4{grid-column:span 12}}
@@ -68,8 +68,8 @@
 .ad .mod-end{padding-bottom:clamp(80px,10vw,150px)}
 .ad .card.w4 .ch h3{font-size:clamp(26px,2.3vw,36px)}
 
-/* ── Qgent, the public assistant (app/(site)/_components/qgent) ─────────── */
-/* z: page 1 · nav 50 · grain 60 · Qgent 70 · cursor 80 */
+/* ── The website's assistant (app/(site)/_components/qgent) ──────────────── */
+/* z: page 1, nav 50, assistant 70 */
 .ad .qg-fab{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:70;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 22px 0 16px;border-radius:999px;appearance:none;color:var(--fg);font:600 14px/1 var(--sans);cursor:pointer;transition:transform .4s var(--ease)}
 .ad .qg-fab:hover{transform:translateY(-2px)}
 .ad .qg-fab:focus-visible,.ad .qg-panel :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -375,10 +375,13 @@
 .ad .nw-box .f-r{right:0;transform-origin:100% 50%;transform:rotate(115deg)}
 .ad .nw-box .b-t{left:50%;top:-.07em;width:.5em;height:.16em;margin-left:-.25em;background:color-mix(in srgb,var(--acc3) 55%,transparent);border-radius:1px;transform:scaleX(0);transition:transform .3s 0s var(--ease)}
 .ad .nw-shoulders .nw-w{transition:transform .5s .3s var(--ease)}
-/* QuanteCode: three lines of code type themselves around the name, in Quante green; a caret blinks. */
+/* Studio: three lines of code type themselves around the name; a caret blinks. */
 .ad .nw-code{white-space:nowrap;font:500 14px/1 var(--mono);letter-spacing:0;color:var(--nw-green);clip-path:inset(0 100% 0 0)}
 .ad .nw-caret{right:-.34em;top:.1em;bottom:.06em;width:.09em;background:var(--nw-green)}
-/* Qails: little envelopes leave the name to the upper right, one after another. */
+/* Ads: a story, a square post and a wide video pop up over the name. */
+.ad .nw-ad{bottom:92%;opacity:0;border:2px solid var(--fg);border-radius:.12em;background:var(--acc);transform:translateY(.5em) scale(.5);transform-origin:50% 100%}
+.ad .nw-ad:nth-child(2){background:var(--acc3)}.ad .nw-ad:nth-child(3){background:var(--acc2)}
+/* Audit: the agents wait where they fly in from. */
 .ad .nw-agent{left:calc(14% + var(--k) * 9.5%);bottom:-.16em;width:5px;height:5px;background:var(--nw-green);box-shadow:0 0 8px color-mix(in srgb,var(--nw-green) 55%,transparent);transform:translate(var(--fx),var(--fy))}
 .ad .nw{--nw-green:var(--q-acc)}
 /* DocThink: a magnifier glides over the name and stops on a risky spot, which gets a warm highlight
@@ -392,7 +395,7 @@
 [data-theme="light"] .ad .nw-risk{background:linear-gradient(90deg,color-mix(in srgb,var(--acc3) 22%,transparent),color-mix(in srgb,var(--acc3) 38%,transparent) 30%,color-mix(in srgb,var(--acc3) 34%,transparent))}
 [data-theme="light"] .ad .nw{--nw-green:color-mix(in srgb,var(--q-acc) 55%,var(--q-acc-text))}
 @media (hover:hover){
-  /* BRANKA: letter by letter into Quante's light green */
+  /* BRANKA: letter by letter into green */
   .ad .nw-ch{display:inline-block;transition:color .5s calc(var(--k) * 60ms) var(--ease),text-shadow .5s calc(var(--k) * 60ms) var(--ease),transform .5s calc(var(--k) * 60ms) var(--ease)}
   .ad .nw-unbounded:hover .nw-ch{color:var(--nw-green);text-shadow:0 0 22px color-mix(in srgb,var(--nw-green) 45%,transparent);transform:translateY(-.06em)}
   /* Kapsa */
@@ -411,7 +414,8 @@
   .ad .nw-cormorant:hover .nw-lens{animation:ad-nw-lens 2.6s both}
   .ad .nw-cormorant:hover .nw-risk{animation:ad-nw-risk 2.6s both}
   .ad .nw-cormorant:hover .nw-sign{animation:ad-nw-sign 2.6s both}
-  /* Qgent: the agents fly in and line up under the name */
+  .ad .nw-bricolage:hover .nw-ad{opacity:1;transform:rotate(var(--r));transition:transform .45s calc(var(--k) * 90ms) cubic-bezier(.3,1.6,.5,1),opacity .15s calc(var(--k) * 90ms)}
+  /* Audit: the agents fly in and line up under the name */
   .ad .nw-instrument:hover .nw-agent{animation:ad-nw-agent .9s calc(var(--k) * 70ms) cubic-bezier(.2,.7,.3,1) both}
 }
 @keyframes ad-nw-type{0%{opacity:1;clip-path:inset(0 100% 0 0)}45%,80%{opacity:1;clip-path:inset(0 0 0 0)}100%{opacity:0;clip-path:inset(0 0 0 0)}}
@@ -426,21 +430,7 @@
 /* DocThink (/docthink): the five real app screens under the steps, one row on desktop. */
 .ad .dt-shots{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media (max-width:900px){.ad .dt-shots{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* ── Discounts on the Quante pages (2026-12-05): holiday offer strip, pack ribbons, yearly Agency.
-   Real offers only (lib/credit-packs.ts CREDIT_PROMO, lib/config.ts AGENCY_ANNUAL_USD). ── */
-/* ── Quante overview: one walk through the modules (QuanteJourney, owner 2026-12-10) ──────────────
-   Desktop: the HLÍNA demo sticks on the left, the six steps scroll on the right; the step crossing
-   the middle of the screen picks the demo. Phones: the demo sticks under the nav, the steps scroll
-   beneath it. Only the active demo is displayed ([hidden] on the others). */
-/* ── Quante pricing: the dense table by module + the calculator (owner 2026-12-10) ─────────────── */
-/* „Kdy se vyplatí Agency“ (owner 2026-12-14): AgencyCalc.tsx. Neutral: the one accent of the screen is Agency's order button. */
-.ad .ac{margin-top:16px;padding:clamp(18px,2.4vw,28px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px clamp(20px,3vw,40px);align-items:start}
-.ad .ac :is(button,input):focus-visible{outline:2px solid var(--accText);outline-offset:2px}
-@media (max-width:860px){.ad .ac{grid-template-columns:minmax(0,1fr)}}
-/* the pack the calculator picked */
-.ad [data-pack][data-picked] [data-pack-tag][data-picked-label]{font-size:0;white-space:nowrap;flex:none;letter-spacing:0;background:var(--fg);border-color:var(--fg)}
-.ad [data-pack][data-picked] [data-pack-tag][data-picked-label]::after{content:"✓ " attr(data-picked-label);font:700 14px/1 var(--mono);color:var(--bg)}
-/* Phones: the credit packs side by side in one swipeable row instead of three screens of cards */
+/* /web-eshop on phones: the plans side by side in one swipeable row instead of three screens of cards */
 @media (max-width:700px){
   .ad #cenik .plans{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:84%;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 2px 10px;scrollbar-width:none;overscroll-behavior-x:contain}
   .ad #cenik .plans > *{scroll-snap-align:start}
@@ -448,8 +438,7 @@
 /* Pricing fine print: readable lines (owner 2026-12-11: ~170 mono characters a line) */
 .ad #cenik .fine{max-width:72ch;font:400 13.5px/1.6 var(--sans)}
 
-/* /produkty/<slug> „Ukázka“: the homepage showcase stage, kept to the width it was drawn for */
-.ad .pd-sample{max-width:680px;margin:40px auto 0}
+/* /produkty: the cards */
 .ad .pd-kind{font-family:var(--mono);font-size:14px;color:var(--fg3);margin:-4px 0 8px}
 .ad .pd-card .btn{margin-top:auto}
 .ad .pd-card{display:flex;flex-direction:column;gap:10px}

@@ -11,7 +11,7 @@
 //      'none': the period already paid runs out, then `months` without a charge, then billing as
 //      before. The webhook syncs the row (status trialing, new period end). Stripe takes no payment.
 //   3. a store paused for unpaid hosting is let out of the pause (the free period now covers it); its
-//      owner presses Q-LIVE once to swap the maintenance page back for the store (perk.relaunch).
+//      owner presses Go live once to swap the maintenance page back for the store (perk.relaunch).
 // The trial update is a compare-and-set on the value read, and is put back when Stripe refuses, so a
 // retry never adds the months twice.
 

@@ -77,16 +77,16 @@ test('a draft is staged: production target, the store domains are never assigned
   assert.match(staged.slice(0, 900), /target: 'production',\s+autoAssignCustomDomains: false/)
 })
 
-test('Studio: no Preview button, Production is Q-LIVE, drafts show by their own URL', () => {
+test('Studio: no Preview button, one „Go live“, drafts show by their own URL', () => {
   const s = src('app/(app)/project/[id]/StudioClient.tsx')
   assert.doesNotMatch(s, /handlePreviewDeploy|isPreviewDeploying|Preview — 2 cr|'⟳ Prod'|type: 'preview'/)
   assert.doesNotMatch(s, /: 'Production'\}|>Production</)
-  assert.match(s, /: 'Q-LIVE'\}/)
-  assert.match(s, /'⟳ Q-LIVE'/)
-  // Before the first Q-LIVE there is no domain: show the draft's own URL, never the subdomain.
+  assert.match(s, /'Going live…' : 'Go live'\}/)
+  assert.doesNotMatch(s, /Q-LIVE/, 'the old name of the live build (owner 2026-12-22: no Q names)')
+  // Before the first Go live there is no domain: show the draft's own URL, never the subdomain.
   assert.match(s, /const keepRawPreview = hostingPaused \|\| draftMode \|\| !everLive/)
   assert.match(s, /const liveStoreUrl = everLive \? storeUrl : null/)
-  // The old full-screen "Push to Live" card hid the store; the Q-LIVE bar sits above it.
+  // The old full-screen "Push to Live" card hid the store; a slim strip sits above it.
   assert.doesNotMatch(s, /showPushToLive && !isDeploying \? \(/)
   assert.match(s, /data-qlive-bar/)
   assert.match(src('app/(app)/project/[id]/page.tsx'), /everLive=\{!!project\.hosting_trial_ends_at\}/)

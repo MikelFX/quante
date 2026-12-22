@@ -112,17 +112,12 @@ test('the wizard and its API never spend credits', () => {
   }
 })
 
-test('quantecode.com/ is the Quante overview, the wizard is linked from it (owner 2026-11-04)', () => {
-  const cfg = src('next.config.ts')
-  assert.match(cfg, /hostRedirects\(SITE_PATHS\.filter\(\(p\) => p !== '\/'\), APP_HOST_PATTERN, SITE_ORIGIN\)/)
-  assert.match(cfg, /hostRedirects\(APP_PATHS, SITE_HOST_PATTERN, APP_ORIGIN\)/)
-  assert.match(cfg, /destination: '\/l\/cs\/quante' \}/)
-  const proxy = src('proxy.ts')
-  assert.doesNotMatch(proxy, /isAppRoot/)
-  // the overview links into the wizard
-  // the overview (quantecode.com/ in every language, lib/site-lang.ts) is QuanteOverview
-  assert.match(src('app/(site)/(quante)/l/[lang]/quante/page.tsx'), /<QuanteOverview /)
-  assert.match(src('app/(site)/_components/quante/QuanteOverview.tsx'), /quanteApp\.start/)
+test('the wizard is linked from the website: homepage, tool pages, the bar and the footer', () => {
+  assert.match(src('content/home.ts'), /start: appHref\('\/start\?lang=en'\)/)
+  assert.match(src('content/home.ts'), /studio: appHref\('\/start\?goal=new&lang=en'\)/)
+  for (const f of ['Nav', 'Footer']) assert.match(src(`components/cream/${f}.tsx`), /appHref\(`\/start\?lang=\$\{(l|lang)\}`\)/)
+  // the app host's root is the website now, not the wizard
+  assert.doesNotMatch(src('proxy.ts'), /isAppRoot/)
 })
 
 test('a brief from a link is plain capped text', () => {

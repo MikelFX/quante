@@ -256,7 +256,7 @@
 .cm-bill .shop { padding-bottom: 14px; border-bottom: 2px dashed #0d0c0b59; font: 700 22px/1 var(--sans); letter-spacing: -.04em; text-align: center; }
 .cm-bill ul { margin: 0; padding: 10px 0; list-style: none; }
 .cm-bill :is(li, p:not(.shop, .note, .none)) { display: flex; justify-content: space-between; gap: 18px; padding: 6px 0; }
-.cm-bill li { animation: cm-print .28s ease-out backwards; } .cm-bill :is(li, p) b { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cm-bill :is(li, p) b { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .cm-bill .sum { align-items: baseline; padding-top: 14px !important; border-top: 2px dashed #0d0c0b59; font-weight: 600; } .cm-bill .sum b { font: 500 38px/1 var(--serif); letter-spacing: -.03em; }
 .cm-bill .pay { align-items: baseline; margin-top: 6px; padding-top: 12px !important; border-top: 2px solid var(--ink); } .cm-bill .pay b { font: 500 34px/1 var(--serif); letter-spacing: -.03em; }
 .cm-bill .note { color: var(--ink2); font-size: 15px; } .cm-bill .none { padding: 34px 0 20px; color: var(--ink2); text-align: center; }
@@ -304,6 +304,7 @@
 
 /* ---------- motion ---------- */
 @media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .cm-bill li { animation: cm-print .28s ease-out backwards; }
   html:not([data-motion="off"]) .cm-draw { animation: cm-draw 1.6s cubic-bezier(.45, .05, .3, 1) backwards; }
   html:not([data-motion="off"]) .cm-obj > :first-child { animation: cm-float 8s ease-in-out infinite; animation-delay: calc(var(--d) * -1.3s); }
   @supports (animation-timeline: scroll()) {

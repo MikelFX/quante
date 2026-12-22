@@ -208,8 +208,8 @@ test('with a key every format gets a signed manifest that says AI, and still pla
         const lib = await import('@contentauth/c2pa-node')
         const active = (await lib.Reader.fromAsset({ buffer: marked, mimeType: s.mime })).getActive()
         const actions = active.assertions.filter((a) => a.label.startsWith('c2pa.actions')).flatMap((a) => a.data.actions)
-        assert.deepEqual(actions.map((a) => [a.action, a.softwareAgent?.name]), [['c2pa.created', 'Qads']], 'one created action, naming Qads as the AI tool')
-        assert.deepEqual(active.claim_generator_info?.map((g) => g.name), ['Qads'])
+        assert.deepEqual(actions.map((a) => [a.action, a.softwareAgent?.name]), [['c2pa.created', 'AssetraDigital Ads']], 'one created action, naming us as the AI tool')
+        assert.deepEqual(active.claim_generator_info?.map((g) => g.name), ['AssetraDigital Ads'])
       }
       assert.equal(X.readDigitalSourceType(marked), X.sourceTypeUri(source), `${name}: the XMP survives signing`)
       assert.deepEqual(decodes(marked, EXT[s.mime]), before, `${name}: same picture and length`)
@@ -237,7 +237,7 @@ test('a file an upstream model already signed keeps that manifest as a valid par
     const marked = await M.markAiOutput(signed.buffer, s.mime, 'generated')
     const reader = await lib.Reader.fromAsset({ buffer: marked, mimeType: s.mime }, context)
     const active = reader.getActive()
-    assert.deepEqual(active.claim_generator_info?.map((g) => g.name), ['Qads'])
+    assert.deepEqual(active.claim_generator_info?.map((g) => g.name), ['AssetraDigital Ads'])
     const actions = active.assertions.filter((a) => a.label.startsWith('c2pa.actions')).flatMap((a) => a.data.actions.map((x) => x.action))
     assert.deepEqual(actions, ['c2pa.opened', 'c2pa.edited'])
     assert.deepEqual(await C.readC2paSourceTypes(marked, s.mime), [X.IPTC_TRAINED])
@@ -308,8 +308,8 @@ test('the C2PA library ships with every route that stores an output', () => {
   assert.equal(pkg.dependencies['@contentauth/c2pa-node'], '0.12.3', 'pinned: the native binary is fetched for this exact version')
 })
 
-test('the manifest names Qads only, and the results tell people about the label', () => {
-  assert.deepEqual(C.C2PA_SOFTWARE, { name: 'Qads', version: '1' })
+test('the manifest names our Ads only, and the results tell people about the label', () => {
+  assert.deepEqual(C.C2PA_SOFTWARE, { name: 'AssetraDigital Ads', version: '1' })
   assert.deepEqual([...C.C2PA_TYPES].sort(), ['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/quicktime'])
   const c2pa = read('../lib/qads/provenance/c2pa.ts')
   assert.match(c2pa, /remoteManifestFetch: false/, 'never fetches a URL found in a file')

@@ -94,7 +94,7 @@ const STEP_PIC: ((cs: boolean) => ReactNode)[] = [
         <span><Music2 />{cs ? 'Hudba' : 'Music'}</span>
         <span><Captions />{cs ? 'Titulky' : 'Captions'}</span>
       </span>
-      <span className="qp-mp4">MP4 in 9:16, 4:5, 1:1 and 16:9</span>
+      <span className="qp-mp4">{cs ? 'MP4 v 9:16, 4:5, 1:1 a 16:9' : 'MP4 in 9:16, 4:5, 1:1 and 16:9'}</span>
     </div>
   ),
 ]

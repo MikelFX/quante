@@ -31,6 +31,8 @@ export const LINKS = {
   studio: appHref('/start?goal=new&lang=en'),
   ads: appHref('/qads?lang=en'),
   audit: appHref('/qgent?lang=en'),
+  /** The free phone measurement inside Audit, with what real visitors on phones saw. */
+  phoneSpeed: appHref('/qgent?mode=speed&lang=en'),
   edit: appHref('/dashboard'),
   sandbox: appHref('/qbox?lang=en'),
   login: appHref('/login'),

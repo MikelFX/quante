@@ -1,4 +1,4 @@
-// „Naše produkty“ under the homepage hero. 2026-12-21 (owner: „jedna řada sedmi log (Quante, Qgent,
+// „Naše produkty“ under the hero of /custom. 2026-12-21 (owner: „jedna řada sedmi log (Quante, Qgent,
 // Qads, El. Sklad, DocThink, Branka, Kapsa) bude působit klidněji a dražší“): one still row, each
 // product one link, the hover scenes kept, only where a real pointer can hover.
 import { test } from 'node:test'
@@ -11,7 +11,7 @@ const css = read('app/(site)/site.css')
 const { aiProductNames } = await import('../content/assetra/ai.ts')
 
 test('seven products in the owner\'s order', () => {
-  assert.deepEqual(aiProductNames.items.map((p) => p.name), ['Quante', 'Qgent', 'Qads', 'El. Sklad', 'DocThink', 'BRANKA', 'Kapsa'])
+  assert.deepEqual(aiProductNames.items.map((p) => p.name), ['Studio', 'Audit', 'Ads', 'El. Sklad', 'DocThink', 'BRANKA', 'Kapsa'])
   assert.equal(new Set(aiProductNames.items.map((p) => p.font)).size, 7, 'each its own face')
   assert.equal(new Set(aiProductNames.items.map((p) => p.href)).size, 7)
 })
@@ -26,9 +26,8 @@ test('one still row: no loop, no copies, no lit track', () => {
 
 test('hover scenes stay, only where there is a real hover', () => {
   const hoverFx = css.slice(css.indexOf('@media (hover:hover){\n'))
-  for (const sel of ['.nw-mono:hover', '.nw-instrument:hover .nw-agent', '.nw-bricolage:hover', '.nw-fraunces:hover', '.nw-shoulders:hover', '.nw-cormorant:hover', '.nw-unbounded:hover']) {
+  for (const sel of ['.nw-mono:hover', '.nw-instrument:hover .nw-agent', '.nw-bricolage:hover .nw-ad', '.nw-fraunces:hover', '.nw-shoulders:hover', '.nw-cormorant:hover', '.nw-unbounded:hover']) {
     assert.ok(hoverFx.includes(sel), sel)
   }
   assert.match(css, /@keyframes ad-nw-agent/)
-  assert.doesNotMatch(css, /nw-mail/)
 })

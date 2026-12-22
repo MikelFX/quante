@@ -4,7 +4,6 @@
    from app-tokens.css (--q-*) and paper.css (--pp-*), no colour literals here.
    Tested in __tests__/paper-app.test.mjs. */
 .ad.hr .hq { font: 400 16px/1.5 var(--q-sans); color: var(--q-fg); }
-.ad.hr .hq.qnt-public { background: transparent; }
 /* a page's frame: the bar, the content that fills the rest, the footer */
 .qz-page { min-height: 100vh; display: flex; flex-direction: column; overflow-x: clip; touch-action: manipulation; }
 .qz-page > main { flex: 1; width: 100%; }

@@ -1,6 +1,6 @@
 // Founders' program „Prvních 20 obchodů“ (owner 2026-12-18, CLAUDE.md §13zza): the honest „no reviews
 // yet“ becomes a program whose counter is real (approved rows in the database), whose stores join the
-// overview's strip as the first real references, and whose perk is one config number.
+// Studio page as the first real references, and whose perk is one config number.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -89,37 +89,34 @@ test('the words exist in all four languages and follow the config numbers', () =
   for (const l of ['en', 'de', 'ru']) assert.deepEqual(Object.keys(FOUNDER_COPY[l]).sort(), keys, l)
   for (const l of ['cs', 'en', 'de', 'ru']) {
     const c = FOUNDER_COPY[l]
-    assert.ok(c.title(20).includes('20'), l)
+    assert.ok(c.title(20).join(' ').includes('20'), l)
     assert.ok(c.left(13, 20).includes('13') && c.left(13, 20).includes('20'), l)
-    assert.ok(c.text(3).includes('3'), `${l}: the perk is named`)
-    assert.ok(!c.text(0).includes(' 0 '), `${l}: no perk = not promised`)
+    assert.ok(c.sub(3).includes('3'), `${l}: the perk is named`)
+    assert.ok(!c.sub(0).includes(' 0 '), `${l}: no perk = not promised`)
     assert.equal(c.gets(0).length + 1, c.gets(3).length, l)
     assert.ok(c.until('1. 4. 2027').includes('1. 4. 2027'), l)
-    assert.ok(!/credit|kredit|кредит/i.test(c.text(3) + c.gets(3).join(' ') + c.ruleList.join(' ')), `${l}: the perk is hosting, not credits`)
+    assert.ok(!/credit|kredit|кредит/i.test(c.sub(3) + c.gets(3).join(' ') + c.ruleList.join(' ')), `${l}: the perk is hosting, not credits`)
     assert.deepEqual(Object.keys(c.errors).sort(), Object.keys(FOUNDER_COPY.cs.errors).sort(), l)
   }
-  assert.ok(FOUNDER_COPY.cs.text(3).includes('3 měsíce hostingu zdarma'))
-  assert.ok(FOUNDER_COPY.cs.text(5).includes('5 měsíců'))
-  assert.ok(FOUNDER_COPY.en.text(3).includes('3 months of free hosting'))
-  assert.ok(FOUNDER_COPY.de.text(3).includes('3 Monate kostenloses Hosting'))
-  assert.ok(FOUNDER_COPY.ru.text(3).includes('3 месяца бесплатного хостинга'))
+  assert.ok(FOUNDER_COPY.cs.sub(3).includes('3 měsíce hostingu zdarma'))
+  assert.ok(FOUNDER_COPY.cs.sub(5).includes('5 měsíců'))
+  assert.ok(FOUNDER_COPY.en.sub(3).includes('3 months of free hosting'))
+  assert.ok(FOUNDER_COPY.de.sub(3).includes('3 Monate kostenloses Hosting'))
+  assert.ok(FOUNDER_COPY.ru.sub(3).includes('3 месяца бесплатного хостинга'))
   // never a company form — there is no company yet (CLAUDE.md §13d)
   assert.ok(!/s\.r\.o\.|IČO|DIČ/.test(read('lib/founders/copy.ts')))
 })
 
-test('the overview shows the block from the database and no longer says „no reviews“ in the news', () => {
-  const ov = read('app/(site)/_components/quante/QuanteOverview.tsx')
-  assert.ok(ov.includes('await loadFounderOverview()'))
-  assert.ok(ov.includes('<FoundersBlock locale={locale} data={founders} />'))
-  assert.ok(ov.includes('founders={founders.stores}'))
-  const news = read('app/(site)/_components/quante/QuanteNews.tsx')
-  assert.ok(!/Recenze zákazníků|customer reviews|Kundenbewertungen|Отзывов/.test(news))
-  const block = read('app/(site)/_components/quante/FoundersBlock.tsx')
-  assert.ok(block.includes('if (!data.setUp) return null'), 'no table = no made-up counter')
-  assert.ok(!/\b(20|19|18)\b/.test(block.replace(/\/\/.*$/gm, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '')), 'no typed seat numbers')
-  const live = read('app/(site)/_components/quante/LiveStores.tsx')
-  assert.ok(live.includes('q-ls-founder') && live.includes('fc.tag(i + 1)'))
-  assert.ok(live.includes('!shown.has(s.url)'), 'a founder store is not shown twice')
+test('the Studio page shows the block from the database: no table = no made-up counter', () => {
+  const page = read('app/(home)/studio/page.tsx')
+  assert.ok(page.includes('await loadFounderOverview()'))
+  assert.ok(page.includes('founders.setUp && (!founders.full || founders.stores.length > 0)'))
+  const block = page.slice(page.indexOf('id="founders"'), page.indexOf('</aside>', page.indexOf('id="founders"')))
+  assert.ok(block.includes('founders.left') && block.includes('founders.seats') && block.includes('founders.perkMonths'))
+  assert.ok(!/\b\d+\b/.test(block.replace(/h\d|, i\) =>|=== 1|> 0/g, '')), 'no typed seat numbers')
+  assert.ok(block.includes("appHref('/founders?lang=en')"))
+  // still true, so still said: there are no reviews to show
+  assert.ok(block.includes('There are no customer reviews here yet'))
 })
 
 test('the store module reads only approved rows and fails closed', () => {
@@ -134,7 +131,7 @@ test('routes: signed-in only, own live store, seats re-checked, perk once on app
   assert.ok(r.includes("if (!userId) return err(401, 'sign_in')"))
   assert.ok(r.includes('liveStores(userId)'), 'only the caller’s own live store')
   assert.ok(r.includes("err(409, 'full')"))
-  assert.ok(r.includes("revalidatePath('/l/[lang]/quante', 'page')"))
+  assert.ok(r.includes("revalidatePath('/studio')"))
   assert.ok(!/grantCredits|debit/.test(r), 'applying never touches credits')
   const a = read('app/api/admin/founders/route.ts')
   assert.ok(a.includes('requireAdmin()'))
@@ -166,19 +163,15 @@ test('/founders is an app page in the chosen language', () => {
   assert.ok(read('app/sitemap.ts').includes("path: '/founders'"))
   assert.ok(read('app/founders/page.tsx').includes('pickSiteLang'))
   const c = read('app/founders/FoundersClient.tsx')
-  assert.ok(c.includes('className="ad hr qz-root"') && c.includes('hq'), 'Hrana glass')
+  assert.ok(c.includes('<div className="ad hr" id="top" lang={locale}>') && c.includes('hq'), 'the paper root')
   assert.ok(c.includes('FOUNDER_COPY[locale]'))
 })
 
-test('styles: scoped, square, tokens only', () => {
+test('styles: scoped, tokens only', () => {
   const page = read('app/founders/founders.css')
   for (const rule of page.split('}').map((r) => r.trim()).filter((r) => r && !r.startsWith('/*') && !r.startsWith('@media'))) {
     const sel = rule.split('{')[0].replace(/\/\*[\s\S]*?\*\//g, '').trim()
-    if (sel) assert.ok(sel.split(',').every((s) => s.trim().startsWith('.ad.hr .hq.fdp')), sel)
+    if (sel) assert.ok(sel.split(/,(?![^(]*\))/).every((s) => s.trim().startsWith('.fdp ')), sel)
   }
   assert.ok(!/#[0-9a-f]{3,8}\b|rgba?\(\d/i.test(page), 'no colour literals')
-  const h = read('packages/ui/styles/hrana.css')
-  const block = h.slice(h.indexOf('„Prvních 20 obchodů“'))
-  assert.ok(block.includes('.ad.hr .q-fd'))
-  assert.ok(!/#[0-9a-f]{3,8}\b|rgba?\(\d|border-radius:\s*[1-9]/i.test(block), 'tokens only, square')
 })

@@ -54,8 +54,8 @@ export default function AuditPage() {
       <Section id="free" paper="blue" torn={35} className="cm-au4"
         back={<RibbonSheet id="u1" points={[[2050, 90, 20], [1820, 60, 23], [1560, 170, 11], [1360, 380, 9], [1130, 470, 20], [860, 420, 23], [560, 560, 11], [240, 900, 9], [-40, 1000, 20]]} />}>
         <div className="cm-head side">
-          <h2>Some of it is <em>free.</em></h2>
-          <p>The speed check on a phone, and a look at whether your products are ready for ads in ChatGPT, with a product feed to download.</p>
+          <h2>The quick look is <em>free.</em></h2>
+          <p>How fast a site loads on a phone and what Google finds on it. With an account you also see how fast it was for <a className="cm-link" href={LINKS.phoneSpeed}>real visitors</a>.</p>
         </div>
         <SiteCheck />
       </Section>

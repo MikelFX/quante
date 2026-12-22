@@ -10,6 +10,7 @@ import { AGENCY_FEATURES, IN_THE_STORE, LOOKS, N, PAGE_META, PLAN_STEPS, PRICE_L
 import { AGENT_TILES } from '@/lib/qgent/swarm/tiles'
 import { AGENT_PRODUCT_SLUGS, AGENT_TOOL_IDS, agentPageId } from './page-ids'
 import { productBySlug, products, productsIndex } from '@/content/assetra/products'
+import { assetraTools } from '@/content/assetra/tools'
 import { elSkladStudy } from '@/content/assetra/el-sklad-studie'
 import type { CaseStudy } from '@/content/assetra/case-studies'
 import { AGENT_LINKS, RUNTIME_OFF, type AgentRuntime } from './catalog'
@@ -133,6 +134,12 @@ ${k.ai.pricing.map((p) => `### ${p.package}: ${p.priceFrom}\n\n${p.what} Prototy
 
 ${k.ai.note}
 
+## ${assetraTools.title}
+
+${assetraTools.sub}
+
+${assetraTools.items.map((t) => `- [${t.name}](${SITE_ORIGIN}${t.href}.md) (${t.kind}): ${t.text}`).join('\n')}
+
 ## Kontakt
 
 ${k.contact.howToReachUs} Formulář: ${SITE_ORIGIN}/custom#kontakt. Telefon: ${nul(k.contact.phone, 'telefon')}. E-mail: ${nul(k.contact.email, 'e-mail')}.
@@ -144,7 +151,6 @@ ${k.contact.howToReachUs} Formulář: ${SITE_ORIGIN}/custom#kontakt. Telefon: ${
 - [El. Sklad: skladový systém se čtečkou čárových kódů](${SITE_ORIGIN}/el-sklad.md)
 - [DocThink: AI kontrola smluv](${SITE_ORIGIN}/docthink.md)
 - [Naše produkty](${SITE_ORIGIN}/produkty.md)
-- [Nástroje, se kterými si e-shop uděláte sami (anglicky)](${SITE_ORIGIN}/studio.md)
 - [Ceník (anglicky)](${SITE_ORIGIN}/pricing.md)
 - [Pro AI agenty](${SITE_ORIGIN}/agents.md)
 ${footer(rt)}`

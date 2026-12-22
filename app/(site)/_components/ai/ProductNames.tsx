@@ -12,7 +12,7 @@ import { L } from '@/content/assetra/i18n'
  * Pointing at a name plays that product's own little scene (owner, 2026-12-04): BRANKA turns
  * green letter by letter, Kapsa drops tiny
  * gold coins, El. Sklad gets packed into a box (and unpacked on leaving), Studio types lines of code,
- * Audit's agents (small pixels) fly in and line up under the name, a magnifier glides over DocThink,
+ * Audit's agents (small pixels) fly in and line up under the name, over Ads its three formats pop up, a magnifier glides over DocThink,
  * finds a risky spot and the name is signed underneath. All of it is transform / opacity / clip-path
  * on a few decorative elements; nothing plays on touch screens, with reduced motion or with
  * animations off. Styles `.ad .nw-*` in site.css.
@@ -37,6 +37,11 @@ const AGENTS = [
   { x: 1.4, y: 0.7 }, { x: 0.3, y: 1.1 }, { x: -0.6, y: 0.9 }, { x: -1.3, y: 0.4 },
 ]
 
+/** Ads: a story, a square post and a wide video. */
+const ADS = [
+  { x: '4%', w: '.42em', ratio: '9 / 16', r: -9 }, { x: '34%', w: '.6em', ratio: '1', r: 3 }, { x: '66%', w: '.92em', ratio: '16 / 9', r: 8 },
+]
+
 function letters(word: string) {
   return word.split('').map((ch, k) => <span key={k} className="nw-ch" style={v({ '--k': k })}>{ch}</span>)
 }
@@ -45,8 +50,10 @@ function art(font: Font, name: string): ReactNode {
   switch (font) {
     case 'unbounded': // BRANKA
       return letters(name)
-    case 'bricolage': // Ads
-      return name
+    case 'bricolage': // Ads: the ad pops up in the three feed formats
+      return <>{name}<span className="nw-fx" aria-hidden="true">{ADS.map((a, k) => (
+        <i key={k} className="nw-ad" style={v({ '--k': k, '--r': a.r + 'deg', left: a.x, width: a.w, aspectRatio: a.ratio })} />
+      ))}</span></>
     case 'fraunces': // Kapsa
       return <>{name}<span className="nw-fx" aria-hidden="true">{COINS.map((c, k) => (
         <i key={k} className="nw-coin" style={v({ '--x': c.x + '%', '--d': c.d + 's', '--r': c.r })} />

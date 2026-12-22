@@ -9,11 +9,9 @@ import { supabaseAdmin } from '@/lib/supabase/admin'
 import { requireAdmin } from '@/lib/admin'
 import { CHANGELOG_TAGS, slugify, type ChangelogTag } from '@/lib/changelog'
 
-/** The changelog page and the Quante overview's „What's new“ (its newest three entries, §13zv). */
+/** The entries are shown on /changelog only. */
 function revalidateNews() {
   revalidatePath('/changelog')
-  // The overview is pre-rendered once per language (app/(site)/(quante)/l/[lang]/quante, lib/site-lang.ts).
-  revalidatePath('/l/[lang]/quante', 'page')
 }
 
 const SELECT = 'id, date, title, description, tags, slug, updated_at, published, deployment_id'

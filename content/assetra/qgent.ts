@@ -197,8 +197,6 @@ export function buildQgentKnowledge() {
     },
     unknownUntilConsultation: [
       'IČO a právní forma (firma zatím není založená)',
-      'telefon',
-      'do kdy se ozveme',
       'přesná cena a termín AI řešení a softwaru na míru (na webu jsou jen orientační balíčky, nabídka po konzultaci)',
       'cena správy při jednorázové platbě a hodinová sazba',
       'jestli jsou ceny s DPH, nebo bez',

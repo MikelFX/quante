@@ -143,7 +143,7 @@ export const QUESTIONS: Readonly<Record<ToolPath, readonly QA[]>> = {
   '/audit': [
     { q: 'What does the audit read?', a: 'Your home page and one product page, the same way a visitor sees them. It never signs in and changes nothing.' },
     { q: 'Does it work for any shop?', a: 'For any public online store, whatever it runs on. You confirm that the shop is yours or that you may have it checked.' },
-    { q: 'What does it cost?', a: `${cr(N.audit)} per store. If the audit fails, they come back. The phone speed check and the check for ads in ChatGPT are free.` },
+    { q: 'What does it cost?', a: `${cr(N.audit)} per store. If the audit fails, they come back. Whether your products are ready for ads in ChatGPT is part of it, and the phone speed check on its own is free.` },
     { q: 'What do I do with the findings?', a: `Copy the ones you accept as a to-do list, or have a new store built from them for ${cr(N.store)}. If the store was made in Studio, the audit can propose the exact change in the code and you approve it.` },
     { q: 'Is it always right?', a: 'No. Most checks are plain rules, the rest is an AI reading your page, and it can be wrong. That’s why nothing happens until you accept it.' },
   ],
@@ -216,7 +216,8 @@ export const PRICE_LIST: readonly PriceGroup[] = [
       ['20 agents go through a store', cr(CREDIT_COSTS.qgent_swarm)],
       ['Audit of the code in Studio', cr(CREDIT_COSTS.qgent_review)],
       ['Making a change you approved', cr(CREDIT_COSTS.qgent_apply), 'undo is free'],
-      ['Phone speed and readiness for ChatGPT ads', 'Free'],
+      ['Readiness for ads in ChatGPT', 'Part of the audit'],
+      ['Phone speed on its own', 'Free'],
     ],
   },
   {

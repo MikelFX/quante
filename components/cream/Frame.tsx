@@ -8,10 +8,10 @@ import { Nav } from './Nav'
 /** The cream bar and footer around a page that is laid out by the other stylesheets (`.ad.hr`,
  *  packages/ui/styles/paper.css). `.cm-part` has no box of its own, so the bar stays sticky over the
  *  whole page. `lang`: the page speaks the visitor's language and gets the switch. */
-export function CreamNav({ lang, here }: { lang?: SiteLang; here?: 'studio' | 'ads' | 'audit' | 'pricing' }) {
+export function CreamNav({ lang }: { lang?: SiteLang }) {
   return (
     <div className="cm cm-part" lang={lang ?? 'en'}>
-      <Nav lang={lang} here={here} />
+      <Nav lang={lang} />
       {lang && <LangMemo lang={lang} />}
     </div>
   )

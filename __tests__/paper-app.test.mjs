@@ -56,12 +56,21 @@ test('paper, not glass: no blur behind anything, no dark theme, no mercury', () 
 })
 
 test('every public tool page has the shared bar and footer on the paper root', () => {
-  for (const f of ['app/start/StartClient.tsx', 'app/qscan/QscanClient.tsx', 'app/qgent/QgentSwarmClient.tsx', 'app/qbox/QboxClient.tsx', 'app/agent-shops/page.tsx', 'app/founders/FoundersClient.tsx', 'app/qads/QadsGeneratorClient.tsx', 'app/(marketing)/layout.tsx', 'app/(site)/layout.tsx']) {
+  for (const f of ['app/qscan/QscanClient.tsx', 'app/qgent/QgentSwarmClient.tsx', 'app/qbox/QboxClient.tsx', 'app/agent-shops/page.tsx', 'app/founders/FoundersClient.tsx', 'app/qads/QadsGeneratorClient.tsx', 'app/(marketing)/layout.tsx']) {
     const t = read(f)
     assert.match(t, /className="ad hr"/, f)
-    assert.match(t, /<CreamNav|<Nav\b/, `${f}: the bar`)
-    assert.match(t, /<CreamFooter|<Footer\b/, `${f}: the footer`)
+    assert.match(t, /<CreamNav lang=/, `${f}: the bar`)
+    assert.match(t, /<CreamFooter lang=\{\w+\} brief/, `${f}: the footer`)
   }
+  // the website in four languages: the root in one layout, the bar and footer in the language's own
+  assert.match(read('app/(site)/layout.tsx'), /className="ad hr"/)
+  const web = read('app/(site)/(web)/l/[lang]/layout.tsx')
+  assert.match(web, /<CreamNav lang=\{lang\} \/>[\s\S]*<CreamFooter lang=\{lang\} \/>/)
+  // the wizard has one way out, not a menu
+  const start = read('app/start/StartClient.tsx')
+  assert.match(start, /className="ad hr"/)
+  assert.match(start, /<Brand\b/)
+  assert.doesNotMatch(start, /<CreamNav|<CreamFooter/)
   assert.match(read('components/auth/AuthPage.tsx'), /<div className="ad hr"><div className="hq au"/)
   const shell = read('app/(app)/AppShell.tsx')
   assert.ok(shell.indexOf('paper.css') < shell.indexOf('paper-app.css') && shell.indexOf('paper-app.css') < shell.indexOf('./app.css'), 'the app loads the paper before its own sheet')

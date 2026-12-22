@@ -177,7 +177,7 @@ async function findExistingBuild(
 // Re-builds the current code version — free, no Claude call.
 // Used by the Studio's "Rebuild" button and after version restore. Always a DRAFT build
 // (lib/hosting/draft-build.ts: staged, production target, domains not assigned): a live
-// store publishes it with Publish, a store that is not on Q-LIVE yet goes live with Push
+// store publishes it with Publish, a store that is not live yet goes live with Push
 // to Live. Drafts of a store that may not deploy to production (never live, or paused)
 // are only made for content that has no working build yet (audit F4, see below).
 //
@@ -263,7 +263,7 @@ export async function POST(_request: Request, { params }: Params) {
   try {
     vercelProjectId = await ensureProjectVercel(project.id)
     // The claimed slug only for a store that went live; never derived from AI-written
-    // data/config.ts. A store that is not on Q-LIVE yet claims it at Push to Live.
+    // data/config.ts. A store that is not live yet claims it at Push to Live.
     if (gate.everLive) storeSlug = await getOrClaimStoreSlug(project.id, project.name ?? '')
   } catch (err) {
     console.error('[redeploy] hosting provisioning failed:', err)
