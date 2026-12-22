@@ -4,7 +4,7 @@
 // this browser, or a first design to change.
 import { useEffect, useState } from 'react'
 import { normalizeKit } from '@/lib/creator/kit'
-import { KIT_TEMPLATES } from '@/lib/creator/kit-templates'
+import { templateKit } from '@/lib/creator/kit-templates'
 import { designCopy, errorText } from '../copy-design'
 import { api } from '../designs/useAssets'
 import { draftOf, emptyDraft, type Draft, type SavedDesign } from '../drafts'
@@ -21,7 +21,7 @@ export function EditorGate({ lang, signedIn, design, fresh }: { lang: 'cs' | 'en
     const was = kept()
     // The files of the account are not here yet, so what is kept is trusted until they load.
     const again = (k: Kept, known: PreviewAssets) => setStart({ first: { ...emptyDraft(lang), ...k.meta, id: k.id, name: k.name, visibility: k.visibility, kit: k.kit }, known, restored: true, tab: 'templates' })
-    const anew = (more: Partial<Draft> = {}) => setStart({ first: { ...emptyDraft(lang), kit: KIT_TEMPLATES[0].kit, ...more }, known: {}, restored: false, tab: Object.keys(more).length ? 'brand' : 'templates' })
+    const anew = (more: Partial<Draft> = {}) => setStart({ first: { ...emptyDraft(lang), kit: templateKit('fresh'), ...more }, known: {}, restored: false, tab: Object.keys(more).length ? 'brand' : 'templates' })
     if (design && signedIn) {
       api<{ design: SavedDesign }>(`/api/creator/designs/${encodeURIComponent(design)}`).then((r) => {
         if (!r.ok) { setError(errorText(designCopy(lang), r.code)); return }

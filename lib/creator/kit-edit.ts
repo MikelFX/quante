@@ -1,7 +1,7 @@
 // Content Creator — what the editor does to a kit: add, move, resize, turn, group, order, snap, and
 // put a ready design into the owner's brand kit. Pure (tested in __tests__/creator-editor.test.mjs):
 // the canvas only reports the pointer, everything that changes a design is here.
-import { LAYER_MAX, TEXT_ROLES, colorOf, contrast, fontRef, lum, mapColors, type Box, type DesignKit, type KitAssets, type Layer, type Paint, type TextLayer, type TextRole } from './kit.ts'
+import { LAYER_MAX, NO_BACK, TEXT_ROLES, colorOf, contrast, fontRef, lum, mapColors, type Box, type DesignKit, type KitAssets, type Layer, type Paint, type TextLayer, type TextRole } from './kit.ts'
 import type { ShapeKind } from './kit-svg.ts'
 import { boxFor, boxFrom, isTall, rectOf, roomFor, type KitCanvas, type KitLayer, type Rect } from './kit-layout.ts'
 
@@ -281,7 +281,7 @@ export function matchColors(from: readonly string[], to: readonly string[]): num
 /** Layers drawn in one set of colours, in the colours of this design. */
 export function recolour(layers: Layer[], from: readonly string[], to: readonly string[]): Layer[] {
   const m = matchColors(from, to)
-  const kit = { colors: [...from], layers } as DesignKit
+  const kit = { colors: [...from], layers, back: NO_BACK } as DesignKit
   return mapColors(kit, (c) => (c[0] === '@' ? `@${m[Number(c[1])] ?? 0}` : c)).layers
 }
 

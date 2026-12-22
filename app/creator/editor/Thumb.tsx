@@ -11,6 +11,7 @@ import { canvasOf } from '../samples'
 import { planTexts } from '@/lib/creator/kit-text'
 
 const PHOTO = { id: 'sample', slot: 'photo' as const, name: '', w: 900, h: 1125, url: '/creator/shot-0.webp' }
+const ALL_TIME = { a: 'start', s: 0, b: 'end', e: 0 } as const
 const WORDS = [['headline', 'Aa Bb'], ['sub', 'Aa Bb Cc'], ['badge', 'Aa'], ['cta', 'Aa Bb']].map(([role, text]) => ({ role, text, start: 0, end: 1 }))
 
 export function useNear<T extends HTMLElement>() {
@@ -34,7 +35,7 @@ export function Thumb({ look, assets, full = false }: { look: Look; assets: Prev
   const files = useMemo(() => ({ ...assets, sample: PHOTO }), [assets])
   const drawn = useMemo(() => {
     if (!near) return null
-    const layers = look.layers.map((l): Layer => (l.kind === 'image' && !l.asset ? { ...l, asset: 'sample', logo: false } : l))
+    const layers = look.layers.map((l): Layer => ({ ...(l.kind === 'image' && !l.asset ? { ...l, asset: 'sample', logo: false } : l), time: ALL_TIME, on: 'both' }) as Layer)
     const kit: DesignKit = { ...DEFAULT_KIT, colors: look.colors, fonts: look.fonts, layers }
     const list = layoutKit(kit, files, cv, { texts: planTexts(WORDS, { seconds: 0, slides: 1, end: 0 }), seconds: 0 })
     if (full || !list.length) return { list, q: { x: 0, y: 0, w: cv.width, h: cv.height } }

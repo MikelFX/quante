@@ -94,9 +94,11 @@ export function Toolbar({ e, kit, assets, sel, cv, places, panel, setPanel, chan
         {picked.length > 1 && <Tool label={joined ? e.ungroup : e.group} words onClick={() => { change(joined ? split(kit, sel) : join(kit, sel)) }} />}
         {video && <Tool label={e.motion} words on={panel === 'motion'} onClick={() => open('motion')} />}
         <Tool label={e.order} words on={panel === 'order'} onClick={() => open('order')} />
+        <span className="ce-bar-end">
         <Tool icon="copy" label={e.duplicate} onClick={onCopy} />
         <Tool icon={locked ? 'lock' : 'open'} label={locked ? e.unlock : e.lock} on={locked} onClick={() => put((l) => ({ ...l, lock: !locked }))} />
         <Tool icon="bin" label={e.remove} onClick={onDelete} />
+        </span>
       </div>
       {panel && (
         <div className="ce-pop" role="dialog" aria-label={e.panels[panel]}>

@@ -17,7 +17,7 @@ export interface SampleText { role: 'headline' | 'sub' | 'badge' | 'cta'; text: 
 
 export const urlOf = (assets: PreviewAssets) => (id: string) => (id.startsWith('s-') ? stockUrl(id) : assets[id]?.url ?? undefined)
 /** Our own demo shot under a design with no picture of its own. */
-export const SAMPLE_SHOT = '/quante/hlina-mlha.webp'
+export const SAMPLE_SHOT = '/samples/hlina-mlha.webp'
 export function groundOf(kit: DesignKit, assets: PreviewAssets): Backdrop | null {
   const b = kit.back
   if (b.kind === 'none') return null

@@ -52,9 +52,10 @@ export function Canvas({ kit, assets, cv, layers, seconds, t, moving, bg, sel, o
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
-  const room = size.W < 700 ? 14 : 46
-  const k = Math.max(0.05, Math.min((size.W - room * 2) / cv.width, (size.H - room * 2) / cv.height))
-  const [ox, oy] = [(size.W - cv.width * k) / 2, (size.H - cv.height * k) / 2]
+  // On a computer the tools of the picked thing lie above the picture, so it starts under them.
+  const [side, top, bottom] = size.W < 700 ? [14, 14, 14] : [46, 78, 30]
+  const k = Math.max(0.05, Math.min((size.W - side * 2) / cv.width, (size.H - top - bottom) / cv.height))
+  const [ox, oy] = [(size.W - cv.width * k) / 2, top + (size.H - top - bottom - cv.height * k) / 2]
 
   // Pictures still to be put in, drawn as dashed places that can be picked like anything else.
   const ghosts = useMemo<KitLayer[]>(() => kit.layers.flatMap((l) => {

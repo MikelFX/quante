@@ -5,8 +5,8 @@ import { CREATOR_FORMATS, type FormatId } from '@/lib/creator/model'
 import { groundOf, type Backdrop, type PreviewAssets, type SampleText } from './KitPreview'
 import type { DesignCopy } from './copy-design'
 
-export const BACKDROPS: { src: string }[] = [{ src: '/quante/hlina-mlha.webp' }, { src: '/qads/home/hero-character.webp' }, { src: '/creator/shot-0.webp' }]
-const DARK = ['/quante/hlina-mlha.webp']
+export const BACKDROPS: { src: string }[] = [{ src: '/samples/hlina-mlha.webp' }, { src: '/qads/home/hero-character.webp' }, { src: '/creator/shot-0.webp' }]
+const DARK = ['/samples/hlina-mlha.webp']
 const LIGHT = [0, 1, 2].map((n) => `/creator/shot-${n}.webp`)
 /** What a design's card shows under it: its own backdrop, or always the same one of our shots, on which
  *  words set straight on the picture can be read. */
