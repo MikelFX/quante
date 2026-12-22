@@ -41,7 +41,7 @@ export function ModulePage({ m, locale = 'cs' }: { m: QuanteModule; locale?: Loc
                 {m.app ? (
                   <Button href={m.app.href} variant="pri" beam arrow>{m.app.label}</Button>
                 ) : (
-                  <Button href={siteHref('/#kontakt')} variant="pri" beam arrow>{t.consult}</Button>
+                  <Button href={siteHref('/custom#kontakt')} variant="pri" beam arrow>{t.consult}</Button>
                 )}
                 <Button href={quanteHome('#moduly', locale)}>{t.allProducts}</Button>
               </div>
@@ -116,7 +116,7 @@ export function ModulePage({ m, locale = 'cs' }: { m: QuanteModule; locale?: Loc
             <span className="lbl">{t.forYouLbl}</span>
             <h2>{t.withUs}</h2>
             <p>{t.withUsText}</p>
-            <Button href={siteHref('/#kontakt')} variant={live ? 'gl' : 'pri'} arrow={!live}>{t.consult}</Button>
+            <Button href={siteHref('/custom#kontakt')} variant={live ? 'gl' : 'pri'} arrow={!live}>{t.consult}</Button>
           </Card>
           <Card reveal delaySec={0.2} className="path">
             <span className="lbl">Quante</span>

@@ -1,0 +1,111 @@
+// The cream homepage + pricing of AssetraDigital (app/(home), owner's brief 2026-12-22). CLAUDE.md §13zzc.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { registerHooks } from 'node:module'
+
+const ROOT = new URL('../', import.meta.url)
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (specifier.startsWith('@/')) {
+      const base = specifier.slice(2)
+      return nextResolve(new URL(/\.\w+$/.test(base) ? base : `${base}.ts`, ROOT).href, context)
+    }
+    if (/^\.\.?\//.test(specifier) && !/\.[cm]?[jt]sx?$/.test(specifier) && context.parentURL?.endsWith('.ts')) return nextResolve(specifier + '.ts', context)
+    return nextResolve(specifier, context)
+  },
+})
+
+const read = (p) => readFileSync(new URL(p, ROOT), 'utf8')
+const dir = 'app/(home)/_components/'
+const parts = readdirSync(new URL(dir, ROOT)).filter((f) => /\.tsx?$/.test(f))
+/** Source without comments: what can reach the page. */
+const bare = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"])\/\/.*$/gm, '$1')
+const pages = ['app/(home)/page.tsx', 'app/(home)/pricing/page.tsx', 'app/(home)/layout.tsx', 'content/home.ts', ...parts.map((f) => dir + f)]
+const H = await import('../content/home.ts')
+const { CREDIT_COSTS, AGENCY_MONTHLY_USD } = await import('../lib/config.ts')
+const { CREDIT_PACKS, packStandardCredits } = await import('../lib/credit-packs.ts')
+const { QADS_GENERATOR_CREDIT_COSTS } = await import('../lib/qads/pricing.ts')
+const { AGENT_TILES } = await import('../lib/qgent/swarm/tiles.ts')
+const { LEAD_NEEDS } = await import('../lib/assetra/lead.ts')
+
+test('the words keep the brief: nothing unproven, no company form, no old names, no numbering', () => {
+  for (const f of pages) {
+    const s = bare(read(f))
+    for (const no of [/no (credit )?card/i, /real stores/i, /s\.r\.o/i, /\bIČO?\b|\bDIČ\b/, /\bVAT\b/, /Prague|Praha/i, /\bHrana\b/i, /\b0[1-9] [—–-] /, /formerly/i, /our team/i, /★/, /trusted by/i]) {
+      assert.doesNotMatch(s, no, `${f}: ${no}`)
+    }
+    // the old product names may stay in addresses and imports, never between tags or in the copy
+    for (const m of s.matchAll(/>([^<>{}]*\b(Quante|Qads|Qgent|Qdit|Qbox|Qscan)\b[^<>{}]*)</g)) assert.fail(`${f}: ${m[1]}`)
+  }
+  assert.doesNotMatch(JSON.stringify([H.TOOLS.map((t) => [t.name, t.line, t.text, t.cta]), H.PLANS, H.NEXT, H.AGENCY, H.FAQ, H.SAMPLES.map((s) => [s.name, s.look])]), /Quante|Qads|Qgent|Qdit|Qbox|Qscan/)
+  assert.match(read(dir + 'Footer.tsx'), /built on our software/i)
+})
+
+test('every number comes from the code that charges it', () => {
+  assert.equal(H.COST.store, CREDIT_COSTS.generate)
+  assert.equal(H.COST.audit, CREDIT_COSTS.qgent_swarm)
+  assert.equal(H.COST.free, CREDIT_COSTS.welcome_grant)
+  assert.equal(H.COST.adPhoto, QADS_GENERATOR_CREDIT_COSTS.imagePerVariant)
+  assert.deepEqual(H.PACKS.map((p) => p.credits), CREDIT_PACKS.map((p) => packStandardCredits(p)))
+  assert.equal(H.AGENCY.price, AGENCY_MONTHLY_USD)
+  // „Enough for a first store and two edits.“
+  assert.equal(H.COST.store + 2 * H.COST.edit, H.COST.free)
+  // the coin on the pictures says 12: a new grant needs a new render (public/home/coin.webp, og.jpg)
+  assert.equal(H.COST.free, 12)
+})
+
+test('the example report agrees with its verdict', () => {
+  const ids = AGENT_TILES.map((t) => t.id)
+  assert.equal(ids.length, 20)
+  for (const id of Object.keys(H.REPORT)) assert.ok(ids.includes(id), id)
+  assert.match(read(dir + 'Audit.tsx'), /AGENT_TILES\.length - issues\.length/)
+})
+
+test('the packages are the ones the owner picked and lead to the inquiry form', () => {
+  assert.deepEqual(H.PLANS.map((p) => [p.name, p.price]), [['Starter', '14 990'], ['Growth', '49 990'], ['Scale', '89 990']])
+  for (const p of H.PLANS) assert.ok(LEAD_NEEDS.includes(p.need), p.need)
+})
+
+test('sample stores are called samples, never customers', () => {
+  assert.match(read(dir + 'Stores.tsx') + read(dir + 'SellerTabs.tsx'), /Sample stores, made with our own Studio[^<]*They are not customers/)
+  assert.match(read(dir + 'Ads.tsx'), /AI-generated/)
+})
+
+test('the stylesheet stays inside .cm, keyframes are cm-, reduced motion is still', () => {
+  const css = read('app/(home)/home.css').replace(/\/\*[\s\S]*?\*\//g, '')
+  for (const block of css.split('}')) {
+    const sel = block.split('{').slice(0, -1).pop()?.trim()
+    if (!sel || sel.startsWith('@') || /^(from|to|[\d.]+%)/.test(sel)) continue
+    for (const part of sel.split(/,(?![^(]*\))/)) assert.match(part.trim(), /^(html:not\(\[data-motion="off"\]\) )?(\.cm\b|\.cm-|html:has\(\.cm\))/, part)
+  }
+  for (const k of css.matchAll(/@keyframes\s+([\w-]+)/g)) assert.match(k[1], /^cm-/)
+  const used = new Set([...css.matchAll(/var\((--[\w-]+)\)/g)].map((m) => m[1]))
+  const known = new Set([...(css + parts.map((f) => read(dir + f)).join('') + read('app/(home)/layout.tsx') + read('app/layout.tsx')).matchAll(/['"]?(--[\w-]+)['"]?\s*:/g)].map((m) => m[1]))
+  for (const v of used) assert.ok(known.has(v) || read('app/(home)/layout.tsx').includes(`variable: '${v}'`), `undefined ${v}`)
+  assert.ok(css.indexOf('animation:') > css.indexOf('prefers-reduced-motion: no-preference'), 'motion only where it is welcome')
+})
+
+test('pictures exist and stay light', () => {
+  const src = pages.map(read).join('\n') + read('app/(home)/home.css') + read('app/(home)/metadata.ts')
+  const files = new Set([...src.matchAll(/\/home\/[\w./-]+\.(?:webp|svg|png|jpg)/g)].map((m) => m[0]))
+  assert.ok(files.size > 8)
+  for (const f of files) {
+    assert.ok(existsSync(new URL('public' + f, ROOT)), f)
+    assert.ok(statSync(new URL('public' + f, ROOT)).size < 160_000, `${f} is heavy`)
+  }
+})
+
+test('links into pages that speak four languages ask for English', () => {
+  for (const k of ['start', 'studio', 'ads', 'audit', 'sandbox', 'agency', 'custom', 'contact']) assert.match(H.LINKS[k], /[?&]lang=en/, k)
+  for (const f of ['Nav.tsx', 'Footer.tsx']) for (const m of read(dir + f).matchAll(/'(\/(?:start|agents|custom|web-eshop|produkty|obchodni-podminky|ochrana-osobnich-udaju)[^']*)'/g)) assert.match(m[1], /[?&]lang=en/, m[1])
+})
+
+test('old menu addresses lead somewhere, the former homepage has its own', () => {
+  const next = read('next.config.ts')
+  assert.match(next, /source: '\/agenti', destination: '\/agents'/)
+  assert.match(next, /source: '\/agencies', destination: '\/quante\/pro-agentury'/)
+  assert.match(next, /source: '\/contact', destination: '\/custom#kontakt'/)
+  assert.ok(existsSync(new URL('app/(site)/(web)/l/[lang]/custom/page.tsx', ROOT)))
+  assert.ok(!existsSync(new URL('app/(site)/(web)/l/[lang]/page.tsx', ROOT)))
+})

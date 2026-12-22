@@ -34,15 +34,12 @@ test('no other digit strip is page text anywhere in the site, the tool pages or 
   assert.deepEqual(bad, [])
 })
 
-test('product band: only the first run is text, the loop copies are drawn by CSS', () => {
+test('product names: one still row, every product once', () => {
+  // 2026-12-21 (owner): one row of seven names instead of a looped band, so no copies at all.
   const src = read('app/(site)/_components/ai/ProductNames.tsx')
-  assert.match(src, /art\(p\.font, p\.name, !real\)/)
-  assert.match(src, /echo \? <span data-echo=\{word\} \/> : word/)
-  assert.doesNotMatch(src, /return <>\{name\}/, 'every name goes through txt()')
-  assert.match(src, /data-echo=\{c\.t\}/, 'the decorative code lines are not text either')
-  // the lit copy that BandSync keeps in step stays (owner: keep the light-up on iPhone)
-  assert.match(src, /nw-lane nw-lit/)
-  assert.match(src, /<BandSync \/>/)
+  assert.doesNotMatch(src, /RUNS|nw-dup|nw-lit|BandSync/)
+  assert.match(src, /items\.map\(\(p\) =>/)
+  assert.match(src, /data-echo=\{c\.t\}/, 'the decorative code lines are not text')
 })
 
 test('decorative strips the Hrana look hides are not rendered on the websites', () => {

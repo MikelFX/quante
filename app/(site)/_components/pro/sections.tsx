@@ -31,7 +31,7 @@ function slider(page: ProPage, note?: string) {
   )
 }
 
-/** Homepage card, right under the six AI services. */
+/** Homepage card, right under the product names (since 2026-12-21; before that under the AI services). */
 export function RenewalCard() {
   const w = L(webRenewal)
   const sample = proPages.find((p) => p.sample)!

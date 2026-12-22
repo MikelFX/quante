@@ -14,13 +14,13 @@ import { LEAD_NEEDS } from '../../lib/assetra/lead'
 
 /** Places the assistant may scroll to (navigate tool) — section id on a page. */
 export const QGENT_SECTIONS = {
-  'ai-sluzby': { page: '/', id: 'sluzby', title: 'AI služby: integrace, systémy kolem AI, CRM, asistenti, automatizace, software' },
-  'ai-ceny': { page: '/', id: 'ceny', title: 'Orientační ceny AI řešení a softwaru: balíčky s cenou od a dobou prototypu' },
-  'pro-koho': { page: '/', id: 'pro-koho', title: 'Pro koho: firmy, agentury, startupy, jednotlivci' },
-  napady: { page: '/', id: 'napady', title: 'Co firmy chtějí nejčastěji (nápady)' },
-  postaveno: { page: '/', id: 'postaveno', title: 'Naše vlastní AI produkty' },
-  'ai-postup': { page: '/', id: 'postup', title: 'Jak probíhá spolupráce na AI řešení' },
-  kontakt: { page: '/', id: 'kontakt', title: 'Kontakt a formulář poptávky' },
+  'ai-sluzby': { page: '/custom', id: 'sluzby', title: 'AI služby: integrace, systémy kolem AI, CRM, asistenti, automatizace, software' },
+  'ai-ceny': { page: '/custom', id: 'ceny', title: 'Orientační ceny AI řešení a softwaru: balíčky s cenou od a dobou prototypu' },
+  'pro-koho': { page: '/custom', id: 'pro-koho', title: 'Pro koho: firmy, agentury, startupy, jednotlivci' },
+  napady: { page: '/custom', id: 'napady', title: 'Co firmy chtějí nejčastěji (nápady)' },
+  postaveno: { page: '/custom', id: 'postaveno', title: 'Naše vlastní AI produkty' },
+  'ai-postup': { page: '/custom', id: 'postup', title: 'Jak probíhá spolupráce na AI řešení' },
+  kontakt: { page: '/custom', id: 'kontakt', title: 'Kontakt a formulář poptávky' },
   sluzby: { page: '/web-eshop', id: 'sluzby', title: 'Web & Eshop: firemní web, e-shop, správa a hosting' },
   smlouva: { page: '/web-eshop', id: 'smlouva', title: 'Pravidla ve smlouvě (weby a e-shopy)' },
   cenik: { page: '/web-eshop', id: 'cenik', title: 'Ceník webů a e-shopů na míru' },
@@ -34,7 +34,9 @@ export type QgentSection = keyof typeof QGENT_SECTIONS
 
 /** Pages the assistant may open (openPage tool). */
 export const QGENT_PAGES = {
-  home: { path: '/', title: 'Hlavní stránka AssetraDigital: AI řešení a software na míru' },
+  home: { path: '/', title: 'Hlavní stránka AssetraDigital (anglicky): nástroje, obchody na klíč, kredity' },
+  cenik: { path: '/pricing', title: 'Ceník (anglicky): balíčky obchodů na klíč a kredity do nástrojů' },
+  'ai-reseni': { path: '/custom', title: 'AI řešení a software na míru' },
   'web-eshop': { path: '/web-eshop', title: 'Web & Eshop: weby a e-shopy na míru' },
   kapsa: { path: kapsa.path, title: `Kapsa: AI kouč osobních financí${kapsa.status === 'dev' ? ' (ve vývoji)' : ''}` },
   'el-sklad': { path: elSklad.path, title: `${elSklad.name}: skladový systém se čtečkou čárových kódů` },
