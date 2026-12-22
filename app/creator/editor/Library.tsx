@@ -73,7 +73,7 @@ export function PhotosTab({ photos, onUpload, signedIn, busy, own, ...s }: Shelf
   return (
     <>
       <FilePick label={e.uploadPhoto} accept={PHOTO_TYPES} onFile={onUpload} disabled={busy} className="cm-pill sm">{busy ? e.uploading : e.uploadPhoto}</FilePick>
-      <p className="ce-note">{signedIn ? e.uploadNote : e.uploadSignIn}</p>
+      <p className="ce-note">{signedIn ? `${e.uploadNote} ${e.rights}` : e.uploadSignIn}</p>
       {photos.length > 0 && <section className="ce-shelf"><header><h3>{e.myPhotos}</h3></header><div className="ce-grid">
         {photos.map((p) => <Tile key={p.id} take={{ photo: p }} name={p.name} assets={s.assets} onTake={s.onTake} onDrag={s.onDrag}><span className="ce-thumb">{p.url && <img src={p.url} alt="" loading="lazy" draggable={false} />}</span></Tile>)}
       </div></section>}

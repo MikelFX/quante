@@ -89,7 +89,7 @@ export function BrandPanel({ e, t, kit, assets, items, change, meta, setMeta, si
           <button type="button" className="cm-pill plain sm" onClick={() => onDrawFont(null)}><Icon id="type" />{e.drawFont}</button>
           {upload('font', e.uploadFont, FONT_TYPES, (id) => change((k) => ({ ...k, fonts: [id, k.fonts[1]] })))}
         </div>
-        <p className="ce-note">{e.fontHint}</p>
+        <p className="ce-note">{e.fontHint} {signedIn && e.rights}</p>
       </section>
 
       <section>
@@ -105,7 +105,7 @@ export function BrandPanel({ e, t, kit, assets, items, change, meta, setMeta, si
           ))}
         </div>
         {(kit.logo || kit.moving) && <button type="button" className="cm-pill plain sm" onClick={onLogo}>{e.putLogo}</button>}
-        {signedIn && <Check label={e.cutOut} value={cutOut} onChange={setCutOut} />}
+        {signedIn && <><Check label={e.cutOut} value={cutOut} onChange={setCutOut} /><p className="ce-note">{e.rights}</p></>}
         {logos.length > 1 && <Row label={e.myLogos}><div className="ce-mini">{logos.map((a) => <button key={a.id} type="button" aria-pressed={kit.logo === a.id} aria-label={a.name} onClick={() => change((k) => ({ ...k, logo: a.id }))}>{a.url && <img src={a.url} alt="" />}</button>)}</div></Row>}
       </section>
 

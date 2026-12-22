@@ -7,7 +7,7 @@ import { appHref } from '@/lib/domains'
 import type { DesignKit } from '@/lib/creator/kit'
 import { errorText, type DesignCopy } from '../copy-design'
 import { api } from '../designs/useAssets'
-import { Icon } from './controls'
+import { Icon, Seg } from './controls'
 import { creditsIn, type EditorCopy } from './copy-editor'
 
 export function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
@@ -82,8 +82,7 @@ export function ShopDialog({ e, d, lang, kit, view, at, sel, name, style, signed
       ) : <>
         <label className="ce-lab">{e.sPick}<select className="cr-field" value={shop} disabled={!shops} onChange={(ev) => setShop(ev.target.value)}>{shops?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
         <Choice name={e.sTitle} value={kind} onChange={setKind} options={(['pick', 'all', 'look', 'ai'] as const).map((id) => ({ id, words: e.sKinds[id], off: id === 'pick' && !sel.length, more: id === 'ai' && price ? e.aiPrice.replace('{c}', creditsIn(e, price)) : undefined }))} />
-        {picture && <p className="ce-lab">{e.sWhere}</p>}
-        {picture && <Choice name={e.sWhere} value={place} onChange={setPlace} options={(['top', 'bottom', 'photos'] as const).map((id) => ({ id, words: e.sPlaces[id] }))} />}
+        {picture && <div className="ce-where"><p className="ce-lab">{e.sWhere}</p><Seg label={e.sWhere} value={place} onChange={setPlace} options={(['top', 'bottom', 'photos'] as const).map((id) => [id, e.sPlaces[id][0]] as const)} /><p className="ce-note" aria-live="polite">{e.sPlaces[place][1]}</p></div>}
         <button type="button" className="cm-pill" disabled={state.busy || !shop} onClick={go}>{state.busy ? e.sWorking : e.sGo}</button>
         {state.busy && kind === 'ai' && <p className="ce-note" role="status">{e.sWorkingAi}</p>}
       </>}

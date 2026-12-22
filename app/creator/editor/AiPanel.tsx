@@ -25,7 +25,7 @@ export function AiPanel({ e, what, setWhat, picked, signedIn, loginUrl, price, s
       <textarea className="cr-field" rows={4} maxLength={600} aria-label={e.aiLead} placeholder={e.aiPh[what]} value={text} onChange={(ev) => setText(ev.target.value)} />
       <div className="ce-ideas">{e.aiIdeas[what].map((i) => <button key={i} type="button" onClick={() => setText(i)}>{i}</button>)}</div>
       <div className="ce-photo">
-        {photo ? <><img src={photo.url} alt="" /><button type="button" className="cr-link" onClick={() => setPhoto(null)}>{e.remove}</button></> : <><FilePick label={e.aiPhoto} accept={PHOTO_TYPES} onFile={setPhoto} /><p className="ce-note">{e.aiPhotoNote}</p></>}
+        {photo ? <><img src={photo.url} alt="" /><button type="button" className="cr-link" onClick={() => setPhoto(null)}>{e.remove}</button></> : <><FilePick label={e.aiPhoto} accept={PHOTO_TYPES} onFile={setPhoto} /><p className="ce-note">{e.aiPhotoNote} {e.rights}</p></>}
       </div>
       {signedIn ? <button className="cm-pill" disabled={!!state.busy || text.trim().length < 3 || blocked}>{state.busy === 'think' ? e.aiWorking : state.busy === 'draw' ? e.aiPicture : e.aiGo}</button> : <a className="cm-pill" href={loginUrl}>{e.signIn}</a>}
       {price && signedIn && <p className="ce-note">{e.aiPrice.replace('{c}', creditsIn(e, price.ask))} {what === 'new' && e.aiPicPrice.replace('{c}', creditsIn(e, price.picture))}</p>}

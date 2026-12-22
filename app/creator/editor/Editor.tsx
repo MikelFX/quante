@@ -277,7 +277,8 @@ export function Editor({ lang, signedIn, first, known, restored, startTab }: { l
     if (out.ids[0]) reveal(next, out.ids[0])
     if (batch) { setWaiting((w) => [...w, ...list.map((a) => ({ ...a, batch }))]); files.watch(batch) }
     setAi({ busy: null, said: r.data.answer.said, error: null, done: true })
-    if (phone && out.ids.length) setTab(null)
+    // On a phone the panel makes room for the design, so what was done is said over it.
+    if (phone && out.ids.length) { setTab(null); tell(r.data.answer.said) }
   }
   // Pictures come later than the answer; until then their places wait, and a changed photo stays as it was.
   useEffect(() => {

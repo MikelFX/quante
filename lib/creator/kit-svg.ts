@@ -65,7 +65,7 @@ function brushPath(w: number, h: number): string {
     const y = (i / rows) * h
     const a = Math.abs(rnd()) * w * 0.05
     const b = w - Math.abs(rnd()) * w * 0.06
-    d += `M${r1(a)} ${r1(y)}Q${r1(w / 2)} ${r1(y + rnd() * h * 0.04)} ${r1(b)} ${r1(y)}V${r1(y + h / rows + 1)}H${r1(a + w * 0.012)}Z`
+    d += `M${r1(a)} ${r1(y)}Q${r1(w / 2)} ${r1(y + rnd() * h * 0.04)} ${r1(b)} ${r1(y)}V${r1(Math.min(h, y + h / rows + h * 0.03))}H${r1(a + w * 0.012)}Z` // the strokes overlap: a gap between them would run through the words
   }
   return d
 }
