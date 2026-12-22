@@ -131,18 +131,6 @@
 .st-log [data-err] { color: var(--q-danger-text); }
 
 /* ── small pieces of the panels ── */
-.ad.hr .hq .st-ic { flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--q-fg2); font: 500 19px/1 var(--q-sans); cursor: pointer; }
-.ad.hr .hq .st-ic:not(:disabled):hover { background: var(--q-s3); color: var(--q-fg); }
-.ad.hr .hq .st-ic:disabled { opacity: .35; cursor: not-allowed; }
-.st-ic svg { width: 17px; height: 17px; }
-.ad.hr .hq .st-link { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0; border: 0; background: none; color: var(--q-fg); font: 600 14.5px/1.3 var(--q-sans); text-align: left; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; cursor: pointer; }
-.ad.hr .hq .st-link:hover { text-decoration-thickness: 2.5px; }
-.ad.hr .hq .st-link:disabled { color: var(--q-fg4); cursor: not-allowed; }
-.ad.hr .hq .st-pick { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 0 13px; border: 1.5px solid var(--q-line2); border-radius: 99px; background: var(--q-s1); color: var(--q-fg2); font: 550 14.5px/1.2 var(--q-sans); white-space: nowrap; cursor: pointer; }
-.ad.hr .hq .st-pick:hover { border-color: var(--q-edge); color: var(--q-fg); }
-.ad.hr .hq .st-pick[data-on] { border-color: var(--q-edge); background: var(--q-yellow); color: var(--q-fg); font-weight: 650; }
-.ad.hr .hq .st-red { background: var(--q-danger); color: var(--q-on-danger); }
-.ad.hr .hq .st-red-t { color: var(--q-danger-text); }
 .st-card { padding: 17px 18px; border: 2px solid var(--q-edge); border-radius: 20px; background: var(--q-s1); }
 .st-dim { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--q-fg3); }
 .st-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }

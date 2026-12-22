@@ -5,8 +5,6 @@
 
 import { useEffect, useState } from 'react'
 
-const mono = 'var(--q-mono)'
-
 interface Row {
   id: string; slug: string; name: string; status: 'active' | 'paused'; feed_url: string; feed_format: string
   wholesale_field: string | null; wholesale_discount_pct: number | null; currency: string; order_email: string
@@ -17,13 +15,6 @@ interface Row {
 const EMPTY = { id: '', name: '', slug: '', feedUrl: '', feedFormat: 'auto', wholesaleField: '', wholesaleDiscountPct: '', currency: 'CZK', orderEmail: '', dispatchDays: '2', shipsTo: 'CZ', note: '' }
 type Form = typeof EMPTY
 
-const btn = (primary: boolean, disabled = false): React.CSSProperties => ({
-  background: primary ? 'var(--q-acc)' : 'none', color: primary ? 'var(--q-acc-ink)' : 'var(--q-fg3)',
-  border: primary ? 'none' : '1px solid rgb(var(--q-ink-rgb) / .12)', borderRadius: 8, padding: '6px 12px',
-  fontSize: 12, fontWeight: primary ? 600 : 500, cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.55 : 1, whiteSpace: 'nowrap',
-})
-const input: React.CSSProperties = { width: '100%', fontSize: 14.5, padding: '7px 9px', borderRadius: 14, border: '1.5px solid var(--q-edge)', background: 'var(--q-s2)', color: 'var(--q-fg)' }
-const small: React.CSSProperties = { fontSize: 13.5, color: 'var(--q-fg3)' }
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'never')
 
 export function SuppliersAdmin() {
@@ -65,7 +56,7 @@ export function SuppliersAdmin() {
   async function runImport(id: string) {
     const r = await post({ action: 'import', id }, id + 'import')
     if (r) {
-      setNote(r.ok ? `Imported ${r.imported} products (${r.skipped} skipped, ${r.gone} no longer in the feed, ${r.linkedUpdated} store products updated).` : `Import failed: ${r.error}`)
+      setNote(r.ok ? `${r.imported} products loaded. ${r.skipped} left out, ${r.gone} no longer in the feed, ${r.linkedUpdated} updated in stores.` : `The feed did not load: ${r.error}`)
       setTick((t) => t + 1)
     }
   }
@@ -74,8 +65,8 @@ export function SuppliersAdmin() {
     const r = await post({ action: 'demo' }, 'demo')
     if (r) {
       setNote(r.ok
-        ? `Demo supplier ready: ${r.imported} products. Only admins see it in Studio → Products → Catalog; its orders go to ${r.orderEmail}.`
-        : `Demo supplier saved, but the import failed: ${r.error}`)
+        ? `The demo is ready with ${r.imported} products. Only you see it in the Studio under Products, Catalog. Its orders go to ${r.orderEmail}.`
+        : `The demo is saved, but its products did not load: ${r.error}`)
       setTick((t) => t + 1)
     }
   }
@@ -87,79 +78,81 @@ export function SuppliersAdmin() {
   })
 
   const field = (key: keyof Form, label: string, hint?: string) => (
-    <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13.5, color: 'var(--q-fg3)' }}>
+    <label className="q-field">
       {label}
       {key === 'feedFormat' ? (
         <select className="q-in" value={form![key]} onChange={(e) => setForm({ ...form!, [key]: e.target.value })}>
-          <option value="auto">Detect</option><option value="heureka">Heureka / Zboží XML</option><option value="google">Google Merchant XML</option><option value="csv">CSV</option>
+          <option value="auto">Find out by itself</option><option value="heureka">Heureka or Zboží XML</option><option value="google">Google Merchant XML</option><option value="csv">CSV</option>
         </select>
       ) : (
         <input className="q-in" value={form![key]} onChange={(e) => setForm({ ...form!, [key]: e.target.value })} />
       )}
-      {hint && <span style={{ fontSize: 13, color: 'var(--q-fg3)' }}>{hint}</span>}
+      {hint && <small>{hint}</small>}
     </label>
   )
 
   return (
-    <section style={{ margin: '0 0 2.5rem' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 12 }}>
-        <h1 style={{ fontSize: 17, fontWeight: 600, margin: 0 }}>Suppliers (catalog)</h1>
+    <section id="suppliers" className="q-card q-pad am-part">
+      <header>
+        <h2 className="q-h2">Suppliers</h2>
         {data?.setUp && !form && (
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button className="q-btn q-btn-gl q-btn-s" disabled={busy === 'demo'} onClick={addDemo} title="Made-up products so the whole flow can be tried. Admins only; orders go to your own e-mail.">
-              {busy === 'demo' ? 'Importing…' : data.suppliers.some((s) => s.slug === 'demo') ? 'Refresh demo supplier' : 'Add demo supplier'}
+          <>
+            <button type="button" className="q-btn q-btn-gl q-btn-s" disabled={busy === 'demo'} onClick={addDemo} title="Made-up products to try the whole way. Only you see them, orders go to your own e-mail.">
+              {busy === 'demo' ? 'Loading…' : data.suppliers.some((s) => s.slug === 'demo') ? 'Refresh the demo' : 'Add a demo'}
             </button>
-            <button className="q-btn q-btn-s" onClick={() => setForm({ ...EMPTY })}>Add supplier</button>
-          </div>
+            <button type="button" className="q-btn q-btn-s" onClick={() => setForm({ ...EMPTY })}>Add a supplier</button>
+          </>
         )}
-      </div>
-      {!data && !error && <p style={small}>Loading…</p>}
-      {data && !data.setUp && <p style={{ fontSize: 15, color: 'var(--q-warn-text)' }}>Not set up: run <code>supabase/migration-supplier-catalog.sql</code> in Supabase first.</p>}
-      {error && <p style={{ fontSize: 14.5, color: 'var(--q-danger-text)' }}>{error}</p>}
-      {note && <p style={{ fontSize: 14.5, color: 'var(--q-ok-text)' }}>{note}</p>}
+      </header>
+      <p className="q-sub">Their products are what merchants pick from in the catalog. Paid orders go to the supplier by e-mail.</p>
+      {data && !data.setUp && <p className="q-note">Run <code>supabase/migration-supplier-catalog.sql</code> first.</p>}
+      {error && <p role="alert" className="q-note" data-c="err">{error}</p>}
+      {note && <p role="status" className="q-note" data-c="ok">{note}</p>}
 
       {form && (
-        <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', padding: 14, marginBottom: 14, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
+        <div className="am-new">
           {field('name', 'Name')}
-          {field('slug', 'Slug', 'Empty = from the name')}
-          {field('feedUrl', 'Feed URL', 'The supplier’s product feed (with its access key in the query if it has one)')}
-          {field('feedFormat', 'Feed format')}
-          {field('wholesaleField', 'Wholesale price tag / column', 'Empty = common names (NAKUPNI_CENA, VOC, PRICE_WHOLESALE…)')}
-          {field('wholesaleDiscountPct', 'Or: discount off retail, %', 'Used only when the feed has no wholesale price')}
-          {field('orderEmail', 'Order e-mail', 'Paid orders go here')}
+          {field('slug', 'Short name', 'Leave it empty and we make one')}
+          {field('feedUrl', 'Address of their feed', 'With its access key, if it has one')}
+          {field('feedFormat', 'Format')}
+          {field('wholesaleField', 'Where the wholesale price is', 'The tag or column. Empty means the usual names.')}
+          {field('wholesaleDiscountPct', 'Or how much off retail, %', 'Used when the feed has no wholesale price')}
+          {field('orderEmail', 'E-mail for orders', 'Paid orders go here')}
           {field('currency', 'Currency')}
-          {field('dispatchDays', 'Dispatch days')}
-          {field('shipsTo', 'Ships to', 'Country codes, e.g. CZ, SK')}
-          {field('note', 'Note (internal)')}
-          <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
-            <button className="q-btn q-btn-s" disabled={busy === 'save'} onClick={save}>{busy === 'save' ? 'Saving…' : 'Save'}</button>
-            <button className="q-btn q-btn-gl q-btn-s" onClick={() => setForm(null)}>Cancel</button>
+          {field('dispatchDays', 'Days to send it')}
+          {field('shipsTo', 'Sends to', 'Country codes, for example CZ, SK')}
+          {field('note', 'Your note')}
+          <div className="am-acts">
+            <button type="button" className="q-btn q-btn-s" disabled={busy === 'save'} onClick={save}>{busy === 'save' ? 'Saving…' : 'Save'}</button>
+            <button type="button" className="q-btn q-btn-gl q-btn-s" onClick={() => setForm(null)}>Cancel</button>
           </div>
         </div>
       )}
 
-      {data?.setUp && (
-        <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', overflow: 'hidden' }}>
-          {data.suppliers.length === 0 && <p style={{ ...small, padding: '14px' }}>No suppliers yet.</p>}
+      {data?.setUp && data.suppliers.length === 0 && <p className="am-none">No suppliers yet.</p>}
+      {data?.setUp && data.suppliers.length > 0 && (
+        <ul className="am-list">
           {data.suppliers.map((s) => (
-            <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', flexWrap: 'wrap', borderBottom: '1.5px solid var(--q-line)' }}>
-              <div style={{ flex: '1 1 260px', minWidth: 0 }}>
-                <p style={{ fontSize: 15, fontWeight: 600, margin: 0, color: 'var(--q-fg)' }}>
-                  {s.name} {s.slug === 'demo' && <span style={{ ...small, color: 'var(--q-fg)' }}>demo · admins only</span>} {s.status === 'paused' && <span style={{ ...small, color: 'var(--q-warn-text)' }}>paused</span>}
-                </p>
-                <p style={{ ...small, margin: '2px 0 0' }}>
-                  {s.product_count} products · {s.linked} in stores · {s.currency} · import {when(s.last_import_at)} · orders → {s.order_email}
-                </p>
-                {s.last_import_error && <p style={{ fontSize: 13.5, color: 'var(--q-danger-text)', margin: '2px 0 0' }}>{s.last_import_error}</p>}
+            <li key={s.id}>
+              <div>
+                <div className="am-head">
+                  <b>{s.name}</b>
+                  {s.slug === 'demo' && <span className="q-tag" data-c="lilac">Demo, only you see it</span>}
+                  {s.status === 'paused' && <span className="q-tag" data-c="yellow">Paused</span>}
+                </div>
+                <p>{s.product_count} products in {s.currency}, {s.linked} of them in stores. Loaded {when(s.last_import_at)}. Orders go to {s.order_email}.</p>
+                {s.last_import_error && <p data-err>{s.last_import_error}</p>}
               </div>
-              <button className="q-btn q-btn-gl q-btn-s" disabled={!!busy} onClick={() => runImport(s.id)}>{busy === s.id + 'import' ? 'Importing…' : 'Import now'}</button>
-              <button className="q-btn q-btn-gl q-btn-s" onClick={() => edit(s)}>Edit</button>
-              <button className="q-btn q-btn-gl q-btn-s" disabled={!!busy} onClick={() => post({ action: s.status === 'paused' ? 'resume' : 'pause', id: s.id }, s.id).then((r) => r && setTick((t) => t + 1))}>
-                {s.status === 'paused' ? 'Resume' : 'Pause'}
-              </button>
-            </div>
+              <div className="am-acts">
+                <button type="button" className="q-btn q-btn-gl q-btn-s" disabled={!!busy} onClick={() => runImport(s.id)}>{busy === s.id + 'import' ? 'Loading…' : 'Load now'}</button>
+                <button type="button" className="q-btn q-btn-gl q-btn-s" onClick={() => edit(s)}>Edit</button>
+                <button type="button" className="q-btn q-btn-gl q-btn-s" disabled={!!busy} onClick={() => post({ action: s.status === 'paused' ? 'resume' : 'pause', id: s.id }, s.id).then((r) => r && setTick((t) => t + 1))}>
+                  {s.status === 'paused' ? 'Resume' : 'Pause'}
+                </button>
+              </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </section>
   )

@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { CHANGELOG_TAGS, TAG_BG, TAG_FG, type ChangelogTag } from '@/lib/changelog'
+import { CHANGELOG_TAGS, type ChangelogTag } from '@/lib/changelog'
 
 export interface ChangelogEntry {
   id: string
@@ -18,10 +18,6 @@ export interface ChangelogEntry {
   published?: boolean
   deployment_id?: string | null
 }
-
-const mono = 'var(--q-mono)'
-
-const inputStyle: React.CSSProperties = { width: '100%', background: 'var(--q-s2)', border: '2px solid var(--q-edge)', borderRadius: 14, padding: '8px 12px', fontSize: 15, color: 'var(--q-fg)', outline: 'none' }
 
 const today = () => new Date().toISOString().slice(0, 10)
 
@@ -109,7 +105,7 @@ export function ChangelogAdmin({ entries }: { entries: ChangelogEntry[] }) {
   }
 
   async function handleDelete(id: string) {
-    if (!confirm('Delete this changelog entry?')) return
+    if (!confirm('Delete this piece of news?')) return
     const res = await fetch(`/api/admin/changelog?id=${encodeURIComponent(id)}`, { method: 'DELETE' })
     if (!res.ok) {
       const data = await res.json().catch(() => ({}))
@@ -121,122 +117,55 @@ export function ChangelogAdmin({ entries }: { entries: ChangelogEntry[] }) {
   }
 
   return (
-    <section style={{ marginTop: '3rem' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
-        <h2 style={{ fontSize: 16.5, fontWeight: 600, margin: 0 }}>
-          Changelog {editingId && <span style={{ fontSize: 13.5, color: 'var(--q-warn-text)', marginLeft: 8 }}>editing</span>}
-        </h2>
-      </div>
+    <section id="news" className="q-card q-pad am-part">
+      <header>
+        <h2 className="q-h2">What&apos;s new</h2>
+        {editingId && <span className="q-tag" data-c="yellow">You are editing</span>}
+      </header>
 
-      <form onSubmit={handleSubmit} style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 10,
-        border: '2px solid var(--q-edge)',
-        borderRadius: 18,
-        padding: 18,
-        marginBottom: '1.25rem',
-      }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '140px 1fr', gap: 10 }}>
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required className="q-in" />
-          <input placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)} required className="q-in" />
+      <form onSubmit={handleSubmit} className="am-news">
+        <div className="am-form">
+          <label className="q-field" data-w="s">Day<input type="date" value={date} onChange={(e) => setDate(e.target.value)} required className="q-in" /></label>
+          <label className="q-field">Title<input value={title} onChange={(e) => setTitle(e.target.value)} required className="q-in" /></label>
         </div>
-        <textarea
-          placeholder="Description"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          required
-          rows={3}
-          className="q-in" style={{ resize: 'vertical', fontFamily: 'inherit' }}
-        />
-
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-          {CHANGELOG_TAGS.map((tag) => {
-            const on = tags.includes(tag)
-            return (
-              <button
-                key={tag}
-                type="button"
-                onClick={() => toggleTag(tag)}
-                className="st-pick" data-on={on || undefined}
-              >
-                {tag}
-              </button>
-            )
-          })}
+        <label className="q-field">What changed<textarea value={description} onChange={(e) => setDescription(e.target.value)} required rows={3} className="q-in" /></label>
+        <div className="am-chips">
+          {CHANGELOG_TAGS.map((tag) => <button key={tag} type="button" onClick={() => toggleTag(tag)} aria-pressed={tags.includes(tag)} className="st-pick" data-on={tags.includes(tag) || undefined}>{tag}</button>)}
         </div>
-
-        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-          {editingId && (
-            <button type="button" onClick={resetForm} className="q-btn q-btn-gl q-btn-s">
-              Cancel
-            </button>
-          )}
-          <button type="submit" disabled={busy} className="q-btn q-btn-s">
-            {busy ? 'Saving…' : editingId ? 'Update' : 'Publish'}
-          </button>
+        <div className="am-acts">
+          <button type="submit" disabled={busy} className="q-btn q-btn-s">{busy ? 'Saving…' : editingId ? 'Save' : 'Publish'}</button>
+          {editingId && <button type="button" onClick={resetForm} className="q-btn q-btn-gl q-btn-s">Cancel</button>}
         </div>
-
-        {error && <p style={{ fontSize: 14.5, color: 'var(--q-danger-text)', margin: 0 }}>{error}</p>}
+        {error && <p role="alert" className="q-note" data-c="err">{error}</p>}
       </form>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {entries.length === 0 && (
-          <p style={{ fontSize: 14.5, color: 'var(--q-fg3)' }}>
-            No entries in the database yet — run supabase/migration-changelog.sql (and migration-changelog-v2.sql) to seed.
-          </p>
-        )}
-        {entries.map((entry) => {
-          const isEditing = editingId === entry.id
-          // `published` is undefined for rows read before migration-changelog-v3.sql
-          // ran (column doesn't exist in the select yet) — treat as published so
-          // nothing looks like a phantom draft pre-migration.
-          const isDraft = entry.published === false
-          return (
-            <div key={entry.id} style={{
-              display: 'grid',
-              gridTemplateColumns: '90px 1fr auto',
-              gap: 10,
-              alignItems: 'start',
-              border: '2px solid var(--q-edge)',
-              background: isDraft ? 'var(--q-yellow)' : isEditing ? 'var(--q-yellow)' : 'transparent',
-              borderRadius: 18,
-              padding: '12px 16px',
-            }}>
-              <span style={{ fontSize: 13.5, color: 'var(--q-fg3)', paddingTop: 2 }}>{entry.date}</span>
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 3 }}>
-                  <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>{entry.title}</p>
-                  {isDraft && (
-                    <span style={{ fontSize: 13, color: 'var(--q-warn-text)', border: '1.5px solid var(--q-edge)', borderRadius: 99, padding: '1px 6px' }}>
-                      Draft{entry.deployment_id ? ' · auto' : ''}
-                    </span>
-                  )}
+      {entries.length === 0 ? <p className="q-note">Nothing here yet. Run <code>supabase/migration-changelog.sql</code> and <code>migration-changelog-v2.sql</code> to fill it.</p> : (
+        <ul className="am-list">
+          {entries.map((entry) => {
+            // `published` is undefined for rows read before migration-changelog-v3.sql
+            // ran (column doesn't exist in the select yet): treat as published so
+            // nothing looks like a phantom draft pre-migration.
+            const isDraft = entry.published === false
+            return (
+              <li key={entry.id} data-on={editingId === entry.id || undefined}>
+                <div>
+                  <div className="am-head">
+                    <b>{entry.title}</b>
+                    {isDraft && <span className="q-tag" data-c="yellow">{entry.deployment_id ? 'Draft, written by itself' : 'Draft'}</span>}
+                    <small>{[entry.date, ...entry.tags].join(', ')}</small>
+                  </div>
+                  <p>{entry.description}</p>
                 </div>
-                <p style={{ fontSize: 14.5, color: 'var(--q-fg3)', lineHeight: 1.55, margin: 0 }}>{entry.description}</p>
-                {entry.tags.length > 0 && (
-                  <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: '6px 0 0' }}>
-                    {entry.tags.join(' · ')}
-                  </p>
-                )}
-              </div>
-              <div style={{ display: 'flex', gap: 6 }}>
-                {isDraft && (
-                  <button onClick={() => handlePublish(entry)} disabled={busy} className="q-btn q-btn-gl q-btn-s">
-                    Publish
-                  </button>
-                )}
-                <button onClick={() => startEdit(entry)} className="q-btn q-btn-gl q-btn-s">
-                  Edit
-                </button>
-                <button onClick={() => handleDelete(entry.id)} className="q-btn q-btn-gl q-btn-s st-red-t">
-                  Delete
-                </button>
-              </div>
-            </div>
-          )
-        })}
-      </div>
+                <div className="am-acts">
+                  {isDraft && <button type="button" onClick={() => handlePublish(entry)} disabled={busy} className="q-btn q-btn-s">Publish</button>}
+                  <button type="button" onClick={() => startEdit(entry)} className="q-btn q-btn-gl q-btn-s">Edit</button>
+                  <button type="button" onClick={() => handleDelete(entry.id)} className="q-btn q-btn-gl q-btn-s">Delete</button>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
     </section>
   )
 }
