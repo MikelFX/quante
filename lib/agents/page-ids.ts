@@ -39,6 +39,7 @@ export function agentPageId(pathname: string, kind: Kind): string | null {
   const prod = /^\/produkty\/([a-z-]+)$/.exec(p)
   if (site && prod && PRODUCT_SLUGS.includes(prod[1])) return `produkt:${prod[1]}`
   if (app && APP_TOOLS[p]) return APP_TOOLS[p]
+  if (app && p === '/creator') return 'creator'
   if (app && p === '/qbox') return 'qbox'
   if (app && p === '/agent-shops') return 'agent-shops'
   if (p === '/agents') return 'agents'

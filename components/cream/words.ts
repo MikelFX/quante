@@ -3,12 +3,12 @@ import type { SiteLang } from '@/lib/site-lang'
 // The words of the bar, the footer and the inquiry window in the four languages of the website
 // (lib/site-lang.ts). The pages of app/(home) are English and pass nothing.
 
-type NavWords = Record<'home' | 'label' | 'studio' | 'ads' | 'audit' | 'pricing' | 'edit' | 'sandbox' | 'agencies' | 'login' | 'start' | 'language', string>
+type NavWords = Record<'home' | 'label' | 'studio' | 'ads' | 'creator' | 'audit' | 'pricing' | 'edit' | 'sandbox' | 'agencies' | 'login' | 'start' | 'language', string>
 export const NAV: Record<SiteLang, NavWords> = {
-  en: { home: 'AssetraDigital, home', label: 'Main', studio: 'Stores', ads: 'Ads', audit: 'Audits', pricing: 'Pricing', edit: 'Edit', sandbox: 'Sandbox', agencies: 'For agencies', login: 'Log in', start: 'Start for free', language: 'Language' },
-  cs: { home: 'AssetraDigital, úvod', label: 'Hlavní menu', studio: 'Obchody', ads: 'Reklamy', audit: 'Audity', pricing: 'Ceník', edit: 'Úpravy', sandbox: 'Sandbox', agencies: 'Pro agentury', login: 'Přihlásit se', start: 'Začít zdarma', language: 'Jazyk' },
-  de: { home: 'AssetraDigital, Startseite', label: 'Hauptmenü', studio: 'Shops', ads: 'Anzeigen', audit: 'Audits', pricing: 'Preise', edit: 'Bearbeiten', sandbox: 'Sandbox', agencies: 'Für Agenturen', login: 'Anmelden', start: 'Gratis starten', language: 'Sprache' },
-  ru: { home: 'AssetraDigital, главная', label: 'Главное меню', studio: 'Магазины', ads: 'Реклама', audit: 'Аудиты', pricing: 'Цены', edit: 'Правки', sandbox: 'Sandbox', agencies: 'Агентствам', login: 'Войти', start: 'Начать', language: 'Язык' },
+  en: { home: 'AssetraDigital, home', label: 'Main', studio: 'Stores', ads: 'Ads', creator: 'Creator', audit: 'Audits', pricing: 'Pricing', edit: 'Edit', sandbox: 'Sandbox', agencies: 'For agencies', login: 'Log in', start: 'Start for free', language: 'Language' },
+  cs: { home: 'AssetraDigital, úvod', label: 'Hlavní menu', studio: 'Obchody', ads: 'Reklamy', creator: 'Creator', audit: 'Audity', pricing: 'Ceník', edit: 'Úpravy', sandbox: 'Sandbox', agencies: 'Pro agentury', login: 'Přihlásit se', start: 'Začít zdarma', language: 'Jazyk' },
+  de: { home: 'AssetraDigital, Startseite', label: 'Hauptmenü', studio: 'Shops', ads: 'Anzeigen', creator: 'Creator', audit: 'Audits', pricing: 'Preise', edit: 'Bearbeiten', sandbox: 'Sandbox', agencies: 'Für Agenturen', login: 'Anmelden', start: 'Gratis starten', language: 'Sprache' },
+  ru: { home: 'AssetraDigital, главная', label: 'Главное меню', studio: 'Магазины', ads: 'Реклама', creator: 'Creator', audit: 'Аудиты', pricing: 'Цены', edit: 'Правки', sandbox: 'Sandbox', agencies: 'Агентствам', login: 'Войти', start: 'Начать', language: 'Язык' },
 }
 
 type FooterWords = Record<'open' | 'everywhere' | 'start' | 'talk' | 'line' | 'tools' | 'done' | 'custom' | 'web' | 'products' | 'more' | 'agents' | 'news' | 'founders' | 'legal' | 'termsWork' | 'termsTools' | 'privacy' | 'cookies' | 'cookieSettings' | 'refunds' | 'built', string>

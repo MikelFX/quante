@@ -1,9 +1,11 @@
 // PATCH /api/creator/jobs/[id]/texts { texts } — new words on a finished piece. The words are set by
 // us on the clean render, so changing them needs no model and costs nothing; the piece stays as it was
-// if anything fails. Only while the piece is still kept (24 h).
+// if anything fails. Only while the piece is still kept (24 h). A piece that runs as an ad takes the
+// new words along.
 import { NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
 import { rateLimit } from '@/lib/rate-limit'
+import { refreshAd } from '@/lib/creator/ads'
 import { jobView, ownJob } from '@/lib/creator/api'
 import { retext } from '@/lib/creator/deliver'
 import type { JobRow } from '@/lib/creator/job'
@@ -26,5 +28,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (!body || !Array.isArray(body.texts)) return NextResponse.json({ error: 'Invalid request.' }, { status: 400 })
   const done = await retext(job, body.texts)
   if (done !== 'ok') return NextResponse.json({ error: ERRORS[done][1], code: done }, { status: ERRORS[done][0] })
-  return NextResponse.json({ job: await jobView((await ownJob(userId, job.id)) as JobRow) })
+  const now = (await ownJob(userId, job.id)) as JobRow
+  await refreshAd(now)
+  return NextResponse.json({ job: await jobView(now) })
 }

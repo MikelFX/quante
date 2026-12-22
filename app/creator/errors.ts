@@ -29,6 +29,16 @@ const CS: Record<string, string> = {
   'Your account is on hold.': 'Váš účet je pozastavený.',
   'Uploads are not set up yet.': 'Nahrávání se právě zapíná. Zkuste to prosím později.',
   'Content Creator is not set up yet.': 'Content Creator se právě zapíná. Zkuste to prosím později.',
+  'Sign in first.': 'Nejdřív se přihlaste.',
+  'Too many requests. Try again in a minute.': 'Moc požadavků najednou. Zkuste to za minutu.',
+  'Too many changes. Try again later.': 'Moc změn najednou. Zkuste to později.',
+  'Say what the ad sells.': 'Napište, co reklama prodává.',
+  'Shop not found.': 'Tenhle e-shop jsme nenašli.',
+  'Design not found.': 'Tenhle design už není k dispozici.',
+  'The earlier piece is no longer here.': 'Předchozí příspěvek už tu není.',
+  'The files of this piece have been deleted.': 'Soubory tohoto příspěvku už jsou smazané.',
+  'The piece could not be moved to Ads. Please try again.': 'Příspěvek se nepovedlo přenést do reklam. Zkuste to prosím znovu.',
+  'The ad could not be removed. Please try again.': 'Reklamu se nepovedlo odebrat. Zkuste to prosím znovu.',
 }
 const WRITING = 'The picture came back with writing in it'
 

@@ -15,6 +15,8 @@ import { elSkladStudy } from '@/content/assetra/el-sklad-studie'
 import type { CaseStudy } from '@/content/assetra/case-studies'
 import { AGENT_LINKS, RUNTIME_OFF, type AgentRuntime } from './catalog'
 import { agentToolUsd } from './paid-price'
+import { creatorQuote } from '@/lib/creator/pricing'
+import { CREATOR_FORMATS, KEEP_HOURS, normalizeSettings } from '@/lib/creator/model'
 import { AGENT_SHOPS_PAGE, agentShopsMarkdown } from '@/lib/agent-shops/spec'
 
 export interface AgentPage {
@@ -396,6 +398,44 @@ function agentShopsPage(rt: AgentRuntime): AgentPage {
   return { id: 'agent-shops', title: 'Agent-ready stores', url: AGENT_SHOPS_PAGE, md: `${AGENT_SHOPS_PAGE}.md`, markdown: agentShopsMarkdown() + footer(rt) }
 }
 
+/** Content Creator (app/creator): prices from the code that charges them. */
+function creatorPage(rt: AgentRuntime): AgentPage {
+  const url = `${APP_ORIGIN}/creator`
+  const price = (step: 'create' | 'final', raw: { format: string; kind: string; seconds?: number }) => cr(creatorQuote(step, normalizeSettings(raw), true).credits)
+  const md = `# Content Creator: an editor for social media
+
+> Design your own look by clicking and dragging, or let AI do it, and turn a video or a photo into a finished post or ad.
+
+The editor opens without an account: ${url}?start=1. Uploads, AI, files and saving need one.
+
+## What it does
+
+${list([
+  'Brand kit: your logo, colors, fonts and your own graphics in one design, filled in from the address of your store',
+  'Text, shapes, drawings, photos, frames, stickers and movement, on a picture you click, drag and type on',
+  'AI makes a new element or changes the picked one from one sentence; the result stays editable',
+  `A finished post from your own video or photo and one sentence: ${Object.values(CREATOR_FORMATS).map((f) => `${f.id} ${f.width}×${f.height}`).join(', ')}, with a caption, a cover and the prompt`,
+  'Any finished piece can run as an ad: it gets a tracking link that counts visits and orders in your store',
+  'Elements and the whole look can go into your own store as a draft; you publish it',
+  'A library of designs from other people, free or paid with credits',
+])}
+
+Finished files wait ${KEEP_HOURS} hours to be downloaded, then they are deleted; a piece used as an ad stays until it is removed from the ads. Posting to the networks is up to the person. Results are marked as made with AI.
+
+## Price
+
+${list([
+  'The editor, the Brand kit and files made by hand: free',
+  `A photo post from your upload: ${price('create', { format: 'post', kind: 'image' })}`,
+  `A 10-second Reel from your upload, 480p draft: ${price('create', { format: 'reel', kind: 'video', seconds: 10 })}`,
+  `The same Reel as a 1080p final: ${price('final', { format: 'reel', kind: 'video', seconds: 10 })}`,
+])}
+
+The price of every step is shown before it starts, and a step that fails is returned. The same credits pay for every tool. Packs: ${SITE_ORIGIN}/pricing.md
+${footer(rt)}`
+  return { id: 'creator', title: 'Content Creator: an editor for social media', url, md: `${url}.md`, markdown: md }
+}
+
 function qboxPage(rt: AgentRuntime, qboxLlms: string): AgentPage {
   return { id: 'qbox', title: 'Assetra Sandbox', url: AGENT_LINKS.qbox.page, md: AGENT_LINKS.qbox.llms, markdown: qboxLlms + footer(rt) }
 }
@@ -415,13 +455,14 @@ export function agentPage(id: string, rt: AgentRuntime = RUNTIME_OFF, qboxLlms =
   if (id === 'agents') return agentsPage(rt)
   if (id === 'qbox') return qboxPage(rt, qboxLlms)
   if (id === 'agent-shops') return agentShopsPage(rt)
+  if (id === 'creator') return creatorPage(rt)
   const tool = AGENT_TOOL_IDS.find((t) => t === id)
   return tool ? toolPage(tool, rt) : null
 }
 
 /** Every page, in reading order. */
 export function agentPages(rt: AgentRuntime = RUNTIME_OFF, qboxLlms = ''): AgentPage[] {
-  const ids = ['home', ...AGENT_TOOL_IDS, 'pricing', 'agents', 'ai', 'web-eshop', 'kapsa', 'el-sklad', 'el-sklad-studie', 'docthink', 'produkty', ...AGENT_PRODUCT_SLUGS.map((s) => `produkt:${s}`), 'qbox', 'agent-shops']
+  const ids = ['home', ...AGENT_TOOL_IDS, 'pricing', 'agents', 'ai', 'web-eshop', 'kapsa', 'el-sklad', 'el-sklad-studie', 'docthink', 'produkty', ...AGENT_PRODUCT_SLUGS.map((s) => `produkt:${s}`), 'creator', 'qbox', 'agent-shops']
   return ids.map((id) => agentPage(id, rt, qboxLlms)).filter((p): p is AgentPage => !!p)
 }
 

@@ -4,10 +4,13 @@
 // Create. While somebody fills the form, our studio scene next to it plays the picked design on their
 // own upload; an open piece takes the whole page (JobPanel). Uploads go straight to storage through a
 // signed URL (no Vercel body limit), then the server checks the bytes (/api/creator/upload/confirm).
+// `initialLike` = „another one like this“: the form opens the way that earlier piece was made.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { CreatorResults } from '@/lib/creator/ad'
 import { appHref } from '@/lib/domains'
-import { CREATOR_FORMATS, FORMAT_IDS, INPUT_LIMITS, type FormatId, type OutputKind } from '@/lib/creator/model'
+import { CREATOR_FORMATS, FORMAT_IDS, INPUT_LIMITS, SAME_LOOK, type FormatId, type OutputKind } from '@/lib/creator/model'
 import { creatorCopy, creditWord, creditsOf } from './copy'
+import { adsCopy, numbersLine } from './copy-ads'
 import { designCopy, fill, presetWords } from './copy-design'
 import type { SavedDesign } from './drafts'
 import { api } from './designs/useAssets'
@@ -20,20 +23,28 @@ import { Stage } from './Stage'
 
 type Lang = 'cs' | 'en'
 type FileState = { key: string; name: string; type: string; kind: 'video' | 'image' | 'file'; status: 'uploading' | 'checking' | 'ready' | 'error'; path?: string; preview?: string; error?: string; duration?: number }
-interface HistoryRow { id: string; rootId: string; versions: number; status: string; format: FormatId; kind: OutputKind; intent: string; designName: string | null; thumb: string | null; keepUntil: string | null }
+interface HistoryRow { id: string; rootId: string; versions: number; status: string; format: FormatId; kind: OutputKind; intent: string; designName: string | null; ad: boolean; thumb: string | null; keepUntil: string | null }
+/** GET /api/creator/jobs/[id]/like */
+interface Like {
+  id: string; format: FormatId; kind: OutputKind; seconds: number; slides: number; language: 'cs' | 'en' | 'sk' | 'de'; intent: string
+  design: Pick<PickDesign, 'name' | 'kit' | 'assets' | 'fee'> | null
+  files: { path: string; kind: 'video' | 'image' | 'file'; mime: string; duration: number | null; url: string | null }[]
+}
 
 const kindOf = (type: string): FileState['kind'] | null =>
   (INPUT_LIMITS.video.mimes as readonly string[]).includes(type) ? 'video' : (INPUT_LIMITS.image.mimes as readonly string[]).includes(type) ? 'image' : (INPUT_LIMITS.file.mimes as readonly string[]).includes(type) ? 'file' : null
 
-export function CreatorStudio({ lang, signedIn, initialJob, initialDesign, initialShare }: { lang: Lang; signedIn: boolean; initialJob: string | null; initialDesign: string | null; initialShare: string | null }) {
+export function CreatorStudio({ lang, signedIn, initialJob, initialDesign, initialShare, initialLike }: { lang: Lang; signedIn: boolean; initialJob: string | null; initialDesign: string | null; initialShare: string | null; initialLike: string | null }) {
   const t = creatorCopy(lang)
+  const a = adsCopy(lang)
   const [files, setFiles] = useState<FileState[]>([])
   const [intent, setIntent] = useState('')
   const [format, setFormat] = useState<FormatId>('reel')
   const [kind, setKind] = useState<OutputKind>('video')
   const [seconds, setSeconds] = useState(CREATOR_FORMATS.reel.seconds.def)
   const [slides, setSlides] = useState(CREATOR_FORMATS.carousel.slides.def)
-  const [designs, setDesigns] = useState<PickDesign[]>([])
+  const [saved, setDesigns] = useState<PickDesign[]>([])
+  const [like, setLike] = useState<Like | null>(null)
   const [design, setDesign] = useState<string>(initialDesign ?? (initialShare ? `share:${initialShare}` : ''))
   const [captionLang, setCaptionLang] = useState<'cs' | 'en' | 'sk' | 'de'>(lang)
   const [consent, setConsent] = useState(false)
@@ -42,12 +53,14 @@ export function CreatorStudio({ lang, signedIn, initialJob, initialDesign, initi
   const [error, setError] = useState<{ text: string; buy?: boolean } | null>(null)
   const [jobId, setJobId] = useState<string | null>(signedIn ? initialJob : null)
   const [history, setHistory] = useState<HistoryRow[]>([])
+  const [results, setResults] = useState<CreatorResults | null>(null)
   const [drag, setDrag] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
   const fmt = CREATOR_FORMATS[format]
   const hasVideo = files.some((f) => f.kind === 'video')
   const ready = files.length > 0 && files.every((f) => f.status === 'ready') && files.some((f) => f.kind !== 'file')
+  const designs = useMemo(() => (like?.design ? [{ ...like.design, key: SAME_LOOK, name: a.sameLook, from: like.design.name || a.fromEarlier }, ...saved] : saved), [like, saved, a])
   const picked = designs.find((x) => x.key === design)
   const fee = picked?.fee ?? 0
   const shot = files.find((f) => f.preview && f.status !== 'error')
@@ -74,8 +87,32 @@ export function CreatorStudio({ lang, signedIn, initialJob, initialDesign, initi
 
   const loadHistory = useCallback(async () => {
     const r = await api<{ items: HistoryRow[] }>('/api/creator/jobs')
-    if (r.ok) setHistory(r.data.items)
+    if (!r.ok) return
+    setHistory(r.data.items)
+    if (!r.data.items.some((x) => x.ad)) return
+    const brought = await api<CreatorResults>('/api/creator/results')
+    if (brought.ok) setResults(brought.data)
   }, [])
+
+  // The earlier piece's own settings, look and (while they are kept) its uploads.
+  useEffect(() => {
+    if (!signedIn || !initialLike) return
+    api<Like>(`/api/creator/jobs/${encodeURIComponent(initialLike)}/like`).then((r) => {
+      if (!r.ok) { setError({ text: t.error }); return }
+      const x = r.data
+      setLike(x)
+      setFormat(x.format); setKind(x.kind); setCaptionLang(x.language); setIntent(x.intent)
+      if (x.kind === 'video') setSeconds(x.seconds)
+      if (x.format === 'carousel') setSlides(x.slides)
+      if (x.design) setDesign(SAME_LOOK)
+      setFiles(x.files.map((f) => ({ key: f.path, name: `${f.kind === 'video' ? t.video : f.kind === 'image' ? t.photo : 'PDF'}`, type: f.mime, kind: f.kind, status: 'ready', path: f.path, preview: f.kind === 'file' ? undefined : f.url ?? undefined, duration: f.duration ?? undefined })))
+    })
+  }, [signedIn, initialLike, t])
+
+  function forgetLike() {
+    setLike(null); setDesign((was) => (was === SAME_LOOK ? '' : was))
+    window.history.replaceState(null, '', '?make=1')
+  }
 
   useEffect(() => {
     if (!signedIn) return
@@ -96,7 +133,7 @@ export function CreatorStudio({ lang, signedIn, initialJob, initialDesign, initi
         ...(mine.ok ? mine.data.presets.map((x) => own({ ...x, name: presetWords(designCopy(lang), x)[0] }, x.id, t.presets)) : []),
       ]
       setDesigns(list)
-      setDesign((was) => (list.some((x) => x.key === was) ? was : ''))
+      setDesign((was) => (was === SAME_LOOK || list.some((x) => x.key === was) ? was : ''))
     })
     // eslint-disable-next-line react-hooks/set-state-in-effect -- load once on mount; the state is set after the fetch resolves
     loadHistory()
@@ -131,7 +168,7 @@ export function CreatorStudio({ lang, signedIn, initialJob, initialDesign, initi
 
   function removeFile(key: string) {
     const f = files.find((x) => x.key === key)
-    if (f?.preview) URL.revokeObjectURL(f.preview)
+    if (f?.preview?.startsWith('blob:')) URL.revokeObjectURL(f.preview)
     setFiles((fs) => fs.filter((x) => x.key !== key))
   }
 
@@ -140,7 +177,7 @@ export function CreatorStudio({ lang, signedIn, initialJob, initialDesign, initi
     setBusy(true); setError(null)
     const designRef = design.startsWith('share:') ? { shareToken: design.slice(6) } : design ? { designId: design } : {}
     const r = await api<{ jobId: string }>('/api/creator/jobs', 'POST', {
-      inputs: files.filter((f) => f.status === 'ready').map((f) => f.path), intent, format, kind, seconds, slides, language: captionLang, consent, ...designRef,
+      inputs: files.filter((f) => f.status === 'ready').map((f) => f.path), intent, format, kind, seconds, slides, language: captionLang, consent, ...designRef, ...(like ? { like: like.id } : {}),
     })
     setBusy(false)
     if (!r.ok) {
@@ -148,6 +185,11 @@ export function CreatorStudio({ lang, signedIn, initialJob, initialDesign, initi
       return
     }
     open(r.data.jobId)
+  }
+
+  const brought = (rootId: string) => {
+    const x = results?.pieces.find((p) => p.rootId === rootId)?.numbers
+    return x && (x.visits || x.orders) ? `${a.tag}: ${numbersLine(x, lang)}` : a.tag
   }
 
   if (jobId) return <JobPanel key={jobId} id={jobId} lang={lang} onOpen={open} onNew={() => open(null)} aside={<Stage lang={lang} kit={picked?.kit} assets={picked?.assets} name={picked?.name} bg={bg} />} />
@@ -168,6 +210,12 @@ export function CreatorStudio({ lang, signedIn, initialJob, initialDesign, initi
             </section>
           ) : (
             <section className="cr-card cr-compose" aria-label={t.intent}>
+              {like && (
+                <div className="cr-like">
+                  <p><b>{a.likeTitle}</b> {a.likeNote}{like.files.length ? '' : ` ${a.likeNoFiles}`}</p>
+                  <button type="button" className="cr-link" onClick={forgetLike}>{a.likeStop}</button>
+                </div>
+              )}
               <div
                 className={`cr-drop${drag ? ' on' : ''}`}
                 onDragOver={(e) => { e.preventDefault(); setDrag(true) }}
@@ -272,7 +320,8 @@ export function CreatorStudio({ lang, signedIn, initialJob, initialDesign, initi
                   {h.thumb ? <img src={h.thumb} alt="" /> : <span className="cr-thumb" data-status={h.status} aria-hidden />}
                   <span><b>{t.formats[h.format][0]}</b> · {t.status[h.status as keyof typeof t.status] ?? h.status}{h.versions > 1 ? ` · ${h.versions}×` : ''}
                     <small>{h.intent}</small>
-                    {h.status === 'completed' && <small>{h.keepUntil ? fill(t.keepShort, { when: when(h.keepUntil, lang) }) : t.goneShort}</small>}
+                    {h.ad && <small className="cr-adline">{brought(h.rootId)}</small>}
+                    {h.status === 'completed' && (h.keepUntil || !h.ad) && <small>{h.keepUntil ? fill(t.keepShort, { when: when(h.keepUntil, lang) }) : t.goneShort}</small>}
                   </span>
                 </button>
               </li>

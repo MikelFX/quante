@@ -71,6 +71,7 @@ export default async function GrideetPage({ searchParams }: Props) {
             {isAgency && <Link href="/new/batch" className="q-btn q-btn-gl">Up to {AGENCY_BATCH_SIZE} at once</Link>}
             <Link href="/start" className="q-btn q-btn-gl">Guide me</Link>
             <Link href="/qads" className="q-btn q-btn-gl">Make an ad</Link>
+            <Link href="/creator" className="q-btn q-btn-gl">Make a post</Link>
             <Link href="/qscan" className="q-btn q-btn-gl">Import a store</Link>
             {!atLimit && <Link href="/new" className="q-btn">New store</Link>}
           </div>

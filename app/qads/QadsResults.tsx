@@ -7,12 +7,14 @@
 // History is a calm list under the community wall. Styles: qads-panels.css (.qr-*, .qy-*).
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
-import { Check, Copy, Download, Film, ImageIcon, Mic, MoreHorizontal, RotateCcw, ShieldCheck, Wand2 } from 'lucide-react'
+import { Check, Copy, Download, Film, ImageIcon, Mic, MoreHorizontal, Palette, Repeat, RotateCcw, ShieldCheck, Wand2 } from 'lucide-react'
 import {
   videoQualityOfModel, isEditModel, isAiVideoEditModel, aiVideoEditable, creditsPerItem, draftStillFinalizable,
-  videoEditFinalCredits, HIGGSFIELD_MODELS, type VideoQuality,
+  videoEditFinalCredits, HIGGSFIELD_MODELS, QADS_CREATOR_MODEL, QADS_EDIT_MODEL, type VideoQuality,
 } from '@/lib/qads/pricing'
+import { jobOfMark, kitAdFormat } from '@/lib/creator/ad'
 import type { CaptionPreview } from '@/lib/qads/captions/preview'
 import { QADS_VOICE_CREDITS, type VoiceLanguage } from '@/lib/qads/voice/model'
 import { Seg, Sheet } from './QadsKit'
@@ -20,6 +22,9 @@ import { Stage, type StageFormat } from './QadsStage'
 import { useQadsVoices, useVoiceDraft, VoiceStatus, VoiceStudio, type VoiceoverView } from './QadsVoice'
 import { EditStudio, type EditPoint } from './QadsEditor'
 import { AdLinkRow, AdLinkStudio, salesLine, useAdSales, type SalesView } from './QadsAdLink'
+
+// The Brand kit's drawing engine is only needed once somebody opens it.
+const BrandKitStudio = dynamic(() => import('./QadsBrandKit'))
 
 export type Format = '9:16' | '4:5' | '1:1' | '16:9'
 export type Language = 'cs' | 'en' | 'sk' | 'de'
@@ -98,9 +103,12 @@ export interface GenerationDetail {
   voiceovers?: VoiceoverView[]
 }
 
+/** Seconds into a clip with a Brand kit where its layers have come in. */
+const KIT_STILL = 2
+
 const STYLE_LABEL: Record<string, string> = {
   lifestyle: 'Lifestyle', packshot: 'Studio', cinematic: 'Cinematic', ugc: 'UGC', minimal: 'Minimal',
-  tiktoker: 'Character', character: 'Character sheet',
+  tiktoker: 'Character', character: 'Character sheet', 'creator-ad': 'Content Creator',
 }
 
 /** Items grouped by slot (kind + format + variant, in first-seen order), each preview before its final. */
@@ -212,6 +220,8 @@ export function ResultsPanel({ detail, activeGenerationId, agency, onItemRegener
               editQuality={aiVideoEdit ? (draft ? 'draft' : 'final') : null}
               finalOffer={finalOffer}
               edited={edited}
+              seconds={seconds}
+              brandKit={editable && !!kitAdFormat(item.format) && item.higgsfieldModel !== QADS_CREATOR_MODEL && item.higgsfieldModel !== QADS_EDIT_MODEL}
               editOffer={editable && activeGenerationId ? {
                 agency,
                 aiVideo: aiVideoEditable({ kind: item.kind, model: item.higgsfieldModel }, detail.generation.style),
@@ -262,7 +272,7 @@ interface FinalOffer {
 
 type StudioTab = 'voice' | 'edit'
 
-function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, editQuality, finalOffer, edited, editOffer, adLink }: {
+function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, editQuality, finalOffer, edited, editOffer, adLink, seconds, brandKit }: {
   item: GenerationItem
   copy?: AdCopy
   generationId: string | null
@@ -275,6 +285,9 @@ function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, edi
   finalOffer: FinalOffer | null
   edited: boolean
   editOffer: EditOffer | null
+  seconds: number
+  /** A Brand kit can go over it: a clean 9:16 or 4:5 picture. */
+  brandKit: boolean
 }) {
   // The newest finished voice-over is "the" video; the silent original stays one click away.
   const voiced = voice?.voiceovers.find(v => v.status === 'completed' && v.downloadUrl) ?? null
@@ -282,10 +295,17 @@ function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, edi
   const mediaUrl = voiced && !showSilent ? voiced.downloadUrl : item.downloadUrl
   const [studio, setStudio] = useState<StudioTab | null>(null)
   const [linkOpen, setLinkOpen] = useState(false)
+  const [kitOpen, setKitOpen] = useState(false)
   const [menu, setMenu] = useState(false)
   const [regenerating, setRegenerating] = useState(false)
   const [regenError, setRegenError] = useState<string | null>(null)
   const done = item.status === 'completed' && !!item.downloadUrl
+  // A piece from Content Creator, or an ad dressed in a Brand kit.
+  const kitted = item.higgsfieldModel === QADS_CREATOR_MODEL
+  // Its layers come in one by one: the card rests where they are all on, the first Play starts at 0.
+  const rest = useRef(0)
+  const pieceId = kitted ? jobOfMark(item.promptUsed) : null
+  const format = kitAdFormat(item.format)
   const failed = item.status === 'failed' || item.status === 'nsfw'
 
   const regenerate = async () => {
@@ -363,7 +383,9 @@ function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, edi
       <div className="qr-media" style={{ aspectRatio: item.format.replace(':', ' / ') }}>
         {done && mediaUrl ? (
           item.kind === 'video'
-            ? <video key={mediaUrl} src={mediaUrl} controls muted={!voiced || showSilent} playsInline preload="metadata" />
+            ? <video key={mediaUrl} src={mediaUrl} controls muted={!voiced || showSilent} playsInline preload="metadata"
+              onLoadedMetadata={kitted ? (e) => { rest.current = Math.min(KIT_STILL, e.currentTarget.duration / 2 || 0); e.currentTarget.currentTime = rest.current } : undefined}
+              onPlay={kitted ? (e) => { if (rest.current) { rest.current = 0; e.currentTarget.currentTime = 0 } } : undefined} />
             /* eslint-disable-next-line @next/next/no-img-element */
             : <img src={mediaUrl} alt="" />
         ) : (
@@ -379,7 +401,7 @@ function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, edi
           <span className="qr-badge">{item.kind === 'image' ? <ImageIcon aria-hidden="true" /> : <Film aria-hidden="true" />}{item.format} v{item.variantIdx + 1}</span>
           {quality === 'preview' && <span className="qr-badge q">Preview 720p</span>}
           {quality === 'final' && <span className="qr-badge q final">1080p</span>}
-          {edited && <span className="qr-badge q final">{editQuality ? 'AI change' : 'Edited'}</span>}
+          {edited && <span className="qr-badge q final">{editQuality ? 'AI change' : pieceId ? 'Content Creator' : kitted ? 'Brand kit' : 'Edited'}</span>}
           {editQuality === 'draft' && <span className="qr-badge q">Draft 480p</span>}
           {editQuality === 'final' && <span className="qr-badge q final">1080p</span>}
           {voiced && !showSilent && <span className="qr-badge q final"><Mic aria-hidden="true" />Voice</span>}
@@ -394,7 +416,7 @@ function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, edi
           // Two groups that wrap as wholes: making (voice, edit) and keeping (download, more) — a narrow
           // card shows them as two tidy rows, every button with its label.
           <div className="qr-acts">
-            {(tabs.includes('voice') || tabs.includes('edit')) && (
+            {(tabs.length > 0 || brandKit || pieceId) && (
               <div className="qr-make">
                 {tabs.includes('voice') && (
                   <button type="button" className="qr-act" onClick={() => setStudio('voice')}>
@@ -404,6 +426,10 @@ function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, edi
                 {tabs.includes('edit') && (
                   <button type="button" className="qr-act" onClick={() => setStudio('edit')}><Wand2 aria-hidden="true" />Edit</button>
                 )}
+                {brandKit && generationId && (
+                  <button type="button" className="qr-act" onClick={() => setKitOpen(true)}><Palette aria-hidden="true" />Brand kit</button>
+                )}
+                {pieceId && <a className="qr-act" href={`/creator?make=1&like=${pieceId}`}><Repeat aria-hidden="true" />Another like this</a>}
               </div>
             )}
             <div className="qr-keep">
@@ -471,6 +497,20 @@ function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, edi
             version={{ id: item.id, kind: item.kind, format: item.format, variantIdx: item.variantIdx }}
             mediaUrl={mediaUrl}
             sales={adLink.sales}
+          />
+        </Sheet>
+      )}
+
+      {kitOpen && generationId && format && item.downloadUrl && (
+        <Sheet label="Brand kit" onClose={() => setKitOpen(false)}>
+          <BrandKitStudio
+            generationId={generationId}
+            item={{ id: item.id, kind: item.kind, format, variantIdx: item.variantIdx }}
+            copy={copy ?? null}
+            voiceoverId={voiced && !showSilent ? voiced.id : null}
+            mediaUrl={item.downloadUrl}
+            seconds={seconds || 8}
+            onDone={() => { setKitOpen(false); onRegenerated() }}
           />
         </Sheet>
       )}

@@ -4,6 +4,7 @@ import type { QuanteLang } from '@/lib/quante-lang'
 
 const cs = {
   title: 'Content Creator',
+  metaDesc: 'Editor pro sociální sítě: navrhněte si vlastní vzhled a z videa nebo fotky udělejte hotový příspěvek nebo reklamu.',
   lead: 'Nahrajte video nebo fotku, napište jednou větou, co chcete, a dostanete hotový příspěvek na sítě: video nebo fotku, obálku, popisek a prompt, ze kterého vznikl.',
   navEditor: 'Editor', navMake: 'Příspěvky', navDesigns: 'Moje Brand kity', navLibrary: 'Knihovna',
   signIn: 'Přihlásit se a začít', signInNote: 'Pro tvorbu se přihlaste. Nový účet dostane kredity zdarma.',
@@ -53,6 +54,7 @@ const cs = {
 
 const en: typeof cs = {
   title: 'Content Creator',
+  metaDesc: 'An editor for social media: design your own look and turn a video or a photo into a finished post or ad.',
   lead: 'Upload a video or a photo, say in one sentence what you want, and get a finished social post: the video or photo, a cover, a caption and the prompt it was made from.',
   navEditor: 'Editor', navMake: 'Posts', navDesigns: 'My Brand kits', navLibrary: 'Library',
   signIn: 'Sign in to start', signInNote: 'Sign in to create. New accounts get free credits.',

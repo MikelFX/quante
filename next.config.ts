@@ -79,6 +79,7 @@ const nextConfig: NextConfig = {
     // fonts its words are set in, the built-in stickers, C2PA marking — in every route that may finish a piece. Uploaded and
     // drawn graphics need ffmpeg only.
     '/api/creator/jobs': ['./node_modules/ffmpeg-static/ffmpeg', ...CREATOR_FILES, C2PA_NATIVE],
+    '/api/creator/dress': ['./node_modules/ffmpeg-static/ffmpeg', ...CREATOR_FILES, C2PA_NATIVE],
     '/api/cron/creator': ['./node_modules/ffmpeg-static/ffmpeg', ...CREATOR_FILES, C2PA_NATIVE],
     '/api/creator/export': ['./node_modules/ffmpeg-static/ffmpeg', ...CREATOR_FILES, './public/samples/hlina-mlha.webp', C2PA_NATIVE],
     '/api/creator/ask': ['./node_modules/ffmpeg-static/ffmpeg', ...CREATOR_FILES, './public/samples/hlina-mlha.webp', C2PA_NATIVE],

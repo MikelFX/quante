@@ -353,6 +353,7 @@
    rows on a narrow one; every button keeps its label. */
 .qz .qr-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .qz .qr-make, .qz .qr-keep { display: flex; align-items: center; gap: 6px; flex: 1 1 auto; }
+.qz .qr-make { flex-wrap: wrap; }
 .qz .qr-make > .qr-act, .qz .qr-keep > .qr-dl { flex: 1 1 auto; }
 .qz .qr-dl, .qz .qr-act { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 0 13px; border-radius: 999px; font: 600 13px/1 var(--q-sans); white-space: nowrap; text-decoration: none; cursor: pointer; transition: background .2s, color .2s, border-color .2s, transform .2s var(--q-ease); }
 .qz .qr-dl { border: 0; background: var(--q-fg); color: var(--q-bg); }
@@ -904,3 +905,15 @@
   .qz .qn-r-imp-h { flex-direction: column; }
   .qz .qn-r-rows li { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 10px; }
 }
+
+/* ── Brand kit over an ad (QadsBrandKit.tsx) ── */
+.qz .qbk-stage { width: min(100%, calc((min(840px, 100dvh - 40px) - 60px) * var(--r))); aspect-ratio: var(--r); overflow: hidden; border-radius: 18px; background: var(--q-s2); }
+.qz .qbk-stage > video, .qz .qbk-stage > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.qz .qbk-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 12px; }
+.qz .qbk-list button { min-width: 0; padding: 0; border: 0; background: none; color: var(--q-fg); text-align: left; cursor: pointer; }
+.qz .qbk-list button > div { border-radius: 12px; border: 1.5px solid var(--q-edge); }
+.qz .qbk-list button[aria-checked="true"] > div { box-shadow: 0 0 0 3px var(--q-acc); }
+.qz .qbk-list span { display: block; margin-top: 7px; overflow: hidden; font: 500 13px/1.25 var(--q-sans); text-overflow: ellipsis; white-space: nowrap; }
+.qz .qbk-none { margin: 0; padding: 13px 15px; border-radius: 14px; background: var(--q-s2); color: var(--q-fg); font: 400 14px/1.5 var(--q-sans); }
+.qz .qbk-none a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 860px) { .qz .qbk-stage { width: min(100%, calc(46dvh * var(--r))); } }
