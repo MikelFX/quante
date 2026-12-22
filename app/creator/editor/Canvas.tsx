@@ -29,7 +29,7 @@ export function Canvas({ kit, assets, cv, layers, seconds, t, moving, bg, sel, o
   sel: string[]; onSel: (ids: string[]) => void; onChange: Change
   /** A second click on what is already picked: write, or change the picture. */
   onAgain: (id: string) => void
-  words: { label: string; photo: string; logo: string; turn: string }
+  words: { label: string; photo: string; logo: string; turn: string; drawing: string }
   /** Drawn next to the picked thing, in px of the screen inside the canvas area. */
   overlay?: (r: { x: number; y: number; w: number; h: number; W: number; H: number }) => ReactNode
   /** Lies over the whole picture and takes the pointer instead of it (drawing by hand). */
@@ -183,7 +183,7 @@ export function Canvas({ kit, assets, cv, layers, seconds, t, moving, bg, sel, o
         <div className="ce-paper" data-clear={bg ? undefined : true}>
           <Ground kit={kit} bg={bg} />
           <div ref={stage} style={{ position: 'absolute', left: 0, top: 0, width: cv.width, height: cv.height, transformOrigin: '0 0', transform: `scale(${k})` }} aria-hidden><Drawn layers={layers} assets={assets} /></div>
-          {ghosts.map((g) => { const l = layerOf(kit, g.src) as ImageLayer; return (!seconds || (t >= g.start && t < g.end)) && <span key={g.id} className="ce-ghost" data-mask={l.mask} style={box(g.box)}><i>{l.logo ? words.logo : words.photo}</i></span> })}
+          {ghosts.map((g) => { const l = layerOf(kit, g.src) as ImageLayer; return (!seconds || (t >= g.start && t < g.end)) && <span key={g.id} className="ce-ghost" data-mask={l.mask} style={box(g.box)}><i>{l.logo ? words.logo : l.asset ? words.drawing : words.photo}</i></span> })}
         </div>
         {guides.map((g, i) => <i key={i} className="ce-guide" style={g.x !== undefined ? { left: g.x * k, top: 0, bottom: 0, width: 1 } : { top: (g.y as number) * k, left: 0, right: 0, height: 1 }} />)}
         {net && <i className="ce-net" style={box(net)} />}

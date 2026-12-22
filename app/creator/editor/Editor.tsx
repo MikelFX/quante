@@ -9,7 +9,7 @@ import { Logo } from '@/components/cream/bits'
 import { appHref } from '@/lib/domains'
 import { withAnswer, type Answer } from '@/lib/creator/answer'
 import { IMAGE, box, kitEnd, kitRoles, type ArtPath, type AssetSlot, type DesignKit, type KitAsset } from '@/lib/creator/kit'
-import { addLayers, brandOf, centreOn, duplicate, edit, inBrand, layerOf, lookLayers, lookOf, moveMany, placeOf, removeLayers, reorder, writeText, type Look } from '@/lib/creator/kit-edit'
+import { addLayers, arrivedPicture, awaiting, brandOf, centreOn, duplicate, edit, inBrand, layerOf, lookLayers, lookOf, moveMany, placeOf, removeLayers, reorder, writeText, type Awaited, type Look } from '@/lib/creator/kit-edit'
 import { layoutKit, spanAt, type KitCanvas, type KitLayer } from '@/lib/creator/kit-layout'
 import { addItem, itemLayers } from '@/lib/creator/kit-library'
 import { BLANK_KIT } from '@/lib/creator/kit-templates'
@@ -18,7 +18,7 @@ import type { TypePlan } from '@/lib/creator/type-build'
 import { creatorCopy } from '../copy'
 import { designCopy, errorText } from '../copy-design'
 import type { Draft, SavedDesign } from '../drafts'
-import { api, useAssets } from '../designs/useAssets'
+import { api, isOpen, useAssets } from '../designs/useAssets'
 import { groundOf, type PreviewAssets } from '../KitPreview'
 import { EDIT_AT, SAMPLE_SECONDS, editorTexts } from '../sample-words'
 import { canvasOf } from '../samples'
@@ -102,6 +102,7 @@ export function Editor({ lang, signedIn, first, known, restored, startTab }: { l
   const [what, setWhat] = useState<AiWhat>('new')
   const [ai, setAi] = useState<AiState>(AI_IDLE)
   const [aiPhoto, setAiPhoto] = useState<{ url: string; file: File } | null>(null)
+  const [waiting, setWaiting] = useState<(Awaited & { batch: string })[]>([])
   const [price, setPrice] = useState<{ ask: number; picture: number } | null>(null)
   const [carry, setCarry] = useState<{ take: Take; x: number; y: number } | null>(null)
   const [dropping, setDropping] = useState(false)
@@ -269,13 +270,24 @@ export function Editor({ lang, signedIn, first, known, restored, startTab }: { l
     if (!r.ok) { setAi({ ...AI_IDLE, error: errorText(d, r.code) }); return }
     const out = withAnswer(now.current, r.data.answer)
     if (!out) { setAi({ ...AI_IDLE, error: e.full }); return }
-    change(out.kit)
+    const { kit: next, list } = awaiting(now.current, out.kit, assets)
+    const { batch } = r.data
+    change(next, `!ai${batch}`)
     setSel(out.ids)
-    if (out.ids[0]) reveal(out.kit, out.ids[0])
-    if (r.data.batch) files.watch(r.data.batch)
+    if (out.ids[0]) reveal(next, out.ids[0])
+    if (batch) { setWaiting((w) => [...w, ...list.map((a) => ({ ...a, batch }))]); files.watch(batch) }
     setAi({ busy: null, said: r.data.answer.said, error: null, done: true })
     if (phone && out.ids.length) setTab(null)
   }
+  // Pictures come later than the answer; until then their places wait, and a changed photo stays as it was.
+  useEffect(() => {
+    const done = waiting.flatMap((a) => { const i = items.find((x) => x.id === a.asset); return i && !isOpen(i) ? [{ a, file: i.status === 'ready' ? i : null }] : [] })
+    if (!done.length) return
+    for (const { a, file } of done) change((k) => arrivedPicture(k, a, file), `!ai${a.batch}`)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the list of what one waits for follows the files
+    setWaiting((w) => w.filter((x) => !done.some((q) => q.a === x)))
+    if (done.some((x) => !x.file)) tell(e.aiNoPicture, true)
+  }, [items, waiting, change, tell, e])
   const aiNow: AiState = { ...ai, busy: ai.busy ?? (files.batch ? 'draw' : null) }
 
   // ── Drawing by hand ──
@@ -348,7 +360,7 @@ export function Editor({ lang, signedIn, first, known, restored, startTab }: { l
 
   const shelf: Shelf = { e, lang, kit, assets, onTake: (x) => put(x), onDrag: drag }
   const photos = items.filter((i) => i.slot === 'photo' && i.status === 'ready')
-  const canvasWords = { label: e.paper, photo: e.yourPhoto, logo: e.yourLogo, turn: e.turn }
+  const canvasWords = { label: e.paper, photo: e.yourPhoto, logo: e.yourLogo, turn: e.turn, drawing: e.aiPicture }
   const editType = (x: string | null) => setType({ from: x, plan: x ? items.find((i) => i.id === x)?.typed ?? null : null })
   const writer = writing && one?.kind === 'text' && one.id === writing ? one : null
   const onWrite = (x: string) => { setWriting(x); setPanel(null) }

@@ -16,7 +16,7 @@ import { debitCredits, refundDebit } from '@/lib/credits'
 import { getHiggsfieldCredentialsFromEnv } from '@/lib/qads/media/providers/higgsfield'
 import { getRequestStatus, submitMuseImage } from '@/lib/qads/media/providers/higgsfield/client'
 import { parseFont } from './font-file'
-import { aspectOf, graphicPrompt, graphicQuote, isCutOut } from './graphics'
+import { aspectOf, graphicPrompt, graphicQuote, isCutOut, picturePrompt, type Picture } from './graphics'
 import { EXT_MIME, sniffKit, uploadKind } from './kit-files'
 import { bounds, borderColor, centreColor, crop, hasAlpha, inkFor, keyFor, keyOut, openMiddle, rgbOf, type Pixels } from './key'
 import type { AssetSlot, GraphicSlot } from './kit'
@@ -171,23 +171,37 @@ export type OrderResult =
   | { ok: false; status: number; code: string; balance?: number; needed?: number }
 
 /** Orders graphics in one style. `like` = an own graphic whose style they should take. */
-export async function orderGraphics(p: { userId: string; slots: GraphicSlot[]; idea: string; style: string; colors: string[]; like: string | null }): Promise<OrderResult> {
+/** What a row's `prompt` holds. `picture` = ordered inside the editor, each one by itself. */
+interface Order { idea?: string; style?: string; colors?: string[]; like?: string | null; picture?: Pick<Picture, 'cut' | 'aspect' | 'from'> }
+const orderOf = (r: AssetRow): Order => { try { return JSON.parse(r.prompt ?? '{}') as Order } catch { return {} } }
+
+interface Wanted { id: string; slot: AssetSlot; name: string; order: Order; key: string | null }
+/** Reserves the price and writes the order down; nothing is drawn yet. */
+async function place(userId: string, wanted: Wanted[]): Promise<OrderResult> {
   if (!getHiggsfieldCredentialsFromEnv()) return { ok: false, status: 503, code: 'not_ready' }
-  const credits = graphicQuote(p.slots.length)
+  const credits = graphicQuote(wanted.length)
   const batchId = randomUUID()
-  const debit = await debitCredits(p.userId, credits, GRAPHIC_REASON, batchId)
+  const debit = await debitCredits(userId, credits, GRAPHIC_REASON, batchId)
   if (!debit.ok) return { ok: false, status: debit.error === 'rpc_error' ? 500 : 402, code: debit.error, balance: debit.balance, needed: credits }
-  const key = keyFor(p.colors)
-  const rows = p.slots.map((slot, seq) => ({
-    id: randomUUID(), user_id: p.userId, slot, name: p.idea.slice(0, 60), status: 'waiting', batch_id: batchId, seq, batch_credits: seq === 0 ? credits : 0,
-    prompt: JSON.stringify({ idea: p.idea, style: p.style, colors: p.colors, like: p.like }), key_color: isCutOut(slot) ? key.hex : null,
-  }))
-  const { error } = await table().insert(rows)
+  const { error } = await table().insert(wanted.map((w, seq) => ({
+    id: w.id, user_id: userId, slot: w.slot, name: w.name.slice(0, 60), status: 'waiting', batch_id: batchId, seq, batch_credits: seq === 0 ? credits : 0, prompt: JSON.stringify(w.order), key_color: w.key,
+  })))
   if (error) {
-    await refundDebit(p.userId, batchId, GRAPHIC_REASON, GRAPHIC_REFUND)
+    await refundDebit(userId, batchId, GRAPHIC_REASON, GRAPHIC_REFUND)
     return { ok: false, status: 503, code: 'not_ready' }
   }
   return { ok: true, batchId, credits }
+}
+
+/** One or more parts of a design, drawn in one style. */
+export async function orderGraphics(p: { userId: string; slots: GraphicSlot[]; idea: string; style: string; colors: string[]; like: string | null }): Promise<OrderResult> {
+  const key = keyFor(p.colors)
+  return place(p.userId, p.slots.map((slot) => ({ id: randomUUID(), slot, name: p.idea, order: { idea: p.idea, style: p.style, colors: p.colors, like: p.like }, key: isCutOut(slot) ? key.hex : null })))
+}
+/** Pictures the editor's AI asked for: drawn anew, or made of the owner's photo. */
+export async function orderPictures(p: { userId: string; pictures: Picture[]; colors: string[] }): Promise<OrderResult> {
+  const key = keyFor(p.colors)
+  return place(p.userId, p.pictures.map((x) => ({ id: x.id, slot: x.slot, name: x.idea, order: { idea: x.idea, colors: p.colors, picture: { cut: x.cut, aspect: x.aspect, from: x.from } }, key: x.cut ? key.hex : null })))
 }
 
 async function rowsOf(batchId: string): Promise<AssetRow[]> {
@@ -210,11 +224,13 @@ export async function advanceBatch(batchId: string): Promise<void> {
   await Promise.all(rows.map(async (r) => {
     const age = Date.now() - Date.parse(r.claimed_at ?? r.created_at)
     if ((r.status === 'generating' || r.status === 'processing') && age > STUCK_MS) { await fail(r, r.status, 'The drawing took too long.'); return }
-    if (r.status === 'waiting' && creds && (r.seq === 0 || leadDone)) {
+    const pic = orderOf(r).picture
+    if (r.status === 'waiting' && creds && (r.seq === 0 || leadDone || pic)) {
       if (!(await wins(r.id, 'waiting', { status: 'processing' }))) return
       try {
         const ref = await styleReference(r, first)
-        const res = await submitMuseImage(creds, { prompt: promptOf(r, !!ref), aspect_ratio: aspectOf(r.slot as GraphicSlot), resolution: '2k', ...(ref ? { image_urls: [ref] } : {}) })
+        if (pic?.from && !ref) throw new Error('the photo is gone')
+        const res = await submitMuseImage(creds, { prompt: promptOf(r, !!ref), aspect_ratio: pic?.aspect ?? aspectOf(r.slot as GraphicSlot), resolution: '2k', ...(ref ? { image_urls: [ref] } : {}) })
         await table().update({ status: 'generating', status_url: res.status_url }).eq('id', r.id)
       } catch (err) {
         console.error('[creator] graphic submit failed:', err instanceof Error ? err.message : err)
@@ -239,15 +255,17 @@ export async function advanceBatch(batchId: string): Promise<void> {
 }
 
 function promptOf(r: AssetRow, like: boolean): string {
-  const o = JSON.parse(r.prompt ?? '{}') as { idea?: string; style?: string; colors?: string[] }
+  const o = orderOf(r)
   const key = r.key_color ? keyFor(o.colors ?? []) : null
+  if (o.picture) return picturePrompt({ idea: o.idea ?? '', cut: o.picture.cut, from: !!o.picture.from }, { colors: o.colors ?? [], key, second: r.attempt > 0 })
   return graphicPrompt(r.slot as GraphicSlot, { idea: o.idea ?? '', style: o.style ?? '', colors: o.colors ?? [], key, like, second: r.attempt > 0 })
 }
 
-/** The picture whose style this one takes: the order's first graphic, or the one the user named. */
+/** The picture this one is made of, or whose style it takes: the order's first graphic, or the one the user named. */
 async function styleReference(r: AssetRow, first: AssetRow): Promise<string | null> {
-  let path = r.seq > 0 && first.status === 'ready' ? first.path : null
-  const like = (JSON.parse(r.prompt ?? '{}') as { like?: string | null }).like
+  const o = orderOf(r)
+  let path = !o.picture && r.seq > 0 && first.status === 'ready' ? first.path : null
+  const like = o.picture ? o.picture.from : o.like
   if (!path && like) path = (await assetsById(r.user_id, [like]))[like]?.path ?? null
   if (!path) return null
   return (await store().createSignedUrl(path, 3 * 3600)).data?.signedUrl ?? null
@@ -260,7 +278,7 @@ async function finishDrawing(r: AssetRow, url: string): Promise<void> {
   if (!res.ok) throw new Error(`result ${res.status}`)
   const bytes = Buffer.from(await res.arrayBuffer())
   if (bytes.length > 30 * 1024 * 1024) throw new Error('result too big')
-  const o = JSON.parse(r.prompt ?? '{}') as { colors?: string[] }
+  const o = orderOf(r)
   const made = await withTemp(async (dir, bin): Promise<Partial<AssetRow> | 'again' | null> => {
     const file = join(dir, 'drawn')
     await writeFile(file, bytes)

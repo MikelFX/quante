@@ -81,6 +81,8 @@ const nextConfig: NextConfig = {
     '/api/creator/jobs': ['./node_modules/ffmpeg-static/ffmpeg', ...CREATOR_FILES, C2PA_NATIVE],
     '/api/cron/creator': ['./node_modules/ffmpeg-static/ffmpeg', ...CREATOR_FILES, C2PA_NATIVE],
     '/api/creator/export': ['./node_modules/ffmpeg-static/ffmpeg', ...CREATOR_FILES, './public/samples/hlina-mlha.webp', C2PA_NATIVE],
+    '/api/creator/ask': ['./node_modules/ffmpeg-static/ffmpeg', ...CREATOR_FILES, './public/samples/hlina-mlha.webp', C2PA_NATIVE],
+    '/api/creator/brand': ['./node_modules/ffmpeg-static/ffmpeg'],
     '/api/creator/shop': ['./node_modules/ffmpeg-static/ffmpeg', ...CREATOR_FILES, './public/samples/hlina-mlha.webp', C2PA_NATIVE],
     '/api/creator/upload/confirm': ['./node_modules/ffmpeg-static/ffmpeg'],
     '/api/creator/assets': ['./node_modules/ffmpeg-static/ffmpeg'],

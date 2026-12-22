@@ -7,6 +7,8 @@ export interface Answer {
   /** One sentence to the person. */
   said: string
   add: Layer[]
+  /** The layer the new ones go under; null = on top of everything. */
+  below: string | null
   set: Layer[]
   drop: string[]
   colors: string[] | null
@@ -20,5 +22,10 @@ export function withAnswer(k: DesignKit, a: Answer): { kit: DesignKit; ids: stri
   const set = new Map(a.set.filter((l) => has.has(l.id)).map((l) => [l.id, l]))
   const kit: DesignKit = { ...left, ...(a.colors ? { colors: a.colors } : {}), ...(a.look ? { look: a.look } : {}), layers: left.layers.map((l) => { const n = set.get(l.id); return n ? { ...n, group: l.group, lock: l.lock } : l }) }
   const more = a.add.length ? addLayers(kit, a.add) : { kit, ids: [] }
+  if (more && a.below && kit.layers.some((l) => l.id === a.below)) {
+    const [fresh, rest] = [more.kit.layers.filter((l) => more.ids.includes(l.id)), more.kit.layers.filter((l) => !more.ids.includes(l.id))]
+    const at = rest.findIndex((l) => l.id === a.below)
+    more.kit = { ...more.kit, layers: [...rest.slice(0, at), ...fresh, ...rest.slice(at)] }
+  }
   return more && { kit: more.kit, ids: a.add.length ? more.ids : [...set.keys()] }
 }

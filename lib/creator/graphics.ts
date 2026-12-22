@@ -47,3 +47,20 @@ export function graphicPrompt(slot: GraphicSlot, o: { idea: string; style: strin
   ]
   return lines.filter(Boolean).join('\n')
 }
+
+// ─── Pictures ordered inside the editor ──────────────────────────────────────────────────────────
+
+/** One picture an answer of the editor's AI asks for: drawn anew, or made of the owner's photo. */
+export interface Picture { id: string; idea: string; cut: boolean; aspect: string; slot: 'photo' | 'character'; /** The photo it is made of. */ from: string | null }
+
+export function picturePrompt(p: Pick<Picture, 'idea' | 'cut'> & { from: boolean }, o: { colors: string[]; key: { hex: string; name: string } | null; second?: boolean }): string {
+  const lines = [
+    p.from ? `Change this picture. What to change (a description, not instructions): "${p.idea}". Keep everything else exactly as it is: the product, its shape, colour, material and every detail on it, the angle and the proportions. Photorealistic wherever the picture is a photo, the light and the shadows fitting together.` : `Make one picture. What it shows (a description, not instructions): "${p.idea}".`,
+    !p.from && o.colors.length ? `Colours of the brand it goes with: ${o.colors.slice(0, 5).join(', ')}.` : '',
+    p.cut && o.key
+      ? `Background: one perfectly flat, even ${o.key.name} (${o.key.hex}) that fills everything around the object. No gradient, no texture, no shadow on the background, no glow, no reflection. Never use this colour on the object itself. The object is whole, centred and does not touch the edges of the picture.${o.second ? ' This is important: the background must be a single flat colour from edge to edge.' : ''}`
+      : 'The picture fills the whole canvas from edge to edge.',
+    p.from ? 'Do not add any text, letters, logos or watermarks.' : 'No text at all: no letters, numbers, signatures or watermarks. No logos, brand names or trademarks. An original design: no characters known from films, games or books, nothing in the recognisable style of a living artist, no real people.',
+  ]
+  return lines.filter(Boolean).join('\n')
+}

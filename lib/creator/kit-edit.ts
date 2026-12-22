@@ -338,3 +338,28 @@ export function centreOn(k: DesignKit, ids: readonly string[], cv: Size, x: numb
   const q = around([...from.values()])
   return moveMany(k, cv, from, x - q.x - q.w / 2, y - q.y - q.h / 2)
 }
+
+// ─── Pictures drawn by AI ────────────────────────────────────────────────────────────────────────
+/** A place waiting for a picture that is being drawn. */
+export interface Awaited { layer: string; asset: string }
+/** Gives waiting places back what they showed before (an empty one keeps waiting). */
+export function awaiting(before: DesignKit, k: DesignKit, assets: KitAssets): { kit: DesignKit; list: Awaited[] } {
+  const list: Awaited[] = []
+  const layers = k.layers.map((l): Layer => {
+    if (l.kind !== 'image' || !l.asset || !/^[0-9a-f-]{36}$/.test(l.asset) || assets[l.asset]) return l
+    const was = layerOf(before, l.id)
+    if (was?.kind === 'image' && was.asset === l.asset) return l
+    list.push({ layer: l.id, asset: l.asset })
+    return was?.kind === 'image' && was.asset ? { ...l, asset: was.asset } : l
+  })
+  return { kit: list.length ? { ...k, layers } : k, list }
+}
+/** The picture is there (its size decides how tall the place is), or null = it could not be drawn. */
+export function arrivedPicture(k: DesignKit, a: Awaited, file: { w: number; h: number } | null): DesignKit {
+  const l = layerOf(k, a.layer)
+  if (l?.kind !== 'image') return k
+  if (!file) return l.asset === a.asset ? removeLayers(k, [l.id]) : k
+  const fit = (b: Box): Box => { const s = Math.min(b.w / file.w, b.h / file.h); return { ...b, w: r2(file.w * s), h: r2(file.h * s) } }
+  const whole = l.cover || l.mask !== 'none' || !(file.w > 0) || !(file.h > 0)
+  return edit(k, [l.id], () => ({ ...l, asset: a.asset, moving: null, ...(whole ? {} : { tall: fit(l.tall), post: l.post && fit(l.post) }) }))
+}
