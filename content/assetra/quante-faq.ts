@@ -69,6 +69,16 @@ export function quanteFaq(lang: SiteLang): FaqItem[] {
 }
 
 /** schema.org FAQPage for the same questions (JSON-LD, `<` escaped so it can sit in a script tag). */
+/** The questions the overview asks right above its closing call to action (owner 2026-12-21: „5–6 otázek
+ *  nad závěrečným CTA … kredity, vlastnictví kódu, hosting, domény“), in the order a newcomer asks them.
+ *  „How many stores does a pack make“ stays with the price table it explains (its fine print). */
+export const HOME_FAQ_IDS = ['faq-predplatne', 'faq-kredity', 'faq-chyba', 'faq-zip', 'faq-hosting', 'faq-domena'] as const
+
+export function homeFaq(lang: SiteLang): FaqItem[] {
+  const all = quanteFaq(lang)
+  return HOME_FAQ_IDS.map((id) => all.find((f) => f.id === id)).filter((f): f is FaqItem => !!f)
+}
+
 export function faqJsonLd(items: FaqItem[]): string {
   return JSON.stringify({
     '@context': 'https://schema.org',

@@ -13,6 +13,9 @@ import { freeNote, type FreeGoal } from '@/lib/free-credits'
 import { HeroPrompt } from './HeroPrompt'
 import { LiveStores } from './LiveStores'
 import { QuanteNews } from './QuanteNews'
+import { loadQuanteNews } from '@/lib/quante-news'
+import { AgencyBatch } from './AgencyBatch'
+import { QuanteFaq } from './QuanteFaq'
 import { FoundersBlock } from './FoundersBlock'
 import { loadFounderOverview } from '@/lib/founders/store'
 import { uiCopy } from './ui-copy'
@@ -135,6 +138,8 @@ export async function QuanteOverview({ locale = 'cs' }: { locale?: Locale }) {
   const t = uiCopy(locale)
   // The founders' program (§13zy): real seats from the database; approved stores join the strip.
   const founders = await loadFounderOverview()
+  // News may be missing (no database, no entries): the FAQ after it takes its number then.
+  const news = await loadQuanteNews(locale)
   return (
     <>
       <InView className="hero q-hero" initial>
@@ -187,7 +192,11 @@ export async function QuanteOverview({ locale = 'cs' }: { locale?: Locale }) {
         </div>
       </InView>
 
-      <QuanteNews locale={locale} num="04" />
+      <AgencyBatch locale={locale} num="04" />
+
+      <QuanteNews locale={locale} num="05" items={news} />
+
+      <QuanteFaq locale={locale} num={news.length ? '06' : '05'} />
 
       <InView className="paths-sec mod-end">
         <div className="w paths">

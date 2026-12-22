@@ -15,6 +15,10 @@ export interface FounderCopy {
   full: (seats: number) => string
   seatsAria: (taken: number, seats: number) => string
   cta: string
+  /** The January strip above the Quante header (lib/quante-strip.ts): its tag and its one sentence. */
+  stripTag: string
+  strip: (seats: number, perk: number) => string
+  stripClose: string
   terms: string
   tag: (n: number) => string
   since: string
@@ -59,6 +63,9 @@ export const FOUNDER_COPY: Record<SiteLang, FounderCopy> = {
     full: (s) => `Všech ${s} míst je obsazeno`,
     seatsAria: (t, s) => `Obsazeno ${t} z ${s} míst`,
     cta: 'Přihlásit obchod',
+    stripTag: 'Program zakladatelů',
+    stripClose: 'Skrýt lištu',
+    strip: (s, p) => `Prvních ${s} obchodů postavených v Quante ukážeme na úvodní stránce${p > 0 ? ` a po schválení dostanou ${csMonths(p)} hostingu zdarma` : ''}.`,
     terms: 'Obchod musí běžet na Q-LIVE. Ukážeme jeho název, odkaz a jednu větu, kterou napíšete. Každou přihlášku schvalujeme ručně a z programu můžete kdykoli odstoupit.',
     tag: (n) => `Zakladatel č. ${n}`,
     since: 'Zakladatel od',
@@ -118,6 +125,9 @@ export const FOUNDER_COPY: Record<SiteLang, FounderCopy> = {
     full: (s) => `All ${s} seats are taken`,
     seatsAria: (t, s) => `${t} of ${s} seats taken`,
     cta: 'Apply with your store',
+    stripTag: 'Founders’ program',
+    stripClose: 'Hide this strip',
+    strip: (s, p) => `We show the first ${s} stores built in Quante on our home page${p > 0 ? `, and once approved they get ${enMonths(p)} of free hosting` : ''}.`,
     terms: 'The store must be live on Q-LIVE. We show its name, link and one sentence you write. We approve every application by hand, and you can leave the program at any time.',
     tag: (n) => `Founder no. ${n}`,
     since: 'Founder since',
@@ -177,6 +187,9 @@ export const FOUNDER_COPY: Record<SiteLang, FounderCopy> = {
     full: (s) => `Alle ${s} Plätze sind vergeben`,
     seatsAria: (t, s) => `${t} von ${s} Plätzen vergeben`,
     cta: 'Shop anmelden',
+    stripTag: 'Gründerprogramm',
+    stripClose: 'Leiste ausblenden',
+    strip: (s, p) => `Die ersten ${s} mit Quante gebauten Shops zeigen wir auf unserer Startseite${p > 0 ? `, nach der Freigabe bekommen sie ${deMonths(p)} Hosting gratis` : ''}.`,
     terms: 'Der Shop muss auf Q-LIVE laufen. Wir zeigen Namen, Link und einen Satz, den Sie schreiben. Jede Anmeldung prüfen wir von Hand, und Sie können jederzeit aussteigen.',
     tag: (n) => `Gründer Nr. ${n}`,
     since: 'Gründer seit',
@@ -236,6 +249,9 @@ export const FOUNDER_COPY: Record<SiteLang, FounderCopy> = {
     full: (s) => `Все ${s} мест заняты`,
     seatsAria: (t, s) => `Занято ${t} из ${s} мест`,
     cta: 'Подать заявку',
+    stripTag: 'Программа основателей',
+    stripClose: 'Скрыть полосу',
+    strip: (s, p) => `Первые ${s} магазинов, построенных в Quante, мы покажем на главной${p > 0 ? `, а после одобрения они получат ${ruMonths(p)} бесплатного хостинга` : ''}.`,
     terms: 'Магазин должен работать на Q-LIVE. Мы покажем его название, ссылку и одно предложение, которое вы напишете. Каждую заявку проверяем вручную, выйти из программы можно в любой момент.',
     tag: (n) => `Основатель № ${n}`,
     since: 'Основатель с',
