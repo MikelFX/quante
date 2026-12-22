@@ -12,11 +12,8 @@ import { SAMPLE_SECONDS, sampleTexts } from '@/app/creator/sample-words'
 import { backdropFor, canvasOf } from '@/app/creator/samples'
 import type { AdminListing } from '@/lib/creator/library'
 
-const mono = 'var(--q-mono)'
-const COLOR: Record<string, string> = { pending: 'var(--q-warn)', approved: 'var(--q-ok)', rejected: 'var(--q-fg3)', removed: 'var(--q-fg4)', withdrawn: 'var(--q-fg4)' }
-const small: React.CSSProperties = { fontSize: 11, fontFamily: mono, color: 'var(--q-fg4)' }
-const text: React.CSSProperties = { fontSize: 12.5, color: 'var(--q-fg3)', margin: 0, overflowWrap: 'anywhere' }
-const btn: React.CSSProperties = { fontSize: 12, padding: '6px 12px', border: '1px solid rgb(var(--q-ink-rgb) / .12)', background: 'none', color: 'var(--q-fg2)', cursor: 'pointer' }
+const TONE: Record<string, string | undefined> = { pending: 'yellow', approved: 'green' }
+const LABEL: Record<string, string> = { pending: 'Waiting', approved: 'Public', rejected: 'Turned down', removed: 'Removed', withdrawn: 'Withdrawn' }
 const day = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 const price = (type: string, credits: number) => (type === 'free' ? 'free' : `${credits} credits ${type === 'one_time' ? 'one-time' : 'per use'}`)
 const texts = sampleTexts(designCopy('en'))
@@ -55,55 +52,55 @@ export function CreatorDesignsAdmin() {
   const urgent = items.filter((i) => i.waiting || i.reports.length)
   const shown = all ? items : urgent
   return (
-    <section style={{ marginBottom: '2.5rem' }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 10, gap: 12 }}>
-        <h1 style={{ fontSize: 17, fontWeight: 600, letterSpacing: '-.02em', margin: 0 }}>Content Creator · design library</h1>
-        <span style={small}>{data ? `${items.filter((i) => i.waiting).length} waiting · ${items.filter((i) => i.reports.length).length} reported · ${items.filter((i) => i.status === 'approved').length} public` : '…'}</span>
-      </div>
-      <p style={{ ...text, marginBottom: 12 }}>
+    <section id="designs" className="q-card q-pad am-part">
+      <header>
+        <h2 className="q-h2">Creator, design library</h2>
+        {data?.ready && <p>{items.filter((i) => i.waiting).length} waiting, {items.filter((i) => i.reports.length).length} reported, {items.filter((i) => i.status === 'approved').length} public</p>}
+      </header>
+      <p className="q-sub">
         Approve only the author&apos;s own graphics: no other brands, no known characters, no real people, no invented results. What you write in the note is shown to the author.
       </p>
-      {error && <p role="alert" style={{ ...text, color: 'var(--q-warn-text, var(--q-warn))', marginBottom: 10 }}>{error}</p>}
-      {data && !data.ready && <p style={text}>Not set up yet: run <code style={{ fontFamily: mono }}>supabase/migration-creator-designs.sql</code>. Until then nobody can offer a design.</p>}
-      {data?.ready && shown.length === 0 && <p style={{ ...text, color: 'var(--q-fg4)' }}>Nothing is waiting.</p>}
+      {error && <p role="alert" className="q-note" data-c="warn">{error}</p>}
+      {data && !data.ready && <p className="q-note">Run <code>supabase/migration-creator-designs.sql</code> first. Until then nobody can offer a design.</p>}
+      {data?.ready && shown.length === 0 && <p className="am-none">Nothing is waiting.</p>}
       {shown.length > 0 && (
-        <div style={{ border: '1px solid rgb(var(--q-ink-rgb) / .07)' }}>
+        <ul className="am-list">
           {shown.map((i) => {
             const s = i.waiting ?? i.current
             const off = busy === i.id
             return (
-              <div key={i.id} style={{ display: 'flex', flexWrap: 'wrap', gap: 14, padding: 14, borderBottom: '1px solid rgb(var(--q-ink-rgb) / .05)' }}>
-                {s && <div style={{ width: 150, flex: 'none' }}><KitPreview kit={s.kit} assets={i.assets} canvas={canvasOf('reel')} texts={texts} seconds={SAMPLE_SECONDS} bg={backdropFor(i.id, s.kit)} play label={s.name} /></div>}
-                <div style={{ flex: '1 1 300px', minWidth: 0, display: 'grid', gap: 8, alignContent: 'start' }}>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 10px' }}>
-                    <span style={{ width: 7, height: 7, background: i.waiting ? 'var(--q-warn)' : COLOR[i.status], flex: 'none' }} aria-hidden="true" />
-                    <b style={{ fontSize: 13.5 }}>{s?.name ?? i.name}</b>
-                    <span style={text}>by {i.author} · {i.waiting ? price(i.waiting.priceType, i.waiting.price) : price(i.priceType, i.price)}</span>
-                    <span style={{ ...small, marginLeft: 'auto' }}>{i.waiting ? (i.current ? 'change waiting' : 'waiting') : i.status} · {day(i.updatedAt)} · {i.gets} got · {i.uses} uses</span>
+              <li key={i.id} className="am-design">
+                {s && <KitPreview kit={s.kit} assets={i.assets} canvas={canvasOf('reel')} texts={texts} seconds={SAMPLE_SECONDS} bg={backdropFor(i.id, s.kit)} play label={s.name} />}
+                <div>
+                  <div className="am-head">
+                    <b>{s?.name ?? i.name}</b>
+                    <span className="q-tag" data-c={i.waiting ? 'yellow' : TONE[i.status]}>{i.waiting ? (i.current ? 'Change waiting' : 'Waiting') : LABEL[i.status]}</span>
+                    <small>by {i.author}, {i.waiting ? price(i.waiting.priceType, i.waiting.price) : price(i.priceType, i.price)}, {day(i.updatedAt)}, {i.gets} got it, used {i.uses}×</small>
                   </div>
-                  {s?.description && <p style={text}>{s.description}</p>}
-                  {s?.style && <p style={text}>Style: {s.style}</p>}
-                  {i.reports.map((r, k) => <p key={k} style={{ ...text, color: 'var(--q-warn-text, var(--q-warn))' }}>Reported {day(r.at)} ({r.reason}){r.note ? `: ${r.note}` : ''}</p>)}
-                  {i.note && <p style={text}>Last note: {i.note}</p>}
+                  {s?.description && <p>{s.description}</p>}
+                  {s?.style && <p>Style: {s.style}</p>}
+                  {i.reports.map((r, k) => <p key={k} data-err>Reported {day(r.at)} ({r.reason}){r.note ? `: ${r.note}` : ''}</p>)}
+                  {i.note && <p>Last note: {i.note}</p>}
                   {i.status !== 'removed' && (
                     <>
-                      <input aria-label="Note for the author" placeholder="Note for the author (reason)" maxLength={300} value={notes[i.id] ?? ''} disabled={off} onChange={(e) => setNotes((n) => ({ ...n, [i.id]: e.target.value }))}
-                        style={{ minWidth: 0, fontSize: 12, padding: '6px 9px', background: 'transparent', color: 'var(--q-fg)', border: '1px solid rgb(var(--q-ink-rgb) / .12)' }} />
-                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                        {i.waiting && <button type="button" style={{ ...btn, color: 'var(--q-ok)' }} disabled={off} onClick={() => decide(i, 'approve')}>Approve</button>}
-                        {i.waiting && <button type="button" style={btn} disabled={off} onClick={() => decide(i, 'reject')}>Reject</button>}
-                        {i.reports.length > 0 && <button type="button" style={btn} disabled={off} onClick={() => decide(i, 'dismiss')}>Close reports</button>}
-                        {i.current && <button type="button" style={btn} disabled={off} onClick={() => decide(i, 'remove')}>Remove from the library</button>}
+                      <div className="am-form">
+                        <input aria-label="Note for the author" placeholder="Note for the author (reason)" maxLength={300} value={notes[i.id] ?? ''} disabled={off} onChange={(e) => setNotes((n) => ({ ...n, [i.id]: e.target.value }))} className="q-in" />
+                      </div>
+                      <div className="am-acts">
+                        {i.waiting && <button type="button" className="q-btn q-btn-s" disabled={off} onClick={() => decide(i, 'approve')}>Approve</button>}
+                        {i.waiting && <button type="button" className="q-btn q-btn-gl q-btn-s" disabled={off} onClick={() => decide(i, 'reject')}>Turn down</button>}
+                        {i.reports.length > 0 && <button type="button" className="q-btn q-btn-gl q-btn-s" disabled={off} onClick={() => decide(i, 'dismiss')}>Close reports</button>}
+                        {i.current && <button type="button" className="q-btn q-btn-gl q-btn-s" disabled={off} onClick={() => decide(i, 'remove')}>Remove from the library</button>}
                       </div>
                     </>
                   )}
                 </div>
-              </div>
+              </li>
             )
           })}
-        </div>
+        </ul>
       )}
-      {items.length > urgent.length && <button type="button" style={{ ...btn, marginTop: 10 }} onClick={() => setAll(!all)}>{all ? 'Only what needs me' : `Show all ${items.length}`}</button>}
+      {items.length > urgent.length && <div className="am-acts"><button type="button" className="q-btn q-btn-gl q-btn-s" onClick={() => setAll(!all)}>{all ? 'Only what needs me' : `Show all ${items.length}`}</button></div>}
     </section>
   )
 }

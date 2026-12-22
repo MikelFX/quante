@@ -89,7 +89,7 @@ export function BrandPanel({ e, t, kit, assets, items, change, meta, setMeta, si
           <button type="button" className="cm-pill plain sm" onClick={() => onDrawFont(null)}><Icon id="type" />{e.drawFont}</button>
           {upload('font', e.uploadFont, FONT_TYPES, (id) => change((k) => ({ ...k, fonts: [id, k.fonts[1]] })))}
         </div>
-        <p className="ce-note">{e.fontHint} {signedIn && e.rights}</p>
+        <p className="ce-note">{e.fontHint}. {signedIn && e.rights}</p>
       </section>
 
       <section>

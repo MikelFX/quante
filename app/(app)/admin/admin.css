@@ -44,3 +44,8 @@
 .am-nums > div[data-c="peach"] { background: var(--q-peach); }
 .am-nums dt { font-size: 14.5px; color: var(--q-fg2); }
 .am-nums dd { margin: 3px 0 0; font: 480 28px/1 var(--q-disp); }
+.am-list > li.am-design { flex-wrap: nowrap; align-items: flex-start; justify-content: flex-start; }
+.am-list > li.am-design > .cr-kit { flex: none; width: 150px; }
+.am-list > li.am-design > div:last-child { flex: 1 1 0; min-width: 0; display: grid; gap: 8px; }
+.am-design :is(.am-form, .am-acts) { margin-top: 4px; }
+@media (max-width: 620px) { .am-list > li.am-design { flex-wrap: wrap; } .am-list > li.am-design > div:last-child { flex-basis: 100%; } }

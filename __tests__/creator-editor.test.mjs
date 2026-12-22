@@ -159,7 +159,7 @@ test('one’s own element in another design: tied to the brand where it is the s
   const look = D.cleanLook(JSON.parse(JSON.stringify(D.lookOf(k, ['a', 't']))), ASSETS)
   assert.equal(look.layers.length, 2)
   assert.equal(D.lookLayers(look, k)[0].fill.a, '@1')
-  const other = kitOf([], { colors: ['#1d1b18', '#2f5bff'], fonts: ['lora', 'caveat'] })
+  const other = kitOf([], { colors: ['#1d1b18', '#2f5bff'], fonts: ['oswald', 'caveat'] })
   const [a, t] = D.lookLayers(look, other)
   assert.deepEqual([a.fill.a, t.font], ['#ff5e24', 'inter'])
   assert.equal(D.cleanLook({ layers: [{ kind: 'script' }] }, {}), null)
