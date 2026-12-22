@@ -5,7 +5,7 @@ import '@ad/ui/styles/cream.css'
 import './home.css'
 import './tools.css'
 
-// The AssetraDigital homepage, pricing and tool pages (owner 2026-12-22, CLAUDE.md §13zzc, §13zzd): cream paper, a serif
+// The AssetraDigital homepage, pricing and tool pages (owner 2026-12-22, CLAUDE.md §13zzc, §13zze): cream paper, a serif
 // headline, glass objects with a magenta edge, one pink ribbon and a hand-drawn shopping bag. English
 // for everybody. The base (tokens, bar, pill, footer) is packages/ui/styles/cream.css, shared with every other page.
 

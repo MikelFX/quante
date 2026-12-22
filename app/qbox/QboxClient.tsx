@@ -3,7 +3,7 @@
 // /qbox: the Sandbox, computers for AI agents. Public: what it is, how an agent connects (MCP / REST /
 // x402 self-signup), the price (QboxDocs.tsx). Signed in: invite-only beta (QBOX_ACCESS unset:
 // request access → keys) or the open paid plan (QBOX_ACCESS=open: balance, credit top-up, keys).
-// Cream look (CLAUDE.md §13zzd), styles in qbox.css.
+// Cream look (CLAUDE.md §13zze), styles in qbox.css.
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import Image from 'next/image'

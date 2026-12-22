@@ -1,4 +1,4 @@
-/* /start in the cream look (owner 2026-12-22, CLAUDE.md §13zzd): one question a screen, three big cards
+/* /start in the cream look (owner 2026-12-22, CLAUDE.md §13zze): one question a screen, three big cards
    with a picture on coloured paper, then one short input. Root `.ad.hr` › `.hq.qo`; the title, buttons
    and tokens are packages/ui/styles/paper-app.css. Everything stays under .qo. */
 .qo { min-height: calc(100dvh - var(--banner-h, 0px)); display: flex; flex-direction: column; }

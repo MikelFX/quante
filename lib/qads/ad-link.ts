@@ -27,10 +27,10 @@ export interface AdNetworkInfo {
 }
 
 export const AD_NETWORKS: Readonly<Record<AdNetwork, AdNetworkInfo>> = {
-  meta: { label: 'Facebook & Instagram', short: 'Facebook & IG', source: 'facebook', medium: 'paid_social', where: 'Meta Ads Manager → your ad → Website URL' },
-  tiktok: { label: 'TikTok', short: 'TikTok', source: 'tiktok', medium: 'paid_social', where: 'TikTok Ads Manager → your ad → Destination URL' },
-  google: { label: 'Google Ads', short: 'Google', source: 'google', medium: 'cpc', where: 'Google Ads → your ad → Final URL' },
-  sklik: { label: 'Sklik', short: 'Sklik', source: 'seznam', medium: 'cpc', where: 'Sklik → your ad → Final URL' },
+  meta: { label: 'Facebook & Instagram', short: 'Facebook & IG', source: 'facebook', medium: 'paid_social', where: 'Meta Ads Manager, your ad, Website URL' },
+  tiktok: { label: 'TikTok', short: 'TikTok', source: 'tiktok', medium: 'paid_social', where: 'TikTok Ads Manager, your ad, Destination URL' },
+  google: { label: 'Google Ads', short: 'Google', source: 'google', medium: 'cpc', where: 'Google Ads, your ad, Final URL' },
+  sklik: { label: 'Sklik', short: 'Sklik', source: 'seznam', medium: 'cpc', where: 'Sklik, your ad, Final URL' },
   other: { label: 'Other', short: 'Other', source: 'other', medium: 'paid', where: 'wherever the ad sends people' },
 }
 

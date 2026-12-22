@@ -95,7 +95,7 @@ export function DesignsClient({ lang, startNew, shared }: { lang: 'cs' | 'en'; s
             <Swatches colors={d.colors} />
             <h3>{d.name}</h3>
             <p className="cr-muted">{d.description || d.style.slice(0, 140)}</p>
-            <p className="cr-meta">{t.tones[d.tone as keyof typeof t.tones]} · {t.cats[d.category as keyof typeof t.cats]} · v{d.version} · {d.uses} {t.dUses}</p>
+            <p className="cr-meta">{t.tones[d.tone as keyof typeof t.tones]}, {t.cats[d.category as keyof typeof t.cats].toLowerCase()}, {d.uses} {t.dUses}</p>
             <div className="cr-actions">
               <a className="cm-pill sm" href={`/creator?design=${d.id}`}>{t.dUse}</a>
               <button type="button" className="cm-pill plain sm" onClick={() => setDraft({ ...d })}>{t.dEdit}</button>
@@ -117,7 +117,7 @@ export function DesignsClient({ lang, startNew, shared }: { lang: 'cs' | 'en'; s
             <Swatches colors={d.colors} />
             <h3>{d.name}</h3>
             <p className="cr-muted">{d.description}</p>
-            <p className="cr-meta">{t.dPreset} · {t.tones[d.tone as keyof typeof t.tones]}</p>
+            <p className="cr-meta">{t.dPreset}, {t.tones[d.tone as keyof typeof t.tones]}</p>
             <div className="cr-actions">
               <a className="cm-pill sm" href={`/creator?design=${d.id}`}>{t.dUse}</a>
               <button type="button" className="cr-link" onClick={() => act(d, 'duplicate')}>{t.dDuplicate}</button>
@@ -125,7 +125,7 @@ export function DesignsClient({ lang, startNew, shared }: { lang: 'cs' | 'en'; s
           </li>
         ))}
       </ul>
-      <p className="cr-muted">{t.dMarket}</p>
+      <p className="cr-muted cr-after">{t.dMarket}</p>
       {msg && <p className="cr-error" role="alert">{msg}</p>}
     </div>
   )

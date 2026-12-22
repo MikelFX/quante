@@ -242,7 +242,7 @@ export function QadsCommunityWall({ locale = 'en' }: { locale?: 'cs' | 'en' } = 
           <h2 id="qz-wall-h">{cs ? 'Vytvořeno tady' : 'Made here'}</h2>
           <p className="qz-wall-sub">{cs
             ? `Reklamy, které lidé udělali z jediné fotky produktu${shared.length ? `, sdílených zatím ${shared.length}` : ''}.`
-            : `Ads people made from a single product photo${shared.length ? ` — ${shared.length} shared so far` : ''}.`}</p>
+            : `Ads people made from a single product photo${shared.length ? `, ${shared.length} shared so far` : ''}.`}</p>
         </header>
         <div ref={maskRef} className="qz-wall-mask">
           <div ref={viewRef} className="qz-wall-view">

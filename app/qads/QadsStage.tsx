@@ -300,7 +300,7 @@ function Transport({ video: v, duration, preview, hasSound }: {
         <div className="qy-tl-row">
           <span ref={timeRef} className="qy-time">0:00 / {fmt(d)}</span>
           {speech && <button type="button" className="qy-jump voice" onClick={() => seekTo(Math.max(0, speech.start - 0.15), true)}>Captions</button>}
-          {card && <button type="button" className="qy-jump card" onClick={() => seekTo(card.start + 0.7, false)}>End card</button>}
+          {card && <button type="button" className="qy-jump qy-jump-end" onClick={() => seekTo(card.start + 0.7, false)}>End card</button>}
         </div>
       </div>
       {hasSound && (

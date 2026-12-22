@@ -56,14 +56,14 @@ export const CHARACTER_TRAITS: TraitGroup[] = [
     ],
   },
   {
-    key: 'hair_colour', en: 'Hair colour', cs: 'Barva vlasů',
+    key: 'hair_colour', en: 'Hair color', cs: 'Barva vlasů',
     options: [
       { id: 'hc_blonde', en: 'Blonde', cs: 'Blond' },
       { id: 'hc_chestnut', en: 'Chestnut', cs: 'Kaštanová' },
       { id: 'hc_darkbrown', en: 'Dark brown', cs: 'Tmavě hnědá' },
       { id: 'hc_black', en: 'Black', cs: 'Černá' },
       { id: 'hc_ginger', en: 'Ginger', cs: 'Zrzavá' },
-      { id: 'hc_grey', en: 'Grey', cs: 'Šedivá' },
+      { id: 'hc_grey', en: 'Gray', cs: 'Šedivá' },
     ],
   },
 ]

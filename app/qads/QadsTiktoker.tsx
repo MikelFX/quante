@@ -333,7 +333,7 @@ export function QadsTiktoker({
                 <label className="vh" htmlFor="qc-name">Product name</label>
                 <input id="qc-name" className="qk-input" maxLength={120} value={productName} onChange={e => setProductName(e.target.value)} placeholder="Product name" />
                 <label className="vh" htmlFor="qc-desc">What should the character mention? (optional)</label>
-                <textarea id="qc-desc" className="qk-input qk-area" rows={2} maxLength={2000} value={productDescription} onChange={e => setProductDescription(e.target.value)} placeholder="What should they mention? e.g. lasts a week on one charge (optional)" />
+                <textarea id="qc-desc" className="qk-input qk-area" rows={2} maxLength={2000} value={productDescription} onChange={e => setProductDescription(e.target.value)} placeholder="What should they mention? (optional)" />
               </div>
             </div>
           </div>
@@ -359,7 +359,7 @@ export function QadsTiktoker({
       <div className="qk-foot">
         <div className="qk-foot-t">
           {launch && (
-            <p className="qc-offer"><Sparkles aria-hidden="true" />Launch offer · {daysLeft} {daysLeft === 1 ? 'day' : 'days'} left at our cost — we earn nothing on it.</p>
+            <p className="qc-offer"><Sparkles aria-hidden="true" />Launch offer: {daysLeft} {daysLeft === 1 ? 'day' : 'days'} left at our cost. We earn nothing on it.</p>
           )}
           {signedIn && missing.length > 0 && !submitting && <p className="qc-need">Still needed: {missing.join(', ')}</p>}
           <p className="qk-fine">The character is AI-generated. Label the video as AI content when you post it (TikTok and Meta require it).</p>
@@ -406,17 +406,17 @@ function CharacterStage({ mode, character, traits, note, photo, productName, men
   const group = (key: string) => CHARACTER_TRAITS.find(g => g.key === key)
   const label = (key: string) => group(key)?.options.find(o => o.id === traits[key as keyof CharacterTraits])?.en ?? ''
   const who = [label('gender'), label('age').toLowerCase()].filter(Boolean).join(', ')
-  const looks = [label('aesthetic'), label('hair') && `${label('hair').toLowerCase()} hair`].filter(Boolean).join(' · ')
+  const looks = [label('aesthetic'), label('hair') && `${label('hair').toLowerCase()} hair`].filter(Boolean).join(', ')
   const hair = traits.hair_colour ? HAIR_SWATCH[traits.hair_colour] : null
   const say = mention.trim()
 
   const caption = mode === 'example'
-    ? 'Example · a character holds your product and talks about it'
+    ? 'Example: a character holds your product and talks about it'
     : mode === 'building'
-      ? 'Your new character · drawn by AI in about a minute'
+      ? 'Your new character, drawn by AI in about a minute'
       : mode === 'drawing'
         ? 'Drawing your character…'
-        : `${seconds} s · 9:16 · ${variants > 1 ? '2 videos' : '1 video'} · ${LANG_NAME[language]}`
+        : `${seconds} s, 9:16, ${variants > 1 ? '2 videos' : '1 video'}, ${LANG_NAME[language]}`
 
   return (
     <div className="qc-stage" data-mode={mode}>

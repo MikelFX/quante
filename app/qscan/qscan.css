@@ -1,4 +1,4 @@
-/* Import a store (/qscan) in the cream look (owner 2026-12-22, CLAUDE.md §13zzd): one address, what we
+/* Import a store (/qscan) in the cream look (owner 2026-12-22, CLAUDE.md §13zze): one address, what we
    found, how to keep the new store. The opening and the address box are app/qads/qads.css, buttons, cards and
    stickers paper-app.css. Everything stays under .qs. Tokens only. */
 .qz.qs .qz-main { padding: 0 18px clamp(60px, 9vw, 130px); }

@@ -1,4 +1,4 @@
-// The frame of a legal text (Terms, Privacy, Cookies, Refunds) in the cream look (CLAUDE.md §13zzd):
+// The frame of a legal text (Terms, Privacy, Cookies, Refunds) in the cream look (CLAUDE.md §13zze):
 // a serif title, when it applies, a list of its parts to jump to, and the text itself in one column.
 // Styles: ./doc.css. The words belong to the pages; here is only the layout.
 import { Children, Fragment, isValidElement, type ReactElement, type ReactNode } from 'react'

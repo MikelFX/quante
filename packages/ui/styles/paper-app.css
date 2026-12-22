@@ -1,5 +1,5 @@
 /* The pieces shared by the tools, the app and the sign-in pages in the cream look (owner 2026-12-22,
-   CLAUDE.md §13zzd): the page title, the two buttons, fields, chips. The page root is `.ad.hr`
+   CLAUDE.md §13zze): the page title, the two buttons, fields, chips. The page root is `.ad.hr`
    (paper.css: paper, type, cards), inside it an element with `.hq`; loaded after paper.css. Values come
    from app-tokens.css (--q-*) and paper.css (--pp-*), no colour literals here.
    Tested in __tests__/paper-app.test.mjs. */
@@ -56,6 +56,8 @@
 /* fields: white, an ink edge; 16 px on phones (a smaller one zooms the page in on focus) */
 .ad.hr .hq :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea) { border-radius: 14px; }
 .ad.hr .hq :is(input, select, textarea)::placeholder { color: var(--q-fg4); opacity: 1; }
+/* A field you type into gets a yellow rim; the pink one stays for buttons and links reached by keyboard. */
+.ad.hr .hq :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):focus-visible { outline: 3px solid var(--q-yellow); outline-offset: 0; }
 .ad.hr .hq :is(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: var(--q-fg); }
 @media (pointer: coarse) { .ad.hr .hq :is(input, select, textarea) { font-size: max(16px, 1em); } }
 

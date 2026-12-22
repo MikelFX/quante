@@ -453,7 +453,7 @@ export function QadsGeneratorClient({ locale = 'en', navLang = locale }: { local
       if (!res.ok) { setUploadError(String(data.error ?? 'Upload failed')); return }
       setForm(prev => ({ ...prev, photos: [...prev.photos, data as UploadedPhoto].slice(0, 4) }))
     } catch {
-      setUploadError('Upload failed — check your connection.')
+      setUploadError('Upload failed. Check your connection.')
     } finally {
       setUploading(false)
     }
@@ -580,11 +580,11 @@ export function QadsGeneratorClient({ locale = 'en', navLang = locale }: { local
   }
 
   const formatLabel = form.formats.length > 1 ? `${form.formats[0]} +${form.formats.length - 1}` : form.formats[0]
-  const optionsSummary = `${formatLabel} · ${styleLabel(form.style)}${wantsVideo ? (form.videoQuality === 'preview' ? ' · Preview' : ' · 1080p') : ''}${voiceOn ? (form.captions ? ' · Voice + captions' : ' · Voice') : ''}`
+  const optionsSummary = `${formatLabel}, ${styleLabel(form.style)}${wantsVideo ? (form.videoQuality === 'preview' ? ', Preview' : ', 1080p') : ''}${voiceOn ? (form.captions ? ', Voice + captions' : ', Voice') : ''}`
 
   // ─── Render ──
   return (
-    // The cream look (owner 2026-12-22, CLAUDE.md §13zzd): .ad.hr is the paper (packages/ui/styles/paper.css),
+    // The cream look (owner 2026-12-22, CLAUDE.md §13zze): .ad.hr is the paper (packages/ui/styles/paper.css),
     // .hq the shared tool pieces (paper-app.css), .qz this tool (qads.css + qads-panels.css).
     <div className="ad hr" id="top" lang={locale}>
     <div className="hq qz qz-page">
@@ -596,7 +596,7 @@ export function QadsGeneratorClient({ locale = 'en', navLang = locale }: { local
         <div className="qh" data-mode={mode}>
         <QadsHeroPhoto locale={locale} />
         <header className="qz-hero">
-          {/* Owner 2026-12-16: „čistý a hezký vzhled a ne tolik textu a sekcí na sebe“ — the tool's name, the
+          {/* Owner 2026-12-16: „čistý a hezký vzhled a ne tolik textu a sekcí na sebe“. The tool's name, the
               headline and one sentence. The models are named once, in the strip under the composer. */}
           <p className="lbl">Ads</p>
           {locale === 'cs'
@@ -795,10 +795,10 @@ export function QadsGeneratorClient({ locale = 'en', navLang = locale }: { local
                 <div className="qk-two">
                   <Field label="Video quality">
                     <div className="qk-tiles q2" role="radiogroup" aria-label="Video quality">
-                      <button type="button" role="radio" className="qk-tile row" aria-checked={form.videoQuality === 'preview'} onClick={() => setForm(prev => ({ ...prev, videoQuality: 'preview' }))}>
-                        <b>Preview 720p</b><small>Cheap draft first — make the 1080p final of the one you like</small>
+                      <button type="button" role="radio" className="qk-tile q2t" aria-checked={form.videoQuality === 'preview'} onClick={() => setForm(prev => ({ ...prev, videoQuality: 'preview' }))}>
+                        <b>Preview 720p</b><small>A cheap draft first, then the final of the one you like</small>
                       </button>
-                      <button type="button" role="radio" className="qk-tile row" aria-checked={form.videoQuality === 'final'} onClick={() => setForm(prev => ({ ...prev, videoQuality: 'final' }))}>
+                      <button type="button" role="radio" className="qk-tile q2t" aria-checked={form.videoQuality === 'final'} onClick={() => setForm(prev => ({ ...prev, videoQuality: 'final' }))}>
                         <b>Final 1080p</b><small>Straight to the sharp version</small>
                       </button>
                     </div>
@@ -837,14 +837,14 @@ export function QadsGeneratorClient({ locale = 'en', navLang = locale }: { local
         <p className="qz-under">
           {agency
             ? (cs
-              ? `V ceně Agency · ${AGENCY_FAIR_USE.qadsVideoSecondsPerDay} s videa a ${AGENCY_FAIR_USE.qadsPhotosPerDay} fotek denně`
-              : `Included in Agency · ${AGENCY_FAIR_USE.qadsVideoSecondsPerDay} s of video, ${AGENCY_FAIR_USE.qadsPhotosPerDay} photos a day`)
+              ? `V ceně Agency: ${AGENCY_FAIR_USE.qadsVideoSecondsPerDay} s videa a ${AGENCY_FAIR_USE.qadsPhotosPerDay} fotek denně`
+              : `Included in Agency: ${AGENCY_FAIR_USE.qadsVideoSecondsPerDay} s of video, ${AGENCY_FAIR_USE.qadsPhotosPerDay} photos a day`)
             : isLoaded && !isSignedIn && starterCovers
               ? (cs ? `${CREDIT_COSTS.welcome_grant} kreditů zdarma na začátek` : `${CREDIT_COSTS.welcome_grant} credits free to start`)
               : isSignedIn && balance !== null
                 ? (cs
-                  ? <>Zůstatek {balance} kr. · <Link href="/billing">Dobít</Link></>
-                  : <>Balance {balance} cr · <Link href="/billing">Top up</Link></>)
+                  ? <>Zůstatek {balance} kr. <Link href="/billing">Dobít</Link></>
+                  : <>Balance {balance} cr <Link href="/billing">Top up</Link></>)
                 : null}
         </p>
         {(uploadError || submitError) && <p className="qz-err" role="alert">{uploadError ?? submitError}</p>}

@@ -1,4 +1,4 @@
-/* The shared cream base (owner 2026-12-22, CLAUDE.md §13zzc, §13zzd): tokens, the bar, the pill, a sheet of paper, the
+/* The shared cream base (owner 2026-12-22, CLAUDE.md §13zzc, §13zze): tokens, the bar, the pill, a sheet of paper, the
    footer and the inquiry window. Used by the English pages in app/(home) and, for the bar and the footer, by every
    other page (packages/ui/styles/paper.css is the look of what lies between them). Everything sits under .cm: global CSS
    is never unloaded on client navigation (tested). */

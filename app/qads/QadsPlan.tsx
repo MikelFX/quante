@@ -266,7 +266,7 @@ export function QadsPlan({
                     <button type="button" onClick={() => removeTerm(t)} aria-label={`Remove ${t}`}><X aria-hidden="true" /></button>
                   </span>
                 ))}
-                <label className="vh" htmlFor="qp-comp">Competitor brands or keywords — press Enter or a comma after each</label>
+                <label className="vh" htmlFor="qp-comp">Competitor brands or keywords, press Enter or a comma after each</label>
                 <input
                   id="qp-comp"
                   maxLength={320}
@@ -284,7 +284,7 @@ export function QadsPlan({
               <p className="qn-note">
                 {researchReady
                   ? 'We read their active ads in Meta’s public Ad Library and learn the hooks and formats that keep running. Ideas are adapted, ads are never copied.'
-                  : 'Competitor research isn’t connected yet — the plan is built from your store alone.'}
+                  : 'Competitor research isn’t connected yet, so the plan is built from your store alone.'}
               </p>
             </div>
 
@@ -324,7 +324,7 @@ export function QadsPlan({
             <p className="qn-sum" aria-live="polite">
               {submitting
                 ? <><span className="qv-pulse" aria-hidden="true" />{WORKING[phase]}</>
-                : store ? `${store.projectName} · ${adCount} ads · ${days} days` : signedIn ? 'Pick a store' : `${adCount} ads · ${days} days`}
+                : store ? `${store.projectName}, ${adCount} ads, ${days} days` : signedIn ? 'Pick a store' : `${adCount} ads, ${days} days`}
             </p>
             <p className="qk-fine">The plan only suggests. Each ad opens in the Ad or Character composer, where you see the price before anything is made.</p>
           </div>
@@ -343,7 +343,7 @@ export function QadsPlan({
           <span>Earlier plans</span>
           {finished.map((p) => (
             <button key={p.id} type="button" role="radio" aria-checked={p.id === activeId} onClick={() => setActiveId(p.id)}>
-              {new Date(p.createdAt).toLocaleDateString()} · {p.plan!.ads.length} ads
+              {new Date(p.createdAt).toLocaleDateString()}, {p.plan!.ads.length} ads
             </button>
           ))}
         </div>
@@ -409,7 +409,7 @@ function PlanPreview({ store, terms, country, adCount, days, channels, language,
         <div className="qn-sketch" aria-hidden="true">
           {Array.from({ length: adCount }, (_, i) => <i key={i} style={{ aspectRatio: ratio(SKETCH_FORMATS[i % SKETCH_FORMATS.length]) }} />)}
         </div>
-        <p className="qn-pv-t">Video, photo and creator ads — each one opens ready in the composer.{goal ? <> Focus: <b>{goal}</b>.</> : null}</p>
+        <p className="qn-pv-t">Video, photo and creator ads. Each one opens ready in the composer.{goal ? <> Focus: <b>{goal}</b>.</> : null}</p>
       </div>
 
       <div className="qn-pv">
@@ -460,13 +460,13 @@ function PlanView({
   return (
     <section id="qp-out" className="qn-out" aria-label="Your plan">
       <header className="qn-head">
-        <p className="qn-kicker">Plan · {storeName || 'your store'} · {new Date(rec.createdAt).toLocaleDateString()}</p>
+        <p className="qn-kicker">Plan for {storeName || 'your store'}, {new Date(rec.createdAt).toLocaleDateString()}</p>
         <p className="qn-summary">{plan.summary}</p>
         <ul className="qn-kpis" aria-label="In this plan">
           <li><b>{plan.ads.length}</b><span>ads</span></li>
           <li><b>{plan.personas.length}</b><span>{plan.personas.length === 1 ? 'customer' : 'customers'}</span></li>
           <li><b>{plan.calendar.length}</b><span>posts in {lastDay} days</span></li>
-          <li><b>{channels.length}</b><span>{channels.map((c) => CHANNEL_LABEL[c]).join(' · ')}</span></li>
+          <li><b>{channels.length}</b><span>{channels.map((c) => CHANNEL_LABEL[c]).join(', ')}</span></li>
         </ul>
         {plan.voice.length > 0 && (
           <ul className="qn-tags" aria-label="Tone of voice">
@@ -520,7 +520,7 @@ function PlanView({
                     <p className="qn-src">
                       {i.adIds.map((id) => adById.get(id)).filter(Boolean).map((a) => (
                         <a key={a!.id} href={a!.libraryUrl} target="_blank" rel="noopener noreferrer">
-                          {a!.pageName} · running {a!.daysRunning} days <ExternalLink aria-hidden="true" />
+                          {a!.pageName}, running {a!.daysRunning} days <ExternalLink aria-hidden="true" />
                         </a>
                       ))}
                     </p>
@@ -625,7 +625,7 @@ function PlanView({
                     <li key={k} className="qn-post">
                       <span className="qn-ch" data-ch={p.channel}><i aria-hidden="true" />{CHANNEL_LABEL[p.channel]}</span>
                       <span className="qn-post-t">
-                        {p.adIndex !== null ? <b>Ad {p.adIndex + 1} · </b> : null}{p.idea}
+                        {p.adIndex !== null ? <b>Ad {p.adIndex + 1}: </b> : null}{p.idea}
                         {p.caption && <small>{p.caption}{p.hashtags.length ? ` ${p.hashtags.map((h) => `#${h}`).join(' ')}` : ''}</small>}
                       </span>
                     </li>
@@ -634,7 +634,7 @@ function PlanView({
               </li>
             ))}
           </ol>
-          <p className="qn-note">Post from your own accounts. AI creators are AI — label those videos as AI-generated content (TikTok and Meta require it).</p>
+          <p className="qn-note">Post from your own accounts. Label videos with AI creators as AI-generated content (TikTok and Meta require it).</p>
         </div>
       )}
     </section>

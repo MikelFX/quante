@@ -264,7 +264,7 @@ export function CreatorStudio({ lang, signedIn, initialJob, initialDesign, initi
                   <li key={h.rootId}>
                     <button type="button" onClick={() => setJobId(h.id)}>
                       {h.thumb ? <img src={h.thumb} alt="" /> : <span className="cr-thumb" aria-hidden />}
-                      <span><b>{t.formats[h.format][0]}</b> · {t.status[h.status as keyof typeof t.status] ?? h.status}{h.versions > 1 ? ` · ${h.versions}×` : ''}<small>{h.intent}</small></span>
+                      <span><b>{t.formats[h.format][0]}</b>, {(t.status[h.status as keyof typeof t.status] ?? h.status).toLowerCase()}{h.versions > 1 ? ` (${h.versions}×)` : ''}<small>{h.intent}</small></span>
                     </button>
                   </li>
                 ))}
@@ -340,7 +340,7 @@ function JobPanel({ id, lang, onOpen }: { id: string; lang: Lang; onOpen: (id: s
   return (
     <section className="cr-card cr-job" aria-live="polite">
       <header className="cr-job-h">
-        <h2>{t.formats[job.format][0]} <small>{t.version} {job.version}{job.quality === 'draft' ? ' · 480p' : job.quality === 'final' ? ' · 1080p' : ''}</small></h2>
+        <h2>{t.formats[job.format][0]} <small>{t.version} {job.version}{job.quality === 'draft' ? ', 480p' : job.quality === 'final' ? ', 1080p' : ''}</small></h2>
         {job.designName && <span className="cr-tag">{job.designName}</span>}
       </header>
 
@@ -386,7 +386,7 @@ function JobPanel({ id, lang, onOpen }: { id: string; lang: Lang; onOpen: (id: s
             <div className="cr-inline">
               <input id="cr-wish" className="cr-field" value={wish} maxLength={500} onChange={(e) => setWish(e.target.value)} placeholder={t.iteratePh} />
               <button type="button" className="cm-pill sm" disabled={wish.trim().length < 2} onClick={() => next(`/api/creator/jobs/${job.id}/iterate`, { instruction: wish })}>
-                {t.iterateGo}{prices.iterate != null ? ` · ${prices.iterate} ${t.credits}` : ''}
+                {t.iterateGo}{prices.iterate != null ? ` (${prices.iterate} ${t.credits})` : ''}
               </button>
             </div>
           </div>
@@ -394,7 +394,7 @@ function JobPanel({ id, lang, onOpen }: { id: string; lang: Lang; onOpen: (id: s
           {job.finalUntil && (
             <div className="cr-block cr-final">
               <p>{t.finalNote} <small>{t.finalUntil} {new Date(job.finalUntil).toLocaleDateString(lang === 'cs' ? 'cs-CZ' : 'en-GB')}</small></p>
-              <button type="button" className="cm-pill sm" onClick={() => next(`/api/creator/jobs/${job.id}/final`, {})}>{t.final}{prices.final != null ? ` · ${prices.final} ${t.credits}` : ''}</button>
+              <button type="button" className="cm-pill sm" onClick={() => next(`/api/creator/jobs/${job.id}/final`, {})}>{t.final}{prices.final != null ? ` (${prices.final} ${t.credits})` : ''}</button>
             </div>
           )}
         </>
@@ -412,7 +412,7 @@ function JobPanel({ id, lang, onOpen }: { id: string; lang: Lang; onOpen: (id: s
             <>
               <textarea className="cr-field" rows={14} maxLength={6000} value={prompt} onChange={(e) => setPrompt(e.target.value)} aria-label={t.prompt} />
               <div className="cr-inline">
-                <button type="button" className="cm-pill sm" onClick={() => next(`/api/creator/jobs/${job.id}/iterate`, { prompt })}>{t.rerender}{prices.rerender != null ? ` · ${prices.rerender} ${t.credits}` : ''}</button>
+                <button type="button" className="cm-pill sm" onClick={() => next(`/api/creator/jobs/${job.id}/iterate`, { prompt })}>{t.rerender}{prices.rerender != null ? ` (${prices.rerender} ${t.credits})` : ''}</button>
                 <button type="button" className="cr-link" onClick={() => setPrompt(null)}>{t.dCancel}</button>
               </div>
             </>
@@ -427,7 +427,7 @@ function JobPanel({ id, lang, onOpen }: { id: string; lang: Lang; onOpen: (id: s
             {versions.map((v) => (
               <li key={v.id}>
                 <button type="button" aria-current={v.id === job.id ? 'true' : undefined} onClick={() => onOpen(v.id)}>
-                  {t.version} {v.version}{v.step === 'final' ? ' · 1080p' : ''} · {t.status[v.status as keyof typeof t.status] ?? v.status}
+                  {t.version} {v.version}{v.step === 'final' ? ', 1080p' : ''}, {(t.status[v.status as keyof typeof t.status] ?? v.status).toLowerCase()}
                   {v.instruction ? <small>„{v.instruction}“</small> : null}
                 </button>
               </li>
