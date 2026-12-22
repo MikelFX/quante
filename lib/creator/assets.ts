@@ -9,7 +9,7 @@
 // orders nobody is watching.
 import 'server-only'
 import { randomUUID } from 'crypto'
-import { readFile, stat, writeFile } from 'fs/promises'
+import { readFile, writeFile } from 'fs/promises'
 import { join } from 'path'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { debitCredits, refundDebit } from '@/lib/credits'
@@ -51,17 +51,27 @@ async function saveStill(bin: string, dir: string, userId: string, id: string, s
 export type AssetError = 'missing' | 'type' | 'size' | 'read' | 'font' | 'still' | 'empty' | 'save'
 type Made = { ok: true; asset: AssetRow; missing?: string } | { ok: false; code: AssetError }
 
+interface NewAsset { userId: string; slot: AssetSlot; name: string; cutOut: boolean; typed?: TypePlan }
+
 /** Turns a checked upload into a ready asset. The raw file is always deleted. */
-export async function createFromUpload(p: { userId: string; path: string; slot: AssetSlot; name: string; cutOut: boolean; typed?: TypePlan }): Promise<Made> {
+export async function createFromUpload(p: NewAsset & { path: string }): Promise<Made> {
+  const { data } = await store().download(p.path)
+  const made: Made = !data ? { ok: false, code: 'missing' } : data.size > uploadKind(p.slot).maxBytes ? { ok: false, code: 'size' } : await createFromBytes({ ...p, buf: Buffer.from(await data.arrayBuffer()) })
+  await store().remove([p.path])
+  return made
+}
+
+/** Turns a file into a ready asset: checked by what it is, not by its name. */
+export async function createFromBytes(p: NewAsset & { buf: Buffer }): Promise<Made> {
   const id = randomUUID()
+  const { buf } = p
   const made = await withTemp(async (dir, bin): Promise<{ row: Partial<AssetRow>; missing?: string } | AssetError> => {
     const kind = uploadKind(p.slot)
-    const raw = await download(KIT_BUCKET, p.path, dir, `raw.${p.path.split('.').pop()}`)
-    if (!raw) return 'missing'
-    if ((await stat(raw)).size > kind.maxBytes) return 'size'
-    const buf = await readFile(raw)
+    if (buf.length > kind.maxBytes) return 'size'
     const ext = sniffKit(new Uint8Array(buf.subarray(0, 64)))
     if (!ext || !(kind.exts as readonly string[]).includes(ext)) return 'type'
+    const raw = join(dir, `raw.${ext}`)
+    await writeFile(raw, buf)
 
     if (p.slot === 'font') {
       const f = parseFont(new Uint8Array(buf))
@@ -89,7 +99,6 @@ export async function createFromUpload(p: { userId: string; path: string; slot: 
     const files = await saveStill(bin, dir, p.userId, id, p.slot, px)
     return files ? { row: { ...files, mime: 'image/png', w: px.w, h: px.h, ink: inkFor(px) } } : 'save'
   })
-  await store().remove([p.path])
   if (!made) return { ok: false, code: 'read' }
   if (typeof made === 'string') return { ok: false, code: made }
   const { data, error } = await table().insert({ id, user_id: p.userId, slot: p.slot, status: 'ready', ...made.row, name: (made.row.name || p.name).slice(0, 80) }).select('*').single()
