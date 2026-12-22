@@ -1,14 +1,11 @@
-// „Bezplatný audit + ukázka“ — formerly a slide-in offer on assetradigital.agency and the Quante pages on
-// quantecode.com (owner, 2026-12-01: „zašlete nám váš web nebo eShop a my vám obratem zašleme, jak by
-// mohl vypadat lépe“). A visitor leaves the address of their web or e-shop and an e-mail; we store
-// the request (table audit_requests, supabase/migration-audit-requests.sql), e-mail AssetraDigital,
-// and the owner builds a sample in Quante and sends it back by hand.
+// „Bezplatný audit + ukázka“ — the rules of the audit requests of December 2026 (owner, 2026-12-01).
+// A slide-in panel on the websites used to collect them (an address + an e-mail); it is gone (first
+// replaced by the import bar on 2026-12-16, then by the one-field check on the homepage, SiteCheck).
+// POST /api/audit and Admin → Free audits stay, so the requests already stored can be answered: the
+// owner builds a sample in Studio and sends it back by hand.
 //
-// The floating panel was replaced on 2026-12-16 by the Qscan bar on the Quante pages (lib/quante/qscan-offer.ts)
-// and nothing on the website; POST /api/audit + Admin → Free audits stay for the requests already stored.
-// Pure rules: copy (cs/en), input validation, the notification e-mail.
-// Tested in __tests__/audit-offer.test.mjs. The panel is app/(site)/_components/audit/AuditOffer.tsx,
-// the endpoint app/api/audit/route.ts.
+// Pure rules: copy (cs/en), input validation, the notification e-mail. Tested in
+// __tests__/audit-offer.test.mjs; the endpoint is app/api/audit/route.ts.
 
 import { normalizeScanUrl } from '../qscan/net.ts'
 
@@ -35,7 +32,6 @@ const QUIET = [
   '/ochrana-osobnich-udaju',
   '/obchodni-podminky',
   '/vzorova-smlouva',
-  '/design',
 ]
 
 export function auditAutoOpen(pathname: string): boolean {
@@ -200,7 +196,7 @@ export function auditEmailHtml(
     ${row('Jazyk', a.lang === 'en' ? 'angličtina' : 'čeština')}
     ${row('Odesláno z', esc(meta.host + a.page))}
   </table>
-  <p style="margin:18px 0 0"><a href="${esc(meta.scanHref)}" style="display:inline-block;padding:11px 18px;border-radius:999px;background:#0b0d0c;color:#fff;font-size:14px;font-weight:600;text-decoration:none">Načíst web v Qscan a postavit ukázku</a></p>
+  <p style="margin:18px 0 0"><a href="${esc(meta.scanHref)}" style="display:inline-block;padding:11px 18px;border-radius:999px;background:#0b0d0c;color:#fff;font-size:14px;font-weight:600;text-decoration:none">Načíst web a postavit ukázku</a></p>
   <p style="margin:16px 0 0;font-size:12px;color:#5a615d">${esc(when)}${meta.id ? ` · ID ${esc(meta.id)}` : ''}${meta.stored ? '' : ' · <b style="color:#b45309">neuloženo v databázi (tabulka audit_requests chybí nebo selhala), tento e-mail je jediná kopie</b>'}</p>
 </div>`
 }

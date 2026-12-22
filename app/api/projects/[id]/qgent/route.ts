@@ -34,7 +34,7 @@ export async function GET(_request: Request, { params }: Params) {
   if (reviews.error) {
     if (isMissingTable(reviews.error)) return NextResponse.json({ ready: false })
     console.error('[qgent] reviews lookup failed:', reviews.error.message)
-    return NextResponse.json({ error: 'Could not load Qgent.' }, { status: 500 })
+    return NextResponse.json({ error: 'Could not load the review.' }, { status: 500 })
   }
   const actionsRes = await supabaseAdmin
     .from('qgent_actions')
@@ -44,7 +44,7 @@ export async function GET(_request: Request, { params }: Params) {
     .limit(60)
   if (actionsRes.error) {
     console.error('[qgent] actions lookup failed:', actionsRes.error.message)
-    return NextResponse.json({ error: 'Could not load Qgent.' }, { status: 500 })
+    return NextResponse.json({ error: 'Could not load the review.' }, { status: 500 })
   }
   const rows = (actionsRes.data ?? []) as unknown as ActionRow[]
 

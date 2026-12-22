@@ -73,9 +73,9 @@ export function calendarIcs(plan: Plan, start: string, opts: { planId: string; s
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Quante//Qads Plan//EN',
+    'PRODID:-//AssetraDigital//Ads plan//EN',
     'CALSCALE:GREGORIAN',
-    `X-WR-CALNAME:${icsText(`${opts.storeName || 'Store'} — Qads plan`)}`,
+    `X-WR-CALNAME:${icsText(`${opts.storeName || 'Store'} ads plan`)}`,
   ]
   plan.calendar.forEach((p, i) => {
     const day = postDate(start, p.day).replace(/-/g, '')

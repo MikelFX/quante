@@ -4,6 +4,7 @@ import { LangMemo } from '@/app/(site)/_components/quante/LangMemo'
 import { creatorCopy } from '../copy'
 import { creatorLang } from '../lang'
 import { CreatorHead } from '../CreatorHead'
+import { Footer } from '@/components/cream/Footer'
 import { CreatorNav } from '../CreatorNav'
 import { DesignsClient } from './DesignsClient'
 
@@ -31,6 +32,7 @@ export default async function DesignsPage({ searchParams }: { searchParams: Prom
           </>
         )}
       </main>
+      <Footer lang={lang} brief />
     </div>
   )
 }

@@ -1,14 +1,10 @@
-// @ad/ui — the AssetraDigital design system shared by the website and the Quante app.
-// Styles: import '@ad/ui/styles/assetra.css' once in the surface layout and put the
-// `ad` class (plus adFontVars) on the surface root.
+// @ad/ui: the building blocks shared by the website and the app. Styles: import
+// '@ad/ui/styles/assetra.css' (structure) and '@ad/ui/styles/paper.css' (the cream look) in the
+// surface layout and put `ad hr` on its root; the fonts are on <html> (./fonts.ts).
 export * from './components/primitives'
-export * from './components/strips'
 export * from './components/blocks'
 export * from './components/form'
 export { InView } from './components/InView'
-export { PointerFx } from './components/PointerFx'
-export { FloatingNav, type NavLink } from './components/FloatingNav'
-export { ThemeToggle, MotionToggle } from './components/toggles'
+export { MotionToggle } from './components/toggles'
 export { Segmented, ChipGroup } from './components/Segmented'
-export { useTheme, useMotionSetting, useMotionAllowed, setTheme, setMotion, type Theme } from './theme'
-export { ParticleField, ParticleZone, ParticleMode, type ParticleZoneProps } from './particles'
+export { useMotionSetting, useMotionAllowed, setMotion } from './motion'

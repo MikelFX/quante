@@ -48,7 +48,7 @@ export function DocThinkSteps() {
   return (
     <InView className="sec" id={docThink.hero.secondaryCta.target}>
       <div className="w">
-        <SectionLabel num="01">{docThink.steps.label}</SectionLabel>
+        <SectionLabel>{docThink.steps.label}</SectionLabel>
         <SectionTitle>{docThink.steps.title}</SectionTitle>
         <Timeline steps={docThink.steps.steps} />
         <ul className="br-shots dt-shots">
@@ -71,12 +71,12 @@ export function DocThinkFeatures() {
   return (
     <InView className="sec" id="co-umi">
       <div className="w">
-        <SectionLabel num="02">{docThink.features.label}</SectionLabel>
+        <SectionLabel>{docThink.features.label}</SectionLabel>
         <SectionTitle>{docThink.features.title}</SectionTitle>
         <div className="bento">
           {docThink.features.items.map((f, i) => (
             <Card key={f.title} className="w4" reveal delaySec={0.08 * ((i % 3) + 1)}>
-              <div className="ch"><h3>{f.title}</h3><span>{String(i + 1).padStart(2, '0')}</span></div>
+              <div className="ch"><h3>{f.title}</h3></div>
               <p className="mod-text">{f.text}</p>
             </Card>
           ))}
@@ -92,7 +92,7 @@ export function DocThinkFacts() {
   return (
     <InView className="sec" id="stav">
       <div className="w">
-        <SectionLabel num="04">{docThink.facts.label}</SectionLabel>
+        <SectionLabel>{docThink.facts.label}</SectionLabel>
         <SectionTitle>{docThink.facts.title}</SectionTitle>
         <ul className="plist">
           <li><span className="n">{t('Stav')}</span><i /><b>{t(docThink.statusLabel)}</b></li>
@@ -108,6 +108,6 @@ export function DocThinkFacts() {
 
 /** „Chci podobné“ (fills the contact form below), our other products, and the form itself. */
 export function DocThinkEnd() {
-  return <ProductClose slug="docthink" num="05" />
+  return <ProductClose slug="docthink" />
 }
 

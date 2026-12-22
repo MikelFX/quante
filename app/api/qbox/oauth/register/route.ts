@@ -8,7 +8,7 @@ const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers
 
 export async function POST(request: Request) {
   const secret = oauthSecret(process.env)
-  if (!secret) return NextResponse.json({ error: 'temporarily_unavailable', error_description: 'Qbox sign-in is not set up.' }, { status: 503, headers: CORS })
+  if (!secret) return NextResponse.json({ error: 'temporarily_unavailable', error_description: 'Sandbox sign-in is not set up.' }, { status: 503, headers: CORS })
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
   if (!rateLimit(`qbox-oauth-register:${ip}`, 30, 3_600_000).allowed) return NextResponse.json({ error: 'slow_down' }, { status: 429, headers: CORS })
   const body = await request.json().catch(() => null)

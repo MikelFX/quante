@@ -25,7 +25,7 @@ async function readForm(request: Request): Promise<Record<string, string>> {
 
 export async function POST(request: Request) {
   const secret = oauthSecret(process.env)
-  if (!secret) return fail(503, 'temporarily_unavailable', 'Qbox sign-in is not set up.')
+  if (!secret) return fail(503, 'temporarily_unavailable', 'Sandbox sign-in is not set up.')
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
   if (!rateLimit(`qbox-oauth-token:${ip}`, 60, 3_600_000).allowed) return fail(429, 'slow_down', 'Too many requests.')
 
@@ -37,9 +37,9 @@ export async function POST(request: Request) {
   try {
     member = await betaMember(r.userId)
   } catch (e) {
-    return fail(503, 'temporarily_unavailable', e instanceof QboxNotSetUpError ? 'Qbox is not set up yet.' : 'Could not check the account.')
+    return fail(503, 'temporarily_unavailable', e instanceof QboxNotSetUpError ? 'Sandbox is not set up yet.' : 'Could not check the account.')
   }
-  if (!member) return fail(400, 'invalid_grant', 'This account has no Qbox access.')
+  if (!member) return fail(400, 'invalid_grant', 'This account has no Sandbox access.')
 
   const name = connectorKeyName(r.clientName)
   const { count } = await supabaseAdmin.from('qbox_api_keys').select('id', { count: 'exact', head: true })

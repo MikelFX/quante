@@ -9,7 +9,7 @@ import type { A2aSkillId } from '@/lib/agents/a2a'
 export const agentsPage = {
   path: '/agents',
   title: 'Web pro lidi i pro AI asistenty',
-  description: 'Jak AI asistenti (ChatGPT, Claude, Perplexity a další) čtou weby AssetraDigital a Quante: vizitka agenta, MCP server, llms.txt, katalog a pravidla pro AI.',
+  description: 'Jak AI asistenti (ChatGPT, Claude, Perplexity a další) čtou web AssetraDigital: vizitka agenta, MCP server, llms.txt, katalog a pravidla pro AI.',
   hero: {
     tag: 'Pro AI agenty',
     title: 'Web, který přečte člověk i AI asistent',
@@ -21,11 +21,11 @@ export const agentsPage = {
     title: 'Co se tu AI asistent dozví a co může udělat',
     note: 'Stejné schopnosti uvádí naše vizitka agenta (A2A) i MCP server. Nic nekupují, neplatí ani nespouštějí kód.',
     items: {
-      'catalog-and-prices': { title: 'Nabídka a ceny', text: 'Všechny služby a produkty AssetraDigital, Quante a Qbox se stavem a přesnými cenami. Co ještě nezveřejňujeme, má hodnotu null, asistent si nic nedomýšlí.' },
+      'catalog-and-prices': { title: 'Nabídka a ceny', text: 'Všechny služby, produkty a nástroje AssetraDigital se stavem a přesnými cenami. Co ještě nezveřejňujeme, má hodnotu null, asistent si nic nedomýšlí.' },
       'search-site': { title: 'Hledání na webu', text: 'Hledá česky i anglicky ve všech veřejných stránkách a vrací odstavce s odkazy, které může citovat.' },
       'read-page': { title: 'Stránky jako text', text: 'Každou stránku dostane jako čistý Markdown, bez menu a animací.' },
-      contact: { title: 'Kontakt', text: 'Jak nás člověk zastihne: formulář, e-mail, telefon a kde začít s Quante.' },
-      changelog: { title: 'Novinky', text: 'Co je nového v Quante, od nejnovějšího.' },
+      contact: { title: 'Kontakt', text: 'Jak nás člověk zastihne: formulář, e-mail, telefon a kde začít s nástroji.' },
+      changelog: { title: 'Novinky', text: 'Co je nového v nástrojích, od nejnovějšího.' },
       'agent-ready-stores': { title: 'Obchody pro agenty', text: 'Adresář e-shopů, ve kterých AI asistent umí sám najít zboží, spočítat cenu a objednat.' },
       'request-quote': { title: 'Poptávka za člověka', text: 'Asistent nám pošle poptávku, jen když o to jeho člověk požádá a dá souhlas. Odpovídáme my, přímo člověku.' },
     } satisfies Record<A2aSkillId, { title: string; text: string }>,
@@ -45,7 +45,7 @@ export const agentsPage = {
       { signal: 'ai-input', k: 'Odpovědi AI', t: 'Použít naše stránky v odpovědi, s odkazem na zdroj.' },
       { signal: 'ai-train', k: 'Trénink modelů', t: 'Učit se z našich veřejných textů. Rozhodli jsme se vědomě (prosinec 2026): chceme, aby nás AI modely znaly.' },
     ],
-    privateNote: 'Aplikace Quante, účty, objednávky a data zákazníků jsou pro roboty zavřené.',
+    privateNote: 'Aplikace po přihlášení, účty, objednávky a data zákazníků jsou pro roboty zavřené.',
   },
   numbers: {
     label: 'Čísla',

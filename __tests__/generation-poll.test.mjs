@@ -34,10 +34,10 @@ function decidePollAction(payload) {
 function phaseToStatusText(phase) {
   switch (phase) {
     case 'designing': return 'Designing your store…'
-    case 'retrying_fallback': return 'Retrying with fallback model…'
-    case 'parsing': return 'Parsing generated files…'
+    case 'retrying_fallback': return 'Trying once more…'
+    case 'parsing': return 'Putting the files together…'
     case 'saving': return 'Saving…'
-    case 'validating_build': return 'Validating build…'
+    case 'validating_build': return 'Checking that it runs…'
     default: return 'Working on your store…'
   }
 }
@@ -126,10 +126,10 @@ test('decidePollAction: status failed with empty-string error → generic fallba
 
 test('phaseToStatusText: maps every known phase to its display text', () => {
   assert.equal(phaseToStatusText('designing'), 'Designing your store…')
-  assert.equal(phaseToStatusText('retrying_fallback'), 'Retrying with fallback model…')
-  assert.equal(phaseToStatusText('parsing'), 'Parsing generated files…')
+  assert.equal(phaseToStatusText('retrying_fallback'), 'Trying once more…')
+  assert.equal(phaseToStatusText('parsing'), 'Putting the files together…')
   assert.equal(phaseToStatusText('saving'), 'Saving…')
-  assert.equal(phaseToStatusText('validating_build'), 'Validating build…')
+  assert.equal(phaseToStatusText('validating_build'), 'Checking that it runs…')
 })
 
 test('phaseToStatusText: null phase → generic fallback', () => {

@@ -25,7 +25,7 @@ export default async function DocThinkPage({ params }: P) {
       <DocThinkHero />
       <DocThinkSteps />
       <DocThinkFeatures />
-      <DataLabelSection label={L(docThinkData)} num="03" />
+      <DataLabelSection label={L(docThinkData)} />
       <DocThinkFacts />
       <DocThinkEnd />
     </>

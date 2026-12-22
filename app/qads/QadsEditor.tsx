@@ -23,11 +23,11 @@ const STYLE: Record<string, string> = { headline: 'title', badge: 'badge', capti
 export function stepLabel(s: EditStep, kind: 'image' | 'video' = 'image'): string {
   switch (s.op) {
     case 'text': {
-      const when = s.start !== undefined ? ` · ${s.start}–${s.end} s` : ''
-      return `Text „${s.text}“ · ${STYLE[s.style]} · ${POS[s.position]}${when}`
+      const when = s.start !== undefined ? `, ${s.start}–${s.end} s` : ''
+      return `Text „${s.text}“, ${STYLE[s.style]}, ${POS[s.position]}${when}`
     }
-    case 'captions': return `Captions · ${s.lines.length} ${s.lines.length === 1 ? 'line' : 'lines'}`
-    case 'logo': return `Store logo · ${POS[s.position]}`
+    case 'captions': return `Captions, ${s.lines.length} ${s.lines.length === 1 ? 'line' : 'lines'}`
+    case 'logo': return `Store logo, ${POS[s.position]}`
     case 'reframe': return `Crop to ${s.format}`
     case 'trim': return `Keep ${s.start}–${s.end} s`
     case 'speed': return `Speed ×${s.factor}`
@@ -40,17 +40,17 @@ const STEP_ICON: Record<EditStep['op'], LucideIcon> = {
 }
 
 const DROPPED: Record<DroppedCode, string> = {
-  video_ai: 'AI changes inside a video work on the original ad video — not on one with added text, nor on a talking Character. Text, captions, logo, crop, trim and speed work here.',
+  video_ai: 'AI changes inside a video work on the original ad video, not on one with added text or on a talking Character. Text, captions, logo, crop, trim and speed work here.',
   ai_alone: 'An AI change goes on its own. Add text or a logo as the next edit.',
-  no_logo: 'This store has no logo in its brand kit yet (Dashboard → Brand kit).',
-  photo_timing: 'Photos have no timeline — captions, trim and speed are for videos.',
+  no_logo: 'This store has no logo in its brand kit yet (Dashboard, Brand kit).',
+  photo_timing: 'Photos have no timeline. Captions, trim and speed are for videos.',
   too_many: 'Only the first few steps were kept.',
   invalid: 'Part of the wish could not be turned into a step.',
 }
 
 /** What the editor can do, as one-tap wishes. */
 const EXAMPLES: Record<'image' | 'video' | 'aiVideo', string[]> = {
-  aiVideo: ['Put the background in a bright kitchen', 'Make it a cosy evening with warm lights', 'Add “−20 % today” top right', 'Store logo bottom right', 'Keep only the first 6 seconds'],
+  aiVideo: ['Put the background in a bright kitchen', 'Make it a cozy evening with warm lights', 'Add “−20 % today” top right', 'Store logo bottom right', 'Keep only the first 6 seconds'],
   video: ['Add “−20 % today” top right', 'Store logo bottom right', 'Crop to 1:1 for the feed', 'Keep only the first 6 seconds', 'Big title “New” at the start'],
   image: ['Remove the clutter in the background', 'Make the light warmer', 'Add a “Bestseller” badge top left', 'Store logo bottom right', 'Crop to 4:5'],
 }
@@ -120,7 +120,7 @@ export function EditStudio({
     try {
       const { res, data } = await post({ action: 'apply', plan: plan.plan, durationSeconds: plan.durationSeconds })
       if (!res.ok) {
-        if (data.error === 'billing_hold' || data.code === 'billing_hold') setError('Your account is on a billing hold — contact support.')
+        if (data.error === 'billing_hold' || data.code === 'billing_hold') setError('Your account is on a billing hold. Contact support.')
         else if (res.status === 402 || data.error === 'insufficient_credits') setError(`Not enough credits (${data.balance ?? '?'} / need ${data.needed ?? '?'}). Top up in Billing.`)
         else setError(typeof data.error === 'string' ? data.error : 'The edit failed. Please try again.')
         setPhase('planned')
@@ -157,7 +157,7 @@ export function EditStudio({
                 onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) void makePlan() }}
                 placeholder={kind === 'video'
                   ? aiVideo
-                    ? 'e.g. put the background in a bright kitchen — or add “−20 % today” top right'
+                    ? 'e.g. put the background in a bright kitchen, or add “−20 % today” top right'
                     : 'e.g. add “−20 % today” top right and “Buy at shop.cz” at the end'
                   : 'e.g. remove the mug on the right, make the light warmer'}
                 rows={4}
@@ -173,10 +173,10 @@ export function EditStudio({
             <div className="qe-where">
               <button type="button" className={'qe-pin' + (picking ? ' on' : '') + (point ? ' set' : '')} onClick={point ? onClearPoint : onPick} aria-pressed={picking || !!point} disabled={busy}>
                 <Crosshair aria-hidden="true" />
-                <span><b>{point ? 'Spot marked' : picking ? 'Tap the spot on the picture' : 'Mark the spot'}</b><small>{point ? 'Tap to clear it' : 'Optional — where the change goes'}</small></span>
+                <span><b>{point ? 'Spot marked' : picking ? 'Tap the spot on the picture' : 'Mark the spot'}</b><small>{point ? 'Tap to clear it' : 'Optional, where the change goes'}</small></span>
                 {point && <X className="qe-clear" aria-hidden="true" />}
               </button>
-              {kind === 'video' && <p className="qe-time">Pause the video where you mean it — that moment goes with the wish.</p>}
+              {kind === 'video' && <p className="qe-time">Pause the video where you mean it. That moment goes with the wish.</p>}
             </div>
           </>
         ) : (
@@ -230,14 +230,14 @@ function DraftFlow({ quote, draftCredits, agency }: { quote: AiVideoQuote; draft
   return (
     <div className="qe-flow" role="group" aria-label="How an AI change of a video works">
       <div className="qe-flow-s on">
-        <span className="qe-flow-k">1 · now</span>
+        <span className="qe-flow-k">1. Now</span>
         <b>Quick draft</b>
-        <small>480p · {quote.billedSeconds} s · see the change</small>
+        <small>480p, {quote.billedSeconds} s, see the change</small>
         <span className="qe-flow-cr">{agency ? 'Included' : `${draftCredits} cr`}</span>
       </div>
       <ArrowRight className="qe-flow-a" aria-hidden="true" />
       <div className="qe-flow-s">
-        <span className="qe-flow-k">2 · if you like it</span>
+        <span className="qe-flow-k">2. If you like it</span>
         <b>1080p final</b>
         <small>the same change and motion, sharp</small>
         <span className="qe-flow-cr">{agency ? 'Included' : `${quote.finalCredits} cr`}</span>

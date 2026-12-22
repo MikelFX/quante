@@ -9,31 +9,20 @@
 //   new   → /new, the description is sent as the first message of the intake chat; the website's
 //           hero field hands it over as /start?goal=new&brief=… (asBrief)
 //           (`quante:new:draft:v1`, read once by app/(app)/new/page.tsx)
-//   edit  → /project/<id>?tab=edit (Qdit, the visual editor; desktop only)
+//   edit  → /project/<id>?tab=edit (the visual editor)
 //   review→ /project/<id>?tab=qgent
 // Nothing here spends credits: the visitor still presses the module's own button.
 
-export const PERSONAS = [
-  { id: 'business', label: 'A small business owner', text: 'I sell products or services and want more customers.' },
-  { id: 'creator', label: 'A creator or freelancer', text: 'I make content or work for my own clients.' },
-  { id: 'agency', label: 'An agency', text: 'We build stores and run ads for many brands.' },
-] as const
+// Ids only: the words are app/start/copy.ts, in four languages.
+export const PERSONAS = [{ id: 'business' }, { id: 'creator' }, { id: 'agency' }] as const
 export type PersonaId = (typeof PERSONAS)[number]['id']
 
 export const GOALS = [
-  { id: 'ads', module: 'Qads', label: 'Make ads for a product', text: 'Ad videos and photos, an AI creator who presents it, or a 30-day plan.' },
-  { id: 'scan', module: 'Qscan', label: 'Bring my existing store over', text: 'Paste its address — we copy products, photos and copy into a new, better store.' },
-  { id: 'new', module: 'Generate', label: 'Build a new online store', text: 'Describe what you sell and Quante builds the whole store with checkout.' },
-  { id: 'edit', module: 'Qdit', label: 'Change how my store looks', text: 'Click any text or block on your store and edit it in place.', needsStore: true },
-  { id: 'review', module: 'Qgent', label: 'Let AI check my store', text: 'Qgent reviews copy, products and trust signals and suggests fixes.', needsStore: true },
+  { id: 'ads' }, { id: 'scan' }, { id: 'new' }, { id: 'edit', needsStore: true }, { id: 'review', needsStore: true },
 ] as const
 export type GoalId = (typeof GOALS)[number]['id']
 
-export const AD_KINDS = [
-  { id: 'ad', label: 'Ad video + photos', text: 'From one product photo' },
-  { id: 'character', label: 'AI creator', text: 'A person who talks about it' },
-  { id: 'plan', label: '30-day plan', text: 'What to post and when', needsStore: true },
-] as const
+export const AD_KINDS = [{ id: 'ad' }, { id: 'character' }, { id: 'plan', needsStore: true }] as const
 export type AdKind = (typeof AD_KINDS)[number]['id']
 
 /** The three steps of the wizard (the progress bar). */
@@ -142,19 +131,7 @@ export function adKindsFor(hasStore: boolean) {
   return AD_KINDS.filter((k) => hasStore || !('needsStore' in k))
 }
 
-/** Example placeholders per persona (never pre-filled as values). */
-export function examplesFor(persona: PersonaId | null) {
-  switch (persona) {
-    case 'creator':
-      return { product: 'Handmade ceramic mug', brief: 'Prints of my travel photography, A3 and A4, shipped rolled in a tube.' }
-    case 'agency':
-      return { product: 'Client’s bestseller', brief: 'A store for a client: natural cosmetics, 20 products, Czech and English.' }
-    default:
-      return { product: 'Organic face serum 30 ml', brief: 'Fresh roasted coffee beans from our roastery in Brno, subscriptions and gift boxes.' }
-  }
-}
-
-/** Normalised store address for Qscan, or null when it can't be one. */
+/** The store's address for the import, or null when it can't be one. */
 export function normalizeUrl(input: string): string | null {
   const s = input.trim()
   if (!s || s.length > LIMITS.url || /\s/.test(s)) return null
@@ -187,26 +164,24 @@ export function detailReady(a: Answers, hasStore: boolean): boolean {
 }
 
 export interface Draft { key: string; value: string }
-export interface Destination { href: string; module: string; drafts: Draft[] }
+export interface Destination { href: string; drafts: Draft[] }
 
 /** Where the finished wizard goes, and the drafts the module reads on arrival (sessionStorage). */
 export function destination(a: Answers): Destination {
   switch (a.goal) {
     case 'ads': {
       if (a.adKind === 'plan') {
-        return { module: 'Qads Plan', href: a.projectId ? `/qads?mode=plan&project=${a.projectId}` : '/qads?mode=plan', drafts: [] }
+        return { href: a.projectId ? `/qads?mode=plan&project=${a.projectId}` : '/qads?mode=plan', drafts: [] }
       }
       const productName = a.productName.trim().slice(0, LIMITS.name)
       const productDescription = a.productDescription.trim().slice(0, LIMITS.description)
       if (a.adKind === 'character') {
         return {
-          module: 'Qads Character',
           href: '/qads?mode=character',
           drafts: [{ key: CHARACTER_DRAFT_KEY, value: JSON.stringify({ note: '', productName, productDescription }) }],
         }
       }
       return {
-        module: 'Qads',
         href: '/qads',
         // Merged over the composer's defaults (app/qads/QadsGeneratorClient.tsx).
         drafts: [{ key: QADS_DRAFT_KEY, value: JSON.stringify({ brief: productDescription || productName, productName, productDescription }) }],
@@ -214,20 +189,19 @@ export function destination(a: Answers): Destination {
     }
     case 'scan': {
       const url = normalizeUrl(a.url)
-      return { module: 'Qscan', href: url ? `/qscan?url=${encodeURIComponent(url)}` : '/qscan', drafts: [] }
+      return { href: url ? `/qscan?url=${encodeURIComponent(url)}` : '/qscan', drafts: [] }
     }
     case 'new':
       return {
-        module: 'Generate',
         href: '/new',
         drafts: a.storeBrief.trim() ? [{ key: NEW_DRAFT_KEY, value: a.storeBrief.trim().slice(0, LIMITS.brief) }] : [],
       }
     case 'edit':
-      return { module: 'Qdit', href: a.projectId ? `/project/${a.projectId}?tab=edit` : '/dashboard', drafts: [] }
+      return { href: a.projectId ? `/project/${a.projectId}?tab=edit` : '/dashboard', drafts: [] }
     case 'review':
-      return { module: 'Qgent', href: a.projectId ? `/project/${a.projectId}?tab=qgent` : '/dashboard', drafts: [] }
+      return { href: a.projectId ? `/project/${a.projectId}?tab=qgent` : '/dashboard', drafts: [] }
     default:
-      return { module: 'Dashboard', href: '/dashboard', drafts: [] }
+      return { href: '/dashboard', drafts: [] }
   }
 }
 

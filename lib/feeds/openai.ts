@@ -90,19 +90,19 @@ export const ISSUE_LEVEL: Record<IssueCode, 'error' | 'warn'> = {
 
 export const ISSUE_TEXT: Record<IssueCode, Record<OaiLang, string>> = {
   no_title: { cs: 'Chybí název produktu.', en: 'The product has no title.' },
-  no_description: { cs: 'Chybí popis — OpenAI ho vyžaduje u každé položky.', en: 'No description — OpenAI requires one for every item.' },
+  no_description: { cs: 'Chybí popis, OpenAI ho chce u každého produktu.', en: 'No description. OpenAI wants one for every product.' },
   no_url: { cs: 'Chybí adresa stránky produktu.', en: 'No product page address.' },
   no_image: { cs: 'Chybí fotka produktu.', en: 'No product photo.' },
   no_price: { cs: 'Cena se nedá přečíst.', en: 'The price can’t be read.' },
   no_currency: { cs: 'Neznámá měna ceny.', en: 'The price has no currency.' },
-  not_https: { cs: 'Stránka nebo fotka není na HTTPS — reklamy berou jen HTTPS.', en: 'Page or photo is not on HTTPS — ads take HTTPS only.' },
-  brand_from_store: { cs: 'Produkt nemá značku, použili jsme název obchodu.', en: 'No brand on the product; the store’s name is used.' },
-  availability_unknown: { cs: 'Dostupnost se nedá zjistit, posíláme „unknown“.', en: 'Availability unknown, sent as “unknown”.' },
-  no_gtin: { cs: 'Chybí EAN/GTIN — bez něj ChatGPT produkt hůř páruje.', en: 'No EAN/GTIN — ChatGPT matches the product less well.' },
-  bad_gtin: { cs: 'EAN/GTIN nemá platnou kontrolní číslici, vynechali jsme ho.', en: 'The EAN/GTIN fails its check digit and was left out.' },
-  title_cut: { cs: 'Název je delší než 150 znaků, zkrátili jsme ho.', en: 'Title over 150 characters, shortened.' },
-  description_cut: { cs: 'Popis je delší než 5 000 znaků, zkrátili jsme ho.', en: 'Description over 5,000 characters, shortened.' },
-  image_format: { cs: 'Fotka není JPEG ani PNG (OpenAI chce JPEG/PNG).', en: 'The photo is not JPEG or PNG (OpenAI asks for JPEG/PNG).' },
+  not_https: { cs: 'Stránka nebo fotka nemá zabezpečenou adresu (https).', en: 'The page or the photo is not on a secure address (https).' },
+  brand_from_store: { cs: 'Produkt nemá značku, použili jsme jméno obchodu.', en: 'The product has no brand, so we used the name of the store.' },
+  availability_unknown: { cs: 'Nedá se zjistit, jestli je skladem.', en: 'We can’t tell if it is in stock.' },
+  no_gtin: { cs: 'Chybí EAN, ChatGPT pak produkt hůř pozná.', en: 'No barcode number (EAN), so ChatGPT recognizes the product less well.' },
+  bad_gtin: { cs: 'EAN není správně, vynechali jsme ho.', en: 'The barcode number (EAN) is wrong, so we left it out.' },
+  title_cut: { cs: 'Název je delší než 150 znaků, zkrátili jsme ho.', en: 'The name is over 150 characters, so we shortened it.' },
+  description_cut: { cs: 'Popis je delší než 5 000 znaků, zkrátili jsme ho.', en: 'The description is over 5,000 characters, so we shortened it.' },
+  image_format: { cs: 'Fotka není JPEG ani PNG, OpenAI jiné nebere.', en: 'The photo is not a JPEG or PNG, which is what OpenAI takes.' },
 }
 
 export interface OaiIssue { id: string; title: string; code: IssueCode }
@@ -454,84 +454,92 @@ type Copy = Record<OaiLang, (x: ReadinessInput) => Words>
 
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0)
 
+const NONE: Copy = { cs: () => ({ title: '', why: '' }), en: () => ({ title: '', why: '' }) }
+
+/** „terms, privacy policy and returns“ */
+function listOf(parts: Array<string | false>, and: string): string {
+  const p = parts.filter((x): x is string => !!x)
+  return p.length < 2 ? p.join('') : `${p.slice(0, -1).join(', ')} ${and} ${p[p.length - 1]}`
+}
+
 const COPY: Record<CheckId, Record<'ok' | 'bad', Copy>> = {
-  // Can't be seen from outside, so always „check yourself“ (owner 2026-12-16: OpenAI asks advertisers
+  // Can't be seen from outside, so always „check it yourself“ (owner 2026-12-16: OpenAI asks advertisers
   // to finish setting up their business). Checked against help.openai.com 16 Dec 2026.
   business: {
-    ok: { cs: () => ({ title: '', why: '' }), en: () => ({ title: '', why: '' }) },
+    ok: NONE,
     bad: {
-      cs: () => ({ title: 'Firemní profil v ChatGPT (ověřte sami)', why: 'V ChatGPT → Business Hub si firmu přihlaste: název, web, kategorie, popis, podmínky doručení a vrácení, telefon a e-mail firmy. Web ověříte záznamem DNS TXT nebo meta značkou. Do profilu pak můžete připojit tento feed (CSV nebo jeho HTTPS adresu). Právní název musí odpovídat registraci firmy.' }),
-      en: () => ({ title: 'Business profile in ChatGPT (check yourself)', why: 'Claim the business in ChatGPT → Business Hub: name, website, category, description, delivery and return policy, business phone and e-mail. Verify the website with a DNS TXT record or a meta tag. You can then connect this feed to the profile (CSV or its HTTPS address). The legal name must match the business’s registration.' }),
+      cs: () => ({ title: 'Profil firmy v ChatGPT', why: 'V ChatGPT otevřete Business Hub a přihlaste firmu: název, web, obor, popis, podmínky doručení a vrácení, telefon a e-mail. Že je web váš, potvrdíte záznamem DNS nebo značkou v kódu stránky. Název musí být stejný jako v registraci firmy.' }),
+      en: () => ({ title: 'Business profile in ChatGPT', why: 'Open Business Hub in ChatGPT and claim your business: name, website, category, description, delivery and returns, phone and e-mail. You prove the website is yours with a DNS record or a tag in the page. The name has to match the registration of the business.' }),
     },
   },
   market: {
     ok: {
-      cs: (x) => ({ title: `Trh ${x.country}: ChatGPT Ads tu běží`, why: 'Reklamy v ChatGPT jsou od srpna 2026 v 31 evropských zemích, samoobslužně přes ads.openai.com.' }),
-      en: (x) => ({ title: `Market ${x.country}: ChatGPT Ads run here`, why: 'Ads in ChatGPT reached 31 European markets in August 2026, self-serve at ads.openai.com.' }),
+      cs: (x) => ({ title: `Reklamy v ChatGPT ve vaší zemi běží (${x.country})`, why: 'Od srpna 2026 jsou v 31 evropských zemích. Zadáte je sami na ads.openai.com.' }),
+      en: (x) => ({ title: `Ads in ChatGPT run in your country (${x.country})`, why: 'Since August 2026 they run in 31 European countries. You set them up yourself at ads.openai.com.' }),
     },
     bad: {
-      cs: (x) => ({ title: x.country ? `Trh ${x.country}: ChatGPT Ads tu zatím nejsou` : 'Trh obchodu se nedá poznat', why: 'Zkontrolujte dostupnost v nápovědě OpenAI („Ads Manager availability“).' }),
-      en: (x) => ({ title: x.country ? `Market ${x.country}: no ChatGPT Ads yet` : 'The store’s market can’t be told', why: 'Check OpenAI’s “Ads Manager availability” help page.' }),
+      cs: (x) => ({ title: x.country ? `Reklamy v ChatGPT ve vaší zemi zatím nejsou (${x.country})` : 'Nepoznali jsme, v jaké zemi prodáváte', why: 'Seznam zemí je v nápovědě OpenAI pod názvem „Ads Manager availability“.' }),
+      en: (x) => ({ title: x.country ? `No ads in ChatGPT in your country yet (${x.country})` : 'We could not tell where you sell', why: 'The list of countries is in OpenAI’s help under “Ads Manager availability”.' }),
     },
   },
   https: {
-    ok: { cs: () => ({ title: 'Web běží na HTTPS', why: 'Stránky produktů a fotky musí být veřejně dostupné na HTTPS.' }), en: () => ({ title: 'The site is on HTTPS', why: 'Product pages and photos must be public HTTPS addresses.' }) },
-    bad: { cs: () => ({ title: 'Web neběží na HTTPS', why: 'Feed s adresami bez HTTPS OpenAI nepřijme. Zapněte certifikát.' }), en: () => ({ title: 'The site is not on HTTPS', why: 'OpenAI rejects feed items whose addresses are not HTTPS. Turn on a certificate.' }) },
+    ok: { cs: () => ({ title: 'Web má zabezpečenou adresu', why: 'Stránky produktů i fotky musí být na https.' }), en: () => ({ title: 'The site is on a secure address', why: 'Product pages and photos have to be on https.' }) },
+    bad: { cs: () => ({ title: 'Web nemá zabezpečenou adresu', why: 'Produkty s adresou bez https OpenAI nepřijme. Zapněte na webu certifikát.' }), en: () => ({ title: 'The site is not on a secure address', why: 'OpenAI does not take products whose address is not https. Turn on a certificate.' }) },
   },
   feed: {
     ok: {
-      cs: (x) => ({ title: `Feed pro OpenAI: ${x.feed.stats.rows} produktů připraveno`, why: 'Stáhněte CSV níže a nahrajte ho v Ads Manageru → Tools → Feeds. Položky vyprší po 2 týdnech, proto ho obnovujte.' }),
-      en: (x) => ({ title: `OpenAI feed: ${x.feed.stats.rows} products ready`, why: 'Download the CSV below and upload it in Ads Manager → Tools → Feeds. Items expire after 2 weeks, so keep it fresh.' }),
+      cs: (x) => ({ title: `Seznam produktů je hotový, je jich v něm ${x.feed.stats.rows}`, why: 'Stáhněte ho a nahrajte v Ads Manageru v sekci Tools, Feeds. Po dvou týdnech vyprší, pak ho stáhněte znovu.' }),
+      en: (x) => ({ title: x.feed.stats.rows === 1 ? 'The product list is ready, with one product' : `The product list is ready, with ${x.feed.stats.rows} products`, why: 'Download it and upload it in Ads Manager under Tools, Feeds. It expires after two weeks, then download it again.' }),
     },
     bad: {
-      cs: (x) => ({ title: x.feed.stats.products ? 'Žádný produkt nesplní povinná pole' : 'Nenašli jsme žádné produkty', why: x.feed.stats.products ? 'Doplňte to, co je u produktů níže označené jako chyba.' : 'Obchod nemá strukturovaná data produktů (schema.org), feed Google ani veřejný katalog. Bez nich se feed nedá sestavit.' }),
-      en: (x) => ({ title: x.feed.stats.products ? 'No product meets the required fields' : 'We found no products', why: x.feed.stats.products ? 'Fix what the products below mark as errors.' : 'The store has no product structured data (schema.org), Google feed or public catalog, so no feed can be built.' }),
+      cs: (x) => ({ title: x.feed.stats.products ? 'Žádný produkt nemá všechno, co OpenAI chce' : 'Nenašli jsme žádné produkty', why: x.feed.stats.products ? 'Doplňte, co u produktů chybí. Seznam je vedle.' : 'Obchod o svých produktech neříká nic, co by šlo přečíst strojem: chybí strukturovaná data, feed pro Google i veřejný katalog.' }),
+      en: (x) => ({ title: x.feed.stats.products ? 'No product has everything OpenAI wants' : 'We found no products', why: x.feed.stats.products ? 'Fill in what the products are missing. The list is next to this.' : 'The store tells machines nothing about its products: there is no structured data, no Google feed and no public catalog.' }),
     },
   },
   quality: {
-    ok: { cs: () => ({ title: 'Všechny produkty projdou', why: 'Žádný produkt nemá chybu, kvůli které by ho OpenAI odmítlo.' }), en: () => ({ title: 'Every product passes', why: 'No product has an error OpenAI would reject it for.' }) },
+    ok: { cs: () => ({ title: 'Projdou všechny produkty', why: 'Žádnému nechybí nic, kvůli čemu by ho OpenAI odmítlo.' }), en: () => ({ title: 'Every product passes', why: 'None of them lacks anything OpenAI would turn it down for.' }) },
     bad: {
-      cs: (x) => ({ title: `${x.feed.stats.left} z ${x.feed.stats.products} produktů vypadne`, why: 'Chybí jim povinné pole (popis, fotka, cena…). V exportu nejsou; po opravě se objeví.' }),
-      en: (x) => ({ title: `${x.feed.stats.left} of ${x.feed.stats.products} products drop out`, why: 'They miss a required field (description, photo, price…). They are not in the export until fixed.' }),
+      cs: (x) => ({ title: `Neprojde ${x.feed.stats.left} z ${x.feed.stats.products} produktů`, why: 'Chybí jim popis, fotka, cena nebo něco dalšího povinného. V seznamu nejsou, dokud to nedoplníte.' }),
+      en: (x) => ({ title: `${x.feed.stats.left} of ${x.feed.stats.products} products do not pass`, why: 'They lack a description, a photo, a price or something else OpenAI requires. They are not in the list until you add it.' }),
     },
   },
   identifiers: {
-    ok: { cs: (x) => ({ title: `Značka a EAN u ${pct(x.feed.stats.withGtin, x.feed.stats.products)} % produktů`, why: 'S EAN/GTIN a značkou ChatGPT produkt spolehlivě spáruje s dotazem.' }), en: (x) => ({ title: `Brand and EAN on ${pct(x.feed.stats.withGtin, x.feed.stats.products)} % of products`, why: 'With an EAN/GTIN and a brand ChatGPT matches the product to a question reliably.' }) },
+    ok: { cs: (x) => ({ title: `Značku a EAN má ${pct(x.feed.stats.withGtin, x.feed.stats.products)} % produktů`, why: 'Podle nich ChatGPT spolehlivě pozná, o jaký produkt jde.' }), en: (x) => ({ title: `${pct(x.feed.stats.withGtin, x.feed.stats.products)} % of products have a brand and a barcode number`, why: 'They tell ChatGPT exactly which product it is.' }) },
     bad: {
-      cs: (x) => ({ title: `EAN má jen ${pct(x.feed.stats.withGtin, x.feed.stats.products)} % produktů`, why: `Doporučené pole. Doplňte EAN (u Quante obchodu ve Studiu → Produkty → Upravit) a značku${x.feed.stats.withBrand < x.feed.stats.products ? ' — kde chybí, posíláme název obchodu' : ''}. EAN si nevymýšlejte.` }),
-      en: (x) => ({ title: `Only ${pct(x.feed.stats.withGtin, x.feed.stats.products)} % of products have an EAN`, why: `A recommended field. Add the EAN (Quante stores: Studio → Products → Edit) and the brand${x.feed.stats.withBrand < x.feed.stats.products ? ' — where missing, the store’s name is sent' : ''}. Never make an EAN up.` }),
+      cs: (x) => ({ title: `EAN má jen ${pct(x.feed.stats.withGtin, x.feed.stats.products)} % produktů`, why: `Není povinný, ale pomáhá. Doplňte EAN a značku${x.feed.stats.withBrand < x.feed.stats.products ? ', kde chybí, posíláme jméno obchodu' : ''}. V obchodech od nás ve Studiu v sekci Produkty. EAN si nikdy nevymýšlejte.` }),
+      en: (x) => ({ title: `Only ${pct(x.feed.stats.withGtin, x.feed.stats.products)} % of products have a barcode number (EAN)`, why: `It is not required, but it helps. Add the EAN and the brand${x.feed.stats.withBrand < x.feed.stats.products ? ', where it is missing we send the name of the store' : ''}. In stores made here you do it in the Studio under Products. Never make an EAN up.` }),
     },
   },
   policies: {
-    ok: { cs: () => ({ title: 'Podmínky, ochrana údajů a vrácení: nalezeno', why: 'Odkazy jdou do feedu (return_policy, seller_tos, seller_privacy_policy).' }), en: () => ({ title: 'Terms, privacy and returns: found', why: 'The links go into the feed (return_policy, seller_tos, seller_privacy_policy).' }) },
+    ok: { cs: () => ({ title: 'Podmínky, soukromí a vracení jsme našli', why: 'Odkazy na ně dáváme do seznamu produktů.' }), en: () => ({ title: 'We found your terms, privacy and returns', why: 'The links go into the product list.' }) },
     bad: {
-      cs: (x) => ({ title: 'Chybí odkaz na ' + [!x.policies.terms && 'obchodní podmínky', !x.policies.privacy && 'ochranu údajů', !x.policies.returns && 'vrácení zboží'].filter(Boolean).join(', '), why: 'Na úvodní stránce jsme ho nenašli. Dejte odkaz do patičky — OpenAI ho chce u nákupu přímo v ChatGPT a zákazníci mu věří víc.' }),
-      en: (x) => ({ title: 'No link to ' + [!x.policies.terms && 'terms', !x.policies.privacy && 'privacy', !x.policies.returns && 'returns'].filter(Boolean).join(', '), why: 'Not found on the home page. Put it in the footer — OpenAI needs it for checkout in ChatGPT, and shoppers trust it.' }),
+      cs: (x) => ({ title: 'Chybí odkaz na ' + listOf([!x.policies.terms && 'obchodní podmínky', !x.policies.privacy && 'ochranu údajů', !x.policies.returns && 'vrácení zboží'], 'a'), why: 'Na úvodní stránce jsme ho nenašli. Dejte ho do patičky, lidé i OpenAI ho tam hledají.' }),
+      en: (x) => ({ title: 'No link to your ' + listOf([!x.policies.terms && 'terms', !x.policies.privacy && 'privacy policy', !x.policies.returns && 'returns'], 'and'), why: 'We did not find it on the home page. Put it in the footer, people and OpenAI look for it there.' }),
     },
   },
   pixel: {
-    ok: { cs: () => ({ title: 'Pixel ChatGPT Ads je v kódu stránky', why: 'Načítejte ho až po souhlasu s marketingovými cookies; v EHP je personalizace bez souhlasu vypnutá.' }), en: () => ({ title: 'The ChatGPT Ads pixel is in the page code', why: 'Load it only after marketing cookie consent; in the EEA personalisation is off without it.' }) },
+    ok: { cs: () => ({ title: 'Měřicí kód ChatGPT Ads na webu je', why: 'Spouštějte ho až po souhlasu s marketingovými cookies.' }), en: () => ({ title: 'The ChatGPT Ads pixel is on the site', why: 'Let it start only after people agree to marketing cookies.' }) },
     bad: {
       cs: (x) => x.quanteStore
-        ? { title: 'Pixel ChatGPT Ads: v Quante obchodech zatím není', why: 'Studio → Nastavení → Reklamy a měření zatím nabízí Meta, TikTok, Google a Sklik. Bez pixelu Ads Manager neuvidí nákupy z reklam.' }
-        : { title: 'Pixel ChatGPT Ads jsme nenašli', why: 'V kódu úvodní stránky není. Pokud ho načítáte až po souhlasu s cookies, ověřte ho v Ads Manageru → Events. Kód pixelu je v Ads Manageru.' },
+        ? { title: 'Měřicí kód ChatGPT Ads v našich obchodech zatím není', why: 'Studio zatím umí Meta, TikTok, Google a Sklik. Bez kódu Ads Manager neuvidí nákupy z reklam.' }
+        : { title: 'Měřicí kód ChatGPT Ads jsme nenašli', why: 'V úvodní stránce není. Jestli se spouští až po souhlasu s cookies, nevidíme ho, ověřte ho v Ads Manageru v sekci Events.' },
       en: (x) => x.quanteStore
-        ? { title: 'ChatGPT Ads pixel: not in Quante stores yet', why: 'Studio → Settings → Ads & tracking offers Meta, TikTok, Google and Sklik so far. Without the pixel Ads Manager can’t see sales from ads.' }
-        : { title: 'We didn’t find the ChatGPT Ads pixel', why: 'It isn’t in the home page’s code. If you load it only after cookie consent, check Ads Manager → Events. The pixel code is in Ads Manager.' },
+        ? { title: 'Our stores do not have the ChatGPT Ads pixel yet', why: 'The Studio knows Meta, TikTok, Google and Sklik so far. Without the pixel Ads Manager cannot see sales from ads.' }
+        : { title: 'We did not find the ChatGPT Ads pixel', why: 'It is not on the home page. If it starts only after people accept cookies, we cannot see it, so look in Ads Manager under Events.' },
     },
   },
   conversions: {
-    ok: { cs: () => ({ title: '', why: '' }), en: () => ({ title: '', why: '' }) },
+    ok: NONE,
     bad: {
-      cs: () => ({ title: 'Nákupy jako konverze (ověřte sami)', why: 'Zvenku to nejde poznat. Posílejte událost nákupu s hodnotou a měnou a s event_id = číslo objednávky; když ji posíláte i serverem (Conversions API), stejné id zabrání dvojímu započtení.' }),
-      en: () => ({ title: 'Purchases as conversions (check yourself)', why: 'Can’t be seen from outside. Send a purchase event with value and currency and event_id = the order number; if the server sends it too (Conversions API), the same id prevents double counting.' }),
+      cs: () => ({ title: 'Nákupy se počítají jako výsledek reklamy', why: 'Každý nákup má poslat částku, měnu a číslo objednávky jako event_id. Když ho posílá i server, stejné číslo zabrání, aby se počítal dvakrát.' }),
+      en: () => ({ title: 'Purchases count as a result of the ad', why: 'Every purchase should send its value, its currency and the order number as event_id. If your server sends it too, the same number keeps it from being counted twice.' }),
     },
   },
   chat: {
-    ok: { cs: () => ({ title: '', why: '' }), en: () => ({ title: '', why: '' }) },
+    ok: NONE,
     bad: {
-      cs: () => ({ title: 'Chat s firmou přímo v reklamě', why: 'V Ads Manageru jde u kampaně s cílem Konverze zapnout „agent chats“ (tlačítko „Chat with us“). OpenAI je zapíná postupně vybraným inzerentům; firma rozhovory ani osobní údaje nedostává.' }),
-      en: () => ({ title: 'Chat with the business inside the ad', why: 'In Ads Manager a campaign with the Conversion objective can turn on “agent chats” (a “Chat with us” button). OpenAI is rolling it out to select advertisers; the business gets neither the conversations nor personal details.' }),
+      cs: () => ({ title: 'Lidé si mohou s firmou psát přímo v reklamě', why: 'V Ads Manageru to zapnete u kampaně s cílem Konverze (agent chats). OpenAI to pouští postupně jen některým firmám a rozhovory ani osobní údaje vám nepředává.' }),
+      en: () => ({ title: 'People can chat with your business inside the ad', why: 'You turn it on in Ads Manager in a campaign with the Conversion objective (agent chats). OpenAI opens it to businesses step by step and does not pass you the conversations or personal details.' }),
     },
   },
 }

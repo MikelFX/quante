@@ -64,7 +64,7 @@ export async function GET() {
 export async function POST(request: Request) {
   const r = await member()
   if (r.res) return r.res
-  if (!r.m) return err(403, r.notSetUp ? 'Qbox is not set up yet.' : 'This account has no Qbox access yet.')
+  if (!r.m) return err(403, r.notSetUp ? 'Sandbox is not set up yet.' : 'This account has no Sandbox access yet.')
   const body = await request.json().catch(() => ({}))
   const name = typeof body?.name === 'string' && body.name.trim() ? body.name.trim().slice(0, 60) : 'Default key'
   const { count } = await supabaseAdmin.from('qbox_api_keys').select('id', { count: 'exact', head: true })

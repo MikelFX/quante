@@ -24,11 +24,11 @@ function ip(request: Request) {
   return request.headers.get('x-real-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
 }
 
-const describe = (usd: number) => `Open a Qbox account with ${usd * QBOX_PRICING.vcpuMinutesPerUsd} vCPU-minutes`
+const describe = (usd: number) => `Open a Sandbox account with ${usd * QBOX_PRICING.vcpuMinutesPerUsd} vCPU-minutes`
 
 export async function POST(request: Request) {
-  if (process.env.QBOX_DISABLED === '1') return err(503, 'Qbox is paused. Try again later.')
-  if (!isOpenAccess(process.env)) return err(403, `Qbox is invite-only right now. Ask for access at ${QBOX_LINKS.page}.`)
+  if (process.env.QBOX_DISABLED === '1') return err(503, 'Sandbox is paused. Try again later.')
+  if (!isOpenAccess(process.env)) return err(403, `Sandbox is invite-only right now. Ask for access at ${QBOX_LINKS.page}.`)
   const cfg = x402Config(process.env)
   if (!cfg) return err(503, `Agent payments are not switched on yet. A person can open an account at ${QBOX_LINKS.page}.`)
   if (!rateLimit(`qbox:accounts:${ip(request)}`, 20, 60 * 60_000).allowed) return err(429, 'Too many account requests from this address. Try again later.')
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     const usd = parseUsd(new URL(request.url).searchParams.get('usd'))
     if (usd === null) return err(400, `usd must be a whole number from ${QBOX_PRICING.minUsd} to ${QBOX_PRICING.maxUsd}.`)
     return NextResponse.json(paymentRequiredBody(requirements(cfg, usd, resource, describe(usd)),
-      'Pay to open a Qbox account. You get an API key and the paid time as your balance.',
+      'Pay to open a Sandbox account. You get an API key and the paid time as your balance.',
       { code: 'payment_required', pricing: pricing(), terms: QBOX_LINKS.terms }), { status: 402 })
   }
 

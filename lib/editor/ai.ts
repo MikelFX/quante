@@ -11,7 +11,7 @@ import { SNIPPET_ICONS, SNIPPET_TAGS, validateSnippet } from '@/lib/editor/snipp
 
 export type AiSnippetMode = 'after' | 'inside' | 'replace'
 
-const SYSTEM = `You are Quante's visual editor assistant. You write ONE snippet of static JSX that is inserted into a Next.js + Tailwind CSS v4 store page.
+const SYSTEM = `You are the visual editor assistant of AssetraDigital Studio. You write ONE snippet of static JSX that is inserted into a Next.js + Tailwind CSS v4 store page.
 
 OUTPUT: only the JSX — no prose, no markdown, no code fences, no imports, no explanations.
 
@@ -67,7 +67,7 @@ const ELEMENT_EDIT_MAX_TOKENS = 64_000 // Opus 5.5 always thinks — thinking co
 export function elementEditSystem(): string {
   const at = SYSTEM_PROMPT_CODE_ITERATION.indexOf('RULES:')
   const rules = at >= 0 ? SYSTEM_PROMPT_CODE_ITERATION.slice(at) : SYSTEM_PROMPT_CODE_ITERATION
-  return `You are Quante, an expert e-commerce designer and front-end engineer. You edit an existing Next.js + Tailwind CSS v4 store in Quante's visual editor: the merchant clicks something in the live preview and says what they want, and you change the store's code so the page looks and behaves exactly that way.
+  return `You are the store designer of AssetraDigital Studio, an expert e-commerce designer and front-end engineer. You edit an existing Next.js + Tailwind CSS v4 store in the Studio's visual editor: the merchant clicks something in the live preview and says what they want, and you change the store's code so the page looks and behaves exactly that way.
 
 ${rules.replace(/- Only include files that actually changed\. Omit unchanged files entirely\.\n- When you include a file, provide its COMPLETE new content \(not a partial diff\)\.\n/, '')}
 

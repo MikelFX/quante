@@ -5,9 +5,9 @@ import { buildMetadata } from '@/lib/seo'
 import { isOpenAccess } from '@/lib/qbox/model'
 
 export const metadata = buildMetadata({
-  title: 'Qbox — a computer for your AI agent',
+  title: 'Sandbox, a computer for your AI agent',
   description:
-    'Isolated sandboxes for AI agents over one API call or MCP: run code, install packages, use files and preview URLs. Pay per use; agents can pay by themselves (x402).',
+    'A small Linux computer your AI agent starts with one call or over MCP: it runs code, installs packages and works with files there. You pay by the minute.',
   path: '/qbox',
 })
 

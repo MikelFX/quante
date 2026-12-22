@@ -4,7 +4,7 @@ import { QadsGeneratorClient } from './QadsGeneratorClient'
 import { buildMetadata } from '@/lib/seo'
 
 export const metadata = buildMetadata({
-  title: 'Qads — ad videos and photos from one product photo',
+  title: 'Ads: videos and photos from one product photo',
   description:
     'Add a product photo, get finished ad videos and photos with voice and captions. Seedance 2.5, Wan 3.0, Higgsfield, Qwen Image 3 and Claude in one place.',
   path: '/qads',
@@ -18,7 +18,7 @@ export default async function QadsPage({ searchParams }: { searchParams: Search 
   )
 }
 
-/** The visitor's Quante language (lib/quante-lang.ts) for the shared Quante header. */
+/** The visitor's language (lib/quante-lang.ts) for the shared header. */
 async function pageLocale(q: Record<string, string | string[] | undefined>) {
   const [jar, head] = await Promise.all([cookies(), headers()])
   const navLang = pickSiteLang({ query: Array.isArray(q.lang) ? q.lang[0] : q.lang, cookie: jar.get(LANG_COOKIE)?.value, acceptLanguage: head.get('accept-language') })

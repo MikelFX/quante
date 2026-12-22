@@ -188,7 +188,7 @@ export async function POST(request: Request, { params }: Params) {
     const instruction = typeof body?.instruction === 'string' ? body.instruction.trim() : ''
     const path = typeof body?.path === 'string' && body.path.length <= 300 ? body.path : '/'
     if (!/^[0-9a-z]+\.[0-9a-z]+$/.test(oid) || !tag) return NextResponse.json({ error: 'Invalid element.' }, { status: 400 })
-    if (instruction.length < 2 || instruction.length > 2000) return NextResponse.json({ error: 'Tell Quante what to change (up to 2000 characters).' }, { status: 400 })
+    if (instruction.length < 2 || instruction.length > 2000) return NextResponse.json({ error: 'Say what to change (up to 2000 characters).' }, { status: 400 })
     const latest = await loadLatest(project.id)
     if (!latest) return NextResponse.json({ error: 'No generated store found.' }, { status: 404 })
     if (body?.baseVersionId !== latest.id) {
@@ -513,7 +513,7 @@ async function handleAiEdit(opts: {
     })
   } catch (err) {
     console.error('[editor] ai_edit failed:', err)
-    return fail('Quante could not finish the change.', 502)
+    return fail('The AI could not finish the change.', 502)
   }
   if (state.sessionGone) return fail('The editor session ended — it will restart; then try again.', 409, 'stale')
   if (!outcome.ok) return fail(outcome.error)
@@ -554,7 +554,7 @@ async function handleAiEdit(opts: {
  */
 async function handleAiUndo(projectId: string, userId: string, latest: VersionRow): Promise<NextResponse> {
   if (latest.prompt !== AI_EDIT_PROMPT) {
-    return NextResponse.json({ error: 'Undo is only possible right after a Quante change.', code: 'not_undoable' }, { status: 409 })
+    return NextResponse.json({ error: 'Undo is only possible right after an AI change.', code: 'not_undoable' }, { status: 409 })
   }
   const { data: prev } = await supabaseAdmin
     .from('code_versions')

@@ -1,12 +1,9 @@
 import { notFound } from 'next/navigation'
-import { LiquidBrand } from '@ad/ui/liquid'
 import { SITE_LANGS, isSiteLang } from '@/lib/site-lang'
 import { setWebLang } from '@/lib/web-lang'
 import { WebLangProvider } from '@/content/assetra/i18n/client'
-import { SiteFooter } from '../../../_components/SiteFooter'
-import { SiteHeader } from '../../../_components/SiteHeader'
+import { CreamFooter, CreamNav } from '@/components/cream/Frame'
 import { QgentWidget } from '../../../_components/qgent/QgentWidget'
-import { LangMemo } from '../../../_components/quante/LangMemo'
 import { jsonLdString, siteJsonLd } from '@/lib/agents/jsonld'
 
 // The AssetraDigital website in one language (owner 2026-12-16: CS / EN / DE / RU picked by hand).
@@ -17,7 +14,7 @@ export function generateStaticParams() {
   return SITE_LANGS.map((lang) => ({ lang }))
 }
 
-/** Public AssetraDigital pages: floating nav on top, footer with the giant wordmark below, the Qgent assistant. */
+/** The website's pages between the shared cream bar and footer (components/cream), with the assistant. */
 export default async function WebLayout({ children, params }: { children: React.ReactNode; params: Promise<{ lang: string }> }) {
   const { lang } = await params
   if (!isSiteLang(lang)) notFound()
@@ -25,12 +22,10 @@ export default async function WebLayout({ children, params }: { children: React.
   return (
     <WebLangProvider lang={lang}>
       <div lang={lang} style={{ display: 'contents' }}>
-        <LiquidBrand brand="ad" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(siteJsonLd()) }} />
-        <SiteHeader lang={lang} />
-        <LangMemo lang={lang} />
+        <CreamNav lang={lang} />
         <main>{children}</main>
-        <SiteFooter />
+        <CreamFooter lang={lang} />
         <QgentWidget />
       </div>
     </WebLangProvider>

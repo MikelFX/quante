@@ -232,7 +232,7 @@ async function hardenProjectSettings(project: VercelProjectInfo): Promise<void> 
 }
 
 // Draft builds (*.vercel.app deployment URLs of staged builds) are shown in the Studio
-// iframe — a store that is not on Q-LIVE yet, a paused store and the unpublished draft
+// iframe — a store that is not live yet, a paused store and the unpublished draft
 // of a live store only run at their own deployment URL. Those are production-target
 // builds, which Vercel's standard protection already leaves open; switching protection
 // off (ssoProtection: null) also covers teams set to protect every deployment, so the
@@ -592,7 +592,7 @@ export async function createDeployment(
   }
 }
 
-// Production build that goes straight to the store's domains (Q-LIVE): used by the
+// Production build that goes straight to the store's domains (Go live): used by the
 // scaffold rollout, the hosting cron's maintenance page, the restore after a resumed
 // subscription and — only before migration-draft-publish.sql — chat edits of a live
 // store. Returns the subdomain URL once it is attached to THIS project, otherwise the
@@ -662,7 +662,7 @@ export async function createLiveDeployment(
 // so the store's domains keep serving the published build. The Studio shows its raw
 // *.vercel.app URL; "Publish" promotes it (promoteDeployment) without a rebuild.
 // Since 2026-12-07 this is the ONLY kind of build that is not live: chat edits, fixes
-// and rebuilds of a store that is not on Q-LIVE yet (or whose hosting is paused) are
+// and rebuilds of a store that is not live yet (or whose hosting is paused) are
 // staged builds too (lib/hosting/draft-build.ts). Production deployment URLs are not
 // behind Vercel's standard deployment protection, so the Studio iframe can show them —
 // the old true previews (no target) could not, and had no store env vars either.

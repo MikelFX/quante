@@ -40,9 +40,9 @@ const INTAKE_USER_LIMIT_PER_HOUR = 60
 // one throwaway account to a fraction of 60 x 24 calls.
 const INTAKE_USER_LIMIT_PER_DAY = 300
 const INTAKE_IP_LIMIT_PER_HOUR = 120
-const UNAVAILABLE_MESSAGE = 'Quante is temporarily unavailable — please try again shortly.'
+const UNAVAILABLE_MESSAGE = 'The AI is not available right now. Please try again shortly.'
 const BILLING_HOLD_MESSAGE = 'Your account is on hold after a payment dispute — contact support.'
-const VERIFY_MESSAGE = 'Please verify your email address to chat with Quante.'
+const VERIFY_MESSAGE = 'Please verify your email address first.'
 // Concurrent intake replies per user (the chat UI sends one message at a time).
 const INTAKE_MAX_IN_FLIGHT = 3
 const MAX_MESSAGES = 30          // keep last 30 turns so long intakes don't lose early details
@@ -169,7 +169,7 @@ async function checkDbLimits(
   }
   // Counts include our own row, hence `>`.
   if (inFlight > INTAKE_MAX_IN_FLIGHT) {
-    return { attemptId, refusal: 'Quante is still answering your previous message — wait for it to finish.' }
+    return { attemptId, refusal: 'Still answering your previous message. Wait for it to finish.' }
   }
   if (perUser > INTAKE_USER_LIMIT_PER_HOUR || (perIp ?? 0) > INTAKE_IP_LIMIT_PER_HOUR) {
     return { attemptId, refusal: 'Too many messages — please wait a while and try again.' }

@@ -165,7 +165,7 @@ export const isAddress = (v: unknown): v is string => typeof v === 'string' && /
 /** The text the seller signs with its wallet key (EIP-191 personal_sign). */
 export function walletChallenge(userId: string, address: string, network: string, issuedAt: string): string {
   return [
-    'Qbox: this wallet receives payments for my Qbox services.',
+    'AssetraDigital Sandbox: this wallet receives payments for my services.',
     `Account: ${userId}`,
     `Wallet: ${address.toLowerCase()}`,
     `Network: ${network}`,

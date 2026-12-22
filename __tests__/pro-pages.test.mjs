@@ -80,18 +80,18 @@ test('the card and the pages fill the contact form (lead source pro), sending no
   assert.ok(LEAD_NEEDS.includes('Firemní web') && LEAD_NEEDS.includes('E-shop'))
   const view = read('app/(site)/_components/pro/sections.tsx')
   assert.match(view, /via="pro"/)
-  assert.match(view, /<Contact num=/)
+  assert.match(view, /<Contact \/>/)
   assert.doesNotMatch(view, /fetch\(/)
   assert.match(read('app/(site)/_components/ai/sections.tsx'), /<RenewalCard \/>/)
-  // the homepage already ends with the contact form the card scrolls to
-  assert.match(read('app/(site)/(web)/l/[lang]/custom/page.tsx'), /<Contact num=/)
+  // /custom already ends with the contact form the card scrolls to
+  assert.match(read('app/(site)/(web)/l/[lang]/custom/page.tsx'), /<Contact \/>/)
 })
 
 test('the slider is a real range input and moves only a clip-path', () => {
   const s = read('app/(site)/_components/pro/BeforeAfter.tsx')
   assert.match(s, /type="range"/)
   assert.match(s, /aria-label=\{labels\.range\}/)
-  const css = read('packages/ui/styles/hrana.css')
+  const css = read('packages/ui/styles/paper.css')
   assert.match(css, /\.ad\.hr \.ba-before \{ clip-path: inset\(0 calc\(100% - var\(--ba, 50%\)\) 0 0\); \}/)
   assert.match(css, /\.ad\.hr \.ba-frame:has\(\.ba-range:focus-visible\)/)
 })

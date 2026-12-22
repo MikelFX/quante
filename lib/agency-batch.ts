@@ -1,6 +1,6 @@
 // How a batch of Agency stores builds (lib/generation/batch.ts runs AGENCY_BATCH_CONCURRENCY at a time;
-// the next brief starts as soon as a place frees up). Pure: the overview's batch picture
-// (AgencyBatchRun.tsx) replays it, sped up, and a test checks it never builds more at once.
+// the next brief starts as soon as a place frees up). Pure: the batch picture on /agencies
+// (app/(home)/_components/tools/BatchStreet.tsx) replays it, sped up, and a test checks it never builds more at once.
 
 /** Start and finish (ms) of every brief: `concurrency` places, each brief takes the first free one. */
 export function schedule(size: number, concurrency: number): { start: number; end: number }[] {

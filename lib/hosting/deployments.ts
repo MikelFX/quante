@@ -12,7 +12,7 @@
 
 import { supabaseAdmin } from '@/lib/supabase/admin'
 
-// New rows are only ever 'production' (Q-LIVE builds), 'staged' (drafts) or
+// New rows are only ever 'production' (live builds), 'staged' (drafts) or
 // 'maintenance'. Rows written before 2026-12-07 may still say 'preview' (the removed
 // true Vercel previews); readers treat any target but 'production' as not live.
 export type DeploymentTarget = 'production' | 'maintenance' | 'staged'

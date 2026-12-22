@@ -1,9 +1,12 @@
-// schema.org JSON-LD for the website and the Quante pages, built from the agent catalog — so
+// schema.org JSON-LD for the website: the English pages (home, pricing, tools) and the pages about
+// custom work, built from the agent catalog — so
 // search engines and AI crawlers read the same facts and prices the agents get. No visual change.
-import { APP_ORIGIN, SITE_ORIGIN } from '@/lib/domains'
+import { SITE_ORIGIN } from '@/lib/domains'
 import { AGENT_LINKS, agentCatalog } from './catalog'
 
 const ORG_ID = `${SITE_ORIGIN}/#organization`
+const TOOLS_ID = `${SITE_ORIGIN}/#tools`
+const SANDBOX_ID = `${SITE_ORIGIN}/sandbox#sandbox`
 
 function organization() {
   const c = agentCatalog()
@@ -22,11 +25,13 @@ function organization() {
     ...(c.contact.email ? { email: c.contact.email } : {}),
     ...(c.contact.phone ? { telephone: c.contact.phone } : {}),
     ...(c.organization.seat ? { address: { '@type': 'PostalAddress', streetAddress: c.organization.seat, addressCountry: 'CZ' } } : {}),
-    owns: [{ '@id': `${APP_ORIGIN}/#quante` }, { '@id': `${APP_ORIGIN}/qbox#qbox` }],
+    owns: [{ '@id': TOOLS_ID }, { '@id': SANDBOX_ID }],
   }
 }
 
-/** The website: organization, website, its AI and web services. */
+const website = () => ({ '@type': 'WebSite', '@id': `${SITE_ORIGIN}/#website`, url: `${SITE_ORIGIN}/`, name: 'Assetra Digital', alternateName: ['AssetraDigital', 'assetradigital.agency'], inLanguage: ['en', 'cs', 'de', 'ru'], publisher: { '@id': ORG_ID } })
+
+/** The pages about custom work: organization, website, its AI and web services. */
 export function siteJsonLd() {
   const c = agentCatalog()
   const services = c.offerings.filter((o) => o.kind === 'service')
@@ -34,39 +39,38 @@ export function siteJsonLd() {
     '@context': 'https://schema.org',
     '@graph': [
       organization(),
-      { '@type': 'WebSite', '@id': `${SITE_ORIGIN}/#website`, url: `${SITE_ORIGIN}/`, name: 'Assetra Digital', alternateName: ['AssetraDigital', 'assetradigital.agency'], inLanguage: 'cs', publisher: { '@id': ORG_ID } },
+      website(),
       ...services.map((s) => ({ '@type': 'Service', name: s.name, description: s.summary, url: s.url, provider: { '@id': ORG_ID }, areaServed: 'CZ' })),
     ],
   }
 }
 
-/** The Quante pages: Quante as an application with its credit packs, Qbox as a web API. */
-export function quanteJsonLd() {
+/** The English pages: the tools as one application with its credit packs, Sandbox as a web API. */
+export function toolsJsonLd() {
   const c = agentCatalog()
   return {
     '@context': 'https://schema.org',
     '@graph': [
       organization(),
-      // Site name in Google results for quantecode.com (it reads WebSite on the home page).
-      { '@type': 'WebSite', '@id': `${APP_ORIGIN}/#website`, url: `${APP_ORIGIN}/`, name: 'Quante', alternateName: 'quantecode.com', inLanguage: ['cs', 'en', 'de', 'ru'], publisher: { '@id': ORG_ID } },
+      website(),
       {
         '@type': 'SoftwareApplication',
-        '@id': `${APP_ORIGIN}/#quante`,
-        name: 'Quante',
-        url: `${APP_ORIGIN}/`,
-        image: `${APP_ORIGIN}/logo.png`,
+        '@id': TOOLS_ID,
+        name: 'AssetraDigital: Studio, Ads, Audit and Edit',
+        url: `${SITE_ORIGIN}/`,
+        image: `${SITE_ORIGIN}/logo.png`,
         applicationCategory: 'BusinessApplication',
         operatingSystem: 'Web',
-        description: 'AI e-shop builder: a whole store from a text brief, visual editing, ad photos and videos, review by 20 agents.',
+        description: 'A whole online store from a few lines of text, photo and video ads from one product photo, a check by 20 AI agents and editing by clicking.',
         publisher: { '@id': ORG_ID },
-        offers: c.quantePricing.creditPacks.map((p) => ({ '@type': 'Offer', name: `${p.credits} credits`, price: p.priceUsd.toFixed(2), priceCurrency: 'USD', url: `${APP_ORIGIN}/#cenik` })),
+        offers: c.toolPricing.creditPacks.map((p) => ({ '@type': 'Offer', name: `${p.credits} credits`, price: p.priceUsd.toFixed(2), priceCurrency: 'USD', url: `${SITE_ORIGIN}/pricing` })),
       },
       {
         '@type': 'WebAPI',
-        '@id': `${APP_ORIGIN}/qbox#qbox`,
-        name: 'Qbox',
+        '@id': SANDBOX_ID,
+        name: 'Assetra Sandbox',
         description: 'Sandboxes for AI agents: isolated Linux microVMs over a REST API and MCP.',
-        url: AGENT_LINKS.qbox.page,
+        url: `${SITE_ORIGIN}/sandbox`,
         documentation: AGENT_LINKS.qbox.openapi,
         provider: { '@id': ORG_ID },
       },

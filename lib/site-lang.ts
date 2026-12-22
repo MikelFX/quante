@@ -84,7 +84,7 @@ export function langAlternates(path: string): Record<string, string> {
 }
 
 /**
- * The internal path of a page's language variant (proxy.ts): '/quante/qads' + 'de' → '/l/de/quante/qads'.
+ * The internal path of a page's language variant (proxy.ts): '/custom' + 'de' → '/l/de/custom'.
  */
 export const variantPath = (path: string, lang: SiteLang) => `${LANG_PREFIX}/${lang}${path === '/' ? '' : path}`
 

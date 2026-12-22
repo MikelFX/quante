@@ -160,7 +160,7 @@ export function protectedResourceMetadata(origin: string) {
     authorization_servers: [origin],
     scopes_supported: [OAUTH_SCOPE],
     bearer_methods_supported: ['header'],
-    resource_name: 'Qbox',
+    resource_name: 'AssetraDigital Sandbox',
     resource_documentation: origin + '/qbox',
   }
 }

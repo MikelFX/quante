@@ -56,15 +56,6 @@ function radiusPx(value: string): number | null {
   return value.trim() === '0' ? 0 : null
 }
 
-const label: React.CSSProperties = {
-  fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600, textTransform: 'uppercase',
-  letterSpacing: '.06em', color: 'var(--q-fg4)', margin: '0 0 8px',
-}
-const inputBase: React.CSSProperties = {
-  background: 'var(--q-s1)', border: '1px solid rgb(var(--q-ink-rgb) / .1)', borderRadius: 7,
-  color: 'var(--q-fg)', fontSize: 12, padding: '6px 8px', outline: 'none',
-}
-
 export function CodeThemePanel({ projectId, onPreview, onSaved, publishHint }: Props) {
   const [theme, setTheme] = useState<StoreTheme | null>(null)
   const [fonts, setFonts] = useState<FontOption[]>([])
@@ -90,7 +81,7 @@ export function CodeThemePanel({ projectId, onPreview, onSaved, publishHint }: P
         setEditable(!!d.editable)
         const t = sanitizeTheme(d.theme)
         if (t) setTheme(t)
-        else setLoadError("This store's theme can't be edited here — describe the change in Chat instead.")
+        else setLoadError("The theme of this store can't be edited here, describe the change in the chat instead.")
       })
       .catch(() => { if (!cancelled) setLoadError('Could not load the theme.') })
     return () => { cancelled = true }
@@ -116,11 +107,11 @@ export function CodeThemePanel({ projectId, onPreview, onSaved, publishHint }: P
         setSaveState({ kind: 'error', text: d.error ?? `Could not save (${res.status}).` })
       } else {
         if (!d.unchanged && typeof d.versionNo === 'number') onSavedRef.current(d.versionNo)
-        setSaveState(pending.current ? { kind: 'dirty' } : { kind: 'saved', text: d.unchanged ? 'No changes' : `Saved as draft v${d.versionNo}` })
+        setSaveState(pending.current ? { kind: 'dirty' } : { kind: 'saved', text: d.unchanged ? 'No changes' : `Saved as version ${d.versionNo}` })
       }
     } catch {
       if (!pending.current) pending.current = toSave
-      setSaveState({ kind: 'error', text: 'Could not save — check your connection.' })
+      setSaveState({ kind: 'error', text: 'Could not save. Please check your connection.' })
     } finally {
       saving.current = false
       if (pending.current && saveTimer.current === null) void save()
@@ -149,12 +140,8 @@ export function CodeThemePanel({ projectId, onPreview, onSaved, publishHint }: P
     update({ ...theme, colors: { ...theme.colors, [key]: value } })
   }
 
-  if (loadError) {
-    return <div style={{ padding: 16, fontSize: 12, color: 'var(--q-fg3)', lineHeight: 1.6 }}>{loadError}</div>
-  }
-  if (!theme) {
-    return <div style={{ padding: 16, fontSize: 12, color: 'var(--q-fg4)', fontFamily: 'var(--q-mono)' }}>loading theme…</div>
-  }
+  if (loadError) return <p className="q-note" style={{ margin: '0 18px' }}>{loadError}</p>
+  if (!theme) return <p className="st-dim" style={{ padding: '0 18px' }}>Loading the theme…</p>
 
   const fontGroups: Array<{ kind: FontOption['kind']; title: string }> = [
     { kind: 'sans', title: 'Sans serif' },
@@ -169,7 +156,7 @@ export function CodeThemePanel({ projectId, onPreview, onSaved, publishHint }: P
         value={current}
         disabled={!editable}
         onChange={(e) => update({ ...theme, fonts: { ...theme.fonts, [which]: e.target.value } })}
-        style={{ ...inputBase, width: '100%', cursor: editable ? 'pointer' : 'not-allowed' }}
+        className="q-in"
       >
         {!known && <option value={current}>{themeFirstFamily(current)} (current)</option>}
         {fontGroups.map((g) => (
@@ -184,84 +171,76 @@ export function CodeThemePanel({ projectId, onPreview, onSaved, publishHint }: P
   }
   const px = radiusPx(theme.radius)
 
+  const status = saveState.kind === 'dirty' ? 'Not saved yet…' : saveState.kind === 'saving' ? 'Saving…' : saveState.text
+  const c = theme.colors
+
   return (
-    <div style={{ flex: 1, overflowY: 'auto', padding: '14px 14px 24px', display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div>
-        <p style={{ fontSize: 12, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.6 }}>{publishHint}</p>
-        {!editable && (
-          <p style={{ fontSize: 12, color: 'var(--q-warn-text)', margin: '8px 0 0', lineHeight: 1.6 }}>
-            This store&apos;s config can&apos;t be edited by the panel — describe theme changes in Chat instead.
-          </p>
-        )}
-        <p style={{
-          fontSize: 11, margin: '8px 0 0', fontFamily: 'var(--q-mono)',
-          color: saveState.kind === 'error' ? 'var(--q-danger-text)' : saveState.kind === 'saved' ? 'var(--q-ok-text)' : 'var(--q-fg4)',
-        }}>
-          {saveState.kind === 'dirty' ? 'Unsaved changes…'
-            : saveState.kind === 'saving' ? 'Saving…'
-              : saveState.text ?? ' '}
+    <div className="st-scroll">
+      <div className="st-cards">
+        <p className="st-dim">
+          {publishHint}
+          {!editable && ' The settings file of this store can\'t be edited here, please describe the change in the chat.'}
         </p>
-      </div>
 
-      <section>
-        <p style={label}>Colors</p>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {THEME_COLOR_KEYS.map((key) => {
-            const value = theme.colors[key]
-            const picker = toPickerHex(value)
-            const draft = hexDrafts[key] ?? value
-            return (
-              <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <input
-                  type="color"
-                  value={picker ?? '#000000'}
-                  disabled={!editable}
-                  onChange={(e) => { setHexDrafts((d) => ({ ...d, [key]: undefined })); setColor(key, e.target.value) }}
-                  aria-label={COLOR_LABELS[key]}
-                  style={{ width: 30, height: 30, padding: 0, border: '1px solid rgb(var(--q-ink-rgb) / .12)', borderRadius: 7, background: 'none', cursor: editable ? 'pointer' : 'not-allowed', flexShrink: 0 }}
-                />
-                <span style={{ flex: 1, fontSize: 12, color: 'var(--q-fg2)' }}>{COLOR_LABELS[key]}</span>
-                <input
-                  type="text"
-                  value={draft}
-                  disabled={!editable}
-                  spellCheck={false}
-                  onChange={(e) => {
-                    const v = e.target.value
-                    setHexDrafts((d) => ({ ...d, [key]: v }))
-                    if (THEME_COLOR_RE.test(v.trim())) setColor(key, v.trim())
-                  }}
-                  onBlur={() => setHexDrafts((d) => ({ ...d, [key]: undefined }))}
-                  style={{
-                    ...inputBase, width: 96, fontFamily: 'var(--q-mono)', fontSize: 11,
-                    borderColor: THEME_COLOR_RE.test(draft.trim()) ? 'rgb(var(--q-ink-rgb) / .1)' : 'rgb(var(--q-danger-rgb) / .6)',
-                  }}
-                />
-              </div>
-            )
-          })}
-        </div>
-      </section>
-
-      <section>
-        <p style={label}>Fonts</p>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div>
-            <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: '0 0 5px' }}>Headings</p>
-            {fontSelect('heading')}
-          </div>
-          <div>
-            <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: '0 0 5px' }}>Body text</p>
-            {fontSelect('body')}
+        {/* the store's look in small: it follows every change below */}
+        <div className="st-swatch" aria-hidden="true" style={{ background: c.bg, color: c.text, borderColor: 'var(--q-edge)', fontFamily: theme.fonts.body }}>
+          <b style={{ fontFamily: theme.fonts.heading }}>A headline</b>
+          <p style={{ color: c.muted }}>And the words under it.</p>
+          <div style={{ background: c.surface, border: `1px solid ${c.border}`, borderRadius: theme.radius }}>
+            <span>Product</span>
+            <em style={{ background: c.accent, color: c.accentText, borderRadius: theme.radius }}>Add to cart</em>
           </div>
         </div>
-      </section>
+        {status && <p className="q-note" data-c={saveState.kind === 'error' ? 'err' : saveState.kind === 'saved' ? 'ok' : 'warn'} role="status">{status}</p>}
 
-      <section>
-        <p style={label}>Corner radius</p>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <section className="st-card">
+          <h3 className="q-h3">Colors</h3>
+          <ul className="st-inks">
+            {THEME_COLOR_KEYS.map((key) => {
+              const value = theme.colors[key]
+              const picker = toPickerHex(value)
+              return (
+                <li key={key}>
+                  <input
+                    type="color"
+                    value={picker ?? '#000000'}
+                    disabled={!editable}
+                    onChange={(e) => { setHexDrafts((d) => ({ ...d, [key]: undefined })); setColor(key, e.target.value) }}
+                    aria-label={COLOR_LABELS[key]}
+                  />
+                  <span>{COLOR_LABELS[key]}</span>
+                  <input
+                    type="text"
+                    value={hexDrafts[key] ?? value}
+                    disabled={!editable}
+                    spellCheck={false}
+                    aria-label={`${COLOR_LABELS[key]}, code`}
+                    onChange={(e) => {
+                      const v = e.target.value
+                      setHexDrafts((d) => ({ ...d, [key]: v }))
+                      if (THEME_COLOR_RE.test(v.trim())) setColor(key, v.trim())
+                    }}
+                    onBlur={() => setHexDrafts((d) => ({ ...d, [key]: undefined }))}
+                    className="q-in"
+                  />
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+
+        <section className="st-card">
+          <h3 className="q-h3">Fonts</h3>
+          <label className="q-field">Headlines{fontSelect('heading')}</label>
+          <label className="q-field">Text{fontSelect('body')}</label>
+        </section>
+
+        <section className="st-card">
+          <div className="q-row"><h3 className="q-h3">Round corners</h3><span className="st-dim">{theme.radius}</span></div>
           <input
             type="range"
+            className="st-range"
+            aria-label="Round corners"
             min={0}
             max={32}
             step={1}
@@ -271,13 +250,9 @@ export function CodeThemePanel({ projectId, onPreview, onSaved, publishHint }: P
               const v = `${e.target.value}px`
               if (THEME_RADIUS_RE.test(v)) update({ ...theme, radius: v })
             }}
-            style={{ flex: 1, accentColor: 'var(--q-acc)' }}
           />
-          <span style={{ fontSize: 11, fontFamily: 'var(--q-mono)', color: 'var(--q-fg2)', width: 44, textAlign: 'right' }}>
-            {theme.radius}
-          </span>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   )
 }

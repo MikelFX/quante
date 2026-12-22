@@ -1,6 +1,6 @@
 'use client'
 
-// Visual editor — Framer-style design panel (2026-09-28). Every control writes Tailwind
+// Visual editor: the panel of an element's look (2026-09-28). Every control writes Tailwind
 // classes on the selected element through lib/editor/styles.ts (per device, Framer's
 // breakpoint cascade) and previews instantly in the store (bridge inline styles) until the
 // saved classes arrive by hot reload. Numbers come from the element's computed styles, so
@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   TextAlignStart, TextAlignCenter, TextAlignEnd, TextAlignJustify, Italic, CaseUpper, Underline,
-  ChevronDown, ChevronRight, Rows3, Columns3, LayoutGrid, Square, Eye, EyeOff, Link2, Unlink,
+  ChevronDown, MoveHorizontal, Rows3, Columns3, LayoutGrid, Square, Eye, EyeOff, Link2, Unlink,
 } from 'lucide-react'
 import type { EditorNode } from '@/lib/editor/oid'
 import {
@@ -31,7 +31,10 @@ interface Props {
   onCommit: (edits: StyleEdit[], css?: Css) => void
 }
 
-const DEVICE_LABEL: Record<Device, string> = { desktop: 'Desktop', tablet: 'Tablet', phone: 'Phone' }
+/** Which screens a change reaches (a bigger screen's value flows down to the smaller ones). */
+const REACH: Record<Device, string> = { desktop: 'Changes show on every screen.', tablet: 'Changes show on tablets and phones only.', phone: 'Changes show on phones only.' }
+const SCREEN: Record<Device, string> = { desktop: 'computers', tablet: 'tablets', phone: 'phones' }
+const WEIGHT_NAME: Record<string, string> = { thin: 'Thin', extralight: 'Extra light', light: 'Light', normal: 'Normal', medium: 'Medium', semibold: 'Semibold', bold: 'Bold', extrabold: 'Extra bold', black: 'Black' }
 const TEXT_TAGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'span', 'a', 'Link', 'button', 'li', 'label', 'strong', 'em', 'small', 'blockquote', 'figcaption'])
 const CONTAINER_TAGS = new Set(['div', 'section', 'article', 'aside', 'header', 'footer', 'nav', 'main', 'ul', 'ol', 'li', 'figure', 'form', 'a', 'Link', 'button'])
 const SHADOWS: Record<string, string> = {
@@ -40,13 +43,6 @@ const SHADOWS: Record<string, string> = {
   lg: '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
   xl: '0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)',
 }
-
-const ui = {
-  text: 'var(--q-fg)', muted: 'var(--q-fg3)', faint: 'var(--q-fg4)', accent: 'var(--q-acc)',
-  field: 'var(--q-bg)', border: 'rgb(var(--q-ink-rgb) / .1)', hover: 'rgb(var(--q-ink-rgb) / .06)',
-}
-const fieldBox: React.CSSProperties = { display: 'flex', alignItems: 'center', height: 26, background: ui.field, border: `1px solid ${ui.border}`, borderRadius: 6, minWidth: 0 }
-const inputStyle: React.CSSProperties = { flex: 1, minWidth: 0, width: '100%', background: 'transparent', border: 'none', outline: 'none', color: ui.text, fontSize: 11, fontFamily: 'var(--q-mono)', padding: '0 6px 0 0' }
 
 const px = (s?: string) => { const n = parseFloat(s ?? ''); return Number.isFinite(n) ? n : null }
 const round = (n: number, d = 2) => Math.round(n * 10 ** d) / 10 ** d
@@ -68,27 +64,22 @@ const firstFont = (f?: string) => (f ?? '').split(',')[0].replace(/["']/g, '').t
 // ─── Primitives ──────────────────────────────────────────────────────────────
 
 function Section({ title, children, defaultOpen = true }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
-  const [open, setOpen] = useState(defaultOpen)
   return (
-    <div style={{ borderTop: '1px solid rgb(var(--q-ink-rgb) / .06)', padding: '10px 0 4px' }}>
-      <button onClick={() => setOpen((o) => !o)} style={{ display: 'flex', alignItems: 'center', gap: 4, width: '100%', background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: ui.text, fontSize: 11, fontWeight: 600, marginBottom: open ? 8 : 6 }}>
-        {open ? <ChevronDown size={11} color={ui.muted} /> : <ChevronRight size={11} color={ui.muted} />} {title}
-      </button>
-      {open && <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>{children}</div>}
-    </div>
+    <details className="ve-fold" open={defaultOpen}>
+      <summary><ChevronDown aria-hidden /> {title}</summary>
+      <div className="dp-rows">{children}</div>
+    </details>
   )
 }
 
 function Row({ label, children, override, device }: { label: string; children: React.ReactNode; override?: () => void; device: Device }) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '62px 1fr', alignItems: 'center', gap: 8 }}>
-      <span style={{ fontSize: 11, color: override ? ui.accent : ui.muted, display: 'flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' }}>
+    <div className="dp-row">
+      <span>
         {label}
-        {override && (
-          <button onClick={override} title={`Own value on ${DEVICE_LABEL[device]} — click to use the larger screen's value`} style={{ width: 7, height: 7, borderRadius: 4, background: ui.accent, border: 'none', padding: 0, cursor: 'pointer' }} />
-        )}
+        {override && <button type="button" onClick={override} title={`Set only for ${SCREEN[device]}. Click to use the bigger screen's value.`} aria-label={`${label}: use the bigger screen's value`} className="dp-own" />}
       </span>
-      <div style={{ minWidth: 0, display: 'flex', gap: 5, alignItems: 'center' }}>{children}</div>
+      <div>{children}</div>
     </div>
   )
 }
@@ -99,33 +90,28 @@ function Segmented<T extends string>({ options, value, onChange }: {
   onChange: (v: T) => void
 }) {
   return (
-    <div style={{ display: 'flex', flex: 1, height: 26, background: ui.field, border: `1px solid ${ui.border}`, borderRadius: 6, padding: 2, gap: 2 }}>
-      {options.map((o) => {
-        const on = o.value === value
-        return (
-          <button key={o.value} title={o.title ?? o.label} onClick={() => onChange(o.value)} style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 3, border: 'none', borderRadius: 4, cursor: 'pointer', fontSize: 10, fontWeight: 600, color: on ? ui.text : ui.muted, background: on ? 'rgb(var(--q-ink-rgb) / .12)' : 'transparent', padding: '0 4px', whiteSpace: 'nowrap', overflow: 'hidden' }}>
-            {o.icon ? <o.icon size={12} /> : o.label}
-          </button>
-        )
-      })}
+    <div className="dp-seg" role="radiogroup">
+      {options.map((o) => (
+        <button key={o.value} type="button" role="radio" aria-checked={o.value === value} title={o.title ?? o.label} aria-label={o.title ?? o.label} onClick={() => onChange(o.value)}>
+          {o.icon ? <o.icon aria-hidden /> : o.label}
+        </button>
+      ))}
     </div>
   )
 }
 
 function Toggle({ on, onClick, icon: Icon, title }: { on: boolean; onClick: () => void; icon: React.ElementType; title: string }) {
-  return (
-    <button title={title} onClick={onClick} style={{ width: 28, height: 26, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 6, cursor: 'pointer', border: `1px solid ${on ? 'rgb(var(--q-acc-rgb) / .45)' : ui.border}`, background: on ? 'rgb(var(--q-acc-rgb) / .12)' : ui.field, color: on ? ui.accent : ui.muted }}>
-      <Icon size={12} />
-    </button>
-  )
+  return <button type="button" title={title} aria-label={title} aria-pressed={on} onClick={onClick} className="dp-tog"><Icon aria-hidden /></button>
 }
 
 /**
- * Number input with Framer-style scrubbing: drag the label left / right (Shift = ×10),
- * type a value (Enter / blur commits) or use ↑ ↓. Dragging previews live, release commits.
+ * A number one can type, step with the arrow keys or drag: pull its label left / right
+ * (Shift = ten times faster). Dragging previews live, letting go saves.
  */
-function NumberField({ label, value, unit, step = 1, min, max, stamp, placeholder, allowEmpty, onPreview, onCommit }: {
+function NumberField({ label, name, value, unit, step = 1, min, max, stamp, placeholder, allowEmpty, onPreview, onCommit }: {
   label?: string
+  /** What a screen reader says. */
+  name: string
   value: number | null
   unit?: string
   step?: number
@@ -168,7 +154,7 @@ function NumberField({ label, value, unit, step = 1, min, max, stamp, placeholde
   }
 
   return (
-    <div style={{ ...fieldBox, flex: 1 }}>
+    <div className="dp-num">
       <span
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); drag.current = { x: e.clientX, start: shown ?? 0, moved: false } }}
         onPointerMove={(e) => {
@@ -182,14 +168,15 @@ function NumberField({ label, value, unit, step = 1, min, max, stamp, placeholde
           onPreview(v)
         }}
         onPointerUp={() => { const d = drag.current; drag.current = null; if (d?.moved && live !== null) onCommit(live) }}
-        title="Drag to change"
-        style={{ cursor: 'ew-resize', userSelect: 'none', padding: '0 6px', fontSize: 10, color: ui.faint, fontFamily: 'var(--q-mono)', minWidth: label ? 18 : 8, textAlign: 'center' }}
+        title="Drag left or right to change it"
       >
-        {label ?? '↔'}
+        {label ?? <MoveHorizontal aria-hidden />}
       </span>
       <input
         value={draft ?? fmt(shown)}
-        placeholder={placeholder ?? '–'}
+        placeholder={placeholder ?? 'auto'}
+        inputMode="decimal"
+        aria-label={name}
         onFocus={(e) => { setDraft(fmt(shown)); e.currentTarget.select() }}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={commitDraft}
@@ -198,14 +185,16 @@ function NumberField({ label, value, unit, step = 1, min, max, stamp, placeholde
           else if (e.key === 'Escape') { setDraft(null); e.currentTarget.blur() }
           else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); nudge(e.key === 'ArrowUp' ? 1 : -1, e.shiftKey) }
         }}
-        style={inputStyle}
       />
-      {unit && <span style={{ fontSize: 10, color: ui.faint, paddingRight: 6 }}>{unit}</span>}
+      {unit && !(allowEmpty && shown === null) && <small>{unit}</small>}
     </div>
   )
 }
 
-/** Theme swatches + custom color (+ none). Theme tokens keep the store on-brand. */
+/** The store's color tokens in plain words. */
+const TOKEN_NAME: Record<string, string> = { accent: 'Accent', 'accent-text': 'Text on accent', bg: 'Page', surface: 'Cards', text: 'Text', muted: 'Quiet text', border: 'Lines' }
+
+/** The store's own colors + any other (+ none). Tokens keep the store in one look. */
 function ColorField({ prefix, classColor, computed, theme, allowNone, onPreview, onPick }: {
   prefix: 'text' | 'bg' | 'border'
   classColor: string | null
@@ -225,26 +214,27 @@ function ColorField({ prefix, classColor, computed, theme, allowNone, onPreview,
   const token = classColor && (THEME_COLOR_TOKENS as readonly string[]).includes(classColor)
     ? classColor
     : THEME_COLOR_TOKENS.find((t) => hex && hex !== 'transparent' && tokenHex(t) === hex) ?? null
-  const name = token ?? (hex === 'transparent' || !computed ? 'None' : hex ?? 'Custom')
+  const name = token ? TOKEN_NAME[token] ?? token : hex === 'transparent' || !computed ? 'None' : hex ?? 'Its own'
 
   const flush = () => {
     window.clearTimeout(timer.current)
     if (pending.current) { const c = pending.current; pending.current = null; onPick(c, { [prop]: c }) }
   }
   return (
-    <div style={{ flex: 1, minWidth: 0 }}>
-      <button onClick={() => setOpen((o) => !o)} style={{ ...fieldBox, width: '100%', cursor: 'pointer', gap: 6, padding: '0 6px' }}>
-        <span style={{ width: 14, height: 14, borderRadius: 4, flexShrink: 0, border: '1px solid rgb(var(--q-ink-rgb) / .2)', background: hex === 'transparent' ? 'repeating-conic-gradient(var(--q-dim) 0 25%, var(--q-s3) 0 50%) 0 0 / 8px 8px' : computed || 'transparent' }} />
-        <span style={{ fontSize: 11, color: ui.text, fontFamily: token ? 'inherit' : 'var(--q-mono)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
+    <div className="dp-color">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+        <i data-none={hex === 'transparent' || undefined} style={hex === 'transparent' ? undefined : { background: computed || 'transparent' }} />
+        <span>{name}</span>
       </button>
       {open && (
-        <div style={{ marginTop: 6, padding: 8, background: 'var(--q-s1)', border: `1px solid ${ui.border}`, borderRadius: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 5 }}>
+        <div>
+          <p>The store&apos;s colors</p>
+          <div className="dp-sw">
             {THEME_COLOR_TOKENS.map((t) => (
-              <button key={t} title={t} onClick={() => onPick(t, { [prop]: `var(--color-${t})` })} style={{ aspectRatio: '1', borderRadius: 5, cursor: 'pointer', background: theme[`--color-${t}`] || 'var(--q-fg3)', border: token === t ? `2px solid ${ui.accent}` : '1px solid rgb(var(--q-ink-rgb) / .2)' }} />
+              <button key={t} type="button" title={TOKEN_NAME[t] ?? t} aria-label={TOKEN_NAME[t] ?? t} data-on={t === token || undefined} onClick={() => onPick(t, { [prop]: `var(--color-${t})` })} style={{ background: theme[`--color-${t}`] || 'transparent' }} />
             ))}
           </div>
-          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+          <label>
             <input
               type="color"
               value={hex && hex !== 'transparent' ? hex : '#000000'}
@@ -256,13 +246,10 @@ function ColorField({ prefix, classColor, computed, theme, allowNone, onPreview,
                 timer.current = window.setTimeout(flush, 500)
               }}
               onBlur={flush}
-              style={{ width: 30, height: 24, padding: 0, border: 'none', background: 'none', cursor: 'pointer' }}
             />
-            <span style={{ fontSize: 10, color: ui.faint, flex: 1 }}>Custom color</span>
-            {allowNone && (
-              <button onClick={() => onPick(null, prefix === 'bg' ? { [prop]: 'transparent' } : undefined)} style={{ fontSize: 10, color: ui.muted, background: 'none', border: `1px solid ${ui.border}`, borderRadius: 5, padding: '2px 6px', cursor: 'pointer' }}>None</button>
-            )}
-          </div>
+            Another color
+          </label>
+          {allowNone && <button type="button" onClick={() => onPick(null, prefix === 'bg' ? { [prop]: 'transparent' } : undefined)} className="st-link">No color</button>}
         </div>
       )}
     </div>
@@ -270,7 +257,8 @@ function ColorField({ prefix, classColor, computed, theme, allowNone, onPreview,
 }
 
 /** Padding / margin: one linked value or four sides (T R B L). */
-function BoxField({ values, stamp, allowNegative, autoX, onPreview, onCommit }: {
+function BoxField({ name, values, stamp, allowNegative, autoX, onPreview, onCommit }: {
+  name: string
   values: { t: number | null; r: number | null; b: number | null; l: number | null }
   stamp: number
   allowNegative?: boolean
@@ -285,28 +273,28 @@ function BoxField({ values, stamp, allowNegative, autoX, onPreview, onCommit }: 
   const min = allowNegative ? -500 : 0
   if (linked) {
     return (
-      <div style={{ display: 'flex', gap: 5, flex: 1 }}>
-        <NumberField value={values.t} unit="px" min={min} max={500} stamp={stamp}
+      <div className="dp-box">
+        <NumberField name={name} value={values.t} unit="px" min={min} max={500} stamp={stamp}
           onPreview={(v) => onPreview({ t: v, r: v, b: v, l: v })} onCommit={(v) => onCommit({ t: v ?? 0, r: v ?? 0, b: v ?? 0, l: v ?? 0 })} />
-        <Toggle on={false} icon={Unlink} title="Set each side" onClick={() => setLinked(false)} />
+        <Toggle on={false} icon={Unlink} title="Set each side on its own" onClick={() => setLinked(false)} />
       </div>
     )
   }
   const side = (k: keyof Box, label: string) => (
     cur[k] === 'auto'
-      ? <div style={{ ...fieldBox, flex: 1, padding: '0 6px', fontSize: 10, color: ui.faint }}>{label} auto</div>
-      : <NumberField label={label} value={values[k]} min={min} max={500} stamp={stamp}
+      ? <div className="dp-num" data-auto><span>{label}</span> auto</div>
+      : <NumberField label={label} name={`${name}, ${SIDE[k]}`} value={values[k]} min={min} max={500} stamp={stamp}
           onPreview={(v) => onPreview({ ...cur, [k]: v })} onCommit={(v) => onCommit({ ...cur, [k]: v ?? 0 })} />
   )
   return (
-    <div style={{ display: 'flex', gap: 5, flex: 1, alignItems: 'flex-start' }}>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, flex: 1 }}>
-        {side('t', 'T')}{side('r', 'R')}{side('b', 'B')}{side('l', 'L')}
-      </div>
-      {!autoX && <Toggle on icon={Link2} title="Same on all sides" onClick={() => setLinked(true)} />}
+    <div className="dp-box">
+      <div>{side('t', 'T')}{side('r', 'R')}{side('b', 'B')}{side('l', 'L')}</div>
+      {!autoX && <Toggle on icon={Link2} title="The same on all sides" onClick={() => setLinked(true)} />}
     </div>
   )
 }
+
+const SIDE: Record<keyof Box, string> = { t: 'top', r: 'right', b: 'bottom', l: 'left' }
 
 const boxCss = (prop: 'padding' | 'margin', b: Box): Css => ({
   [`${prop}-top`]: b.t === 'auto' ? 'auto' : `${b.t}px`,
@@ -319,7 +307,7 @@ const boxCss = (prop: 'padding' | 'margin', b: Box): Css => ({
 
 export function DesignPanel({ node, styles, theme, stamp, device, onPreview, onCommit }: Props) {
   if (node.className === null) {
-    return <p style={{ fontSize: 11, color: ui.faint, margin: 0, lineHeight: 1.5 }}>This element builds its classes in code — change its look in Chat.</p>
+    return <p className="q-note">The look of this one is worked out in the code. Ask for the change in Chat.</p>
   }
   const s: Styles = styles ?? {}
   const className = node.className
@@ -398,14 +386,14 @@ export function DesignPanel({ node, styles, theme, stamp, device, onPreview, onC
   const shadow = !shCls || shCls === 'shadow-none' || s.boxShadow === 'none' ? 'none' : (shCls.replace(/^shadow-?/, '') || 'sm')
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 8 }}>
-        <span style={{ fontSize: 10, color: ui.faint }}>Editing <b style={{ color: ui.muted }}>{DEVICE_LABEL[device]}</b>{device !== 'desktop' ? ' — overrides larger screens' : ' — flows to Tablet & Phone'}</span>
-        <Toggle on={hiddenHere} icon={hiddenHere ? EyeOff : Eye} title={hiddenHere ? `Hidden on ${DEVICE_LABEL[device]} — click to show` : `Hide on ${DEVICE_LABEL[device]}`} onClick={toggleHidden} />
+    <div className="dp">
+      <div className="dp-reach">
+        <p>{REACH[device]}</p>
+        <button type="button" onClick={toggleHidden} aria-pressed={hiddenHere} className="st-pick" data-on={hiddenHere || undefined}>{hiddenHere ? <EyeOff aria-hidden /> : <Eye aria-hidden />} {hiddenHere ? 'Hidden' : 'Shown'}</button>
       </div>
 
       {isText && (
-        <Section title="Typography">
+        <Section title="Text">
           {R('Font', 'fontFamily', (
             <Segmented value={fam} onChange={(v) => set('fontFamily', [`font-${v}`], { 'font-family': `var(--font-${v})` })}
               options={[{ value: 'heading', label: 'Heading' }, { value: 'body', label: 'Body' }]} />
@@ -413,21 +401,21 @@ export function DesignPanel({ node, styles, theme, stamp, device, onPreview, onC
           {R('Weight', 'fontWeight', (
             <select value={FONT_WEIGHTS.reduce((a, b) => (Math.abs(b[0] - weight) < Math.abs(a[0] - weight) ? b : a))[0]}
               onChange={(e) => { const w = Number(e.target.value); set('fontWeight', [fontWeightClass(w)], { 'font-weight': String(w) }) }}
-              style={{ ...fieldBox, flex: 1, color: ui.text, fontSize: 11, padding: '0 6px', cursor: 'pointer' }}>
-              {FONT_WEIGHTS.map(([w, n]) => <option key={w} value={w}>{w} · {n}</option>)}
+              className="q-in" aria-label="Weight">
+              {FONT_WEIGHTS.map(([w, n]) => <option key={w} value={w}>{WEIGHT_NAME[n] ?? n}</option>)}
             </select>
           ))}
           {R('Size', 'fontSize', (
-            <NumberField value={fs} unit="px" min={6} max={400} stamp={stamp}
+            <NumberField name="Text size" value={fs} unit="px" min={6} max={400} stamp={stamp}
               onPreview={(v) => onPreview({ 'font-size': `${v}px` })}
               onCommit={(v) => v !== null && set('fontSize', [pxClass('text', v)], { 'font-size': `${v}px` })} />
           ))}
-          {R('Line', 'lineHeight', (
+          {R('Lines', 'lineHeight', (
             <>
-              <NumberField value={lh} step={0.05} min={0.5} max={4} stamp={stamp} placeholder="auto"
+              <NumberField name="Line height" value={lh} step={0.05} min={0.5} max={4} stamp={stamp} placeholder="auto"
                 onPreview={(v) => onPreview({ 'line-height': String(v) })}
                 onCommit={(v) => v !== null && set('lineHeight', [`leading-[${v}]`], { 'line-height': String(v) })} />
-              <NumberField label="ls" value={ls} unit="em" step={0.01} min={-0.2} max={1} stamp={stamp}
+              <NumberField name="Letter spacing" label="Aa" value={ls} unit="em" step={0.01} min={-0.2} max={1} stamp={stamp}
                 onPreview={(v) => onPreview({ 'letter-spacing': `${v}em` })}
                 onCommit={(v) => v !== null && set('letterSpacing', [`tracking-[${v}em]`], { 'letter-spacing': `${v}em` })} />
             </>
@@ -450,13 +438,13 @@ export function DesignPanel({ node, styles, theme, stamp, device, onPreview, onC
         </Section>
       )}
 
-      <Section title="Fill">
+      <Section title="Color">
         {R('Background', 'bgColor', (
           <ColorField prefix="bg" allowNone classColor={colorOfClass('bg', cur('bgColor'))} computed={s.backgroundColor} theme={theme}
             onPreview={onPreview} onPick={(c, css) => set('bgColor', c ? [colorClass('bg', c)!] : null, css)} />
         ))}
         {R('Opacity', 'opacity', (
-          <NumberField value={s.opacity ? Math.round(parseFloat(s.opacity) * 100) : 100} unit="%" min={0} max={100} stamp={stamp}
+          <NumberField name="Opacity" value={s.opacity ? Math.round(parseFloat(s.opacity) * 100) : 100} unit="%" min={0} max={100} stamp={stamp}
             onPreview={(v) => onPreview({ opacity: String(v / 100) })}
             onCommit={(v) => v !== null && set('opacity', v === 100 ? null : [`opacity-${Math.round(v)}`], { opacity: String(v / 100) })} />
         ))}
@@ -464,16 +452,16 @@ export function DesignPanel({ node, styles, theme, stamp, device, onPreview, onC
 
       {isContainer && (
         <Section title="Layout">
-          {R('Type', 'display', (
+          {R('Order', 'display', (
             <Segmented value={layout} onChange={(v) => {
               if (v === 'block') onCommit([{ group: 'display', value: null }], { display: inline ? 'inline-block' : 'block' })
               else if (v === 'grid') onCommit([{ group: 'display', value: [inline ? 'inline-grid' : 'grid'] }, { group: 'gridCols', value: cur('gridCols') ?? ['grid-cols-2'] }], { display: 'grid', 'grid-template-columns': cur('gridCols') ? '' : 'repeat(2, minmax(0, 1fr))' })
               else onCommit([{ group: 'display', value: [inline ? 'inline-flex' : 'flex'] }, { group: 'flexDirection', value: v === 'col' ? ['flex-col'] : null }], { display: 'flex', 'flex-direction': v === 'col' ? 'column' : 'row' })
             }} options={[
-              { value: 'block', icon: Square, title: 'Block (stacked by the page flow)' },
-              { value: 'row', icon: Columns3, title: 'Stack — horizontal' },
-              { value: 'col', icon: Rows3, title: 'Stack — vertical' },
-              { value: 'grid', icon: LayoutGrid, title: 'Grid' },
+              { value: 'block', icon: Square, title: 'Under each other, as the page goes' },
+              { value: 'row', icon: Columns3, title: 'In a row' },
+              { value: 'col', icon: Rows3, title: 'In a column' },
+              { value: 'grid', icon: LayoutGrid, title: 'In a grid' },
             ]} />
           ))}
           {isFlex && (
@@ -481,18 +469,18 @@ export function DesignPanel({ node, styles, theme, stamp, device, onPreview, onC
               {R('Align', 'align', (
                 <Segmented value={alignItems} onChange={(v) => set('align', [`items-${v}`], { 'align-items': v === 'stretch' ? 'stretch' : v === 'start' ? 'flex-start' : v === 'end' ? 'flex-end' : 'center' })} options={
                   dir === 'row'
-                    ? [{ value: 'start', label: 'Top' }, { value: 'center', label: 'Mid' }, { value: 'end', label: 'Bottom' }, { value: 'stretch', label: 'Fill' }]
-                    : [{ value: 'start', label: 'Left' }, { value: 'center', label: 'Mid' }, { value: 'end', label: 'Right' }, { value: 'stretch', label: 'Fill' }]
+                    ? [{ value: 'start', label: 'Top' }, { value: 'center', label: 'Middle' }, { value: 'end', label: 'Bottom' }, { value: 'stretch', label: 'Fill' }]
+                    : [{ value: 'start', label: 'Left' }, { value: 'center', label: 'Middle' }, { value: 'end', label: 'Right' }, { value: 'stretch', label: 'Fill' }]
                 } />
               ))}
-              {R('Distribute', 'justify', (
+              {R('Spread', 'justify', (
                 <select value={justify} onChange={(e) => {
                   const v = e.target.value
                   const css = ({ start: 'flex-start', center: 'center', end: 'flex-end', between: 'space-between', around: 'space-around', evenly: 'space-evenly' } as Record<string, string>)[v]
                   set('justify', [`justify-${v}`], { 'justify-content': css })
-                }} style={{ ...fieldBox, flex: 1, color: ui.text, fontSize: 11, padding: '0 6px', cursor: 'pointer' }}>
-                  <option value="start">Start</option><option value="center">Center</option><option value="end">End</option>
-                  <option value="between">Space between</option><option value="around">Space around</option><option value="evenly">Space evenly</option>
+                }} className="q-in" aria-label="Spread">
+                  <option value="start">At the start</option><option value="center">In the middle</option><option value="end">At the end</option>
+                  <option value="between">Edge to edge</option><option value="around">With space around</option><option value="evenly">Evenly</option>
                 </select>
               ))}
               {R('Wrap', 'flexWrap', (
@@ -502,12 +490,12 @@ export function DesignPanel({ node, styles, theme, stamp, device, onPreview, onC
             </>
           )}
           {isGrid && R('Columns', 'gridCols', (
-            <NumberField value={cols} min={1} max={12} stamp={stamp}
+            <NumberField name="Columns" value={cols} min={1} max={12} stamp={stamp}
               onPreview={(v) => onPreview({ 'grid-template-columns': `repeat(${v}, minmax(0, 1fr))` })}
               onCommit={(v) => v !== null && set('gridCols', [`grid-cols-${Math.round(v)}`], { 'grid-template-columns': `repeat(${Math.round(v)}, minmax(0, 1fr))` })} />
           ))}
           {(isFlex || isGrid) && R('Gap', 'gap', (
-            <NumberField value={gap} unit="px" min={0} max={400} stamp={stamp}
+            <NumberField name="Gap" value={gap} unit="px" min={0} max={400} stamp={stamp}
               onPreview={(v) => onPreview({ gap: `${v}px` })}
               onCommit={(v) => v !== null && set('gap', [pxClass('gap', v)], { gap: `${v}px` })} />
           ))}
@@ -521,13 +509,13 @@ export function DesignPanel({ node, styles, theme, stamp, device, onPreview, onC
             else if (v === 'fill') set('width', ['w-full'], { width: '100%' })
             else if (v === 'fit') set('width', ['w-fit'], { width: 'fit-content' })
             else set('width', [pxClass('w', Math.round(px(s.width) ?? 200))])
-          }} options={[{ value: 'auto', label: 'Auto' }, { value: 'fill', label: 'Fill' }, { value: 'fit', label: 'Fit' }, { value: 'fixed', label: 'Fixed' }]} />
+          }} options={[{ value: 'auto', label: 'Auto' }, { value: 'fill', label: 'Fill' }, { value: 'fit', label: 'Fit' }, { value: 'fixed', label: 'Set' }]} />
         ))}
         <Row label="" device={device}>
-          <NumberField label="W" value={px(s.width) !== null ? Math.round(px(s.width)!) : null} unit="px" min={0} max={4000} stamp={stamp}
+          <NumberField name="Width" label="W" value={px(s.width) !== null ? Math.round(px(s.width)!) : null} unit="px" min={0} max={4000} stamp={stamp}
             onPreview={(v) => onPreview({ width: `${v}px` })}
             onCommit={(v) => v !== null && set('width', [pxClass('w', v)], { width: `${v}px` })} />
-          <NumberField label="Max" value={s.maxWidth && s.maxWidth !== 'none' ? px(s.maxWidth) : null} unit="px" min={0} max={4000} stamp={stamp} placeholder="none" allowEmpty
+          <NumberField name="Largest width" label="Max" value={s.maxWidth && s.maxWidth !== 'none' ? px(s.maxWidth) : null} unit="px" min={0} max={4000} stamp={stamp} placeholder="none" allowEmpty
             onPreview={(v) => onPreview({ 'max-width': `${v}px` })}
             onCommit={(v) => set('maxWidth', v === null ? null : [pxClass('max-w', v)], v === null ? undefined : { 'max-width': `${v}px` })} />
         </Row>
@@ -537,8 +525,8 @@ export function DesignPanel({ node, styles, theme, stamp, device, onPreview, onC
               if (v === 'auto') set('height', null, { height: 'auto' })
               else if (v === 'fill') set('height', ['h-full'], { height: '100%' })
               else set('height', [pxClass('h', Math.round(px(s.height) ?? 100))])
-            }} options={[{ value: 'auto', label: 'Auto' }, { value: 'fill', label: 'Fill' }, { value: 'fixed', label: 'Fixed' }]} />
-            <NumberField label="H" value={px(s.height) !== null ? Math.round(px(s.height)!) : null} min={0} max={4000} stamp={stamp}
+            }} options={[{ value: 'auto', label: 'Auto' }, { value: 'fill', label: 'Fill' }, { value: 'fixed', label: 'Set' }]} />
+            <NumberField name="Height" label="H" value={px(s.height) !== null ? Math.round(px(s.height)!) : null} min={0} max={4000} stamp={stamp}
               onPreview={(v) => onPreview({ height: `${v}px` })}
               onCommit={(v) => v !== null && set('height', [pxClass('h', v)], { height: `${v}px` })} />
           </>
@@ -550,14 +538,14 @@ export function DesignPanel({ node, styles, theme, stamp, device, onPreview, onC
       </Section>
 
       <Section title="Spacing">
-        {R('Padding', 'padding', (
-          <BoxField key={`p|${node.oid}`} stamp={stamp}
+        {R('Inside', 'padding', (
+          <BoxField name="Space inside" key={`p|${node.oid}`} stamp={stamp}
             values={{ t: px(s.paddingTop), r: px(s.paddingRight), b: px(s.paddingBottom), l: px(s.paddingLeft) }}
             onPreview={(b) => onPreview(boxCss('padding', b))}
             onCommit={(b) => set('padding', boxClasses('p', b), boxCss('padding', b))} />
         ))}
-        {R('Margin', 'margin', (
-          <BoxField key={`m|${node.oid}|${centered}`} stamp={stamp} allowNegative autoX={centered}
+        {R('Around', 'margin', (
+          <BoxField name="Space around" key={`m|${node.oid}|${centered}`} stamp={stamp} allowNegative autoX={centered}
             values={{ t: px(s.marginTop), r: px(s.marginRight), b: px(s.marginBottom), l: px(s.marginLeft) }}
             onPreview={(b) => onPreview(boxCss('margin', b))}
             onCommit={(b) => set('margin', boxClasses('m', b), boxCss('margin', b))} />
@@ -567,26 +555,26 @@ export function DesignPanel({ node, styles, theme, stamp, device, onPreview, onC
             <Segmented value={centered ? 'center' : 'start'} onChange={(v) => {
               const b: Box = { t: px(s.marginTop) ?? 0, b: px(s.marginBottom) ?? 0, l: v === 'center' ? 'auto' : 0, r: v === 'center' ? 'auto' : 0 }
               set('margin', boxClasses('m', b), boxCss('margin', b))
-            }} options={[{ value: 'start', label: 'Align left' }, { value: 'center', label: 'Center' }]} />
+            }} options={[{ value: 'start', label: 'Left' }, { value: 'center', label: 'Middle' }]} />
           </Row>
         ) : null}
       </Section>
 
-      <Section title="Border & radius" defaultOpen={false}>
-        {R('Radius', 'radius', (
+      <Section title="Corners, border and shadow" defaultOpen={false}>
+        {R('Corners', 'radius', (
           <>
             <Segmented value={radiusMode} onChange={(v) => {
               if (v === 'none') set('radius', ['rounded-none'], { 'border-radius': '0' })
               else if (v === 'theme') set('radius', ['rounded-store'], { 'border-radius': 'var(--radius, 8px)' })
               else set('radius', ['rounded-full'], { 'border-radius': '9999px' })
-            }} options={[{ value: 'none', label: 'None' }, { value: 'theme', label: 'Theme' }, { value: 'full', label: 'Full' }]} />
-            <NumberField value={px(s.borderTopLeftRadius)} min={0} max={999} stamp={stamp}
+            }} options={[{ value: 'none', label: 'Sharp' }, { value: 'theme', label: 'Store' }, { value: 'full', label: 'Round' }]} />
+            <NumberField name="Radius" value={px(s.borderTopLeftRadius)} min={0} max={999} stamp={stamp}
               onPreview={(v) => onPreview({ 'border-radius': `${v}px` })}
               onCommit={(v) => v !== null && set('radius', [pxClass('rounded', v)], { 'border-radius': `${v}px` })} />
           </>
         ))}
         {R('Border', 'borderWidth', (
-          <NumberField value={px(s.borderTopWidth)} unit="px" min={0} max={20} stamp={stamp}
+          <NumberField name="Border width" value={px(s.borderTopWidth)} unit="px" min={0} max={20} stamp={stamp}
             onPreview={(v) => onPreview({ 'border-width': `${v}px`, 'border-style': 'solid' })}
             onCommit={(v) => v !== null && set('borderWidth', v === 0 ? null : [v === 1 ? 'border' : pxClass('border', v)], { 'border-width': `${v}px`, 'border-style': 'solid' })} />
         ))}

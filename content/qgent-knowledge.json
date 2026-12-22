@@ -3,7 +3,7 @@
   "source": "Obsah webu AssetraDigital (content/assetra/*.ts). Nic jiného není ověřené.",
   "company": {
     "name": "AssetraDigital",
-    "note": "Zatím bez založené firmy. Kontaktní osoba: Michal Svoboda.",
+    "note": "Zatím bez založené firmy.",
     "ico": null,
     "seat": "Švermova 441/12, 273 43 Buštěhrad",
     "registry": null
@@ -12,7 +12,7 @@
     "phone": "+420 608 492 555",
     "email": "info@assetradigital.agency",
     "responseTime": "24 hodin",
-    "howToReachUs": "Formulář poptávky na hlavní stránce nebo na stránce Web & Eshop (sekce Kontakt). Konzultace je zdarma."
+    "howToReachUs": "Formulář poptávky na stránkách /custom a Web & Eshop (sekce Kontakt). Konzultace je zdarma."
   },
   "ai": {
     "what": "Napojíme AI do vašich systémů, postavíme software kolem jednoho AI jádra, CRM nebo interní nástroj. Pro firmy, agentury, startupy i jednotlivce.",
@@ -29,7 +29,7 @@
       },
       {
         "name": "Systém kolem AI jádra",
-        "what": "Celý produkt, jehož srdcem je AI model: od zadání přes logiku až po rozhraní pro uživatele. Takhle jsme postavili i vlastní Quante.",
+        "what": "Celý produkt, jehož srdcem je AI model: od zadání přes logiku až po rozhraní pro uživatele. Takhle jsme postavili i vlastní Assetra Studio.",
         "includes": [
           "Návrh architektury",
           "Výběr a nastavení modelu",
@@ -98,12 +98,7 @@
       "Kontrola smluv a dokumentů: AI projde smlouvu, označí rizika a chybějící body a navrhne úpravy.",
       "Interní asistent pro zaměstnance: Zaměstnanci se zeptají na postupy, systémy a pravidla a nemusí shánět kolegu."
     ],
-    "ideasCalculator": "U každého nápadu na hlavní stránce (sekce Nápady) je kalkulačka: návštěvník zadá hodiny týdně a počet lidí a uvidí odhad ušetřených hodin za měsíc; výsledek pošle s poptávkou.",
-    "ownProducts": [
-      "Quante: AI vytvoří celý e-shop podle zadání. Úpravy v chatu, kód si stáhnete.",
-      "Qgent: 20 AI agentů najednou projde váš e-shop a navrhne úpravy, nebo z něj postaví nový. Na tomhle webu odpovídá na vaše dotazy.",
-      "Qads: Reklamní videa a fotky produktů, které vytvoří AI."
-    ],
+    "ideasCalculator": "U každého nápadu na stránce /custom (sekce Nápady) je kalkulačka: návštěvník zadá hodiny týdně a počet lidí a uvidí odhad ušetřených hodin za měsíc; výsledek pošle s poptávkou.",
     "branka": {
       "what": "Branka: Software pro fitka, kurty a lekce. Rezervace po telefonu, storna přes Messenger a permanentky v sešitě nahradí jedna aplikace. Členové si v ní rezervují a otevírají dveře telefonem, majitel vidí celé fitko na jedné obrazovce. Provoz bez recepce.",
       "features": [
@@ -119,7 +114,7 @@
     },
     "kapsa": {
       "what": "Kapsa: AI kouč osobních financí. Každý den víte, kolik můžete utratit, a máte plán, jak se zbavit dluhů. Kapsa je aplikace pro lidi v Česku, která hlídá výplatu, rozpočty a dluhy. Ukáže vám, kolik můžete utratit dnes, aby peníze vydržely do další výplaty, a spočítá, jak dluhy splatit rychleji.",
-      "relation": "Kapsa je produkt AssetraDigital: samostatná aplikace s vlastní adresou. Není součástí Quante ani modul Quante.",
+      "relation": "Kapsa je produkt AssetraDigital: samostatná aplikace s vlastní adresou. Nepatří mezi nástroje placené kredity.",
       "status": "ve vývoji (termín se neuvádí, nic se neslibuje)",
       "features": [
         "Kolik můžete utratit dnes: Zadáte čistou výplatu, den výplaty, pravidelné platby a rozpočty. Kapsa z nich spočítá denní limit, tedy kolik můžete utratit dnes, aby peníze vydržely do další výplaty.",
@@ -164,7 +159,7 @@
     },
     "elSklad": {
       "what": "El. Sklad: Skladový systém se čtečkou čárových kódů. Sklad v telefonu: objednávky, příjem, vychystání i inventura skenem čárového kódu. El. Sklad je aplikace pro sklady, kde kancelář a skladníci pracují spolu. Kancelář zadá objednávku na počítači, skladník ji v mobilu vychystá skenem čárových kódů a aplikace sama připraví dodací list, fakturu i místo pro paletu.",
-      "relation": "El. Sklad je produkt AssetraDigital: skladová aplikace, kterou nastavíme pro konkrétní sklad. Není součástí Quante ani modul Quante.",
+      "relation": "El. Sklad je produkt AssetraDigital: skladová aplikace, kterou nastavíme pro konkrétní sklad. Nepatří mezi nástroje placené kredity.",
       "status": "v provozu (běží ve skutečném skladu; pro další sklady ji nastavujeme na míru)",
       "features": [
         "Objednávky: Kancelář zadá objednávku na počítači, i vložením textu z e-mailu. Skladník ji vychystá skenem v mobilu a vidí, kterou trvanlivost vzít.",
@@ -251,7 +246,7 @@
     },
     "docThink": {
       "what": "DocThink: AI kontrola smluv. Nahrajte smlouvu a za pár vteřin víte, jestli ji podepsat, upravit, nebo odmítnout. DocThink přečte smlouvu za vás. Najde rizikové podmínky, ukáže, co ve smlouvě chybí, a navrhne, co si před podpisem vyjednat. Stačí soubor nebo fotka z telefonu.",
-      "relation": "DocThink je produkt AssetraDigital: samostatná aplikace s vlastní adresou, účtem a platbami. Není součástí Quante ani modul Quante.",
+      "relation": "DocThink je produkt AssetraDigital: samostatná aplikace s vlastní adresou, účtem a platbami. Nepatří mezi nástroje placené kredity.",
       "status": "v provozu (běží na https://docthink.app)",
       "features": [
         "Verdikt: Podepsat, upravit před podpisem, nebo odmítnout. Hned nahoře a jednou větou proč.",
@@ -473,204 +468,157 @@
       }
     ]
   },
-  "quante": {
-    "what": "Celý e-shop na jednom místě: vygenerovat, upravit, propagovat a spravovat.",
-    "relation": "Quante je software od AssetraDigital: e-shop si v něm uživatel udělá sám. Moduly na sebe navazují, aby se celý e-shop vyřešil na jednom místě.",
-    "language": "Aplikace Quante je v angličtině.",
-    "modulesAvailable": [
+  "storePackages": {
+    "what": "Obchod na klíč: postavíme ho za jednorázovou cenu. Balíčky jsou na stránce /pricing.",
+    "packages": [
       {
-        "slug": "qscan",
-        "name": "Qscan",
-        "status": "k dispozici",
-        "what": "Zadáte adresu e-shopu nebo webu. Qscan z něj vezme produkty, ceny, fotky, videa a texty a Quante z nich postaví nový, graficky mnohem lepší obchod.",
-        "features": [
-          "Stačí adresa: Shopify, WooCommerce, Shoptet i obyčejný web. Nic neexportujete ručně.",
-          "Produkty, fotky, videa: Projde obchod a sesbírá produkty s cenami a variantami, fotky, videa, texty, barvy a písma.",
-          "Fotky u nás: Fotky a videa zkopíruje k nám, takže nový obchod funguje, i když ten starý vypnete.",
-          "Nový obchod v Quante: Ze skenu vznikne běžný obchod v Quante, který dál upravujete ve Studiu.",
-          "Hosting, nebo kód: Hotový obchod u nás hostujete měsíčně nebo ročně, nebo si stáhnete celý kód."
-        ],
-        "note": "Skenujte jen obchod, který je váš nebo jehož obsah smíte použít. Videa vložená z YouTube a Vimea se nekopírují. Sken je zdarma, postavení obchodu stojí jako běžné vygenerování.",
-        "connections": [
-          "Naskenovaný obchod postaví Quante Generate.",
-          "Úpravy po převodu uděláte v Qdit.",
-          "20 agentů Qgent projde starý e-shop a jejich přijaté návrhy dostane i ten nový."
-        ],
-        "costs": [
-          "Sken obchodu: zdarma, až 5 skenů denně",
-          "Postavení nového obchodu: 10 kreditů",
-          "Hosting: 9,99 USD měsíčně, nebo 99 USD ročně",
-          "Stažení kódu jako ZIP: 5 kreditů za obchod, další stažení zdarma"
-        ],
-        "page": "/quante/qscan"
+        "name": "Starter",
+        "priceCzk": "14 990",
+        "includes": [
+          "Store website",
+          "Mobile-first design",
+          "Up to 20 products",
+          "Basic SEO setup",
+          "Launch in 7 days"
+        ]
       },
       {
-        "slug": "generate",
-        "name": "Quante Generate",
-        "status": "k dispozici",
-        "what": "Popíšete obchod a Quante ho postaví: napíše kód e-shopu, nasadí ho na Vercel a hlídá, aby se sestavil.",
-        "features": [
-          "Zadání v chatu: Quante se ptá jako designér: co prodáváte, komu, jaký vzhled chcete a co ne. Z odpovědí sestaví zadání.",
-          "Kód pro každý obchod: Stránky a vzhled píše pro každý e-shop zvlášť. Košík a pokladna stojí na ověřeném jádru, takže fungují vždy.",
-          "Sestaví a opraví se sám: Obchod se zkušebně sestaví na Vercelu. Když build selže, Quante přečte chybu, opraví kód a zkusí to znovu, až pětkrát.",
-          "Úpravy větou: Změnu popíšete v chatu a Quante ji zapracuje.",
-          "Vlastní administrace: Objednávky, produkty a zákazníci. Platby přes Comgate, GoPay nebo PayPal, štítky Zásilkovny, GLS a DHL.",
-          "Kód je váš: Celý projekt si stáhnete jako ZIP. Platíte jednou za obchod, každé další stažení je zdarma."
-        ],
-        "note": "Když se obchod nepodaří sestavit ani po pěti opravách, kredity za generování se vrátí. Opravy samotné jsou zdarma.",
-        "connections": [
-          "Qscan sem převede váš stávající e-shop podle adresy.",
-          "Detaily pak doladíte ručně přímo na stránce.",
-          "K hotovým produktům připravíte reklamní fotky a videa."
-        ],
-        "costs": [
-          "Vygenerování e-shopu: 10 kreditů",
-          "Úprava v chatu: 1 kredit",
-          "Automatické opravy buildu: zdarma",
-          "Stažení kódu jako ZIP: 5 kreditů za obchod, další stažení zdarma",
-          "Hosting: 99 USD ročně, první měsíc zdarma"
-        ],
-        "page": "/quante/generate"
+        "name": "Growth",
+        "priceCzk": "49 990",
+        "includes": [
+          "Everything in Starter",
+          "Up to 100 products",
+          "Ads setup included",
+          "Copywriting polish",
+          "Analytics and pixels",
+          "30 days of support"
+        ]
       },
       {
-        "slug": "qdit",
-        "name": "Qdit",
-        "status": "k dispozici",
-        "what": "Ruční úpravy přímo na stránce. Kliknete na text a přepíšete ho, prvky přesunete nebo smažete. AI použijete, jen když chcete.",
-        "features": [
-          "Klik a přepsat: Text upravíte dvojklikem přímo v živém náhledu obchodu.",
-          "Vzhled podle zařízení: Písmo, barvy, rozložení, odsazení a rámečky zvlášť pro počítač, tablet a mobil.",
-          "Přesunout, přidat, smazat: Prvky posunete výš nebo níž, přidáte tlačítko, nadpis, text nebo obrázek.",
-          "AI na vyžádání: Na vybraný prvek se můžete zeptat Quante nebo nechat AI vytvořit nový.",
-          "Nic se nerozbije zákazníkům: Úpravy se ukládají jako koncept. Zákazníci je uvidí až po kliknutí na Publikovat.",
-          "Chráněné části: Košík, pokladnu a právní stránky editor nemění, aby obchod vždy fungoval."
-        ],
-        "note": "Editor najdete ve Studiu u každého obchodu pod tlačítkem „Edit visually“. Funguje na počítači.",
-        "connections": [
-          "Upravujete obchod, který postavil Quante Generate.",
-          "Qgent vám úpravy navrhne sám."
-        ],
-        "costs": [
-          "Ruční úpravy: zdarma",
-          "AI akce na prvku: 1 kredit, při chybě se vrací"
-        ],
-        "page": "/quante/qdit"
-      },
-      {
-        "slug": "qgent",
-        "name": "Qgent",
-        "status": "k dispozici",
-        "what": "Dvacet agentů najednou projde váš e-shop vrstvu po vrstvě, navrhne úpravy a vy si vyberete, které chcete.",
-        "features": [
-          "Stačí adresa: Zadáte adresu e-shopu a agenti si přečtou úvodní stránku a jednu stránku produktu. Nic neinstalujete.",
-          "20 specialistů naráz: Každý agent hlídá něco jiného: nadpisy, texty, tlačítka, produkty, ceny, dopravu, důvěru, SEO, přístupnost, mobil, rychlost i právní minimum.",
-          "Živě po vrstvách: Díváte se, jak agenti procházejí stránku vrstvu po vrstvě, a návrhy přibývají hned, jak je najdou.",
-          "Chcete, nebo nechcete: Každý návrh přijmete, nebo odmítnete. Na vašem webu se nic nemění a nic neukládáme.",
-          "Nový e-shop podle starého: Agenti z adresy postaví nový obchod v Quante i s návrhy, které jste přijali. Na stavbu se díváte část po části.",
-          "Ve Studiu u vašeho obchodu: U obchodu z Quante projde Qgent i kód. Každou změnu ukáže předem, provede ji až po potvrzení a jde vrátit. Platby, dopravu a ceny nezmění bez samostatného potvrzení."
-        ],
-        "note": "Agenty pošlete jen na e-shop, který je váš nebo jehož obsah smíte použít. Kontrolu kódu obchodu z Quante najdete ve Studiu v režimu „Qgent“. Na webu AssetraDigital Qgent odpovídá i na otázky návštěvníků.",
-        "connections": [
-          "Nový obchod podle starého staví agenti nad skenem z Qscan.",
-          "Nový obchod postaví Quante Generate i s přijatými návrhy.",
-          "Co navrhne, můžete místo potvrzení upravit ručně v Qdit.",
-          "Informace o e-shopu předá Qads pro reklamy."
-        ],
-        "costs": [
-          "Kontrola e-shopu 20 agenty: 2 kredity, při chybě se vrací",
-          "Nový e-shop podle starého: 10 kreditů",
-          "Kontrola kódu obchodu ve Studiu: 2 kredity, při chybě se vrací",
-          "Provedení potvrzené změny: 1 kredit, při chybě se vrací",
-          "Zamítnutí a vrácení změny: zdarma"
-        ],
-        "page": "/quante/qgent"
-      },
-      {
-        "slug": "qads",
-        "name": "Qads",
-        "status": "k dispozici",
-        "what": "Reklamní fotky a videa z fotek vašeho produktu. Hotové soubory si stáhnete a použijete, kde chcete.",
-        "features": [
-          "Z fotky produktu: Nahrajete jednu až čtyři fotky produktu, napíšete název a krátký popis.",
-          "Formáty pro sítě: 9:16, 4:5, 1:1 a 16:9, až čtyři varianty od každého formátu.",
-          "Pět stylů: Packshot, lifestyle, UGC, filmový a minimalistický.",
-          "Videa v 1080p, 4 až 30 sekund: Ostrá videa pro reklamy i příběhy.",
-          "Character: Vytvoříte si AI postavu a ta o produktu namluví svislé video na 10 nebo 15 sekund, s hlasem a pohybem rtů. Scénář napíše AI podle fotky produktu.",
-          "Reklamní texty: Háček, text, titulek, výzva k akci, scénář a titulky. Česky, slovensky, anglicky nebo německy.",
-          "Ke stažení: Každý soubor zvlášť nebo vše jako ZIP. Qads nic nepublikuje, kam reklamy dáte, je na vás."
-        ],
-        "note": "Fotky a videa vznikají přes Higgsfield. Kredity se platí předem a za položky, které se nepovedou, se vrátí.",
-        "connections": [
-          "Reklamy na produkty z obchodu, který postavil Quante Generate.",
-          "Qgent předá Qads informace o vašem e-shopu."
-        ],
-        "costs": [
-          "Fotka: 1 kredit za kus",
-          "Video (1080p, 4–30 s): 6 kreditů za sekundu (5 s = 30 kreditů, 30 s = 180 kreditů)",
-          "Příprava reklam a textů: 3 kredity za generování",
-          "AI postava pro Qads Character: 1 kredit",
-          "Video s mluvící AI postavou: 23 kreditů za 15 s, 16 kreditů za 10 s"
-        ],
-        "page": "/quante/qads"
+        "name": "Scale",
+        "priceCzk": "89 990",
+        "includes": [
+          "Everything in Growth",
+          "Unlimited products",
+          "Custom features",
+          "Brand and UX design",
+          "Priority delivery",
+          "90 days of support"
+        ]
       }
     ],
-    "modulesInDevelopment": [
+    "note": "Rozsah a termín se domluví před začátkem práce. Kdo chce platit měsíčně bez vstupní investice, najde předplatné na stránce Web & Eshop."
+  },
+  "tools": {
+    "what": "Radši si to uděláte sami? Stejná AI, se kterou pracujeme my, je i pro vás. Jeden účet, jedny kredity, nic neinstalujete.",
+    "relation": "Nástroje jsou software od AssetraDigital: zákazník v nich pracuje sám. Všechny sdílejí jeden účet a jedny kredity.",
+    "language": "Nástroje i jejich stránky jsou v angličtině.",
+    "items": [
       {
-        "slug": "qails",
-        "name": "Qails",
-        "status": "ve vývoji (termín se neuvádí, nic se neslibuje)",
-        "what": "E-maily všech vašich obchodů na jednom místě, oddělené podle obchodu.",
-        "features": [
-          "Jedna schránka: Objednávky, dotazy a reklamace ze všech obchodů pohromadě.",
-          "Podle obchodu: Každá zpráva nese obchod, ke kterému patří.",
-          "Hledání napříč obchody: Jedno hledání projde e-maily všech obchodů."
+        "name": "Studio",
+        "what": "postaví celý obchod. Popíšete, co prodáváte, a dostanete hotový e-shop. Starý obchod převede podle adresy.",
+        "summary": "Describe your shop in a few lines and get a whole working store: design, copy, products, cart and checkout. 10 credits, 12 free to start.",
+        "questions": [
+          "How much does a store cost? 10 credits. You get 12 for free when you sign up, so the first store and two chat edits cost nothing. After that every change you ask for in the chat is 1 credit.",
+          "Can people really buy in it? Yes. The cart and the checkout are the same solid engine in every store. You choose how shoppers pay: by card, PayPal, bank transfer or cash on delivery. Orders show up in your admin.",
+          "What if the store doesn’t build? Studio reads the error, fixes the code and tries again, up to 5 times and free of charge. If it still fails, your credits come back.",
+          "Do I have to host it with you? No. Hosting is 9.99 USD a month or 99 USD a year per store, with the first month free once per account. Or download the code for 5 credits, once per store, and run it anywhere.",
+          "Can I import any shop? Only one that is yours, or content you have the right to use. Some shops block automatic visitors; we respect that and tell you so."
         ],
-        "note": "Qails je ve vývoji a termín zatím neuvádíme.",
-        "connections": [
-          "E-maily obchodů, které postavil Quante Generate.",
-          "Qgent bude mít přehled i o tom, na co se zákazníci ptají."
+        "page": "/studio"
+      },
+      {
+        "name": "Ads",
+        "what": "reklamy z jedné fotky. Z fotky produktu udělá reklamní fotky a videa s hlasem a titulky, v rozměrech pro každou síť.",
+        "summary": "Upload a photo of your product and get photo ads, video ads, an AI presenter, captions and a posting plan. A photo ad costs 1 credit.",
+        "questions": [
+          "What do I need to start? One to four photos of the product and a sentence or two about it. A phone photo in decent light is enough.",
+          "What does an ad cost? A photo is 1 credit. A 5-second video is 7 credits as a 720p preview and 30 credits as a 1080p final. Preparing each run, the idea and the words, adds 3 credits. You see the total before you press the button.",
+          "Do you publish the ads for me? No. You download the files and post them from your own accounts. The plan tells you what to post and when.",
+          "Will people know it’s AI? Every file carries a machine-readable mark that says so. When you post it, switch on the AI label the network offers. In the EU that’s the rule for realistic scenes and people.",
+          "What if an ad fails? The credits for it come back by themselves. You can also run a single picture or clip again without redoing the whole set."
         ],
-        "costs": [],
-        "page": "/quante/qails"
+        "page": "/ads"
+      },
+      {
+        "name": "Audit",
+        "what": "dvacet agentů, jeden verdikt. Dvacet specialistů projde váš e-shop a řekne, co brzdí nákup a jak to opravit.",
+        "summary": "Type the address of your store. Twenty agents read it and tell you what stops people from buying. 2 credits per store, the phone speed check is free.",
+        "questions": [
+          "What does the audit read? Your home page and one product page, the same way a visitor sees them. It never signs in and changes nothing.",
+          "Does it work for any shop? For any public online store, whatever it runs on. You confirm that the shop is yours or that you may have it checked.",
+          "What does it cost? 2 credits per store. If the audit fails, they come back. Whether your products are ready for ads in ChatGPT is part of it, and the phone speed check on its own is free.",
+          "What do I do with the findings? Copy the ones you accept as a to-do list, or have a new store built from them for 10 credits. If the store was made in Studio, the audit can propose the exact change in the code and you approve it.",
+          "Is it always right? No. Most checks are plain rules, the rest is an AI reading your page, and it can be wrong. That’s why nothing happens until you accept it."
+        ],
+        "page": "/audit"
+      },
+      {
+        "name": "Edit",
+        "what": "kliknete a změníte. Text, fotku i barvu změníte přímo na stránce. Na co kliknete, to upravíte.",
+        "summary": "Click a headline, a button or a photo in your own store and change it on the spot. By hand it’s free, shoppers see it only after you publish.",
+        "questions": [
+          "Which stores can I edit? Stores made in Studio, and shops you brought over with the import. Open the store and press Edit.",
+          "Does it cost credits? Changing things by hand is free, as often as you like. Asking the AI to change something is 1 credit, and it comes back if the change fails.",
+          "Can I break my store? Not for your shoppers. Changes stay in a draft until you publish, you can go back to any earlier version, and the cart, checkout and legal pages can’t be touched here.",
+          "Can the phone look different from the computer? Yes. Switch to the phone view and change sizes, spacing or what shows there. The computer view stays as it was."
+        ],
+        "page": "/edit"
+      },
+      {
+        "name": "Sandbox",
+        "what": "pro vaše AI agenty. Uzavřený počítač v cloudu, kde vaši agenti bezpečně spouštějí kód.",
+        "summary": "A clean Linux machine that starts for one job and disappears afterwards. Connect it to Claude or any agent that speaks MCP. One credit buys 60 vCPU-minutes.",
+        "questions": [
+          "What is a sandbox? A small Linux computer in the cloud that starts for one job and disappears afterwards. An agent can install things, run code and break it without touching yours.",
+          "What does it cost? 1 credit buys 60 vCPU-minutes. A machine with two vCPUs uses two of them a minute. Each command or file costs another 0.1. Time you reserved and didn’t use comes back when you stop it.",
+          "Can I pay with the free credits? No. Sandbox time needs credits you bought, or a payment straight from the agent.",
+          "Which agents work with it? Anything that speaks MCP or can send an HTTP request. In Claude you add it as a custom connector and sign in; there is no key to copy.",
+          "What’s inside? Linux with Node.js 24, Node.js 22 or Python 3.13. One, two or four vCPUs with 2 GB of memory each, up to 60 minutes per machine and 5 machines at once."
+        ],
+        "page": "/sandbox"
       }
-    ],
-    "flow": [
-      "Převod — Qscan přenese stávající e-shop podle adresy.",
-      "Stavba — Quante Generate postaví e-shop ze zadání a ohlídá, aby se sestavil.",
-      "Doladění — V Qdit upravíte texty, vzhled a rozložení přímo na stránce.",
-      "Kontrola — Dvacet agentů Qgent projde e-shop vrstvu po vrstvě a vy přijmete návrhy, které chcete.",
-      "Propagace — Qads připraví reklamní fotky a videa ke stažení.",
-      "Komunikace — Qails sjednotí e-maily všech obchodů na jednom místě. (ve vývoji)"
     ],
     "pricing": {
       "currency": "USD, platba kartou přes Stripe",
       "welcomeCredits": 12,
       "creditPacks": [
         "50 kreditů za 9,99 USD",
-        "160 kreditů za 24,99 USD (150 + 10 kreditů navíc zdarma)",
-        "550 kreditů za 69,99 USD (500 + 50 kreditů navíc zdarma)"
+        "160 kreditů za 24,99 USD (150 + 10 bonusových kreditů v ceně balíčku)",
+        "550 kreditů za 69,99 USD (500 + 50 bonusových kreditů v ceně balíčku)"
       ],
-      "offer": "Vánoční akce od 5. 12. 2026 do 31. 12. 2026 včetně: ke každému balíčku +20 % kreditů navíc, cena stejná. Agency ročně 6990 USD (2 měsíce zdarma, úspora 16 %). Hosting ročně ušetří 17 % proti měsíční platbě.",
+      "offer": "Vánoční akce od 5. 12. 2026 do 31. 12. 2026 včetně: ke každému balíčku navíc 20 % jeho základních kreditů, cena stejná. Agency ročně 6990 USD (2 měsíce zdarma, úspora 16 %). Hosting ročně ušetří 17 % proti měsíční platbě.",
       "costs": [
-        "Vygenerování e-shopu: 10 kreditů",
-        "Úprava v chatu: 1 kredit",
-        "Automatické opravy buildu: zdarma",
-        "Ruční úpravy v Qdit: zdarma",
-        "AI v Qdit: 1 kredit",
-        "Kontrola e-shopu 20 agenty v Qgent: 2 kredity",
-        "Kontrola obchodu v Qgent ve Studiu: 2 kredity",
-        "Změna od Qgent: 1 kredit, vrácení zdarma",
-        "Reklamní fotka v Qads: 1 kredit",
-        "Reklamní video v Qads: 30 kreditů za 5 s",
-        "Příprava reklam v Qads: 3 kredity za generování",
-        "AI postava pro Qads Character: 1 kredit",
-        "Video s mluvící AI postavou: 23 kreditů za 15 s, 16 kreditů za 10 s",
-        "Stažení kódu jako ZIP: 5 kreditů za obchod, další stažení zdarma"
+        "Studio: Vygenerování e-shopu: 10 kreditů",
+        "Studio: Úprava v chatu: 1 kredit",
+        "Studio: Automatické opravy buildu: zdarma",
+        "Studio: Stažení kódu jako ZIP: 5 kreditů za obchod, další stažení zdarma",
+        "Studio: Stažení kódu i s administrací: 10 kreditů za obchod",
+        "Studio: Starší obchody ze sekcí: nová sekce 2 kredity, vlastní komponenta 3 kredity",
+        "Studio: Zápis obchodu do registru pro AI agenty: 20 kreditů jednou za obchod",
+        "Převod obchodu: Sken obchodu: zdarma, až 5 skenů denně",
+        "Edit: Ruční úpravy: zdarma",
+        "Edit: AI akce na prvku: 1 kredit, při chybě se vrací",
+        "Audit: Kontrola e-shopu 20 agenty: 2 kredity, při chybě se vrací",
+        "Audit: Kontrola kódu obchodu ve Studiu: 2 kredity, při chybě se vrací",
+        "Audit: Provedení potvrzené změny: 1 kredit, při chybě se vrací",
+        "Audit: Zamítnutí a vrácení změny: zdarma",
+        "Ads: Fotka: 1 kredit za kus",
+        "Ads: Video (1080p, 4–30 s): 6 kreditů za sekundu (5 s = 30 kreditů, 30 s = 180 kreditů)",
+        "Ads: Náhled videa (720p): 1,4 kreditu za sekundu, zaokrouhleno nahoru (5 s = 7 kreditů)",
+        "Ads: Namluvení s titulky: 2 kredity za video",
+        "Ads: Příprava reklam a textů: 3 kredity za generování",
+        "Ads: AI postava do reklam: 1 kredit",
+        "Ads: Video s mluvící AI postavou: 23 kreditů za 15 s, 16 kreditů za 10 s",
+        "Ads: Plán reklam: 3 kredity za plán",
+        "Ads: Úprava: text, logo, střih, AI změna fotky: 1 kredit za úpravu",
+        "Ads: AI změna přímo ve videu: koncept (480p) 2 kredity za sekundu, finál 1080p 7 kreditů za sekundu (4–30 s)",
+        "Hosting a tarify: Hosting obchodu: 9,99 USD měsíčně, nebo 99 USD ročně (ušetříte 17 %), první měsíc zdarma",
+        "Hosting a tarify: Agency: 699 USD měsíčně, nebo 6 990 USD ročně: neomezeně obchodů, generování, úpravy a Ads bez kreditů (fair use)"
       ],
-      "hosting": "99 USD ročně, první měsíc zdarma",
-      "agency": "699 USD měsíčně: neomezeně obchodů, hromadné generování až 20 obchodů, generování, úpravy a Qads bez kreditů (fair use), export bez značky Quante, hosting v ceně. Fair use: 50 generování obchodu, 200 sekund videa a 100 fotek v Qads denně. Hromadný export až 20 obchodů naráz. Objednává se v aplikaci v Billing."
-    },
-    "appUrl": "/dashboard (přihlášení), nový obchod /new, Qads /qads"
+      "hosting": "9.99 USD měsíčně nebo 99 USD ročně za obchod, první měsíc zdarma",
+      "agency": "699 USD měsíčně: neomezeně obchodů, hromadné generování až 20 obchodů, generování, úpravy a Ads bez kreditů (fair use), export bez naší značky, hosting v ceně. Fair use: 50 generování obchodu, 200 sekund videa a 100 fotek v Ads denně. Hromadný export až 20 obchodů naráz. Objednává se po přihlášení v Billing."
+    }
   },
   "navigation": {
     "sections": [
@@ -730,24 +678,19 @@
         "title": "Jak probíhá spolupráce na webu nebo e-shopu"
       },
       {
-        "key": "quante",
-        "page": "/web-eshop",
-        "title": "Quante na stránce Web & Eshop"
+        "key": "nastroje",
+        "page": "/custom",
+        "title": "Nástroje, ve kterých si to uděláte sami: Studio, Ads, Audit, Edit, Sandbox"
       },
       {
-        "key": "quante-moduly",
-        "page": "/quante",
-        "title": "Moduly Quante krok za krokem: Qscan, Generate, Qdit, Qgent, Qads, Qails"
+        "key": "baliky",
+        "page": "/pricing",
+        "title": "Obchod na klíč: balíčky Starter, Growth a Scale (anglicky)"
       },
       {
-        "key": "quante-cenik",
-        "page": "/quante",
-        "title": "Ceník Quante: kredity, hosting, Agency, kalkulačka"
-      },
-      {
-        "key": "quante-obchody",
-        "page": "/quante",
-        "title": "Obchody vygenerované v Quante: Axiom a Mamut"
+        "key": "kredity",
+        "page": "/pricing",
+        "title": "Kredity do nástrojů a Agency (anglicky)"
       }
     ],
     "pages": [
@@ -787,39 +730,34 @@
         "title": "DocThink: AI kontrola smluv"
       },
       {
-        "key": "quante",
-        "path": "/quante",
-        "title": "Quante: přehled modulů"
+        "key": "studio",
+        "path": "/studio",
+        "title": "Studio: postaví celý obchod (stránka je anglicky)"
       },
       {
-        "key": "quante/qscan",
-        "path": "/quante/qscan",
-        "title": "Qscan"
+        "key": "ads",
+        "path": "/ads",
+        "title": "Ads: reklamy z jedné fotky (stránka je anglicky)"
       },
       {
-        "key": "quante/generate",
-        "path": "/quante/generate",
-        "title": "Quante Generate"
+        "key": "audit",
+        "path": "/audit",
+        "title": "Audit: dvacet agentů, jeden verdikt (stránka je anglicky)"
       },
       {
-        "key": "quante/qdit",
-        "path": "/quante/qdit",
-        "title": "Qdit"
+        "key": "edit",
+        "path": "/edit",
+        "title": "Edit: kliknete a změníte (stránka je anglicky)"
       },
       {
-        "key": "quante/qgent",
-        "path": "/quante/qgent",
-        "title": "Qgent"
+        "key": "sandbox",
+        "path": "/sandbox",
+        "title": "Sandbox: pro vaše AI agenty (stránka je anglicky)"
       },
       {
-        "key": "quante/qads",
-        "path": "/quante/qads",
-        "title": "Qads"
-      },
-      {
-        "key": "quante/qails",
-        "path": "/quante/qails",
-        "title": "Qails (ve vývoji)"
+        "key": "agencies",
+        "path": "/agencies",
+        "title": "Agency: měsíční tarif pro agentury (anglicky)"
       },
       {
         "key": "obchodni-podminky",
@@ -840,15 +778,12 @@
   },
   "unknownUntilConsultation": [
     "IČO a právní forma (firma zatím není založená)",
-    "telefon",
-    "do kdy se ozveme",
     "přesná cena a termín AI řešení a softwaru na míru (na webu jsou jen orientační balíčky, nabídka po konzultaci)",
     "cena správy při jednorázové platbě a hodinová sazba",
     "jestli jsou ceny s DPH, nebo bez",
     "obchodní podmínky, ochrana osobních údajů a vzorová smlouva (texty se připravují)",
     "adresa aplikace Kapsa, její cena a termín spuštění",
     "cena El. Skladu (domlouvá se po konzultaci) a pro koho byl původně postaven",
-    "přesné ceny kreditů DocThinku (jsou v aplikaci na docthink.app)",
-    "termíny modulů ve vývoji (Qails)"
+    "přesné ceny kreditů DocThinku (jsou v aplikaci na docthink.app)"
   ]
 }

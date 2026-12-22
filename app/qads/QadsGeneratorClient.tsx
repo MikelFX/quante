@@ -23,15 +23,9 @@ import Link from 'next/link'
 import { useUser } from '@clerk/nextjs'
 import { ArrowRight, AtSign, ChevronDown, Image as ImageIcon, ImagePlus, Plus, SlidersHorizontal, Video, X } from 'lucide-react'
 import '@ad/ui/styles/assetra.css'
-import '../(site)/site.css'
-import { QuanteHeader } from '../(site)/_components/quante/QuanteHeader'
-import { LangMemo } from '../(site)/_components/quante/LangMemo'
+import { CreamFooter, CreamNav } from '@/components/cream/Frame'
 import type { QuanteLang } from '@/lib/quante-lang'
 import type { SiteLang } from '@/lib/site-lang'
-import { QuanteFooter } from '../(site)/_components/quante/QuanteFooter'
-import { PromoBar } from '../(site)/_components/quante/PromoBar'
-import { HranaLight } from '../(site)/_components/HranaLight'
-import { isCreditPromoActive } from '@/lib/credit-packs'
 import { QADS_STYLES, type QadsStyleId } from '@/lib/qads/styles'
 import { computeGeneratorCost, type HiggsfieldOutputKind, type VideoQuality } from '@/lib/qads/pricing'
 import { AGENCY_FAIR_USE, CREDIT_COSTS } from '@/lib/config'
@@ -46,12 +40,10 @@ import type { MusicBed, VoiceLanguage } from '@/lib/qads/voice/model'
 import { useQadsVoices, VoiceOptions } from './QadsVoice'
 import { HistoryPanel, ResultsPanel, ResultsPending, type Format, type GenerationDetail, type GenerationSummary, type Language } from './QadsResults'
 import { Field, Seg } from './QadsKit'
+import '@ad/ui/styles/paper.css'
+import '@ad/ui/styles/paper-app.css'
 import './qads.css'
 import './qads-panels.css'
-import './qads-home.css'
-import '@ad/ui/styles/hrana.css'
-import '@ad/ui/styles/hrana-app.css'
-import './qads-hrana.css'
 
 // ─── Types ──────────────────────────────────────────────────────────
 
@@ -463,7 +455,7 @@ export function QadsGeneratorClient({ locale = 'en', navLang = locale }: { local
       if (!res.ok) { setUploadError(String(data.error ?? 'Upload failed')); return }
       setForm(prev => ({ ...prev, photos: [...prev.photos, data as UploadedPhoto].slice(0, 4) }))
     } catch {
-      setUploadError('Upload failed — check your connection.')
+      setUploadError('Upload failed. Check your connection.')
     } finally {
       setUploading(false)
     }
@@ -593,31 +585,25 @@ export function QadsGeneratorClient({ locale = 'en', navLang = locale }: { local
   }
 
   const formatLabel = form.formats.length > 1 ? `${form.formats[0]} +${form.formats.length - 1}` : form.formats[0]
-  const optionsSummary = `${formatLabel} · ${styleLabel(form.style)}${wantsVideo ? (form.videoQuality === 'preview' ? ' · Preview' : ' · 1080p') : ''}${voiceOn ? (form.captions ? ' · Voice + captions' : ' · Voice') : ''}`
+  const optionsSummary = `${formatLabel}, ${styleLabel(form.style)}${wantsVideo ? (form.videoQuality === 'preview' ? ', Preview' : ', 1080p') : ''}${voiceOn ? (form.captions ? ', Voice + captions' : ', Voice') : ''}`
 
   // ─── Render ──
   return (
-    // „Hrana“ in glass (owner 2026-12-12: „teď do té samé grafiky UI uděláme i Qads“): the look of the
-    // Quante pages — .ad.hr is the studio and the glass (packages/ui/styles/hrana.css), .ad-q its green,
-    // .qzh the Qads panels in it (qads-hrana.css). CLAUDE.md §13zs.
-    <div className="ad hr qz-root" id="top" lang={locale}>
-    <div className="ad-q hq qnt-public qp-dark qz qzh" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <HranaLight />
-      <PromoBar locale={navLang} initial={isCreditPromoActive()} />
-      {/* the Quante overview's own bar, in the visitor's language (lib/quante-lang.ts) */}
-      <QuanteHeader locale={navLang} />
-      <LangMemo lang={navLang} />
+    // The cream look (owner 2026-12-22, CLAUDE.md §13zzg): .ad.hr is the paper (packages/ui/styles/paper.css),
+    // .hq the shared tool pieces (paper-app.css), .qz this tool (qads.css + qads-panels.css).
+    <div className="ad hr" id="top" lang={locale}>
+    <div className="hq qz qz-page">
+      <CreamNav lang={navLang} />
 
-      <main ref={mainRef} style={{ flex: 1, padding: '0 1.25rem', width: '100%' }}>
-        {/* The homepage hero (owner 2026-12-09): the presenter of our own Qads ad behind the headline, the
-            models under it, the live composer on top of the photo and the models' strip below. */}
+      <main ref={mainRef} className="qz-main">
+        {/* The hero: words and the live composer, beside them the presenter of our own ad as a print, below
+            them the strip of models. */}
         <div className="qh" data-mode={mode}>
         <QadsHeroPhoto locale={locale} />
         <header className="qz-hero">
-          {/* Owner 2026-12-16: „čistý a hezký vzhled a ne tolik textu a sekcí na sebe“ — kicker, headline, one
-              sentence; no slab, no chips, no ticks. The models are named once, in the strip under the composer. */}
-          {/* The product's name as the kicker, the claim as the page's heading — plain text, polished. */}
-          <p className="qz-word"><span className="qz-word-px" aria-hidden="true" />Qads<span className="qz-word-by">{locale === 'cs' ? 'reklamy od Quante' : 'ads by Quante'}</span></p>
+          {/* Owner 2026-12-16: „čistý a hezký vzhled a ne tolik textu a sekcí na sebe“. The tool's name, the
+              headline and one sentence. The models are named once, in the strip under the composer. */}
+          <p className="lbl">Ads</p>
           {locale === 'cs'
             ? (mode === 'ads'
               ? <h1 className="qz-h1">Reklama z <em>jedné fotky.</em></h1>
@@ -668,7 +654,7 @@ export function QadsGeneratorClient({ locale = 'en', navLang = locale }: { local
         {/* ── Composer: one obvious start (the photo), an optional line of text, one button ── */}
         <section
           ref={boxRef}
-          className={'qz-box glass hr-edge spot' + (dragOver ? ' drag' : '')}
+          className={'qz-box' + (dragOver ? ' drag' : '')}
           aria-label="Create an ad"
           onDragOver={e => { e.preventDefault(); setDragOver(true) }}
           onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragOver(false) }}
@@ -814,10 +800,10 @@ export function QadsGeneratorClient({ locale = 'en', navLang = locale }: { local
                 <div className="qk-two">
                   <Field label="Video quality">
                     <div className="qk-tiles q2" role="radiogroup" aria-label="Video quality">
-                      <button type="button" role="radio" className="qk-tile row" aria-checked={form.videoQuality === 'preview'} onClick={() => setForm(prev => ({ ...prev, videoQuality: 'preview' }))}>
-                        <b>Preview 720p</b><small>Cheap draft first — make the 1080p final of the one you like</small>
+                      <button type="button" role="radio" className="qk-tile q2t" aria-checked={form.videoQuality === 'preview'} onClick={() => setForm(prev => ({ ...prev, videoQuality: 'preview' }))}>
+                        <b>Preview 720p</b><small>A cheap draft first, then the final of the one you like</small>
                       </button>
-                      <button type="button" role="radio" className="qk-tile row" aria-checked={form.videoQuality === 'final'} onClick={() => setForm(prev => ({ ...prev, videoQuality: 'final' }))}>
+                      <button type="button" role="radio" className="qk-tile q2t" aria-checked={form.videoQuality === 'final'} onClick={() => setForm(prev => ({ ...prev, videoQuality: 'final' }))}>
                         <b>Final 1080p</b><small>Straight to the sharp version</small>
                       </button>
                     </div>
@@ -856,14 +842,14 @@ export function QadsGeneratorClient({ locale = 'en', navLang = locale }: { local
         <p className="qz-under">
           {agency
             ? (cs
-              ? `V ceně Agency · ${AGENCY_FAIR_USE.qadsVideoSecondsPerDay} s videa a ${AGENCY_FAIR_USE.qadsPhotosPerDay} fotek denně`
-              : `Included in Agency · ${AGENCY_FAIR_USE.qadsVideoSecondsPerDay} s of video, ${AGENCY_FAIR_USE.qadsPhotosPerDay} photos a day`)
+              ? `V ceně Agency: ${AGENCY_FAIR_USE.qadsVideoSecondsPerDay} s videa a ${AGENCY_FAIR_USE.qadsPhotosPerDay} fotek denně`
+              : `Included in Agency: ${AGENCY_FAIR_USE.qadsVideoSecondsPerDay} s of video, ${AGENCY_FAIR_USE.qadsPhotosPerDay} photos a day`)
             : isLoaded && !isSignedIn && starterCovers
               ? (cs ? `${CREDIT_COSTS.welcome_grant} kreditů zdarma na začátek` : `${CREDIT_COSTS.welcome_grant} credits free to start`)
               : isSignedIn && balance !== null
                 ? (cs
-                  ? <>Zůstatek {balance} kr. · <Link href="/billing">Dobít</Link></>
-                  : <>Balance {balance} cr · <Link href="/billing">Top up</Link></>)
+                  ? <>Zůstatek {balance} kr. <Link href="/billing">Dobít</Link></>
+                  : <>Balance {balance} cr <Link href="/billing">Top up</Link></>)
                 : null}
         </p>
         {(uploadError || submitError) && <p className="qz-err" role="alert">{uploadError ?? submitError}</p>}
@@ -926,7 +912,7 @@ export function QadsGeneratorClient({ locale = 'en', navLang = locale }: { local
       {askShare && <ShareConsent onAnswer={(share) => void startGeneration(share)} onCancel={() => setAskShare(false)} />}
       {shareAsk && <ShareConsent onAnswer={(share) => shareAsk(share)} onCancel={() => shareAsk(null)} />}
 
-      <QuanteFooter locale={navLang} />
+      <CreamFooter lang={navLang} brief />
     </div>
     </div>
   )
@@ -939,7 +925,7 @@ function ProductMenu({ projects, signedIn, onPick, onSignIn }: { projects: Store
     <div className="qz-pop wide" role="menu" aria-label="Products from your stores" style={{ top: 'calc(100% - 6px)', left: 12 }}>
       {!signedIn ? (
         <div className="qz-pop-note">
-          Sign in to pick a product from your Quante store.
+          Sign in to pick a product from your store.
           <br />
           <button type="button" className="qz-b" onClick={onSignIn}>Sign in</button>
         </div>
@@ -979,10 +965,9 @@ function ShareConsent({ onAnswer, onCancel }: { onAnswer: (share: boolean) => vo
   const keep = <button ref={lastShared ? undefined : firstRef} type="button" className="qz-b qz-consent-no" onClick={() => onAnswer(false)}>Keep private</button>
   return (
     <div className="qz-consent" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onCancel() }}>
-      <div className="qz-consent-box glass" role="dialog" aria-modal="true" aria-labelledby="qz-consent-h" aria-describedby="qz-consent-p">
+      <div className="qz-consent-box" role="dialog" aria-modal="true" aria-labelledby="qz-consent-h" aria-describedby="qz-consent-p">
         <button type="button" className="qz-consent-x" onClick={onCancel} aria-label="Cancel"><X aria-hidden="true" /></button>
-        <p className="qz-consent-k">Community library</p>
-        <h2 id="qz-consent-h">Share this ad with the Qads community?</h2>
+        <h2 id="qz-consent-h">Share this ad on the community wall?</h2>
         <p id="qz-consent-p">
           The finished photos and videos from this generation would appear on the public wall on this page.
           Your uploaded product photos are never shown. You can take them down anytime in your history.

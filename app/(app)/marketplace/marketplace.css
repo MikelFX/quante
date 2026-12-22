@@ -1,0 +1,7 @@
+/* The marketplace in the cream look (CLAUDE.md §13zzg). Pieces are packages/ui/styles/paper-app.css. */
+.mk-note { max-width: 74ch; margin: 18px 0 26px; }
+.mk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+.mk-grid article { display: grid; align-content: start; gap: 12px; }
+.mk-grid article > .q-tag { justify-self: start; margin: 0; }
+.mk-grid article b { font-size: 16px; }
+.mk-acts { display: flex; flex-wrap: wrap; gap: 8px; }

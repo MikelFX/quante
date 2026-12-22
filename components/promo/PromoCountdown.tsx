@@ -16,7 +16,7 @@ const W = {
   cs: { until: (d: string) => `Platí do ${d}.`, ended: 'Akce skončila.', left: 'Končí za', d: 'd', tz: '' },
   en: { until: (d: string) => `Until ${d}.`, ended: 'The offer has ended.', left: 'Ends in', d: 'd', tz: ' Prague time' },
   de: { until: (d: string) => `Gültig bis ${d}.`, ended: 'Die Aktion ist beendet.', left: 'Endet in', d: 'T', tz: ' Prager Zeit' },
-  ru: { until: (d: string) => `До ${d}.`, ended: 'Акция закончилась.', left: 'Закончится через', d: 'д', tz: ' по пражскому времени' },
+  ru: { until: (d: string) => `До ${d}.`, ended: 'Акция закончилась.', left: 'Осталось', d: 'д', tz: ' по пражскому времени' },
 } as const
 
 export function endDateLabel(endsAt: string, locale: L): string {

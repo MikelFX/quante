@@ -6,8 +6,6 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
-const mono = 'var(--q-mono)'
-
 interface Health {
   ok: boolean | null
   sandbox: boolean
@@ -17,9 +15,6 @@ interface Health {
   balance: { available: number; currency: string } | null
   error: { number: string; message: string; hint: string } | null
 }
-
-const row: React.CSSProperties = { display: 'flex', gap: 10, alignItems: 'baseline', padding: '9px 14px', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .05)', fontSize: 12.5 }
-const key: React.CSSProperties = { width: 130, flex: 'none', fontSize: 11, fontFamily: mono, color: 'var(--q-fg4)' }
 
 export function DomainsAdmin() {
   const [health, setHealth] = useState<Health | null>(null)
@@ -46,69 +41,29 @@ export function DomainsAdmin() {
 
   const state = !health ? null
     : health.missing.length ? 'Not set up'
-    : health.ok === null ? (health.problems.length ? 'Setup problem' : 'Set up — press Test connection')
-    : health.ok ? 'Working' : 'Not working'
-  const color = !health || health.ok === null ? (health?.problems.length ? 'var(--q-danger)' : 'var(--q-fg4)') : health.ok ? 'var(--q-ok)' : 'var(--q-danger)'
+    : health.ok === null ? (health.problems.length ? 'Something is wrong in the setup' : 'Set up, not tested yet')
+    : health.ok ? 'Works' : 'Does not work'
+  const tone = !health || health.ok === null ? (health?.problems.length || health?.missing.length ? 'red' : 'yellow') : health.ok ? 'green' : 'red'
   const low = health?.balance && health.balance.available < 20
 
   return (
-    <section style={{ marginBottom: '2.5rem' }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 10, gap: 12 }}>
-        <h1 style={{ fontSize: 17, fontWeight: 600, letterSpacing: '-.02em', margin: 0 }}>Domains (Namecheap)</h1>
-        <button
-          onClick={() => { void load(true) }}
-          disabled={busy}
-          className="q-btn"
-          style={{ fontSize: 12, padding: '6px 12px', opacity: busy ? 0.6 : 1 }}
-        >
-          {busy ? 'Checking…' : 'Test connection'}
-        </button>
-      </div>
-      <p style={{ fontSize: 12.5, color: 'var(--q-fg3)', margin: '0 0 12px' }}>
-        Customers search and buy domains in Studio → Publish. Registrations are paid from the Namecheap balance after the customer pays; with too little balance the checkout does not open. Test connection makes one Namecheap call (counts against the proxy’s monthly requests).
-      </p>
-      {error && <p role="alert" style={{ fontSize: 12.5, color: 'var(--q-danger-text)', margin: '0 0 10px' }}>{error}</p>}
+    <section id="domains" className="q-card q-pad am-part">
+      <header>
+        <h2 className="q-h2">Domains</h2>
+        {health && <span className="q-tag" data-c={tone}>{state}{health.sandbox ? ', test mode' : ''}</span>}
+        <button type="button" onClick={() => { void load(true) }} disabled={busy} className="q-btn q-btn-gl q-btn-s">{busy ? 'Testing…' : 'Test it now'}</button>
+      </header>
+      <p className="q-sub">Merchants buy a domain in the Studio under Publish. We pay Namecheap from the balance below once the merchant has paid. When it is too low, nobody can buy. A test is one call to Namecheap.</p>
+      {error && <p role="alert" className="q-note" data-c="err">{error}</p>}
       {health && (
-        <div style={{ borderRadius: 10, border: '1px solid rgb(var(--q-ink-rgb) / .07)', overflow: 'hidden' }}>
-          <div style={row}>
-            <span style={key}>status</span>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600 }}>
-              <span aria-hidden="true" style={{ width: 7, height: 7, background: color }} />
-              {state}{health.sandbox ? ' · sandbox' : ''}
-            </span>
-          </div>
-          <div style={row}>
-            <span style={key}>static IP proxy</span>
-            <span style={{ fontFamily: mono, color: health.proxy ? 'var(--q-fg)' : 'var(--q-fg3)' }}>{health.proxy ?? 'none'}</span>
-          </div>
-          <div style={row}>
-            <span style={key}>balance</span>
-            <span style={{ fontFamily: mono, color: low ? 'var(--q-warn-text)' : 'var(--q-fg)' }}>
-              {health.balance ? `${health.balance.available.toFixed(2)} ${health.balance.currency}${low ? ' — top up soon' : ''}` : '—'}
-            </span>
-          </div>
-          {health.missing.length > 0 && (
-            <div style={row}>
-              <span style={key}>missing env</span>
-              <span style={{ fontFamily: mono }}>{health.missing.join(', ')}</span>
-            </div>
-          )}
-          {health.problems.map((p) => (
-            <div key={p} style={row}>
-              <span style={key}>problem</span>
-              <span>{p}</span>
-            </div>
-          ))}
-          {health.error && (
-            <div style={{ ...row, borderBottom: 'none', flexDirection: 'column', gap: 4 }}>
-              <span style={{ fontFamily: mono, fontSize: 11.5, color: 'var(--q-danger-text)' }}>
-                Namecheap error {health.error.number}: {health.error.message}
-              </span>
-              <span style={{ color: 'var(--q-fg2)' }}>{health.error.hint}</span>
-            </div>
-          )}
-        </div>
+        <dl className="q-facts">
+          <div><dt>Balance at Namecheap</dt><dd>{health.balance ? `${health.balance.available.toFixed(2)} ${health.balance.currency}${low ? ', top it up soon' : ''}` : 'Test it to see'}</dd></div>
+          <div><dt>Fixed IP address</dt><dd>{health.proxy ?? 'None'}</dd></div>
+          {health.missing.length > 0 && <div><dt>Missing in Vercel</dt><dd>{health.missing.join(', ')}</dd></div>}
+        </dl>
       )}
+      {health?.problems.map((p) => <p key={p} className="q-note" data-c="warn">{p}</p>)}
+      {health?.error && <p className="q-note" data-c="err">Namecheap says {health.error.number}: {health.error.message}. {health.error.hint}</p>}
     </section>
   )
 }

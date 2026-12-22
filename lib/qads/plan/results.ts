@@ -183,7 +183,7 @@ export interface Evaluation {
   lessons: string[]
 }
 
-const KIND_LABEL: Record<PlanAd['kind'], string> = { video: 'Video', image: 'Photo', character: 'Creator (Character)' }
+const KIND_LABEL: Record<PlanAd['kind'], string> = { video: 'Video', image: 'Photo', character: 'Creator' }
 
 function styleLabel(id: QadsStyleId | string): string {
   return id ? id.charAt(0).toUpperCase() + id.slice(1).replace(/[-_]/g, ' ') : 'Other'
@@ -265,14 +265,14 @@ export function evaluate(plan: Plan, results: ConceptResult[], opts: { minVisits
 /** Plain sentences from the comparison — rules, never a model, never a number that wasn't measured. */
 function lessons(dimensions: DimensionResult[], totals: Evaluation['totals'], minVisits: number, enough: boolean): string[] {
   if (totals.made === 0) return ['No ad from this plan has been made yet. Make a few, post them with their ad links, and the results show up here.']
-  if (totals.visits + totals.networkClicks === 0) return ['The ads were made, but no visit has come through their ad links yet. Post them with the link from „Ad link“ on each ad.']
+  if (totals.visits + totals.networkClicks === 0) return ['The ads were made, but no visit has come through their ad links yet. Post them with the link from “Ad link” on each ad.']
   if (!enough) return [`Not enough data yet: no group has ${minVisits} visits. Nothing is called a winner or a loser until it has.`]
   const out: string[] = []
   for (const d of dimensions) {
     const win = d.groups.find((g) => g.status === 'win')
     const lose = d.groups.filter((g) => g.status === 'lose')
-    if (win) out.push(`${d.label}: „${win.label}“ earned the most per visit (${win.orders} ${win.orders === 1 ? 'order' : 'orders'} from ${win.visits} visits).`)
-    if (lose.length) out.push(`${d.label}: ${lose.map((g) => `„${g.label}“`).join(', ')} had ${minVisits}+ visits and no order.`)
+    if (win) out.push(`${d.label}: “${win.label}” earned the most per visit (${win.orders} ${win.orders === 1 ? 'order' : 'orders'} from ${win.visits} visits).`)
+    if (lose.length) out.push(`${d.label}: ${lose.map((g) => `“${g.label}”`).join(', ')} had ${minVisits}+ visits and no order.`)
   }
   const few = dimensions.flatMap((d) => d.groups.filter((g) => g.status === 'few')).length
   if (few) out.push(`${few} ${few === 1 ? 'group has' : 'groups have'} too few visits to judge. The next round tries ${few === 1 ? 'it' : 'them'} again.`)

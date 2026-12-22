@@ -90,7 +90,7 @@ export const docThink = {
 
   end: {
     similar: { label: 'Na míru', title: 'Chcete podobnou AI pro svou firmu?', text: 'DocThink jsme postavili sami. Stejně tak postavíme AI, která čte a hlídá vaše dokumenty.', cta: 'Domluvit konzultaci' },
-    more: { label: 'AssetraDigital', title: 'Další naše produkty', text: 'Quante, Qgent, Qads, Kapsa, El. Sklad a Branka najdete na hlavní stránce.', cta: 'Naše produkty' },
+    more: { label: 'AssetraDigital', title: 'Další naše produkty', text: 'Assetra Studio, Kapsa, El. Sklad, Branka a další najdete na jednom místě.', cta: 'Naše produkty' },
   },
 }
 

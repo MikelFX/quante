@@ -138,9 +138,8 @@ function langRewrite(req: NextRequest): NextResponse | null {
   const remembered = asSiteLang(req.cookies.get(LANG_COOKIE)?.value)
   const lang = chooseLang(asked, remembered)
   const url = req.nextUrl.clone()
-  // quantecode.com/ is the Quante overview (app/(site)/(quante)/l/[lang]/quante); the website's
-  // pages are app/(site)/(web)/l/[lang]/…
-  url.pathname = variantPath(path === '/' && host === 'app' ? '/quante' : path, lang)
+  // app/(site)/(web)/l/[lang]/…
+  url.pathname = variantPath(path, lang)
   const res = NextResponse.rewrite(url)
   res.headers.set('Content-Language', lang)
   if (asked && asked !== remembered) {
@@ -149,7 +148,6 @@ function langRewrite(req: NextRequest): NextResponse | null {
   return res
 }
 
-/** The root of the app host (quantecode.com/), which is not the website's homepage. */
 export function proxy(req: NextRequest, ev: NextFetchEvent) {
   // Agents (lib/agents): a page asked for as Markdown (`Accept: text/markdown`, "<path>.md", or
   // /agents) is answered by /api/agent/v1/page — same content as the HTML, no Clerk.
@@ -158,9 +156,8 @@ export function proxy(req: NextRequest, ev: NextFetchEvent) {
   // The visitor's language (lib/site-lang.ts): these pages never use Clerk either.
   const lang = langRewrite(req)
   if (lang) return lang
-  // The app/(site) pages — the AssetraDigital website and the Quante product pages, including
-  // quantecode.com/ (the Quante overview, owner 2026-11-04) — never use Clerk (lib/domains.ts,
-  // components/auth/QuanteClerk.tsx): skip it there — no session lookup, no handshake redirect.
+  // The website's pages never use Clerk (lib/domains.ts, components/auth/QuanteClerk.tsx): skip it
+  // there — no session lookup, no handshake redirect.
   // /api/* always goes through Clerk.
   if (isClerkFreePage(req.nextUrl.pathname)) return NextResponse.next()
   // The Qbox MCP connector (rewritten to /api/qbox/v1/connector) authenticates by its Qbox key only.

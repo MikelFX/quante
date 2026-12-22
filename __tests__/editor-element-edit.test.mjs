@@ -279,5 +279,5 @@ test('wiring: Opus 5.5 for Edit, whole store, repair, undo, click context', () =
   const ui = read('app/(app)/project/[id]/VisualEditor.tsx')
   assert.match(ui, /action: 'ai_edit', instruction, path: pathRef\.current, click/)
   assert.match(ui, /action: 'ai_undo'/)
-  assert.match(ui, /Parent<\/button>/)
+  assert.match(ui, /onClick={selectParent}[^>]*>Whole block<\/button>/)
 })

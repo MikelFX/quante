@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from 'next'
-import { Hanken_Grotesk, Newsreader } from 'next/font/google'
+import { jsonLdString, toolsJsonLd } from '@/lib/agents/jsonld'
 import { SITE_ORIGIN } from '@/lib/domains'
+import '@ad/ui/styles/cream.css'
 import './home.css'
+import './tools.css'
 
-// The AssetraDigital homepage and pricing (owner 2026-12-22, CLAUDE.md §13zzc): cream paper, a serif
+// The AssetraDigital homepage, pricing and tool pages (owner 2026-12-22, CLAUDE.md §13zzc, §13zzg): cream paper, a serif
 // headline, glass objects with a magenta edge, one pink ribbon and a hand-drawn shopping bag. English
-// for everybody; it shares nothing with the look of app/(site) but the fonts' loader.
-const serif = Newsreader({ subsets: ['latin'], style: ['normal', 'italic'], axes: ['opsz'], variable: '--cm-serif', display: 'swap' })
-const sans = Hanken_Grotesk({ subsets: ['latin'], variable: '--cm-sans', display: 'swap' })
+// for everybody. The base (tokens, bar, pill, footer) is packages/ui/styles/cream.css, shared with every other page.
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
@@ -17,5 +17,10 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#faf6ee', colorScheme: 'light' }
 
 export default function HomeLayout({ children }: { children: React.ReactNode }) {
-  return <div className={`cm ${serif.variable} ${sans.variable}`} lang="en">{children}</div>
+  return (
+    <div className="cm" lang="en">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(toolsJsonLd()) }} />
+      {children}
+    </div>
+  )
 }

@@ -42,7 +42,7 @@ export function toResponse<T>(r: Result<T>, caller?: Caller) {
 }
 
 const fail = (status: number, error: string) => ({ ok: false as const, status, error })
-const NOT_SET_UP = fail(503, 'Qbox is not set up yet.')
+const NOT_SET_UP = fail(503, 'Sandbox is not set up yet.')
 const STOPPED = fail(409, 'The sandbox has stopped. Start a new one.')
 
 async function previewsOf(id: string, ports: number[]) {

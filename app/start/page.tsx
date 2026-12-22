@@ -13,8 +13,8 @@ import { readSaved } from '@/lib/onboarding/server'
 import { StartClient, type StartStore } from './StartClient'
 
 export const metadata = buildMetadata({
-  title: 'Get started — Quante',
-  description: 'Tell us who you are and what you want to do first: ads, moving your store over or a brand new store. Quante takes you straight there.',
+  title: 'Start',
+  description: 'Say who you are and what you need first: ads, your store moved over or a new one. We take you straight there.',
   path: '/start',
 })
 
@@ -24,10 +24,10 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)
 export default async function StartPage({ searchParams }: { searchParams: Search }) {
   const q = await searchParams
   const { userId } = await auth()
-  // The language of the Quante page the visitor came from (lib/quante-lang.ts), kept through sign-up.
+  // The language the visitor picked (lib/quante-lang.ts), kept through sign-up.
   const [jar, head] = await Promise.all([cookies(), headers()])
   const locale = pickSiteLang({ query: one(q.lang), cookie: jar.get(LANG_COOKIE)?.value, acceptLanguage: head.get('accept-language') })
-  // A store address from the website's hero („Mám e-shop“): only a real address, only for Qscan.
+  // A store address from the website's hero („Mám e-shop“): only a real address, only for the import.
   const rawUrl = (one(q.url) ?? '').slice(0, LIMITS.url)
   const initialUrl = asGoal(one(q.goal)) === 'scan' && normalizeUrl(rawUrl) ? rawUrl.trim() : ''
 

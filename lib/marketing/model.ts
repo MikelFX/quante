@@ -148,11 +148,11 @@ export const NETWORK_GUIDE: NetworkGuide[] = [
   {
     key: 'meta',
     name: 'Meta (Facebook & Instagram)',
-    field: 'Pixel / dataset ID',
+    field: 'Pixel ID',
     example: '123456789012345',
     consent: 'marketing',
-    gets: 'Page views, product views, add to cart, checkout and purchases — for Meta ads reporting, optimisation and audiences.',
-    steps: ['Open Events Manager.', 'Data sources → your dataset (pixel).', 'Copy the 15–16 digit ID shown under its name (also in Settings).'],
+    gets: 'Visits, products, carts and purchases, so Meta knows which ads sell.',
+    steps: ['Open Events Manager.', 'Under Data sources pick your pixel.', 'Copy the 15 or 16 digits under its name.'],
     link: { label: 'Events Manager', href: 'https://business.facebook.com/events_manager2' },
   },
   {
@@ -161,8 +161,8 @@ export const NETWORK_GUIDE: NetworkGuide[] = [
     field: 'Pixel ID',
     example: 'C4ABCDEF1234567890AB',
     consent: 'marketing',
-    gets: 'Page views, product views, add to cart, checkout and purchases — for TikTok ads reporting and optimisation.',
-    steps: ['TikTok Ads Manager → Tools → Events.', 'Data sources → your web pixel.', 'Copy the pixel ID shown with its name.'],
+    gets: 'Visits, products, carts and purchases, so TikTok knows which ads sell.',
+    steps: ['In TikTok Ads Manager open Tools, then Events.', 'Under Data sources pick your web pixel.', 'Copy the ID next to its name.'],
     link: { label: 'TikTok Events Manager', href: 'https://ads.tiktok.com/i18n/events_manager' },
   },
   {
@@ -171,18 +171,18 @@ export const NETWORK_GUIDE: NetworkGuide[] = [
     field: 'Measurement ID',
     example: 'G-AB12CD34EF',
     consent: 'analytics',
-    gets: 'Page views and the shop events view_item, add_to_cart, begin_checkout and purchase with revenue.',
-    steps: ['Admin → Data collection and modification → Data streams.', 'Open your web stream.', 'Copy the Measurement ID (G-…) in the first row.'],
+    gets: 'How many people come, what they look at and what they buy.',
+    steps: ['Open Admin, Data collection and modification, Data streams.', 'Open your web stream.', 'Copy the Measurement ID. It starts with G-.'],
     link: { label: 'Google Analytics', href: 'https://analytics.google.com/' },
   },
   {
     key: 'googleAds',
     name: 'Google Ads',
-    field: 'Google Ads ID + purchase conversion label',
+    field: 'Google Ads ID',
     example: 'AW-123456789/AbC-D_efG12',
     consent: 'marketing',
-    gets: 'Purchases as a conversion with value, and product views for remarketing.',
-    steps: ['Goals → Conversions → Summary → your purchase conversion.', 'Tag setup → Install the tag yourself.', "In the event snippet, copy send_to ('AW-…/…') and paste it here — the label comes along."],
+    gets: 'Purchases with their value, and people to show your ads to again.',
+    steps: ['Open Goals, Conversions, Summary and pick your purchase conversion.', 'Under Tag setup choose Install the tag yourself.', 'Copy the whole snippet and paste it here. The label comes along.'],
     link: { label: 'Google Ads conversions', href: 'https://ads.google.com/aw/conversions' },
   },
   {
@@ -191,11 +191,11 @@ export const NETWORK_GUIDE: NetworkGuide[] = [
     field: 'SEM ID',
     example: '',
     consent: 'marketing',
-    gets: 'Page views, product views, add to cart, checkout and purchases (Seznam event measurement, also for Zboží.cz). Values in CZK without VAT.',
+    gets: 'Visits, products, carts and purchases for Seznam, also for Zboží.cz.',
     steps: [
-      'Sklik → Account settings.',
-      'Next to the SEM ID click “Show SEM code”, and paste the ID or the whole code here.',
-      'Selling on Zboží.cz? Use the combined SEM ID of your store outlet listed there, not the account’s own — Zboží.cz then also asks your customers for reviews.',
+      'Open Account settings in Sklik.',
+      'Next to the SEM ID click “Show SEM code” and paste it here.',
+      'Selling on Zboží.cz? Take the combined SEM ID of your store listed there. Zboží.cz then also asks your customers for reviews.',
     ],
     link: { label: 'Sklik settings', href: 'https://www.sklik.cz/settings' },
   },
@@ -205,9 +205,9 @@ export const NETWORK_GUIDE: NetworkGuide[] = [
 export const EVENT_TABLE: Array<{ when: string; meta: string; tiktok: string; google: string; sklik: string }> = [
   { when: 'Any page', meta: 'PageView', tiktok: 'page', google: 'page_view', sklik: 'PageView' },
   { when: 'Product page', meta: 'ViewContent', tiktok: 'ViewContent', google: 'view_item', sklik: 'ViewContent' },
-  { when: 'Add to cart', meta: 'AddToCart', tiktok: 'AddToCart', google: 'add_to_cart', sklik: 'AddToCart' },
-  { when: 'Cart & checkout page', meta: 'InitiateCheckout', tiktok: 'InitiateCheckout', google: 'begin_checkout', sklik: 'InitiateCheckout' },
-  { when: 'Thank-you page', meta: 'Purchase', tiktok: 'Purchase', google: 'purchase + Ads conversion', sklik: 'Purchase' },
+  { when: 'Added to cart', meta: 'AddToCart', tiktok: 'AddToCart', google: 'add_to_cart', sklik: 'AddToCart' },
+  { when: 'Cart and checkout', meta: 'InitiateCheckout', tiktok: 'InitiateCheckout', google: 'begin_checkout', sklik: 'InitiateCheckout' },
+  { when: 'Purchase', meta: 'Purchase', tiktok: 'Purchase', google: 'purchase + Ads conversion', sklik: 'Purchase' },
 ]
 
 // ─── The cookie policy and privacy policy name what is switched on ────────────────────────────

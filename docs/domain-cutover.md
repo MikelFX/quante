@@ -1,5 +1,40 @@
 # Přepnutí domény: AssetraDigital web + Quante (checklist)
 
+## Sjednocení pod AssetraDigital (2026-12-22, CLAUDE.md §13zzg)
+
+Veřejné stránky Quante zanikly a jejich adresy vedou jedním přesměrováním 301 na assetradigital.agency:
+
+| Stará adresa | Nová |
+|---|---|
+| quantecode.com/ , /quante, /en | assetradigital.agency/ |
+| /quante/generate, /quante/qscan | /studio, /studio#import |
+| /quante/qads | /ads |
+| /quante/qgent | /audit |
+| /quante/qdit | /edit |
+| /quante/pro-agentury, /en/for-agencies | /agencies |
+| /produkty/quantecode, /qgent, /qads, /qails | /studio, /audit, /ads, /produkty |
+| /design, /showcase, /about, /contact, /og… | úvod, #stores, úvod, /custom#kontakt, obrázky v `public/home/` |
+
+Úplný seznam: `OLD_ADDRESSES` v `lib/domains.ts`, hlídá ho `__tests__/domain-split.test.mjs`. Aplikace a nástroje
+(`/dashboard`, `/project/*`, `/qads`, `/qscan`, `/qgent`, `/qbox`, `/start` …), API, webhooky a konektor Sandboxu
+zůstávají na quantecode.com. `stores.quantecode.com` se nemění.
+
+Po nasazení (dělá majitel):
+
+- [ ] Search Console: v assetradigital.agency odeslat `sitemap.xml` znovu; u quantecode.com nic neodebírat, 301 předají hodnotu.
+      „Změna adresy“ se použije až po přesunu celé aplikace.
+- [ ] Clerk: název aplikace na přihlašovací stránce → AssetraDigital.
+- [ ] Stripe: název produktu Agency a údaj na výpisu z karty → AssetraDigital.
+- [ ] Resend: ověřit doménu assetradigital.agency, pak odesílatele e-mailů přepnout na ni.
+- [ ] ChatGPT Ads: pixel měří jen aplikaci na quantecode.com; reklamy mířit na `/start` nebo na stránky nástrojů.
+
+Později (samostatný krok): přesun aplikace na doménu assetradigital.agency, plán
+https://claude.ai/artifact/HecBazgx1uph3oAvxVJfZz.
+
+---
+
+Níže je původní checklist z října 2026 (historie).
+
 Stav k 2026-10-10: **přepnuto.** Web běží na **assetradigital.agency**, aplikace na quantecode.com
 (`main` = `assetradigital`, nasazeno 2026-10-10). Zbývající body níže jsou nezaškrtnuté.
 

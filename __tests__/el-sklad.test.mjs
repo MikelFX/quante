@@ -29,7 +29,7 @@ test('the original customer is never named', () => {
   assert.equal(elSklad.name, 'El.\u00a0Sklad') // a no-break space: never „El.“ alone at a line end
 })
 
-test('El. Sklad is a website page, not a Quante module', () => {
+test('El. Sklad is a website page, not one of the tools', () => {
   assert.match(read('lib/domains.ts'), /'\/el-sklad'/)
-  assert.doesNotMatch(read('content/assetra/modules.ts'), /el-sklad|El\.\sSklad/)
+  assert.doesNotMatch(read('content/tools.ts'), /el-sklad|El\.\sSklad/)
 })

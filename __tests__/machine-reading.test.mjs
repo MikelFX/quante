@@ -1,5 +1,5 @@
 // What a machine reader (AI search, crawlers, reader modes) gets from both websites (owner 2026-12-18,
-// CLAUDE.md §13zy): a price is its value once — not „9,990123456789…“ —, decorative copies of a
+// CLAUDE.md §13zy): a price is its value once (not „9,990123456789…“), decorative copies of a
 // marquee are not page text, hidden decorative strips are not rendered at all, sample pictures and
 // store screenshots carry alt texts, and og:locale follows the picked language.
 import { test } from 'node:test'
@@ -9,14 +9,12 @@ import { readFileSync } from 'node:fs'
 const ROOT = new URL('../', import.meta.url)
 const read = (p) => readFileSync(new URL(p, ROOT), 'utf8')
 
-test('SlotNumber: the digit strip and separators are drawn by CSS, the value is text once', () => {
+test('SlotNumber: a price is plain text, its value once', () => {
+  // the rolling digits went with the paper look (2026-12-22)
   const src = read('packages/ui/components/blocks.tsx')
   const fn = src.slice(src.indexOf('export function SlotNumber'), src.indexOf('export interface TimelineStep'))
-  assert.match(fn, /<span className="vh">\{value\}<\/span>/)
-  assert.match(fn, /data-echo="0123456789"/)
-  assert.doesNotMatch(fn, />0123456789</, 'the digit strip must not be a text node')
-  assert.match(fn, /data-echo=\{ch\}/, 'separators are drawn by CSS too')
-  assert.doesNotMatch(fn, /aria-hidden="true">\{ch\}</)
+  assert.match(fn, /return <>\{value\.replace\(/)
+  assert.doesNotMatch(fn, /0123456789|aria-hidden|<span/)
   assert.match(read('packages/ui/styles/assetra.css'), /\.ad \[data-echo\]::before\{content:attr\(data-echo\)\}/)
 })
 
@@ -42,27 +40,20 @@ test('product names: one still row, every product once', () => {
   assert.match(src, /data-echo=\{c\.t\}/, 'the decorative code lines are not text')
 })
 
-test('decorative strips the Hrana look hides are not rendered on the websites', () => {
-  assert.match(read('packages/ui/styles/hrana.css'), /\.ad\.hr \.bin, \.ad\.hr \.tapes/)
+test('decorative strips are not rendered on the public pages', () => {
   for (const p of [
     'app/(site)/_components/home/sections.tsx',
     'app/(site)/_components/ai/sections.tsx',
-    'app/(site)/_components/SiteFooter.tsx',
-    'app/(site)/_components/quante/QuanteFooter.tsx',
-  ]) {
-    const src = read(p)
-    assert.doesNotMatch(src, /<BinaryStrip|<Tapes/, p)
-  }
+    'components/cream/Nav.tsx',
+    'components/cream/Footer.tsx',
+  ]) assert.doesNotMatch(read(p), /<BinaryStrip|<Tapes/, p)
 })
 
-test('sample store pictures and store screenshots carry alt texts', () => {
-  const mv = read('app/(site)/_components/ModuleVisual.tsx')
-  assert.match(mv, /<Art art=\{hero\} h=\{2\} className="mv-heroimg" alt=\{`\$\{brand\} · \$\{title\}`\} \/>/)
-  assert.match(mv, /<Art art=\{p\.art\} h=\{p\.h\} alt=\{`\$\{brand\} · \$\{tx\(p\.n\)\}`\} \/>/)
-  assert.equal((mv.match(/alt=\{`HLÍNA · \$\{tx\('Hrnek Mlha'\)\}`\}/g) || []).length, 3)
-  const ls = read('app/(site)/_components/quante/LiveStores.tsx')
-  assert.match(ls, /alt=\{c\.shot\(s\.name\) \+ scoreNote\(s\.id, c\.speed\)\}/)
-  assert.match(ls, /typeof m\?\.score === 'number'/, 'the score comes from the measurement, never typed')
+test('sample stores carry alt texts, the layers of a drawn phone stay silent', () => {
+  const st = read('app/(home)/_components/Stores.tsx')
+  assert.match(st, /alt=\{`Sample store \$\{s\.name\} running on a phone`\}/)
+  assert.match(st, /alt="A hand-thrown mug from the sample store"/)
+  assert.doesNotMatch(read('app/(home)/_components/Phone.tsx'), /<Image(?![^>]*\balt=)/, 'every picture says what it is, or that it is decoration')
 })
 
 test('og:locale follows the picked language, with the other three as alternates', async () => {
@@ -70,5 +61,7 @@ test('og:locale follows the picked language, with the other three as alternates'
   assert.deepEqual(OG_LOCALE, { cs: 'cs_CZ', en: 'en_US', de: 'de_DE', ru: 'ru_RU' })
   assert.equal(SITE_LANGS[0], 'cs', 'Czech is the default')
   const seo = read('app/(site)/_components/seo.ts')
-  assert.equal((seo.match(/locale: OG_LOCALE\[lang\], alternateLocale: SITE_LANGS\.filter\(\(l\) => l !== lang\)/g) || []).length, 2)
+  assert.match(seo, /locale: OG_LOCALE\[lang\], alternateLocale: SITE_LANGS\.filter\(\(l\) => l !== lang\)/)
+  // the pages that are English for everybody say so too
+  assert.match(read('app/(home)/metadata.ts'), /locale: 'en_US'/)
 })

@@ -100,9 +100,9 @@ export const PAGE_SIZE = 24
 
 export const MODULES: ReadonlyArray<{ id: ModuleId; label: string }> = [
   { id: 'store', label: 'Store' },
-  { id: 'qads', label: 'Qads' },
-  { id: 'qscan', label: 'Qscan' },
-  { id: 'qgent', label: 'Qgent' },
+  { id: 'qads', label: 'Ads' },
+  { id: 'qscan', label: 'Import' },
+  { id: 'qgent', label: 'Audit' },
 ]
 export const KINDS: ReadonlyArray<{ id: KindId | 'store'; label: string; plural: string }> = [
   { id: 'store', label: 'Store', plural: 'stores' },
@@ -110,7 +110,7 @@ export const KINDS: ReadonlyArray<{ id: KindId | 'store'; label: string; plural:
   { id: 'video', label: 'Video', plural: 'videos' },
   { id: 'photo', label: 'Photo', plural: 'photos' },
   { id: 'scan', label: 'Scan', plural: 'scans' },
-  { id: 'edit', label: 'Qgent change', plural: 'Qgent changes' },
+  { id: 'edit', label: 'Code fix', plural: 'code fixes' },
   { id: 'export', label: 'Export', plural: 'exports' },
   { id: 'build', label: 'Building', plural: 'building' },
 ]
@@ -163,7 +163,7 @@ export function qadsItems(gens: QadsGenerationRow[], rows: QadsItemRow[], urls: 
     const kind: KindId = r.kind === 'video' ? 'video' : 'photo'
     const s = QADS_ITEM_STATUS[r.status] ?? { status: 'working' as ItemStatus, label: r.status }
     const url = urls.get(r.id)
-    const history: GridAction = { label: 'Open in Qads history', type: 'link', href: `/qads?g=${g.id}` }
+    const history: GridAction = { label: 'Open in Ads', type: 'link', href: `/qads?g=${g.id}` }
     const actions: GridAction[] = [history]
     if (s.status === 'done' && typeof g.share_community === 'boolean') {
       actions.push(g.share_community
@@ -255,7 +255,7 @@ export function qgentItems(rows: QgentActionRow[]): GridItem[] {
       primaryAction: view,
       // Undo exists only for an applied change (the API refuses it when the files changed since).
       actions: r.status === 'applied'
-        ? [{ label: 'Undo this change', type: 'qgentRevert', payload: { projectId: r.project_id, actionId: r.id }, confirm: 'Undo this Qgent change? It is saved as a new draft version; shoppers see it after you Publish. Free.' }]
+        ? [{ label: 'Undo this change', type: 'qgentRevert', payload: { projectId: r.project_id, actionId: r.id }, confirm: 'Undo this change? It is saved as a new draft version; shoppers see it after you Publish. Free.' }]
         : [],
     })
   }

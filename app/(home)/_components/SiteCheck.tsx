@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { displayAddress, type AuditCheck } from '@/lib/assetra/web-audit'
 import { clsText, rating, seconds, type MobileReport, type Rating } from '@/lib/mobile-speed'
 import { LINKS } from '@/content/home-links'
-import { Arrow } from './bits'
+import { Arrow } from '@/components/cream/bits'
 
 // The free check of any website (owner 2026-12-21, moved here with the new homepage): the page facts
 // come back in a second or two, Google's phone score in 10–40 s, both from POST /api/web-audit.

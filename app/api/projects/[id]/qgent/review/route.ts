@@ -41,7 +41,7 @@ export async function POST(_request: Request, { params }: Params) {
   const since = new Date(Date.now() - RUNNING_TTL_MS).toISOString()
   const running = await supabaseAdmin.from('qgent_reviews').select('id').eq('project_id', id).eq('status', 'running').gte('created_at', since).limit(1)
   if (running.error) {
-    if (isMissingTable(running.error)) return NextResponse.json({ error: 'Qgent is not set up yet. The database migration is missing.', setup: true }, { status: 503 })
+    if (isMissingTable(running.error)) return NextResponse.json({ error: 'Code review is not set up yet. The database migration is missing.', setup: true }, { status: 503 })
     return NextResponse.json({ error: 'Could not start the review.' }, { status: 500 })
   }
   if (running.data?.length) return NextResponse.json({ error: 'A review of this store is already running.' }, { status: 409 })

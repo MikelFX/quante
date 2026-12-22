@@ -13,20 +13,20 @@ export const maxDuration = 60
 
 export async function POST(request: Request) {
   const { userId } = await auth()
-  if (!userId) return NextResponse.json({ error: 'Sign in to check the store.' }, { status: 401 })
+  if (!userId) return NextResponse.json({ error: 'Sign in first, then check the store.' }, { status: 401 })
 
   let body: { url?: unknown; rights?: unknown }
   try {
     body = await request.json()
   } catch {
-    return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 })
+    return NextResponse.json({ error: 'Something is missing in the request. Please try again.' }, { status: 400 })
   }
   const url = typeof body?.url === 'string' ? normalizeScanUrl(body.url) : null
-  if (!url) return NextResponse.json({ error: 'Enter the address of a public website, e.g. mystore.com.' }, { status: 400 })
-  if (body.rights !== true) return NextResponse.json({ error: 'Confirm that the store is yours or that you may use its content.' }, { status: 400 })
+  if (!url) return NextResponse.json({ error: 'Write the address of a website anybody can open, for example mystore.com.' }, { status: 400 })
+  if (body.rights !== true) return NextResponse.json({ error: 'Tick that the store is yours or that you may use what is in it.' }, { status: 400 })
 
   if (!rateLimit(`qgent-oai:${userId}`, 3, 60_000).allowed || !rateLimit(`qgent-oai-h:${userId}`, 20, 3_600_000).allowed) {
-    return NextResponse.json({ error: 'Too many checks — try again in a while.' }, { status: 429 })
+    return NextResponse.json({ error: 'That is a lot of checking. Try again in a while.' }, { status: 429 })
   }
 
   try {
@@ -35,6 +35,6 @@ export async function POST(request: Request) {
   } catch (err) {
     if (err instanceof ChatGptAdsError) return NextResponse.json({ error: err.message }, { status: 422 })
     console.error('[qgent-chatgpt-ads]', err instanceof Error ? err.message : err)
-    return NextResponse.json({ error: 'The check failed. Please try again.' }, { status: 500 })
+    return NextResponse.json({ error: 'The check did not work. Please try again.' }, { status: 500 })
   }
 }

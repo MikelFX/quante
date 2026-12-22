@@ -28,8 +28,8 @@ interface State {
 }
 
 const STATUS: Record<Listing['status'], string> = {
-  listed: 'Listed — agents find it',
-  unreachable: 'Hidden — the store did not answer for 3 days',
+  listed: 'Listed, agents find it',
+  unreachable: 'Hidden, the store did not answer for 3 days',
   removed: 'Not listed',
 }
 
@@ -55,7 +55,7 @@ export function AgentShopPanel({ projectId, name }: { projectId: string; name: s
       if (!r.ok) throw new Error(d.error ?? 'Something went wrong.')
       const fresh = await fetch(`/api/projects/${projectId}/agent-shop`).then((x) => x.json())
       setS(fresh as State)
-      setMsg({ kind: 'ok', text: method === 'DELETE' ? 'Taken out of the registry.' : d.charged ? `Listed. ${d.charged} credits were charged.` : 'Listed — the products are up to date.' })
+      setMsg({ kind: 'ok', text: method === 'DELETE' ? 'Taken out of the registry.' : d.charged ? `Listed. ${d.charged} credits were charged.` : 'Listed. The products are up to date.' })
     } catch (e) {
       setMsg({ kind: 'error', text: e instanceof Error ? e.message : 'Something went wrong.' })
     } finally {
@@ -77,24 +77,24 @@ export function AgentShopPanel({ projectId, name }: { projectId: string; name: s
         delivery / bank transfer). Listing it in the registry of agent-ready stores lets agents find it when they search for a product.
       </p>
       {!s.origin ? (
-        <p className="gd-kit-lead">Publish the store first — agents can only reach a live store.</p>
+        <p className="gd-kit-lead">Publish the store first. Agents can only reach a live store.</p>
       ) : (
         <div className="gd-kit-row">
           <div className="gd-kit-block">
             <h3>For agents</h3>
-            <a className="gd-mono gd-domain" href={s.agentShopUrl!} target="_blank" rel="noopener noreferrer">/.well-known/agent-shop.json ↗</a>
-            <a className="gd-mono gd-domain" href={`${s.origin}/llms.txt`} target="_blank" rel="noopener noreferrer">/llms.txt ↗</a>
-            <span className="gd-mono gd-quiet">MCP: {s.mcpUrl}</span>
+            <a className="gd-domain" href={s.agentShopUrl!} target="_blank" rel="noopener noreferrer">/.well-known/agent-shop.json ↗</a>
+            <a className="gd-domain" href={`${s.origin}/llms.txt`} target="_blank" rel="noopener noreferrer">/llms.txt ↗</a>
+            <span className="gd-dim">MCP: {s.mcpUrl}</span>
           </div>
           <div className="gd-kit-block">
             <h3>Registry</h3>
             {!s.ready ? (
-              <p className="gd-kit-lead">The registry is not set up yet — it appears here once the database update has run.</p>
+              <p className="gd-kit-lead">The registry is not set up yet. It appears here once the database update has run.</p>
             ) : (
               <>
                 <p className="gd-counts">
                   {l ? STATUS[l.status] : 'Not listed'}
-                  {active && <> · {l!.products} products, {l!.inStock} in stock{l!.ordering ? ' · takes orders from agents' : ' · catalog only'}</>}
+                  {active && <> · {l!.products} products, {l!.inStock} in stock{l!.ordering ? ', takes orders from agents' : ', catalog only'}</>}
                 </p>
                 {active && l!.lastError && <p className="gd-kit-lead">Last check: {l!.lastError}</p>}
                 <div className="gd-brand-actions">

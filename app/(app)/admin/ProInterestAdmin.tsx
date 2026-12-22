@@ -5,8 +5,7 @@
 import { useEffect, useState } from 'react'
 
 type S = { views: number; clicks: number; rate: number | null }
-const mono = 'var(--q-mono)'
-const pct = (r: number | null) => (r == null ? '—' : `${Math.round(r * 1000) / 10} %`)
+const pct = (r: number | null) => (r == null ? 'None yet' : `${Math.round(r * 1000) / 10} %`)
 
 export function ProInterestAdmin() {
   const [d, setD] = useState<{ setUp: boolean; all?: S; last14?: S; firstAt?: string | null } | null>(null)
@@ -17,25 +16,18 @@ export function ProInterestAdmin() {
       .then(({ ok, body }) => (ok && body ? setD(body) : setError(body?.error ?? 'Could not load.')))
       .catch(() => setError('Could not load.'))
   }, [])
-  const row = (label: string, s?: S) => (
-    <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr 1fr', gap: 8, padding: '8px 12px', borderTop: '1px solid rgb(var(--q-ink-rgb) / .07)', fontSize: 13 }}>
-      <span>{label}</span><b>{s?.views ?? 0}</b><b>{s?.clicks ?? 0}</b><b>{pct(s?.rate ?? null)}</b>
-    </div>
-  )
+  const row = (label: string, s?: S) => <tr><th scope="row">{label}</th><td>{s?.views ?? 0}</td><td>{s?.clicks ?? 0}</td><td>{pct(s?.rate ?? null)}</td></tr>
   return (
-    <section style={{ marginBottom: '2.5rem' }}>
-      <h2 style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>Pro 149 USD — interest test</h2>
-      <p style={{ fontSize: 12, color: 'var(--q-fg3)', marginBottom: 10 }}>Views = the Agency page&apos;s calculator showed Pro as the cheapest way (once per visitor a day). Clicks = „I&apos;m interested“. Not for sale; nothing charged.</p>
-      {error && <p style={{ fontSize: 12, color: 'var(--q-danger-text)' }}>{error}</p>}
-      {d && !d.setUp && <p style={{ fontSize: 12, fontFamily: mono, color: 'var(--q-fg3)' }}>Not set up: run supabase/migration-pro-interest.sql.</p>}
+    <section id="pro" className="q-card q-pad am-part">
+      <header><h2 className="q-h2">Would people pay $149 a month?</h2></header>
+      <p className="q-sub">How often the calculator for agencies said that a Pro plan would be the cheapest, and how many people pressed that they are interested. It is not for sale and nobody pays anything.</p>
+      {error && <p role="alert" className="q-note" data-c="err">{error}</p>}
+      {d && !d.setUp && <p className="q-note">Run <code>supabase/migration-pro-interest.sql</code> first.</p>}
       {d?.setUp && (
-        <div style={{ borderRadius: 10, border: '1px solid rgb(var(--q-ink-rgb) / .07)' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr 1fr', gap: 8, padding: '8px 12px', fontSize: 11, fontFamily: mono, color: 'var(--q-fg4)' }}>
-            <span /><span>Views</span><span>Clicks</span><span>Click rate</span>
-          </div>
-          {row('Last 14 days', d.last14)}
-          {row('All time', d.all)}
-        </div>
+        <table className="q-table am-num">
+          <thead><tr><td /><th scope="col">Saw it</th><th scope="col">Interested</th><th scope="col">Share</th></tr></thead>
+          <tbody>{row('Last 14 days', d.last14)}{row('Ever', d.all)}</tbody>
+        </table>
       )}
     </section>
   )

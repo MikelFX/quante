@@ -1,10 +1,8 @@
 // Credit packs — single source of truth for the pack ladder.
 //
-// Prices and pack sizes only. Every "$0.XX / credit" caption and every
-// "N full store generations" caption is COMPUTED in the helper functions
-// below (getPerCreditDisplay, getGenerationsCaption, getPackDescription)
-// so the display numbers can never drift from the price numbers by hand
-// typo. The pricing page, the homepage pricing preview, the /pricing
+// Prices and pack sizes only. Every caption with a number is COMPUTED (the
+// helper functions below, Billing's PurchaseButtons) so the display numbers
+// can never drift from the price numbers by hand typo. The pricing page, the homepage pricing preview, the /pricing
 // FAQ and the Stripe checkout description all pull display strings via
 // lib/pricing.ts, which re-exports these helpers alongside CREDIT_COSTS.
 //
@@ -70,12 +68,6 @@ export function packStandardCredits(pack: CreditPack): number {
 /** Every credit a purchase made at `at` grants: base + permanent bonus + offer bonus. */
 export function packTotalCredits(pack: CreditPack, at: Date = new Date()): number {
   return packStandardCredits(pack) + promoBonusCredits(pack, at)
-}
-
-/** "$0.XX / credit" caption, computed from priceCents / credits. */
-export function getPerCreditDisplay(pack: CreditPack): string {
-  const perCredit = pack.priceCents / 100 / packStandardCredits(pack)
-  return `$${perCredit.toFixed(2)} / credit`
 }
 
 /** "N full store generations" caption, computed from CREDIT_COSTS.generate. */

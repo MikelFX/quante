@@ -36,7 +36,7 @@ import { hostingReminderEmail, hostingSuspendedEmail, sendEmail } from '@/lib/em
 
 export const maxDuration = 300
 
-const BILLING_FROM = 'Quante <billing@quantecode.com>'
+const BILLING_FROM = 'AssetraDigital <billing@quantecode.com>'
 
 // ≤100 ids per `.in()` keeps PostgREST URLs short.
 const PAGE_SIZE = 100

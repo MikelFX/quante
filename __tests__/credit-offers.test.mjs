@@ -23,7 +23,7 @@ registerHooks({
 const packs = await import('../lib/credit-packs.ts')
 const config = await import('../lib/config.ts')
 const qads = await import('../lib/qads/pricing.ts')
-const { quantePricing, quanteOffers, promoLastDayCs, promoFirstDayCs } = await import('../content/assetra/quante-pricing.ts')
+const { toolPricing, toolOffers, promoLastDayCs, promoFirstDayCs } = await import('../content/assetra/tool-pricing.ts')
 const read = (p) => readFileSync(new URL(p, ROOT), 'utf8')
 
 const { CREDIT_PACKS, CREDIT_PROMO } = packs
@@ -72,8 +72,8 @@ test('the webhook grants by the checkout session\'s creation time and records th
 
 test('yearly Agency is ten months, savings are rounded down', () => {
   assert.equal(config.AGENCY_ANNUAL_USD, config.AGENCY_MONTHLY_USD * 10)
-  assert.equal(quanteOffers.agencyMonthsFree, 2)
-  assert.equal(quanteOffers.agencySaveUsd, config.AGENCY_MONTHLY_USD * 2)
+  assert.equal(toolOffers.agencyMonthsFree, 2)
+  assert.equal(toolOffers.agencySaveUsd, config.AGENCY_MONTHLY_USD * 2)
   assert.equal(config.annualSavingsPercent(699, 6990), 16) // 16.67 % — never "17 %"
   assert.equal(config.annualSavingsPercent(9.99, 99), 17) // 17.4 %
   const route = read('app/api/stripe/agency-checkout/route.ts')
@@ -81,11 +81,11 @@ test('yearly Agency is ten months, savings are rounded down', () => {
   assert.match(route, /unit_amount: AGENCY_ANNUAL_USD \* 100/)
 })
 
-test('no invented "was" prices: struck-through numbers are only the real standard ones', () => {
-  const ui = read('app/(site)/_components/quante/QuantePricing.tsx')
-  const struck = [...ui.matchAll(/<s>\{([^}]+)\}<\/s>/g)].map((m) => m[1]).sort()
-  // Only the real standard values may be struck (2026-12-18: the credits cell became one sum, so
-  // only the per-credit price is still struck).
-  assert.ok(struck.length > 0 && struck.every((v) => ['pack.perCredit', 'pack.standard'].includes(v)), struck.join())
-  for (const p of quantePricing.packs) assert.ok(p.promoTotal > p.standard && p.promoPerCreditCents <= p.perCreditCents)
+test('no invented "was" prices: nothing is struck through, the offer only adds credits', () => {
+  for (const f of ['app/(home)/_components/Packs.tsx', 'app/(home)/_components/PriceList.tsx', 'app/(home)/pricing/page.tsx']) {
+    assert.doesNotMatch(read(f), /<s>|<del>|line-through/, f)
+  }
+  // outside the offer's dates the static page says nothing about it
+  assert.match(read('app/(home)/_components/Packs.tsx'), /useState\(false\)[\s\S]*isCreditPromoActive\(\)/)
+  for (const p of toolPricing.packs) assert.ok(p.promoTotal > p.standard && p.promoPerCreditCents <= p.perCreditCents)
 })

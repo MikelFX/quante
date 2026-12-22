@@ -45,7 +45,7 @@ export function pricing() {
   }
 }
 
-const describe = (usd: number) => `Qbox sandbox time: ${usd * QBOX_PRICING.vcpuMinutesPerUsd} vCPU-minutes`
+const describe = (usd: number) => `Sandbox time: ${usd * QBOX_PRICING.vcpuMinutesPerUsd} vCPU-minutes`
 
 /** The 402 answer when the balance is short: x402 `accepts` (if on) + every other way to pay. */
 export function paymentRequired(userId: string, resource: string, balance: number, needed: number, error: string) {
@@ -63,7 +63,7 @@ export function paymentRequired(userId: string, resource: string, balance: numbe
   if (!isAgentAccount(userId)) {
     pay.credits = {
       credits: creditsFor(short),
-      howTo: 'POST /api/qbox/v1/billing {"credits": n} spends Quante credits of this account (bought at quantecode.com/billing).',
+      howTo: 'POST /api/qbox/v1/billing {"credits": n} spends AssetraDigital credits of this account (bought at quantecode.com/billing).',
     }
   }
   const extra = { code: 'payment_required', balanceVcpuMinutes: balance, neededVcpuMinutes: needed, pay, pricing: pricing() }
@@ -119,7 +119,7 @@ export async function topUpWithCredits(userId: string, credits: number) {
   if (isAgentAccount(userId)) return { ok: false as const, status: 400, error: 'Agent accounts pay with x402.' }
   if (!Number.isInteger(credits) || credits < 1 || credits > 10_000) return { ok: false as const, status: 400, error: 'credits must be a whole number 1–10000.' }
   if (!(await hasPaidPurchase(userId))) {
-    return { ok: false as const, status: 402, error: 'Qbox is paid only: buy a credit pack first (welcome credits cannot be used for Qbox).' }
+    return { ok: false as const, status: 402, error: 'Sandbox takes credits you bought. Get a credit pack first, the free ones are for stores and ads.' }
   }
   const ref = `qbox_topup:${randomUUID()}`
   const debit = await debitCredits(userId, credits, 'qbox_topup', ref)
@@ -128,7 +128,7 @@ export async function topUpWithCredits(userId: string, credits: number) {
   const { error } = await supabaseAdmin.from('qbox_topups').insert({ user_id: userId, vcpu_minutes: vcpuMinutes, source: 'credits', credits, ref })
   if (error) {
     await refundDebit(userId, ref, 'qbox_topup', 'qbox_topup_failed')
-    return { ok: false as const, status: 503, error: 'Qbox paid access is not set up yet. Your credits were returned.' }
+    return { ok: false as const, status: 503, error: 'Sandbox is not set up yet. Your credits are back.' }
   }
   return { ok: true as const, vcpuMinutes, creditsLeft: debit.balance }
 }

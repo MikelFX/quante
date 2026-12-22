@@ -57,11 +57,11 @@ const TONE: Record<QadsVoice['tone'], string> = {
 const GENDER: Record<QadsVoice['gender'], string> = { female: 'Female', male: 'Male', neutral: 'Neutral' }
 
 const FAIL: Record<string, string> = {
-  too_long: 'The text is longer than the video. Shorten it and try again — the credits were returned.',
-  provider: 'The voice could not be made right now. The credits were returned — try again in a moment.',
+  too_long: 'The text is longer than the video. Shorten it and try again. The credits were returned.',
+  provider: 'The voice could not be made right now. The credits were returned. Try again in a moment.',
   video_missing: 'The video is not available. The credits were returned.',
-  mix: 'Mixing the voice into the video failed. The credits were returned — try again.',
-  storage: 'Saving the video failed. The credits were returned — try again.',
+  mix: 'Mixing the voice into the video failed. The credits were returned. Try again.',
+  storage: 'Saving the video failed. The credits were returned. Try again.',
 }
 
 /** The burned look's colours for the little end-card look-alikes (video content, from lib). */
@@ -206,7 +206,7 @@ export function VoiceOptions({ info, language, voiceId, music, onChange, caption
             <div key={v.id} className={'qv-chip' + (voiceId === v.id ? ' on' : '')}>
               <button type="button" role="radio" aria-checked={voiceId === v.id} className="qv-chip-pick" onClick={() => onChange({ voiceId: v.id, music })}>
                 <VoiceAvatar name={v.name} id={v.id} />
-                <span className="qv-chip-t"><b>{v.name}</b><small>{GENDER[v.gender]} · {TONE[v.tone]}</small></span>
+                <span className="qv-chip-t"><b>{v.name}</b><small>{GENDER[v.gender]}, {TONE[v.tone]}</small></span>
               </button>
               <PlayButton on={playing === key} busy={loading === key} label={`Hear ${v.name}`} onClick={() => void toggle(key, voicePreview(v.id, language))} />
             </div>
@@ -324,7 +324,7 @@ export function VoiceStudio({ generationId, itemId, seconds, language, info, dra
     <>
       <div className="qy-body">
         {latest?.status === 'completed' && (
-          <p className="qv-now"><Mic aria-hidden="true" /> On the video now: {latest.voiceName ?? 'Voice'} · {MUSIC_LABEL[latest.music as MusicBed] ?? 'Music'}{latest.plainUrl ? ' · captions' : ''}</p>
+          <p className="qv-now"><Mic aria-hidden="true" /> On the video now: {latest.voiceName ?? 'Voice'}, {MUSIC_LABEL[latest.music as MusicBed] ?? 'Music'}{latest.plainUrl ? ', captions' : ''}</p>
         )}
         {failed && <p className="qv-err" role="alert">{failed}</p>}
 
@@ -346,9 +346,9 @@ export function VoiceStudio({ generationId, itemId, seconds, language, info, dra
           <div className={'qv-meter' + (over || !fits ? ' over' : '')} aria-hidden="true"><span style={{ width: `${fill}%` }} /></div>
           <p className="qv-meter-t">
             {!fits
-              ? 'Too long for this video — shorten it, or it will not fit.'
+              ? 'Too long for this video. Shorten it, or it will not fit.'
               : over
-                ? `A little long for ${seconds} s — it will be read slightly faster.`
+                ? `A little long for ${seconds} s, so it will be read slightly faster.`
                 : `Fits the ${seconds} s video. Press play on the video to see the captions.`}
           </p>
         </Field>
@@ -362,7 +362,7 @@ export function VoiceStudio({ generationId, itemId, seconds, language, info, dra
                 <div key={v.id} className={'qv-chip' + (on ? ' on' : '')}>
                   <button type="button" role="radio" aria-checked={on} className="qv-chip-pick" onClick={() => set({ voiceId: v.id })}>
                     <VoiceAvatar name={v.name} id={v.id} />
-                    <span className="qv-chip-t"><b>{v.name}</b><small>{GENDER[v.gender]} · {TONE[v.tone]}</small></span>
+                    <span className="qv-chip-t"><b>{v.name}</b><small>{GENDER[v.gender]}, {TONE[v.tone]}</small></span>
                   </button>
                   <PlayButton on={playing === key} busy={loading === key} label={`Hear ${v.name}`} onClick={() => void toggle(key, voicePreview(v.id, language))} />
                 </div>
@@ -387,12 +387,12 @@ export function VoiceStudio({ generationId, itemId, seconds, language, info, dra
         <div className={'qv-ccbox' + (draft.captions ? ' on' : '')}>
           <button type="button" role="switch" aria-checked={draft.captions} className="qv-ccrow" onClick={() => set({ captions: !draft.captions })}>
             <Captions aria-hidden="true" />
-            <span><b>Captions + call to action</b><small>{draft.captions ? 'Shown on the video, exactly as they will be burned in.' : 'Off — the video gets the voice only.'}</small></span>
+            <span><b>Captions + call to action</b><small>{draft.captions ? 'Shown on the video, exactly as they will be burned in.' : 'Off: the video gets the voice only.'}</small></span>
             <span className="qv-knob" aria-hidden="true" />
           </button>
           {draft.captions && (
             <div className="qv-end" style={LOOK}>
-              <p className="qv-end-k">End card <small>· the last {seconds >= 10 ? '2' : '1–2'} seconds</small></p>
+              <p className="qv-end-k">End card <small>the last {seconds >= 10 ? '2' : '1–2'} seconds</small></p>
               <label className="vh" htmlFor={`qv-title-${itemId}`}>Line above the button</label>
               <input
                 id={`qv-title-${itemId}`}
@@ -443,7 +443,7 @@ export function VoiceStatus({ voiceovers, onOpen }: { voiceovers: VoiceoverView[
   if (latest?.status === 'failed') {
     return (
       <div className="qv-status fail">
-        <span>Voice-over failed · credits returned</span>
+        <span>Voice-over failed, credits returned</span>
         <button type="button" onClick={onOpen}><RotateCcw aria-hidden="true" /> Try again</button>
       </div>
     )
@@ -453,7 +453,7 @@ export function VoiceStatus({ voiceovers, onOpen }: { voiceovers: VoiceoverView[
     return (
       <div className="qv-status ok">
         <VoiceAvatar name={done.voiceName ?? 'V'} id={done.voiceId} size="sm" />
-        <span className="qv-status-t">{done.voiceName ?? 'Voice'} · {MUSIC_LABEL[done.music as MusicBed] ?? 'Music'}{done.plainUrl ? ' · captions' : ''}</span>
+        <span className="qv-status-t">{done.voiceName ?? 'Voice'}, {MUSIC_LABEL[done.music as MusicBed] ?? 'Music'}{done.plainUrl ? ', captions' : ''}</span>
         <button type="button" onClick={onOpen}>Change</button>
       </div>
     )

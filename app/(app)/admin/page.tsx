@@ -11,11 +11,14 @@ import { ProInterestAdmin } from './ProInterestAdmin'
 import { FoundersAdmin } from './FoundersAdmin'
 import { DomainsAdmin } from './DomainsAdmin'
 import { CreatorDesignsAdmin } from './CreatorDesignsAdmin'
+import './admin.css'
 
 function formatDate(iso: string | null): string {
-  if (!iso) return '—'
+  if (!iso) return ''
   return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 }
+
+const TONE: Record<string, string> = { active: 'green', trialing: 'blue', past_due: 'red' }
 
 interface AgencyUser {
   id: string
@@ -65,83 +68,48 @@ export default async function AdminPage() {
   if (changelogError) console.error('[admin] changelog fetch failed:', changelogError)
   const changelogEntries = (changelogRows ?? []) as ChangelogEntry[]
 
-  const statusColor: Record<string, string> = {
-    active: 'var(--q-ok)',
-    past_due: 'var(--q-warn)',
-    canceled: 'var(--q-fg3)',
-    trialing: 'var(--q-acc)',
-  }
-
   return (
-    <div style={{ padding: '1.5rem 1rem 3rem', maxWidth: 900, margin: '0 auto' }}>
+    <div className="q-page-wrap am">
+      <h1 className="q-h1">Admin</h1>
+      <p className="q-lead">Only you see this page.</p>
+      <nav className="am-chips" aria-label="On this page">
+        {[['founders', 'Founders'], ['domains', 'Domains'], ['audits', 'Free audits'], ['pro', 'Pro plan'], ['suppliers', 'Suppliers'], ['sandbox', 'Sandbox'], ['agencies', 'Agencies'], ['updates', 'Store updates'], ['news', 'What’s new']].map(([id, name]) => <a key={id} href={`#${id}`} className="st-pick">{name}</a>)}
+      </nav>
+
       <FoundersAdmin />
-
       <CreatorDesignsAdmin />
-
       <DomainsAdmin />
-
       <AuditAdmin />
-
       <ProInterestAdmin />
-
       <SuppliersAdmin />
-
       <QboxAdmin />
 
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.75rem' }}>
-        <h1 style={{ fontSize: 17, fontWeight: 600, letterSpacing: '-.02em' }}>Admin — Agency subscribers</h1>
-        <span style={{
-          fontSize: 11, fontFamily: 'var(--q-mono)', color: 'var(--q-fg4)',
-          padding: '3px 8px', borderRadius: 5, background: 'rgb(var(--q-ink-rgb) / .05)',
-          border: '1px solid rgb(var(--q-ink-rgb) / .08)',
-        }}>
-          {users.length} subscriber{users.length !== 1 ? 's' : ''}
-        </span>
-      </div>
-
-      {users.length === 0 ? (
-        <div style={{ borderRadius: 12, border: '1px dashed rgb(var(--q-ink-rgb) / .09)', padding: '3rem', textAlign: 'center' }}>
-          <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: 0 }}>No agency subscribers yet.</p>
-        </div>
-      ) : (
-        <div style={{ borderRadius: 12, border: '1px solid rgb(var(--q-ink-rgb) / .07)', overflow: 'hidden' }}>
-          {/* Header */}
-          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr 1.5fr', gap: 12, padding: '8px 18px', background: 'rgb(var(--q-ink-rgb) / .02)', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .07)' }}>
-            {['User ID', 'Status', 'Projects', 'Next billing', 'Subscription'].map((h, i) => (
-              <p key={h} style={{ fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--q-fg4)', margin: 0, textAlign: i > 0 ? 'right' : 'left' }}>
-                {h}
-              </p>
-            ))}
+      <section id="agencies" className="q-card q-pad am-part">
+        <header>
+          <h2 className="q-h2">Agencies</h2>
+          <p>{users.length} on the plan</p>
+        </header>
+        {users.length === 0 ? <p className="am-none">No agency has the plan yet.</p> : (
+          <div className="am-wide">
+            <table className="q-table">
+              <thead><tr>{['Account', 'Plan', 'Stores', 'Next payment', 'Stripe'].map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
+              <tbody>
+                {users.map((u) => (
+                  <tr key={u.id}>
+                    <td><small>{u.id}</small></td>
+                    <td><span className="q-tag" data-c={TONE[u.subscription_status ?? '']}>{u.subscription_status?.replace('_', ' ') ?? 'None'}</span></td>
+                    <td>{counts[u.id] ?? 0}</td>
+                    <td>{formatDate(u.current_period_end)}</td>
+                    <td><small>{u.stripe_subscription_id}</small></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-
-          {users.map((u, idx) => (
-            <div key={u.id} style={{
-              display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr 1.5fr', gap: 12,
-              padding: '12px 18px', alignItems: 'center',
-              borderBottom: idx < users.length - 1 ? '1px solid rgb(var(--q-ink-rgb) / .04)' : 'none',
-            }}>
-              <span style={{ fontSize: 11, fontFamily: 'var(--q-mono)', color: 'var(--q-fg3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {u.id}
-              </span>
-              <span style={{ fontSize: 11, fontFamily: 'var(--q-mono)', fontWeight: 600, color: statusColor[u.subscription_status ?? ''] ?? 'var(--q-fg3)', textAlign: 'right', textTransform: 'uppercase', letterSpacing: '.04em' }}>
-                {u.subscription_status ?? '—'}
-              </span>
-              <span style={{ fontSize: 13, fontFamily: 'var(--q-mono)', color: 'var(--q-fg)', textAlign: 'right' }}>
-                {counts[u.id] ?? 0} / {u.project_limit}
-              </span>
-              <span style={{ fontSize: 12, color: 'var(--q-fg3)', textAlign: 'right' }}>
-                {formatDate(u.current_period_end)}
-              </span>
-              <span style={{ fontSize: 10, fontFamily: 'var(--q-mono)', color: 'var(--q-fg4)', textAlign: 'right', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {u.stripe_subscription_id ?? '—'}
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
+        )}
+      </section>
 
       <StoreUpdatesAdmin />
-
       <ChangelogAdmin entries={changelogEntries} />
     </div>
   )

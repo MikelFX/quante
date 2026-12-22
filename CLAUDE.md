@@ -4,6 +4,8 @@
 
 This file is the single source of truth for the build. Read it fully before writing code.
 
+> **Names and look since 22 Dec 2026: §13zzg.** The product is called AssetraDigital in everything people see (tools: Studio, Import, Audit, Ads, Edit, Sandbox); „Quante“ and the Q* names in this file are internal history and code names.
+
 ---
 
 ## 1. Concept
@@ -275,6 +277,8 @@ Always `zod`-validate the response. On invalid JSON, attempt one auto-repair cal
 
 ## 12. Design direction — the platform itself
 
+> The look and the public names described here were replaced by §13zzg (22 Dec 2026); the rules about behaviour, data and prices still hold.
+
 Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 
 - Background: near-black (not pure `#000`); layered surfaces for depth
@@ -393,6 +397,8 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 
 ## 13k. Cursor edit intro on /quante/qdit + /quante/qgent (2026-11-01)
 
+> The look and the public names described here were replaced by §13zzg (22 Dec 2026); the rules about behaviour, data and prices still hold.
+
 - Owner: on arrival a visitor's mouse cursor (tag „Vy“, not a mascot — owner swapped the Quante character for a plain cursor) edits the hero. Qdit: double-click fixes the swapped last two letters of the headline, then drags over „přímo na stránce“ and colours it from a toolbar (the phrase stays accent-coloured). Qgent: scan → finding → proposal card → the cursor clicks „Použít“ → the rest of the lead types in.
 - `CursorEdit.tsx` + pure `cursor-edit-script.ts` (drafts derived from `content/assetra/modules.ts`; if the copy changes so a draft can't be made, the plain hero renders) + `cursor-edit.css` (`.ad .ce-*`, keyframes `ad-ce-`). The real copy is always in the DOM (`.ce-f`); the animated letters come from `::before { content: attr(data-t) }`, so drafts are never page text. Space for typed text is reserved (no layout shift); Web Animations on transform/opacity only, nothing runs after it ends; no JS / reduced motion / animations off = the real copy. Tested in `__tests__/cursor-edit.test.mjs`.
 
@@ -404,6 +410,8 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 - Build: Qscan (`/api/qscan`) + a normal `/api/quante/generate` whose brief gets the accepted findings (`acceptedBrief`, quoted as data, fits the 20k brief cap). The generate status poll additionally returns `filesDone` + `writing` (paths only, `fileProgress`); the stage maps them onto storefront parts (`build.ts` BUILD_PARTS, each agent on exactly one part). Tested in `__tests__/qgent-swarm.test.mjs`.
 
 ## 13m. Products navigation + quantecode.com = Quante (2026-11-04)
+
+> The look and the public names described here were replaced by §13zzg (22 Dec 2026); the rules about behaviour, data and prices still hold.
 
 - Owner: the products must be easy to find on both hosts, and quantecode.com is the domain of the Quante products only. **quantecode.com/ is the Quante overview** (the /quante page: products, how they connect, start, pricing) — `next.config.ts` rewrites the app host's `/` to `/quante` (beforeFiles), `/quante` there 308s to `/`; the module pages are quantecode.com/quante/<modul>. assetradigital.agency/quante(/…) 308s across. The old "signed out → /start, signed in → /dashboard" redirect of the root (PR #23) is gone; the overview links to /start and the dashboard.
 - `lib/domains.ts`: `QUANTE_PATHS` (rendered by `app/(site)/(quante)`, no Clerk — proxy skips `isClerkFreePage`), `quanteHref('/quante…')` for every link to a Quante page (absolute app host in production, root for the overview; relative elsewhere, where `/` is the website). Never link `'/quante'` literally.
@@ -503,6 +511,8 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 
 ## 13y. Qads panels redesign (2026-12-06)
 
+> The look and the public names described here were replaced by §13zzg (22 Dec 2026); the rules about behaviour, data and prices still hold.
+
 - Owner on the voice panel: „uživatel neuvidí, co to nastavení dělá… celé UI hnus“, then „všechny panely, jak Character tak i Plan“. Rule since: **every setting in Qads shows what it does** — a picture, a live preview or a plain-words hint, never a bare row of chips.
 - **Shared kit** `app/qads/QadsKit.tsx`: `Seg` (segmented control, `size="sm"`, `wide`), `Field` (label + hint on the right), `Sheet` (the studio overlay). Styles of every redesigned panel live in `app/qads/qads-panels.css` (`.qk-*` kit, `.qy-*` studio/stage, `.qv-*` voice, `.qe-*` editor, `.qr-*` results, `.qc-*` Character, `.qn-*` Plan); every selector starts with `.qz`, keyframes `ad-`, colours only `--q-*` tokens (tested). `qads.css` keeps the page, composer bar and mode switch.
 - **Results** `app/qads/QadsResults.tsx`: cards with format / quality badges; actions in two groups that wrap as wholes (Add voice + Edit, Download + more), 1080p final as its own button. **Voice & captions / Edit open the studio sheet**: the ad big on the left (`QadsStage.tsx`), controls on the right (`QadsVoice.tsx` / `QadsEditor.tsx`); on phones stage on top. The sheet sits above the announcement banner (z-index 300, below the consent bar).
@@ -525,6 +535,8 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 
 ## 13za. Qads liquid look — mercury, glass, studio (2026-12-07)
 
+> The look and the public names described here were replaced by §13zzg (22 Dec 2026); the rules about behaviour, data and prices still hold.
+
 - Owner: /qads is to be „graficky nádherná stránka“ — „skleněné a průhledné políčka pro texty a rtuť reálná místo hlavních nadpisů… animace s rtutí“; Qads will get its own domain one day and needs its own face (reference: the frames of our 4K Qads ad). The look lives only where the root carries `.qzl`. Since 2026-12-07 (§13zb) /qscan and /qgent carry `.qzl` too (/start moved to Hrana 2026-12-14, §13zu); **since 2026-12-12 /qads itself is „Hrana“ glass (§13zs)** — the liquid engine, the cube studio and qads-liquid.css stay for those three pages.
 - **Mercury headings** (`app/qads/liquid`, WebGL2): wrap a heading in `<LiquidStage>` and mark its text `data-liquid` (`<em>` = accent tint, `data-liquid-shear` leans the glyphs). The text stays real DOM text; `glyphs.ts` reads every character's place from the layout and draws a mask, `field.ts` blurs it into the liquid field (pure), `shader.ts` raises the surface and mirrors a procedural studio, `motion.ts` is everything that moves as pure functions of time (pour-in, beads around the wordmark, the drip onto the line below, ripples). One shared offscreen context draws every stage and copies into the stage's own 2D canvas. `scene="hero"` = wordmark + claim: it pours in, beads keep it company, it drips. The default `title` is **still metal** (the settled surface, `SETTLED_T`): drawn once, ahead of the view (IntersectionObserver `rootMargin` `AHEAD`), and again only for a hover (the mouse's bead), a tap's rings, new words or a new theme — never because the page scrolls; a heading never waits for a share of itself to be in view (owner 2026-12-07: headings were „nenačtené“ while scrolling). `data-liquid-on` is set only after the first `drawImage`, so a heading is never blank. Far from the view a stage gives its canvas memory back (`release()`; long pages hold many headings). Changed text melts into the new one (mode switch, another generation picked). Liquid headings must use the static cuts `--font-qads-wide` / `--font-qads-cond` (`app/qads/fonts`, Archivo, OFL; loaded in `app/qads/layout.tsx`): a variable font's width axis cannot be set reliably on a canvas, and the liquid must be cut from the very glyphs the page sets.
 - **Changing the mode glides** (only Ad has the fan, so Character / Plan move the wordmark and everything under it): `switchMode` notes where the switch stood, and before paint `QadsGeneratorClient` plays the difference back as one `transform` animation of `<main>` (never a layout property); coming into Ad the fan is counter-moved so it stays put and the wordmark comes down onto it; leaving Ad the fan stays for `FAN_LEAVE_MS` as `.qx-fan.leaving` (out of the layout at once, set where it stood by `--lq-fan-h` + `--lq-fan-lap`, fading). The engine draws a rebuilt heading in the same frame (`build(now)` → `frame()`): sizing a canvas empties it, and without that the wordmark was gone for one frame on every change of words.
@@ -536,6 +548,8 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 - Tested in `__tests__/qads-liquid.test.mjs`: field, motion, cubes and pace maths; the stylesheet stays under `.qz` / `.qz.qzl`, uses tokens only and goes quiet with motion off; every token exists in both themes; headings are real text with their fallbacks; nothing redraws because the page scrolls, and a phone never zooms or slides sideways.
 
 ## 13zb. Liquid look everywhere (2026-12-07)
+
+> The look and the public names described here were replaced by §13zzg (22 Dec 2026); the rules about behaviour, data and prices still hold.
 
 - Owner, after /qads: „takhle tu rtuť atd. předělat celý quante a assetra“ → „vypadá to mega dobře“. The website (`app/(site)`), the Quante pages and the app (except the Studio) wear the /qads look. `packages/ui/liquid` is the one import path (`LiquidHeading`, `LiquidChars`, `LiquidStudio`, `LiquidBrand`, `fonts.ts`); it re-exports the engine from `app/qads/liquid` until the engine moves there. `packages/ui/styles/liquid.css`: everything under `.lq` (surface root) or `html[data-brand]`, tokens only (tested in `__tests__/liquid-everywhere.test.mjs`).
 - **Brand:** `html[data-brand]` = `ad` (AssetraDigital magenta metal + lilac second light, a charcoal/magenta studio, dark + light in liquid.css) or `q` (Quante mint = the `--q-merc-*` / `--q-studio-*` defaults of app-tokens.css). Set before the first paint by `BRAND_SCRIPT` (`lib/lang-script.ts`: website paths and not quantecode.com → `ad`), kept right on client navigation by `<LiquidBrand>` in the (web) / (quante) layouts; the renderers re-read colours on `data-brand`.
@@ -626,6 +640,8 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 
 ## 13zj. Quante overview after the owner's review (2026-12-09)
 
+> The look and the public names described here were replaced by §13zzg (22 Dec 2026); the rules about behaviour, data and prices still hold.
+
 - Owner reviewed quantecode.com/ point by point; all of it is in `app/(site)/_components/quante/` unless said otherwise. Tested in `__tests__/quante-overview.test.mjs`.
 - **A hero headline is readable from the first frame.** `CharHeading` (both sites' hero h1) renders `<LiquidHeading scene="hero" formed>`: the engine starts a `formed` stage at `FORMED_T` with every glyph full (no pour-in; beads, shine and ripples stay as an afterglow), and `html[data-qlq]` hides CSS text only for `.qlq[data-scene="hero"]:not([data-formed])` — so the CSS chrome text shows until the canvas is drawn. The /qads wordmark still pours. Formed heroes get `word-spacing: .14em` (metal swells past the outlines). Never hide a headline's text while waiting for WebGL.
 - **Chrome only on the main headline:** every `SectionTitle` on the Quante pages is `liquid={false}` (flat white cut, as the cards); a module page's own h1 stays metal. The AssetraDigital website is unchanged.
@@ -639,6 +655,8 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 
 ## 13zk. Qads homepage hero (2026-12-09)
 
+> The look and the public names described here were replaced by §13zzg (22 Dec 2026); the rules about behaviour, data and prices still hold.
+
 - Owner sent lucin.ai's mobile homepage as the model for Qads („takhle se mi líbí homepage pro qads… jen musíme udělat fotku charakteru“). /qads opens on our own character photo: the presenter of our own Qads ad (a frame of a Character video made with Qads for the Branka ad; owner picked her after rejecting a Blender mercury statue, 2026-12-09) — never a stock photo and nothing copied from lucin.ai. `public/qads/home/hero-character.webp` (1080×1920): full bleed on phones with the words below the product, a tall panel on the right beside left-aligned words and composer from 1000 px.
 - Layout (`app/qads/QadsHome.tsx`, `qads-home.css`, all under `.qz`, tokens only): the photo full-bleed behind the top of the page (one screen tall, a veil where the words are, fades into the studio), the liquid wordmark + claim, a subtitle naming the models, the mode switch, the LIVE composer (same Generate, same credit price from `computeGeneratorCost`, signed-out = draft + sign-in as before), then a strip of models gliding past (stops off screen, on hover, with motion off). The fan of ads is gone from the hero.
 - Models named on the page come only from `lib/qads/model-line.ts`, each entry pointing at the slug in `lib/qads/pricing.ts` (test) — a model that leaves the code leaves the page. Never name the voice provider (§13u).
@@ -646,6 +664,8 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 - Tested in `__tests__/qads-home.test.mjs`.
 
 ## 13zl. „Hrana“ in glass — the look of both websites (2026-12-10)
+
+> The look and the public names described here were replaced by §13zzg (22 Dec 2026); the rules about behaviour, data and prices still hold.
 
 - Owner asked for a clean design of the whole AssetraDigital website and the Quante pages and picked direction C „Hrana“ of three (canvas https://claude.ai/artifact/9eLRmCV3aregJMiDFFeYRr), then „Více propracované…“, then **„Udělej vše ze skla… růžové dej jen do věcí, kde mají kliknout nebo kouknout… realistický nádherný web“** and „Všechno realisticky lesklé, ale musí to být vážné“. It replaces the liquid look (§13zb) on `app/(site)` only: the site root is `.ad.hr` (no `lq`, no `LiquidStudio`, `Grain`, `PointerFx`, `ParticleMode`). The app keeps the liquid look until the owner says otherwise; /qads moved to Hrana on 2026-12-12 (§13zs).
 - `packages/ui/styles/hrana.css` (loaded last in `app/(site)/layout.tsx`) overrides assetra.css + site.css. Every selector starts with `.ad.hr` (or `[data-theme="light"] .ad.hr`), keyframes `ad-hr-*` (test). Type: Archivo at normal width, sentence case. Shape: the logo's 45° cut (top right + bottom left), square pixels instead of dots and pills. Left out: grain, binary strip, tapes, particle zones, the old glows.
@@ -665,6 +685,8 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 - Screenshots in a headless browser: viewport shots or crops, not one long full-page capture (the fixed studio leaves seams); the dev image optimizer caches pictures in `.next/dev/cache/images`. Tested in `__tests__/hrana-look.test.mjs`.
 
 ## 13zm. Quante overview, second review (2026-12-10)
+
+> The look and the public names described here were replaced by §13zzg (22 Dec 2026); the rules about behaviour, data and prices still hold.
 
 - Owner's 7 points on quantecode.com/; tested in `__tests__/quante-review-2.test.mjs` + `quante-overview.test.mjs`. Page length went from 13.2 to 10.8 screens on a computer and from 17.7 to 13.9 on a phone — keep it short: never add a section that repeats the modules again.
 - **One language through sign-up:** the Quante layouts write the first-party cookie `q_lang` (`LangMemo`, `lib/quante-lang.ts`, 1 year, on the cookie page). `/start` picks `?lang=` → cookie → Accept-Language (`pickLang`) and takes every word from `app/start/copy.ts` (CS + EN, same keys — test). The tool pages /qads, /qscan, /qgent show the overview's header (`components/public/QuanteTopNav.tsx` = `QuanteHeader` in `.ad.ad-q.ad-bar`, `display:contents`) in that language; its CS/EN link sets the cookie and reloads. On those pages (`TOOL_PATHS`) the consent bar and the app announcement bar follow the cookie too (`components/useToolLang.ts`). The Qads composer itself is still English.
@@ -720,6 +742,8 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 
 ## 13zs. Qads in „Hrana“ glass (2026-12-12)
 
+> The look and the public names described here were replaced by §13zzg (22 Dec 2026); the rules about behaviour, data and prices still hold.
+
 - Owner (four screenshots of the green mercury /qads): „teď do té samé grafiky UI uděláme i Qads“ → /qads wears the look of the Quante pages (§13zl, §13zm round 3) instead of the mercury and the cube studio (§13za). /qscan, /qgent and /start keep the liquid look (`.qzl`).
 - Root (`QadsGeneratorClient.tsx`): `.ad.hr.qz-root` (the studio of light = `.ad.hr::before`, every `--gz-*` token) › `.ad-q.qnt-public.qp-dark.qz.qzh` (Quante green, the Qads panels). The page renders the Quante overview's own `PromoBar`, `QuanteHeader` + `LangMemo`, `HranaLight` and `QuanteFooter` in the visitor's language; no `QadsBackdrop`, `QadsGlassLight`, `LiquidStage` or liquid promise script. While the holiday offer runs the app's `AnnouncementBanner` steps aside on /qads (`ownStrip`, `--banner-h` 0) so the offer shows once.
 - Glass = the hrana.css pane: the big panes carry `glass` — composer `qz-box glass hr-edge spot` (the page's one pane with the 45° cut and the studio strip), Character / Plan `qz-box glass`, style cards `qx-card glass spot`, results `qr-card glass`, history `qr-hist glass spot`, studio sheet `qy-sheet glass` (portal `.ad.hr.qy-root` › `.ad-q.qz.qzh.qy-layer`), share consent. Every other pane on the page is plain square glass (hrana.css takes the cut from `.ad-q` panes without `hr-edge`).
@@ -746,6 +770,8 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 
 ## 13zu. The app in „Hrana“ glass (2026-12-14)
 
+> The look and the public names described here were replaced by §13zzg (22 Dec 2026); the rules about behaviour, data and prices still hold.
+
 - Owner (screenshots from an Android phone): „/start má ještě starý design… i dashboard… i qbox a eshopy pro agenty“ → every Quante surface wears the look of the Quante pages (§13zl) and /qads (§13zs): no mercury headings, no cube studio, no dot grid; green only on what one clicks.
 - **One token block for all of it:** `packages/ui/styles/hrana-app.css` turns the `--q-*` tokens into Hrana values on `.hq` (dark + light, the only colour literals) and holds the shared pieces: the polished page title (`.q-h1`, `.qz-h1`, `.qo-h1`; `<em>` polished green), the green-glass call to action (`.q-btn`, `.qz-go`, `--qh-go`), chip glass for every other button (`.q-btn-gl`, `.qz-b`), square fields. /qads reads the same block (its root carries `hq`; qads-hrana.css keeps only what is Qads' own). A page root is `.ad.hr` (hrana.css: studio of light, `--gz-*`) › `.ad-q.hq`; loaded after hrana.css.
 - **App shell** (`AppShell.tsx`, every page but the Studio): root `.ad.ad-app.hr` › `.ad-q.hq` (`display: contents`), `HranaLight`; the bar, the side and the phone's tab bar are glass (`.ad-app-head`, `.ad-app-side`, `.ad-app-tabs` in app.css), the current page a neutral plate (`.ad-app-link` / `.ad-app-tab` with `aria-current`). Cards are hrana.css panes (`q-card glass`; dialogs opaque), titles plain `<h1 className="q-h1">`, every corner square (inline radii too, except 50 % avatars/spinners). The Studio (`/project/*`) keeps its opaque panels for now.
@@ -754,6 +780,8 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 - Tested in `__tests__/hrana-app.test.mjs`.
 
 ## 13zv. More stores + news on the Quante overview (2026-12-16)
+
+> The look and the public names described here were replaced by §13zzg (22 Dec 2026); the rules about behaviour, data and prices still hold.
 
 - Owner: „Ukázat víc showcase obchodů“ + „Novinky jako náhrada za recenze“. Tested in `__tests__/quante-stores-news.test.mjs`.
 - **Stores** (`LiveStores.tsx`): HLÍNA (drawn sample) + our own generated test stores Axiom, Maison Sève, Mamut (`mamut.stores…`), Kōen (`k-en.stores…`) and Ardmore & Black (`ardmore-black.stores…`) in ONE horizontal strip (scroll-snap; arrows on a computer, swipe on a phone; ~2.7 cards visible on a computer so the next one peeks). The glass card with its studio strip and „Otevřít obchod / Postavit podobný“ stays (owner likes that module). Screenshots `public/quante/stores/<id>-page|phone.webp` (desktop 1440 → 720 px wide, ≤ 3400 px of page; phone 390 × 844 → 260 × 562; Ardmore's age gate answered first), each < 60 KB, lazy. `PAGE_H` holds each page shot's height so the hover scroll (`--ls-end`, `scrollShare`) ends at the page's bottom. Every running store has a measured phone speed (`scripts/store-speed.mjs` lists all five). Registry stores still come after ours.
@@ -780,6 +808,8 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 
 ## 13zx. Template vs. builder vs. Quante + Qails coming soon (2026-12-18)
 
+> The look and the public names described here were replaced by §13zzg (22 Dec 2026); the rules about behaviour, data and prices still hold.
+
 - Owner: „Hero neříká, čím se Quante liší od šablonových builderů“ → right under the hero of quantecode.com/ (before the self-repairing build strip) `CompareStrip.tsx`: a table of three narrow columns **Šablona / Builder / Quante** (cs/en/de/ru) with four rows — look, a store that won't build (`MAX_AUTO_FIX_ATTEMPTS`), ad videos (Qads), source code (`CREDIT_COSTS.export`). Kinds of solution only, never a named competitor; every Quante cell is something the code does today; the fine print says it is a general comparison. The Quante column is a neutral glass plate (`--gz-chip`), no green — the one green action per screen stays the hero's. Phones: the row's name over three cells. Styles `.ad .q-cmp*` in site.css + the plate in hrana.css.
 - **Qails in the six-step walk** (owner: „čárkovaný obrys a ztlumená barva u šestého kroku, pět hotových modulů ať působí kompletně“): a step whose module is `status: 'dev'` gets `soon` → `QuanteJourney` marks the node `data-soon` (muted, dashed dot, tag „Připravujeme“ / „Coming soon“ / „Demnächst“ / „Скоро“) and the last stretch of the rail is dashed (`data-soon-last`). The order of the modules is unchanged. When Qails goes live (`status: 'live'`) all of it disappears by itself.
 - Tested in `__tests__/quante-compare.test.mjs`. Screenshots before/after: `/mnt/project-files/quante-srovnani/`.
@@ -794,6 +824,8 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 - **No letter on the page (owner 2026-12-18):** a /pro page carries no greeting to a person, no signature and no name of ours — only the neutral intro. The personal words go into our own message to the business, never onto the website.
 
 ## 13zz. Pricing as one table + short FAQ (2026-12-18)
+
+> The look and the public names described here were replaced by §13zzg (22 Dec 2026); the rules about behaviour, data and prices still hold.
 
 - Owner: „Ceny do jedné přehledné tabulky“ + „Krátké FAQ“. On the Quante overview's pricing (`QuantePricing.tsx`) the three pack cards and the offer strip are ONE glass `<table>` (`.pzt`, the pricing's only `hr-edge`): pack, credits (with the permanent bonus and the holiday bonus while it runs), **≈ stores** = credits / `CREDIT_COSTS.generate` (`stores` / `promoStores` in `packOffer`, quante-pricing.ts — today 60 / 190 / 650 credits in the offer = 6 / 19 / 65), price USD (+ ≈ Kč on Czech), buy. Hosting (`.pzt-host`) is a slim strip under it. Prices are plain text (no `SlotNumber`: rolling digits read as „0123456789“). On phones the table rows become three columns, one buy button under the table, chips and per-credit lines hidden. The goal picker (`PriceCalc`) marks the pack's `[data-pack-tag]`. Words: `pricing-copy.ts` (cs/en/de/ru).
 - **Less text, one grid (owner 2026-12-18: „nemusíš nic škrtat ani schovávat… ať to není tolik textu, aspoň srovnané“):** nothing dropped, only rewritten. Every pack cell = one big number + ONE line (credits: `base + bonus + offer` as a sum, the exact offer wording `promoMore()` as its title; price: ≈ Kč · per credit); the „10 credits / store“ note sits once in the header; only the popular pack has a tag (`.pzt-tag:empty` hides the rest until the calculator writes „✓ Stačí vám“ into it); the free-credits box is three equal columns with „nebo“ on the dividers; the goal picker is a two-column grid; the full table splits each Terms value for display only (`splitPriceValue`, `lib/quante-price-row.ts`: price bold on the right, its detail under it, „při chybě se vrací“ = one ↺ + legend) — the Terms keep the same strings; one block of fine print. Before/after: `/mnt/project-files/quante-cenik-tabulka/odlehceni/`.
@@ -857,6 +889,8 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 
 ## 13zzf. Quante overview: the owner's five ideas (2026-12-22)
 
+> The look and the public names described here were replaced by §13zzg (22 Dec 2026); the rules about behaviour, data and prices still hold.
+
 - Owner (2026-12-21): a hero loop prompt → store, the store cards as brief ↔ store, the agency batch as its own section, the questions on the overview, a January strip. Tested in `__tests__/quante-five-ideas.test.mjs`.
 - **#418 on quantecode.com/ (`<html lang>` turned to „en“ in production):** the variant is pre-rendered at `/l/<lang>/quante` (reads as `/quante`) and hydrated at `/`, so anything that decides from the path or the host during the first render differs between server and browser. `QscanOffer` rendered the bar on the server and nothing in the browser; it now decides after mount. Never render from `location`, the host or `usePathname()` in the first render of a component on the overview.
 - **Files under a Quante path** (`public/quante/**/*.mp4`): proxy.ts runs on everything but images, and `langRewrite` sent them to `/l/<lang>/…` = the 404 page (the HLÍNA mug clip `/quante/hlina-mlha.mp4` had been a 404 in production since the language change). `followsLang()` now leaves any path with a file extension alone.
@@ -865,6 +899,19 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 - **Agency section** (`AgencyBatch.tsx` + `AgencyBatchRun.tsx`, section 04, `#agentury`): a grid of `AGENCY_BATCH_SIZE` stores building `AGENCY_BATCH_CONCURRENCY` at a time (`lib/agency-batch.ts` `schedule` = the real queue; a test checks it never builds more at once), plays on screen, still with reduced motion. Words only from `lib/agency-plan.ts`; no price (it lives on /quante/pro-agentury, owner 2026-12-16); CTA → `agencyHref()`.
 - **Questions** (`QuanteFaq.tsx`, right above the closing call): six of the pricing's FAQ (`homeFaq()`, `HOME_FAQ_IDS`) with the one FAQPage JSON-LD; the pricing keeps the „≈ stores“ answer as its fine print (`#faq-eshopy`). Numbering: 04 agency, 05 news, 06 questions (05 when there is no news).
 - **Top strip after the holiday offer** (`PromoBar.tsx`, `lib/quante-strip.ts`): until `CREDIT_PROMO.endsAt` the offer; from then until `FOUNDERS_STRIP.endsAt` (31 Jan 2027) an invitation to the founders' program with the seats left from `GET /api/founders` (nothing shows when it is not set up or full). No discount, no countdown, never a restart of the same offer (Czech consumer law). Which January strip runs is the owner's decision.
+
+## 13zzg. One name, one look: cream on every page (2026-12-22)
+
+- Owner: „Tenhle styl musí být i quantecode.com a vše se dá už na AssetraDigital.agency“, then „Musí se to udělat na všech stránkách… Úplně na všech i na těch co jsou od quantecode.com.“ The homepage's cream editorial look (§13zzc) is now the look of the website, every tool and the app, and **the public name is AssetraDigital everywhere**. This section wins over every older one that describes glass, metal, mint, dark themes or the „Quante“ pages.
+- **Names in anything a person sees** (UI, e-mails, prompts' wording to users, share cards, legal pages): Studio (generation + the builder), Import (`/qscan`), Audit (`/qgent`; the Studio panel is „Code review“, the website's helper „Asistent“), Ads (`/qads`), Edit (visual editor), Sandbox (`/qbox`). Never „Quante“ or a Q* name, except the terms' one sentence that the tools were called that until December 2026. „Q-LIVE“ is „Go live“ / „Live“. Internal names stay: routes, API paths, `qbx_` keys, tables, `q_lang`, file names. White-label stores still name nobody.
+- **Public pages** (English, `app/(home)`): `/`, `/pricing`, `/studio`, `/ads`, `/audit`, `/edit`, `/sandbox`, `/agencies` (`ENGLISH_SITE_PATHS`). Words in `content/home.ts` + `content/tools.ts`, numbers only from the code that charges (`content/assetra/tool-pricing.ts`, `lib/quante-calc.ts`, `lib/agency-calc.ts`). Pieces in `_components/tools/`: a store brief that plays (`BriefLoop`), brief ↔ store (`BriefFlip`), receipt, the ad machine, agents walking into a shop (`WalkIn`), badges, playground, terminal, the agency street (`BatchStreet`), the month calculator. The four-language website (`/custom`, `/web-eshop`, `/produkty` …) keeps its Czech source + rows (§13zw).
+- **The former Quante pages are gone.** `app/(site)/(quante)`, `/en`, `/design`, `/og*` and the pages of the four former products under `/produkty` redirect 301 in one hop from either host (`MOVED_PAGES`, `OLD_ADDRESSES`, `movedTo()` in `lib/domains.ts`); `/api/*`, `/.well-known/*` and `/qbox/mcp` are never caught. The tools and the app still **run on quantecode.com** (Clerk, Stripe, connectors, the stores' `FRAME_ANCESTORS`); moving the app's host is a later step (plan: https://claude.ai/artifact/HecBazgx1uph3oAvxVJfZz) and needs the store scaffold 13 with the new origin allowed first. `stores.quantecode.com` does not change until the owner decides.
+- **Three sheets, one language.** `.cm` pages: `packages/ui/styles/cream.css` + `app/(home)/home.css` + `tools.css`. Website pages: `paper.css` (`.ad.hr`). Tools and app: `paper-app.css` (`.ad.hr .hq`, `.q-*`, `.qz-page`) on the `--q-*` tokens of `app-tokens.css`. Shared pieces `components/cream/` (`CreamNav`, `CreamFooter`, `Bag`, `Ribbon`, `Talk`, `LangSwitch`, `Brand`). A public tool page is `<div className="ad hr"><div className="hq qz qz-page"><CreamNav lang/> … <CreamFooter lang brief/>`.
+- **Rules of the look:** one light theme (`data-theme="light"` is fixed in the root layout, no dark variants); serif headings with one italic phrase, Hanken Grotesk for the rest; what is picked = a yellow plate; orange = the one action; ink edges 2 px, hard shadow, cards 20–28 px, pills; coloured paper instead of tints; no blur, glow, gradient, grain, canvas or WebGL; smallest text 13 px; no uppercase mono labels, em dashes, arrows or emoji in the words, plain sentences instead. Colour literals only in the token blocks. The bag is the only character. Motion only under `prefers-reduced-motion: no-preference`, only on screen.
+- `/creator` keeps its own background so it never looks like a copy of the homepage (owner). The founders' seats and the store strip live on `/studio`, the news on `/changelog`, every price on `/pricing`.
+- The new mark is `packages/ui/mark.ts` (arrow in a square); icons by `scripts/brand-icons.py`, share cards are files `public/home/og*.jpg` (never a route again).
+- Specificity traps met here: `h3` inside `.ad.hr` is serif (use `.q-h3`); hrana-style class names are gone but `assetra.css` still owns `.dev`, `.qm`, `.sec`; `.st-page .st-card` sets padding after the piece's own rule. A module `const` must never sit inside `StudioClient` below its first use: the admin's Orders crashed on it and neither tsc nor eslint saw it — open every Studio tab in a browser after a change there.
+- Tests: `home-cream`, `tool-pages`, `paper-app`, `site-langs`, `domain-split`, `agents`, `brand-icons`.
 
 ## 14. Security & guardrails
 
@@ -886,6 +933,8 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 - Not built yet: Quante store integration (`ageRestricted` products + checkout gate — waits for the scaffold 7 checkout fix to merge), webhooks, document scan, billing, plnolet.cz host.
 
 ## 13t. Free audit + sample panel (2026-12-01) → Qscan bar (2026-12-16)
+
+> The look and the public names described here were replaced by §13zzg (22 Dec 2026); the rules about behaviour, data and prices still hold.
 
 - **Replaced 2026-12-16 (owner: „Místo popupu s auditem nabídnout Qscan“, „Jeden plovoucí prvek místo tří“): one floating piece per site.** quantecode.com (Quante pages, CS + EN): `QscanOffer` (`app/(site)/_components/qscan-offer/`, `app/(site)/qscan-offer.css` `.ad.hr .qso*`, rules + copy `lib/quante/qscan-offer.ts`) — a slim glass bar at the bottom-left with the store-address field and „Skenovat zdarma“; it glides in once the visitor scrolled past ¾ of the first screen (the hero has its own field) and after the cookie answer; typing raises a note with the rights box Qscan needs; × hides it for good (`q:qscan-offer:v1`). Sending writes the hand-off `qscan:go:v1` (sessionStorage: address + rights, 30 min) and opens `/qscan?url=`; /qscan starts the scan by itself from that hand-off — signed out it sends the visitor to sign in ONCE (`qscan:go:signin:v1`, so the back button works) and starts after the return. `?url=` alone still only fills the field: a link can never start a scan or tick the rights box. assetradigital.agency: only the Qgent „Zeptat se“ button floats; the Qads × Higgsfield strip (`QadsLaunchPanel`) is deleted (its offer ended 2026-11-27). Tested in `__tests__/qscan-offer.test.mjs`.
 - The audit as a service has no form any more (a website visitor asks through the contact form `#kontakt`). `POST /api/audit`, the table `audit_requests` and Admin → Free audits stay so the requests already stored can be answered; `lib/assetra/audit.ts` keeps the validation + e-mail rules (tested in `__tests__/audit-offer.test.mjs`).

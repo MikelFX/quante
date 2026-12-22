@@ -572,8 +572,8 @@ export async function runElementEdit(opts: {
   let lastProblem = ''
   for (let round = 1; round <= max; round++) {
     const res = await opts.ask(messages)
-    if (res.stop === 'refusal') return { ok: false, error: "Quante can't help with that request.", rounds: round }
-    if (res.stop === 'timeout') return { ok: false, error: 'Quante took too long — try a smaller change.', rounds: round }
+    if (res.stop === 'refusal') return { ok: false, error: "The AI can't help with that request.", rounds: round }
+    if (res.stop === 'timeout') return { ok: false, error: 'That took too long. Try a smaller change.', rounds: round }
     const answer = parseEditAnswer(res.text)
     const truncated = res.stop === 'max_tokens'
     const { changed, errors } = applyEditAnswer(opts.text, answer, opts.canWrite)
@@ -602,8 +602,8 @@ export async function runElementEdit(opts: {
 }
 
 function friendlyProblem(p: string): string {
-  if (/compile|build|error TS|Module not found|SyntaxError/i.test(p)) return "Quante's change didn't compile, so nothing was changed. Try describing it a little differently."
+  if (/compile|build|error TS|Module not found|SyntaxError/i.test(p)) return "The change didn't compile, so nothing was changed. Try describing it a little differently."
   if (/safety|forbidden|managed by the platform|not allowed/i.test(p)) return 'The change touched something the store engine needs, so nothing was changed.'
   if (/cut off/.test(p)) return 'The change was too large for one step — try a smaller request.'
-  return "Quante couldn't apply the change cleanly, so nothing was changed. Try once more or describe it differently."
+  return "The AI couldn't apply the change cleanly, so nothing was changed. Try once more or describe it differently."
 }

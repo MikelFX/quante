@@ -30,18 +30,19 @@ const PR = await import('../lib/agents/paid-price.ts')
 const { CREDIT_PACKS } = await import('../lib/credit-packs.ts')
 const { CREDIT_COSTS, HOSTING_ANNUAL_USD, AGENCY_MONTHLY_USD } = await import('../lib/config.ts')
 const { QBOX_PRICING } = await import('../lib/qbox/limits.ts')
-const { modules } = await import('../content/assetra/modules.ts')
+const { TOOLS } = await import('../content/home.ts')
+const { PAGE_META } = await import('../content/tools.ts')
 const read = (p) => readFileSync(new URL(p, ROOT), 'utf8')
 
 const OPEN = { qboxOpen: true, x402: { network: 'base' } }
 
 test('catalog prices are the ones the code charges', () => {
   const c = C.agentCatalog()
-  assert.deepEqual(c.quantePricing.creditPacks.map((p) => [p.credits, p.priceUsd]), CREDIT_PACKS.map((p) => [p.credits, p.priceCents / 100]))
-  assert.equal(c.quantePricing.creditCosts.generateStore, CREDIT_COSTS.generate)
-  assert.equal(c.quantePricing.welcomeCredits, CREDIT_COSTS.welcome_grant)
-  assert.equal(c.quantePricing.hosting.perYearUsd, HOSTING_ANNUAL_USD)
-  assert.equal(c.quantePricing.agencyPlan.perMonthUsd, AGENCY_MONTHLY_USD)
+  assert.deepEqual(c.toolPricing.creditPacks.map((p) => [p.credits, p.priceUsd]), CREDIT_PACKS.map((p) => [p.credits, p.priceCents / 100]))
+  assert.equal(c.toolPricing.creditCosts.generateStore, CREDIT_COSTS.generate)
+  assert.equal(c.toolPricing.welcomeCredits, CREDIT_COSTS.welcome_grant)
+  assert.equal(c.toolPricing.hosting.perYearUsd, HOSTING_ANNUAL_USD)
+  assert.equal(c.toolPricing.agencyPlan.perMonthUsd, AGENCY_MONTHLY_USD)
   const qbox = c.offerings.find((o) => o.id === 'qbox')
   assert.equal(qbox.price.unitsPerUsd, QBOX_PRICING.vcpuMinutesPerUsd)
   assert.equal(qbox.price.free, false)
@@ -55,8 +56,13 @@ test('catalog prices are the ones the code charges', () => {
   assert.equal(ai.model, 'quote')
   assert.equal(ai.currency, 'CZK')
   assert.ok(ai.indicative.length >= 2 && ai.indicative.every((p) => /^od \d/.test(p.priceFrom)))
-  // every Quante module, with its real status
-  for (const m of modules) assert.equal(c.offerings.find((o) => o.id === `quante-${m.slug}`).status, m.status === 'live' ? 'available' : 'in-development')
+  // every tool and the Agency plan, each leading to its page (the Sandbox is the Qbox API below)
+  for (const t of TOOLS.filter((x) => x.id !== 'sandbox')) {
+    const o = c.offerings.find((x) => x.id === `assetra-${t.id}`)
+    assert.equal(o.status, 'available', t.id)
+    assert.equal(o.url, `https://assetradigital.agency${t.page}`)
+  }
+  assert.equal(c.offerings.find((o) => o.id === 'assetra-agency').url, 'https://assetradigital.agency/agencies')
 })
 
 test('Qbox in the catalog is honest about access and self-payment', () => {
@@ -70,9 +76,9 @@ test('Qbox in the catalog is honest about access and self-payment', () => {
 })
 
 test('every page has Markdown, page ids follow the host', () => {
-  assert.deepEqual([...IDS.AGENT_MODULE_SLUGS].sort(), modules.map((m) => m.slug).sort())
+  assert.deepEqual(IDS.AGENT_TOOL_IDS.map((t) => `/${t}`).sort(), Object.keys(PAGE_META).sort())
   const pages = P.agentPages(C.RUNTIME_OFF, '# Qbox')
-  assert.ok(pages.length >= 4 + modules.length)
+  assert.ok(pages.length >= 12 + IDS.AGENT_TOOL_IDS.length)
   for (const p of pages) {
     assert.match(p.markdown, /^# /, p.id)
     assert.match(p.url, /^https:\/\//)
@@ -82,8 +88,10 @@ test('every page has Markdown, page ids follow the host', () => {
   assert.equal(id('/', 'site'), 'home')
   assert.equal(id('/pricing', 'site'), 'pricing')
   assert.equal(id('/custom.md', 'site'), 'ai')
-  assert.equal(id('/', 'app'), 'quante')
-  assert.equal(id('/index.md', 'app'), 'quante')
+  // the app host's front page moved to the website, so it means the same page
+  assert.equal(id('/', 'app'), 'home')
+  assert.equal(id('/index.md', 'app'), 'home')
+  for (const t of IDS.AGENT_TOOL_IDS) { assert.equal(id(`/${t}`, 'site'), t); assert.equal(id(`/${t}.md`, 'site'), t) }
   assert.equal(id('/web-eshop.md', 'site'), 'web-eshop')
   assert.equal(id('/web-eshop', 'app'), null)
   assert.equal(id('/kapsa.md', 'site'), 'kapsa')
@@ -95,13 +103,18 @@ test('every page has Markdown, page ids follow the host', () => {
   assert.match(P.agentPage('docthink').markdown, /^# DocThink[\s\S]*Aplikace: https:\/\/docthink\.app\./)
   assert.match(P.agentPage('el-sklad').markdown, /^# El\. Sklad[\s\S]*Cena: po konzultaci/)
   assert.match(P.agentPage('kapsa').markdown, /^# Kapsa[\s\S]*Aplikace: https:\/\/kapsa\.assetradigital\.agency\./)
-  assert.equal(id('/quante/qads.md', 'app'), 'module:qads')
-  assert.equal(id('/qgent', 'app'), 'module:qgent')
+  // retired addresses an agent may still remember, and the tools on the app host
+  assert.equal(id('/quante/qads.md', 'app'), 'ads')
+  assert.equal(id('/quante/pro-agentury', 'app'), 'agencies')
+  assert.equal(id('/en/qgent', 'app'), 'audit')
+  assert.equal(id('/qgent', 'app'), 'audit')
+  assert.equal(id('/qads', 'app'), 'ads')
+  assert.equal(id('/qscan', 'app'), 'studio')
   assert.equal(id('/qbox', 'app'), 'qbox')
   assert.equal(id('/quante/nope', 'app'), null)
   assert.equal(id('/dashboard', 'app'), null)
   assert.equal(id('/agents', 'site'), 'agents')
-  assert.equal(P.agentPageFor('https://quantecode.com/quante/qdit')?.id, 'module:qdit')
+  assert.equal(P.agentPageFor('https://quantecode.com/quante/qdit')?.id, 'edit')
   assert.equal(P.agentPageFor('https://assetradigital.agency/')?.id, 'home')
   assert.equal(P.agentPageFor('https://assetradigital.agency/custom')?.id, 'ai')
   assert.equal(P.agentPageFor('web-eshop')?.id, 'web-eshop')
@@ -126,7 +139,8 @@ test('robots.txt welcomes AI agents, keeps the private app out, lets agents reac
 
 test('llms.txt per host, full text holds every page and the catalog', () => {
   assert.match(D.llmsTxt('site'), /^# AssetraDigital\n\n> /)
-  assert.match(D.llmsTxt('app'), /^# Quante\n\n> /)
+  assert.match(D.llmsTxt('app'), /^# AssetraDigital\n\n> /)
+  for (const t of TOOLS) assert.ok(D.llmsTxt('app').includes(`https://assetradigital.agency${t.page}.md`), t.id)
   assert.match(D.llmsTxt('app', OPEN), /x402/)
   assert.match(D.llmsTxt('site'), /invite-only beta/)
   const full = D.llmsFullTxt(C.RUNTIME_OFF, '# Qbox')
@@ -177,9 +191,10 @@ test('search finds sections in Czech without diacritics and in page titles', () 
   const pages = P.agentPages(C.RUNTIME_OFF, '# Qbox\n\nSandboxes for AI agents')
   const hits = D.searchPages('cenik eshopu', pages)
   assert.ok(hits.length > 0)
-  assert.ok(hits.some((h) => /web-eshop|quante/.test(h.url)))
+  assert.ok(hits.some((h) => /web-eshop/.test(h.url)))
   assert.deepEqual(D.searchPages('', pages), [])
-  assert.ok(D.searchPages('sandbox', pages).some((h) => h.url.includes('/qbox')))
+  assert.ok(D.searchPages('sandbox', pages).some((h) => h.url.endsWith('/sandbox')))
+  assert.ok(D.searchPages('reklamy z fotky', pages).some((h) => h.url.endsWith('/custom')), 'the Czech page names the tools')
   assert.equal(D.searchPages('e', pages, 100).length, 0)
 })
 
@@ -189,7 +204,7 @@ test('site MCP server: read-only tools, works without a key', async () => {
   const deps = { rt: C.RUNTIME_OFF, qboxLlms: '# Qbox', inquiry: async (a) => { asked = a; return { ok: true, id: 'L1' } }, changelog: async (n) => [{ date: '2026-11-05', title: 't', description: 'd', url: null }].slice(0, n), paidTool: async (name, a, meta) => { looked = { name, a, meta }; return { isError: true, content: [{ type: 'text', text: '{}' }] } } }
   const init = await M.handleSiteRpc({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } }, deps)
   assert.equal(init.result.protocolVersion, '2025-06-18')
-  assert.match(init.result.instructions, /Qbox/)
+  assert.match(init.result.instructions, /Sandbox/)
   const list = await M.handleSiteRpc({ jsonrpc: '2.0', id: 2, method: 'tools/list' }, deps)
   assert.deepEqual(list.result.tools.map((t) => t.name), ['get_catalog', 'list_pages', 'read_page', 'search_site', 'get_changelog', 'request_quote', 'lookup_product', 'profile_store', 'check_company', 'verify_counterparty', 'check_store', 'list_agent_shops', 'find_products', 'get_contact'])
   // only request_quote writes, and nothing destroys
@@ -230,7 +245,7 @@ test('site MCP server: read-only tools, works without a key', async () => {
 
 test('JSON-LD carries the real prices and nothing that closes the script tag', async () => {
   const J = await import('../lib/agents/jsonld.ts')
-  const q = J.quanteJsonLd()
+  const q = J.toolsJsonLd()
   const app = q['@graph'].find((n) => n['@type'] === 'SoftwareApplication')
   assert.deepEqual(app.offers.map((o) => o.price), CREDIT_PACKS.map((p) => (p.priceCents / 100).toFixed(2)))
   assert.doesNotMatch(J.jsonLdString({ x: '</script>' }), /<\/script>/)
@@ -259,7 +274,7 @@ test('paid agent tools: same price as people pay in credits, never free, refunde
   assert.ok(PP.agentToolUsd('scan') > 0)
   const off = C.agentCatalog().offerings.find((o) => o.id === 'agent-review')
   assert.equal(off.price.free, false)
-  assert.equal(off.status, 'waiting for Qbox paid access')
+  assert.equal(off.status, 'waiting for paid access')
   for (const f of ['app/api/agent/v1/review/route.ts', 'app/api/agent/v1/scan/route.ts']) {
     const src = read(f)
     assert.match(src, /paidCaller\(req\)/, f)

@@ -62,8 +62,9 @@ test('interest events are cleaned, nothing personal', () => {
 })
 
 test('wiring: the calculator asks honestly, the route stores no IP, Stripe untouched', () => {
-  const ui = read('app/(site)/_components/quante/AgencyCalc.tsx')
-  for (const loc of ['cs', 'en', 'de', 'ru']) assert.match(ui, new RegExp(`  ${loc}: \\{\\n    proWay:`))
+  const ui = read('app/(home)/_components/tools/MonthCalc.tsx')
+  assert.match(ui, /Pro isn’t on sale yet\./)
+  assert.match(ui, /only counts your interest, you pay nothing/)
   assert.match(ui, /\/api\/pricing\/interest/)
   assert.doesNotMatch(ui, /\b149\b|\b1200\b/)
   const route = read('app/api/pricing/interest/route.ts')

@@ -6,15 +6,11 @@ import { readFileSync } from 'node:fs'
 
 const src = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 
-test('the scores lead to a free measurement of the visitor’s store, in all four languages', () => {
-  const ls = src('app/(site)/_components/quante/LiveStores.tsx')
-  assert.match(ls, /id="zmerit-obchod"[^>]*action=\{quanteApp\.qgent\}[^>]*method="get"/)
-  assert.match(ls, /name="mode" value="speed"/)
-  assert.match(ls, /name="url"/)
-  assert.match(ls, /href="#zmerit-obchod"/, 'a link right at each score')
-  for (const k of ['measureMine', 'measureH', 'measureText', 'measureLabel', 'measureBtn']) {
-    assert.equal(ls.match(new RegExp(`\\b${k}: '`, 'g'))?.length, 4, `${k} in cs/en/de/ru`)
-  }
+test('a free measurement of the visitor’s store: on the Audit page and in the tool itself', () => {
+  const page = src('app/(home)/audit/page.tsx')
+  assert.match(page, /<SiteCheck \/>/)
+  assert.match(page, /LINKS\.phoneSpeed/, 'the page leads to the free measurement in the app too')
+  assert.match(src('content/home.ts'), /phoneSpeed: appHref\('\/qgent\?mode=speed&lang=en'\)/)
   const client = src('app/qgent/QgentSwarmClient.tsx')
   assert.match(client, /q\.get\('mode'\) === 'speed'/)
   assert.match(client, /'\/api\/qgent\/speed'/)
@@ -26,13 +22,11 @@ test('the scores lead to a free measurement of the visitor’s store, in all fou
 })
 
 test('credit offer copy: no “forever free”, the +% is of the base credits', () => {
-  const copy = src('app/(site)/_components/quante/ui-copy.ts')
-  assert.doesNotMatch(copy, /navždy|forever|always`|für immer|навсегда/)
-  assert.doesNotMatch(copy, /promoTag: [^\n]*(zdarma|free|gratis|бесплатно)/, 'the offer comes with a paid pack')
-  assert.equal(copy.match(/promoMore: \(n: number, pct: number, base: number\)/g)?.length, 4)
-  assert.equal(copy.match(/promoBar: [^\n]*(základních|base credits|Basis-Credits|базовых)/g)?.length, 4)
-  const pricing = src('app/(site)/_components/quante/QuantePricing.tsx')
-  assert.match(pricing, /promoMore\(pack\.promoBonus, o\.promo\.percent, pack\.baseCredits\)/)
+  const packs = src('app/(home)/_components/Packs.tsx')
+  assert.match(packs, /\+\{CREDIT_PROMO\.percent\} % of the pack’s base credits, same price/)
+  assert.match(packs, /promoBonusCredits\(p\)/, 'what is credited, counted by the code that credits it')
+  assert.match(packs, /isCreditPromoActive\(\)/, 'gone the moment the offer ends')
+  assert.doesNotMatch(packs, /forever|for free|gratis/i, 'the offer comes with a paid pack')
   const terms = src('app/(marketing)/terms/page.tsx')
   assert.match(terms, /of its base credits/)
   assert.match(terms, /ze základních kreditů balíčku/)

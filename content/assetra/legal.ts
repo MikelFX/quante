@@ -46,7 +46,7 @@ export const terms: LegalDocument = {
         `Tyto obchodní podmínky (dále „podmínky“) upravují vztahy mezi ${provider} (dále „poskytovatel“), a jejími zákazníky (dále „objednatel“).`,
         'Podmínky se vztahují na návrh a vývoj AI řešení, systémů postavených kolem AI, CRM, asistentů, automatizací a dalšího softwaru na míru, na návrh a stavbu webů a e-shopů a na jejich správu a hosting (dále společně „služby“).',
         'Podmínky jsou součástí každé smlouvy uzavřené mezi poskytovatelem a objednatelem (dále „smlouva“). Pokud se smlouva od podmínek odchyluje, platí smlouva.',
-        'Aplikace Quante (quantecode.com) se řídí vlastními podmínkami zveřejněnými v aplikaci; tyto podmínky se na ni nevztahují.',
+        'Aplikace s nástroji AssetraDigital (quantecode.com) se řídí vlastními podmínkami zveřejněnými v aplikaci; tyto podmínky se na ni nevztahují.',
       ],
     },
     {
@@ -63,7 +63,7 @@ export const terms: LegalDocument = {
     {
       h: 'Uzavření smlouvy',
       ol: [
-        'Konzultace je zdarma a nezavazuje žádnou ze stran. Odeslání poptávky přes formulář na webu ani rozhovor s asistentem Qgent nejsou objednávkou.',
+        'Konzultace je zdarma a nezavazuje žádnou ze stran. Odeslání poptávky přes formulář na webu ani rozhovor s asistentem na webu nejsou objednávkou.',
         'Po konzultaci poskytovatel připraví nabídku s pevnou cenou a jasně popsaným rozsahem. Nabídka platí 30 dní, pokud v ní není uvedeno jinak.',
         'Smlouva vzniká podpisem smlouvy oběma stranami (i elektronicky) nebo písemným přijetím nabídky objednatelem, například e-mailem.',
         'Změny rozsahu po uzavření smlouvy se sjednávají písemně (stačí e-mail) včetně dopadu na cenu a termíny. Bez takové dohody poskytovatel práce nad rámec rozsahu neprovádí a neúčtuje.',
@@ -216,7 +216,7 @@ export const privacy: LegalDocument = {
       ],
     },
     {
-      h: 'Asistent Qgent na webu',
+      h: 'Asistent na webu',
       ul: [
         'Údaje: text konverzace, stránka, ze které píšete, a otisk IP adresy. E-mailové adresy a telefonní čísla z uložené konverzace automaticky odstraňujeme. Do asistenta prosím nepište citlivé údaje.',
         'Účel: odpovědět na váš dotaz, chránit službu před zneužitím a zlepšovat odpovědi asistenta.',
@@ -250,7 +250,7 @@ export const privacy: LegalDocument = {
         'Vercel Inc. (USA): hosting webu, měření návštěvnosti, ochrana proti robotům.',
         'Supabase Inc. (USA): databáze, ve které ukládáme poptávky, žádosti o audit a konverzace s asistentem.',
         'Resend (Plus Five Five, Inc., USA): doručení upozornění na novou poptávku nebo žádost o audit e-mailem.',
-        'Anthropic, PBC (USA): jazykový model, který odpovídá v asistentovi Qgent.',
+        'Anthropic, PBC (USA): jazykový model, který odpovídá v asistentovi na webu.',
         'Klientské údaje dále účetní a daňový poradce a poskytovatel fakturačního systému.',
         'Orgány veřejné moci, pokud nám to ukládá zákon.',
       ],

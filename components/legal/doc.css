@@ -1,0 +1,36 @@
+/* A legal text (components/legal/Doc.tsx) in the cream look: the title, the parts to jump to on the left,
+   the text in one readable column. Everything is scoped under .ldoc, colours are tokens. */
+.ldoc { display: grid; grid-template-columns: 250px minmax(0, 700px); justify-content: center; gap: 0 64px; padding: clamp(30px, 6vw, 76px) 20px clamp(70px, 10vw, 130px); }
+.ldoc > header { grid-column: 2; margin-bottom: clamp(30px, 5vw, 54px); }
+.ad.hr .hq .ldoc h1 { margin: 0; font-size: clamp(44px, 6.4vw, 78px); }
+.ldoc > header p { margin: 16px 0 0; font: 400 16px/1.5 var(--q-sans); color: var(--q-fg3); }
+.ldoc > nav { grid-column: 1; }
+.ldoc > nav ol { position: sticky; top: calc(var(--banner-h, 0px) + 96px); display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; border-left: 2px solid var(--q-line2); }
+.ldoc > nav a { display: block; padding: 6px 0 6px 16px; margin-left: -2px; border-left: 2px solid transparent; font: 500 14.5px/1.35 var(--q-sans); color: var(--q-fg3); text-decoration: none; }
+.ldoc > nav a:hover, .ldoc > nav a:focus-visible { border-color: var(--q-edge); color: var(--q-fg); }
+.ldoc-text { grid-column: 2; font: 400 17px/1.65 var(--q-sans); color: var(--q-fg2); overflow-wrap: break-word; }
+.ldoc-text section { margin-bottom: 46px; scroll-margin-top: calc(var(--banner-h, 0px) + 92px); }
+.ad.hr .hq .ldoc-text h2 { margin: 0 0 14px; font: 480 30px/1.15 var(--q-disp); letter-spacing: -.025em; color: var(--q-fg); }
+.ad.hr .hq .ldoc-text h3 { margin: 26px 0 8px; font: 650 18px/1.3 var(--q-sans); letter-spacing: -.01em; color: var(--q-fg); }
+.ldoc-text p { margin: 0 0 12px; }
+.ldoc-text strong { font-weight: 650; color: var(--q-fg); }
+.ldoc-text ul { display: grid; gap: 6px; margin: 0 0 14px; padding-left: 22px; list-style: disc; }
+.ldoc-text li::marker { color: var(--q-fg4); }
+.ldoc :is(header, .ldoc-text) a, .ldoc-text button { padding: 0; border: 0; background: none; color: var(--q-fg); font: inherit; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; cursor: pointer; }
+.ldoc-text code { font: 500 .88em/1.4 var(--q-code); overflow-wrap: anywhere; }
+/* a card inside the text: who we are, one processor, one cookie */
+.ldoc-text .ldoc-card { margin: 0 0 12px; padding: 16px 20px; border: 1.5px solid var(--q-edge); border-radius: 18px; background: var(--q-s1); }
+.ldoc-text .ldoc-card > * { margin: 0; }
+.ldoc-text .ldoc-card > * + * { margin-top: 5px; }
+.ldoc-text .ldoc-card small { display: block; font: 400 15px/1.5 var(--q-sans); color: var(--q-fg3); }
+.ldoc-text .ldoc-card header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.ldoc-text .ldoc-card header b { font: 600 16px/1.4 var(--q-sans); color: var(--q-fg); overflow-wrap: anywhere; }
+@media (max-width: 1020px) {
+  .ldoc { grid-template-columns: minmax(0, 700px); }
+  .ldoc > :is(header, nav, .ldoc-text) { grid-column: 1; }
+  .ldoc > nav { margin-bottom: 44px; padding: 8px 20px; border: 1.5px solid var(--q-edge); border-radius: 20px; background: var(--q-s1); }
+  .ldoc > nav ol { position: static; border: 0; }
+  .ldoc > nav a { margin: 0; padding: 9px 0; border: 0; font-size: 16px; color: var(--q-fg); }
+  .ldoc > nav li + li { border-top: 1.5px solid var(--q-line); }
+  .ldoc-text { font-size: 16.5px; }
+}

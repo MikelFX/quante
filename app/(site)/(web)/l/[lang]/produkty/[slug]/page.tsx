@@ -6,8 +6,7 @@ import { pageLang } from '@/lib/web-lang'
 import { siteShare } from '../../../../../_components/seo'
 import { ProductLandingPage } from '../../../../../_components/products/sections'
 
-// /produkty/<slug>: Quante, Qgent, Qads, Qails and Branka on the AssetraDigital website (owner
-// 2026-12-14). Kapsa, El. Sklad and DocThink have their own pages; data in content/assetra/products.ts.
+// /produkty/<slug>: a product without a page of its own (today Branka; owner 2026-12-14). Kapsa, El. Sklad and DocThink have their own pages; data in content/assetra/products.ts.
 export const dynamicParams = false
 
 export function generateStaticParams() {

@@ -8,7 +8,7 @@
 // robots meta) is one edit, not one per route.
 //
 // Char limits per the audit brief 3:
-//   title       — plain page title, buildMetadata appends " — Quante"
+//   title       — plain page title, buildMetadata appends " · AssetraDigital"
 //                 automatically; keep the input under ~45 chars so the
 //                 final <title> stays under Google's 60-char snippet cap.
 //   description — 155 chars max (Google's snippet cap). buildMetadata
@@ -17,8 +17,8 @@
 import type { Metadata } from 'next'
 import { SITE_ORIGIN } from '@/lib/domains'
 
-/** Default share card of the Quante pages (app/(site)/og/quante, served from the website host). */
-const DEFAULT_OG_IMAGE = SITE_ORIGIN + '/og/quante'
+/** Default share card (public/home/og.jpg, served from the website host). */
+const DEFAULT_OG_IMAGE = SITE_ORIGIN + '/home/og.jpg'
 
 /**
  * Public base URL used for absolute canonical / OG image URLs. Set
@@ -40,14 +40,14 @@ export const SITE_URL: string = normaliseSiteUrl(
 )
 
 /** Site-wide title suffix appended by buildMetadata. */
-export const SITE_NAME = 'Quante'
+export const SITE_NAME = 'AssetraDigital'
 
 /** Default meta description for pages that don't override it. */
 export const DEFAULT_DESCRIPTION =
-  'Describe an online store — Quante generates a real Next.js project you can export and own outright.'
+  'Say what you sell and get a whole online store. Built by AI, owned by you.'
 
 interface BuildMetadataInput {
-  /** Page-specific title, e.g. "Pricing". Appended with " — Quante". */
+  /** Page-specific title, e.g. "Pricing". Appended with " · AssetraDigital". */
   title: string
   /** Meta description — keep ≤155 chars. */
   description: string
@@ -55,8 +55,7 @@ interface BuildMetadataInput {
   path: string
   /**
    * Optional OG image URL override. Absolute or root-relative. If unset,
-   * the site-wide app/opengraph-image.tsx dynamic default is used, which
-   * Next.js automatically serves under /opengraph-image.
+   * the site-wide card (DEFAULT_OG_IMAGE) is used.
    */
   ogImage?: string
   /** Optional keywords override (rarely useful for SEO — leave blank by default). */
@@ -68,7 +67,7 @@ interface BuildMetadataInput {
 export function buildMetadata(input: BuildMetadataInput): Metadata {
   const { title, description, path, ogImage, keywords, robots = 'index' } = input
   const canonical = new URL(path, SITE_URL).toString()
-  const fullTitle = `${title} — ${SITE_NAME}`
+  const fullTitle = `${title} · ${SITE_NAME}`
 
   // Dev-time nudges so no page ships an SEO-hostile snippet unnoticed.
   if (process.env.NODE_ENV !== 'production') {
@@ -83,7 +82,7 @@ export function buildMetadata(input: BuildMetadataInput): Metadata {
   }
 
   return {
-    title: fullTitle,
+    title: { absolute: fullTitle },
     description,
     keywords,
     alternates: { canonical },

@@ -1,13 +1,13 @@
 'use client'
 
 import { useState } from 'react'
-import { Button, ParticleZone, SectionLabel, SectionTitle, Segmented, SlotNumber } from '@ad/ui'
+import { Button, SectionLabel, SectionTitle, Segmented, SlotNumber } from '@ad/ui'
 import { subscriptionTotal, type pricing as PricingData } from '@/content/assetra/site'
 import { useWebT } from '@/content/assetra/i18n/client'
 
 /** Ceník: subscription (0 Kč upfront) vs one-off; prices spin in like a slot machine. */
 /** `pricing` comes translated from the page (content/assetra/site.ts). */
-export function Pricing({ pricing, ctaHref = '#kontakt', num = '03' }: { pricing: typeof PricingData; ctaHref?: string; num?: string }) {
+export function Pricing({ pricing, ctaHref = '#kontakt' }: { pricing: typeof PricingData; ctaHref?: string }) {
   const { t, tf } = useWebT()
   const [mode, setMode] = useState<'sub' | 'one'>('sub')
   const { subscription: sub, oneOff } = pricing
@@ -15,10 +15,9 @@ export function Pricing({ pricing, ctaHref = '#kontakt', num = '03' }: { pricing
     <>
       <div className="prh">
         <div>
-          <SectionLabel num={num}>{pricing.label}</SectionLabel>
+          <SectionLabel>{pricing.label}</SectionLabel>
           <SectionTitle>{pricing.title}</SectionTitle>
         </div>
-        <ParticleZone className="pz-s" shapes={['0 Kč', '990', '2 490']} />
         <Segmented
           className="rv"
           label={t('Způsob platby')}
@@ -31,10 +30,10 @@ export function Pricing({ pricing, ctaHref = '#kontakt', num = '03' }: { pricing
         <div className="pp">
           <div className="zero"><b>{sub.upfront}</b><span>{t('předem')}<br />{tf('minimálně {n} měsíců', { n: sub.minMonths })}</span></div>
           <div className="plans">
-            {sub.plans.map((p, i) => (
+            {sub.plans.map((p) => (
               <article className={p.hot ? 'plan glass beam spot' : 'plan glass spot'} key={p.name}>
                 <div className="plh"><h3>{p.name}</h3><span className={p.hot ? 'hot' : undefined}>{t('předplatné')}</span></div>
-                <div className="price"><b><SlotNumber value={p.monthly} base={0.1 * (i + 1)} /></b><span>{t('Kč měsíčně')}</span></div>
+                <div className="price"><b><SlotNumber value={p.monthly} /></b><span>{t('Kč měsíčně')}</span></div>
                 <p className="ptot">{tf('celkem {total} Kč za {n} měsíců', { total: subscriptionTotal(p.monthly, sub.minMonths), n: sub.minMonths })}</p>
                 <ul className="inc">{p.includes.map((x) => <li key={x}>{x}</li>)}</ul>
                 <Button href={ctaHref} variant={p.hot ? 'pri' : 'gl'} arrow={p.hot}>{t('Domluvit konzultaci')}</Button>
@@ -56,8 +55,8 @@ export function Pricing({ pricing, ctaHref = '#kontakt', num = '03' }: { pricing
       ) : (
         <div className="pp">
           <ul className="plist">
-            <li><span className="n">{t('Web')}</span><i /><b>{t('od')} <SlotNumber value={oneOff.web} base={0.1} /> {t('Kč')}</b></li>
-            <li><span className="n">{t('E-shop')}</span><i /><b>{t('od')} <SlotNumber value={oneOff.eshop} base={0.2} /> {t('Kč')}</b></li>
+            <li><span className="n">{t('Web')}</span><i /><b>{t('od')} <SlotNumber value={oneOff.web} /> {t('Kč')}</b></li>
+            <li><span className="n">{t('E-shop')}</span><i /><b>{t('od')} <SlotNumber value={oneOff.eshop} /> {t('Kč')}</b></li>
             {oneOff.management && <li><span className="n">{t('Správa')}</span><i /><b>{tf('od {price} měsíčně', { price: oneOff.management })}</b></li>}
             {oneOff.hourly && <li><span className="n">{t('Práce navíc')}</span><i /><b>{tf('{price} za hodinu', { price: oneOff.hourly })}</b></li>}
           </ul>

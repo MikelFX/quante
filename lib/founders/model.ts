@@ -1,7 +1,7 @@
-// Founders' program (owner 2026-12-18, CLAUDE.md §13zza): the first stores built in Quante become its
+// Founders' program (owner 2026-12-18, CLAUDE.md §13zza): the first stores built with us become our
 // first real references. A merchant with a live store applies on /founders, the operator approves in
-// Admin, and the approved stores show on the overview next to our own test stores, with a counter of
-// the seats still free. Pure rules only (client-safe): no imports, tested in __tests__/founders.test.mjs.
+// Admin, and the approved stores show on /studio with a counter of the seats still free. Pure rules
+// only (client-safe): no imports, tested in __tests__/founders.test.mjs.
 //
 // The counter is never typed: it is SEATS − the approved rows in founder_applications
 // (supabase/migration-founders.sql). The perk is one number here — months of free hosting for the
