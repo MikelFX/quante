@@ -52,7 +52,7 @@ export type PollDecision =
 export function decidePollAction(payload: JobStatusPayload): PollDecision {
   if (payload.status === 'completed') {
     if (!payload.projectId) {
-      return { action: 'error', message: 'Generation completed but no project was recorded. Please check your dashboard.' }
+      return { action: 'error', message: 'The store was built, but we cannot open it here. Look at your dashboard.' }
     }
     return {
       action: 'navigate',
@@ -63,7 +63,7 @@ export function decidePollAction(payload: JobStatusPayload): PollDecision {
     }
   }
   if (payload.status === 'failed') {
-    return { action: 'error', message: payload.error || 'Generation failed. Please try again.' }
+    return { action: 'error', message: payload.error || 'The building did not work. Try it again.' }
   }
   return { action: 'continue' }
 }
