@@ -11,7 +11,7 @@ import { SimilarCta } from '../products/SimilarCta'
  * „Jak je na tom váš současný web?“ (owner 2026-12-21): the free website check on the homepage,
  * right under the „Nový web místo zastaralého“ card. One field; the page facts (lib/assetra/
  * web-audit.ts) come back in a second or two, Google's phone score when it has measured (10–40 s),
- * both from POST /api/web-audit. `/?web=<address>#audit` fills the field and runs the check by
+ * both from POST /api/web-audit. `/custom?web=<address>#audit` fills the field and runs the check by
  * itself — the link a written offer to a business carries. After a result the address bar holds
  * that link too. „Chci nový web“ fills the contact form with the address and the score (lead
  * source 'audit'); nothing is sent by the check. Styles `.ad.hr .wa*` in hrana.css.
@@ -91,7 +91,7 @@ export function WebAudit() {
     })
   }, [])
 
-  // A link /?web=<address>#audit runs the check on arrival.
+  // A link /custom?web=<address>#audit runs the check on arrival.
   useEffect(() => {
     const w = new URLSearchParams(window.location.search).get('web')
     if (w && w.length <= 300) {

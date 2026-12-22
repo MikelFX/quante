@@ -17,6 +17,8 @@ export const APP_HOST_PATTERN = '(?:www\\.)?quantecode\\.com'
 export const SITE_PATHS = [
   '/',
   '/pricing',
+  // custom AI work: the homepage until 2026-12-22, in four languages
+  '/custom',
   '/web-eshop',
   '/kapsa',
   '/el-sklad',

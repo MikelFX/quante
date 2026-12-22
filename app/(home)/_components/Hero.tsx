@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { LINKS } from '@/content/home'
 import { Pill, Star } from './bits'
 import { Ribbon, RibbonInk } from './Ribbon'
 
@@ -60,7 +61,7 @@ export function Hero() {
           </h1>
           <p><Star />Websites, stores, ads and audits — one account, one credits balance.</p>
           <div className="cm-act">
-            <Pill href="#contact">Build my store</Pill>
+            <Pill href={LINKS.contact} data-talk="store">Build my store</Pill>
             <Pill href="#tools" kind="plain">Try the tools</Pill>
           </div>
         </div>

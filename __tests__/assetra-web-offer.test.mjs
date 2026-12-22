@@ -38,7 +38,7 @@ test('the copyright year: ranges count by their end, scripts and impossible year
 test('the outreach link opens the homepage with the check running', () => {
   assert.equal(displayAddress('https://www.bortex.cz/'), 'bortex.cz')
   assert.equal(displayAddress('http://firma.cz/o-nas/'), 'firma.cz/o-nas')
-  assert.equal(auditLink('https://assetradigital.agency/', 'https://www.firma.cz/'), 'https://assetradigital.agency/?web=firma.cz#audit')
+  assert.equal(auditLink('https://assetradigital.agency/', 'https://www.firma.cz/'), 'https://assetradigital.agency/custom?web=firma.cz#audit')
   const ui = read('app/(site)/_components/pro/WebAudit.tsx')
   assert.match(ui, /get\('web'\)/)
   assert.match(ui, /id="audit"/)
@@ -59,7 +59,7 @@ test('the API is public but guarded, reads through the Qscan fetcher and stores 
 })
 
 test('the web offer sits right under the product names, prices from site.ts only', () => {
-  const page = read('app/(site)/(web)/l/[lang]/page.tsx')
+  const page = read('app/(site)/(web)/l/[lang]/custom/page.tsx')
   const order = ['<AiHero />', '<ProductNames />', '<AiWebOffer />', '<AiServices />'].map((x) => page.indexOf(x))
   assert.ok(order.every((x, i) => x >= 0 && (i === 0 || x > order[i - 1])), String(order))
   const s = read('app/(site)/_components/ai/sections.tsx')

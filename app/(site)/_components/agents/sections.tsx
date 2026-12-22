@@ -37,7 +37,7 @@ export function AgentsHero() {
             <p className="lead rv">{c.hero.lead}</p>
             <div className="ctas rv">
               <Button href="#vchody" variant="pri" arrow>{c.doors.title}</Button>
-              <Button href="/#kontakt">{c.end.cta}</Button>
+              <Button href="/custom#kontakt">{c.end.cta}</Button>
             </div>
             <CheckList className="rv" items={[...c.hero.checks]} />
           </div>
@@ -168,7 +168,7 @@ export function AgentsEnd() {
         <Card span={12} reveal>
           <SectionTitle>{c.end.title}</SectionTitle>
           <p className="mod-text">{c.end.lead}</p>
-          <div className="ctas"><Button href="/#kontakt" variant="pri" arrow>{c.end.cta}</Button></div>
+          <div className="ctas"><Button href="/custom#kontakt" variant="pri" arrow>{c.end.cta}</Button></div>
         </Card>
       </div>
     </InView>

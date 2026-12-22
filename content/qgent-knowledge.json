@@ -676,37 +676,37 @@
     "sections": [
       {
         "key": "ai-sluzby",
-        "page": "/",
+        "page": "/custom",
         "title": "AI služby: integrace, systémy kolem AI, CRM, asistenti, automatizace, software"
       },
       {
         "key": "ai-ceny",
-        "page": "/",
+        "page": "/custom",
         "title": "Orientační ceny AI řešení a softwaru: balíčky s cenou od a dobou prototypu"
       },
       {
         "key": "pro-koho",
-        "page": "/",
+        "page": "/custom",
         "title": "Pro koho: firmy, agentury, startupy, jednotlivci"
       },
       {
         "key": "napady",
-        "page": "/",
+        "page": "/custom",
         "title": "Co firmy chtějí nejčastěji (nápady)"
       },
       {
         "key": "postaveno",
-        "page": "/",
+        "page": "/custom",
         "title": "Naše vlastní AI produkty"
       },
       {
         "key": "ai-postup",
-        "page": "/",
+        "page": "/custom",
         "title": "Jak probíhá spolupráce na AI řešení"
       },
       {
         "key": "kontakt",
-        "page": "/",
+        "page": "/custom",
         "title": "Kontakt a formulář poptávky"
       },
       {
@@ -754,7 +754,17 @@
       {
         "key": "home",
         "path": "/",
-        "title": "Hlavní stránka AssetraDigital: AI řešení a software na míru"
+        "title": "Hlavní stránka AssetraDigital (anglicky): nástroje, obchody na klíč, kredity"
+      },
+      {
+        "key": "cenik",
+        "path": "/pricing",
+        "title": "Ceník (anglicky): balíčky obchodů na klíč a kredity do nástrojů"
+      },
+      {
+        "key": "ai-reseni",
+        "path": "/custom",
+        "title": "AI řešení a software na míru"
       },
       {
         "key": "web-eshop",

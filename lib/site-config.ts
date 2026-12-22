@@ -72,7 +72,7 @@ export const footerNav = {
   ],
   company: [
     { label: 'AssetraDigital', href: siteHref('/') },
-    { label: 'Contact',         href: siteHref('/#kontakt') },
+    { label: 'Contact',         href: siteHref('/custom#kontakt') },
   ],
   legal: [
     { label: 'Terms of Service', href: '/terms' },

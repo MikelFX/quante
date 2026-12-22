@@ -1,7 +1,7 @@
 // Free website check on assetradigital.agency („Jak je na tom váš web?“, owner 2026-12-21): the
 // visitor types an address and gets, in seconds, what anyone can see from outside — the phone
 // speed score from Google (PageSpeed Insights, lib/qgent/swarm/pagespeed.ts) and five facts read
-// from the home page's HTML. A link `/?web=<address>#audit` opens the homepage with the check
+// from the home page's HTML. A link `/custom?web=<address>#audit` opens the Czech page with the check
 // running, so a written offer to a business with an outdated website can carry its own result.
 //
 // Pure, no imports (the tests load it directly). Only facts that can be read from the page — never
@@ -74,5 +74,5 @@ export function displayAddress(url: string): string {
 
 /** The shareable link that opens the homepage with the check running for `address`. */
 export function auditLink(origin: string, address: string): string {
-  return `${origin.replace(/\/$/, '')}/?web=${encodeURIComponent(displayAddress(address))}#audit`
+  return `${origin.replace(/\/$/, '')}/custom?web=${encodeURIComponent(displayAddress(address))}#audit`
 }

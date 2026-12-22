@@ -66,9 +66,9 @@ test('the knowledge base holds nothing that must not be on the website', () => {
 
 test('every section the assistant can scroll to exists on its page', () => {
   const webShop = read('app/(site)/_components/home/sections.tsx')
-  // the homepage = AI sections + the shared contact section
+  // /custom = AI sections + the shared contact section
   const pages = {
-    '/': read('app/(site)/_components/ai/sections.tsx') + (/<Contact[ />]/.test(read('app/(site)/(web)/l/[lang]/page.tsx')) ? webShop.slice(webShop.indexOf('export function Contact')) : ''),
+    '/custom': read('app/(site)/_components/ai/sections.tsx') + (/<Contact[ />]/.test(read('app/(site)/(web)/l/[lang]/custom/page.tsx')) ? webShop.slice(webShop.indexOf('export function Contact')) : ''),
     '/web-eshop': webShop,
     '/quante': read('app/(site)/_components/quante/QuanteOverview.tsx'),
   }
