@@ -86,7 +86,7 @@ export function AgentsSkills() {
             const it = c.skills.items[s.id]
             return (
               <Card key={s.id} className="w4" reveal delaySec={0.06 * ((i % 3) + 1)}>
-                <div className="ch"><h3>{it.title}</h3><span>{String(i + 1).padStart(2, '0')}</span></div>
+                <div className="ch"><h3>{it.title}</h3></div>
                 <p className="mod-text">{it.text}</p>
               </Card>
             )

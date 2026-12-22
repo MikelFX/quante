@@ -111,7 +111,7 @@ export function ProductEnd({ p: p0, next }: { p: OurProduct; next?: { label: str
   const p = L(p0)
   const more = next ?? L({ label: 'AssetraDigital', title: 'Další naše produkty', text: 'Všechno, co jsme postavili, na jedné stránce.', href: '/produkty', cta: 'Naše produkty' })
   return (
-    <InView className="paths-sec mod-end">
+    <InView className="sec paths-sec mod-end">
       <div className="w paths">
         <Card reveal delaySec={0.1} className="path">
           <span className="lbl">{t('Na míru')}</span>

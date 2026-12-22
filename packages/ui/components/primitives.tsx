@@ -70,8 +70,14 @@ export function SectionLabel({ children, reveal = true }: { children: ReactNode;
 }
 
 /** A section's heading; words in <em> are set in italics. */
+/** A headline's „e-shop“ stays on one line (browsers break after the hyphen). */
+export function keepTogether(text: ReactNode): ReactNode {
+  if (typeof text !== 'string') return text
+  return text.split(/(\be-[^\s]+)/i).map((part, i) => (i % 2 ? <span key={i} className="nb">{part}</span> : part))
+}
+
 export function SectionTitle({ children, as: Tag = 'h2', className = 'h2' }: { children: ReactNode; as?: 'h1' | 'h2' | 'h3'; className?: string }) {
-  return <Tag className={cx(className, 'ttl')}>{children}</Tag>
+  return <Tag className={cx(className, 'ttl')}>{keepTogether(children)}</Tag>
 }
 
 export function Sub({ children, delaySec = 0.1 }: { children: ReactNode; delaySec?: number }) {
@@ -99,7 +105,7 @@ export function CheckList({ items, className, delaySec }: { items: string[]; cla
 export function CharHeading({ text, className = 'h1', highlight = [] }: { text: string; className?: string; highlight?: string[] }) {
   return (
     <h1 className={className}>
-      {text.split(' ').map((word, i) => [i > 0 && ' ', highlight.includes(word) ? <em key={i}>{word}</em> : word])}
+      {text.split(' ').map((word, i) => [i > 0 && ' ', highlight.includes(word) ? <em key={i}>{word}</em> : keepTogether(word)])}
     </h1>
   )
 }

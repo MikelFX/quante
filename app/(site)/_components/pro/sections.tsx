@@ -16,7 +16,7 @@ function RenewalPrice({ plan }: { plan: ProPage['plan'] }) {
   const p = renewalPrices(plan)
   return (
     <div className="rw-price">
-      <p className="rw-up"><b>{p.upfront}</b> {t('předem')}</p>
+      <p className="rw-up"><b>{t(p.upfront)}</b> {t('předem')}</p>
       <p className="rw-mo"><span>{t('od')}</span> <b>{p.monthly}</b> <span>{t('Kč měsíčně')}</span></p>
       <p className="rw-inc">{tf('Hosting, správa a drobné úpravy v ceně · minimálně {n} měsíců', { n: p.months })}</p>
       <p className="rw-once">{tf('nebo jednorázově od {price} Kč', { price: p.oneOff })}</p>

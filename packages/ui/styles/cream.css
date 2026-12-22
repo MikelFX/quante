@@ -143,7 +143,7 @@ html:has(.cm), html:has(.cm) body { background: #faf6ee; scroll-behavior: smooth
   .cm-torn { height: 34px; }
   .cm-in { padding: 0 20px; }
   .cm-pill { --h: 56px; font-size: 18px; padding: 0 24px; }
-  .cm-sec.cm-foot { padding: 84px 0 28px; } .cm-sec.cm-foot.brief { padding: 60px 0 26px; } .cm-foot .cm-act { gap: 14px; } .cm-foot .cm-act .cm-pill { flex: none; padding: 0 18px; --h: 52px; font-size: 16px; gap: 10px; }
+  .cm-sec.cm-foot { padding: 84px 0 28px; } .cm-sec.cm-foot.brief { padding: 60px 0 26px; } .cm-foot .cm-act { flex-wrap: wrap; gap: 14px; } .cm-foot .cm-act .cm-pill { flex: none; padding: 0 18px; --h: 52px; font-size: 16px; gap: 10px; }
   .cm-parade { width: 190%; margin: 30px 0 0 -8%; } .cm-cols { grid-template-columns: 1fr 1fr; margin-top: 40px; } .cm-cols > div { grid-column: 1 / 3; } .cm-cols li a { padding: 9px 0; }
   .cm-talk { border-radius: 24px; box-shadow: none; } .cm-talk > div { padding: 26px 20px 22px; } .cm-talk form { grid-template-columns: minmax(0, 1fr); gap: 15px; } .cm-talk form > :is(h2, fieldset, .wide, p) { grid-column: 1; }
 }

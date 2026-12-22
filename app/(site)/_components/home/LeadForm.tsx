@@ -109,7 +109,7 @@ export function LeadForm({ needs }: { needs: readonly { value: string; label: st
       <div className="hpot" aria-hidden="true">
         <label>Web<input type="text" name="web" tabIndex={-1} autoComplete="off" value={web} onChange={(e) => setWeb(e.target.value)} /></label>
       </div>
-      {via === 'qgent' && state !== 'done' && <p className="frm-note">{t('Předvyplnil asistent Qgent. Zkontrolujte údaje a poptávku odešlete.')}</p>}
+      {via === 'qgent' && state !== 'done' && <p className="frm-note">{t('Předvyplnil asistent. Zkontrolujte údaje a poptávku odešlete.')}</p>}
       {via === 'napad' && state !== 'done' && <p className="frm-note">{t('Nápad a odhad z kalkulačky jsou ve zprávě. Doplňte kontakt a poptávku odešlete.')}</p>}
       <Button type="submit" variant="pri" arrow disabled={state === 'sending' || state === 'done'}>{label}</Button>
       <p className="frm-note">

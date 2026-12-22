@@ -9,10 +9,10 @@ import { L } from '@/content/assetra/i18n'
  * under the hero. Since 2026-12-21 (owner: „jedna řada sedmi log … bude působit klidněji a dražší“)
  * it is ONE still row of seven names — no riding band, no looped copies, no lit copy: every product
  * is one link, once, in the HTML and on screen. On phones the row wraps into centred lines.
- * Pointing at a name plays that product's own little scene (owner, 2026-12-04): BRANKA turns Quante
- * green letter by letter, the tail of the Q in Qads runs under the word and back, Kapsa drops tiny
- * gold coins, El. Sklad gets packed into a box (and unpacked on leaving), Quante types lines of code,
- * Qgent's agents (small pixels) fly in and line up under the name, a magnifier glides over DocThink,
+ * Pointing at a name plays that product's own little scene (owner, 2026-12-04): BRANKA turns
+ * green letter by letter, Kapsa drops tiny
+ * gold coins, El. Sklad gets packed into a box (and unpacked on leaving), Studio types lines of code,
+ * Audit's agents (small pixels) fly in and line up under the name, a magnifier glides over DocThink,
  * finds a risky spot and the name is signed underneath. All of it is transform / opacity / clip-path
  * on a few decorative elements; nothing plays on touch screens, with reduced motion or with
  * animations off. Styles `.ad .nw-*` in site.css.
@@ -27,11 +27,11 @@ const COINS = [
   { x: 20, d: 0.9, r: -1 }, { x: 66, d: 1.12, r: 1 }, { x: 44, d: 1.36, r: -1 }, { x: 90, d: 0.3, r: 1 }, { x: 14, d: 1.55, r: 1 }, { x: 72, d: 0.08, r: -1 },
 ]
 const CODE = [
-  { t: 'quante.build(brief)', x: '-6%', y: '-46%' },
+  { t: 'studio.build(brief)', x: '-6%', y: '-46%' },
   { t: 'npm run dev', x: '52%', y: '-30%' },
   { t: '✓ deploy · 1.2 s', x: '18%', y: '122%' },
 ]
-/** Qgent: where each agent pixel flies in from (em, relative to its place under the name). */
+/** Audit: where each agent pixel flies in from (em, relative to its place under the name). */
 const AGENTS = [
   { x: -1.1, y: -0.9 }, { x: -0.4, y: -1.3 }, { x: 0.5, y: -1.1 }, { x: 1.2, y: -0.6 },
   { x: 1.4, y: 0.7 }, { x: 0.3, y: 1.1 }, { x: -0.6, y: 0.9 }, { x: -1.3, y: 0.4 },
@@ -45,12 +45,8 @@ function art(font: Font, name: string): ReactNode {
   switch (font) {
     case 'unbounded': // BRANKA
       return letters(name)
-    case 'bricolage': { // Qads: the Q is an O with its own tail, so the tail can move
-      if (!name.startsWith('Q')) return name
-      // The O is drawn by CSS (`::before`) and the real Q is in the text for readers and search
-      // engines — the page text used to say „Oads“ (owner 2026-12-16).
-      return <><span className="nw-q" data-o="O"><span className="vh">Q</span><i className="nw-tail" /></span>{name.slice(1)}</>
-    }
+    case 'bricolage': // Ads
+      return name
     case 'fraunces': // Kapsa
       return <>{name}<span className="nw-fx" aria-hidden="true">{COINS.map((c, k) => (
         <i key={k} className="nw-coin" style={v({ '--x': c.x + '%', '--d': c.d + 's', '--r': c.r })} />
@@ -67,11 +63,11 @@ function art(font: Font, name: string): ReactNode {
           <path d="M3 15C9 6 15 2 17 5s-5 12-3 12 6-9 9-9-1 7 2 7 5-5 8-5 1 4 4 4 8-3 14-4 16 0 26-2 18-3 37-4" pathLength="1" />
         </svg>
       </span></>
-    case 'mono': // Quante
+    case 'mono': // Studio
       return <>{name}<i className="nw-caret" aria-hidden="true" /><span className="nw-fx" aria-hidden="true">{CODE.map((c, k) => (
         <i key={k} className="nw-code" style={v({ '--k': k, '--n': c.t.length, left: c.x, top: c.y })} data-echo={c.t} />
       ))}</span></>
-    case 'instrument': // Qgent: the agents fly in and line up under the name
+    case 'instrument': // Audit: the agents fly in and line up under the name
       return <>{name}<span className="nw-fx" aria-hidden="true">{AGENTS.map((a, k) => (
         <i key={k} className="nw-agent" style={v({ '--k': k, '--fx': a.x + 'em', '--fy': a.y + 'em' })} />
       ))}</span></>
@@ -84,7 +80,6 @@ export function ProductNames() {
     <InView className={'nw ' + productNameFontVars} aria-label={label}>
       <div className="w nw-top rv">
         <span className="lbl">{label}</span>
-        <span className="nw-c" aria-hidden="true">{String(items.length).padStart(2, '0')}</span>
       </div>
       <div className="w nw-band rv">
         <ul className="nw-row">

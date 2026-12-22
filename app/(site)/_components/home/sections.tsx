@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 import {
   Button, Card, CharHeading, CheckList, InView, Pill, SectionLabel, SectionTitle,
-  StackCards, Sub, Timeline, Todo, delay,
+  StackCards, Sub, Timeline, Todo, delay, keepTogether,
 } from '@ad/ui'
 import * as SITE from '@/content/assetra/site'
 import { L, t } from '@/content/assetra/i18n'
@@ -39,12 +39,12 @@ export function Hero() {
 export function Paths() {
   const { paths } = c()
   return (
-    <InView className="paths-sec" aria-label={t('Dvě cesty')}>
+    <InView className="sec paths-sec" aria-label={t('Dvě cesty')}>
       <div className="w paths">
         {paths.map((p, i) => (
           <Card key={p.kicker} reveal delaySec={0.1 * (i + 1)} className="path">
             <span className="lbl">{p.kicker}</span>
-            <h2>{p.title}</h2>
+            <h2>{keepTogether(p.title)}</h2>
             <p>{p.text}</p>
             <Button href={p.cta.href} variant={i === 0 ? 'pri' : 'gl'} arrow={i === 0}>{p.cta.label}</Button>
           </Card>

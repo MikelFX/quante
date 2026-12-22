@@ -76,7 +76,7 @@ export function DocThinkFeatures() {
         <div className="bento">
           {docThink.features.items.map((f, i) => (
             <Card key={f.title} className="w4" reveal delaySec={0.08 * ((i % 3) + 1)}>
-              <div className="ch"><h3>{f.title}</h3><span>{String(i + 1).padStart(2, '0')}</span></div>
+              <div className="ch"><h3>{f.title}</h3></div>
               <p className="mod-text">{f.text}</p>
             </Card>
           ))}

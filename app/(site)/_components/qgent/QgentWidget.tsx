@@ -8,7 +8,6 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { useMotionAllowed } from '@ad/ui'
 import { QGENT_QUICK_PROMPTS } from '@/content/assetra/qgent'
 import type { QgentAction } from '@ad/qgent/public'
-import { isQuantePath, quanteHref } from '@/lib/domains'
 import { offerPrefill } from './prefill'
 import { Bag } from '@/components/cream/Bag'
 
@@ -123,11 +122,6 @@ export function QgentWidget() {
     if (path.current === page) {
       if (anchor) document.getElementById(anchor)?.scrollIntoView({ behavior: motion ? 'smooth' : 'auto', block: 'start' })
       else window.scrollTo({ top: 0, behavior: motion ? 'smooth' : 'auto' })
-    } else if (isQuantePath(page)) {
-      // the Quante pages live on quantecode.com in production (lib/domains.ts)
-      const to = quanteHref(anchor ? `${page}#${anchor}` : page)
-      if (/^https?:/.test(to)) window.location.assign(to)
-      else router.push(to)
     } else {
       router.push(anchor ? `${page}#${anchor}` : page)
     }

@@ -33,7 +33,7 @@ export function Pricing({ pricing, ctaHref = '#kontakt' }: { pricing: typeof Pri
             {sub.plans.map((p, i) => (
               <article className={p.hot ? 'plan glass beam spot' : 'plan glass spot'} key={p.name}>
                 <div className="plh"><h3>{p.name}</h3><span className={p.hot ? 'hot' : undefined}>{t('předplatné')}</span></div>
-                <div className="price"><b><SlotNumber value={p.monthly} base={0.1 * (i + 1)} /></b><span>{t('Kč měsíčně')}</span></div>
+                <div className="price"><b><SlotNumber value={p.monthly} /></b><span>{t('Kč měsíčně')}</span></div>
                 <p className="ptot">{tf('celkem {total} Kč za {n} měsíců', { total: subscriptionTotal(p.monthly, sub.minMonths), n: sub.minMonths })}</p>
                 <ul className="inc">{p.includes.map((x) => <li key={x}>{x}</li>)}</ul>
                 <Button href={ctaHref} variant={p.hot ? 'pri' : 'gl'} arrow={p.hot}>{t('Domluvit konzultaci')}</Button>
@@ -55,8 +55,8 @@ export function Pricing({ pricing, ctaHref = '#kontakt' }: { pricing: typeof Pri
       ) : (
         <div className="pp">
           <ul className="plist">
-            <li><span className="n">{t('Web')}</span><i /><b>{t('od')} <SlotNumber value={oneOff.web} base={0.1} /> {t('Kč')}</b></li>
-            <li><span className="n">{t('E-shop')}</span><i /><b>{t('od')} <SlotNumber value={oneOff.eshop} base={0.2} /> {t('Kč')}</b></li>
+            <li><span className="n">{t('Web')}</span><i /><b>{t('od')} <SlotNumber value={oneOff.web} /> {t('Kč')}</b></li>
+            <li><span className="n">{t('E-shop')}</span><i /><b>{t('od')} <SlotNumber value={oneOff.eshop} /> {t('Kč')}</b></li>
             {oneOff.management && <li><span className="n">{t('Správa')}</span><i /><b>{tf('od {price} měsíčně', { price: oneOff.management })}</b></li>}
             {oneOff.hourly && <li><span className="n">{t('Práce navíc')}</span><i /><b>{tf('{price} za hodinu', { price: oneOff.hourly })}</b></li>}
           </ul>

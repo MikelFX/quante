@@ -109,10 +109,10 @@ export function IdeasCalc({ aiIdeas, ctaTarget }: { aiIdeas: typeof AiIdeas; cta
         </div>
 
         <div className="ix-out" aria-live="polite">
-          <p className="ix-big"><strong>{range(result.hoursLo, result.hoursHi)} h</strong> {t('měsíčně by mohlo zbýt na jinou práci')}</p>
+          <p className="ix-big"><strong>{range(result.hoursLo, result.hoursHi, lang)} h</strong> {t('měsíčně by mohlo zbýt na jinou práci')}</p>
           <p className="ix-sub">
-            {t('To je zhruba')} {range(result.daysLo, result.daysHi)} {daysWord(result.daysHi, lang)} {tf('z dnešních {h} h měsíčně', { h: result.hoursNow })}
-            {result.czkLo != null && result.czkHi != null && <>, {t('tedy')} <strong>≈ {range(result.czkLo, result.czkHi)} {t('Kč')}</strong> {t('měsíčně')}</>}.
+            {t('To je zhruba')} {range(result.daysLo, result.daysHi, lang)} {daysWord(result.daysHi, lang)} {tf('z dnešních {h} h měsíčně', { h: result.hoursNow })}
+            {result.czkLo != null && result.czkHi != null && <>, {t('tedy')} <strong>≈ {range(result.czkLo, result.czkHi, lang)} {t('Kč')}</strong> {t('měsíčně')}</>}.
           </p>
         </div>
 

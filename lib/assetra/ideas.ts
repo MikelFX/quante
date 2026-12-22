@@ -72,12 +72,15 @@ export function savings(input: SavingsInput): Savings {
   }
 }
 
-/** 12 345 → „12 345“ with a non-breaking space, the way Czech writes numbers. */
-export function fmt(n: number): string {
-  const s = Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ',')
-  const [int, dec] = s.split(',')
-  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
-  return dec ? `${grouped},${dec}` : grouped
+/** Thousands and decimals the way each language writes them (Czech and Russian: a non-breaking space and a comma). */
+const MARKS: Record<IdeaLang, [string, string]> = { cs: ['\u00a0', ','], ru: ['\u00a0', ','], en: [',', '.'], de: ['.', ','] }
+
+/** 12345.6 → „12 345,6“, in English "12,345.6". */
+export function fmt(n: number, lang: IdeaLang = 'cs'): string {
+  const [thousands, point] = MARKS[lang]
+  const [int, dec] = (Number.isInteger(n) ? String(n) : n.toFixed(1)).split('.')
+  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, thousands)
+  return dec ? grouped + point + dec : grouped
 }
 
 type IdeaLang = 'cs' | 'en' | 'de' | 'ru'
@@ -101,8 +104,8 @@ export function daysWord(n: number, lang: IdeaLang = 'cs'): string {
 }
 
 /** „26–39“, or one number when both ends are the same. */
-export function range(lo: number, hi: number): string {
-  return lo === hi ? fmt(lo) : `${fmt(lo)}–${fmt(hi)}`
+export function range(lo: number, hi: number, lang: IdeaLang = 'cs'): string {
+  return lo === hi ? fmt(lo, lang) : `${fmt(lo, lang)}–${fmt(hi, lang)}`
 }
 
 export interface IdeaMessageInput {
@@ -135,9 +138,9 @@ export function ideaMessage(m: IdeaMessageInput): string {
   const lines = [`${w.idea}: ${m.idea}`]
   const own = (m.own ?? '').replace(/\s+/g, ' ').trim().slice(0, 600)
   if (own) lines.push(`${w.own}: ${own}`)
-  lines.push(`${w.today}: ${fmt(m.hoursPerWeek)} h ${WEEK[m.lang ?? 'cs']} × ${fmt(m.people)} ${w.people(m.people)} (≈ ${fmt(r.hoursNow)} h ${w.month})`)
-  let est = `${w.est}: ${range(r.hoursLo, r.hoursHi)} h ${w.month} (${r.saveLo}–${r.saveHi} % ${w.time})`
-  if (r.czkLo != null && r.czkHi != null && m.rate) est += `, ≈ ${range(r.czkLo, r.czkHi)} ${w.cur} ${w.month} ${w.at} ${fmt(m.rate)} ${w.cur}/h`
+  lines.push(`${w.today}: ${fmt(m.hoursPerWeek, m.lang)} h ${WEEK[m.lang ?? 'cs']} × ${fmt(m.people, m.lang)} ${w.people(m.people)} (≈ ${fmt(r.hoursNow, m.lang)} h ${w.month})`)
+  let est = `${w.est}: ${range(r.hoursLo, r.hoursHi, m.lang)} h ${w.month} (${r.saveLo}–${r.saveHi} % ${w.time})`
+  if (r.czkLo != null && r.czkHi != null && m.rate) est += `, ≈ ${range(r.czkLo, r.czkHi, m.lang)} ${w.cur} ${w.month} ${w.at} ${fmt(m.rate, m.lang)} ${w.cur}/h`
   lines.push(est)
   lines.push('', w.ask)
   return lines.join('\n').slice(0, 4000)

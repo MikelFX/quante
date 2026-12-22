@@ -127,7 +127,7 @@ export function AiPackages() {
             <article className={cx('plan glass spot rv', it.hot && 'beam')} style={delay(0.08 * i)} key={it.id} data-package={it.id}>
               <div className="plh"><h3>{it.name}</h3><span className={it.hot ? 'hot' : undefined}>{it.tag}</span></div>
               <p className="pk-what">{it.what}</p>
-              <div className="price"><span>{t('od')}</span><b><SlotNumber value={it.from} base={0.1 * (i + 1)} /></b><span>{t('Kč')}</span></div>
+              <div className="price"><span>{t('od')}</span><b><SlotNumber value={it.from} /></b><span>{t('Kč')}</span></div>
               <p className="pk-proto"><span>{t('Prototyp')}</span><b>{it.prototype}</b></p>
               <ul className="inc">{it.includes.map((x) => <li key={x}>{x}</li>)}</ul>
               <PackageCta
