@@ -23,6 +23,7 @@ import {
 } from '@/lib/qads/tiktoker'
 import { TIKTOKER_DURATIONS, TIKTOKER_LAUNCH, characterCredits, computeTiktokerCost, isTiktokerLaunch } from '@/lib/qads/pricing'
 import { Field, Seg } from './QadsKit'
+import type { PlanConcept } from '@/lib/qads/plan/model'
 import { useStill } from './QadsShowcase'
 
 type Language = 'cs' | 'en' | 'sk' | 'de'
@@ -69,6 +70,8 @@ export function QadsTiktoker({
   const [variants, setVariants] = useState(1)
   const [language, setLanguage] = useState<Language>('cs')
   const [submitting, setSubmitting] = useState(false)
+  // Opened from a Plan concept: the video is linked to it so Plan can measure it.
+  const [planConcept, setPlanConcept] = useState<PlanConcept | null>(null)
   const [error, setError] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement | null>(null)
 
@@ -83,8 +86,9 @@ export function QadsTiktoker({
       const raw = sessionStorage.getItem(DRAFT_KEY)
       if (!raw) return
       sessionStorage.removeItem(DRAFT_KEY)
-      const d = JSON.parse(raw) as { note?: string; productName?: string; productDescription?: string }
+      const d = JSON.parse(raw) as { note?: string; productName?: string; productDescription?: string; planConcept?: PlanConcept | null }
       if (d.note) setNote(d.note)
+      if (d.planConcept && typeof d.planConcept.planId === 'string' && Number.isInteger(d.planConcept.index)) setPlanConcept(d.planConcept)
       if (d.productName) setProductName(d.productName)
       if (d.productDescription) setProductDescription(d.productDescription)
     } catch {}
@@ -122,7 +126,7 @@ export function QadsTiktoker({
 
   const returnTo = () => `/qads?mode=character&c=${traitsToParam(traits)}`
   const requireSignIn = () => {
-    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ note, productName, productDescription })) } catch {}
+    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ note, productName, productDescription, planConcept })) } catch {}
     onSignIn(returnTo())
   }
 
@@ -197,6 +201,7 @@ export function QadsTiktoker({
           variants,
           language,
           shareCommunity: share,
+          planConcept,
         }),
       })
       const data = await res.json().catch(() => ({}))
@@ -206,6 +211,7 @@ export function QadsTiktoker({
           : String(data.error ?? 'Generation failed. Please try again.'))
         return
       }
+      setPlanConcept(null)
       onStarted(data.generationId as string, Number(data.totalCredits ?? 0))
     } catch {
       setError('Could not reach the server. Please try again.')
