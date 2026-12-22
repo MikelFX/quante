@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { TEXT_MAX } from '@/lib/creator/kit'
 import { CREATOR_FORMATS, type FormatId, type OutputKind } from '@/lib/creator/model'
-import type { OverlayText } from '@/lib/creator/kit'
+import type { OverlayText } from '@/lib/creator/kit-text'
 import { appHref } from '@/lib/domains'
 import { creatorCopy, creditsOf } from './copy'
 import { designCopy, errorText, fill } from './copy-design'
@@ -119,7 +119,7 @@ export function JobPanel({ id, lang, onOpen, onNew, aside }: { id: string; lang:
     const a = job.analysis ?? {}
     const style = [a.palette, a.typography, a.pace].filter(Boolean).join('. ')
     sessionStorage.setItem('creator:design:draft', JSON.stringify({ name: job.designName ? `${job.designName} 2` : t.formats[job.format][0], ...(style.length >= 10 ? { style } : {}), captionStyle: job.caption ? job.caption.slice(0, 200) : '' }))
-    window.location.assign('/creator/designs?new=1')
+    window.location.assign('/creator?new=1')
   }
 
   const back = <button type="button" className="cr-link" onClick={onNew}>← {t.newPiece}</button>

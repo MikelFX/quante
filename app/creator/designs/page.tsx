@@ -1,6 +1,5 @@
 import { auth } from '@clerk/nextjs/server'
 import { appHref } from '@/lib/domains'
-import { LangMemo } from '@/app/(site)/_components/quante/LangMemo'
 import { creatorCopy } from '../copy'
 import { creatorLang } from '../lang'
 import { CreatorHead } from '../CreatorHead'
@@ -9,7 +8,7 @@ import { CreatorNav } from '../CreatorNav'
 import { DesignsClient } from './DesignsClient'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Designs' }
+export const metadata = { title: 'Brand kits' }
 
 export default async function DesignsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams
@@ -19,10 +18,9 @@ export default async function DesignsPage({ searchParams }: { searchParams: Prom
   const head = <CreatorHead title={t.dTitle} lead={t.dLead} />
   return (
     <div lang={lang}>
-      <LangMemo lang={lang} />
-      <CreatorNav t={t} here="designs" lang={lang} />
+      <CreatorNav t={t} here="kits" lang={lang} />
       <main className="cr-main">
-        {userId ? <DesignsClient lang={lang} startNew={sp.new === '1'} shared={sp.shared ?? null} head={head} /> : (
+        {userId ? <DesignsClient lang={lang} shared={sp.shared ?? null} head={head} /> : (
           <>
             {head}
             <section className="cr-card cr-signin">

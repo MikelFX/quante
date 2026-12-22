@@ -5,10 +5,12 @@
 // by AI, polled until every piece is ready or refunded.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { AssetSlot, GraphicSlot, KitAsset } from '@/lib/creator/kit'
+import type { Look } from '@/lib/creator/kit-edit'
 import { uploadKind } from '@/lib/creator/kit-files'
+import type { TypePlan } from '@/lib/creator/type-build'
 import type { PreviewAssets } from '../KitPreview'
 
-export interface Item extends KitAsset { status: 'waiting' | 'generating' | 'processing' | 'ready' | 'failed'; batch: string | null; error: string | null; url: string | null }
+export interface Item extends KitAsset { status: 'waiting' | 'generating' | 'processing' | 'ready' | 'failed'; batch: string | null; error: string | null; url: string | null; /** One's own element. */ look: Look | null; /** What an own typeface was drawn from. */ typed: TypePlan | null }
 export const isOpen = (i: Item) => i.status !== 'ready' && i.status !== 'failed'
 export type Res<T> = { ok: true; data: T } | { ok: false; code: string; error?: string }
 
@@ -43,7 +45,8 @@ async function rasterise(file: File): Promise<File | null> {
   }
 }
 
-export function useAssets(known: PreviewAssets) {
+/** `on` = signed in: without an account there is nothing to load and nowhere to upload. */
+export function useAssets(known: PreviewAssets, on = true) {
   const [items, setItems] = useState<Item[] | null>(null)
   const [ready, setReady] = useState(true)
   const [batch, setBatch] = useState<string | null>(null)
@@ -58,10 +61,11 @@ export function useAssets(known: PreviewAssets) {
   }, [])
 
   useEffect(() => {
+    if (!on) return
     // An order that was still being drawn when the page was closed goes on.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- load once on mount
     load().then((l) => { const open = l?.find(isOpen); if (open?.batch) setBatch(open.batch) })
-  }, [load])
+  }, [load, on])
 
   useEffect(() => {
     if (!batch) return
@@ -82,7 +86,7 @@ export function useAssets(known: PreviewAssets) {
     [items, first],
   )
 
-  const upload = useCallback(async (slot: AssetSlot, picked: File, cutOut: boolean): Promise<Res<{ asset: Item; missing: string }>> => {
+  const upload = useCallback(async (slot: AssetSlot, picked: File, cutOut: boolean, typed?: TypePlan): Promise<Res<{ asset: Item; missing: string }>> => {
     const svg = picked.type === 'image/svg+xml' || /\.svg$/i.test(picked.name)
     if (svg && (slot === 'font' || slot === 'logoMotion')) return { ok: false, code: 'type' }
     const file = svg ? await rasterise(picked) : picked
@@ -95,9 +99,16 @@ export function useAssets(known: PreviewAssets) {
     if (!start.ok) return start
     const put = await fetch(start.data.uploadUrl, { method: 'PUT', headers: { 'content-type': start.data.type, 'x-upsert': 'false' }, body: file }).catch(() => null)
     if (!put?.ok) return { ok: false, code: 'missing' }
-    const done = await api<{ asset: Item; missing: string }>('/api/creator/assets/confirm', 'POST', { path: start.data.path, slot, name: picked.name.replace(/\.[^.]+$/, ''), cutOut, rights: true })
+    const done = await api<{ asset: Item; missing: string }>('/api/creator/assets/confirm', 'POST', { path: start.data.path, slot, name: picked.name.replace(/\.[^.]+$/, ''), cutOut, rights: true, typed })
     if (done.ok) setItems((l) => [done.data.asset, ...(l ?? [])])
     return done
+  }, [])
+
+  /** Keeps picked elements as one's own element. */
+  const keep = useCallback(async (name: string, look: Look): Promise<Res<{ asset: Item }>> => {
+    const r = await api<{ asset: Item }>('/api/creator/assets/module', 'POST', { name, look })
+    if (r.ok) setItems((l) => [r.data.asset, ...(l ?? [])])
+    return r
   }, [])
 
   const remove = useCallback(async (id: string) => {
@@ -112,5 +123,5 @@ export function useAssets(known: PreviewAssets) {
     return r
   }, [load])
 
-  return { items, ready, assets, batch, upload, remove, draw }
+  return { items, ready, assets, batch, watch: setBatch, reload: load, upload, keep, remove, draw }
 }

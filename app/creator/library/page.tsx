@@ -1,6 +1,6 @@
 import { auth } from '@clerk/nextjs/server'
 import { PRESET_DESIGNS } from '@/lib/creator/model'
-import { LangMemo } from '@/app/(site)/_components/quante/LangMemo'
+import { Footer } from '@/components/cream/Footer'
 import { creatorCopy } from '../copy'
 import { designCopy } from '../copy-design'
 import { CreatorHead } from '../CreatorHead'
@@ -19,12 +19,12 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   const { userId } = await auth()
   return (
     <div lang={lang}>
-      <LangMemo lang={lang} />
       <CreatorNav t={t} here="library" lang={lang} />
       <main className="cr-main">
         <CreatorHead title={d.lTitle} lead={d.lLead} action={<a className="cm-pill plain sm" href="/creator/designs">{d.lOffer}</a>} />
         <LibraryClient lang={lang} signedIn={!!userId} open={sp.d ?? null} presets={PRESET_DESIGNS.map(({ id, name, description, tone, kit }) => ({ id, name, description, tone, kit }))} />
       </main>
+      <Footer lang={lang} brief />
     </div>
   )
 }

@@ -77,7 +77,7 @@ export function LibraryClient({ lang, signedIn, open, presets }: { lang: Lang; s
           <ul className="cr-cards">
             {presets.map((x) => (
               <DesignCard key={x.id} design={{ ...x, name: presetWords(d, x)[0], assets: {} }} lang={lang} meta={<p className="cr-meta">{presetWords(d, x)[1]}</p>}>
-                <div className="cr-actions"><b className="cr-tag free">{d.free}</b><a className="cm-pill plain sm" href={`/creator?design=${x.id}`}>{t.dUse}</a></div>
+                <div className="cr-actions"><b className="cr-tag free">{d.free}</b><a className="cm-pill plain sm" href={`/creator?make=1&design=${x.id}`}>{t.dUse}</a></div>
               </DesignCard>
             ))}
           </ul>

@@ -43,7 +43,7 @@ export function DesignStrip({ lang, list, value, onChange }: { lang: 'cs' | 'en'
           </label>
         ))}
       </div>
-      <p className="cr-strip-l"><a className="cr-link" href="/creator/designs?new=1">{t.dNew}</a><a className="cr-link" href="/creator/designs">{t.manageDesigns}</a><a className="cr-link" href="/creator/library">{t.moreDesigns}</a></p>
+      <p className="cr-strip-l"><a className="cr-link" href="/creator?new=1">{t.dNew}</a><a className="cr-link" href="/creator/designs">{t.manageDesigns}</a><a className="cr-link" href="/creator/library">{t.moreDesigns}</a></p>
     </fieldset>
   )
 }

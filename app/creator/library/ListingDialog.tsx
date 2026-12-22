@@ -64,7 +64,7 @@ export function ListingDialog({ id, lang, signedIn, first, onClose, onChange }: 
             <div className="cr-sw" aria-hidden>{x.colors.map((c) => <i key={c} style={{ background: c }} />)}</div>
             <div className="cr-buy">
               <Price item={x} d={d} lang={lang} />
-              {x.has || x.own ? <><a className="cm-pill sm" href={`/creator?design=${encodeURIComponent(`lib:${x.id}`)}`}>{d.useNow}</a><span className="cr-meta">{x.own ? d.yours : d.have}</span></>
+              {x.has || x.own ? <><a className="cm-pill sm" href={`/creator?make=1&design=${encodeURIComponent(`lib:${x.id}`)}`}>{d.useNow}</a><span className="cr-meta">{x.own ? d.yours : d.have}</span></>
                 : signedIn ? <button type="button" className="cm-pill sm" disabled={state.busy} onClick={() => op({ op: 'get' })}>{x.priceType === 'free' ? d.getFree : x.priceType === 'one_time' ? fill(d.buy, { c: creditsOf(x.price, lang) }) : d.add}</button>
                 : <a className="cm-pill sm" href={appHref(`/login?redirect_url=${encodeURIComponent(`/creator/library?d=${x.id}`)}`)}>{d.signInGet}</a>}
             </div>

@@ -61,6 +61,14 @@ export function postBox(b: Box, kind: Layer['kind']): Box {
   const k = ((1 - POST_SAFE.top - POST_SAFE.bottom) * POST_RATIO) / ((1 - TALL_SAFE.top - TALL_SAFE.bottom) * TALL_RATIO)
   return { ...b, y: r2(map(b.y)), h: r2(b.h * k), ...(kind === 'text' || b.w >= 99 ? {} : { w: r2(b.w * k) }) }
 }
+/** The other way: a thing placed on 4:5 first gets its place on 9:16. */
+export function tallBox(b: Box, kind: Layer['kind']): Box {
+  const [t0, t1] = [TALL_SAFE.top * 100, (1 - TALL_SAFE.bottom) * 100]
+  const [p0, p1] = [POST_SAFE.top * 100, (1 - POST_SAFE.bottom) * 100]
+  const y = b.y < p0 ? (b.y / p0) * t0 : b.y > p1 ? t1 + ((b.y - p1) / (100 - p1)) * (100 - t1) : t0 + ((b.y - p0) / (p1 - p0)) * (t1 - t0)
+  const k = ((1 - POST_SAFE.top - POST_SAFE.bottom) * POST_RATIO) / ((1 - TALL_SAFE.top - TALL_SAFE.bottom) * TALL_RATIO)
+  return { ...b, y: r2(y), h: r2(b.h / k), ...(kind === 'text' || b.w >= 99 ? {} : { w: r2(b.w / k) }) }
+}
 export const isTall = (cv: { width: number; height: number }) => cv.height / cv.width > 1.5
 export const boxFor = (l: Layer, tall: boolean): Box => (tall ? l.tall : l.post ?? postBox(l.tall, l.kind))
 export interface Rect { x: number; y: number; w: number; h: number; r: number }

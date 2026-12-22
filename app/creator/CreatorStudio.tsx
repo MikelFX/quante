@@ -9,7 +9,7 @@ import { appHref } from '@/lib/domains'
 import { CREATOR_FORMATS, FORMAT_IDS, INPUT_LIMITS, type FormatId, type OutputKind } from '@/lib/creator/model'
 import { creatorCopy, creditWord, creditsOf } from './copy'
 import { designCopy, fill, presetWords } from './copy-design'
-import type { SavedDesign } from './designs/DesignEditor'
+import type { SavedDesign } from './drafts'
 import { api } from './designs/useAssets'
 import { DesignStrip, type PickDesign } from './DesignStrip'
 import { serverText } from './errors'
@@ -104,7 +104,7 @@ export function CreatorStudio({ lang, signedIn, initialJob, initialDesign, initi
 
   function open(id: string | null) {
     setJobId(id)
-    window.history.replaceState(null, '', id ? `?job=${id}` : location.pathname)
+    window.history.replaceState(null, '', id ? `?job=${id}` : '?make=1')
     window.scrollTo({ top: 0 })
     loadHistory()
   }
@@ -163,7 +163,7 @@ export function CreatorStudio({ lang, signedIn, initialJob, initialDesign, initi
           {!signedIn ? (
             <section className="cr-card cr-signin">
               <p>{t.signInNote}</p>
-              <a className="cm-pill" href={appHref(`/login?redirect_url=${encodeURIComponent('/creator')}`)}>{t.signIn}</a>
+              <a className="cm-pill" href={appHref(`/login?redirect_url=${encodeURIComponent('/creator?make=1')}`)}>{t.signIn}</a>
               <a className="cr-link" href="/creator/library">{t.moreDesigns}</a>
             </section>
           ) : (

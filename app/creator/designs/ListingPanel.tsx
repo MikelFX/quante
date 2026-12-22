@@ -10,7 +10,7 @@ import { designCopy, errorText, fill } from '../copy-design'
 import { KitPreview } from '../KitPreview'
 import { SAMPLE_SECONDS, backdropFor, canvasOf, sampleTexts } from '../samples'
 import { Seg, Tick } from './bits'
-import type { SavedDesign } from './DesignEditor'
+import type { SavedDesign } from '../drafts'
 import { api } from './useAssets'
 
 interface Listing { id: string; status: ListingStatus; waiting: boolean; author: string; priceType: PriceType; price: number; uses: number; gets: number; rating: number | null; ratings: number; note: string | null; earned: number; onTheWay: number }

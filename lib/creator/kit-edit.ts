@@ -3,7 +3,7 @@
 // the canvas only reports the pointer, everything that changes a design is here.
 import { LAYER_MAX, TEXT_ROLES, colorOf, contrast, fontRef, lum, mapColors, type Box, type DesignKit, type KitAssets, type Layer, type Paint, type TextLayer, type TextRole } from './kit.ts'
 import type { ShapeKind } from './kit-svg.ts'
-import { boxFor, boxFrom, isTall, rectOf, roomFor, type KitCanvas, type Rect } from './kit-layout.ts'
+import { boxFor, boxFrom, isTall, rectOf, roomFor, type KitCanvas, type KitLayer, type Rect } from './kit-layout.ts'
 
 type Size = Pick<KitCanvas, 'width' | 'height'>
 const r2 = (n: number) => Math.round(n * 100) / 100
@@ -156,6 +156,41 @@ export function turnMany(k: DesignKit, cv: Size, from: ReadonlyMap<string, Rect>
     return setPlace(l, cv, { ...r, x: mx + x - r.w / 2, y: my + y - r.h / 2, r: r2(to) })
   })
 }
+/** Two fingers: bigger by `f`, turned by `deg` and moved, all around the middle of the things. */
+export function pinchMany(k: DesignKit, cv: Size, from: ReadonlyMap<string, Rect>, f: number, deg: number, dx: number, dy: number): DesignKit {
+  const all = from.size > 1 ? around([...from.values()]) : [...from.values()][0]
+  const [mx, my] = [all.x + all.w / 2, all.y + all.h / 2]
+  return edit(k, [...from.keys()], (l) => {
+    const r = from.get(l.id) as Rect
+    const [x, y] = turned((r.x + r.w / 2 - mx) * f, (r.y + r.h / 2 - my) * f, deg)
+    const to = ((((r.r + deg + 180) % 360) + 360) % 360) - 180
+    return grow(setPlace(l, cv, { x: mx + dx + x - (r.w * f) / 2, y: my + dy + y - (r.h * f) / 2, w: r.w * f, h: r.h * f, r: r2(to) }), f)
+  })
+}
+/** Words that hang under other words stand by themselves once they are moved without them. */
+export const detach = (k: DesignKit, ids: readonly string[], drawn: ReadonlyMap<string, Rect>, cv: Size): DesignKit =>
+  edit(k, ids, (l) => (l.kind === 'text' && l.under && !ids.includes(l.under) ? setPlace({ ...l, under: null }, cv, drawn.get(l.id) ?? placeOf(l, cv)) : l))
+
+/** Words are drawn with this much air around them; one points at the words, not at the air. */
+const AIR = 24
+/** Which layer is under a point of the picture (px of the format): the topmost thing drawn there, and
+ *  a shade or a frame over the whole picture only when there is nothing else. `reach` = how close is
+ *  close enough for a thin line. */
+export function hitAt(k: DesignKit, drawn: readonly KitLayer[], x: number, y: number, t: number, seconds: number, reach: number): string | null {
+  let far: string | null = null
+  for (let i = drawn.length - 1; i >= 0; i--) {
+    const d = drawn[i]
+    const l = layerOf(k, d.src)
+    if (!l || (seconds && (t < d.start || (d.end && t >= d.end)))) continue
+    const air = l.kind === 'text' && Math.min(d.w, d.h) > AIR * 2.6 ? AIR : 0
+    const [px, py] = turned(x - d.x - d.w / 2, y - d.y - d.h / 2, -d.r)
+    const [hw, hh] = [Math.max(reach, d.w / 2 - air), Math.max(reach, d.h / 2 - air)]
+    if (Math.abs(px) > hw || Math.abs(py) > hh) continue
+    if (isBackdrop(l) || l.lock) { far ??= l.id; continue }
+    return l.id
+  }
+  return far
+}
 /** Turning stops at the straight angles. */
 export const snapAngle = (deg: number) => { const n = Math.round(deg / 45) * 45; return Math.abs(deg - n) < 4 ? n : Math.round(deg) }
 
@@ -277,4 +312,24 @@ export function inBrand(t: DesignKit, b: Brand): DesignKit {
       return { ...l, accent, ...(contrast(hex(l.fill.a), c) >= 4 ? {} : { fill: { ...l.fill, a: best(c), b: null } }) }
     }),
   }
+}
+
+// ─── One's own elements ──────────────────────────────────────────────────────────────────────────
+/** Layers kept apart from a design, with the colours and fonts they were made in. */
+export interface Look { colors: string[]; fonts: [string, string]; layers: Layer[] }
+export const lookOf = (k: DesignKit, ids: readonly string[]): Look => ({ colors: k.colors, fonts: k.fonts, layers: k.layers.filter((l) => ids.includes(l.id)).map((l): Layer => (l.kind === 'text' && l.under && !ids.includes(l.under) ? { ...l, under: null } : l)) })
+/** The same layers in another design: what is the same there stays tied to the brand, the rest keeps its look. */
+export function lookLayers(look: Look, k: DesignKit): Layer[] {
+  const same = (c: string) => (c[0] !== '@' || k.colors[Number(c[1])] === look.colors[Number(c[1])] ? c : look.colors[Number(c[1])] ?? '#000000')
+  return mapColors({ ...k, layers: look.layers }, same).layers.map((l): Layer => {
+    const i = l.kind === 'text' ? (['@0', '@1'] as string[]).indexOf(l.font) : -1
+    return l.kind === 'text' && i >= 0 && k.fonts[i] !== look.fonts[i] ? { ...l, font: look.fonts[i] } : l
+  })
+}
+/** Puts the picked layers with their middle on a point of the picture (px). */
+export function centreOn(k: DesignKit, ids: readonly string[], cv: Size, x: number, y: number): DesignKit {
+  const from = new Map(k.layers.filter((l) => ids.includes(l.id) && canMove(l) && !(l.kind === 'text' && l.under)).map((l) => [l.id, placeOf(l, cv)]))
+  if (!from.size) return k
+  const q = around([...from.values()])
+  return moveMany(k, cv, from, x - q.x - q.w / 2, y - q.y - q.h / 2)
 }
