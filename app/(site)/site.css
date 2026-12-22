@@ -1,6 +1,5 @@
-/* AssetraDigital website — pieces that are not in the design file but are required by the
-   brief (two paths, a working lead form, legal pages). Built only from the design's tokens and
-   proportions, scoped under .ad like the design system. */
+/* AssetraDigital website: the pieces the design file does not have. Scoped under .ad like the design
+   system; the colours come from packages/ui/styles/paper.css. */
 
 /* ── Two paths: done for you / do it yourself ───────────────────────────── */
 .ad .paths-sec{position:relative;padding:clamp(56px,7vw,96px) 0 0}
@@ -289,36 +288,6 @@
 }
 @media (max-width:560px){.ad .ai-who{grid-template-columns:minmax(0,1fr)}}
 
-/* ── Quante pages on the website stay green (owner, 2026-10-26) ─────────────
-   /quante and /quante/<modul> wrap their content in .ad-q: Quante's own mint/ice accents, the rest
-   of the website (nav, footer, background) stays AssetraDigital magenta. */
-.ad .ad-q,.ad.ad-q{--acc:#5ff5c4;--acc2:#7cc8ff;--accInk:#03130d;--accText:#5ff5c4}
-[data-theme="light"] .ad .ad-q,[data-theme="light"] .ad.ad-q{--acc:#2fe0a3;--acc2:#4a9eea;--accInk:#03130d;--accText:#04704f}
-
-/* /quante "Kde začít" (QuanteStart.tsx): three goals → the app's onboarding (/start). */
-
-/* What the free credits cover: a line on every goal card (lib/free-credits.ts). */
-
-/* The overview's hero, right half: the first question of Generate, live (HeroPrompt.tsx). */
-/* Hero switch „Začínám / Mám e-shop“ (2026-12-10): one segmented control over the field. */
-
-/* Stores built in Quante (LiveStores.tsx): live ones from the public registry, samples labelled. */
-/* one horizontal strip (owner 2026-12-16): ~2.7 cards on a computer, 1.6 on a tablet, 86 % on a phone; the
-   next card peeks so the strip reads as one to move. Padding keeps the lift on hover clear of the scroll clip. */
-/* HLÍNA, the drawn sample: its still storefront fills the picture */
-
-/* Pricing: what the free credits cover, and the approximate Kč next to USD. */
-
-/* The overview's hero on phones: both buttons in one row and tighter gaps, so sign-up and the
-   free-credits chips stay clear of the cookie panel at the bottom of the first screen. */
-
-/* „Produkty“ in the floating nav (ProductsMenu.tsx, owner 2026-11-04: the products must be easy to
-   find on both hosts). Desktop: a panel under the nav pill; phone: chips at the top of the menu. */
-.ad .pm{display:flex}
-/* module cards: a highlight (not „in development“) and the direct way into the app */
-/* /quante hero: the newest product, one click away */
-
-/* Quante nav: the other language (QuanteHeader, owner 2026-11-07), a round icon button like the toggles. */
 /* El. Sklad (/el-sklad, ElSkladTour): a phone tour of the real app — one screen per step, the steps
    beside it (a scrolling row of chips + the current text on phones). Screens cross-fade (opacity only);
    the active step's bar fills while the tour plays. Nothing moves with motion off. */
@@ -430,8 +399,6 @@
   /* BRANKA: letter by letter into Quante's light green */
   .ad .nw-ch{display:inline-block;transition:color .5s calc(var(--k) * 60ms) var(--ease),text-shadow .5s calc(var(--k) * 60ms) var(--ease),transform .5s calc(var(--k) * 60ms) var(--ease)}
   .ad .nw-unbounded:hover .nw-ch{color:var(--nw-green);text-shadow:0 0 22px color-mix(in srgb,var(--nw-green) 45%,transparent);transform:translateY(-.06em)}
-  /* Qads: the tail runs under a, d, s and comes back */
-
   /* Kapsa */
   .ad .nw-fraunces:hover .nw-coin{animation:ad-nw-coin 1.7s var(--d) cubic-bezier(.45,0,.75,.6) infinite}
   /* El. Sklad: pack (enter) — reverse delays of the unpacking above */
@@ -448,7 +415,6 @@
   .ad .nw-cormorant:hover .nw-lens{animation:ad-nw-lens 2.6s both}
   .ad .nw-cormorant:hover .nw-risk{animation:ad-nw-risk 2.6s both}
   .ad .nw-cormorant:hover .nw-sign{animation:ad-nw-sign 2.6s both}
-  /* Quante */
   /* Qgent: the agents fly in and line up under the name */
   .ad .nw-instrument:hover .nw-agent{animation:ad-nw-agent .9s calc(var(--k) * 70ms) cubic-bezier(.2,.7,.3,1) both}
 }
@@ -464,23 +430,12 @@
 /* DocThink (/docthink): the five real app screens under the steps, one row on desktop. */
 .ad .dt-shots{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media (max-width:900px){.ad .dt-shots{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* Produkty menu on the website: our products outside Quante, under the Quante ones. */
-
-/* Website footer: logo, contact, Quante products, our other products, documents — five narrower columns (2026-12-05). */
-
 /* ── Discounts on the Quante pages (2026-12-05): holiday offer strip, pack ribbons, yearly Agency.
    Real offers only (lib/credit-packs.ts CREDIT_PROMO, lib/config.ts AGENCY_ANNUAL_USD). ── */
-/* the pricing section */
-
 /* ── Quante overview: one walk through the modules (QuanteJourney, owner 2026-12-10) ──────────────
    Desktop: the HLÍNA demo sticks on the left, the six steps scroll on the right; the step crossing
    the middle of the screen picks the demo. Phones: the demo sticks under the nav, the steps scroll
    beneath it. Only the active demo is displayed ([hidden] on the others). */
-/* The walk (QuanteJourney): a rail of six nodes the sample store moves along, one panel under it */
-/* the auto walk shows how long until the next step: a thin bar fills under the picked node */
-/* a module that is not out yet (Qails, owner 2026-12-18): muted node, dashed outline, a „Připravujeme“
-   tag, and the last stretch of the rail dashed, so the five finished modules read as complete */
-
 /* ── Quante pricing: the dense table by module + the calculator (owner 2026-12-10) ─────────────── */
 /* „Kdy se vyplatí Agency“ (owner 2026-12-14): AgencyCalc.tsx. Neutral: the one accent of the screen is Agency's order button. */
 .ad .ac{margin-top:16px;padding:clamp(18px,2.4vw,28px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px clamp(20px,3vw,40px);align-items:start}
@@ -489,29 +444,13 @@
 /* the pack the calculator picked */
 .ad [data-pack][data-picked] [data-pack-tag][data-picked-label]{font-size:0;white-space:nowrap;flex:none;letter-spacing:0;background:var(--fg);border-color:var(--fg)}
 .ad [data-pack][data-picked] [data-pack-tag][data-picked-label]::after{content:"✓ " attr(data-picked-label);font:700 14px/1 var(--mono);color:var(--bg)}
-/* one table of the credit packs + hosting under it (owner 2026-12-18) */
-/* hosting: one slim strip under the packs — price | three facts | link */
-/* short pricing FAQ */
-/* the full price table: folded on phones */
-/* /quante/qgent: the 20 agents as tiles (AgentGrid.tsx). Each tile's colour is the agent's hue turn
-   of the accent, the same one its cursor has on the /qgent stage. */
-
-/* Overview sections sit closer together than the website's (owner 2026-12-10: page too long) */
 /* Phones: the credit packs side by side in one swipeable row instead of three screens of cards */
 @media (max-width:700px){
   .ad #cenik .plans{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:84%;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 2px 10px;scrollbar-width:none;overscroll-behavior-x:contain}
   .ad #cenik .plans > *{scroll-snap-align:start}
 }
-/* The hero's metal headline canvas reaches past the edges: `hidden` left the hero scrollable by
-   script, and moving focus into the hero field slid the whole hero sideways on phones. */
-
 /* Pricing fine print: readable lines (owner 2026-12-11: ~170 mono characters a line) */
 .ad #cenik .fine{max-width:72ch;font:400 13.5px/1.6 var(--sans)}
-
-/* The self-repairing build, full width under the Quante hero (BuildRepair.tsx) */
-/* „Šablona vs. builder vs. Quante“ (CompareStrip.tsx, owner 2026-12-18): one screen, three narrow
-   columns; the Quante column is a neutral plate (green stays on the one action per screen). */
-/* Mobile speed under a sample store (measured, content/assetra/store-speed.ts, §13zp): one quiet row, no colour. */
 
 /* /produkty/<slug> „Ukázka“: the homepage showcase stage, kept to the width it was drawn for */
 .ad .pd-sample{max-width:680px;margin:40px auto 0}
@@ -520,7 +459,3 @@
 .ad .pd-card{display:flex;flex-direction:column;gap:10px}
 .ad .pd-st.dev{color:var(--fg3)}
 
-/* „Co je nového“ on the Quante overview (QuanteNews.tsx): the three newest changelog entries. */
-
-/* Agency apart from the credit pricing (owner 2026-12-16): one quiet line on the pricing → the
-   „Pro agentury“ page (AgencyPage.tsx). Neutral colours; the page's one accent is the order button. */

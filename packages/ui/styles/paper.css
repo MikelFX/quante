@@ -8,7 +8,8 @@
    No glass, no blur, no glow, no dark theme.
 
    Loaded after assetra.css + site.css (which still hold the layout); every selector starts with .ad.hr
-   (the page root carries both classes), keyframes ad-pp-*. Colour literals only in the token block. */
+   (the page root carries both classes), keyframes ad-pp-*. Colour literals only in the token block and in
+   the drawn devices and sample shops (.stagew, .dev, .svx-ph). Tested in __tests__/paper-app.test.mjs. */
 
 /* ── tokens ───────────────────────────────────────────────────────────── */
 .ad.hr {
@@ -30,6 +31,7 @@
   --pp-chip: #fffdf8; --pp-chip-in: inset 0 0 0 1.5px var(--pp-edge);
   --pp-well: #0d0c0b0b; --pp-well-in: inset 0 0 0 1.5px #0d0c0b2b;
   --pp-field: #fffdf8; --pp-field-in: inset 0 0 0 2px var(--pp-edge);
+  --pp-badge: #4a2a1c; --pp-badge-line: #6b3f2b70; --pp-warm: #fbdccd80; --pp-warm-2: #fbe3dc90;
   --pp-ok: #1d6b37; --pp-ok-bg: #d6f0da; --pp-bad: #b32a00; --pp-bad-bg: #ffe3d5;
   color-scheme: light;
 }
@@ -37,7 +39,6 @@
 /* ── the page ─────────────────────────────────────────────────────────── */
 .ad.hr { font: 400 17px/1.55 var(--sans); color: var(--fg); background: transparent; -webkit-font-smoothing: antialiased; }
 .ad.hr::before { transition: none; background: url(/home/paper.png) 0 0/220px, var(--bg); }
-.ad.hr .ad-q::before { content: none; }
 .ad.hr :is(pre, code, kbd, samp) { font-family: var(--code); }
 .ad.hr ::selection { background: var(--go); color: var(--goInk); }
 .ad.hr :is(a, button, input, textarea, select, summary, [tabindex], [role]):focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
@@ -100,7 +101,7 @@
 /* the outlined label over a heading; its number is for the code only */
 .ad.hr .lbl {
   display: inline-flex; align-items: center; gap: 11px; width: auto; margin: 0 0 24px; padding: 10px 18px 11px;
-  border: 1.5px solid #6b3f2b70; border-radius: 99px; font: 600 15px/1 var(--sans); letter-spacing: 0; text-transform: none; color: #4a2a1c;
+  border: 1.5px solid var(--pp-badge-line); border-radius: 99px; font: 600 15px/1 var(--sans); letter-spacing: 0; text-transform: none; color: var(--pp-badge);
 }
 .ad.hr .lbl b { display: none; }
 .ad.hr .lbl::before { content: ""; flex: none; width: 15px; height: 15px; background: currentColor; -webkit-mask: var(--pp-spark) center / contain no-repeat; mask: var(--pp-spark) center / contain no-repeat; }
@@ -147,7 +148,7 @@
 /* ── the opening of a page ────────────────────────────────────────────── */
 .ad.hr :is(.hero, .mod-top) {
   margin: 0; padding: clamp(28px, 4vw, 60px) 0 calc(clamp(64px, 7vw, 104px) + 58px); overflow: visible; overflow-x: clip;
-  background: radial-gradient(52% 44% at 0 46%, #fbdccd80, transparent 72%), radial-gradient(45% 44% at 100% 8%, #fbe3dc90, transparent 72%);
+  background: radial-gradient(52% 44% at 0 46%, var(--pp-warm), transparent 72%), radial-gradient(45% 44% at 100% 8%, var(--pp-warm-2), transparent 72%);
 }
 .ad.hr :is(.hero, .mod-top)::before, .ad.hr :is(.hero, .mod-top)::after { content: none; }
 .ad.hr .hero > .w.hin { min-height: 0; padding-top: 0; padding-bottom: 0; align-items: center; }

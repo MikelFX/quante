@@ -1,8 +1,7 @@
 // Mobile speed as Lighthouse measures it (mobile profile: a mid-range phone on slow 4G, simulated
-// throttling) — one shape for the overview's sample stores (measured by scripts/store-speed.mjs,
-// stored in content/assetra/store-speed.ts) and for Qgent's mobile report of any store (Google's
-// PageSpeed Insights API runs the same Lighthouse). Pure: no imports, tests load this file directly.
-// Thresholds are Google's published ones (web.dev/articles/vitals, Lighthouse scoring docs).
+// throttling): the Audit's phone report of any store, through Google's PageSpeed Insights API.
+// Pure: no imports, tests load this file directly. Thresholds are Google's published ones
+// (web.dev/articles/vitals, Lighthouse scoring docs).
 
 export type Rating = 'good' | 'needs' | 'poor'
 

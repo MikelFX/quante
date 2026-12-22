@@ -1,6 +1,6 @@
 'use client'
 import Image from 'next/image'
-import { useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent } from 'react'
+import { useState, type CSSProperties, type FocusEvent, type KeyboardEvent } from 'react'
 
 // A small shop to edit right on /edit: the same moves as the real editor (click a thing, change its
 // words, size, color, corners or picture; undo; another size on a phone; publish). Nothing leaves the
@@ -22,15 +22,15 @@ const on = (hex: string) => {
 }
 
 export function Playground() {
-  const [past, setPast] = useState<readonly Look[]>([START])
+  /** Every look so far, newest last. `sliding` = the newest one belongs to a slider drag still going on. */
+  const [{ past, sliding }, setHistory] = useState<{ past: readonly Look[]; sliding: boolean }>({ past: [START], sliding: false })
   const [part, setPart] = useState<Part>('title')
   const [view, setView] = useState<View>('computer')
   const [live, setLive] = useState<Look>(START)
-  const slide = useRef(false)
   const now = past[past.length - 1]
-  const change = (next: Partial<Look>) => { slide.current = false; setPast([...past, { ...now, ...next }]) }
+  const change = (next: Partial<Look>) => setHistory({ past: [...past, { ...now, ...next }], sliding: false })
   /** A slider moves in many small steps; one drag is one step back. */
-  const drag = (next: Partial<Look>) => { setPast([...(slide.current ? past.slice(0, -1) : past), { ...now, ...next }]); slide.current = true }
+  const drag = (next: Partial<Look>) => setHistory({ past: [...(sliding ? past.slice(0, -1) : past), { ...now, ...next }], sliding: true })
   const words = (k: 'title' | 'sub' | 'cta') => ({
     contentEditable: true, suppressContentEditableWarning: true, spellCheck: false, role: 'textbox', 'aria-label': NAME[k],
     onFocus: () => setPart(k),
@@ -54,7 +54,7 @@ export function Playground() {
           {(['computer', 'phone'] as const).map((v) => <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>{v === 'computer' ? 'Computer' : 'Phone'}</button>)}
         </div>
         <span className={saved ? 'state live' : 'state'} aria-live="polite">{saved ? 'Live, shoppers see this' : 'Draft, only you see this'}</span>
-        <button type="button" className="undo" disabled={n < 2} onClick={() => { slide.current = false; setPast(past.slice(0, -1)) }}>
+        <button type="button" className="undo" disabled={n < 2} onClick={() => setHistory({ past: past.slice(0, -1), sliding: false })}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 3 10l5 5M3.5 10H14a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>Undo
         </button>
         <button type="button" className="cm-pill go sm" disabled={saved} onClick={() => setLive(now)}><span>{saved ? 'Published' : 'Publish'}</span></button>

@@ -24,7 +24,7 @@ export function OffscreenPause() {
     // Sections, plus the cards and stages inside them that loop on their own: on a phone a section
     // is several screens tall.
     const els = document.querySelectorAll<HTMLElement>(
-      '.ad main > :not(.ad-q), .ad main > .ad-q > *, .ad > footer, .ad main :is(.card, .prod, .vis, .stage, .pr-stage, .br-stage)',
+      '.ad main > *, .ad > footer, .ad main :is(.card, .prod, .vis, .stage, .pr-stage, .br-stage)',
     )
     els.forEach((el) => io.observe(el))
     return () => {
