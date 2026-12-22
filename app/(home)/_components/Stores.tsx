@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import { LINKS, SAMPLES } from '@/content/home'
 import { Pill } from './bits'
+import { Phone } from './Phone'
 import { BagLead, RibbonSheet } from './Ribbon'
 import { Section } from './Section'
 import { SellerTabs } from './SellerTabs'
@@ -55,10 +56,10 @@ export function Storefront() {
   )
 }
 
-const PHONES = [
-  { id: 'mamut', h: 1054, line: 'Loud, warm, friendly' },
-  { id: 'axiom', h: 1153, line: 'Dark, sharp, exact' },
-  { id: 'koen', h: 1064, line: 'Almost nothing at all' },
+const BRANDS = [
+  { id: 'mamut', line: 'Loud, warm, friendly' },
+  { id: 'axiom', line: 'Dark, sharp, exact' },
+  { id: 'koen', line: 'Almost nothing at all' },
 ] as const
 
 /** Green sheet: three samples that share nothing but the tool that made them. */
@@ -71,12 +72,12 @@ export function AnyBrand() {
         <p>The checkout underneath is the same solid engine. Everything a shopper sees is designed for the brand.</p>
       </div>
       <ul className="cm-phones">
-        {PHONES.map((p) => {
+        {BRANDS.map((p) => {
           const s = SAMPLES.find((x) => x.id === p.id)!
           return (
             <li key={p.id}>
               <a href={s.url} target="_blank" rel="noopener">
-                <Image src={`/home/phone-${p.id}.webp`} alt={`Sample store ${s.name} on a phone`} width={620} height={p.h} sizes="(max-width: 680px) 60vw, 320px" />
+                <Phone id={p.id} alt={`Sample store ${s.name} running on a phone`} sizes="(max-width: 680px) 60vw, 320px" />
                 <b>{s.name}</b>
                 <span>{p.line}</span>
               </a>
