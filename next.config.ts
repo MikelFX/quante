@@ -71,7 +71,10 @@ const nextConfig: NextConfig = {
     // Qads Editor (lib/qads/edit): ffmpeg (with libass) + the bundled Inter fonts it draws text with.
     '/api/qads/generations/[id]/edit': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/fonts/*', C2PA_NATIVE],
     // The sweep stores results the webhook missed (lib/qads/assets.ts → marked + signed).
-    '/api/qads/cron/sweep-stuck': [C2PA_NATIVE],
+    '/api/qads/cron/sweep-stuck': ['./node_modules/ffmpeg-static/ffmpeg', C2PA_NATIVE],
+    // Content Creator (lib/creator/run.ts, media.ts): ffmpeg for frames, crop, cover; C2PA marking.
+    '/api/creator/jobs': ['./node_modules/ffmpeg-static/ffmpeg', C2PA_NATIVE],
+    '/api/creator/upload/confirm': ['./node_modules/ffmpeg-static/ffmpeg'],
   },
   // The Qads routes trace the whole project (process.cwd() paths in the voice / edit code), so the
   // site's big marketing videos (public/*.mp4, served by the CDN, never read by a route) rode along:
@@ -81,6 +84,7 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: {
     '/api/qads': ['./public/*.mp4', './public/quante/**/*.mp4'],
     '/api/webhooks/higgsfield': ['./public/*.mp4', './public/quante/**/*.mp4'],
+    '/api/creator': ['./public/*.mp4', './public/quante/**/*.mp4'],
   },
   async headers() {
     return [

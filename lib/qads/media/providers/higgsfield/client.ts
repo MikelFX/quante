@@ -148,6 +148,10 @@ export interface SeedanceReferenceToVideoRequest {
   aspect_ratio: '16:9' | '4:3' | '1:1' | '3:4' | '9:16' | '21:9' // explicit value required for reference-to-video — no 'auto'/-1 per docs
   output_format?: 'mp4' | 'mov'
   image_urls?: string[] // 1-30 public URLs — at least one image/video/audio reference required
+  // Content Creator: up to 10 reference videos, and a 480p draft for later finalisation
+  // (dash.higgsfield.ai/models/bytedance/seedance-2.5/reference-to-video/llms.txt, checked 2026-12-22).
+  video_urls?: string[]
+  draft?: boolean
 }
 
 export async function submitSeedanceReferenceToVideo(

@@ -167,17 +167,40 @@ export function buildVideoEditRequest(input: MediaGenerationInput) {
   }
 }
 
+// Content Creator (lib/creator): the user's own clip(s) and photos as references, a 480p draft (the
+// cheap look the user iterates on) that "Make the 1080p final" finalises with the same motion. Sound
+// on: Seedance generates ambient sound at the same price, and the prompt asks for no speech.
 export function buildFinalizeDraftRequest(input: MediaGenerationInput) {
   if (!input.draftRequestId) throw new Error('No draft to finalize')
   return { draft_id: input.draftRequestId, resolution: '1080p' as const }
 }
+
+export function buildCreatorVideoRequest(input: MediaGenerationInput) {
+  const videos = (input.referenceVideoUrls ?? []).slice(0, 10)
+  const images = (input.referenceImageUrls ?? []).slice(0, 30)
+  if (!videos.length && !images.length) throw new Error('No reference for the creator render')
+  return {
+    prompt: input.prompt,
+    ...(videos.length ? { video_urls: videos } : {}),
+    ...(images.length ? { image_urls: images } : {}),
+    draft: input.draft !== false,
+    resolution: input.draft === false ? ('1080p' as const) : ('480p' as const),
+    generate_audio: true,
+    duration: Number.isFinite(input.durationSeconds) ? Math.min(30, Math.max(4, Math.round(input.durationSeconds as number))) : 8,
+    aspect_ratio: input.creatorAspect ?? ('9:16' as const),
+    output_format: 'mp4' as const,
+  }
+}
+
 
 export async function submitViaMapper(
   creds: HiggsfieldCredentials,
   input: MediaGenerationInput,
   presetId: string | undefined,
 ): Promise<MediaGenerationHandle> {
-  const response = input.mode === 'videoEdit'
+  const response = input.mode === 'creator'
+    ? await submitSeedanceReferenceToVideo(creds, buildCreatorVideoRequest(input), input.webhookUrl)
+    : input.mode === 'videoEdit'
     ? await submitSeedanceVideoEdit(creds, buildVideoEditRequest(input), input.webhookUrl)
     : input.mode === 'finalizeDraft'
     ? await submitSeedanceFinalizeDraft(creds, buildFinalizeDraftRequest(input), input.webhookUrl)

@@ -96,6 +96,34 @@ test('pictures exist and stay light', () => {
   }
 })
 
+test('the phones run a store: rendered body, live screen, still for whoever wants it still', async () => {
+  const { PHONES, FLAT } = await import('../app/(home)/_components/phones.ts')
+  const phone = read(dir + 'Phone.tsx')
+  const css = read('app/(home)/home.css').replace(/\/\*[\s\S]*?\*\//g, '')
+  const webp = (f) => { const b = readFileSync(new URL(`public/home/run/${f}.webp`, ROOT)); return b.toString('latin1', 12, 16) === 'VP8X' ? [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)] : [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff] }
+  for (const [id, p] of [...Object.entries(PHONES), ['flat', { crop: FLAT }]]) {
+    for (const f of id === 'flat' ? ['flat-body'] : [`${id}-body`, `${id}-page`, `${id}-bar`]) {
+      const at = new URL(`public/home/run/${f}.webp`, ROOT)
+      assert.ok(existsSync(at), f)
+      assert.ok(statSync(at).size < 130_000, `${f} is heavy`)
+    }
+    // the screen is set into the render by these numbers: a new crop without a new render shifts it off the glass
+    const [w, h] = webp(`${id}-body`)
+    assert.ok(Math.abs(w / h - p.crop[2] / p.crop[3]) < 0.004, `${id}: crop and render differ`)
+    if (id === 'flat') continue
+    const [pw, ph] = webp(`${id}-page`)
+    assert.ok(Math.abs((ph / pw) * 390 - p.page) < 2, `${id}: page height`)
+    for (const s of p.stops) assert.ok(s + 736 <= p.page + 1, `${id}: stop ${s} runs past the page`)
+    const seen = p.tap[1] - p.stops[2] // the tapped button is on the screen, under the header
+    assert.ok(seen > 40 && seen < 660, `${id}: tap at ${seen}`)
+  }
+  for (const part of ['status', 'island', 'home', 'cm-ph-glass', 'data-clock']) assert.ok(phone.includes(part), part)
+  assert.doesNotMatch(phone, /stores\.|https?:/, 'no address on the screen')
+  assert.match(css, /\.cm-ph :is\(\.page, \.tap, \.after, \.bar b\) \{ animation: cm-tour [^}]*paused/)
+  assert.match(css, /\.cm-ph\[data-live\][^{]*\{ animation-play-state: running/)
+  assert.ok(css.indexOf('cm-tour 1') > css.indexOf('prefers-reduced-motion: no-preference'))
+})
+
 test('links into pages that speak four languages ask for English', () => {
   for (const k of ['start', 'studio', 'ads', 'audit', 'sandbox', 'agency', 'custom', 'contact']) assert.match(H.LINKS[k], /[?&]lang=en/, k)
   for (const f of ['Nav.tsx', 'Footer.tsx']) for (const m of read(dir + f).matchAll(/'(\/(?:start|agents|custom|web-eshop|produkty|obchodni-podminky|ochrana-osobnich-udaju)[^']*)'/g)) assert.match(m[1], /[?&]lang=en/, m[1])
