@@ -194,7 +194,7 @@ export function CodeThemePanel({ projectId, onPreview, onSaved, publishHint }: P
         {status && <p className="q-note" data-c={saveState.kind === 'error' ? 'err' : saveState.kind === 'saved' ? 'ok' : 'warn'} role="status">{status}</p>}
 
         <section className="st-card">
-          <h3 className="q-h3">Colours</h3>
+          <h3 className="q-h3">Colors</h3>
           <ul className="st-inks">
             {THEME_COLOR_KEYS.map((key) => {
               const value = theme.colors[key]

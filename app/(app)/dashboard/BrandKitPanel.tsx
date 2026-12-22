@@ -1,7 +1,7 @@
 'use client'
 
 // Brand kit of one store (Dashboard phase 2, lib/brand-kit): logo, photos and texts kept once and
-// reused by Qads (photos + texts), Qgent (texts) and the visual editor (photos). Colours are only
+// reused by Qads (photos + texts), Qgent (texts) and the visual editor (photos). Colors are only
 // shown — they are the store's config.design and change in the Studio's Theme panel. Images are
 // uploaded with the existing /api/upload (the store's own store-assets folder); saving is one PUT
 // of the whole kit. Free: nothing here spends credits.
@@ -122,15 +122,15 @@ export function BrandKitPanel({ projectId, name, kit, theme, suggestions, onSave
         </div>
 
         <div className="gd-kit-block">
-          <h3>Colours</h3>
+          <h3>Colors</h3>
           {swatches.length > 0 ? (
             <ul className="gd-kit-sw">
               {swatches.map(([label, c]) => (
                 <li key={label}><span className="gd-kit-chip" style={{ background: c }} aria-hidden="true" /><span>{label}</span><span className="gd-dim">{c}</span></li>
               ))}
             </ul>
-          ) : <p className="gd-quiet">The colours appear once the store is generated.</p>}
-          <Link href={`/project/${projectId}?tab=theme`} className="gd-link">Change colours in the Studio</Link>
+          ) : <p className="gd-quiet">The colors appear once the store is generated.</p>}
+          <Link href={`/project/${projectId}?tab=theme`} className="gd-link">Change colors in the Studio</Link>
         </div>
       </div>
 

@@ -69,7 +69,7 @@ const STAGES = [
   { label: 'Reading your brief', duration: 3000 },
   { label: 'Designing the layout', duration: 5000 },
   { label: 'Writing the pages', duration: 8000 },
-  { label: 'Colours and type', duration: 6000 },
+  { label: 'Colors and type', duration: 6000 },
   { label: 'Connecting the cart and checkout', duration: 5000 },
   { label: 'Getting the first draft ready', duration: 4000 },
 ]

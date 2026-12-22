@@ -3289,7 +3289,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           <button onClick={handleProductSave} disabled={saving || !productDraft.name.trim()} className="q-btn">
             {saving ? 'Saving…' : 'Save the product'}
           </button>
-          {!currentManifest && <p className="st-dim" style={{ textAlign: 'center' }}>Shoppers see it after your next Publish.</p>}
+          {!currentManifest && <p className="st-dim" style={{ textAlign: 'center' }}>Shoppers see it once you publish.</p>}
         </div>
       )
     }
@@ -3325,7 +3325,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             onAdded={(product) => { setCodeProducts(prev => [...(prev ?? []), product]); setProductsSavedNote(true) }}
           />
         )}
-        {productsSavedNote && !currentManifest && <p className="q-note" data-c="ok" style={{ margin: '0 18px 12px' }}>Saved. Shoppers see it after your next Publish.</p>}
+        {productsSavedNote && !currentManifest && <p className="q-note" data-c="ok" style={{ margin: '0 18px 12px' }}>Saved. Shoppers see it once you publish.</p>}
 
         {list.length === 0 ? (
           <div className="q-empty"><Bag size={86} /><h3 className="q-h2">No products yet.</h3><p className="q-sub">Add the first one and it shows in your store.</p></div>
@@ -3604,7 +3604,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             <h2 className="q-h2">{hasGeneratedOnce ? 'Your store is ready.' : 'What do you sell?'}</h2>
             <p>
               {hasGeneratedOnce
-                ? 'Tell us what to change: words, colours, products, a new page, anything.'
+                ? 'Tell us what to change: words, colors, products, a new page, anything.'
                 : 'Tell us about the brand, the products, the mood and the currency. We write the whole store.'}
             </p>
           </div>
@@ -3624,7 +3624,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
         {/* Design by picture or by one word, for code-gen stores (their design changes happen here) */}
         {hasGeneratedOnce && !currentManifest && !isGenerating && visionResult && (
           <div className="st-look">
-            <h3 className="q-h3">Colours from your picture</h3>
+            <h3 className="q-h3">Colors from your picture</h3>
             <div className="st-colors">
               {Object.entries(visionResult.palette).map(([k, v]) => <i key={k} title={k} style={{ background: v as string }} />)}
             </div>
@@ -3651,10 +3651,10 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                     e.target.value = ''
                   }}
                 />
-                <button onClick={() => visionInputRef.current?.click()} disabled={isVisionAnalyzing} title="We read the colours and the mood of a picture. 1 credit." className="q-btn q-btn-gl">
-                  <ImageIcon /> {isVisionAnalyzing ? 'Looking at it…' : 'Colours from a picture'}
+                <button onClick={() => visionInputRef.current?.click()} disabled={isVisionAnalyzing} title="We read the colors and the mood of a picture. 1 credit." className="q-btn q-btn-gl">
+                  <ImageIcon /> {isVisionAnalyzing ? 'Looking at it…' : 'Colors from a picture'}
                 </button>
-                {[['Accent colour', 'Change the accent color to '], ['Fonts', 'Change the fonts to ']].map(([label, prompt]) => (
+                {[['Accent color', 'Change the accent color to '], ['Fonts', 'Change the fonts to ']].map(([label, prompt]) => (
                   <button key={label} onClick={() => { setInput(prompt); setTimeout(() => textareaRef.current?.focus(), 10) }} className="q-btn q-btn-gl">{label}</button>
                 ))}
               </>
@@ -3908,7 +3908,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       onPreview={postThemePreview}
       onSaved={() => { fetchVersions(); fetchPublishState() }}
       publishHint={draftMode
-        ? 'You see every change right away. Shoppers see it after you Publish.'
+        ? 'You see every change right away. Shoppers see it once you publish.'
         : 'You see every change right away. Shoppers see it once your store goes live.'}
     />
   ) : null
@@ -4679,7 +4679,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                   </div>
                   <div className="st-chips">
                     <span className="q-tag" data-c={paid ? 'green' : 'yellow'}>{paid ? 'Paid' : testPaid ? 'Test, not real money' : o.paymentStatus}</span>
-                    <span className="q-tag">{o.paymentMethod}</span>
+                    <span className="q-tag">{PAID_BY[o.paymentMethod] ?? o.paymentMethod}</span>
                     {isZasilkovna && (
                       <span className="q-tag" data-c="pink">
                         {o.zasilkovnaBranchCountry && o.zasilkovnaBranchCountry !== 'cz' ? `Packeta ${o.zasilkovnaBranchCountry.toUpperCase()}` : 'Packeta'}
@@ -4820,7 +4820,9 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
     </div>
   )
 
-  const ADMIN_SETTINGS_TABS: { id: typeof settingsTab; label: string }[] = [
+  /** How an order was paid, in words (ids: lib/store-template/agent-shop.ts). */
+const PAID_BY: Record<string, string> = { stripe: 'Card', comgate: 'Comgate', gopay: 'GoPay', paypal: 'PayPal', prevod: 'Bank transfer', dobirka: 'Cash on delivery' }
+const ADMIN_SETTINGS_TABS: { id: typeof settingsTab; label: string }[] = [
     { id: 'business', label: 'Your business' },
     { id: 'payments', label: 'Payments' },
     { id: 'shipping', label: 'Shipping' },
@@ -4853,7 +4855,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       <header><div><h1 className="q-h1">Settings</h1></div></header>
       <nav className="st-chips" aria-label="Settings">
         {ADMIN_SETTINGS_TABS.map(({ id, label }) => (
-          <button key={id} onClick={() => setSettingsTab(id)} aria-current={settingsTab === id ? 'page' : undefined} className="st-pick" data-on={settingsTab === id || undefined}>{label}</button>
+          <button key={id} onClick={(e) => { setSettingsTab(id); e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest' }) }} aria-current={settingsTab === id ? 'page' : undefined} className="st-pick" data-on={settingsTab === id || undefined}>{label}</button>
         ))}
       </nav>
 
@@ -5166,7 +5168,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           </button>
         ))}
       </nav>
-      <div className="st-col">
+      <div className="st-col" data-pad={(!visualEdit && !['chat', 'preview', 'logs'].includes(activeTab)) || undefined}>
         {visualEdit ? editor : activeTab === 'preview' ? PreviewPane : activeTab === 'logs' ? LogsPane : panel(activeTab)}
       </div>
       {palette}

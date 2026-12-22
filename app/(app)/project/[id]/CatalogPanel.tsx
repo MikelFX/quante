@@ -354,7 +354,7 @@ export function CatalogPanel({ projectId, currency, onClose, onAdded }: {
                 <p className="st-dim">{detail.supplier.name} sends it to your customer in a plain box{detail.supplier.shipsTo.length ? ` (${detail.supplier.shipsTo.join(', ')})` : ''}.</p>
               </div>
               <footer className="ct-buy">
-                {inStore.has(detail.id) ? <p><b>It is in your store.</b> Shoppers see it after your next Publish.</p> : (
+                {inStore.has(detail.id) ? <p><b>It is in your store.</b> Shoppers see it once you publish.</p> : (
                   <>
                     <div>
                       <label className="q-field">Your price ({unit})<input className="q-in" value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal" /></label>

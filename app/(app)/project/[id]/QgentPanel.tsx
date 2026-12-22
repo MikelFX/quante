@@ -167,7 +167,7 @@ export function QgentPanel({ projectId, draftMode, onApplied, onBalanceRefresh }
           kind: 'ok',
           text: op === 'revert'
             ? `Taken back. Saved as version ${d.versionNo}.`
-            : `Done, version ${d.versionNo}${d.charged ? ` (${credits(d.charged)})` : ''}.${draftMode ? ' Shoppers see it after you Publish.' : ''}`,
+            : `Done, version ${d.versionNo}${d.charged ? ` (${credits(d.charged)})` : ''}.${draftMode ? ' Shoppers see it once you publish.' : ''}`,
         })
       }
       if (op !== 'reject') onBalanceRefresh()
