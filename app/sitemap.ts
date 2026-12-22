@@ -6,7 +6,7 @@ import { SITE_LANGS, langUrl } from '@/lib/site-lang'
 
 // Sitemap per host (lib/domains.ts): assetradigital.agency lists the whole public web (the English home,
 // pricing, tools and For agencies; the rest cs/en/de/ru via ?lang=), quantecode.com only what stayed
-// there: the public tool pages of the app (Qads, Qscan, Qgent, Qbox), changelog, legal. Its former
+// there: the public tool pages of the app (Ads, Content Creator, Import, Audit, Sandbox), changelog, legal. Its former
 // product pages answer 301 (OLD_ADDRESSES) and are never listed.
 // Previews and localhost list both, on their own origin. The AssetraDigital document pages stay out
 // until they have real text (they are noindex placeholders).
@@ -39,6 +39,7 @@ const SITE: Entry[] = [
 const APP: Entry[] = [
   { path: '/qgent',     priority: 0.7, changeFrequency: 'monthly' },
   { path: '/qads',      priority: 0.7, changeFrequency: 'monthly' },
+  { path: '/creator',   priority: 0.7, changeFrequency: 'monthly' },
   { path: '/qscan',     priority: 0.7, changeFrequency: 'monthly' },
   { path: '/qbox',      priority: 0.7, changeFrequency: 'monthly' },
   { path: '/agent-shops', priority: 0.6, changeFrequency: 'monthly' },

@@ -10,7 +10,7 @@ export function CreatorNav({ t, here, lang }: { t: CreatorCopy; here?: CreatorPl
   const links: [CreatorPlace | 'editor', string, string][] = [['editor', '/creator', t.navEditor], ['kits', '/creator/designs', t.navDesigns], ['library', '/creator/library', t.navLibrary], ['make', '/creator?make=1', t.navMake]]
   return (
     <>
-      <Nav lang={lang} />
+      <Nav here="creator" lang={lang} />
       <LangMemo lang={lang} />
       <nav className="cr-tabs" aria-label={t.title}>
         {links.map(([id, href, words]) => <Link key={id} href={href} aria-current={here === id ? 'page' : undefined}>{words}</Link>)}
