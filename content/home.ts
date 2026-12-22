@@ -53,11 +53,11 @@ export const TOOLS: ReadonlyArray<{ id: ToolId; page: `/${ToolId}`; name: string
 
 /** Our own sample stores, made with Studio to show the range. Never customers' stores. */
 export const SAMPLES = [
-  { id: 'mamut', tab: 'Toys', name: 'Mamut', sells: 'Wooden toys', look: 'Warm, loud and a little silly. Big friendly serif, crayon colors.', url: 'https://mamut.stores.quantecode.com', ink: ['#fcf6ed', '#d3832a', '#7b8f5e', '#c45a37'] },
-  { id: 'axiom', tab: 'Tech', name: 'Axiom', sells: 'Mechanical keyboards', look: 'Dark, sharp, exact. Monospace type and one electric blue.', url: 'https://axiom.stores.quantecode.com', ink: ['#0a0a0c', '#16161b', '#3d7bff', '#f2f2f2'] },
-  { id: 'seve', tab: 'Perfume', name: 'Maison Sève', sells: 'Fine fragrance', look: 'Quiet and slow. Thin serif, stone and linen tones, a lot of air.', url: 'https://maison-s-ve.stores.quantecode.com', ink: ['#f3f0ea', '#d9d2c5', '#8b8375', '#2b2a26'] },
-  { id: 'koen', tab: 'Kitchen', name: 'Kōen', sells: 'A single chef’s knife', look: 'Almost nothing on the page. White space does the talking.', url: 'https://k-en.stores.quantecode.com', ink: ['#fafaf8', '#e6e6e2', '#8a8a86', '#1a1a1a'] },
-  { id: 'ardmore', tab: 'Whisky', name: 'Ardmore & Black', sells: 'Single malt', look: 'Near-black and gold, set like an old label. Asks your age at the door.', url: 'https://ardmore-black.stores.quantecode.com', ink: ['#0c0b09', '#2a2118', '#b88a3c', '#f1ece2'] },
+  { id: 'mamut', tab: 'Toys', name: 'Mamut', sells: 'Wooden toys', look: 'Warm, loud and a little silly. Big friendly serif, crayon colors.', url: 'https://mamut.stores.quantecode.com', ink: ['#fcf6ed', '#d3832a', '#7b8f5e', '#c45a37'], bar: '#fcf6ed' },
+  { id: 'axiom', tab: 'Tech', name: 'Axiom', sells: 'Mechanical keyboards', look: 'Dark, sharp, exact. Monospace type and one electric blue.', url: 'https://axiom.stores.quantecode.com', ink: ['#0a0a0c', '#16161b', '#3d7bff', '#f2f2f2'], bar: '#0a0a0c', dark: true },
+  { id: 'seve', tab: 'Perfume', name: 'Maison Sève', sells: 'Fine fragrance', look: 'Quiet and slow. Thin serif, stone and linen tones, a lot of air.', url: 'https://maison-s-ve.stores.quantecode.com', ink: ['#f3f0ea', '#d9d2c5', '#8b8375', '#2b2a26'], bar: '#fbf9f5' },
+  { id: 'koen', tab: 'Kitchen', name: 'Kōen', sells: 'A single chef’s knife', look: 'Almost nothing on the page. White space does the talking.', url: 'https://k-en.stores.quantecode.com', ink: ['#fafaf8', '#e6e6e2', '#8a8a86', '#1a1a1a'], bar: '#fafbf8' },
+  { id: 'ardmore', tab: 'Whisky', name: 'Ardmore & Black', sells: 'Single malt', look: 'Near-black and gold, set like an old label. Asks your age at the door.', url: 'https://ardmore-black.stores.quantecode.com', ink: ['#0c0b09', '#2a2118', '#b88a3c', '#f1ece2'], bar: '#0b0907', dark: true },
 ] as const
 
 /** The example report: which of the 20 agents found something. The verdict is counted from it. */
