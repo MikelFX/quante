@@ -65,7 +65,7 @@
 .ad.hr .sec:nth-of-type(6n+6) { --sheet: var(--sh-blue); }
 
 /* ── what this look leaves out ────────────────────────────────────────── */
-.ad.hr .grain, .ad.hr .cur, .ad.hr .glow, .ad.hr .bin, .ad.hr .card::after { display: none !important; }
+.ad.hr .cur, .ad.hr .bin, .ad.hr .card::after { display: none !important; }
 .ad.hr .h1, .ad.hr .h2, .ad.hr .big, .ad.hr .tr span, .ad.hr .live, .ad.hr .br-h { text-shadow: none !important; filter: none !important; }
 .ad.hr .fc, .ad.hr .ai-fl { animation: none !important; }
 .ad.hr .beam::before { content: none; }

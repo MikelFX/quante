@@ -108,9 +108,12 @@ test('the calculator hands off to the existing lead form, never its own channel'
   assert.equal((src.match(/variant="pri"/g) ?? []).length, 1)
 })
 
-test('the calculator styles stay in the Hrana scope and use tokens only', () => {
-  const css = readFileSync('packages/ui/styles/hrana.css', 'utf8')
-  const block = css.slice(css.indexOf('/* „Nápady“ on the homepage'))
-  for (const sel of block.match(/^[^@\s/}][^{]*\{/gm) ?? []) assert.match(sel, /^\.ad\.hr /, sel)
-  assert.doesNotMatch(block, /#[0-9a-f]{3,8}\b/i)
+test('the calculator styles stay on the website and use tokens only', () => {
+  const css = readFileSync('packages/ui/styles/paper.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  const rules = css.match(/[^{}]*\.ix-[^{}]*\{[^{}]*\}/g) ?? []
+  assert.ok(rules.length > 10)
+  for (const r of rules) {
+    for (const sel of r.slice(0, r.indexOf('{')).split(',')) if (sel.includes('.ix-')) assert.match(sel.trim(), /\.ad\.hr /, sel)
+    assert.doesNotMatch(r, /#[0-9a-f]{3,8}\b/i, r)
+  }
 })

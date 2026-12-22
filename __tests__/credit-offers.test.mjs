@@ -81,11 +81,11 @@ test('yearly Agency is ten months, savings are rounded down', () => {
   assert.match(route, /unit_amount: AGENCY_ANNUAL_USD \* 100/)
 })
 
-test('no invented "was" prices: struck-through numbers are only the real standard ones', () => {
-  const ui = read('app/(site)/_components/quante/QuantePricing.tsx')
-  const struck = [...ui.matchAll(/<s>\{([^}]+)\}<\/s>/g)].map((m) => m[1]).sort()
-  // Only the real standard values may be struck (2026-12-18: the credits cell became one sum, so
-  // only the per-credit price is still struck).
-  assert.ok(struck.length > 0 && struck.every((v) => ['pack.perCredit', 'pack.standard'].includes(v)), struck.join())
+test('no invented "was" prices: nothing is struck through, the offer only adds credits', () => {
+  for (const f of ['app/(home)/_components/Packs.tsx', 'app/(home)/_components/PriceList.tsx', 'app/(home)/pricing/page.tsx']) {
+    assert.doesNotMatch(read(f), /<s>|<del>|line-through/, f)
+  }
+  // outside the offer's dates the static page says nothing about it
+  assert.match(read('app/(home)/_components/Packs.tsx'), /useState\(false\)[\s\S]*isCreditPromoActive\(\)/)
   for (const p of toolPricing.packs) assert.ok(p.promoTotal > p.standard && p.promoPerCreditCents <= p.perCreditCents)
 })

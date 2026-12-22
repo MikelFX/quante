@@ -44,7 +44,7 @@ const ROW = {
   qgent_review: /^Code review of a store in the Studio: /,
   qgent_apply: /^Making a confirmed change: /,
   qgent_swarm: /^Store review by 20 agents: /,
-  qads_plan: /^Ad plan \(Qads Plan\): /,
+  qads_plan: /^Ad plan: /,
   agent_shop_listing: /^Listing a store in the registry for AI agents: /,
 }
 // Not a price for an action: the free grant, free by design, or not charged anywhere.

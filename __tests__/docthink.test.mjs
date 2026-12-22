@@ -30,10 +30,10 @@ test('every screen exists and the showcase uses known screens', () => {
   assert.equal(docThink.appUrl, 'https://docthink.app')
 })
 
-test('a website page, not a Quante module', () => {
+test('a website page, not one of the tools', () => {
   assert.match(read('lib/domains.ts'), /'\/docthink'/)
   assert.match(read('app/sitemap.ts'), /'\/docthink'/)
-  assert.doesNotMatch(read('content/assetra/modules.ts'), /docthink/i)
+  assert.doesNotMatch(read('content/tools.ts'), /docthink/i)
 })
 
 test('no price, credit count or company number in the copy', () => {

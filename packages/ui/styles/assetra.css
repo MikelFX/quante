@@ -13,8 +13,6 @@
 .ad a{color:inherit;text-decoration:none}
 .ad ::selection{background:var(--acc);color:var(--accInk)}
 .ad :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-.ad .grain{position:fixed;inset:-50%;z-index:60;pointer-events:none;opacity:.06;background-image:repeating-radial-gradient(circle at 17% 32%,rgba(255,255,255,.9) 0 .6px,transparent .6px 2.4px),repeating-radial-gradient(circle at 73% 68%,rgba(0,0,0,.9) 0 .6px,transparent .6px 2.1px);animation:ad-grain .9s steps(3) infinite}
-@keyframes ad-grain{0%{transform:translate(0,0)}33%{transform:translate(-3%,2%)}66%{transform:translate(2%,-3%)}100%{transform:translate(0,0)}}
 .ad .w{max-width:1380px;margin:0 auto;padding:0 clamp(18px,4vw,56px)}
 .ad .todo{font-family:var(--mono);font-size:.78em;font-weight:500;color:var(--accText);border:1px dashed currentColor;border-radius:6px;padding:.08em .45em;white-space:nowrap}
 .ad .mono{font-family:var(--mono)}
@@ -68,8 +66,6 @@
 .ad .menu .btn{margin-top:24px;animation:ad-rise .7s .25s var(--ease) both}
 
 .ad .hero{position:relative;margin-top:-72px;padding-top:72px;overflow:hidden}
-.ad .glow{position:absolute;pointer-events:none;border-radius:50%;filter:blur(80px);opacity:.5}
-.ad .glow.g1{width:520px;height:520px;right:4%;top:60px;background:radial-gradient(circle,color-mix(in srgb,var(--acc) 60%,transparent),transparent 70%);animation:ad-fl 9s ease-in-out infinite}
 .ad .hin{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:24px;align-items:center;min-height:780px;padding-top:56px;padding-bottom:40px}
 .ad .pill{display:inline-flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:999px;font:500 14px/1 var(--sans);color:var(--fg2);animation:ad-rise .8s .1s var(--ease) both}
 .ad .pill b{padding:7px 10px;border-radius:999px;background:var(--acc);color:var(--accInk);font:700 14px/1 var(--mono)}
@@ -411,14 +407,7 @@
 .ad .btn .t span+span{top:calc(100% + .3em)}
 .ad .btn:hover .t span{transform:translateY(calc(-100% - .3em))}
 
-/* ── Dither look (2026-10-26, owner's reference: charcoal strokes with a magenta airbrushed halo on
-   off-white, a fine pixel grain throughout — only just noticeable). Colours stay tokens; the
-   texture is --q-px / --q-px-mask (app-tokens.css, scripts/pixel-texture.mjs). Fonts untouched. */
 .ad::before{background:radial-gradient(70% 55% at 88% -8%,color-mix(in srgb,var(--acc) 9%,transparent),transparent 72%),radial-gradient(55% 50% at -6% 108%,color-mix(in srgb,var(--acc2) 7%,transparent),transparent 72%),var(--bg)}
-/* The grain over the whole website: static 2 px cells instead of the moving film grain. */
-.ad .grain{inset:0;opacity:1;background-image:var(--q-px);background-size:192px 192px;image-rendering:pixelated;animation:none}
-/* Glows are sprayed, not smooth: the blurred blob is cut by the pixel mask. */
-.ad .glow{opacity:.56;-webkit-mask:var(--q-px-mask) 0 0/192px 192px;mask:var(--q-px-mask) 0 0/192px 192px}
 /* The halo around display type. Gradient-filled words keep none (a shadow would paint over the fill). */
 .ad .h1, .ad .h2, .ad .big, .ad .tr span, .ad .live, .ad .menu a.mi{text-shadow:0 0 .42em color-mix(in srgb,var(--acc) 24%,transparent)}
 [data-theme="light"] .ad .h1, [data-theme="light"] .ad .h2, [data-theme="light"] .ad .big, [data-theme="light"] .ad .tr span, [data-theme="light"] .ad .live, [data-theme="light"] .ad .menu a.mi{text-shadow:0 0 .36em color-mix(in srgb,var(--acc) 34%,transparent)}

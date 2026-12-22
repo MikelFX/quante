@@ -79,7 +79,7 @@ test('A2A 1.0 SendMessage answers a Message with text + data parts', async () =>
   assert.equal(m.role, 'ROLE_AGENT')
   assert.ok(m.messageId && m.contextId)
   assert.equal(typeof m.parts[0].text, 'string')
-  assert.ok(m.parts[1].data.quante, 'pricing section from the catalog')
+  assert.ok(m.parts[1].data.tools, 'pricing section from the catalog')
   assert.equal(m.metadata.skill, 'catalog-and-prices')
 })
 
