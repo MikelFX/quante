@@ -578,46 +578,38 @@ html[data-motion="off"] .ad .q-ls-page,html[data-motion="off"] .ad .q-ls-phone{t
 [data-motion="off"] .ad .et-scr{transition:none}
 [data-motion="off"] .ad .et-bar{display:none}
 
-/* Product names under the homepage hero (ProductNames.tsx, owner 2026-12-04: "a band where the
-   names slowly ride in from the side and take turns"). A full-width glass band; two identical
-   tracks move together by transform only: the base one and a lit copy masked to the band's centre,
-   so each name lights up as it passes the middle. Hover / focus stops the band. Animations off or
-   reduced motion: the copies hide and the six names stand centred, wrapped. */
-.ad .nw{position:relative;padding:clamp(30px,4vw,60px) 0 clamp(12px,3vw,48px)}
+/* „Naše produkty“ under the homepage hero (ProductNames.tsx): seven names, each in its own face,
+   in ONE still row (owner 2026-12-21: „jedna řada … klidněji a dražší“; it used to ride by as a
+   looped band). The row fills the container on a computer and wraps into centred lines on phones;
+   under every name a small mono line says what it is. */
+.ad .nw{position:relative;padding:clamp(30px,4vw,60px) 0 clamp(12px,3vw,48px);--nw-s:clamp(26px,3vw,44px)}
 .ad .nw-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:clamp(16px,1.8vw,26px)}
 .ad .nw-c{font:500 12px/1 var(--mono);letter-spacing:.14em;color:var(--fg3)}
-.ad .nw-band{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--gl1),var(--gl2));border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);box-shadow:inset 0 1px 0 var(--glb),0 30px 80px -40px var(--shadow);-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
-.ad .nw-band::before{content:"";position:absolute;inset:-40% 30%;background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 16%,transparent),transparent);pointer-events:none}
-.ad .nw-lane{position:relative}
-.ad .nw-lit{position:absolute;inset:0;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 33%,#000 46%,#000 54%,transparent 67%);mask-image:linear-gradient(90deg,transparent 33%,#000 46%,#000 54%,transparent 67%)}
-.ad .nw-track{display:flex;width:max-content;margin:0;padding:0;list-style:none;animation:ad-mq 76s linear infinite;will-change:transform}
-.ad .nw-band:focus-within .nw-track{animation-play-state:paused}
-@media (hover:hover){.ad .nw-band:hover .nw-track{animation-play-state:paused}}
-.ad .nw-track>li{display:flex;align-items:center}
-.ad .nw-track>li::after{content:"";width:7px;height:7px;margin:0 clamp(26px,3.6vw,60px);background:var(--acc);box-shadow:0 0 12px var(--acc);opacity:.85}
-.ad .nw-a{display:block;padding:clamp(34px,3.4vw,58px) 4px;color:var(--fg);line-height:1;white-space:nowrap;outline:none;transition:color .35s var(--ease)}
+.ad .nw-band{position:relative;background:linear-gradient(180deg,var(--gl1),var(--gl2));border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);box-shadow:inset 0 1px 0 var(--glb),0 30px 80px -40px var(--shadow)}
+.ad .nw-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:clamp(18px,2.4vw,34px) clamp(20px,2.6vw,40px);margin:0;padding:clamp(26px,3vw,44px) 0;list-style:none}
+.ad .nw-row>li{display:flex}
+.ad .nw-a{display:flex;flex-direction:column;align-items:center;gap:12px;padding:4px;color:var(--fg);line-height:1;white-space:nowrap;outline:none;transition:color .35s var(--ease)}
+.ad .nw-k{font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg3);font-style:normal;transition:color .35s var(--ease)}
+@media (hover:hover){.ad .nw-a:hover .nw-k{color:var(--fg2)}}
 
 .ad .nw-a:focus-visible{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.18em}
-.ad .nw-lit .nw-a{color:var(--acc);text-shadow:0 0 18px color-mix(in srgb,var(--acc) 60%,transparent),0 0 48px color-mix(in srgb,var(--acc) 30%,transparent)}
-/* The six faces; sizes tuned per face so the names carry the same visual weight. */
-.ad .nw-mono{font-family:var(--mono);font-weight:700;font-size:clamp(24px,3vw,46px);letter-spacing:-.04em}
-.ad .nw-fraunces{font-family:var(--nw-fraunces),Georgia,serif;font-style:italic;font-weight:600;font-size:clamp(38px,4.8vw,76px);letter-spacing:-.02em}
-.ad .nw-instrument{font-family:var(--nw-instrument),Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(46px,5.8vw,92px);letter-spacing:-.01em}
-.ad .nw-bricolage{font-family:var(--nw-bricolage),var(--sans);font-weight:800;font-size:clamp(36px,4.6vw,72px);letter-spacing:-.05em}
-.ad .nw-shoulders{font-family:var(--nw-shoulders),var(--disp);font-weight:800;font-size:clamp(38px,4.8vw,76px);letter-spacing:.03em;text-transform:uppercase}
-.ad .nw-cormorant{font-family:var(--nw-cormorant),Georgia,serif;font-weight:700;font-size:clamp(44px,5.4vw,86px);letter-spacing:-.005em}
-.ad .nw-unbounded{font-family:var(--nw-unbounded),var(--sans);font-weight:700;font-size:clamp(23px,2.8vw,44px);letter-spacing:.04em}
-/* Hover scenes, one per product (owner 2026-12-04). Only where a real pointer can hover; the band
-   stops and its lit copy steps aside so the scene is seen in its own colours. */
+/* The seven names' faces; sizes tuned per face so the names carry the same visual weight. */
+.ad .nw-mono{font-family:var(--mono);font-weight:700;font-size:calc(var(--nw-s) * .62);letter-spacing:-.04em}
+.ad .nw-fraunces{font-family:var(--nw-fraunces),Georgia,serif;font-style:italic;font-weight:600;font-size:calc(var(--nw-s) * 1);letter-spacing:-.02em}
+.ad .nw-instrument{font-family:var(--nw-instrument),Georgia,serif;font-style:italic;font-weight:400;font-size:calc(var(--nw-s) * 1.18);letter-spacing:-.01em}
+.ad .nw-bricolage{font-family:var(--nw-bricolage),var(--sans);font-weight:800;font-size:calc(var(--nw-s) * .95);letter-spacing:-.05em}
+.ad .nw-shoulders{font-family:var(--nw-shoulders),var(--disp);font-weight:800;font-size:calc(var(--nw-s) * 1);letter-spacing:.03em;text-transform:uppercase}
+.ad .nw-cormorant{font-family:var(--nw-cormorant),Georgia,serif;font-weight:700;font-size:calc(var(--nw-s) * 1.1);letter-spacing:-.005em}
+.ad .nw-unbounded{font-family:var(--nw-unbounded),var(--sans);font-weight:700;font-size:calc(var(--nw-s) * .58);letter-spacing:.04em}
+/* Hover scenes, one per product (owner 2026-12-04). Only where a real pointer can hover. */
 .ad .nw-w{position:relative;display:inline-block}
 .ad .nw-fx{position:absolute;inset:0;pointer-events:none}
 .ad .nw-fx>i,.ad .nw-box>i,.ad .nw-tail,.ad .nw-caret{position:absolute;display:block;font-style:normal}
-.ad .nw-lit{transition:opacity .45s var(--ease)}
 .ad .nw-q{position:relative;display:inline-block}
 .ad .nw-q::before{content:attr(data-o)}
 /* Qads: an O plus a tail drawn like Bricolage's (a short stroke on the baseline, out to the right). */
 .ad .nw-tail{left:.02em;bottom:.025em;width:.66em;height:.16em;border-radius:.01em .05em .05em .01em;background:currentColor;transform-origin:0 50%}
-.ad .nw-coin,.ad .nw-mail,.ad .nw-code,.ad .nw-caret,.ad .nw-box{opacity:0}
+.ad .nw-coin,.ad .nw-agent,.ad .nw-code,.ad .nw-caret,.ad .nw-box{opacity:0}
 /* Kapsa: tiny gold coins (a lit face, a darker rim, a glint) that flip as they fall. */
 .ad .nw-coin{left:var(--x);top:58%;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff6c8 0 14%,#f6cf58 24%,#d79a1e 62%,#a8700c 100%);box-shadow:0 0 0 .6px #8a5a08,0 1px 3px rgba(0,0,0,.35)}
 /* El. Sklad: a line-drawn kraft box: sides rise, the bottom closes, both flaps fold down, tape last.
@@ -636,7 +628,7 @@ html[data-motion="off"] .ad .q-ls-page,html[data-motion="off"] .ad .q-ls-phone{t
 .ad .nw-code{white-space:nowrap;font:500 11px/1 var(--mono);letter-spacing:0;color:var(--nw-green);clip-path:inset(0 100% 0 0)}
 .ad .nw-caret{right:-.34em;top:.1em;bottom:.06em;width:.09em;background:var(--nw-green)}
 /* Qails: little envelopes leave the name to the upper right, one after another. */
-.ad .nw-mail{right:-.12em;top:30%;width:18px;height:13px;background:var(--accText);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 13'%3E%3Crect x='1' y='1' width='16' height='11' rx='2' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3Cpath d='M1.8 2.2 9 7.6l7.2-5.4' fill='none' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 13'%3E%3Crect x='1' y='1' width='16' height='11' rx='2' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3Cpath d='M1.8 2.2 9 7.6l7.2-5.4' fill='none' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--acc) 50%,transparent))}
+.ad .nw-agent{left:calc(14% + var(--k) * 9.5%);bottom:-.16em;width:5px;height:5px;background:var(--nw-green);box-shadow:0 0 8px color-mix(in srgb,var(--nw-green) 55%,transparent);transform:translate(var(--fx),var(--fy))}
 .ad .nw{--nw-green:var(--q-acc)}
 /* DocThink: a magnifier glides over the name and stops on a risky spot, which gets a warm highlight
    under the letters; then the name is signed underneath (the stroke is revealed by clip-path). */
@@ -649,7 +641,6 @@ html[data-motion="off"] .ad .q-ls-page,html[data-motion="off"] .ad .q-ls-phone{t
 [data-theme="light"] .ad .nw-risk{background:linear-gradient(90deg,color-mix(in srgb,var(--acc3) 22%,transparent),color-mix(in srgb,var(--acc3) 38%,transparent) 30%,color-mix(in srgb,var(--acc3) 34%,transparent))}
 [data-theme="light"] .ad .nw{--nw-green:color-mix(in srgb,var(--q-acc) 55%,var(--q-acc-text))}
 @media (hover:hover){
-  .ad .nw-band:hover .nw-lit{opacity:0}
   /* BRANKA: letter by letter into Quante's light green */
   .ad .nw-ch{display:inline-block;transition:color .5s calc(var(--k) * 60ms) var(--ease),text-shadow .5s calc(var(--k) * 60ms) var(--ease),transform .5s calc(var(--k) * 60ms) var(--ease)}
   .ad .nw-unbounded:hover .nw-ch{color:var(--nw-green);text-shadow:0 0 22px color-mix(in srgb,var(--nw-green) 45%,transparent);transform:translateY(-.06em)}
@@ -670,11 +661,11 @@ html[data-motion="off"] .ad .q-ls-page,html[data-motion="off"] .ad .q-ls-phone{t
   .ad .nw-cormorant:hover .nw-lens{animation:ad-nw-lens 2.6s both}
   .ad .nw-cormorant:hover .nw-risk{animation:ad-nw-risk 2.6s both}
   .ad .nw-cormorant:hover .nw-sign{animation:ad-nw-sign 2.6s both}
-  /* QuanteCode */
+  /* Quante */
   .ad .nw-mono:hover .nw-code{animation:ad-nw-type 2.8s calc(var(--k) * .55s) steps(var(--n)) infinite}
   .ad .nw-mono:hover .nw-caret{animation:ad-nw-caret 1s steps(1) infinite}
-  /* Qails */
-  .ad .nw-instrument:hover .nw-mail{animation:ad-nw-mail 1.9s calc(var(--k) * .45s) cubic-bezier(.3,.6,.4,1) infinite}
+  /* Qgent: the agents fly in and line up under the name */
+  .ad .nw-instrument:hover .nw-agent{animation:ad-nw-agent .9s calc(var(--k) * 70ms) cubic-bezier(.2,.7,.3,1) both}
 }
 @keyframes ad-nw-tail{0%{transform:none}44%{transform:translateX(1.72em) scaleX(1.12)}56%{transform:translateX(1.72em) scaleX(1)}100%{transform:none}}
 @keyframes ad-nw-coin{0%{opacity:0;transform:translateY(-.15em) rotateY(0) scale(.7)}12%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translateY(1.05em) rotateY(calc(var(--r) * 540deg)) scale(1)}}
@@ -684,16 +675,8 @@ html[data-motion="off"] .ad .q-ls-page,html[data-motion="off"] .ad .q-ls-phone{t
 @keyframes ad-nw-risk{0%,44%{transform:scaleX(0);animation-timing-function:cubic-bezier(.3,.7,.3,1)}58%,100%{transform:scaleX(1)}}
 @keyframes ad-nw-sign{0%,64%{clip-path:inset(-30% 100% -30% -3%);animation-timing-function:cubic-bezier(.45,0,.4,1)}100%{clip-path:inset(-30% -3% -30% -3%)}}
 @keyframes ad-nw-caret{0%{opacity:1}50%{opacity:0}}
-@keyframes ad-nw-mail{0%{opacity:0;transform:translate(0,0) scale(.6) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(1.3em,-.62em) scale(1) rotate(-12deg)}}
-@media (max-width:700px){.ad .nw-track{animation-duration:54s}.ad .nw-a{padding-block:18px}}
-@media (prefers-reduced-motion:reduce){
-  .ad .nw-lit,.ad .nw-track>.nw-dup{display:none}
-  .ad .nw-track{width:auto;flex-wrap:wrap;justify-content:center;transform:none}
-  .ad .nw-band{-webkit-mask-image:none;mask-image:none}
-}
-[data-motion="off"] .ad :is(.nw-lit,.nw-track>.nw-dup){display:none}
-[data-motion="off"] .ad .nw-track{width:auto;flex-wrap:wrap;justify-content:center;transform:none}
-[data-motion="off"] .ad .nw-band{-webkit-mask-image:none;mask-image:none}
+@keyframes ad-nw-agent{0%{opacity:0;transform:translate(var(--fx),var(--fy)) scale(.4)}35%{opacity:1}100%{opacity:1;transform:none}}
+@media (max-width:700px){.ad .nw{--nw-s:30px}.ad .nw-row{justify-content:center;gap:22px 26px}}
 /* DocThink (/docthink): the five real app screens under the steps, one row on desktop. */
 .ad .dt-shots{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media (max-width:900px){.ad .dt-shots{grid-template-columns:repeat(2,minmax(0,1fr))}}

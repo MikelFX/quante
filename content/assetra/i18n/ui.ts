@@ -134,4 +134,6 @@ export const ROWS_UI: readonly Row[] = [
   ["Pravidla", "Rules", "Regeln", "Правила"],
   ["Pojmy", "Definitions", "Begriffe", "Термины"],
   ["Web", "Website", "Website", "Сайт"],
+  ["od {price} Kč měsíčně","from {price} CZK a month","ab {price} CZK im Monat","от {price} крон в месяц"],
+  ["{upfront} předem","{upfront} upfront","{upfront} im Voraus","{upfront} предоплаты"],
 ]

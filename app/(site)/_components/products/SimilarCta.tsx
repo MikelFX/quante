@@ -17,8 +17,9 @@ export function SimilarCta({ need, message, label, variant = 'pri', arrow = true
   variant?: 'pri' | 'gl'
   arrow?: boolean
   beam?: boolean
-  /** 'pro' = a personal page /pro/<firma> or the „Nový web místo zastaralého“ card (lead source 'pro'). */
-  via?: 'produkt' | 'pro'
+  /** 'pro' = a personal page /pro/<firma> or the „Nový web místo zastaralého“ card (lead source 'pro');
+   *  'audit' = the free website check (lead source 'audit'). */
+  via?: 'produkt' | 'pro' | 'audit'
 }) {
   const { t } = useWebT()
   return (

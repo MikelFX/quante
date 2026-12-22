@@ -14,10 +14,11 @@ export interface LeadInput {
 
 /** Where the lead came from (stored in leads.source): the plain form, the form Qgent filled in, the
  *  form the ideas calculator filled in, the form a product page's „Chci podobné“ started, or the
- *  form a personal page /pro/<firma> / the „Nový web místo zastaralého“ card started ('pro').
+ *  form a personal page /pro/<firma> / the „Nový web místo zastaralého“ card started ('pro'), or
+ *  the free website check on the homepage started ('audit').
  *  Anything else is the plain form. */
-export function leadSource(via: unknown): 'web' | 'qgent' | 'napad' | 'produkt' | 'pro' {
-  return via === 'qgent' || via === 'napad' || via === 'produkt' || via === 'pro' ? via : 'web'
+export function leadSource(via: unknown): 'web' | 'qgent' | 'napad' | 'produkt' | 'pro' | 'audit' {
+  return via === 'qgent' || via === 'napad' || via === 'produkt' || via === 'pro' || via === 'audit' ? via : 'web'
 }
 
 export type LeadCheck =
