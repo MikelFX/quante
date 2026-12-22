@@ -13,7 +13,7 @@
 }
 /* only the bar or the footer, inside a page of the other look: no box of its own, just its tokens */
 .cm.cm-part { display: contents; }
-html:has(.cm), html:has(.cm) body { background: #faf6ee; scroll-behavior: smooth; scroll-padding-top: 84px; }
+html:has(.cm), html:has(.cm) body { background: #faf6ee; scroll-behavior: smooth; scroll-padding-top: calc(84px + var(--banner-h, 0px)); }
 .cm :is(h1, h2, h3, p) { margin: 0; }
 .cm :is(h1, h2) { font-family: var(--serif); font-weight: 480; letter-spacing: -.032em; line-height: .98; text-wrap: balance; }
 .cm em { font-style: italic; letter-spacing: -.028em; }
@@ -22,7 +22,7 @@ html:has(.cm), html:has(.cm) body { background: #faf6ee; scroll-behavior: smooth
 .cm img { display: block; max-width: none; }
 
 /* ---------- bar ---------- */
-.cm-nav { position: sticky; top: 0; z-index: 50; background: #faf6ee; border-bottom: 1px solid var(--line); }
+.cm-nav { position: sticky; top: var(--banner-h, 0px); z-index: 50; background: #faf6ee; border-bottom: 1px solid var(--line); }
 .cm-nav-in { display: flex; align-items: center; height: var(--nav); max-width: 1320px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px); }
 .cm-nav-in > a:first-child { flex: 1; }
 .cm-logo { display: inline-flex; align-items: center; gap: 11px; font-size: 26px; letter-spacing: -.045em; line-height: 1; }

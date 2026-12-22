@@ -12,7 +12,7 @@
 .cm.cr .cr-main h2 { font-size: clamp(26px, 3vw, 34px); }
 .cm.cr .cr-main h3 { font: 600 17px/1.3 var(--sans); }
 .cm.cr .cr-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(16px, 2.4vw, 32px); align-items: start; }
-.cm.cr .cr-side { position: sticky; top: calc(var(--nav) + 16px); scroll-margin-top: calc(var(--nav) + 16px); }
+.cm.cr .cr-side { position: sticky; top: calc(var(--nav) + var(--banner-h, 0px) + 16px); scroll-margin-top: calc(var(--nav) + 16px); }
 .cm.cr .cr-card { background: var(--card); border: 2px solid var(--ink); border-radius: 22px; padding: clamp(18px, 2.4vw, 28px); box-shadow: 5px 6px 0 #1d1b1a; }
 .cm.cr .cr-signin { max-width: 560px; display: grid; gap: 18px; justify-items: start; }
 .cm.cr .cr-muted { color: var(--ink2); }
