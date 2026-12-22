@@ -461,7 +461,8 @@ export function roomFor(l: TextLayer, text: string, assets: KitAssets): { h: num
 
 /** The words a finished piece must show (each once), read from the layers themselves. */
 export function shownTexts(layers: KitLayer[], o: { texts: OverlayText[] }): string[] {
-  const have = layers.map((l) => l.words ?? '').join(' ').replace(/\u00a0/g, ' ')
-  return o.texts.filter((t) => t.text.split(' ').every((w) => have.includes(w))).map((t) => t.text)
+  // A design may set its words in capitals: the same words are still there.
+  const have = layers.map((l) => l.words ?? '').join(' ').replace(/\u00a0/g, ' ').toLowerCase()
+  return o.texts.filter((t) => t.text.toLowerCase().split(' ').every((w) => have.includes(w))).map((t) => t.text)
 }
 export type { Fitted }

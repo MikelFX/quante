@@ -38,7 +38,7 @@ const MK = await import('../lib/creator/market.ts')
 const L = await import('../lib/creator/library.ts')
 const D = await import('../lib/creator/designs.ts')
 const { normalizeDesign } = await import('../lib/creator/model.ts')
-const { DEFAULT_KIT } = await import('../lib/creator/kit.ts')
+const { DEFAULT_KIT, IMAGE } = await import('../lib/creator/kit.ts')
 
 const read = (p) => readFileSync(new URL(p, ROOT), 'utf8')
 const uuid = (n) => `${String(n).repeat(8)}-1111-4111-8111-111111111111`
@@ -79,7 +79,7 @@ supabaseAdmin.rpc = async (name, a) => {
 
 const LOGO = uuid(7)
 const RABBIT = uuid(8)
-const kit = { ...DEFAULT_KIT, logo: { ...DEFAULT_KIT.logo, still: LOGO }, character: { ...DEFAULT_KIT.character, asset: RABBIT } }
+const kit = { ...DEFAULT_KIT, logo: LOGO, layers: [...DEFAULT_KIT.layers, { ...IMAGE, id: 'who', asset: RABBIT }] }
 
 function design(n, more = {}) {
   const d = normalizeDesign({ name: `Hlína ${n}`, style: 'Teplé ranní světlo a papír', kit: {} }, 'author').design
@@ -123,10 +123,10 @@ test('a private design: nobody else can make anything with it, not even through 
   assert.equal(await D.designForJob('stranger', { shareToken: 'a'.repeat(24) }), null)
   assert.equal(await D.designForJob('stranger', { id: `lib:${d.id}` }), null)
   const own = await D.designForJob('author', { id: d.id })
-  assert.equal(own.snapshot.kit.logo.still, LOGO, 'the owner has their logo')
+  assert.equal(own.snapshot.kit.logo, LOGO, 'the owner has their logo')
   d.visibility = 'link'; d.share_token = 'b'.repeat(24)
   const shared = await D.designForJob('stranger', { shareToken: d.share_token })
-  assert.equal(shared.snapshot.kit.logo.still, null, 'the look travels, the logo does not')
+  assert.equal(shared.snapshot.kit.logo, null, 'the look travels, the logo does not')
   assert.ok(!shared.snapshot.kitAssets[LOGO] && shared.snapshot.kitAssets[RABBIT])
   assert.equal(await D.designForJob('stranger', { id: d.id }), null, 'the link, not the id')
 })

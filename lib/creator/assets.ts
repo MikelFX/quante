@@ -21,8 +21,8 @@ import { EXT_MIME, sniffKit, uploadKind } from './kit-files'
 import { bounds, borderColor, centreColor, crop, hasAlpha, inkFor, keyFor, keyOut, openMiddle, rgbOf, type Pixels } from './key'
 import type { AssetSlot, GraphicSlot } from './kit'
 import type { TypePlan } from './type-build'
-import { download, pixels, probe, run, withTemp, writePng } from './media'
-import { KIT_BUCKET, assetFiles, assetTable, assetsById, type AssetRow } from './asset-store'
+import { pixels, probe, run, withTemp, writePng } from './media'
+import { assetFiles, assetTable, assetsById, type AssetRow } from './asset-store'
 
 /** Frames, end cards and photos may fill the whole picture, the rest only a part of it. */
 const BIG: AssetSlot[] = ['frame', 'end', 'photo']

@@ -212,6 +212,6 @@ test('page: styles only under .cm.cr, prices from the server, its own scene and 
   assert.match(read('app/creator/CreatorStudio.tsx'), /\/api\/creator\/quote/)
   const all = ['page.tsx', 'CreatorStudio.tsx', 'CreatorHead.tsx', 'Stage.tsx', 'designs/DesignsClient.tsx', 'library/LibraryClient.tsx'].map((f) => read(`app/creator/${f}`)).join('\n')
   assert.doesNotMatch(all, /<Ribbon|<BagLead|\/home\//, 'not the homepage’s ribbon and bag')
-  assert.match(read('components/AnnouncementBanner.tsx'), /pathname === '\/creator' \|\| !!pathname\?\.startsWith\('\/creator\/'\)/)
+  assert.match(read('components/AnnouncementBanner.tsx'), /!pathname\?\.startsWith\('\/creator'\)/)
   assert.match(read('app/creator/layout.tsx'), /index: false/, 'out of search until it is offered')
 })

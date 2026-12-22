@@ -6,7 +6,7 @@
 // saving and files ask for one, and the work waits in the browser meanwhile.
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent, type PointerEvent, type RefObject } from 'react'
 import { Logo } from '@/components/cream/bits'
-import { appHref } from '@/lib/domains'
+import { appHref, siteHref } from '@/lib/domains'
 import { withAnswer, type Answer } from '@/lib/creator/answer'
 import { IMAGE, box, kitEnd, kitRoles, type ArtPath, type AssetSlot, type DesignKit, type KitAsset } from '@/lib/creator/kit'
 import { addLayers, arrivedPicture, awaiting, brandOf, centreOn, duplicate, edit, inBrand, layerOf, lookLayers, lookOf, moveMany, placeOf, removeLayers, reorder, writeText, type Awaited, type Look } from '@/lib/creator/kit-edit'
@@ -211,14 +211,14 @@ export function Editor({ lang, signedIn, first, known, restored, startTab }: { l
   }
 
   // ── Files ──
-  async function upload(slot: AssetSlot, f: File, use: (x: string, a: KitAsset) => void) {
+  async function upload(slot: AssetSlot, f: File, take: (x: string, a: KitAsset) => void) {
     if (!signedIn) { tell(e.uploadSignIn); return }
     setBusy(slot)
     const r = await files.upload(slot, f, slot === 'logo' && cutOut)
     setBusy(null)
     if (!r.ok) { tell(errorText(d, r.code), true); return }
     if (r.data.missing) tell(`${d.missing} ${r.data.missing}. ${d.missingNote}`)
-    use(r.data.asset.id, r.data.asset)
+    take(r.data.asset.id, r.data.asset)
   }
   function dropped(ev: DragEvent) {
     ev.preventDefault()
@@ -375,7 +375,7 @@ export function Editor({ lang, signedIn, first, known, restored, startTab }: { l
   return (
     <div className="ce" data-tab={tab ?? undefined}>
       <header className="ce-top">
-        <a className="ce-home" href="/" aria-label="AssetraDigital"><Logo /></a>
+        <a className="ce-home" href={siteHref('/')} aria-label="AssetraDigital"><Logo /></a>
         <button type="button" className="ce-tool ce-burger" popoverTarget="ce-menu" aria-label={e.menu}><Icon id="menu" /></button>
         <div id="ce-menu" className="ce-pmenu" popover="auto">
           <label className="ce-lab ce-only-phone">{e.name}<input className="cr-field" value={name} maxLength={60} placeholder={e.namePh} onChange={(ev) => setName(ev.target.value)} /></label>

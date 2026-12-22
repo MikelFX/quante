@@ -166,7 +166,7 @@
 .cm.cr .ce-paper { position: absolute; inset: 0; overflow: hidden; background: var(--white); box-shadow: 0 0 0 2px var(--ink), 6px 8px 0 1px var(--shade); }
 .cm.cr .ce-paper[data-clear] { background: repeating-conic-gradient(var(--check) 0 25%, var(--white) 0 50%) 0 0 / 22px 22px; }
 .cm.cr .ce-canvas[data-drop] .ce-paper { box-shadow: 0 0 0 4px var(--go), 6px 8px 0 3px var(--shade); }
-.cm.cr .ce-ghost { position: absolute; display: grid; place-items: center; overflow: hidden; border: 2px dashed var(--line); border-radius: 10px; background: #fffdf8b8; box-sizing: border-box; }
+.cm.cr .ce-ghost { position: absolute; display: grid; place-items: center; overflow: hidden; border: 2px dashed var(--line); border-radius: 10px; background: var(--halo); box-sizing: border-box; }
 .cm.cr .ce-ghost[data-mask="circle"] { border-radius: 50%; }
 .cm.cr .ce-ghost i { padding: 4px 6px; color: var(--ink); font: 600 13px/1.2 var(--sans); text-align: center; }
 .cm.cr :is(.ce-guide, .ce-net, .ce-part) { position: absolute; pointer-events: none; }
