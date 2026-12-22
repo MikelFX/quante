@@ -79,12 +79,12 @@ const nextConfig: NextConfig = {
   // The Qads routes trace the whole project (process.cwd() paths in the voice / edit code), so the
   // site's big marketing videos (public/*.mp4, served by the CDN, never read by a route) rode along:
   // with ffmpeg + the C2PA library they would pass Vercel's 250 MB function limit. Keys match every
-  // route that contains them; the glob is top-level only (public/qads/** stays). The Quante pages'
-  // clips (public/quante/**, the hero loop and the HLÍNA mug) are left out the same way.
+  // route that contains them; the glob is top-level only (public/qads/** stays); the product pages'
+  // clips (public/produkty) are left out the same way.
   outputFileTracingExcludes: {
-    '/api/qads': ['./public/*.mp4', './public/quante/**/*.mp4'],
-    '/api/webhooks/higgsfield': ['./public/*.mp4', './public/quante/**/*.mp4'],
-    '/api/creator': ['./public/*.mp4', './public/quante/**/*.mp4'],
+    '/api/qads': ['./public/*.mp4', './public/produkty/*.mp4'],
+    '/api/webhooks/higgsfield': ['./public/*.mp4', './public/produkty/*.mp4'],
+    '/api/creator': ['./public/*.mp4', './public/produkty/*.mp4'],
   },
   async headers() {
     return [
