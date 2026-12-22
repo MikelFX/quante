@@ -1,0 +1,116 @@
+/* AssetraDigital homepage + pricing (owner 2026-12-22, CLAUDE.md §13zzc). Everything sits under .cm:
+   cream paper, ink, one orange for what to press, one pink ribbon. No glass panes in CSS: the glass
+   is rendered (public/home/*.webp). Global CSS is never unloaded on client navigation, so nothing
+   here may be written without the .cm scope (tested). */
+.cm {
+  --paper: #faf6ee; --ink: #0d0c0b; --ink2: #57504a; --line: #0d0c0b1c;
+  --go: #ff5e24; --pink: #e0317f; --amber: #e8891d;
+  --serif: var(--cm-serif), Georgia, "Times New Roman", serif; --sans: var(--cm-sans), "Helvetica Neue", Arial, sans-serif;
+  --nav: 84px;
+  position: relative; min-height: 100svh; color: var(--ink); color-scheme: light;
+  background: url(/home/paper.png) 0 0/220px, var(--paper);
+  font: 400 18px/1.5 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip;
+}
+html:has(.cm), html:has(.cm) body { background: #faf6ee; scroll-behavior: smooth; scroll-padding-top: 84px; }
+.cm :is(h1, h2, h3, p) { margin: 0; }
+.cm :is(h1, h2) { font-family: var(--serif); font-weight: 480; letter-spacing: -.032em; line-height: .98; text-wrap: balance; }
+.cm em { font-style: italic; letter-spacing: -.028em; }
+.cm a { color: inherit; text-decoration: none; }
+.cm :focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; border-radius: 8px; }
+.cm img { display: block; max-width: none; }
+
+/* ---------- bar ---------- */
+.cm-nav { position: sticky; top: 0; z-index: 50; background: #faf6eef5; border-bottom: 1px solid var(--line); }
+.cm-nav-in { display: flex; align-items: center; height: var(--nav); max-width: 1320px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px); }
+.cm-nav-in > a:first-child { flex: 1; }
+.cm-logo { display: inline-flex; align-items: center; gap: 11px; font-size: 26px; letter-spacing: -.045em; line-height: 1; }
+.cm-logo svg { width: 38px; height: 43px; }
+.cm-logo b { font-weight: 800; }
+.cm-nav nav { display: flex; gap: 34px; font-weight: 500; }
+.cm-nav nav a, .cm-login { position: relative; padding: 10px 0; font-weight: 500; }
+.cm-nav nav a::after { content: ""; position: absolute; left: -2px; right: -2px; bottom: 5px; height: 3px; border-radius: 3px; background: var(--go); transform: scaleX(0) rotate(-1deg); transform-origin: 0 50%; transition: transform .25s; }
+.cm-nav nav a:is(:hover, [aria-current])::after { transform: scaleX(1) rotate(-1deg); }
+.cm-login { flex: 1; text-align: right; margin-right: 30px; white-space: nowrap; }
+.cm-menu { display: none; }
+
+/* ---------- buttons ---------- */
+.cm-pill { --h: 64px; display: inline-flex; align-items: center; justify-content: center; gap: 16px; height: var(--h); padding: 0 30px; border: 2px solid var(--ink); border-radius: 99px; background: var(--go); font: 600 20px/1 var(--sans); letter-spacing: -.015em; white-space: nowrap; box-shadow: 4px 5px 0 #1d1b1a; transition: transform .16s, box-shadow .16s; }
+.cm-pill.plain { background: #fffdf8; }
+.cm-pill.sm { --h: 50px; padding: 0 20px; font-size: 17px; gap: 11px; border-radius: 17px; box-shadow: 3px 4px 0 #1d1b1a; }
+.cm-pill:hover { transform: translate(2px, 2.5px); box-shadow: 2px 2.5px 0 #1d1b1a; }
+.cm-pill:active { transform: translate(4px, 5px); box-shadow: 0 0 0 #1d1b1a; }
+.cm-arr { width: 1.35em; height: .95em; flex: none; }
+
+/* ---------- hero: one sheet, 100 units wide ---------- */
+.cm-hero { container-type: inline-size; overflow: clip; background: radial-gradient(60% 50% at 0 100%, #fbdccd80, transparent 70%), radial-gradient(45% 45% at 100% 0, #fbe3dc70, transparent 70%); }
+.cm-sheet { --u: clamp(.86cqw, (100svh - var(--nav)) / 57.5, 1cqw); position: relative; width: calc(100 * var(--u)); height: calc(62 * var(--u)); margin: 0 auto; }
+@container (min-width: 1800px) { .cm-sheet { --u: min(18px, (100svh - var(--nav)) / 57.5); } }
+.cm-rib, .cm-doodle { position: absolute; left: 0; top: 0; width: 100%; height: auto; overflow: visible; pointer-events: none; }
+.cm-doodle { z-index: 3; }
+.cm :is(.cm-rib, .cm-doodle).slim { display: none; }
+.cm-obj { position: absolute; z-index: 2; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); filter: drop-shadow(0 calc(1.1 * var(--u)) calc(1.3 * var(--u)) #7a3c2a26); }
+.cm-obj img { width: 100%; height: auto; }
+.cm-obj.phone { --x: 11.4; --y: 1.6; --w: 25.4; }
+.cm-obj.ads { --x: 75.4; --y: 12.6; --w: 15.6; }
+.cm-obj.coin { --x: 80.6; --y: 31.4; --w: 12; }
+.cm-obj.audit { --x: 82.4; --y: 46; --w: 13; }
+.cm-bag { position: absolute; z-index: 2; left: calc(-.3 * var(--u)); top: calc(6.35 * var(--u)); width: calc(16.4 * var(--u)); height: auto; }
+.cm-say { position: absolute; z-index: 4; left: calc(25.4 * var(--u)); top: calc(23.6 * var(--u)); }
+.cm-say h1 { font-size: calc(7.3 * var(--u)); line-height: 1.04; letter-spacing: -.046em; white-space: nowrap; }
+.cm-say h1 em { letter-spacing: -.046em; }
+.cm-say h1 > * { display: block; }
+.cm-say h1 em { margin-left: calc(1.5 * var(--u)); }
+.cm-say p { display: flex; align-items: center; gap: calc(1.2 * var(--u)); margin: calc(2.9 * var(--u)) 0 0 calc(1.6 * var(--u)); font-size: max(17px, calc(1.55 * var(--u))); letter-spacing: -.012em; }
+.cm-say p svg { width: 1.05em; flex: none; }
+.cm-say p svg path { stroke-width: 5; }
+.cm-act { display: flex; gap: 26px; margin: calc(2.9 * var(--u)) 0 0 calc(9.4 * var(--u)); }
+
+/* ---------- motion ---------- */
+.cm-draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .cm-draw { animation: cm-draw 1.6s cubic-bezier(.45, .05, .3, 1) backwards; }
+  html:not([data-motion="off"]) .cm-obj img { animation: cm-float 8s ease-in-out infinite; animation-delay: calc(var(--d) * -1.3s); }
+  @supports (animation-timeline: scroll()) {
+    html:not([data-motion="off"]) .cm-obj { animation: cm-drift linear both; animation-timeline: scroll(root); animation-range: 0 110vh; }
+  }
+}
+@keyframes cm-draw { from { stroke-dashoffset: 1; } }
+@keyframes cm-float { 0%, 100% { transform: translateY(-5px) rotate(-.5deg); } 50% { transform: translateY(6px) rotate(.6deg); } }
+@keyframes cm-drift { to { transform: translateY(calc(var(--d) * -28px)); } }
+
+/* ---------- narrow screens: the words first, the objects under them ---------- */
+@media (max-width: 1080px) {
+  .cm-nav nav, .cm-login { display: none; }
+  .cm-menu { display: block; position: relative; margin-left: 14px; }
+  .cm-menu summary { display: grid; place-content: center; gap: 7px; width: 44px; height: 44px; list-style: none; cursor: pointer; }
+  .cm-menu summary::-webkit-details-marker { display: none; }
+  .cm-menu i { width: 24px; height: 2px; border-radius: 2px; background: currentColor; transition: transform .2s; }
+  .cm-menu[open] i:first-child { transform: translateY(4.5px) rotate(45deg); }
+  .cm-menu[open] i:last-child { transform: translateY(-4.5px) rotate(-45deg); }
+  .cm-menu > div { position: absolute; right: 0; top: 56px; min-width: 220px; padding: 10px 22px; border: 2px solid var(--ink); border-radius: 22px; background: #fffdf8; box-shadow: 4px 5px 0 #1d1b1a; }
+  .cm-menu div a { display: block; padding: 13px 0; font-size: 20px; font-weight: 500; border-bottom: 1px solid var(--line); }
+  .cm-menu div a:last-child { border: 0; }
+}
+@media (max-width: 680px) {
+  .cm { --nav: 68px; }
+  .cm-logo { font-size: 21px; gap: 8px; } .cm-logo svg { width: 29px; height: 33px; }
+  .cm-pill.sm { --h: 42px; padding: 0 14px; font-size: 15px; border-radius: 14px; } .cm-pill.sm .cm-arr { display: none; }
+  .cm-nav-in { padding: 0 18px; }
+  /* phones: a sheet 78 units wide and 160 tall; the words are set in the same units, so nothing drifts */
+  .cm-sheet { --u: calc(100cqw / 78); width: 100%; height: calc(161 * var(--u)); }
+  .cm-say { left: 0; right: 0; top: calc(6 * var(--u)); padding: 0 calc(4 * var(--u)); }
+  .cm-say h1 { font-size: calc(10.9 * var(--u)); line-height: .93; letter-spacing: -.035em; white-space: normal; width: calc(56 * var(--u)); }
+  .cm-say h1 em { margin-left: 0; }
+  .cm-say p { margin: calc(4 * var(--u)) 0 0; align-items: flex-start; font-size: calc(3.55 * var(--u)); line-height: 1.4; gap: calc(2 * var(--u)); }
+  .cm-say p svg { margin-top: .16em; }
+  .cm-say p svg path { stroke-width: 5; }
+  .cm-act { margin: calc(4.6 * var(--u)) 0 0; gap: calc(2.6 * var(--u)); }
+  .cm-act .cm-pill { --h: max(48px, calc(11.2 * var(--u))); flex: 1; padding: 0; font-size: calc(3.4 * var(--u)); gap: calc(1.8 * var(--u)); }
+  .cm :is(.cm-rib, .cm-doodle).wide { display: none; }
+  .cm :is(.cm-rib, .cm-doodle).slim { display: block; }
+  .cm-obj.phone { --x: 9; --y: 88; --w: 41; }
+  .cm-obj.ads { --x: 46; --y: 84; --w: 27; }
+  .cm-obj.coin { --x: 51; --y: 107; --w: 21; }
+  .cm-obj.audit { --x: 42; --y: 131; --w: 26; }
+  .cm-bag { left: calc(50 * var(--u)); top: calc(9 * var(--u)); width: calc(27 * var(--u)); }
+}
