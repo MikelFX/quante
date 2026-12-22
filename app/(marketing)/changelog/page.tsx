@@ -16,16 +16,17 @@
 
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import fallbackEntries from '@/content/changelog.json'
-import { TAG_BG, TAG_FG, isChangelogTag } from '@/lib/changelog'
+import { TAG_LOOK, isChangelogTag } from '@/lib/changelog'
+import { buildMetadata } from '@/lib/seo'
+import { Bag } from '@/components/cream/Bag'
 import { ChangelogLiveRefresh } from './ChangelogLiveRefresh'
+import './changelog.css'
 
 export const dynamic = 'force-dynamic'
 
-import { buildMetadata } from '@/lib/seo'
-
 export const metadata = buildMetadata({
-  title: 'Changelog — what\'s new',
-  description: 'Release notes and product updates from the Quante team — new features, fixes and behind-the-scenes work.',
+  title: 'What’s new',
+  description: 'What changed in the AssetraDigital tools, newest first: new things, fixes and what got better.',
   path: '/changelog',
 })
 
@@ -37,8 +38,6 @@ interface Entry {
   tags: string[]
   slug?: string | null
 }
-
-const mono = 'var(--q-mono)'
 
 function groupByMonth(items: Entry[]) {
   const groups: Record<string, Entry[]> = {}
@@ -60,6 +59,21 @@ function formatMonthKey(key: string) {
 function formatDay(date: string) {
   const [, , day] = date.split('-')
   return Number(day)
+}
+
+/** An entry's text: paragraphs, and lines that start with "- " as a list. */
+function Text({ children }: { children: string }) {
+  const lines = children.split('\n').map((l) => l.trim()).filter(Boolean)
+  const blocks: { list: boolean; lines: string[] }[] = []
+  for (const l of lines) {
+    const list = /^[-*•]\s+/.test(l)
+    const last = blocks[blocks.length - 1]
+    if (list && last?.list) last.lines.push(l.replace(/^[-*•]\s+/, ''))
+    else blocks.push({ list, lines: [l.replace(/^[-*•]\s+/, '')] })
+  }
+  return blocks.map((b, i) => b.list
+    ? <ul key={i}>{b.lines.map((l) => <li key={l}>{l}</li>)}</ul>
+    : <p key={i}>{b.lines[0]}</p>)
 }
 
 export default async function ChangelogPage() {
@@ -103,94 +117,46 @@ export default async function ChangelogPage() {
   const showDbWarning = queryFailed && process.env.NODE_ENV !== 'production'
 
   return (
-    <div style={{ maxWidth: 720, margin: '0 auto', padding: 'clamp(4rem,8vw,7rem) 1.5rem' }}>
-      {/* Silent, invisible to real users — lets us check DB-vs-fallback in prod
-          without a banner or Vercel log access. Not rendered for AT/SEO purposes
-          beyond a harmless data attribute; display:none removes it from a11y tree too. */}
+    <div className="nw">
+      {/* Invisible to visitors: says whether the page shows DB rows or the static fallback, so it can be
+          checked in production without a banner or log access. */}
       <span data-changelog-source={source} style={{ display: 'none' }} aria-hidden="true" />
       <ChangelogLiveRefresh />
       {showDbWarning && (
-        <div style={{
-          background: 'rgb(var(--q-danger-rgb) / .08)',
-          border: '1px solid rgb(var(--q-danger-rgb) / .35)',
-          borderRadius: 10,
-          padding: '12px 16px',
-          marginBottom: 24,
-          color: 'var(--q-danger-text)',
-          fontFamily: mono,
-          fontSize: 12,
-          lineHeight: 1.5,
-        }}>
-          Changelog DB unavailable — showing static fallback. Check server logs and
+        <div className="q-note" data-c="err">
+          The changelog database is unavailable, this is the static fallback. Check the server log and
           run <code>npx tsx scripts/check-changelog.ts</code>.
         </div>
       )}
 
-      <p style={{ fontFamily: mono, fontSize: 11, letterSpacing: '.12em', color: 'var(--qp-mut)', textTransform: 'uppercase', marginBottom: 12 }}>
-        Changelog
-      </p>
-      <h1 style={{ fontSize: 'clamp(28px,5vw,44px)', fontWeight: 800, letterSpacing: '-.035em', marginBottom: 12, color: 'var(--qp-ink)' }}>
-        What&apos;s new
-      </h1>
-      <p style={{ fontSize: 15, color: 'var(--qp-sub)', lineHeight: 1.6, marginBottom: 56 }}>
-        Production updates to the Quante platform, newest first.
-      </p>
+      <header>
+        <Bag size={96} color="blue" />
+        <h1 className="q-h1">What’s <em>new</em></h1>
+        <p>Everything that changed in the tools, newest first.</p>
+      </header>
 
       {Object.entries(groups).map(([monthKey, items]) => (
-        <div key={monthKey} style={{ marginBottom: 52 }}>
-          <p style={{ fontFamily: mono, fontSize: 11.5, color: 'var(--qp-mut)', letterSpacing: '.06em', marginBottom: 24, textTransform: 'uppercase' }}>
-            {formatMonthKey(monthKey)}
-          </p>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-            {items.map(entry => (
-              <div
-                key={entry.id ?? entry.date + entry.title}
-                id={entry.slug ?? undefined}
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: '48px 1fr',
-                  gap: '0 20px',
-                  alignItems: 'start',
-                  scrollMarginTop: 80,
-                }}
-              >
-                <div style={{
-                  fontFamily: mono, fontSize: 22, fontWeight: 700, color: 'var(--qp-mut)',
-                  textAlign: 'right', paddingTop: 2,
-                }}>
-                  {formatDay(entry.date)}
+        <section key={monthKey}>
+          <h2>{formatMonthKey(monthKey)}</h2>
+          <div>
+            {items.map((entry) => (
+              <article key={entry.id ?? entry.date + entry.title} id={entry.slug ?? undefined}>
+                <time dateTime={entry.date}>{formatDay(entry.date)}</time>
+                <div>
+                  <h3>{entry.title}</h3>
+                  <Text>{entry.description}</Text>
+                  {entry.tags.length > 0 && (
+                    <ul className="nw-tags" aria-label="Kind of change">
+                      {entry.tags.map((tag) => (
+                        <li key={tag} className="q-tag" data-c={isChangelogTag(tag) ? TAG_LOOK[tag].color : undefined}>{isChangelogTag(tag) ? TAG_LOOK[tag].word : tag}</li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
-
-                <div className="qp-glass glass" style={{
-                  padding: '18px 20px',
-                }}>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
-                    {entry.tags.map(tag => {
-                      const known = isChangelogTag(tag)
-                      return (
-                        <span key={tag} style={{
-                          fontFamily: mono, fontSize: 10, letterSpacing: '.06em',
-                          background: known ? TAG_BG[tag] : 'var(--qp-line-soft)',
-                          color: known ? TAG_FG[tag] : 'var(--qp-sub)',
-                          padding: '2px 7px', borderRadius: 4,
-                        }}>
-                          {tag}
-                        </span>
-                      )
-                    })}
-                  </div>
-                  <p style={{ fontSize: 15, fontWeight: 700, color: 'var(--qp-ink)', marginBottom: 6, lineHeight: 1.3 }}>
-                    {entry.title}
-                  </p>
-                  <p style={{ fontSize: 13.5, color: 'var(--qp-sub)', lineHeight: 1.6, margin: 0 }}>
-                    {entry.description}
-                  </p>
-                </div>
-              </div>
+              </article>
             ))}
           </div>
-        </div>
+        </section>
       ))}
     </div>
   )

@@ -70,7 +70,7 @@ export async function PATCH(request: Request) {
       const g = await grantHostingPerk(row.project_id as string | null, row.user_id as string)
       if (g.ok) {
         Object.assign(row, { perk_granted_at: claimedAt })
-        if (g.relaunch) perkNote = 'Approved with free hosting. The store was paused for unpaid hosting: its owner must press Q-LIVE once to bring it back.'
+        if (g.relaunch) perkNote = 'Approved with free hosting. The store was paused for unpaid hosting: its owner must press Go live once to bring it back.'
       } else {
         await supabaseAdmin.from('founder_applications').update({ perk_granted_at: null }).eq('id', row.id).eq('perk_granted_at', claimedAt)
         perkError = `Approved, but the free hosting was not given: ${g.error} Use “Retry free hosting”.`
@@ -78,7 +78,7 @@ export async function PATCH(request: Request) {
     }
   }
 
-  revalidatePath('/l/[lang]/quante', 'page')
+  revalidatePath('/studio')
   const [application] = await withHostingUntil([row])
   return NextResponse.json({ application, perkError, perkNote })
 }

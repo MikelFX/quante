@@ -1,6 +1,5 @@
 // Shared tag registry + slug helper for the product changelog.
-// Kept in sync with app/(marketing)/changelog/page.tsx color maps
-// and app/api/admin/changelog/route.ts validation.
+// app/api/admin/changelog/route.ts validates against the same list.
 
 export const CHANGELOG_TAGS = [
   'feature',
@@ -18,24 +17,15 @@ export function isChangelogTag(value: unknown): value is ChangelogTag {
   return typeof value === 'string' && (CHANGELOG_TAGS as readonly string[]).includes(value)
 }
 
-export const TAG_BG: Record<ChangelogTag, string> = {
-  feature:     'rgba(52,211,153,.18)',
-  bugfix:      'rgba(248,113,113,.15)',
-  platform:    'rgba(212,255,63,.18)',
-  ai:          'rgba(99,102,241,.18)',
-  design:      'rgba(251,191,36,.15)',
-  domains:     'rgba(34,211,238,.15)',
-  reliability: 'rgba(52,211,153,.15)',
-}
-
-export const TAG_FG: Record<ChangelogTag, string> = {
-  feature:     '#34d399',
-  bugfix:      '#f87171',
-  platform:    '#7a82e8',
-  ai:          '#E8FF9E',
-  design:      '#fbbf24',
-  domains:     '#22d3ee',
-  reliability: '#34d399',
+/** The sticker each tag gets: its word and its color (`.q-tag[data-c]`, paper-app.css). */
+export const TAG_LOOK: Record<ChangelogTag, { word: string; color: string }> = {
+  feature:     { word: 'New', color: 'green' },
+  bugfix:      { word: 'Fixed', color: 'peach' },
+  platform:    { word: 'Under the hood', color: 'blue' },
+  ai:          { word: 'AI', color: 'lilac' },
+  design:      { word: 'Look', color: 'pink' },
+  domains:     { word: 'Domains', color: 'blue' },
+  reliability: { word: 'Reliability', color: 'yellow' },
 }
 
 export function slugify(title: string): string {

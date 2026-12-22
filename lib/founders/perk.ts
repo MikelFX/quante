@@ -31,7 +31,7 @@ export async function grantHostingPerk(projectId: string | null, userId: string,
   if (error) return { ok: false, error: 'Could not read the store.' }
   if (!project || project.status === 'deleted') return { ok: false, error: 'The store was deleted, so there is nothing to host.' }
   const before = project.hosting_trial_ends_at as string | null
-  if (!before) return { ok: false, error: 'The store has never been on Q-LIVE.' }
+  if (!before) return { ok: false, error: 'The store has never been live.' }
 
   const { data: subs, error: subErr } = await supabaseAdmin.from('hosting_subscriptions')
     .select('stripe_subscription_id, current_period_end')

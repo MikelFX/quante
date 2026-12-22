@@ -4,23 +4,15 @@
 import { operator, operatorIdentity, isFilled } from '@/lib/site-config'
 import { buildMetadata } from '@/lib/seo'
 import { ConsentSettingsLink } from '@/components/consent/MarketingConsent'
+import { LegalPage, Part } from '@/components/legal/Doc'
 
 export const metadata = buildMetadata({
-  title: 'Cookie Policy',
-  description: 'How Quante uses cookies and browser storage — essential, analytics and marketing categories plus consent controls.',
+  title: 'Cookies',
+  description: 'Which cookies and browser storage the AssetraDigital tools use, what for, for how long, and how to change your answer.',
   path: '/cookies',
 })
 
-const EFFECTIVE = '25 November 2026'
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section style={{ marginBottom: 40 }}>
-      <h2 style={{ fontSize: 18, fontWeight: 700, color: 'var(--qp-ink)', marginBottom: 12, letterSpacing: '-.02em' }}>{title}</h2>
-      <div style={{ fontSize: 14, color: 'var(--qp-sub)', lineHeight: 1.75 }}>{children}</div>
-    </section>
-  )
-}
+const EFFECTIVE = '22 December 2026'
 
 const COOKIES = [
   {
@@ -28,7 +20,7 @@ const COOKIES = [
     type: 'Strictly necessary',
     storage: 'HTTP-only cookie',
     duration: 'Session / up to 7 days',
-    purpose: 'Maintains your authenticated session on the Quante platform. Set by Clerk (our authentication provider). Without this cookie the platform cannot verify your identity.',
+    purpose: 'Maintains your authenticated session in our tools. Set by Clerk (our authentication provider). Without this cookie the platform cannot verify your identity.',
   },
   {
     name: '__client_uat (Clerk)',
@@ -42,21 +34,21 @@ const COOKIES = [
     type: 'Functional / preference',
     storage: 'localStorage',
     duration: 'Persistent (until cleared)',
-    purpose: 'Stores whether you have dismissed the site-wide announcement banner. No personal data is stored — the value is simply "1" when dismissed.',
+    purpose: 'Stores whether you have dismissed the site-wide announcement banner. No personal data is stored: the value is simply "1" when dismissed.',
   },
   {
     name: 'q_lang',
     type: 'Functional / preference',
-    storage: 'First-party cookie on quantecode.com',
+    storage: 'First-party cookie on assetradigital.agency and quantecode.com',
     duration: '1 year',
-    purpose: 'Remembers whether you read Quante in Czech or English, so the onboarding and the Quante header stay in your language through sign-up. The value is just "cs" or "en".',
+    purpose: 'Remembers the language you picked, so the pages stay in it. The value is just "cs", "en", "de" or "ru".',
   },
   {
-    name: 'q:qscan-offer:v1 / qscan:go:v1',
+    name: 'qads:draft:v1 and similar drafts',
     type: 'Functional / preference',
-    storage: 'localStorage / sessionStorage',
-    duration: 'Persistent until cleared / until the tab is closed',
-    purpose: 'The first remembers that you closed the free Qscan bar on the Quante pages (the value is just "closed"). The second carries the store address you typed into that bar to the Qscan page for the time of one visit, so the scan can start after you sign in.',
+    storage: 'sessionStorage / localStorage',
+    duration: 'Until the tab is closed, answers from the start guide up to 24 hours',
+    purpose: 'Keeps what you have written but not sent yet, so it is still there after you sign in or move to the next tool. It stays in your browser until you send it yourself.',
   },
   {
     name: 'q:consent:v1',
@@ -67,89 +59,64 @@ const COOKIES = [
   },
   {
     name: '__oppref (OpenAI Ads measurement pixel)',
-    type: 'Marketing — only with your consent',
+    type: 'Marketing, only with your consent',
     storage: 'First-party cookie on quantecode.com',
     duration: '30 days',
-    purpose: 'Set by the OpenAI measurement pixel only after you click “Allow marketing”. It recognises a visit that came from an ad in ChatGPT so we can learn whether the ad led to a sign-up or a purchase. Data goes to OpenAI (ChatGPT Ads). Never on assetradigital.agency or on stores built with Quante.',
+    purpose: 'Set by the OpenAI measurement pixel only after you click “Allow marketing”. It recognises a visit that came from an ad in ChatGPT so we can learn whether the ad led to a sign-up or a purchase. Data goes to OpenAI (ChatGPT Ads). Never on assetradigital.agency or on stores made with our tools.',
   },
   {
     name: 'Vercel Web Analytics / Speed Insights',
     type: 'Analytics (cookieless)',
-    storage: '—',
-    duration: '—',
+    storage: 'None',
+    duration: 'None',
     purpose: 'Aggregate visit and page-speed numbers without cookies; no individual visitor can be identified.',
   },
 ]
+
+/** The first word of the type picks the sticker's color. */
+const TAG: Record<string, string> = { Strictly: 'yellow', Functional: 'blue', Marketing: 'pink', Analytics: 'green' }
 
 export default function CookiesPage() {
   const email = isFilled(operator.contactEmail) ? operator.contactEmail : null
 
   return (
-    <div style={{ maxWidth: 760, margin: '0 auto', padding: 'clamp(4rem,8vw,7rem) 1.5rem' }}>
-      <p style={{ fontFamily: 'var(--q-mono)', fontSize: 11, letterSpacing: '.12em', color: 'var(--qp-mut)', textTransform: 'uppercase', marginBottom: 12 }}>
-        Legal
-      </p>
-      <h1 style={{ fontSize: 'clamp(26px,5vw,40px)', fontWeight: 800, letterSpacing: '-.035em', marginBottom: 8, color: 'var(--qp-ink)' }}>
-        Cookie Policy
-      </h1>
-      <p style={{ fontSize: 13.5, color: 'var(--qp-mut)', marginBottom: 48 }}>
-        Effective {EFFECTIVE} · {operator.productOf}
-      </p>
+    <LegalPage title="Cookies" meta={<>In force since {EFFECTIVE}. {operator.productOf}.</>} aside={<p><ConsentSettingsLink label="Open cookie settings" /></p>}>
+      <Part title="1. What are cookies?">
+        <p>Cookies are small text files placed on your device by websites you visit. We also use localStorage and sessionStorage, which keep small notes in your browser and are not sent to our servers with each request. Both technologies serve similar purposes: remembering your preferences and keeping you logged in.</p>
+      </Part>
 
-      <Section title="1. What are cookies?">
-        <p>Cookies are small text files placed on your device by websites you visit. Quante also uses localStorage — a browser mechanism that stores key-value pairs locally on your device and is not transmitted to our servers with each request. Both technologies serve similar purposes: remembering your preferences and keeping you logged in.</p>
-      </Section>
+      <Part title="2. Cookies and storage we use">
+        {COOKIES.map((c) => (
+          <div key={c.name} className="ldoc-card">
+            <header><b>{c.name}</b><span className="q-tag" data-c={TAG[c.type.split(/[ ,/]/)[0]]}>{c.type}</span></header>
+            <p>{c.purpose}</p>
+            <small>Where: {c.storage}. How long: {c.duration}.</small>
+          </div>
+        ))}
+      </Part>
 
-      <Section title="2. Cookies and storage we use">
-        <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {COOKIES.map(c => (
-            <div key={c.name} style={{
-              padding: '16px 18px',
-              background: 'var(--qp-line-soft)',
-              border: '1px solid var(--qp-line-soft)',
-              borderRadius: 10,
-            }}>
-              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
-                <p style={{ fontFamily: 'var(--q-mono)', fontSize: 12.5, color: 'var(--qp-sub)', fontWeight: 600, margin: 0 }}>{c.name}</p>
-                <span style={{
-                  fontFamily: 'var(--q-mono)', fontSize: 10, letterSpacing: '.06em',
-                  background: 'rgb(var(--q-acc-rgb) / .15)', color: 'var(--qp-accent-deep)',
-                  padding: '2px 7px', borderRadius: 4, whiteSpace: 'nowrap',
-                }}>
-                  {c.type}
-                </span>
-              </div>
-              <p style={{ margin: '0 0 6px', color: 'var(--qp-sub)' }}>{c.purpose}</p>
-              <p style={{ margin: 0, fontSize: 12.5, color: 'var(--qp-mut)' }}>
-                Storage: {c.storage} · Duration: {c.duration}
-              </p>
-            </div>
-          ))}
-        </div>
-      </Section>
+      <Part title="3. How to control and clear cookies">
+        <p>You can control cookies through your browser settings. Disabling cookies may affect how our tools work. Signing in needs the session cookie.</p>
+        <p>To clear the announcement banner preference stored in localStorage, open your browser's developer tools, open Application, Local Storage and our address, and delete the <code>quante_banner_v1_dismissed</code> key.</p>
+        <p>Marketing cookies are off until you allow them in the cookie bar. You can change your choice at any time under “Cookie settings” in the footer. <ConsentSettingsLink label="Open cookie settings" /></p>
+        <p>Most browsers also support clearing all site data in their privacy settings. Refer to your browser's help documentation for specific instructions.</p>
+      </Part>
 
-      <Section title="3. How to control and clear cookies">
-        <p>You can control cookies through your browser settings. Disabling cookies may affect the functionality of the Quante platform — in particular, authentication requires the session cookie to function.</p>
-        <p style={{ marginTop: 10 }}>To clear the announcement banner preference stored in localStorage, open your browser's developer tools, go to Application → Local Storage → your domain, and delete the <code style={{ fontFamily: 'var(--q-mono)', fontSize: 12, color: 'var(--qp-accent-deep)', background: 'rgb(var(--q-acc2-rgb) / .1)', padding: '1px 5px', borderRadius: 3 }}>quante_banner_v1_dismissed</code> key.</p>
-        <p style={{ marginTop: 10 }}>Marketing cookies are off until you allow them in the cookie bar. You can change your choice at any time: <ConsentSettingsLink label="open cookie settings" /> (also linked in the footer as “Cookie settings”).</p>
-        <p style={{ marginTop: 10 }}>Most browsers also support clearing all site data via Settings → Privacy. Refer to your browser's help documentation for specific instructions.</p>
-      </Section>
-
-      <Section title="4. Third-party cookies">
+      <Part title="4. Third-party cookies">
         <p>Some of our sub-processors (notably Clerk for authentication and Stripe for payments) may set their own cookies when you interact with their embedded components. These are governed by their respective privacy policies.</p>
-        <p style={{ marginTop: 10 }}>With your consent only, quantecode.com loads the OpenAI measurement pixel (ChatGPT Ads), which sets the <code>__oppref</code> cookie and tells OpenAI when a visit that came from one of our ChatGPT ads leads to an action on our site. Without consent the pixel is not loaded at all. We do not sell cookie data.</p>
-      </Section>
+        <p>With your consent only, the pages on quantecode.com load the OpenAI measurement pixel (ChatGPT Ads), which sets the <code>__oppref</code> cookie and tells OpenAI when a visit that came from one of our ChatGPT ads leads to an action on our site. Without consent the pixel is not loaded at all. We do not sell cookie data.</p>
+      </Part>
 
-      <Section title="5. Changes to this policy">
+      <Part title="5. Changes to this policy">
         <p>If we introduce new cookies or change how existing ones are used, we will update this policy first. Cookies that need consent are only placed after you give it in the cookie bar.</p>
-      </Section>
+      </Part>
 
-      <Section title="6. Contact">
+      <Part title="6. Contact">
         <p>
           {operatorIdentity()}
-          {email && <> · <a href={`mailto:${email}`} style={{ color: 'var(--qp-accent-deep)' }}>{email}</a></>}
+          {email && <>, <a href={`mailto:${email}`}>{email}</a></>}
         </p>
-      </Section>
-    </div>
+      </Part>
+    </LegalPage>
   )
 }
