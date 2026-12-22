@@ -40,74 +40,45 @@ export const freeCredits = {
 } as const
 
 import { ruCredits, ruPlural } from './site-lang'
-export { ruPlural }
 
-export type FreeGoal = 'new' | 'scan' | 'ads' | 'qgent'
+export type FreeGoal = 'new' | 'scan' | 'ads'
 export type FreeLocale = 'cs' | 'en' | 'de' | 'ru'
 
-const kr = (n: number) => (n === 1 ? '1 kredit' : n >= 2 && n <= 4 ? `${n} kredity` : `${n} kreditů`)
-const cr = (n: number) => (n === 1 ? '1 credit' : `${n} credits`)
-const upravy = (n: number) => (n === 1 ? '1 úprava' : n >= 2 && n <= 4 ? `${n} úpravy` : `${n} úprav`)
-const fotek = (n: number) => (n === 1 ? '1 fotka' : n >= 2 && n <= 4 ? `${n} fotky` : `${n} fotek`)
+const edits = {
+  en: (n: number) => (n === 1 ? '1 change' : `${n} changes`),
+  cs: (n: number) => (n === 1 ? '1 úpravu' : n >= 2 && n <= 4 ? `${n} úpravy` : `${n} úprav`),
+  de: (n: number) => (n === 1 ? '1 Änderung' : `${n} Änderungen`),
+  ru: (n: number) => `${n} ${ruPlural(n, 'правку', 'правки', 'правок')}`,
+}
+const photos = {
+  en: (n: number) => (n === 1 ? '1 photo' : `${n} photos`),
+  cs: (n: number) => (n === 1 ? '1 fotku' : n >= 2 && n <= 4 ? `${n} fotky` : `${n} fotek`),
+  de: (n: number) => (n === 1 ? '1 Foto' : `${n} Fotos`),
+  ru: (n: number) => `${n} фото`,
+}
 
-const ruCr = ruCredits
-const deCr = (n: number) => (n === 1 ? '1 Credit' : `${n} Credits`)
-
-/** One line for a goal card: what the free credits buy there. */
+/** One line for a goal card of /start: what the free credits buy there, and what they do not. */
 export function freeNote(goal: FreeGoal, locale: FreeLocale, f: typeof freeCredits = freeCredits): string {
   const s = FREE_VIDEO_SECONDS
-  if (locale === 'de') {
-    switch (goal) {
-      case 'new':
-        return f.store.fits
-          ? `Ihre ${deCr(f.credits)} gratis reichen für den Shop (${f.store.cost})${f.store.edits ? ` und ${f.store.edits} ${f.store.edits === 1 ? 'Änderung' : 'Änderungen'} im Chat` : ''}.`
-          : `Ein Shop kostet ${deCr(f.store.cost)}; Sie starten mit ${f.credits} gratis.`
-      case 'scan':
-        return `Der Scan ist kostenlos. Der Aufbau des neuen Shops kostet ${f.store.cost} Ihrer ${f.credits} Gratis-Credits.`
-      case 'ads':
-        return `Ihre ${deCr(f.credits)} gratis reichen für ${f.photos} ${f.photos === 1 ? 'Werbefoto' : 'Werbefotos'}${f.preview.fits ? ` oder eine ${s}-s-Videovorschau (${f.preview.cost})` : ''}.${f.final.fits ? '' : ` Nicht für ein finales 1080p-Video: ${s} s kosten ${f.final.cost}.`}`
-      case 'qgent':
-        return `Eine Prüfung kostet ${deCr(f.reviewCost)}: Ihre ${f.credits} gratis reichen für ${f.reviews}.`
-    }
-  }
-  if (locale === 'ru') {
-    switch (goal) {
-      case 'new':
-        return f.store.fits
-          ? `Из ${f.credits} бесплатных кредитов: магазин (${f.store.cost})${f.store.edits ? ` и ${f.store.edits} ${ruPlural(f.store.edits, 'правка', 'правки', 'правок')} в чате` : ''}.`
-          : `Магазин стоит ${ruCr(f.store.cost)}, бесплатно у вас ${f.credits}.`
-      case 'scan':
-        return `Скан бесплатный. Построение нового магазина займёт ${f.store.cost} из ваших ${f.credits} бесплатных кредитов.`
-      case 'ads':
-        return `Из ${f.credits} бесплатных кредитов: ${f.photos} ${ruPlural(f.photos, 'рекламное фото', 'рекламных фото', 'рекламных фото')}${f.preview.fits ? ` или ${s}-секундное превью видео (${f.preview.cost})` : ''}.${f.final.fits ? '' : ` На финальное видео 1080p не хватит: ${s} с стоят ${f.final.cost}.`}`
-      case 'qgent':
-        return `Проверка стоит ${ruCr(f.reviewCost)}: бесплатных хватит на ${f.reviews}.`
-    }
-  }
-  if (locale === 'en') {
-    switch (goal) {
-      case 'new':
-        return f.store.fits
-          ? `Your ${cr(f.credits)} free cover the store (${f.store.cost})${f.store.edits ? ` and ${f.store.edits} chat ${f.store.edits === 1 ? 'edit' : 'edits'}` : ''}.`
-          : `A store costs ${cr(f.store.cost)}; you start with ${f.credits} free.`
-      case 'scan':
-        return `Scanning is free. Building the new store takes ${f.store.cost} of your ${f.credits} free credits.`
-      case 'ads':
-        return `Your ${cr(f.credits)} free cover ${f.photos} ad ${f.photos === 1 ? 'photo' : 'photos'}${f.preview.fits ? `, or a ${s} s video preview (${f.preview.cost})` : ''}.${f.final.fits ? '' : ` Not a final 1080p video: ${s} s costs ${f.final.cost}.`}`
-      case 'qgent':
-        return `A review costs ${cr(f.reviewCost)}: your ${f.credits} free cover ${f.reviews}.`
-    }
-  }
-  switch (goal) {
-    case 'new':
-      return f.store.fits
-        ? `Z ${f.credits} kreditů zdarma: e-shop (${f.store.cost})${f.store.edits ? ` a ${upravy(f.store.edits)} v chatu` : ''}.`
-        : `E-shop stojí ${kr(f.store.cost)}, zdarma jich máte ${f.credits}.`
-    case 'scan':
-      return `Sken je zdarma. Postavení obchodu vezme ${f.store.cost} z vašich ${f.credits} kreditů zdarma.`
-    case 'ads':
-      return `Z ${f.credits} kreditů zdarma: ${fotek(f.photos)}${f.preview.fits ? `, nebo ${s} s náhled videa (${f.preview.cost})` : ''}.${f.final.fits ? '' : ` Na finální video v 1080p nestačí: ${s} s stojí ${f.final.cost}.`}`
-    case 'qgent':
-      return `Kontrola stojí ${kr(f.reviewCost)}: z ${f.credits} zdarma jich zvládnete ${f.reviews}.`
+  const e = f.store.edits ? edits[locale](f.store.edits) : ''
+  const p = photos[locale](f.photos)
+  const v = f.preview.fits, big = !f.final.fits
+  switch (locale) {
+    case 'cs':
+      if (goal === 'ads') return `${f.credits} kreditů zdarma stačí na ${p}${v ? ` nebo na náhled videa na ${s} sekund` : ''}.${big ? ` Hotové video stojí ${f.final.cost}.` : ''}`
+      if (goal === 'scan') return `Načtení je zdarma, nový obchod stojí ${f.store.cost} z vašich ${f.credits} kreditů zdarma.`
+      return f.store.fits ? `${f.credits} kreditů zdarma stačí na obchod${e ? ` a ${e}` : ''}.` : `Obchod stojí ${f.store.cost} kreditů, ${f.credits} dostanete zdarma.`
+    case 'de':
+      if (goal === 'ads') return `${f.credits} Gratis-Credits reichen für ${p}${v ? ` oder die Vorschau eines Videos von ${s} Sekunden` : ''}.${big ? ` Das fertige Video kostet ${f.final.cost}.` : ''}`
+      if (goal === 'scan') return `Das Einlesen ist kostenlos, der neue Shop kostet ${f.store.cost} Ihrer ${f.credits} Gratis-Credits.`
+      return f.store.fits ? `${f.credits} Gratis-Credits reichen für den Shop${e ? ` und ${e}` : ''}.` : `Ein Shop kostet ${f.store.cost} Credits, ${f.credits} bekommen Sie gratis.`
+    case 'ru':
+      if (goal === 'ads') return `${ruCredits(f.credits)} бесплатно: хватит на ${p}${v ? ` или на превью видео в ${s} секунд` : ''}.${big ? ` Готовое видео стоит ${f.final.cost}.` : ''}`
+      if (goal === 'scan') return `Прочитать магазин можно бесплатно, новый стоит ${f.store.cost} из ваших ${f.credits} бесплатных кредитов.`
+      return f.store.fits ? `${ruCredits(f.credits)} бесплатно: хватит на магазин${e ? ` и ${e}` : ''}.` : `Магазин стоит ${ruCredits(f.store.cost)}, бесплатно вы получите ${f.credits}.`
+    default:
+      if (goal === 'ads') return `Your ${f.credits} free credits are enough for ${p}${v ? ` or a preview of a ${s} second video` : ''}.${big ? ` The finished video costs ${f.final.cost}.` : ''}`
+      if (goal === 'scan') return `Reading it is free. The new store takes ${f.store.cost} of your ${f.credits} free credits.`
+      return f.store.fits ? `Your ${f.credits} free credits are enough for the store${e ? ` and ${e}` : ''}.` : `A store costs ${f.store.cost} credits, ${f.credits} of them are free.`
   }
 }

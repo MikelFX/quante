@@ -5,26 +5,22 @@
 // with that input already filled. Signed out, the answers wait in localStorage while they sign up
 // (/signup → /start?resume=1) and the wizard finishes by itself on the way back.
 
+import { Bag } from '@/components/cream/Bag'
 import { LangMemo } from '@/components/cream/LangMemo'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import Link from 'next/link'
-import {
-  ArrowLeft, ArrowRight, Bot, Building2, CalendarDays, Check, Clapperboard, Globe, Loader2,
-  Megaphone, PenLine, ScanLine, ShoppingBag, Sparkles, Store, UserRound, X,
-} from 'lucide-react'
 import { Brand } from '@/components/shell/Brand'
 import { CREDIT_COSTS } from '@/lib/config'
 import { freeNote, type FreeGoal } from '@/lib/free-credits'
-import { quanteHref } from '@/lib/domains'
+import { siteHref } from '@/lib/domains'
 import type { SiteLang } from '@/lib/site-lang'
 import { START_COPY } from './copy'
 import {
   EMPTY, LIMITS, PENDING_KEY, PENDING_MAX_AGE_MS, STEPS,
   adKindsFor, destination, detailReady, goalsFor, normalizeUrl, parseAnswers, startStep,
-  PERSONAS, type AdKind, type Answers, type GoalId, type PersonaId,
+  PERSONAS, type Answers, type GoalId, type PersonaId,
 } from '@/lib/onboarding/model'
 import '@ad/ui/styles/assetra.css'
-import '../qads/qads.css'
 import '@ad/ui/styles/paper.css'
 import '@ad/ui/styles/paper-app.css'
 import './start.css'
@@ -42,38 +38,29 @@ interface Props {
   fromLink: boolean
   /** Back from sign-up: finish with the answers kept in localStorage. */
   resume: boolean
-  /** Czech or English (lib/quante-lang.ts: the Quante page the visitor read, kept through sign-up). */
+  /** The language the visitor picked (lib/quante-lang.ts), kept through sign-up. */
   locale?: SiteLang
   /** A store address handed over from the website's hero (/start?goal=scan&url=…). */
   initialUrl?: string
 }
 
-const PERSONA_ICON: Record<PersonaId, typeof Store> = { business: Store, creator: Sparkles, agency: Building2 }
-const GOAL_ICON: Record<GoalId, typeof Store> = { ads: Megaphone, scan: ScanLine, new: ShoppingBag, edit: PenLine, review: Bot }
-const KIND_ICON: Record<AdKind, typeof Store> = { ad: Clapperboard, character: UserRound, plan: CalendarDays }
+const PERSONA_BAG = { business: 'orange', creator: 'pink', agency: 'blue' } as const
+/** Our glass pieces (public/home); a store that moves in walks over by itself. */
+const GOAL_ART: Record<GoalId, { src: string; paper: string }> = {
+  ads: { src: 'i-ads', paper: 'blue' },
+  scan: { src: 'walk-orange', paper: 'yellow' },
+  new: { src: 'i-studio', paper: 'green' },
+  edit: { src: 'i-edit', paper: 'yellow' },
+  review: { src: 'i-audit', paper: 'pink' },
+}
 
 type Copy = (typeof START_COPY)[SiteLang]
 
-function detailTitle(a: Answers, c: Copy): string {
-  return a.goal ? c.detail[a.goal] : ''
-}
-
-function ctaLabel(a: Answers, c: Copy): string {
-  if (a.goal === 'ads') return a.adKind === 'plan' ? c.cta.adPlan : a.adKind === 'character' ? c.cta.adCharacter : c.cta.ads
-  return a.goal ? c.cta[a.goal] : c.cta.fallback
-}
-
 /** What happens right after the click — said honestly, before anything is spent. */
 function nextNote(a: Answers, signedIn: boolean, c: Copy): string {
-  const account = signedIn ? '' : c.account(CREDIT_COSTS.welcome_grant)
-  switch (a.goal) {
-    case 'ads': return account + (a.adKind === 'plan' ? c.next.adPlan : c.next.ad)
-    case 'scan': return account + c.next.scan
-    case 'new': return account + c.next.new
-    case 'edit': return c.next.edit
-    case 'review': return c.next.review
-    default: return account
-  }
+  if (!a.goal) return ''
+  const own = c.next[a.goal === 'ads' && a.adKind === 'plan' ? 'plan' : a.goal]
+  return signedIn || a.goal === 'edit' || a.goal === 'review' ? own : c.account(CREDIT_COSTS.welcome_grant) + own
 }
 
 function readPending(): Answers | null {
@@ -113,7 +100,7 @@ export function StartClient({ signedIn, stores, initialPersona, initialGoal, ini
   }))
   // A website link with answers jumps ahead; a plain visit (or "Guide me") starts at the top.
   const [step, setStep] = useState(() => (fromLink ? startStep({ persona: initialPersona, goal: usableGoal }, !!initialBrief || !!initialUrl) : 0))
-  const [going, setGoing] = useState<string | null>(null)
+  const [going, setGoing] = useState(false)
   const [urlTouched, setUrlTouched] = useState(false)
   const headRef = useRef<HTMLHeadingElement | null>(null)
 
@@ -131,7 +118,7 @@ export function StartClient({ signedIn, stores, initialPersona, initialGoal, ini
 
   async function finish(a: Answers) {
     const dest = destination(a)
-    setGoing(dest.module)
+    setGoing(true)
     if (!signedIn) {
       try { localStorage.setItem(PENDING_KEY, JSON.stringify({ at: Date.now(), answers: a })) } catch {}
       window.location.assign(`/signup?redirect_url=${encodeURIComponent('/start?resume=1')}`)
@@ -157,10 +144,10 @@ export function StartClient({ signedIn, stores, initialPersona, initialGoal, ini
 
   async function skip() {
     if (!signedIn) {
-      window.location.assign(quanteHref(`/quante?lang=${locale}`))
+      window.location.assign(siteHref('/'))
       return
     }
-    setGoing('Dashboard')
+    setGoing(true)
     await save({ persona: answers.persona, goal: null, skipped: true })
     window.location.assign('/dashboard')
   }
@@ -180,88 +167,57 @@ export function StartClient({ signedIn, stores, initialPersona, initialGoal, ini
   }
 
   const urlBad = answers.goal === 'scan' && urlTouched && answers.url.trim() !== '' && !normalizeUrl(answers.url)
-  const title = step === 2 ? detailTitle(answers, c) : c.titles[step]
+  const title = step === 2 && answers.goal ? c.detail[answers.goal] : c.titles[step === 0 ? 0 : 1]
+
+  const goalCard = (id: GoalId, free: boolean) => (
+    <button key={id} type="button" className="qo-card" data-c={GOAL_ART[id].paper} aria-pressed={answers.goal === id} onClick={() => pickGoal(id)}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <span className="qo-art"><img src={`/home/${GOAL_ART[id].src}.webp`} alt="" width={92} height={86} /></span>
+      <span className="qo-tx"><b>{c.goal[id].label}</b><span>{c.goal[id].text}</span>{free && <small>{freeNote(id as FreeGoal, locale)}</small>}</span>
+    </button>
+  )
 
   return (
-    // „Hrana“ glass, the look of the Quante pages (owner 2026-12-14, CLAUDE.md §13zu): .ad.hr is the studio
-    // of light and the glass, .ad-q Quante green, .hq the --q-* tokens in Hrana values (hrana-app.css).
-    <div className="ad hr qz-root" lang={locale}>
-    <div className="hq qnt-public qz qo">
+    <div className="ad hr" lang={locale}>
+    <div className="hq qo">
       <LangMemo lang={locale} />
 
       <header className="qo-top">
-        <button type="button" className="qo-x" onClick={() => void skip()} aria-label={signedIn ? c.skipDashboard : c.close} disabled={!!going}>
-          <X aria-hidden="true" />
-        </button>
-        <ol className="qo-progress" aria-label={c.step(step + 1, STEPS.length)}>
-          {STEPS.map((s, i) => (
-            <li key={s} data-state={i < step ? 'done' : i === step ? 'now' : 'next'}><span /></li>
-          ))}
-        </ol>
-        <Link href={signedIn ? '/dashboard' : quanteHref(`/quante?lang=${locale}`)} className="qo-brand" aria-label="Quante">
-          <Brand />
-        </Link>
+        <Link href={signedIn ? '/dashboard' : siteHref('/')} className="qo-brand" aria-label="AssetraDigital"><Brand /></Link>
+        <button type="button" className="q-btn q-btn-gl q-btn-s" onClick={() => void skip()} disabled={going}>{signedIn ? c.skip : c.close}</button>
       </header>
 
       <main className="qo-main">
         {going ? (
           <div className="qo-step qo-going" role="status">
-            <Loader2 className="qo-spin" aria-hidden="true" />
-            <p>{signedIn ? c.takingYou(going) : c.creatingAccount}</p>
+            <Bag size={150} color={PERSONA_BAG[answers.persona ?? 'business']} />
+            <p className="qo-h1">{signedIn ? c.going : c.creatingAccount}</p>
           </div>
         ) : (
           <div className="qo-step" key={step}>
-            {step > 0 && (
-              <button type="button" className="qo-back" onClick={() => setStep(step - 1)}>
-                <ArrowLeft aria-hidden="true" />{c.back}
-              </button>
-            )}
+            <ol className="qo-dots" aria-label={c.step(step + 1, STEPS.length)}>
+              {STEPS.map((s, i) => <li key={s} data-state={i < step ? 'done' : i === step ? 'now' : undefined} />)}
+            </ol>
             <h1 className="qo-h1" tabIndex={-1} ref={headRef}>{title}</h1>
 
             {step === 0 && (
               <div className="qo-cards">
-                {PERSONAS.map((p) => {
-                  const Icon = PERSONA_ICON[p.id]
-                  return (
-                    <button key={p.id} type="button" className="qo-card glass" aria-pressed={answers.persona === p.id} onClick={() => pickPersona(p.id)}>
-                      <span className="qo-ic" data-tone={p.id}><Icon aria-hidden="true" /></span>
-                      <span className="qo-tx"><b>{c.persona[p.id].label}</b><small>{c.persona[p.id].text}</small></span>
-                      <ArrowRight className="qo-ar" aria-hidden="true" />
-                    </button>
-                  )
-                })}
+                {PERSONAS.map((p) => (
+                  <button key={p.id} type="button" className="qo-card" data-c={{ business: 'yellow', creator: 'green', agency: 'pink' }[p.id]} aria-pressed={answers.persona === p.id} onClick={() => pickPersona(p.id)}>
+                    <span className="qo-art"><Bag size={86} color={PERSONA_BAG[p.id]} /></span>
+                    <span className="qo-tx"><b>{c.persona[p.id].label}</b><span>{c.persona[p.id].text}</span></span>
+                  </button>
+                ))}
               </div>
             )}
 
             {step === 1 && (
               <>
-                <div className="qo-cards">
-                  {goals.filter((g) => !('needsStore' in g)).map((g) => {
-                    const Icon = GOAL_ICON[g.id]
-                    return (
-                      <button key={g.id} type="button" className="qo-card glass" aria-pressed={answers.goal === g.id} onClick={() => pickGoal(g.id)}>
-                        <span className="qo-ic" data-tone={g.id}><Icon aria-hidden="true" /></span>
-                        <span className="qo-tx"><b>{c.goal[g.id].label}</b><small>{c.goal[g.id].text}</small><small className="qo-free">{freeNote(g.id as FreeGoal, locale)}</small></span>
-                        <span className="qo-mod">{g.module}</span>
-                      </button>
-                    )
-                  })}
-                </div>
+                <div className="qo-cards">{goals.filter((g) => !('needsStore' in g)).map((g) => goalCard(g.id, true))}</div>
                 {goals.some((g) => 'needsStore' in g) && (
                   <>
-                    <p className="qo-sec">{c.forStore}</p>
-                    <div className="qo-cards qo-cards-sm">
-                      {goals.filter((g) => 'needsStore' in g).map((g) => {
-                        const Icon = GOAL_ICON[g.id]
-                        return (
-                          <button key={g.id} type="button" className="qo-card glass" aria-pressed={answers.goal === g.id} onClick={() => pickGoal(g.id)}>
-                            <span className="qo-ic" data-tone={g.id}><Icon aria-hidden="true" /></span>
-                            <span className="qo-tx"><b>{c.goal[g.id].label}</b><small>{c.goal[g.id].text}</small></span>
-                            <span className="qo-mod">{g.module}</span>
-                          </button>
-                        )
-                      })}
-                    </div>
+                    <h2 className="qo-sec">{c.forStore}</h2>
+                    <div className="qo-cards" data-two>{goals.filter((g) => 'needsStore' in g).map((g) => goalCard(g.id, false))}</div>
                   </>
                 )}
               </>
@@ -271,72 +227,65 @@ export function StartClient({ signedIn, stores, initialPersona, initialGoal, ini
               <form className="qo-form" onSubmit={submit}>
                 {answers.goal === 'ads' && (
                   <>
-                    <div className="qo-seg" role="radiogroup" aria-label={c.kindLabel}>
-                      {kinds.map((k) => {
-                        const Icon = KIND_ICON[k.id]
-                        return (
-                          <button key={k.id} type="button" role="radio" aria-checked={answers.adKind === k.id} className="qo-kind" onClick={() => set({ adKind: k.id })}>
-                            <Icon aria-hidden="true" />
-                            <b>{c.kind[k.id].label}</b>
-                            <small>{c.kind[k.id].text}</small>
-                          </button>
-                        )
-                      })}
+                    <div className="qo-kinds" role="radiogroup" aria-label={c.kindLabel}>
+                      {kinds.map((k) => (
+                        <button key={k.id} type="button" role="radio" aria-checked={answers.adKind === k.id} onClick={() => set({ adKind: k.id })}>
+                          <b>{c.kind[k.id].label}</b>
+                          <span>{c.kind[k.id].text}</span>
+                        </button>
+                      ))}
                     </div>
                     {answers.adKind === 'plan' ? (
                       <StorePicker stores={stores} value={answers.projectId} onPick={(projectId) => set({ projectId })} label={c.planFor} empty={c.noStore} untitled={c.untitled} />
                     ) : (
-                      <div className="qz-box glass qo-box">
-                        <label className="qo-lab" htmlFor="qo-name">{c.product}</label>
-                        <input id="qo-name" className="qo-in" value={answers.productName} maxLength={LIMITS.name} placeholder={ex.product}
-                          autoComplete="off" onChange={(e) => set({ productName: e.currentTarget.value })} autoFocus />
-                        <label className="qo-lab" htmlFor="qo-desc">{c.goodAt} <i>{c.optional}</i></label>
-                        <textarea id="qo-desc" className="qo-in qo-ta" rows={3} value={answers.productDescription} maxLength={LIMITS.description}
-                          placeholder={c.descPh} onChange={(e) => set({ productDescription: e.currentTarget.value })} />
-                      </div>
+                      <>
+                        <label className="qo-lab">{c.product}
+                          <input className="qo-in" value={answers.productName} maxLength={LIMITS.name} placeholder={ex.product}
+                            autoComplete="off" onChange={(e) => set({ productName: e.currentTarget.value })} autoFocus />
+                        </label>
+                        <label className="qo-lab"><span>{c.goodAt} <i>{c.optional}</i></span>
+                          <textarea className="qo-in" rows={3} value={answers.productDescription} maxLength={LIMITS.description}
+                            placeholder={c.descPh} onChange={(e) => set({ productDescription: e.currentTarget.value })} />
+                        </label>
+                      </>
                     )}
                   </>
                 )}
 
                 {answers.goal === 'scan' && (
-                  <div className="qz-box glass qo-box">
-                    <label className="qo-lab" htmlFor="qo-url">{c.storeAddress}</label>
-                    <div className="qo-url">
-                      <Globe aria-hidden="true" />
-                      <input id="qo-url" className="qo-in" type="text" inputMode="url" autoComplete="url" autoCapitalize="off" spellCheck={false}
+                  <>
+                    <label className="qo-lab">{c.storeAddress}
+                      <input className="qo-in" type="text" inputMode="url" autoComplete="url" autoCapitalize="off" spellCheck={false}
                         placeholder={c.urlPh} value={answers.url} maxLength={LIMITS.url} aria-invalid={urlBad || undefined}
                         onChange={(e) => set({ url: e.currentTarget.value })} onBlur={() => setUrlTouched(true)} autoFocus />
-                    </div>
-                    {urlBad && <p className="qo-err" role="alert">{c.urlBad}</p>}
-                    <p className="qo-hint">{c.platforms}</p>
-                  </div>
+                    </label>
+                    {urlBad ? <p className="qo-hint" data-err role="alert">{c.urlBad}</p> : <p className="qo-hint">{c.platforms}</p>}
+                  </>
                 )}
 
                 {answers.goal === 'new' && (
-                  <div className="qz-box glass qo-box">
-                    <label className="qo-lab" htmlFor="qo-brief">{c.describe}</label>
-                    <textarea id="qo-brief" className="qo-in qo-ta" rows={4} value={answers.storeBrief} maxLength={LIMITS.brief}
-                      placeholder={ex.brief} onChange={(e) => set({ storeBrief: e.currentTarget.value })} autoFocus />
-                    <div className="qo-chips">
-                      <button type="button" className="qz-b" onClick={() => set({ storeBrief: ex.brief })}>{c.useExample}</button>
-                    </div>
-                  </div>
+                  <>
+                    <label className="qo-lab">{c.describe}
+                      <textarea className="qo-in" rows={4} value={answers.storeBrief} maxLength={LIMITS.brief}
+                        placeholder={ex.brief} onChange={(e) => set({ storeBrief: e.currentTarget.value })} autoFocus />
+                    </label>
+                    {!answers.storeBrief.trim() && <button type="button" className="q-btn q-btn-gl q-btn-s qo-ex" onClick={() => set({ storeBrief: ex.brief })}>{c.useExample}</button>}
+                  </>
                 )}
 
                 {(answers.goal === 'edit' || answers.goal === 'review') && (
                   <StorePicker stores={stores} value={answers.projectId} onPick={(projectId) => set({ projectId })} label={c.yourStores} empty={c.noStore} untitled={c.untitled} />
                 )}
 
+                <p className="qo-note">{nextNote(answers, signedIn, c)}</p>
                 <div className="qo-go">
-                  <button type="submit" className="qz-go" disabled={!ready}>
-                    {signedIn ? ctaLabel(answers, c) : c.createAndGo}
-                    <span className="ar"><ArrowRight aria-hidden="true" /></span>
-                  </button>
-                  <p className="qo-note">{nextNote(answers, signedIn, c)}</p>
+                  <button type="button" className="q-btn q-btn-gl" onClick={() => setStep(1)}>{c.back}</button>
+                  <button type="submit" className="q-btn" disabled={!ready}>{signedIn && answers.goal ? c.cta[answers.goal] : c.createAndGo}</button>
                 </div>
               </form>
             )}
 
+            {step === 1 && <button type="button" className="q-btn q-btn-gl q-btn-s qo-back" onClick={() => setStep(0)}>{c.back}</button>}
             {step === 0 && !signedIn && (
               <p className="qo-foot">{c.haveAccount} <Link href={`/login?redirect_url=${encodeURIComponent('/start')}`}>{c.signIn}</Link></p>
             )}
@@ -349,18 +298,14 @@ export function StartClient({ signedIn, stores, initialPersona, initialGoal, ini
 }
 
 function StorePicker({ stores, value, onPick, label, empty, untitled }: { stores: StartStore[]; value: string | null; onPick: (id: string) => void; label: string; empty: string; untitled: string }) {
-  if (!stores.length) {
-    return <p className="qo-note">{empty}</p>
-  }
+  if (!stores.length) return <p className="qo-note">{empty}</p>
   return (
     <fieldset className="qo-stores">
       <legend className="qo-lab">{label}</legend>
       {stores.map((s) => (
-        <label key={s.id} className="qo-store" data-on={value === s.id || undefined}>
+        <label key={s.id} data-on={value === s.id || undefined}>
           <input type="radio" name="qo-store" value={s.id} checked={value === s.id} onChange={() => onPick(s.id)} />
-          <span className="qo-store-l" aria-hidden="true">{s.name.slice(0, 1).toUpperCase()}</span>
-          <span className="qo-store-n">{s.name || untitled}</span>
-          {value === s.id && <Check className="qo-store-c" aria-hidden="true" />}
+          <span>{s.name || untitled}</span>
         </label>
       ))}
     </fieldset>
