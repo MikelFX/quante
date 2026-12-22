@@ -1,14 +1,8 @@
 /* Import a store (/qscan) in the cream look (owner 2026-12-22, CLAUDE.md §13zzd): one address, what we
-   found, how to keep the new store. The opening and the box are app/qads/qads.css, buttons, cards and
+   found, how to keep the new store. The opening and the address box are app/qads/qads.css, buttons, cards and
    stickers paper-app.css. Everything stays under .qs. Tokens only. */
 .qz.qs .qz-main { padding: 0 18px clamp(60px, 9vw, 130px); }
 .qs .qz-hero .q-bag { display: block; margin: 0 auto 10px; }
-.qs .qs-box { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 12px; }
-.ad.hr .hq.qs .qs-field input { width: 100%; height: 58px; padding: 0 16px; border: 0; border-radius: 14px; background: none; color: var(--q-fg); font: 500 20px/1.2 var(--q-sans); outline: none; }
-.qs .qs-box:focus-within { box-shadow: var(--q-lift), 0 0 0 4px var(--q-yellow); }
-.qs .qs-box > .q-btn { min-height: 56px; padding: 0 26px; font-size: 17px; }
-.qs .qs-rights { grid-column: 1 / -1; display: flex; align-items: center; gap: 11px; padding: 13px 16px 7px; border-top: 1.5px solid var(--q-line); font: 450 15.5px/1.4 var(--q-sans); color: var(--q-fg2); cursor: pointer; }
-.qs .qs-rights input { flex: none; width: 20px; height: 20px; margin: 0; }
 
 /* what happens, in three sheets of paper */
 .qs .qs-how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; max-width: 1080px; margin: clamp(46px, 6vw, 76px) auto 0; padding: 0; list-style: none; }
@@ -72,8 +66,6 @@
 .qs .qs-choices .q-btn { padding: 0 17px; }
 
 @media (max-width: 760px) {
-  .qs .qs-box { grid-template-columns: minmax(0, 1fr); }
-  .qs .qs-rights { align-items: flex-start; padding: 12px 8px 6px; }
   .qs .qs-how, .qs .qs-choices { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .qs .qs-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .qs .qs-head { grid-template-columns: auto minmax(0, 1fr); }

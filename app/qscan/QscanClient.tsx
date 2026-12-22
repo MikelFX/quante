@@ -330,8 +330,8 @@ export function QscanClient({ locale = 'en', navLang = locale }: { locale?: Quan
           <p className="qz-sub">Paste its address. We take the products, photos, videos and words and build you a new store that looks far better.</p>
         </header>
 
-        <form className="qz-box qs-box" onSubmit={(e) => void startScan(e)} aria-label="Import a store">
-          <label className="qs-field">
+        <form className="qz-box qz-addr" onSubmit={(e) => void startScan(e)} aria-label="Import a store">
+          <label className="qz-addr-f">
             <span className="vh">The address of your store</span>
             <input
               ref={inputRef}
@@ -348,7 +348,7 @@ export function QscanClient({ locale = 'en', navLang = locale }: { locale?: Quan
             />
           </label>
           <button type="submit" className="q-btn" disabled={!url.trim() || scanning || stage === 'building'}>{scanning ? 'Reading…' : 'Read my store'}</button>
-          <label className="qs-rights">
+          <label className="qz-addr-ok">
             <input type="checkbox" checked={rights} onChange={(e) => setRights(e.currentTarget.checked)} />
             <span>The store is mine, or I may use what is in it.</span>
           </label>

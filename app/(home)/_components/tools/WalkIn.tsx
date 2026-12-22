@@ -1,15 +1,12 @@
-import { AGENT_NAMES } from '@/content/tools'
-import { AGENT_TILES } from '@/lib/qgent/swarm/tiles'
-
-const COLORS = ['orange', 'blue', 'pink', 'yellow', 'lilac', 'green'] as const
+import { AGENT_TILES, agentColor } from '@/lib/qgent/swarm/tiles'
 
 const Row = () => (
   <ul>
     {AGENT_TILES.map((a, i) => (
       <li key={a.id}>
         {/* eslint-disable-next-line @next/next/no-img-element -- a 10 kB still of the bag, drawn many times */}
-        <img src={`/home/walk-${COLORS[i % COLORS.length]}.webp`} alt="" width={240} height={230} />
-        <i data-echo={AGENT_NAMES[a.id] ?? a.name} />
+        <img src={`/home/walk-${agentColor(i)}.webp`} alt="" width={240} height={230} />
+        <i data-echo={a.name} />
       </li>
     ))}
   </ul>

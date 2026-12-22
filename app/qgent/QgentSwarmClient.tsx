@@ -1,27 +1,29 @@
 'use client'
 
-// /qgent — Qgent's 20 agents on a store, live. One address field and two ways to use them:
-//   Review: the agents go through the page (POST /api/qgent/swarm, NDJSON) and every finding
-//           waits for the merchant's Accept / Reject. Nothing on the old site changes.
-//   Build:  the agents build a new Quante store from the old one in front of the merchant — the
-//           Qscan scan (POST /api/qscan) + a normal generation (POST /api/quante/generate) with the
-//           accepted findings added to the brief; the stage follows the files as they are written.
-// Accept / Reject live in the browser and only shape the rebuild and the copied checklist. The Studio's Qgent panel (code fixes as diffs) is unchanged.
+// Audit (/qgent): twenty agents in a store, live. One address and three ways to use them:
+//   review: they go through the page (POST /api/qgent/swarm, NDJSON) and every finding waits for the
+//           merchant's Yes / No. Nothing on the old site changes.
+//   build:  they build a new store from the old one in front of the merchant: an import
+//           (POST /api/qscan) and a normal generation (POST /api/quante/generate) with the findings
+//           the merchant said yes to added to the brief; the stage follows the files being written.
+//   speed:  one free Lighthouse run on a phone (POST /api/qgent/speed).
+// Yes / No live in the browser and only shape the new store and the copied checklist. The Studio's own
+// code review (changes as diffs) is a different thing.
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { useUser } from '@clerk/nextjs'
-import { ArrowRight, Check, ClipboardCopy, Gauge, Globe, Hammer, Loader2, RotateCcw, ScanSearch, X } from 'lucide-react'
+import { Bag } from '@/components/cream/Bag'
 import { CreamFooter, CreamNav } from '@/components/cream/Frame'
 import type { QuanteLang } from '@/lib/quante-lang'
 import type { SiteLang } from '@/lib/site-lang'
 import { CREDIT_COSTS } from '@/lib/config'
-import { SWARM_AGENTS, agentIndex } from '@/lib/qgent/swarm/agents'
+import { SWARM_AGENTS, agentColor, agentIndex } from '@/lib/qgent/swarm/agents'
 import { acceptedBrief, type SwarmFinding } from '@/lib/qgent/swarm/model'
 import { buildProjectUrl, decidePollAction, isJobStuck, phaseToStatusText, type JobStatusPayload } from '@/lib/generation-poll'
 import { SwarmStage, type StagePage } from './SwarmStage'
 import { BuildStage, type BuildInfo } from './BuildStage'
-import { AgentDot } from './AgentCursor'
+import { AgentBags, AgentName } from './Agent'
 import { ChatGptAdsPanel } from './ChatGptAdsPanel'
 import { MobileReport } from './MobileReport'
 import type { MobileReport as MobileReportData } from '@/lib/mobile-speed'
@@ -29,7 +31,6 @@ import '@ad/ui/styles/assetra.css'
 import '../qads/qads.css'
 import '@ad/ui/styles/paper.css'
 import '@ad/ui/styles/paper-app.css'
-import '../qscan/qscan.css'
 import './qgent.css'
 
 type Mode = 'review' | 'build' | 'speed'
@@ -39,7 +40,15 @@ type Decision = 'yes' | 'no'
 const DRAFT_KEY = 'qgent:swarm:url:v1'
 const BRIEF_LIMIT = 19_900
 
-const SEVERITY: Record<SwarmFinding['severity'], string> = { high: 'Important', medium: 'Worth fixing', low: 'Polish' }
+const SEVERITY: Record<SwarmFinding['severity'], { word: string; c?: string }> = { high: { word: 'Important', c: 'peach' }, medium: { word: 'Worth fixing', c: 'yellow' }, low: { word: 'Small thing' } }
+const MODES: ReadonlyArray<{ id: Mode; label: string; go: string; now: string }> = [
+  { id: 'review', label: 'Check it', go: 'Send them in', now: 'They are inside…' },
+  { id: 'build', label: 'Build a new one', go: 'Build it', now: 'Building…' },
+  { id: 'speed', label: 'Phone speed', go: 'Measure it', now: 'Measuring…' },
+]
+const TICK_FIRST = 'Tick the box first. The store has to be yours, or you may use what is in it.'
+
+const foundText = (n: number) => (n === 1 ? 'They found one thing' : `They found ${n} things`)
 
 function price(n: number | null, currency: string | null) {
   if (n === null) return ''
@@ -100,8 +109,8 @@ export function QgentSwarmClient({ locale = 'en', navLang = locale }: { locale?:
         const draft = sessionStorage.getItem(DRAFT_KEY)
         if (draft) { setUrl(draft); sessionStorage.removeItem(DRAFT_KEY) } else if (q.get('url')) setUrl(q.get('url')!.slice(0, 2048))
         if (q.get('mode') === 'build') setMode('build')
-        // ?mode=speed&url= comes from the overview's „Měřit můj obchod zdarma“ form under the sample
-        // stores' scores: a free measurement that changes nothing, so it starts by itself once signed in.
+        // ?mode=speed&url= comes from a form on the website: a free measurement that changes nothing, so
+        // it starts by itself once signed in.
         if (q.get('mode') === 'speed') { setMode('speed'); if (q.get('url') || draft) setAutoSpeed(true) }
       } catch {}
     }, 0)
@@ -124,7 +133,7 @@ export function QgentSwarmClient({ locale = 'en', navLang = locale }: { locale?:
   function guard(): boolean {
     if (!url.trim() || busy) return false
     if (isLoaded && !isSignedIn) { signIn(); return false }
-    if (!rights) { setError('Tick the box first: the store is yours, or you may use its content.'); return false }
+    if (!rights) { setError(TICK_FIRST); return false }
     setError(null)
     setNeedsCredits(false)
     return true
@@ -146,7 +155,7 @@ export function QgentSwarmClient({ locale = 'en', navLang = locale }: { locale?:
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }), signal: ctrl.signal,
       })
       const d = await res.json().catch(() => null)
-      if (!res.ok) { setError(d?.error ?? 'The measurement could not start. Please try again.'); setPhase('idle'); return }
+      if (!res.ok) { setError(d?.error ?? 'The measurement did not start. Please try again.'); setPhase('idle'); return }
       setMobile({ report: (d?.report as MobileReportData | null) ?? null, reason: typeof d?.reason === 'string' ? d.reason : null })
       setPhase('measured')
     } catch {
@@ -154,7 +163,7 @@ export function QgentSwarmClient({ locale = 'en', navLang = locale }: { locale?:
     }
   }
 
-  // started from the overview's link: run the free measurement once, as soon as we know who it is
+  // started from a link: run the free measurement once, as soon as we know who it is
   useEffect(() => {
     if (!autoSpeed || !isLoaded || !url.trim()) return
     setAutoSpeed(false)
@@ -171,7 +180,7 @@ export function QgentSwarmClient({ locale = 'en', navLang = locale }: { locale?:
     setPage(null); setFindings([]); setRevealed(new Set()); setStreamDone(false); setSummary(''); setReviewNote(null); setMobile(null)
     setSelected(null); setBuilt(null); setInfo(null)
     setPhase('reviewing')
-    setStatusText('Scanning page…')
+    setStatusText('Reading the page…')
     setAdsCheck((c) => ({ url, run: c.run + 1 }))
     toStage()
     try {
@@ -192,7 +201,7 @@ export function QgentSwarmClient({ locale = 'en', navLang = locale }: { locale?:
       const handle = (ev: Record<string, unknown>) => {
         if (ev.t === 'page') {
           setPage({ url: String(ev.url), layers: ev.layers as StagePage['layers'], total: Number(ev.total) || 0, product: (ev.product as StagePage['product']) ?? null })
-          setStatusText('Agents at work…')
+          setStatusText('They are inside')
         } else if (ev.t === 'finding') {
           const f = ev.finding as SwarmFinding
           setFindings((list) => [...list, f])
@@ -201,7 +210,7 @@ export function QgentSwarmClient({ locale = 'en', navLang = locale }: { locale?:
         } else if (ev.t === 'done') {
           setSummary(String(ev.summary ?? ''))
           if (ev.aiError) setReviewNote(String(ev.aiError))
-          setStatusText(`${Number(ev.findings) || 0} findings`)
+          setStatusText(foundText(Number(ev.findings) || 0))
         }
       }
       while (true) {
@@ -219,7 +228,7 @@ export function QgentSwarmClient({ locale = 'en', navLang = locale }: { locale?:
       setPhase('reviewed')
     } catch {
       if (!ctrl.signal.aborted) {
-        setError('The connection dropped. The findings so far stay here.')
+        setError('The connection dropped. What they found so far stays here.')
         setStreamDone(true)
         setPhase('reviewed')
       }
@@ -257,7 +266,7 @@ export function QgentSwarmClient({ locale = 'en', navLang = locale }: { locale?:
       })
       const g = await gen.json().catch(() => null)
       if (!gen.ok || !g?.jobId) {
-        setError(g?.code === 'billing_hold' ? 'Your account is on a billing hold, so credits can’t be spent right now.' : g?.error ?? 'Could not start building. Please try again.')
+        setError(g?.code === 'billing_hold' ? 'Your last payment did not go through, so credits cannot be used right now. Settle it in Billing.' : g?.error ?? 'The building did not start. Please try again.')
         setNeedsCredits(gen.status === 402)
         setPhase(page ? 'reviewed' : 'idle')
         setInfo(null)
@@ -265,7 +274,7 @@ export function QgentSwarmClient({ locale = 'en', navLang = locale }: { locale?:
       }
       await poll(g.jobId as string, scan.scanId as string)
     } catch {
-      setError('Could not reach the server. Check your connection and try again.')
+      setError('We could not reach the server. Check your connection and try again.')
       setPhase(page ? 'reviewed' : 'idle')
     }
   }
@@ -300,7 +309,7 @@ export function QgentSwarmClient({ locale = 'en', navLang = locale }: { locale?:
         return
       }
       if (isJobStuck(0, performance.now() - startedAt)) {
-        setError('Building took too long. Check your dashboard — the store may have been saved there.')
+        setError('It took too long. Look at your dashboard, the store may be there.')
         setPhase(page ? 'reviewed' : 'idle')
         return
       }
@@ -320,8 +329,12 @@ export function QgentSwarmClient({ locale = 'en', navLang = locale }: { locale?:
   }
 
   async function copyChecklist() {
-    const name = new Map(SWARM_AGENTS.map((a) => [a.id, a.role]))
-    const text = [`Qgent — ${page?.url ?? url}`, '', ...accepted.map((f) => `- [ ] ${f.title} (${name.get(f.agent)})${f.after ? `\n      ${f.before ? `"${f.before}" → ` : ''}"${f.after}"` : ''}`)].join('\n')
+    const role = new Map(SWARM_AGENTS.map((a) => [a.id, a.role]))
+    const text = [`Audit of ${page?.url ?? url}`, '', ...accepted.map((f) => [
+      `- [ ] ${f.title} (${role.get(f.agent)})`,
+      f.before && `      now: "${f.before}"`,
+      f.after && `      change to: "${f.after}"`,
+    ].filter(Boolean).join('\n'))].join('\n')
     try {
       await navigator.clipboard.writeText(text)
       setCopied(true)
@@ -334,131 +347,116 @@ export function QgentSwarmClient({ locale = 'en', navLang = locale }: { locale?:
     setPhase('idle'); setAdsCheck({ url: '', run: 0 }); setPage(null); setFindings([]); setRevealed(new Set()); setInfo(null); setBuilt(null); setError(null)
   }
 
-  const reviewCost = agency ? 'included' : `${CREDIT_COSTS.qgent_swarm} cr`
-  const buildCost = agency ? 'included' : `${CREDIT_COSTS.generate} cr`
+  const m = MODES.find((x) => x.id === mode)!
+  const cost = (n: number) => (agency ? 'It is part of your plan.' : `It takes ${n} credits.`)
   const showBuild = phase === 'reading' || phase === 'building' || phase === 'built'
   const showReview = !showBuild && (phase === 'reviewing' || phase === 'reviewed')
   const showSpeed = phase === 'measuring' || phase === 'measured'
 
   return (
-    <div className="ad hr qz-root">
-    <div className="hq qnt-public qz qs qg" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div className="ad hr" id="top" lang="en">
+    <div className="hq qz qz-page qg">
       <CreamNav lang={navLang} />
 
-      <main style={{ flex: 1, padding: '0 1.25rem', width: '100%' }}>
+      <main className="qz-main">
         <header className="qz-hero">
-          <p className="qg-kicker"><span className="qg-dots" aria-hidden="true">{SWARM_AGENTS.slice(0, 6).map((a, i) => <AgentDot key={a.id} index={i} />)}</span>Qgent × 20 agents</p>
-          <h1 className="qz-h1">Twenty agents. <em>One store.</em></h1>
-          <p className="qz-sub qs-sub">
-            Paste your e-shop’s address. Twenty specialist agents go through it live and show what they would change — you
-            keep what you want. Or let them build you a new store from the old one, right in front of you.
-          </p>
+          <AgentBags n={5} size={78} />
+          <h1 className="qz-h1">Twenty agents, <em>one store.</em></h1>
+          <p className="qz-sub">They walk in, look around and tell you what stops people from buying. You say yes or no to each thing.</p>
         </header>
 
-        <form className="qz-box glass qs-box" onSubmit={(e) => void (mode === 'review' ? review(e) : mode === 'speed' ? measure(e) : build(e))} aria-label="Send the agents">
-          <div className="qg-modes" role="radiogroup" aria-label="What should the agents do">
-            <button type="button" role="radio" aria-checked={mode === 'review'} onClick={() => setMode('review')} disabled={busy}>
-              <ScanSearch aria-hidden="true" />Review my store
-            </button>
-            <button type="button" role="radio" aria-checked={mode === 'build'} onClick={() => setMode('build')} disabled={busy}>
-              <Hammer aria-hidden="true" />Build a new one from it
-            </button>
-            <button type="button" role="radio" aria-checked={mode === 'speed'} onClick={() => setMode('speed')} disabled={busy}>
-              <Gauge aria-hidden="true" />Phone speed · free
-            </button>
-          </div>
-          <div className="qs-field">
-            <Globe className="qs-globe" aria-hidden="true" />
-            <label htmlFor="qg-url" className="vh">Store address</label>
+        <div className="qg-modes" role="radiogroup" aria-label="What should they do">
+          {MODES.map((x) => (
+            <button key={x.id} type="button" role="radio" aria-checked={mode === x.id} onClick={() => setMode(x.id)} disabled={busy}>{x.label}</button>
+          ))}
+        </div>
+
+        <form className="qz-box qz-addr" onSubmit={(e) => void (mode === 'review' ? review(e) : mode === 'speed' ? measure(e) : build(e))} aria-label={m.label}>
+          <label className="qz-addr-f">
+            <span className="vh">The address of the store</span>
             <input
-              id="qg-url" className="qs-input" type="text" inputMode="url" autoComplete="url" autoCapitalize="off" spellCheck={false}
+              type="text" inputMode="url" autoComplete="url" autoCapitalize="off" spellCheck={false}
               placeholder="yourstore.com" value={url} maxLength={2048} disabled={busy}
               onChange={(e) => setUrl(e.currentTarget.value)}
             />
-            <button type="submit" className="qz-go qs-go" disabled={!url.trim() || busy}>
-              {busy ? (phase === 'reviewing' ? 'Reviewing…' : phase === 'measuring' ? 'Measuring…' : 'Building…') : mode === 'review' ? 'Send the agents' : mode === 'speed' ? 'Measure it' : 'Build it'}
-              <span className="cr">{mode === 'review' ? reviewCost : mode === 'speed' ? 'free' : buildCost}</span>
-              <span className="ar">{busy ? <Loader2 className="qs-spin" /> : <ArrowRight />}</span>
-            </button>
-          </div>
-          {mode !== 'speed' && <label className="qs-rights">
-            <input type="checkbox" checked={rights} onChange={(e) => setRights(e.currentTarget.checked)} />
-            <span>The store is mine, or I have the right to use its content.</span>
-          </label>}
+          </label>
+          <button type="submit" className="q-btn" disabled={!url.trim() || busy}>{busy ? m.now : m.go}</button>
+          {mode !== 'speed' && (
+            <label className="qz-addr-ok">
+              <input type="checkbox" checked={rights} onChange={(e) => setRights(e.currentTarget.checked)} />
+              <span>The store is mine, or I may use what is in it.</span>
+            </label>
+          )}
         </form>
 
         <p className="qz-under">
           {mode === 'review'
-            ? 'Nothing on your site changes. You decide on every suggestion.'
+            ? `${cost(CREDIT_COSTS.qgent_swarm)} Nothing on your site changes.`
             : mode === 'speed'
-              ? 'Google Lighthouse on a simulated mid-range phone — the same test as our sample stores’ scores. Free, about 30 seconds, nothing on your site changes.'
-              : 'A normal Quante generation from a Qscan of your store — usually 2–4 minutes.'}
-          {isLoaded && !isSignedIn ? ' Sign in to start.' : ''}
+              ? 'Free, and it takes about half a minute. Google opens your store on a slow phone and measures it.'
+              : `${cost(CREDIT_COSTS.generate)} They read your store and build a new one in 2 to 4 minutes.`}
+          {isLoaded && !isSignedIn ? ' You sign in first.' : ''}
         </p>
-        {error && (
-          <p className="qz-err" role="alert">{error}{needsCredits && <> · <Link href="/billing">Top up credits</Link></>}</p>
-        )}
+        {error && <p className="qz-err" role="alert">{error}{needsCredits && <> <Link href="/billing">Buy credits</Link></>}</p>}
 
-        <section ref={stageRef} className="qg-wrap" aria-label="The agents at work">
+        <section ref={stageRef} className="qg-work" aria-label="The agents at work">
           {showReview && (
             <div className="qg-split">
               <SwarmStage
                 page={page} findings={findings} revealed={revealed} onReveal={onReveal} streamDone={streamDone}
                 selected={selected} onSelect={select} decisions={decisions} statusText={statusText}
               />
-              <aside className="qg-panel" aria-label="Findings">
-                <header className="qg-panel-h">
-                  <h2>Findings <span>{shown.length}</span></h2>
+              <aside className="qg-finds" aria-label="What they found">
+                <header className="qg-finds-h">
+                  <h2>{shown.length ? `Found ${shown.length}` : 'What they found'}</h2>
                   <div className="qg-filter" role="tablist" aria-label="Show">
                     {(['all', 'open', 'yes'] as const).map((k) => (
                       <button key={k} type="button" role="tab" aria-selected={filter === k} onClick={() => setFilter(k)}>
-                        {k === 'all' ? 'All' : k === 'open' ? 'To decide' : `Accepted ${accepted.length}`}
+                        {k === 'all' ? 'All' : k === 'open' ? 'To decide' : `Yes, ${accepted.length}`}
                       </button>
                     ))}
                   </div>
                 </header>
-                {(mobile || (page && !streamDone)) && <MobileReport report={mobile?.report ?? null} reason={mobile?.reason ?? null} waiting={!mobile && !streamDone} />}
-                {summary && <p className="qg-summary">{summary}</p>}
-                {reviewNote && <p className="qg-note">{reviewNote}</p>}
-                <ol className="qg-list" ref={listRef}>
-                  {listed.map((f) => {
-                    const i = agentIndex(f.agent)
-                    const a = SWARM_AGENTS[i]
-                    const d = decisions[f.id]
-                    return (
-                      <li key={f.id} data-fid={f.id} data-dec={d} data-sel={selected === f.id ? '' : undefined}>
-                        <button type="button" className="qg-f-h" onClick={() => setSelected(f.id)}>
-                          <AgentDot index={i} />
-                          <b>{a?.name}</b><span>{a?.role}</span>
-                          <em data-sev={f.severity}>{SEVERITY[f.severity]}</em>
-                        </button>
-                        <p className="qg-f-t">{f.title}</p>
-                        {f.why && <p className="qg-f-w">{f.why}</p>}
-                        {(f.before || f.after) && (
-                          <div className="qg-diff">
-                            {f.before && <del>{f.before}</del>}
-                            {f.after && <ins>{f.after}</ins>}
+                <div className="qg-finds-b">
+                  {summary && <p className="qg-summary">{summary}</p>}
+                  {reviewNote && <p className="qg-note">{reviewNote}</p>}
+                  <ol className="qg-list" ref={listRef}>
+                    {listed.map((f) => {
+                      const i = agentIndex(f.agent)
+                      const a = SWARM_AGENTS[i]
+                      const d = decisions[f.id]
+                      return (
+                        <li key={f.id} data-fid={f.id} data-dec={d} data-sel={selected === f.id ? '' : undefined}>
+                          <button type="button" className="qg-f-h" onClick={() => setSelected(f.id)}>
+                            <AgentName index={i} name={a?.name ?? ''} /><span>{a?.role}</span>
+                            <em className="q-tag" data-c={SEVERITY[f.severity].c}>{SEVERITY[f.severity].word}</em>
+                          </button>
+                          <p className="qg-f-t">{f.title}</p>
+                          {f.why && <p className="qg-f-w">{f.why}</p>}
+                          {(f.before || f.after) && (
+                            <div className="qg-diff">
+                              {f.before && <del>{f.before}</del>}
+                              {f.after && <ins>{f.after}</ins>}
+                            </div>
+                          )}
+                          <div className="qg-f-a">
+                            <button type="button" className="qg-yes" aria-pressed={d === 'yes'} onClick={() => decide(f.id, 'yes')}>Yes</button>
+                            <button type="button" className="qg-no" aria-pressed={d === 'no'} onClick={() => decide(f.id, 'no')}>No</button>
                           </div>
-                        )}
-                        <div className="qg-f-a">
-                          <button type="button" className="qg-yes" aria-pressed={d === 'yes'} onClick={() => decide(f.id, 'yes')}><Check aria-hidden="true" />{d === 'yes' ? 'Accepted' : 'Accept'}</button>
-                          <button type="button" className="qg-no" aria-pressed={d === 'no'} onClick={() => decide(f.id, 'no')}><X aria-hidden="true" />{d === 'no' ? 'Rejected' : 'Reject'}</button>
-                        </div>
-                      </li>
-                    )
-                  })}
-                  {!listed.length && (
-                    <li className="qg-empty">{phase === 'reviewing' ? 'The agents are reading the page — findings appear here as they reach them.' : filter === 'all' ? 'Nothing to report.' : 'Nothing here yet.'}</li>
-                  )}
-                </ol>
+                        </li>
+                      )
+                    })}
+                    {!listed.length && (
+                      <li className="qg-empty">{phase === 'reviewing' ? 'They are looking around. What they find shows up here.' : filter === 'all' ? 'They found nothing to change.' : 'Nothing here yet.'}</li>
+                    )}
+                  </ol>
+                </div>
                 {phase === 'reviewed' && (
-                  <footer className="qg-panel-f">
-                    <p>{accepted.length ? `${accepted.length} accepted change${accepted.length === 1 ? '' : 's'}.` : 'Accept the changes you want.'} Take them as a checklist for your current platform, or let the agents build a new store with them.</p>
-                    <div className="qg-row-b">
-                      <button type="button" className="qz-b" disabled={!accepted.length} onClick={() => void copyChecklist()}><ClipboardCopy aria-hidden="true" />{copied ? 'Copied' : 'Copy checklist'}</button>
-                      <button type="button" className="qz-go" onClick={() => { setMode('build'); void build() }}>
-                        Build a new store{accepted.length ? ' with them' : ''}<span className="cr">{buildCost}</span><span className="ar"><Hammer /></span>
-                      </button>
+                  <footer className="qg-finds-f">
+                    <p>{accepted.length ? `You said yes to ${accepted.length === 1 ? 'one thing' : `${accepted.length} things`}. Take them as a checklist, or let the agents build a new store with them.` : 'Say yes to what you want to change. Then take it as a checklist, or let the agents build a new store with it.'}</p>
+                    <div className="qg-btns">
+                      <button type="button" className="q-btn" onClick={() => { setMode('build'); void build() }}>Build a new store{agency ? '' : `, ${CREDIT_COSTS.generate} credits`}</button>
+                      <button type="button" className="q-btn q-btn-gl" disabled={!accepted.length} onClick={() => void copyChecklist()}>{copied ? 'Copied' : 'Copy the checklist'}</button>
                     </div>
                   </footer>
                 )}
@@ -466,21 +464,22 @@ export function QgentSwarmClient({ locale = 'en', navLang = locale }: { locale?:
             </div>
           )}
           {showSpeed && (
-            <article className="qs-card glass qg-speed" data-testid="speed-only">
-              <p className="qs-k">Phone speed · free</p>
+            <article className="q-card qg-speed" data-testid="speed-only">
               <MobileReport report={mobile?.report ?? null} reason={mobile?.reason ?? null} waiting={phase === 'measuring'} />
+              {phase === 'measuring' && <Bag size={110} color="blue" />}
               {phase === 'measured' && (
                 <>
-                  <p className="qs-lead">Want to know what slows it down — and what else to fix? The 20 agents go through the whole page, speed included, and you keep only the changes you want.</p>
-                  <div className="qg-row-b">
-                    <button type="button" className="qz-go" onClick={() => { setMode('review'); setPhase('idle'); if (rights) void review(); else setError('Tick the box first: the store is yours, or you may use its content.') }}>
-                      Send the 20 agents<span className="cr">{reviewCost}</span><span className="ar"><ScanSearch /></span>
-                    </button>
-                    <button type="button" className="qz-b" onClick={() => void measure()}><RotateCcw aria-hidden="true" />Measure again</button>
+                  <p>Do you want to know what slows it down and what else to fix? The twenty agents go through the whole page.</p>
+                  <div className="qg-btns">
+                    <button type="button" className="q-btn" onClick={() => { setMode('review'); setPhase('idle'); if (rights) void review(); else setError(TICK_FIRST) }}>Send the agents in{agency ? '' : `, ${CREDIT_COSTS.qgent_swarm} credits`}</button>
+                    <button type="button" className="q-btn q-btn-gl" onClick={() => void measure()}>Measure again</button>
                   </div>
                 </>
               )}
             </article>
+          )}
+          {showReview && (mobile || (page && !streamDone)) && (
+            <div className="q-card qg-phone"><MobileReport report={mobile?.report ?? null} reason={mobile?.reason ?? null} waiting={!mobile && !streamDone} /></div>
           )}
           {showReview && <ChatGptAdsPanel key={adsCheck.run} url={adsCheck.url} run={adsCheck.run} locale={locale} />}
 
@@ -488,16 +487,14 @@ export function QgentSwarmClient({ locale = 'en', navLang = locale }: { locale?:
             <>
               <BuildStage info={info} filesDone={filesDone} writing={writing} finished={phase === 'built'} statusText={statusText} accepted={accepted.length} />
               {phase === 'built' && built && (
-                <article className="qs-card glass qs-done qg-built" ref={builtRef}>
-                  <p className="qs-k">Ready</p>
-                  <h2>Your new store is built.</h2>
-                  <p className="qs-lead">
-                    It’s a regular Quante store{accepted.length ? `, with your ${accepted.length} accepted changes` : ''}. Keep shaping it in the Studio, then publish, host it with us or take the code.
-                    {built.previewUrl && <> <a href={built.previewUrl} target="_blank" rel="noopener noreferrer">Open the preview</a>.</>}
-                  </p>
-                  <div className="qg-row-b qg-center">
-                    <Link href={built.studioUrl} className="qz-go">Open in Studio <span className="ar"><ArrowRight /></span></Link>
-                    <button type="button" className="qz-b" onClick={reset}><RotateCcw aria-hidden="true" />Start over</button>
+                <article className="q-card qg-built" ref={builtRef}>
+                  <Bag size={104} color="yellow" />
+                  <h2>Your new store is ready.</h2>
+                  <p>{accepted.length ? `The ${accepted.length === 1 ? 'one change' : `${accepted.length} changes`} you said yes to ${accepted.length === 1 ? 'is' : 'are'} in it. ` : ''}Change anything you like in the Studio, then let us run it or take the code.</p>
+                  <div className="qg-btns">
+                    <Link href={built.studioUrl} className="q-btn">Open the Studio</Link>
+                    {built.previewUrl && <a href={built.previewUrl} target="_blank" rel="noopener noreferrer" className="q-btn q-btn-gl">Look at it</a>}
+                    <button type="button" className="q-btn q-btn-gl" onClick={reset}>Another store</button>
                   </div>
                 </article>
               )}
@@ -505,10 +502,8 @@ export function QgentSwarmClient({ locale = 'en', navLang = locale }: { locale?:
           )}
 
           {phase === 'idle' && (
-            <ul className="qg-roster" aria-label="The agents">
-              {SWARM_AGENTS.map((a, i) => (
-                <li key={a.id}><AgentDot index={i} /><b>{a.name}</b><span>{a.role}</span></li>
-              ))}
+            <ul className="qg-roster" aria-label="The twenty agents">
+              {SWARM_AGENTS.map((a, i) => <li key={a.id} data-c={agentColor(i)}><b>{a.name}</b><span>{a.role}</span></li>)}
             </ul>
           )}
         </section>

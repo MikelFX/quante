@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { LINKS, cr } from '@/content/home'
-import { AGENT_NAMES, FINDINGS, N, PAGE_META } from '@/content/tools'
+import { FINDINGS, N, PAGE_META } from '@/content/tools'
 import { appHref } from '@/lib/domains'
 import { AGENT_TILES } from '@/lib/qgent/swarm/tiles'
 import { Arrow } from '@/components/cream/bits'
@@ -15,7 +15,7 @@ import { homeMetadata } from '../metadata'
 
 export const metadata: Metadata = homeMetadata({ path: '/audit', ...PAGE_META['/audit'] })
 
-const BADGES = AGENT_TILES.map((a) => ({ id: a.id, name: AGENT_NAMES[a.id] ?? a.name, role: a.role.en, finding: a.finding.en, source: a.source }))
+const BADGES = AGENT_TILES.map((a) => ({ id: a.id, name: a.name, role: a.role.en, finding: a.finding.en, source: a.source }))
 
 export default function AuditPage() {
   return (

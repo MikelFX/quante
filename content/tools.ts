@@ -272,8 +272,6 @@ export const FINDINGS = [
   { id: 'speed', agent: 'Speed', what: 'The first photo weighs 4 MB.', fix: 'Send phones a smaller one.' },
   { id: 'trust', agent: 'Trust', what: 'There is no way to reach you.', fix: 'Put an e-mail or a phone number in the footer.' },
 ] as const
-/** Plain names for the two agents whose own names are shop talk. */
-export const AGENT_NAMES: Readonly<Record<string, string>> = { access: 'Access', nav: 'Menu' }
 
 /** The version list on /edit; a sample, newest first. */
 export const VERSIONS = [

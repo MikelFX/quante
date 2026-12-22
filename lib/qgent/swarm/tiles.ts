@@ -111,5 +111,4 @@ export const AGENT_TILES: readonly AgentTile[] = SWARM_AGENTS.map((a) => {
   }
 })
 
-/** The tile's colour: the same hue turn the /qgent stage gives this agent's cursor (agentHue). */
-export { agentHue, agentIndex } from './agents.ts'
+export { agentColor, agentIndex } from './agents.ts'

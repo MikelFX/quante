@@ -99,6 +99,18 @@
 .qz-pop-note { padding: 10px 12px; font: 400 14.5px/1.45 var(--q-sans); color: var(--q-fg2); }
 .qz-pop-note button { margin-top: 10px; }
 
+/* ── one address and one button (the store import, the audit) ─────────── */
+.qz .qz-addr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 12px; }
+.ad.hr .hq .qz-addr-f input { width: 100%; height: 58px; padding: 0 16px; border: 0; border-radius: 14px; background: none; color: var(--q-fg); font: 500 20px/1.2 var(--q-sans); outline: none; }
+.qz .qz-addr:focus-within { box-shadow: var(--q-lift), 0 0 0 4px var(--q-yellow); }
+.qz .qz-addr > .q-btn { min-height: 56px; padding: 0 26px; font-size: 17px; }
+.qz .qz-addr-ok { grid-column: 1 / -1; display: flex; align-items: center; gap: 11px; padding: 13px 16px 7px; border-top: 1.5px solid var(--q-line); font: 450 15.5px/1.4 var(--q-sans); color: var(--q-fg2); cursor: pointer; }
+.qz .qz-addr-ok input { flex: none; width: 20px; height: 20px; margin: 0; }
+@media (max-width: 760px) {
+  .qz .qz-addr { grid-template-columns: minmax(0, 1fr); }
+  .qz .qz-addr-ok { align-items: flex-start; padding: 12px 8px 6px; }
+}
+
 /* ── under the box ────────────────────────────────────────────────────── */
 .qz-under { max-width: 720px; margin: 18px auto 0; text-align: center; font: 400 14.5px/1.45 var(--q-sans); color: var(--q-fg3); }
 .qz-under:empty { display: none; }

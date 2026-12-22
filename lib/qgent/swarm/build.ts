@@ -40,10 +40,10 @@ export interface BuildPart {
 
 /** The storefront the agents assemble, top to bottom; every agent works on one part. */
 export const BUILD_PARTS: readonly BuildPart[] = [
-  { id: 'theme', label: 'Colours & type', agents: ['mobile', 'access'] },
-  { id: 'nav', label: 'Navigation', agents: ['nav', 'seo'] },
-  { id: 'hero', label: 'Hero', agents: ['headline', 'cta', 'copy'] },
-  { id: 'values', label: 'Why buy here', agents: ['trust', 'shipping'] },
+  { id: 'theme', label: 'Colors and fonts', agents: ['mobile', 'access'] },
+  { id: 'nav', label: 'Menu', agents: ['nav', 'seo'] },
+  { id: 'hero', label: 'Opening', agents: ['headline', 'cta', 'copy'] },
+  { id: 'values', label: 'Reasons to buy', agents: ['trust', 'shipping'] },
   { id: 'products', label: 'Products', agents: ['cards', 'price', 'alt'] },
   { id: 'story', label: 'Story', agents: ['typo', 'social'] },
   { id: 'detail', label: 'Product page', agents: ['detail', 'schema'] },

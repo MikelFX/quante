@@ -33,10 +33,10 @@ export async function readHome(url: string): Promise<SwarmPage> {
   } catch (err) {
     if (err instanceof ScanFetchError) throw new SwarmError(err.message)
     const code = (err as { code?: string }).code
-    if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') throw new SwarmError('This address doesn’t exist. Check for typos.')
-    throw new SwarmError('We couldn’t reach the site. Check the address and try again.')
+    if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') throw new SwarmError('This address does not exist. Is there a typo in it?')
+    throw new SwarmError('We could not reach the site. Check the address and try again.')
   }
-  if ([401, 403, 429, 503].includes(r.status)) throw new SwarmError(`The site doesn’t let scanners in (it answered ${r.status}).`)
+  if ([401, 403, 429, 503].includes(r.status)) throw new SwarmError(`The site does not let us in (it answered ${r.status}).`)
   if (r.status >= 400) throw new SwarmError(`The site answered with an error (${r.status}). Check the address.`)
   if (!/html/.test(r.type)) throw new SwarmError('That address is not a web page.')
   const { layers, total } = pageLayers(r.html)
@@ -63,7 +63,7 @@ export async function readProductPage(home: SwarmPage): Promise<SwarmPage | null
 
 const LANGS: Record<string, string> = { cs: 'Czech', sk: 'Slovak', en: 'English', de: 'German', pl: 'Polish', hu: 'Hungarian', fr: 'French', es: 'Spanish', it: 'Italian', nl: 'Dutch' }
 
-const SYSTEM = `You are Qgent, a team of 20 specialist agents reviewing ONE online store's page together, the way a senior e-commerce consultant team would before a relaunch. Each agent reports only within its own specialty. The merchant sees every finding next to the place on the page it is about, and accepts or rejects it.
+const SYSTEM = `You are a team of 20 specialist agents reviewing ONE online store's page together, the way a senior e-commerce consultant team would before a relaunch. Each agent reports only within its own specialty. The merchant sees every finding next to the place on the page it is about, and accepts or rejects it.
 
 THE AGENTS (id: specialty)
 ${SWARM_AGENTS.map((a) => `- ${a.id}: ${a.focus}`).join('\n')}
@@ -176,13 +176,13 @@ export async function runAgents(
       }
     }
     const msg = await s.finalMessage()
-    if ((msg.stop_reason as string) === 'refusal') return { ok: false, error: 'The agents could not review this page.' }
+    if ((msg.stop_reason as string) === 'refusal') return { ok: false, error: 'The AI could not go through this page.' }
     let summary = ''
     try { summary = String((JSON.parse(text) as { summary?: unknown }).summary ?? '').slice(0, 600) } catch {}
     return { ok: true, summary, usage: { input: msg.usage.input_tokens ?? 0, output: msg.usage.output_tokens ?? 0 } }
   } catch (err) {
-    if (signal.aborted) return { ok: false, error: 'The review was stopped.' }
+    if (signal.aborted) return { ok: false, error: 'The audit was stopped.' }
     console.error('[qgent-swarm] model call failed:', err instanceof Error ? err.message : err)
-    return { ok: false, error: 'The agents’ review failed.' }
+    return { ok: false, error: 'The AI did not finish, so you only see what the rules found.' }
   }
 }

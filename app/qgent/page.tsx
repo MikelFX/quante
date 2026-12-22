@@ -4,9 +4,9 @@ import { QgentSwarmClient } from './QgentSwarmClient'
 import { buildMetadata } from '@/lib/seo'
 
 export const metadata = buildMetadata({
-  title: 'Qgent — 20 agents go through your store',
+  title: 'Audit: twenty agents in your store',
   description:
-    'Paste your e-shop’s address: twenty agents go through it live and suggest changes you accept or reject, or build you a new store from the old one.',
+    'Give them the address of your store. Twenty agents look around it, tell you what stops people from buying and you say yes or no to each thing.',
   path: '/qgent',
 })
 
@@ -16,10 +16,10 @@ export default async function QgentPage({ searchParams }: { searchParams: Search
   return <QgentSwarmClient {...await pageLocale(await searchParams)} />
 }
 
-/** The visitor's Quante language (lib/quante-lang.ts) for the shared Quante header. */
+/** The language the visitor picked (lib/quante-lang.ts), for the bar and the footer. */
 async function pageLocale(q: Record<string, string | string[] | undefined>) {
   const [jar, head] = await Promise.all([cookies(), headers()])
   const navLang = pickSiteLang({ query: Array.isArray(q.lang) ? q.lang[0] : q.lang, cookie: jar.get(LANG_COOKIE)?.value, acceptLanguage: head.get('accept-language') })
-  // The header, offer strip and footer speak all four languages; the tool itself cs / en (de, ru → en).
+  // The bar and the footer speak all four languages; the page is English, the ChatGPT ads check cs / en.
   return { navLang, locale: toQuanteLang(navLang) }
 }

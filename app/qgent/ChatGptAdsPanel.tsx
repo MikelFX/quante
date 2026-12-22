@@ -1,12 +1,12 @@
 'use client'
 
-// /qgent → „ChatGPT Ads readiness“ (CLAUDE.md §13zq). Runs next to the agents' review (free, no
+// /qgent, the check for ads in ChatGPT (CLAUDE.md §13zq). Runs next to the audit (free, no
 // model): the store's catalog as OpenAI's product feed, what would get products rejected, a short
 // checklist (business profile, market, HTTPS, feed, identifiers, policies, pixel, conversions, agent chats) and the
 // feed itself as a CSV / JSONL download built here from the rows (lib/feeds/openai.ts).
 
 import { useEffect, useMemo, useState } from 'react'
-import { AlertTriangle, Check, CircleDashed, Download, Info, Loader2, X } from 'lucide-react'
+import { Check, Minus, X } from 'lucide-react'
 import type { QuanteLang } from '@/lib/quante-lang'
 import { ISSUE_LEVEL, ISSUE_TEXT, toCsv, toJsonl, type IssueCode, type OaiFeed, type ReadinessItem } from '@/lib/feeds/openai'
 
@@ -24,34 +24,35 @@ interface Report {
 
 const T = {
   cs: {
-    k: 'ChatGPT Ads', h: 'Připravenost na reklamy v ChatGPT', loading: 'Čteme katalog obchodu a skládáme feed pro OpenAI…',
-    score: (d: number, o: number) => `${d} z ${o} hotovo`, free: 'zdarma',
-    feed: 'Produktový feed pro OpenAI',
-    source: { google_feed: 'z feedu Google obchodu (/feeds/google.xml)', shopify: 'z veřejného katalogu Shopify', pages: 'ze strukturovaných dat na stránkách produktů', none: 'nenašli jsme zdroj produktů' },
-    stats: (r: number, p: number) => `${r} z ${p} produktů v exportu`,
-    left: 'vypadne', warn: 'upozornění', products: 'produkty',
-    csv: 'Stáhnout CSV', jsonl: 'JSONL',
-    where: 'Kam ho vložit', steps: ['ads.openai.com → Tools → Feeds → vytvořit feed', 'Nahrát CSV, nebo zadat jeho HTTPS adresu, nebo poslat přes SFTP', 'Kampaň typu Product Feed; zkontrolovat Upload History'],
-    note: 'Feed je podle specifikace OpenAI (developers.openai.com/commerce/specs/feed, ověřeno 11. 12. 2026), jeden řádek na produkt, varianty zatím ne. Položky v Ads Manageru vyprší po 2 týdnech — stahujte ho znovu. Organické nákupy v ChatGPT (mimo reklamy) zatím jen USA, Kanada a Mexiko.',
-    again: 'Zkusit znovu', how: 'Návod OpenAI', more: (n: number) => `a dalších ${n}`,
-    status: { ok: 'Hotovo', warn: 'Doplnit', fail: 'Chybí', todo: 'Ověřte', info: 'Tip' },
+    h: 'Připraveno na reklamy v ChatGPT', free: 'Zdarma', loading: 'Čteme vaše produkty…',
+    score: (d: number, o: number) => `${d} z ${o} hotovo`,
+    feed: 'Seznam produktů pro OpenAI',
+    source: { google_feed: 'Vzali jsme ho z vašeho feedu pro Google.', shopify: 'Vzali jsme ho z veřejného katalogu na Shopify.', pages: (n: number) => `Přečetli jsme stránky produktů, celkem ${n}.`, none: 'Žádné produkty jsme nenašli.' },
+    stats: (r: number, p: number) => `Projde ${r} z ${p}`,
+    more: (n: number) => ` a dalších ${n}`,
+    csv: 'Stáhnout CSV', jsonl: 'Stáhnout JSONL',
+    where: 'Co s ním', steps: ['Na ads.openai.com otevřete Tools a Feeds a založte feed.', 'Nahrajte CSV. Místo souboru můžete dát i jeho adresu.', 'Založte kampaň typu Product Feed a podívejte se do Upload History, jestli se všechno nahrálo.'],
+    note: 'Podle pravidel OpenAI z 11. 12. 2026. Jeden řádek je jeden produkt, varianty zatím ne. Po dvou týdnech seznam vyprší, pak ho stáhněte znovu.',
+    again: 'Zkusit znovu', failed: 'Kontrola se nepovedla.', how: 'Návod od OpenAI',
+    status: { ok: 'Hotovo', warn: 'Doplnit', fail: 'Chybí', todo: 'Podívejte se sami', info: 'Tip' },
   },
   en: {
-    k: 'ChatGPT Ads', h: 'Ready for ads in ChatGPT', loading: 'Reading the store’s catalog and building the OpenAI feed…',
-    score: (d: number, o: number) => `${d} of ${o} done`, free: 'free',
-    feed: 'Product feed for OpenAI',
-    source: { google_feed: 'from the store’s Google feed (/feeds/google.xml)', shopify: 'from Shopify’s public catalog', pages: 'from the structured data on product pages', none: 'no product source found' },
-    stats: (r: number, p: number) => `${r} of ${p} products in the export`,
-    left: 'drop out', warn: 'warnings', products: 'products',
-    csv: 'Download CSV', jsonl: 'JSONL',
-    where: 'Where to put it', steps: ['ads.openai.com → Tools → Feeds → create a feed', 'Upload the CSV, give its HTTPS address, or send it over SFTP', 'A Product Feed campaign; check Upload History'],
-    note: 'Built to OpenAI’s spec (developers.openai.com/commerce/specs/feed, checked 11 Dec 2026), one row per product, no variants yet. Items in Ads Manager expire after 2 weeks — download it again. Organic shopping in ChatGPT (outside ads) is US, Canada and Mexico only so far.',
-    again: 'Try again', how: 'OpenAI’s guide', more: (n: number) => `and ${n} more`,
-    status: { ok: 'Done', warn: 'To fix', fail: 'Missing', todo: 'Check', info: 'Tip' },
+    h: 'Ready for ads in ChatGPT', free: 'Free', loading: 'Reading your products…',
+    score: (d: number, o: number) => `${d} of ${o} done`,
+    feed: 'Product list for OpenAI',
+    source: { google_feed: 'We took it from your Google feed.', shopify: 'We took it from your public Shopify catalog.', pages: (n: number) => (n === 1 ? 'We read one product page.' : `We read ${n} product pages.`), none: 'We found no products.' },
+    stats: (r: number, p: number) => `${r} of ${p} pass`,
+    more: (n: number) => ` and ${n} more`,
+    csv: 'Download CSV', jsonl: 'Download JSONL',
+    where: 'What to do with it', steps: ['Open Tools and Feeds at ads.openai.com and create a feed.', 'Upload the CSV. You can also give its address instead of the file.', 'Create a Product Feed campaign and look into Upload History to see that everything went in.'],
+    note: 'By OpenAI’s rules of 11 December 2026. One line is one product, variants are not in yet. The list expires after two weeks, then download it again.',
+    again: 'Try again', failed: 'The check did not work.', how: 'OpenAI’s guide',
+    status: { ok: 'Done', warn: 'To fix', fail: 'Missing', todo: 'Check it yourself', info: 'Tip' },
   },
 } as const
 
-const ICON = { ok: Check, warn: AlertTriangle, fail: X, todo: CircleDashed, info: Info }
+/** The sticker of a check: green done, yellow to fix, peach missing; plain for what we can't see. */
+const LOOK = { ok: { c: 'green', Icon: Check }, warn: { c: 'yellow', Icon: Minus }, fail: { c: 'peach', Icon: X }, todo: { c: undefined, Icon: null }, info: { c: 'blue', Icon: null } } as const
 
 function download(name: string, body: string, type: string) {
   const blob = new Blob([body], { type })
@@ -83,12 +84,12 @@ export function ChatGptAdsPanel({ url, run, locale }: { url: string; run: number
     })
       .then(async (r) => {
         const d = await r.json().catch(() => null)
-        if (!r.ok || !d?.feed) setError(d?.error ?? 'The check failed.')
+        if (!r.ok || !d?.feed) setError(d?.error ?? t.failed)
         else setReport(d as Report)
       })
-      .catch(() => { if (!ctrl.signal.aborted) setError('The check failed.') })
+      .catch(() => { if (!ctrl.signal.aborted) setError(t.failed) })
     return () => ctrl.abort()
-  }, [url, run, retry])
+  }, [url, run, retry, t.failed])
 
   // problems grouped by kind, errors first
   const groups = useMemo(() => {
@@ -104,30 +105,29 @@ export function ChatGptAdsPanel({ url, run, locale }: { url: string; run: number
   const st = report?.feed.stats
 
   return (
-    <section className="qs-card glass qg-oa" aria-label={t.h} data-oa-ready={report ? '' : undefined}>
+    <section className="q-card qg-oa" aria-label={t.h} data-oa-ready={report ? '' : undefined}>
       <header className="qg-oa-h">
-        <div>
-          <p className="qs-k">{t.k} · {t.free}</p>
-          <h2>{t.h}</h2>
-        </div>
-        {report && <p className="qg-oa-score"><b>{report.score.done}</b>/{report.score.of}<span>{t.score(report.score.done, report.score.of)}</span></p>}
+        <h2>{t.h}</h2>
+        <span className="q-tag" data-c="green">{t.free}</span>
+        {report && <p>{t.score(report.score.done, report.score.of)}</p>}
       </header>
 
-      {loading && <p className="qg-oa-wait"><Loader2 className="qs-spin" aria-hidden="true" />{t.loading}</p>}
-      {error && <p className="qg-note">{error} <button type="button" className="qg-oa-link" onClick={() => { setError(null); setRetry((n) => n + 1) }}>{t.again}</button></p>}
+      {loading && <p className="qg-oa-wait" role="status">{t.loading}</p>}
+      {error && <p className="q-note" data-c="warn">{error} <button type="button" className="qg-oa-link" onClick={() => { setError(null); setRetry((n) => n + 1) }}>{t.again}</button></p>}
 
       {report && st && (
         <div className="qg-oa-grid">
           <ol className="qg-oa-list">
             {items.map((i) => {
-              const Icon = ICON[i.status]
+              const { c, Icon } = LOOK[i.status]
               return (
-                <li key={i.id} data-st={i.status}>
-                  <span className="qg-oa-ic" aria-hidden="true"><Icon /></span>
+                <li key={i.id}>
+                  <span className="qg-oa-ic" data-c={c} aria-hidden="true">{Icon && <Icon />}</span>
                   <div>
-                    <p className="qg-oa-t">{i.title}<em>{t.status[i.status]}</em></p>
-                    <p className="qg-oa-w">{i.why}{i.href && <> <a href={i.href} target="_blank" rel="noopener noreferrer">{t.how} ↗</a></>}</p>
+                    <p className="qg-oa-t">{i.title}</p>
+                    <p>{i.why}{i.href && <> <a href={i.href} target="_blank" rel="noopener noreferrer">{t.how}</a></>}</p>
                   </div>
+                  <span className="q-tag" data-c={c}>{t.status[i.status]}</span>
                 </li>
               )
             })}
@@ -135,38 +135,34 @@ export function ChatGptAdsPanel({ url, run, locale }: { url: string; run: number
 
           <div className="qg-oa-feed">
             <h3>{t.feed}</h3>
-            <p className="qg-oa-src">{t.source[report.source]}{report.source === 'pages' ? ` · ${report.pagesRead}` : ''}</p>
-            <div className="qg-oa-bar" role="img" aria-label={t.stats(st.rows, st.products)}>
+            <p>{report.source === 'pages' ? t.source.pages(report.pagesRead) : t.source[report.source]}</p>
+            <b className="qg-oa-num">{t.stats(st.rows, st.products)}</b>
+            <div className="qg-oa-bar" aria-hidden="true">
               <i style={{ flexGrow: st.rows }} data-k="ok" />
               <i style={{ flexGrow: st.left }} data-k="left" />
             </div>
-            <p className="qg-oa-num"><b>{t.stats(st.rows, st.products)}</b>{st.left ? <span> · {st.left} {t.left}</span> : null}</p>
 
             {!!groups.length && (
               <ul className="qg-oa-iss">
                 {groups.slice(0, 6).map(([code, names]) => (
                   <li key={code} data-lv={ISSUE_LEVEL[code]}>
                     <p><b>{names.length}×</b> {ISSUE_TEXT[code][locale]}</p>
-                    <p className="qg-oa-names">{names.slice(0, 3).join(' · ')}{names.length > 3 ? ` · ${t.more(names.length - 3)}` : ''}</p>
+                    <p className="qg-oa-names">{names.slice(0, 3).join(', ')}{names.length > 3 ? t.more(names.length - 3) : ''}</p>
                   </li>
                 ))}
               </ul>
             )}
 
-            <div className="qg-row-b">
-              <button type="button" className="qz-go" disabled={!st.rows} onClick={() => download(`openai-feed-${slug(report.url)}.csv`, toCsv(report.feed.rows), 'text/csv;charset=utf-8')}>
-                {t.csv}<span className="ar"><Download /></span>
-              </button>
-              <button type="button" className="qz-b" disabled={!st.rows} onClick={() => download(`openai-feed-${slug(report.url)}.jsonl`, toJsonl(report.feed.rows), 'application/x-ndjson;charset=utf-8')}>
-                <Download aria-hidden="true" />{t.jsonl}
-              </button>
+            <div className="qg-btns">
+              <button type="button" className="q-btn" disabled={!st.rows} onClick={() => download(`openai-feed-${slug(report.url)}.csv`, toCsv(report.feed.rows), 'text/csv;charset=utf-8')}>{t.csv}</button>
+              <button type="button" className="q-btn q-btn-gl" disabled={!st.rows} onClick={() => download(`openai-feed-${slug(report.url)}.jsonl`, toJsonl(report.feed.rows), 'application/x-ndjson;charset=utf-8')}>{t.jsonl}</button>
             </div>
 
             <details className="qg-oa-how">
               <summary>{t.where}</summary>
               <ol>{t.steps.map((s) => <li key={s}>{s}</li>)}</ol>
+              <p>{t.note}</p>
             </details>
-            <p className="qg-oa-fine">{t.note}</p>
           </div>
         </div>
       )}
