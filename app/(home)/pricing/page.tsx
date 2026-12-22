@@ -2,7 +2,9 @@ import type { Metadata } from 'next'
 import { Faq } from '../_components/Faq'
 import { Footer } from '@/components/cream/Footer'
 import { Nav } from '@/components/cream/Nav'
+import { PriceList } from '../_components/PriceList'
 import { Pricing } from '../_components/Pricing'
+import { Receipt } from '../_components/Receipt'
 import { Talk } from '@/components/cream/Talk'
 import { homeMetadata } from '../metadata'
 
@@ -18,6 +20,8 @@ export default function PricingPage() {
       <Nav here="/pricing" />
       <main>
         <Pricing />
+        <Receipt />
+        <PriceList />
         <Faq only={['credits', 'fail', 'own', 'hosting', 'sub']} />
       </main>
       <Footer />

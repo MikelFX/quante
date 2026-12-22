@@ -227,6 +227,8 @@
 .cm-credit .cm-rows img { width: 56px; } .cm-credit .cm-rows span b { font-size: 25px; } .cm-credit .cm-rows span { font-size: 15px; } .cm-credit .cm-rows strong { font-size: 15.5px; } .cm-credit .cm-rows strong b { font-size: 38px; }
 .cm-credit dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 0; }
 .cm-credit dt { color: var(--ink2); font-size: 15px; } .cm-credit dd { margin: 0; font-weight: 600; font-size: 16.5px; }
+.cm-credit dt i { display: inline-block; margin-left: 6px; padding: 1px 7px 2px; border-radius: 99px; background: #fbdc7b; color: var(--ink); font: 600 13.5px/1.3 var(--sans); }
+.cm-credit .cm-promo { margin-top: 12px; padding: 9px 13px 10px; border-radius: 12px; background: #fbdc7b; font-size: 15px; line-height: 1.35; }
 .cm-path .cm-free { gap: 18px; margin: 20px 0 18px; } .cm-path .cm-free img { width: 96px; margin: 0; } .cm-path .cm-free p { flex: 1; } .cm-path .cm-free b { font-size: 27px; margin: 0; } .cm-path .cm-free em { display: block; }
 .cm-agency { display: grid; grid-template-columns: 1fr auto; gap: 14px 20px; padding: 20px 22px 22px; border-radius: 22px; background: #0d0c0b0f; }
 .cm-path.done { display: flex; flex-direction: column; align-items: flex-start; }
@@ -239,6 +241,38 @@
 .cm-agency .r { display: grid; justify-items: end; gap: 14px; text-align: right; } .cm-agency .n { margin: 0; } .cm-agency .n small { margin-top: 6px; }
 .cm-agency ul { grid-column: 1 / 3; display: grid; grid-template-columns: 1fr 1fr; gap: 9px 16px; margin: 0; padding: 0; list-style: none; } .cm-agency li { font-size: 15.5px; }
 .cm-price .foot { max-width: 74em; margin: 28px auto 0; text-align: center; }
+
+/* ---------- /pricing: the till slip and the full price list ---------- */
+.cm-sec.cm-cost .cm-in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 30px clamp(40px, 7vw, 110px); align-items: center; }
+.cm-cost h2, .cm-menucard h2 { font-size: clamp(46px, 6vw, 96px); }
+.cm-goals { display: flex; flex-wrap: wrap; gap: 12px; margin: 30px 0 0; padding: 0; list-style: none; }
+.cm-goals button { display: inline-flex; align-items: center; gap: 12px; min-height: 60px; padding: 5px 22px 5px 10px; border: 2.5px solid var(--ink); border-radius: 99px; background: #fffdf8; color: var(--ink); font: 600 17px/1.2 var(--sans); text-align: left; cursor: pointer; transition: transform .16s, box-shadow .16s, background .16s; }
+.cm-goals img { width: 50px; height: auto; }
+.cm-goals button[aria-pressed="true"] { background: #ff9a6e; box-shadow: 4px 5px 0 var(--ink); transform: translate(-2px, -2px); }
+.cm-goals button:hover { transform: translate(-1px, -2px) rotate(-1deg); }
+.cm-till { position: relative; padding: 0 0 92px; }
+.cm-bill { position: relative; max-width: 430px; margin: 0 auto; padding: 26px 30px 34px; background: #fffef9; font-size: 17px; transform: rotate(1.6deg); filter: drop-shadow(0 16px 14px #6a4a0b3d);
+  --z: 13px; -webkit-mask: conic-gradient(from -45deg at 50% calc(100% - var(--z) / 2), #000 90deg, #0000 0) 50% 100%/var(--z) var(--z) repeat-x, linear-gradient(#000 0 0) 0 0/100% calc(100% - var(--z) + .5px) no-repeat; mask: conic-gradient(from -45deg at 50% calc(100% - var(--z) / 2), #000 90deg, #0000 0) 50% 100%/var(--z) var(--z) repeat-x, linear-gradient(#000 0 0) 0 0/100% calc(100% - var(--z) + .5px) no-repeat; }
+.cm-bill .shop { padding-bottom: 14px; border-bottom: 2px dashed #0d0c0b59; font: 700 22px/1 var(--sans); letter-spacing: -.04em; text-align: center; }
+.cm-bill ul { margin: 0; padding: 10px 0; list-style: none; }
+.cm-bill :is(li, p:not(.shop, .note, .none)) { display: flex; justify-content: space-between; gap: 18px; padding: 6px 0; }
+.cm-bill li { animation: cm-print .28s ease-out backwards; } .cm-bill :is(li, p) b { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cm-bill .sum { align-items: baseline; padding-top: 14px !important; border-top: 2px dashed #0d0c0b59; font-weight: 600; } .cm-bill .sum b { font: 500 38px/1 var(--serif); letter-spacing: -.03em; }
+.cm-bill .pay { align-items: baseline; margin-top: 6px; padding-top: 12px !important; border-top: 2px solid var(--ink); } .cm-bill .pay b { font: 500 34px/1 var(--serif); letter-spacing: -.03em; }
+.cm-bill .note { color: var(--ink2); font-size: 15px; } .cm-bill .none { padding: 34px 0 20px; color: var(--ink2); text-align: center; }
+.cm-bill .bars { display: block; height: 40px; margin-top: 20px; background: repeating-linear-gradient(90deg, #0d0c0b 0 2px, #0000 2px 5px, #0d0c0b 5px 9px, #0000 9px 11px, #0d0c0b 11px 12px, #0000 12px 17px, #0d0c0b 17px 20px, #0000 20px 23px); }
+.cm-till .bag { position: absolute; right: 0; bottom: -26px; width: 168px; height: auto; }
+.cm-sec.cm-cost .cm-in { grid-template-areas: 'what till' 'go till'; grid-template-rows: auto 1fr; row-gap: 38px; } .cm-cost .cm-text { grid-area: what; } .cm-till { grid-area: till; } .cm-cost .go { grid-area: go; }
+@keyframes cm-print { from { opacity: 0; transform: translateY(-9px); } }
+.cm-menucard .cm-head { margin-bottom: 40px; } .cm-menucard .cm-head p { margin-top: 14px; font-size: 19px; color: var(--ink2); }
+.cm-menus { columns: 2; column-gap: clamp(40px, 7vw, 110px); }
+.cm-menus section { break-inside: avoid; padding: 0 0 38px; }
+.cm-menus h3 { display: flex; align-items: center; gap: 14px; padding-bottom: 8px; border-bottom: 2.5px solid var(--ink); font: 500 38px/1 var(--serif); letter-spacing: -.03em; }
+.cm-menus h3 img { width: 62px; height: auto; } .cm-menus h3 a { display: inline-flex; align-items: center; gap: 12px; } .cm-menus h3 .cm-arr { width: 22px; transition: transform .2s; } .cm-menus h3 a:hover .cm-arr { transform: translateX(5px); }
+.cm-menus ul { margin: 0; padding: 0; list-style: none; }
+.cm-menus li { padding: 11px 0 0; font-size: 17px; line-height: 1.35; } .cm-menus li p { display: flex; align-items: baseline; gap: 8px; }
+.cm-menus li i { flex: 1; min-width: 14px; border-bottom: 2px dotted #0d0c0b61; transform: translateY(-3px); } .cm-menus li b { font-weight: 600; white-space: nowrap; }
+.cm-menus li small { display: block; color: var(--ink2); font-size: 15px; }
 
 /* ---------- the phone: a rendered body, a live screen (phones.ts has the camera's numbers) ----------
    The frame is the whole 1000 × 1500 render, so 1cqw = 10 of its pixels; --pt is one point of the screen,
@@ -301,6 +335,7 @@
   .cm-cards { grid-template-columns: repeat(6, 1fr); }
   .cm-cards li { grid-column: span 2; } .cm-cards li:nth-child(n+4) { grid-column: span 3; }
   .cm-cards li:nth-child(n+4) img { width: 62%; margin: 0 auto; }
+  .cm-sec.cm-cost .cm-in { grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: 40px; }
   .cm-pane, .cm-sec.cm-build .cm-in, .cm-audit .cm-in, .cm-credits .cm-in, .cm-faq .cm-in, .cm-ads .cm-in, .cm-check, .cm-found { grid-template-columns: minmax(0, 1fr); }
   .cm-check, .cm-check > .cm-fine, .cm-found, .cm-found .next, .cm-ads .foot { grid-column: 1; }
   .cm-faq .cm-bag { position: absolute; right: 20px; top: -60px; width: 170px; margin: 0; }
@@ -366,5 +401,8 @@
   .cm-price { padding: 40px 0 100px; } .cm-price .cm-head { text-align: left; } .cm-price h1 { font-size: 14.6vw; margin-top: 18px; } .cm-price .cm-head > p { margin-top: 24px; } .cm-price .cm-badge { font-size: 13px; }
   .cm-paths { gap: 18px; margin-top: 34px; } .cm-path { padding: 24px 18px 22px; border-radius: 26px; } .cm-plans { grid-template-columns: minmax(0, 1fr); gap: 22px; } .cm-plans > li, .cm-plans > li.hot { margin: 0; padding: 26px 22px 24px; } .cm-plans .cm-pill { --h: 52px; font-size: 16.5px; } .cm-plans .cm-pill .cm-arr { display: block; }
   .cm-next { grid-template-columns: 1fr; gap: 16px; }
+  .cm-sec.cm-cost .cm-in { grid-template: 'what' 'till' 'go' / minmax(0, 1fr); gap: 34px; } .cm-goals { gap: 9px; } .cm-goals button { min-height: 52px; padding: 4px 16px 4px 8px; gap: 8px; font-size: 15.5px; } .cm-goals img { width: 40px; }
+  .cm-bill { padding: 22px 22px 30px; font-size: 16px; } .cm-till { padding-bottom: 70px; } .cm-till .bag { width: 128px; bottom: -14px; }
+  .cm-menus { columns: 1; } .cm-menus section { padding-bottom: 32px; } .cm-menus h3 { font-size: 34px; } .cm-menus li { font-size: 16px; } .cm-menus li p { gap: 6px; }
   .cm-credit { padding: 16px 16px 14px; } .cm-path .cm-free { flex-wrap: wrap; } .cm-path .cm-free .cm-pill { width: 100%; --h: 52px; } .cm-agency { grid-template-columns: 1fr; } .cm-agency .r { justify-items: start; text-align: left; } .cm-agency ul { grid-column: 1; grid-template-columns: 1fr; } .cm-agency .r .cm-pill { width: 100%; }
 }
