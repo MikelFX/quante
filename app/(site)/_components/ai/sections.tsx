@@ -18,6 +18,8 @@ import { PackageCta } from './PackageCta'
 import { SimilarCta } from '../products/SimilarCta'
 import { groupProducts, productBySlug, productGroups, type ProductSlug } from '@/content/assetra/products'
 import { RenewalCard } from '../pro/sections'
+import { WebAudit } from '../pro/WebAudit'
+import { renewalPrices } from '@/content/assetra/pro'
 
 /** The homepage's content in the language being rendered (content/assetra/i18n). */
 const c = () => L({ cta: CTA, ...AI, kapsa: KAPSA, elSklad: EL_SKLAD, docThink: DOCTHINK })
@@ -41,6 +43,7 @@ export function AiHero() {
             <Button href={'#' + cta.target} variant="pri" beam arrow>{cta.label}</Button>
             <Button href={'#' + aiHero.secondaryCta.target}>{aiHero.secondaryCta.label}</Button>
           </div>
+          <HeroWebPrice />
           <CheckList className="rv" delaySec={0.75} items={aiHero.checks} />
         </div>
         <div className="ai-stage rv" style={delay(0.2)}>
@@ -50,6 +53,31 @@ export function AiHero() {
           <Object3D kind="grid" size="sm" sway className="ai-fl f3" />
         </div>
       </div>
+    </InView>
+  )
+}
+
+/** Under the hero's checks: our cheapest offer, from the /web-eshop price list (owner 2026-12-21:
+ *  „Ceny webu nahoru“). Leads to the „Nový web místo zastaralého“ card right under the products. */
+function HeroWebPrice() {
+  const p = renewalPrices('Web')
+  return (
+    <a className="ai-web rv" href="#novy-web" style={delay(0.7)} data-hero-web-price>
+      <span>{t('Firemní web')}</span>
+      <b>{tf('od {price} Kč měsíčně', { price: p.monthly })}</b>
+      <span>{tf('{upfront} předem', { upfront: t(p.upfront) })}</span>
+      <i aria-hidden="true">→</i>
+    </a>
+  )
+}
+
+/** „Nový web místo zastaralého“ + the free website check, right under the product names (owner
+ *  2026-12-21: the cheapest offer was the fifth section; businesses with an outdated site stay for it). */
+export function AiWebOffer() {
+  return (
+    <InView className="sec rw-sec" id="web-zdarma-navrh">
+      <RenewalCard />
+      <WebAudit />
     </InView>
   )
 }
@@ -83,8 +111,6 @@ export function AiServices() {
           </InView>
         ))}
       </div>
-      {/* „Nový web místo zastaralého“ (owner 2026-12-18): web & e-shop for businesses with an outdated site */}
-      <RenewalCard />
     </InView>
   )
 }

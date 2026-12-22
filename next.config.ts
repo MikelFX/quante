@@ -135,12 +135,16 @@ const nextConfig: NextConfig = {
       { source: '/project/:id/ads/:path*', destination: '/qads', permanent: true },
       // The old English Quante marketing pages are replaced by the Czech AssetraDigital site
       // (app/(site)). Exact paths only — never a wildcard that could catch /api/* routes.
-      { source: '/pricing', destination: '/quante#cenik', permanent: true },
       { source: '/showcase', destination: '/quante/generate', permanent: true },
       { source: '/about', destination: '/', permanent: true },
       // The old /domains page: buying a domain lives in the Studio now (Publish tab).
       { source: '/domains', destination: '/dashboard/domains', permanent: true },
-      { source: '/contact', destination: '/#kontakt', permanent: true },
+      { source: '/contact', destination: '/custom#kontakt', permanent: true },
+      // Addresses people guess or had in old menus (owner 2026-12-22): one hop from either host.
+      { source: '/agenti', has: [{ type: 'host', value: APP_HOST_PATTERN }], destination: SITE_ORIGIN + '/agents', permanent: true },
+      { source: '/agenti', destination: '/agents', permanent: true },
+      { source: '/agencies', has: [{ type: 'host', value: SITE_HOST_PATTERN }], destination: APP_ORIGIN + '/quante/pro-agentury', permanent: true },
+      { source: '/agencies', destination: '/quante/pro-agentury', permanent: true },
       { source: '/api', destination: '/quante', permanent: true },
     ]
   },

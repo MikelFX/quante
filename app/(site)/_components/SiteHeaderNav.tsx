@@ -19,21 +19,21 @@ export type SiteNavData = {
   logoLabel: string
 }
 
-/** The website's floating nav (browser part of SiteHeader): in-page anchors on the homepage, /#section
- *  links everywhere else, the „Produkty“ menu, the language switch. The consultation button stays on the
+/** The website's floating nav (browser part of SiteHeader): in-page anchors on /custom (the
+ *  former homepage), /custom#section links everywhere else, the „Produkty“ menu, the language switch. The consultation button stays on the
  *  page when it has its own contact form. */
 export function SiteHeaderNav({ lang, d }: { lang: SiteLang; d: SiteNavData }) {
   const path = usePublicPathname() ?? '/'
-  const home = path === '/'
-  const to = (id: string) => (home ? '#' : '/#') + id
+  const custom = path === '/custom'
+  const to = (id: string) => (custom ? '#' : '/custom#') + id
   const ownForm = d.formPaths.includes(path) || path.startsWith('/produkty/')
   return (
     <FloatingNav
-      homeHref={home ? '#top' : '/'}
-      logo={<Logo href={home ? '#top' : '/'} label={d.logoLabel} />}
+      homeHref="/"
+      logo={<Logo href="/" label={d.logoLabel} />}
       label={d.label}
       links={d.nav.map((l) => ({ href: l.href ?? to(l.id ?? ''), label: l.label, num: l.num }))}
-      cta={{ href: home || ownForm ? '#' + d.cta.target : to(d.cta.target), label: d.cta.label }}
+      cta={{ href: custom || ownForm ? '#' + d.cta.target : to(d.cta.target), label: d.cta.label }}
       extra={<ProductsMenu locale={lang} own={d.own} pageFor={d.pageFor} />}
       menuLead={(close) => <ProductsMenuList close={close} locale={lang} own={d.own} pageFor={d.pageFor} />}
       toolsInMenu

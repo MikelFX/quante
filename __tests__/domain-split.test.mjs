@@ -23,7 +23,7 @@ function walk(dir, out = []) {
   return out
 }
 
-/** Every page / route handler under app/: its URL's first segment and whether it is in app/(site). */
+/** Every page / route handler under app/: its URL's first segment and whether the website renders it (app/(site), app/(home)). */
 function routes() {
   const app = join(ROOT, 'app')
   return walk(app)
@@ -33,7 +33,7 @@ function routes() {
       const url0 = parts.filter((s) => !/^\(.*\)$/.test(s))
       // /l/<lang>/… are the pre-rendered language variants of a public page (lib/site-lang.ts, proxy.ts)
       const url = url0[0] === 'l' && url0[1] === '[lang]' ? url0.slice(2) : url0
-      return { file: relative(ROOT, f), seg: url[0] ?? '', site: parts[0] === '(site)' }
+      return { file: relative(ROOT, f), seg: url[0] ?? '', site: parts[0] === '(site)' || parts[0] === '(home)' }
     })
     .filter((r) => r.seg !== 'api')
 }

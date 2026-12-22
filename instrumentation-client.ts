@@ -7,5 +7,6 @@ initBotId({
     { path: '/api/qgent/public', method: 'POST' },
     { path: '/api/leads', method: 'POST' },
     { path: '/api/audit', method: 'POST' },
+    { path: '/api/web-audit', method: 'POST' },
   ],
 })

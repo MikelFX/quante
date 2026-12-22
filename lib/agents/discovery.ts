@@ -104,6 +104,8 @@ export function llmsTxt(kind: Kind, rt: AgentRuntime = RUNTIME_OFF): string {
   const modulesList = pages.filter((p) => p.id.startsWith('module:')).map(pageLine).join('\n')
   const company = `## AssetraDigital (${SITE_ORIGIN})
 
+- [Homepage](${by('home').md}): the tools (Studio, Ads, Audit, Edit, Sandbox), stores built to order, credits.
+- [Pricing](${by('pricing').md}): one-time packages in CZK, credits and the Agency plan in USD.
 - [AI řešení a software na míru](${by('ai').md}): AI integrace, systémy kolem AI jádra, CRM, asistenti, automatizace. Cena po konzultaci.
 - [Web & Eshop na míru](${by('web-eshop').md}): weby a e-shopy bez vstupní investice, měsíční paušál (ceník v CZK).
 - [Kapsa](${by('kapsa').md}): AI kouč osobních financí pro lidi v Česku (denní limit do výplaty, rozpočty, plán splácení dluhů). Samostatná aplikace, ve vývoji.

@@ -194,14 +194,15 @@ export const productScreens = {
  */
 export const aiProductNames = {
   label: 'Naše produkty',
+  // One calm row of seven, in the owner's order (2026-12-21: „jedna řada sedmi log … klidněji a dražší“).
   items: [
-    { name: 'QuanteCode', kind: 'AI e-shopy', href: '/produkty/quantecode', font: 'mono' },
-    { name: 'Kapsa', kind: 'Osobní finance', href: '/kapsa', font: 'fraunces' },
-    { name: 'Qails', kind: 'E-maily obchodů', href: '/produkty/qails', font: 'instrument' },
+    { name: 'Quante', kind: 'AI e-shopy', href: '/produkty/quantecode', font: 'mono' },
+    { name: 'Qgent', kind: '20 AI agentů', href: '/produkty/qgent', font: 'instrument' },
     { name: 'Qads', kind: 'AI reklamy', href: '/produkty/qads', font: 'bricolage' },
     { name: 'El. Sklad', kind: 'Sklad v mobilu', href: '/el-sklad', font: 'shoulders' },
     { name: 'DocThink', kind: 'Kontrola smluv', href: '/docthink', font: 'cormorant' },
     { name: 'BRANKA', kind: 'Fitka a kurty', href: '/produkty/branka', font: 'unbounded' },
+    { name: 'Kapsa', kind: 'Osobní finance', href: '/kapsa', font: 'fraunces' },
   ] satisfies {
     name: string; kind: string; href: string
     font: 'mono' | 'fraunces' | 'instrument' | 'bricolage' | 'shoulders' | 'cormorant' | 'unbounded'
