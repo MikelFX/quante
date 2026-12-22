@@ -30,7 +30,7 @@ export function Pricing({ pricing, ctaHref = '#kontakt' }: { pricing: typeof Pri
         <div className="pp">
           <div className="zero"><b>{sub.upfront}</b><span>{t('předem')}<br />{tf('minimálně {n} měsíců', { n: sub.minMonths })}</span></div>
           <div className="plans">
-            {sub.plans.map((p, i) => (
+            {sub.plans.map((p) => (
               <article className={p.hot ? 'plan glass beam spot' : 'plan glass spot'} key={p.name}>
                 <div className="plh"><h3>{p.name}</h3><span className={p.hot ? 'hot' : undefined}>{t('předplatné')}</span></div>
                 <div className="price"><b><SlotNumber value={p.monthly} /></b><span>{t('Kč měsíčně')}</span></div>

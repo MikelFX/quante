@@ -179,7 +179,7 @@ export const AGENCY_FEATURES = [
 ] as const
 
 /** Kinds of shops on the batch picture; not stores that exist. */
-export const SHOP_KINDS = ['Ceramics', 'Coffee', 'Cosmetics', 'Fashion', 'Toys', 'Tea', 'Candles', 'Books', 'Bikes', 'Jewellery', 'Flowers', 'Wine', 'Furniture', 'Pet supplies', 'Sport', 'Electronics', 'Stationery', 'Outdoor', 'Herbs', 'Bakery'] as const
+export const SHOP_KINDS = ['Ceramics', 'Coffee', 'Cosmetics', 'Fashion', 'Toys', 'Tea', 'Candles', 'Books', 'Bikes', 'Jewelry', 'Flowers', 'Wine', 'Furniture', 'Pet supplies', 'Sport', 'Electronics', 'Stationery', 'Outdoor', 'Herbs', 'Bakery'] as const
 
 const perSecond = (x: number) => `${x} credits a second`
 export interface PriceGroup { tool: string; path: ToolPath | null; rows: readonly (readonly [what: string, price: string, note?: string])[] }

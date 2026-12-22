@@ -4,8 +4,6 @@ import { useState, useEffect } from 'react'
 import { validateIco } from '@/lib/ico-validator'
 import {
   EMPTY_BUSINESS_INFO,
-  EMPTY_PAYMENTS_INFO,
-  EMPTY_SHIPPING_INFO,
   type BusinessInfo,
   type PaymentsInfo,
   type ShippingInfo,

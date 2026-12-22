@@ -101,15 +101,15 @@ export default async function TermsPage({ searchParams }: { searchParams: Search
       {en ? (
         <>
           <Part title="1. Acceptance">
-            <p>By creating an account or using the AssetraDigital tools ("Service"), you agree to these Terms of Service ("Terms"). If you do not agree, do not use the Service.</p>
-            <p>The Service is operated by {operatorIdentity()} ("AssetraDigital", "we", "us", "our").</p>
+            <p>By creating an account or using the AssetraDigital tools (“Service”), you agree to these Terms of Service (“Terms”). If you do not agree, do not use the Service.</p>
+            <p>The Service is operated by {operatorIdentity()} (“AssetraDigital”, “we”, “us”, “our”).</p>
           </Part>
 
           <Part title="2. Description of the Service">
             <p>The Service is software as a service (SaaS) that uses artificial intelligence to help users design, build, deploy and promote online stores. It includes making and editing stores (Studio, Edit), bringing in an existing store (Import), store reviews (Audit), advertising (Ads) and isolated computers for AI agents (Sandbox). Until December 2026 the same tools were called Quante. The core workflow is:</p>
             <ul>
-              <li>You describe the store you want in the chat ("Studio").</li>
-              <li>We generate the store's code and content using Claude, an AI model provided by Anthropic, PBC.</li>
+              <li>You describe the store you want in the chat (“Studio”).</li>
+              <li>We generate the store’s code and content using Claude, an AI model provided by Anthropic, PBC.</li>
               <li>The store is put live on our hosting or exported as a ZIP file for self-hosting.</li>
             </ul>
             <p>We reserve the right to modify, suspend, or discontinue any part of the Service with reasonable notice.</p>
@@ -126,7 +126,7 @@ export default async function TermsPage({ searchParams }: { searchParams: Search
             <p>The current prices below are the same as on our pricing page. Both come from the code that charges them.</p>
             <Prices lang="en" />
             <p>Putting a store live on our hosting costs no credits. It is included in the hosting plan. New accounts receive {welcome} complimentary credits; these are non-refundable.</p>
-            <p>Prices may change; we will give at least 14 days' notice before any change takes effect. A change never affects credits you have already bought or a subscription period you have already paid.</p>
+            <p>Prices may change; we will give at least 14 days’ notice before any change takes effect. A change never affects credits you have already bought or a subscription period you have already paid.</p>
           </Part>
 
           <Part title="5. Acceptable use">
@@ -138,7 +138,7 @@ export default async function TermsPage({ searchParams }: { searchParams: Search
               <li>is defamatory, harassing, or promotes hatred or violence</li>
               <li>contains malware, ransomware, or any harmful code</li>
             </ul>
-            <p>You may not attempt to reverse-engineer, probe, or disrupt the Service's infrastructure. We may suspend or terminate accounts that violate these restrictions without refund.</p>
+            <p>You may not attempt to reverse-engineer, probe, or disrupt the Service’s infrastructure. We may suspend or terminate accounts that violate these restrictions without refund.</p>
           </Part>
 
           <Part title="6. Intellectual property">
@@ -162,7 +162,7 @@ export default async function TermsPage({ searchParams }: { searchParams: Search
           </Part>
 
           <Part title="10. Warranty disclaimer">
-            <p>The Service is provided "as is" and "as available" without warranties of any kind, express or implied, to the extent permitted by law. We do not warrant that the Service will be uninterrupted, error-free, or free of harmful components.</p>
+            <p>The Service is provided “as is” and “as available” without warranties of any kind, express or implied, to the extent permitted by law. We do not warrant that the Service will be uninterrupted, error-free, or free of harmful components.</p>
           </Part>
 
           <Part title="11. Termination">

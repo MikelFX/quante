@@ -97,9 +97,9 @@ export default function CookiesPage() {
 
       <Part title="3. How to control and clear cookies">
         <p>You can control cookies through your browser settings. Disabling cookies may affect how our tools work. Signing in needs the session cookie.</p>
-        <p>To clear the announcement banner preference stored in localStorage, open your browser's developer tools, open Application, Local Storage and our address, and delete the <code>quante_banner_v1_dismissed</code> key.</p>
+        <p>To clear the announcement banner preference stored in localStorage, open your browser’s developer tools, open Application, Local Storage and our address, and delete the <code>quante_banner_v1_dismissed</code> key.</p>
         <p>Marketing cookies are off until you allow them in the cookie bar. You can change your choice at any time under “Cookie settings” in the footer. <ConsentSettingsLink label="Open cookie settings" /></p>
-        <p>Most browsers also support clearing all site data in their privacy settings. Refer to your browser's help documentation for specific instructions.</p>
+        <p>Most browsers also support clearing all site data in their privacy settings. Refer to your browser’s help documentation for specific instructions.</p>
       </Part>
 
       <Part title="4. Third-party cookies">

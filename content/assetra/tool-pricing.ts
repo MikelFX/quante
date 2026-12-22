@@ -2,14 +2,15 @@
 // lib/credit-packs.ts (what Stripe sells), lib/config.ts (what each action debits, hosting,
 // Agency) and lib/qads/pricing.ts (Qads). Prices are USD, as Stripe charges them.
 
-import { AGENCY_ANNUAL_USD, AGENCY_BATCH_CONCURRENCY, AGENCY_BATCH_SIZE, AGENCY_FAIR_USE, AGENCY_MONTHLY_USD, CREDIT_COSTS, HOSTING_ANNUAL_USD, HOSTING_MONTHLY_USD, QSCAN_DAILY_SCANS, USD_CZK_APPROX, annualSavingsPercent } from '@/lib/config'
+import { AGENCY_ANNUAL_USD, AGENCY_BATCH_SIZE, AGENCY_FAIR_USE, AGENCY_MONTHLY_USD, CREDIT_COSTS, HOSTING_ANNUAL_USD, HOSTING_MONTHLY_USD, QSCAN_DAILY_SCANS, USD_CZK_APPROX, annualSavingsPercent } from '@/lib/config'
 import { CREDIT_PACKS, CREDIT_PROMO, packStandardCredits, type CreditPack } from '@/lib/credit-packs'
 import { QADS_EDIT_CREDITS, QADS_GENERATOR_CREDIT_COSTS as QADS, TIKTOKER_LAUNCH, characterCredits, computeTiktokerCost } from '@/lib/qads/pricing'
 import { QADS_VOICE_CREDITS } from '@/lib/qads/voice/model'
-/** The tools that charge credits, in the order of the price table. */
-export type ToolSlug = 'studio' | 'import' | 'edit' | 'audit' | 'ads'
 import type { SiteLang } from '@/lib/site-lang'
 import { PRICE_WORDS, costRowsIntl, priceTableIntl } from './tool-pricing-intl'
+
+/** The tools that charge credits, in the order of the price table. */
+export type ToolSlug = 'studio' | 'import' | 'edit' | 'audit' | 'ads'
 
 /** 1 kredit · 2–4 kredity · 5+ kreditů */
 export function kredity(n: number) {

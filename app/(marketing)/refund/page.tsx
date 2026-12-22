@@ -63,7 +63,7 @@ export default function RefundPage() {
       </Part>
 
       <Part title="6. Changes to this policy">
-        <p>We may update this policy from time to time. Any changes will be communicated with at least 14 days' notice before they take effect. The policy in force at the time of your purchase governs any refund request for that purchase.</p>
+        <p>We may update this policy from time to time. Any changes will be communicated with at least 14 days’ notice before they take effect. The policy in force at the time of your purchase governs any refund request for that purchase.</p>
       </Part>
     </LegalPage>
   )

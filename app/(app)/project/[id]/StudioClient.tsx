@@ -3,7 +3,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { cn } from '@/lib/utils'
 import { CREDIT_COSTS, MAX_AUTO_FIX_ATTEMPTS } from '@/lib/config'
 import { formatHostingBoth } from '@/lib/pricing'
 import type { ShopManifest, Section } from '@/types/manifest'
@@ -22,8 +21,8 @@ import {
   MessageCircle, Layers, Package, Paintbrush, Rocket,
   Monitor, Tablet, Smartphone, RotateCcw, ExternalLink, ChevronDown,
   GripVertical, Eye, EyeOff, Trash2, Plus, X,
-  LayoutDashboard, ShoppingBag, ClipboardList, Settings2, ArrowLeft, TrendingUp, Share2, Users,
-  Terminal, Wrench, CheckCircle, AlertCircle, Sparkles, RefreshCw, ScanSearch,
+  LayoutDashboard, ShoppingBag, ClipboardList, Settings2, Users,
+  Terminal, Wrench, Sparkles, RefreshCw, ScanSearch,
   MoreHorizontal, PenLine, Download, Globe, Megaphone, Coins, Check, Paperclip, ArrowUp, Image as ImageIcon,
 } from 'lucide-react'
 import { UserButton } from '@clerk/nextjs'

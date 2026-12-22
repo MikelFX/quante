@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
 import { LINKS, SAMPLES } from '@/content/home'
 import { BRIEFS, COMPARE, IN_THE_STORE, N, PAGE_META } from '@/content/tools'
 import { appHref } from '@/lib/domains'

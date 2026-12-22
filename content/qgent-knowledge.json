@@ -547,7 +547,7 @@
         "questions": [
           "What does the audit read? Your home page and one product page, the same way a visitor sees them. It never signs in and changes nothing.",
           "Does it work for any shop? For any public online store, whatever it runs on. You confirm that the shop is yours or that you may have it checked.",
-          "What does it cost? 2 credits per store. If the audit fails, they come back. The phone speed check and the check for ads in ChatGPT are free.",
+          "What does it cost? 2 credits per store. If the audit fails, they come back. Whether your products are ready for ads in ChatGPT is part of it, and the phone speed check on its own is free.",
           "What do I do with the findings? Copy the ones you accept as a to-do list, or have a new store built from them for 10 credits. If the store was made in Studio, the audit can propose the exact change in the code and you approve it.",
           "Is it always right? No. Most checks are plain rules, the rest is an AI reading your page, and it can be wrong. That’s why nothing happens until you accept it."
         ],
