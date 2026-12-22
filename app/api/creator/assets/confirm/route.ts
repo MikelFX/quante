@@ -1,13 +1,16 @@
-// POST /api/creator/assets/confirm { path, slot, name, cutOut, rights } — turns an upload into a logo,
-// a font or a graphic: the real type from its bytes, the plain background cut away, the size the
-// layout needs. The raw file is deleted either way.
+// POST /api/creator/assets/confirm { path, slot, name, cutOut, rights, typed? } — turns an upload into a logo,
+// a font, a
+// photo or a graphic: the real type from its bytes, the plain background cut away, the size the
+// layout needs. `typed` = what an own typeface was drawn from, so it can be drawn further. The raw file
+// is deleted either way.
 import { NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
 import { rateLimit } from '@/lib/rate-limit'
-import { assetItem } from '@/lib/creator/asset-store'
+import { assetItem, assetName } from '@/lib/creator/asset-store'
 import { createFromUpload, type AssetError } from '@/lib/creator/assets'
 import { isKitUpload } from '@/lib/creator/kit-files'
 import { ASSET_SLOTS, type AssetSlot } from '@/lib/creator/kit'
+import { normalizeType } from '@/lib/creator/type-build'
 
 export const maxDuration = 300
 
@@ -27,10 +30,10 @@ export async function POST(request: Request) {
   if (!userId) return NextResponse.json({ error: 'Sign in first.' }, { status: 401 })
   if (!rateLimit(`creator-asset:${userId}`, 20, 60_000).allowed) return NextResponse.json({ error: 'Too many uploads. Try again in a minute.', code: 'rate_limited' }, { status: 429 })
   const b = (await request.json().catch(() => null)) as Record<string, unknown> | null
-  if (!b || !ASSET_SLOTS.includes(b.slot as AssetSlot) || !isKitUpload(userId, b.path)) return NextResponse.json({ error: 'Unknown upload.' }, { status: 400 })
+  if (!b || !ASSET_SLOTS.includes(b.slot as AssetSlot) || b.slot === 'module' || !isKitUpload(userId, b.path)) return NextResponse.json({ error: 'Unknown upload.' }, { status: 400 })
   if (b.rights !== true) return NextResponse.json({ error: 'Confirm that you may use this file.', code: 'rights' }, { status: 400 })
-  const name = typeof b.name === 'string' ? b.name.replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) : ''
-  const made = await createFromUpload({ userId, path: b.path, slot: b.slot as AssetSlot, name, cutOut: b.cutOut === true })
+  const name = assetName(b.name)
+  const made = await createFromUpload({ userId, path: b.path, slot: b.slot as AssetSlot, name, cutOut: b.cutOut === true, ...(b.slot === 'font' && b.typed ? { typed: normalizeType(b.typed) } : {}) })
   if (!made.ok) return NextResponse.json({ error: ERRORS[made.code][1], code: made.code }, { status: ERRORS[made.code][0] })
   return NextResponse.json({ asset: await assetItem(made.asset), missing: made.missing ?? '' })
 }

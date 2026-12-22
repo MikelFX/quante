@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   if (!userId) return NextResponse.json({ error: 'Sign in first.' }, { status: 401 })
   if (!rateLimit(`creator-asset:${userId}`, 20, 60_000).allowed) return NextResponse.json({ error: 'Too many uploads. Try again in a minute.', code: 'rate_limited' }, { status: 429 })
   const b = (await request.json().catch(() => null)) as { slot?: unknown; ext?: unknown; size?: unknown } | null
-  if (!b || !ASSET_SLOTS.includes(b.slot as AssetSlot)) return NextResponse.json({ error: 'Invalid request.' }, { status: 400 })
+  if (!b || !ASSET_SLOTS.includes(b.slot as AssetSlot) || b.slot === 'module') return NextResponse.json({ error: 'Invalid request.' }, { status: 400 })
   const kind = uploadKind(b.slot as AssetSlot)
   const ext = b.ext === 'jpeg' ? 'jpg' : b.ext
   if (typeof ext !== 'string' || !(kind.exts as readonly string[]).includes(ext)) return NextResponse.json({ error: `Use one of: ${kind.exts.join(', ')}.`, code: 'type' }, { status: 415 })

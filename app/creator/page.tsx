@@ -32,7 +32,7 @@ export default async function CreatorPage({ searchParams }: { searchParams: Prom
   }
   return (
     <div lang={lang}>
-      <CreatorNav t={t} here="make" lang={lang} />
+      <CreatorNav t={t} here={make ? 'make' : undefined} lang={lang} />
       <main className="cr-main">
         {make ? <CreatorStudio lang={lang} signedIn={!!userId} initialJob={sp.job ?? null} initialDesign={sp.design ?? null} initialShare={sp.share ?? null} /> : <Welcome lang={lang} />}
       </main>

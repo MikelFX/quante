@@ -20,14 +20,16 @@ import { aspectOf, graphicPrompt, graphicQuote, isCutOut } from './graphics'
 import { EXT_MIME, sniffKit, uploadKind } from './kit-files'
 import { bounds, borderColor, centreColor, crop, hasAlpha, inkFor, keyFor, keyOut, openMiddle, rgbOf, type Pixels } from './key'
 import type { AssetSlot, GraphicSlot } from './kit'
+import type { TypePlan } from './type-build'
 import { download, probe, run, withTemp } from './media'
 import { KIT_BUCKET, assetFiles, assetTable, assetsById, type AssetRow } from './asset-store'
 
-/** Frames and end cards fill the whole picture, the rest only a part of it. */
-const stillMax = (slot: AssetSlot) => (slot === 'frame' || slot === 'end' ? 1920 : 1200)
+/** Frames, end cards and photos may fill the whole picture, the rest only a part of it. */
+const BIG: AssetSlot[] = ['frame', 'end', 'photo']
+const stillMax = (slot: AssetSlot) => (BIG.includes(slot) ? 1920 : 1200)
 const MOTION_MAX = 480
 const MOTION_SECONDS = 6
-const PREVIEW_MAX = 480
+const previewMax = (slot: AssetSlot) => (BIG.includes(slot) ? 1080 : 600)
 const STUCK_MS = 15 * 60_000
 
 const table = assetTable
@@ -59,9 +61,9 @@ async function writePng(bin: string, dir: string, p: Pixels, name: string, max?:
   return r.failed ? null : readFile(out)
 }
 
-async function saveStill(bin: string, dir: string, userId: string, id: string, p: Pixels): Promise<{ path: string; preview_path: string } | null> {
+async function saveStill(bin: string, dir: string, userId: string, id: string, slot: AssetSlot, p: Pixels): Promise<{ path: string; preview_path: string } | null> {
   const png = await writePng(bin, dir, p, 'still')
-  const webp = await writePng(bin, dir, p, 'preview', PREVIEW_MAX)
+  const webp = await writePng(bin, dir, p, 'preview', previewMax(slot))
   if (!png || !webp) return null
   const path = `${userId}/${id}.png`
   const preview_path = `${userId}/${id}-s.webp`
@@ -76,7 +78,7 @@ export type AssetError = 'missing' | 'type' | 'size' | 'read' | 'font' | 'still'
 type Made = { ok: true; asset: AssetRow; missing?: string } | { ok: false; code: AssetError }
 
 /** Turns a checked upload into a ready asset. The raw file is always deleted. */
-export async function createFromUpload(p: { userId: string; path: string; slot: AssetSlot; name: string; cutOut: boolean }): Promise<Made> {
+export async function createFromUpload(p: { userId: string; path: string; slot: AssetSlot; name: string; cutOut: boolean; typed?: TypePlan }): Promise<Made> {
   const id = randomUUID()
   const made = await withTemp(async (dir, bin): Promise<{ row: Partial<AssetRow>; missing?: string } | AssetError> => {
     const kind = uploadKind(p.slot)
@@ -92,7 +94,7 @@ export async function createFromUpload(p: { userId: string; path: string; slot: 
       if (!f) return 'font'
       const path = `${p.userId}/${id}.${ext}`
       const { error } = await store().upload(path, buf, { contentType: EXT_MIME[ext], upsert: true })
-      return error ? 'save' : { row: { name: p.name || f.name, path, mime: EXT_MIME[ext], font: f.metrics }, missing: f.missing.join(' ') }
+      return error ? 'save' : { row: { name: p.name || f.name, path, mime: EXT_MIME[ext], font: f.metrics, ...(p.typed ? { data: { typed: p.typed } } : {}) }, missing: f.missing.join(' ') }
     }
     if (p.slot === 'logoMotion') return motionLogo(bin, dir, raw, ext, p.userId, id, p.cutOut)
 
@@ -104,13 +106,13 @@ export async function createFromUpload(p: { userId: string; path: string; slot: 
         const b = p.slot === 'frame' ? centreColor(px) : borderColor(px)
         if (b.share > 0.8) px = keyOut(px, b.color)
       }
-      if (p.slot !== 'frame') {
+      if (p.slot !== 'frame' && (p.slot !== 'photo' || p.cutOut)) {
         const b = bounds(px, 0)
         if (!b) return 'empty'
         px = crop(px, b)
       }
     }
-    const files = await saveStill(bin, dir, p.userId, id, px)
+    const files = await saveStill(bin, dir, p.userId, id, p.slot, px)
     return files ? { row: { ...files, mime: 'image/png', w: px.w, h: px.h, ink: inkFor(px) } } : 'save'
   })
   await store().remove([p.path])
@@ -297,7 +299,7 @@ async function finishDrawing(r: AssetRow, url: string): Promise<void> {
         px = crop(px, box)
       }
     }
-    const files = await saveStill(bin, dir, r.user_id, r.id, px)
+    const files = await saveStill(bin, dir, r.user_id, r.id, r.slot, px)
     return files ? { ...files, mime: 'image/png', w: px.w, h: px.h, ink: inkFor(px, o.colors ?? []) } : null
   })
   if (made === 'again' && r.attempt < 1) {

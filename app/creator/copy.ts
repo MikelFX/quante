@@ -45,7 +45,7 @@ const cs = {
   tones: { calm: 'Klidný', playful: 'Hravý', premium: 'Prémiový', bold: 'Výrazný', friendly: 'Přátelský', expert: 'Odborný' },
   cats: { eshop: 'E-shop', restaurant: 'Gastro', fitness: 'Fitness', beauty: 'Krása', tech: 'Technologie', fashion: 'Móda', home: 'Domov', services: 'Služby', other: 'Jiné' },
   // signed out
-  wTitle: 'Tvořte grafiku', wTitleEm: 'jako ve Wordu', wLead: 'Vyberte prvek, klikněte, přetáhněte. Text, tvary, 3D nálepky, moduly i vlastní kresby skládáte sami, nebo si je necháte udělat od AI. Bez kódu.',
+  wTitle: 'Grafika, kterou', wTitleEm: 'si složíte sami', wLead: 'Vyberte prvek, klikněte, přetáhněte. Text, tvary, 3D nálepky, moduly i vlastní kresby skládáte sami, nebo si je necháte udělat od AI. Bez kódu.',
   wStart: 'Začít tvořit', wSignIn: 'Přihlásit se', wNote: 'Editor jde vyzkoušet hned. Přihlásíte se, až budete chtít ukládat, nahrávat nebo stahovat.',
   wCan: [['Brand kit z vašeho e-shopu', 'Zadáte adresu a barvy, písmo i logo se doplní samy.'], ['Vlastní prvky a písmo', 'Nakreslete si prvek nebo celou abecedu a používejte je všude.'], ['Napište to AI', '„Grafický prvek k tomuhle hrnku“ a fotka. Výsledek dál upravujete rukou.'], ['Rovnou do e-shopu', 'Hotový prvek vložíte do svého e-shopu ve Studiu. Nebo si ho jen stáhnete.']],
   error: 'Něco se nepovedlo. Zkuste to znovu.',
@@ -93,7 +93,7 @@ const en: typeof cs = {
   tones: { calm: 'Calm', playful: 'Playful', premium: 'Premium', bold: 'Bold', friendly: 'Friendly', expert: 'Expert' },
   cats: { eshop: 'Online shop', restaurant: 'Food', fitness: 'Fitness', beauty: 'Beauty', tech: 'Tech', fashion: 'Fashion', home: 'Home', services: 'Services', other: 'Other' },
   // signed out
-  wTitle: 'Make graphics', wTitleEm: 'the way you write a document', wLead: 'Pick an element, click, drag. You put text, shapes, 3D stickers, modules and your own drawings together yourself, or let AI make them for you. No code.',
+  wTitle: 'Graphics you', wTitleEm: 'put together yourself', wLead: 'Pick an element, click, drag. You put text, shapes, 3D stickers, modules and your own drawings together yourself, or let AI make them for you. No code.',
   wStart: 'Start creating', wSignIn: 'Sign in', wNote: 'You can try the editor right away. Sign in when you want to save, upload or download.',
   wCan: [['A Brand kit from your store', 'Enter its address and the colours, fonts and logo fill in by themselves.'], ['Your own elements and typeface', 'Draw an element or a whole alphabet and use them everywhere.'], ['Just ask AI', '“A graphic to go with this mug” and a photo. You keep editing the result by hand.'], ['Straight into your store', 'Put the finished element into your store in Studio. Or simply download it.']],
   error: 'Something went wrong. Please try again.',

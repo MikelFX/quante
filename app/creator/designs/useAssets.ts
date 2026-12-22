@@ -45,6 +45,23 @@ async function rasterise(file: File): Promise<File | null> {
   }
 }
 
+/** A photo from a phone: turned the way it was taken and small enough to send. */
+async function shrink(file: File): Promise<File> {
+  try {
+    const img = await createImageBitmap(file, { imageOrientation: 'from-image' })
+    const k = Math.min(1, 1920 / Math.max(img.width, img.height))
+    const c = document.createElement('canvas')
+    c.width = Math.max(1, Math.round(img.width * k))
+    c.height = Math.max(1, Math.round(img.height * k))
+    c.getContext('2d')?.drawImage(img, 0, 0, c.width, c.height)
+    const type = /png|webp/.test(file.type) ? 'image/png' : 'image/jpeg'
+    const out = await new Promise<Blob | null>((ok) => c.toBlob(ok, type, 0.93))
+    return out ? new File([out], `${file.name.replace(/\.[^.]+$/, '')}.${type === 'image/png' ? 'png' : 'jpg'}`, { type }) : file
+  } catch {
+    return file
+  }
+}
+
 /** `on` = signed in: without an account there is nothing to load and nowhere to upload. */
 export function useAssets(known: PreviewAssets, on = true) {
   const [items, setItems] = useState<Item[] | null>(null)
@@ -89,7 +106,7 @@ export function useAssets(known: PreviewAssets, on = true) {
   const upload = useCallback(async (slot: AssetSlot, picked: File, cutOut: boolean, typed?: TypePlan): Promise<Res<{ asset: Item; missing: string }>> => {
     const svg = picked.type === 'image/svg+xml' || /\.svg$/i.test(picked.name)
     if (svg && (slot === 'font' || slot === 'logoMotion')) return { ok: false, code: 'type' }
-    const file = svg ? await rasterise(picked) : picked
+    const file = svg ? await rasterise(picked) : slot === 'photo' ? await shrink(picked) : picked
     if (!file) return { ok: false, code: 'read' }
     const kind = uploadKind(slot)
     const ext = (file.name.split('.').pop() ?? '').toLowerCase().replace('jpeg', 'jpg').replace('apng', 'png')

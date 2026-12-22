@@ -53,7 +53,7 @@ export async function listDesigns(userId: string): Promise<{ own: DesignView[]; 
   const rows = (data ?? []) as DesignRow[]
   const known: SavedAssets = {}
   const ids = [...new Set(rows.flatMap((r) => mentionedAssets(r.kit)))]
-  for (let i = 0; i < ids.length; i += 20) Object.assign(known, await assetsById(userId, ids.slice(i, i + 20)))
+  for (let i = 0; i < ids.length; i += 60) Object.assign(known, await assetsById(userId, ids.slice(i, i + 60)))
   return { own: await Promise.all(rows.map((r) => viewOf(r, userId, known))), presets: PRESET_DESIGNS.map(presetView), ready: !error }
 }
 

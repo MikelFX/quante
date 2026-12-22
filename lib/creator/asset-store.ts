@@ -4,6 +4,8 @@
 import 'server-only'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import type { AssetSlot } from './kit'
+import type { Look } from './kit-edit'
+import type { TypePlan } from './type-build'
 import type { SavedAsset, SavedAssets } from './model'
 
 export const KIT_BUCKET = 'creator-kits'
@@ -13,11 +15,14 @@ export interface AssetRow {
   id: string; user_id: string; slot: AssetSlot; name: string; status: 'waiting' | 'generating' | 'processing' | 'ready' | 'failed'
   path: string | null; preview_path: string | null; mime: string | null; w: number; h: number; loop_s: number; ink: string | null
   font: SavedAsset['font'] | null; prompt: string | null; key_color: string | null; status_url: string | null
-  batch_id: string | null; seq: number; attempt: number; batch_credits: number; settled: boolean; error: string | null; claimed_at: string | null; created_at: string
+  batch_id: string | null; seq: number; attempt: number; batch_credits: number; settled: boolean; error: string | null; /** An own element's layers, or what an own typeface was drawn from. */ data: { look?: Look; typed?: TypePlan } | null; claimed_at: string | null; created_at: string
 }
 
 export const assetTable = () => supabaseAdmin.from('creator_assets')
 export const assetFiles = () => supabaseAdmin.storage.from(KIT_BUCKET)
+
+/** A name from the browser. */
+export const assetName = (v: unknown) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) : '')
 
 export const savedAsset = (r: AssetRow): SavedAsset => ({
   id: r.id, slot: r.slot, name: r.name, w: r.w, h: r.h, path: r.path ?? '', preview: r.preview_path,
@@ -37,10 +42,10 @@ export async function countAssets(userId: string): Promise<number | null> {
 }
 
 /** An asset as the editor's shelves show it, also while it is being drawn. */
-export interface AssetItem extends Omit<SavedAsset, 'path' | 'preview'> { status: AssetRow['status']; batch: string | null; error: string | null; url: string | null }
+export interface AssetItem extends Omit<SavedAsset, 'path' | 'preview'> { status: AssetRow['status']; batch: string | null; error: string | null; url: string | null; look: Look | null; typed: TypePlan | null }
 const itemOf = (r: AssetRow, views: Awaited<ReturnType<typeof assetViews>>): AssetItem => {
   const { path: _p, preview: _v, ...a } = savedAsset(r)
-  return { ...a, status: r.status, batch: r.batch_id, error: r.error, url: views[r.id]?.url ?? null }
+  return { ...a, status: r.status, batch: r.batch_id, error: r.error, url: views[r.id]?.url ?? null, look: r.data?.look ?? null, typed: r.data?.typed ?? null }
 }
 export const assetItem = async (r: AssetRow) => itemOf(r, await assetViews([savedAsset(r)]))
 export async function assetList(userId: string): Promise<{ items: AssetItem[]; ready: boolean }> {
@@ -58,9 +63,17 @@ export async function deleteAsset(userId: string, id: string): Promise<boolean> 
   return !!data
 }
 
+/** Keeps picked layers as an element of one's own. */
+export async function saveModule(userId: string, name: string, look: Look): Promise<AssetRow | null> {
+  const { data } = await assetTable().insert({ user_id: userId, slot: 'module', name: name.slice(0, 80), status: 'ready', data: { look } }).select('*').single()
+  return (data as AssetRow) ?? null
+}
+
+/** The most files one design can name: every layer up to two, two fonts, a logo in both kinds, a photo. */
+const NAMED = 70
 /** Exactly the assets a kit names, only the caller's own and finished ones. */
 export async function assetsById(userId: string, ids: string[]): Promise<SavedAssets> {
-  const clean = [...new Set(ids)].filter((x) => /^[0-9a-f-]{36}$/.test(x)).slice(0, 20)
+  const clean = [...new Set(ids)].filter((x) => /^[0-9a-f-]{36}$/.test(x)).slice(0, NAMED)
   if (!clean.length) return {}
   const { data } = await assetTable().select('*').eq('user_id', userId).eq('status', 'ready').is('deleted_at', null).in('id', clean)
   return Object.fromEntries(((data ?? []) as AssetRow[]).map((r) => [r.id, savedAsset(r)]))
@@ -70,7 +83,7 @@ export async function assetsById(userId: string, ids: string[]): Promise<SavedAs
 export function mentionedAssets(kit: unknown): string[] {
   const out: string[] = []
   const walk = (v: unknown, depth: number) => {
-    if (typeof v === 'string') { if (/^[0-9a-f-]{36}$/.test(v)) out.push(v) } else if (v && typeof v === 'object' && depth < 3) Object.values(v).forEach((x) => walk(x, depth + 1))
+    if (typeof v === 'string') { if (/^[0-9a-f-]{36}$/.test(v)) out.push(v) } else if (v && typeof v === 'object' && depth < 6) Object.values(v).forEach((x) => walk(x, depth + 1))
   }
   walk(kit, 0)
   return out

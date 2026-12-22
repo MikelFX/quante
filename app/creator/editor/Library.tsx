@@ -39,8 +39,8 @@ function LibTile({ item, own, ...s }: Shelf & { item: LibItem; own: boolean }) {
   return <Tile take={{ lib: item }} name={item.n[lang === 'cs' ? 0 : 1]} full={item.full} look={look} assets={s.assets} onTake={s.onTake} onDrag={s.onDrag} />
 }
 
-function Grid({ items, ...s }: Shelf & { items: LibItem[]; own: boolean }) {
-  return <div className="ce-grid" data-full={items.every((i) => i.full) || undefined}>{items.map((i) => <LibTile key={i.id} item={i} {...s} />)}</div>
+function Grid({ items, wide = false, ...s }: Shelf & { items: LibItem[]; own: boolean; /** Words need room to be read. */ wide?: boolean }) {
+  return <div className="ce-grid" data-full={items.every((i) => i.full) || undefined} data-wide={wide || undefined}>{items.map((i) => <LibTile key={i.id} item={i} {...s} />)}</div>
 }
 
 export function LibraryTab({ tab, own, setOwn, ...s }: Shelf & { tab: 'text' | 'elements' | 'modules' | 'photos'; own: boolean; setOwn: (v: boolean) => void }) {
@@ -58,7 +58,7 @@ export function LibraryTab({ tab, own, setOwn, ...s }: Shelf & { tab: 'text' | '
         shelves.map((id) => (all && all !== id ? null : (
           <section key={id} className="ce-shelf">
             {shelves.length > 1 && <header><h3>{e.shelves[id]}</h3>{LIBRARY[id].length > 6 && <button type="button" className="cr-link" onClick={() => setOpen(all ? null : id)}>{all ? e.back : e.showAll}</button>}</header>}
-            <Grid {...s} own={own} items={all || shelves.length === 1 ? LIBRARY[id] : LIBRARY[id].slice(0, LIBRARY[id].every((i) => i.full) ? 4 : 6)} />
+            <Grid {...s} own={own} wide={tab === 'text'} items={all || shelves.length === 1 ? LIBRARY[id] : LIBRARY[id].slice(0, LIBRARY[id].every((i) => i.full) ? 4 : 6)} />
           </section>
         )))
       )}

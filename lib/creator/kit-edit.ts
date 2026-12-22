@@ -1,7 +1,7 @@
 // Content Creator — what the editor does to a kit: add, move, resize, turn, group, order, snap, and
 // put a ready design into the owner's brand kit. Pure (tested in __tests__/creator-editor.test.mjs):
 // the canvas only reports the pointer, everything that changes a design is here.
-import { LAYER_MAX, NO_BACK, TEXT_ROLES, colorOf, contrast, fontRef, lum, mapColors, type Box, type DesignKit, type KitAssets, type Layer, type Paint, type TextLayer, type TextRole } from './kit.ts'
+import { LAYER_MAX, NO_BACK, TEXT_ROLES, colorOf, contrast, fontRef, lum, mapColors, normalizeKit, type Box, type DesignKit, type KitAssets, type Layer, type Paint, type TextLayer, type TextRole } from './kit.ts'
 import type { ShapeKind } from './kit-svg.ts'
 import { boxFor, boxFrom, isTall, rectOf, roomFor, type KitCanvas, type KitLayer, type Rect } from './kit-layout.ts'
 
@@ -318,6 +318,11 @@ export function inBrand(t: DesignKit, b: Brand): DesignKit {
 /** Layers kept apart from a design, with the colours and fonts they were made in. */
 export interface Look { colors: string[]; fonts: [string, string]; layers: Layer[] }
 export const lookOf = (k: DesignKit, ids: readonly string[]): Look => ({ colors: k.colors, fonts: k.fonts, layers: k.layers.filter((l) => ids.includes(l.id)).map((l): Layer => (l.kind === 'text' && l.under && !ids.includes(l.under) ? { ...l, under: null } : l)) })
+/** An own element from the browser, cleaned like a kit is; null = nothing to keep. */
+export function cleanLook(raw: unknown, assets: KitAssets): Look | null {
+  const k = normalizeKit({ ...(raw && typeof raw === 'object' ? raw : {}), v: 2 }, assets)
+  return k.layers.length && k.colors.length ? { colors: k.colors, fonts: k.fonts, layers: k.layers } : null
+}
 /** The same layers in another design: what is the same there stays tied to the brand, the rest keeps its look. */
 export function lookLayers(look: Look, k: DesignKit): Layer[] {
   const same = (c: string) => (c[0] !== '@' || k.colors[Number(c[1])] === look.colors[Number(c[1])] ? c : look.colors[Number(c[1])] ?? '#000000')
