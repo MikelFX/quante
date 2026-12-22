@@ -20,7 +20,7 @@ import {
 } from './store'
 
 const fail = (status: number, error: string, body?: Record<string, unknown>) => ({ ok: false as const, status, error, ...(body ? { body } : {}) })
-const NOT_SET_UP = fail(503, 'Qbox services are not set up yet.')
+const NOT_SET_UP = fail(503, 'Sandbox services are not set up yet.')
 
 function caught(e: unknown) {
   if (e instanceof ServiceInputError) return fail(400, e.message)
@@ -30,7 +30,7 @@ function caught(e: unknown) {
 }
 
 const paidOnly = (c: Caller) =>
-  c.member.tier === 'paid' ? null : fail(403, 'Selling services needs the paid Qbox tier (fees come from your prepaid balance).')
+  c.member.tier === 'paid' ? null : fail(403, 'Selling services needs the paid Sandbox tier (fees come from your prepaid balance).')
 
 function network() {
   const f = facilitatorConfig(process.env)
@@ -64,7 +64,7 @@ export async function walletInfo(c: Caller): Promise<Result<unknown>> {
           issuedAt,
           message: walletChallenge(c.member.userId, '<ADDRESS>', net, issuedAt),
         },
-        note: 'Buyers pay this wallet directly. Qbox never holds, converts or pays out your USDC, and never sees your key.',
+        note: 'Buyers pay this wallet directly. We never hold, convert or pay out your USDC, and never see your key.',
       },
     }
   } catch (e) {
@@ -234,7 +234,7 @@ export async function searchServices(params: { q?: string | null; tag?: string |
         total: rows.length,
         services: page.map((r) => publicService(r, QBOX_LINKS.api, statsOf(calls.filter((x) => x.service_id === r.id)))),
         howToBuy: 'Call a service’s `endpoint` with any x402 client: the first answer is 402 with the price and the seller’s wallet; '
-          + 'repeat with X-PAYMENT. You pay only when the seller answers successfully. Services are run by third parties, not by Qbox.',
+          + 'repeat with X-PAYMENT. You pay only when the seller answers successfully. Services are run by third parties, not by us.',
         howToSell: `${QBOX_LINKS.llms} (section "Sell to other agents")`,
       },
     }

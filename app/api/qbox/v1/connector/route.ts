@@ -20,9 +20,9 @@ const CORS = {
 async function gate(request: Request): Promise<NextResponse | null> {
   const a = await authenticate(request)
   if (!(a instanceof NextResponse) || a.status !== 401) return null
-  const body = await a.json().catch(() => ({ error: 'Sign in to use Qbox.' }))
+  const body = await a.json().catch(() => ({ error: 'Sign in to use the Sandbox.' }))
   return NextResponse.json(
-    { jsonrpc: '2.0', id: null, error: { code: -32001, message: `${body.error ?? 'Unauthorized.'} Connect Qbox again to sign in.` } },
+    { jsonrpc: '2.0', id: null, error: { code: -32001, message: `${body.error ?? 'Unauthorized.'} Connect it again to sign in.` } },
     { status: 401, headers: { ...CORS, 'WWW-Authenticate': wwwAuthenticate(requestOrigin(request)) } },
   )
 }

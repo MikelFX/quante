@@ -8,7 +8,7 @@ import { AUTHORIZE_PATH, clientRedirect, issueCode, oauthSecret, parseAuthorize,
 
 export async function POST(request: Request) {
   const secret = oauthSecret(process.env)
-  if (!secret) return NextResponse.json({ error: 'Qbox sign-in is not set up.' }, { status: 503 })
+  if (!secret) return NextResponse.json({ error: 'Sandbox sign-in is not set up.' }, { status: 503 })
   const form = Object.fromEntries(new URLSearchParams((await request.text().catch(() => '')).slice(0, 20_000)))
   const origin = requestOrigin(request)
   const back = `${origin}${AUTHORIZE_PATH}?${new URLSearchParams(Object.entries(form).filter(([k]) => k !== 'decision'))}`

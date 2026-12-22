@@ -53,7 +53,7 @@ async function readBody(request: Request): Promise<Buffer | null | 'too_big'> {
 }
 
 export async function gateway(request: Request, rawSlug: string, segments: string[] | undefined): Promise<Response> {
-  if (process.env.QBOX_DISABLED === '1') return json(503, { error: 'Qbox is paused. Try again later.' })
+  if (process.env.QBOX_DISABLED === '1') return json(503, { error: 'Sandbox is paused. Try again later.' })
   const ip = getClientIp(request)
   if (!rateLimit(`qbox:x:${createHash('sha256').update(ip).digest('hex').slice(0, 16)}`, 120, 60_000).allowed) {
     return json(429, { error: 'At most 120 calls a minute.' })
@@ -100,7 +100,7 @@ export async function gateway(request: Request, rawSlug: string, segments: strin
   const fee = callFeeVcpuMinutes(price)
   const balance = await paidAccount(s.user_id, Date.now()).then((a) => a.balance).catch(() => null)
   if (balance === null || balance + 1e-9 < fee) {
-    return json(503, { error: 'This service is unavailable: its seller has no Qbox balance left. You were not charged.', code: 'seller_out_of_balance' })
+    return json(503, { error: 'This service is unavailable: its seller has no Sandbox balance left. You were not charged.', code: 'seller_out_of_balance' })
   }
 
   const v = await verifyPayment(cfg, payment, reqs)

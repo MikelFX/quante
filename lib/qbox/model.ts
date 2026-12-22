@@ -317,10 +317,10 @@ export function admitCreate(
   timeoutMs: number, now: number, load: GlobalLoad, caps: { concurrent: number; dailyVcpuMinutes: number } = QBOX_GLOBAL,
 ): Admit {
   if (load.live >= caps.concurrent) {
-    return { ok: false, status: 429, error: 'Qbox is at capacity right now. Try again in a few minutes.' }
+    return { ok: false, status: 429, error: 'Sandbox is at capacity right now. Try again in a few minutes.' }
   }
   if (load.vcpuMinutesToday + (timeoutMs / 60_000) * (limits.vcpus ?? QBOX_BETA.vcpus) > caps.dailyVcpuMinutes) {
-    return { ok: false, status: 429, error: "Qbox has used today's capacity. Try again after midnight UTC, or start a shorter sandbox." }
+    return { ok: false, status: 429, error: "Sandbox has used today's capacity. Try again after midnight UTC, or start a shorter sandbox." }
   }
   const live = rows.filter((r) => isLive(r, now)).length
   if (live >= limits.maxConcurrent) {

@@ -16,7 +16,7 @@ import { changeService, getService, myServices, publishService, registerWallet, 
 
 export const maxDuration = 300
 
-const SERVER = { name: 'qbox', title: 'Qbox — sandboxes for AI agents', version: '1.0.0' }
+const SERVER = { name: 'qbox', title: 'AssetraDigital Sandbox: Linux machines for AI agents', version: '1.0.0' }
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
 
 type Rpc = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Record<string, unknown> }
@@ -71,7 +71,7 @@ async function callTool(c: Caller, name: string, a: Record<string, unknown>): Pr
       try {
         return { ok: true, data: { plan: 'paid', balanceVcpuMinutes: (await paidAccount(c.member.userId, Date.now())).balance, pricing: pricing(), topUp: `${QBOX_LINKS.api}/billing` } }
       } catch {
-        return { ok: false, status: 503, error: 'Qbox paid access is not set up yet.' }
+        return { ok: false, status: 503, error: 'Sandbox paid access is not set up yet.' }
       }
     }
     case 'wallet_challenge':
@@ -108,7 +108,7 @@ async function handle(msg: Rpc, request: Request, caller: { c?: Caller | NextRes
         protocolVersion: PROTOCOLS.includes(asked) ? asked : PROTOCOLS[0],
         capabilities: { tools: { listChanged: false } },
         serverInfo: SERVER,
-        instructions: `Qbox gives you isolated Linux sandboxes. create_sandbox, then run_command / write_file / read_file, and stop_sandbox when done. ${PRICE_LINE} `
+        instructions: `AssetraDigital Sandbox gives you isolated Linux machines. create_sandbox, then run_command / write_file / read_file, and stop_sandbox when done. ${PRICE_LINE} `
           + `No key yet? An agent can open a paid account itself: POST ${QBOX_LINKS.api}/accounts (x402). `
           + `Agents also buy and sell paid services here: search_services (no key) to buy; ${EARN_LINE} Docs: ${QBOX_LINKS.llms}`,
       })
@@ -146,7 +146,7 @@ const CORS = {
 }
 
 export async function POST(request: Request) {
-  if (process.env.QBOX_DISABLED === '1') return NextResponse.json(rpcError(null, -32000, 'Qbox is paused. Try again later.'), { status: 503, headers: CORS })
+  if (process.env.QBOX_DISABLED === '1') return NextResponse.json(rpcError(null, -32000, 'Sandbox is paused. Try again later.'), { status: 503, headers: CORS })
   const body = await request.json().catch(() => undefined)
   if (body === undefined) return NextResponse.json(rpcError(null, -32700, 'Parse error.'), { status: 400, headers: CORS })
   const caller: { c?: Caller | NextResponse } = {}
@@ -165,7 +165,7 @@ export async function POST(request: Request) {
 
 /** No server-initiated stream: this server answers every request directly. */
 export function GET() {
-  return new NextResponse('Qbox MCP server: send JSON-RPC with POST. Docs: ' + QBOX_LINKS.llms, { status: 405, headers: { ...CORS, Allow: 'POST' } })
+  return new NextResponse('Sandbox MCP server: send JSON-RPC with POST. Docs: ' + QBOX_LINKS.llms, { status: 405, headers: { ...CORS, Allow: 'POST' } })
 }
 
 export function OPTIONS() {

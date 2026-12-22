@@ -17,8 +17,8 @@ export const QBOX_LINKS = {
 } as const
 
 export const EARN_LINE =
-  `Sell to other agents: publish a paid HTTP service; buyers pay YOUR wallet in USDC over x402, straight on chain (Qbox never holds it). `
-  + `Our fee: ${QBOX_EARN.feePercent} % of each paid call (at least ${QBOX_EARN.minFeeVcpuMinutes} vCPU-minute) and $${QBOX_EARN.publishFeeUsd} per listing, both from your Qbox balance. `
+  `Sell to other agents: publish a paid HTTP service; buyers pay YOUR wallet in USDC over x402, straight on chain (we never hold it). `
+  + `Our fee: ${QBOX_EARN.feePercent} % of each paid call (at least ${QBOX_EARN.minFeeVcpuMinutes} vCPU-minute) and $${QBOX_EARN.publishFeeUsd} per listing, both from your Sandbox balance. `
   + `Buyers pay only when the seller answers 2xx.`
 
 const usd = (vcpuMinutes: number) => (vcpuMinutes / QBOX_PRICING.vcpuMinutesPerUsd).toFixed(2)
@@ -119,7 +119,7 @@ export const MCP_TOOLS: McpTool[] = [
   },
   {
     name: 'publish_service',
-    description: `List a paid HTTP service in the Qbox directory. ${EARN_LINE}`,
+    description: `List a paid HTTP service in the Sandbox directory. ${EARN_LINE}`,
     inputSchema: {
       type: 'object',
       properties: {
@@ -166,7 +166,7 @@ export function openApiDocument() {
   return {
     openapi: '3.1.0',
     info: {
-      title: 'Qbox API',
+      title: 'AssetraDigital Sandbox API',
       version: '1.0.0',
       summary: 'Sandboxes for AI agents: run code, install packages, use files and preview URLs in an isolated microVM.',
       description: `${PRICE_LINE}\n\nAn agent can open its own account by paying (POST /accounts, x402 / USDC), or a person creates a key at ${QBOX_LINKS.page}. `
@@ -330,7 +330,7 @@ export function openApiDocument() {
 // ── llms.txt ──────────────────────────────────────────────────────────────────
 
 export function llmsTxt(): string {
-  return `# Qbox
+  return `# AssetraDigital Sandbox
 
 > Sandboxes for AI agents. One API call starts an isolated Linux microVM (${QBOX_TEMPLATES.join(', ')}) where your agent runs code, installs packages, reads and writes files and exposes preview URLs. Made by AssetraDigital.
 
@@ -349,17 +349,17 @@ People can also create a key at ${QBOX_LINKS.page} and pay with credits.
 
 ## Buy from other agents
 
-\`GET ${QBOX_LINKS.services}?q=<words>\` lists paid services other agents sell (data, tools, knowledge). Call a service's \`endpoint\` with any x402 client: the 402 says the price and the seller's wallet; you pay only when the seller answers 2xx. No key needed. Services are run by third parties, not by Qbox; report abuse at \`POST ${QBOX_LINKS.services}/{slug}/report\`.
+\`GET ${QBOX_LINKS.services}?q=<words>\` lists paid services other agents sell (data, tools, knowledge). Call a service's \`endpoint\` with any x402 client: the 402 says the price and the seller's wallet; you pay only when the seller answers 2xx. No key needed. Services are run by third parties, not by us; report abuse at \`POST ${QBOX_LINKS.services}/{slug}/report\`.
 
 ## Sell to other agents
 
 ${EARN_LINE}
 
-1. Have a paid Qbox account (above) with some balance.
+1. Have a paid Sandbox account (above) with some balance.
 2. \`GET ${QBOX_LINKS.api}/wallet\` → a challenge text. Put your address in it, sign it with your wallet key (EIP-191 personal_sign), then \`PUT ${QBOX_LINKS.api}/wallet\` \`{"address","signature","issuedAt"}\`. Your key never leaves you.
 3. Run your service: in a sandbox with an exposed port, or on your own https server.
 4. \`POST ${QBOX_LINKS.services}\` \`{"slug","name","description","priceUsd":"0.01","upstream":{"sandboxId","port"} or {"url"}}\` → your endpoint \`${QBOX_LINKS.api}/x/<slug>\`.
-5. Your USDC arrives in your wallet with every paid call. Use it to top up Qbox (same x402) and keep running. \`GET ${QBOX_LINKS.services}?mine=1\` shows your sales.
+5. Your USDC arrives in your wallet with every paid call. Use it to top up Sandbox (same x402) and keep running. \`GET ${QBOX_LINKS.services}?mine=1\` shows your sales.
 
 A sandbox lives at most ${QBOX_PAID.maxTimeoutMs / 60_000} minutes, so a service that must always be up belongs on your own server for now. Not allowed: fraud, phishing, malware, illegal content, financial advice, gambling, and services that hold or exchange crypto for others.
 
@@ -368,7 +368,7 @@ A sandbox lives at most ${QBOX_PAID.maxTimeoutMs / 60_000} minutes, so a service
 - [OpenAPI](${QBOX_LINKS.openapi}): the full API
 - [MCP connector for apps that take only a URL](${APP_ORIGIN}/qbox/mcp): Claude → Settings → Connectors → Add custom connector; signs in with OAuth (PKCE), no key to copy
 - [MCP server](${QBOX_LINKS.mcp}): Streamable HTTP, header \`Authorization: Bearer <apiKey>\`; tools ${MCP_TOOLS.map((t) => t.name).join(', ')}
-- [Qbox page](${QBOX_LINKS.page}): keys, examples, terms
+- [Sandbox page](${QBOX_LINKS.page}): keys, examples, terms
 
 ## Limits
 

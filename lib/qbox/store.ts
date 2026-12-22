@@ -27,7 +27,7 @@ export async function betaMember(userId: string): Promise<BetaMember | null> {
   const { data, error } = await supabaseAdmin
     .from('qbox_beta').select('user_id, max_concurrent, monthly_minutes, disabled').eq('user_id', userId).maybeSingle()
   if (error) {
-    if (isMissingTable(error)) throw new QboxNotSetUpError('Qbox beta is not set up yet.')
+    if (isMissingTable(error)) throw new QboxNotSetUpError('Sandbox is not set up yet.')
     throw new Error(error.message)
   }
   if (data?.disabled) return null
@@ -42,13 +42,13 @@ export const apiError = (status: number, error: string) => NextResponse.json({ e
 
 /** Authenticates an API request by its key. Returns the member or a ready error response. */
 export async function authenticate(request: Request): Promise<KeyAuth | NextResponse> {
-  if (process.env.QBOX_DISABLED === '1') return apiError(503, 'Qbox is paused. Try again later.')
+  if (process.env.QBOX_DISABLED === '1') return apiError(503, 'Sandbox is paused. Try again later.')
   const key = apiKeyFrom(request.headers)
   if (!key) return apiError(401, 'Send your API key: Authorization: Bearer qbx_…')
   const { data, error } = await supabaseAdmin
     .from('qbox_api_keys').select('id, user_id, revoked_at').eq('key_hash', hashApiKey(key)).maybeSingle()
   if (error) {
-    if (isMissingTable(error)) return apiError(503, 'Qbox beta is not set up yet.')
+    if (isMissingTable(error)) return apiError(503, 'Sandbox is not set up yet.')
     return apiError(500, 'Could not check the API key.')
   }
   if (!data || data.revoked_at) return apiError(401, 'Unknown or revoked API key.')
@@ -56,9 +56,9 @@ export async function authenticate(request: Request): Promise<KeyAuth | NextResp
   try {
     member = await betaMember(data.user_id)
   } catch {
-    return apiError(503, 'Qbox beta is not set up yet.')
+    return apiError(503, 'Sandbox is not set up yet.')
   }
-  if (!member) return apiError(403, 'This account has no Qbox access (not invited, or paused).')
+  if (!member) return apiError(403, 'This account has no Sandbox access (not invited, or paused).')
   void supabaseAdmin.from('qbox_api_keys').update({ last_used_at: new Date().toISOString() }).eq('id', data.id).then(() => {}, () => {})
   return { member, keyId: data.id }
 }
@@ -117,7 +117,7 @@ export async function paidAccount(userId: string, now: number): Promise<{ balanc
     supabaseAdmin.from('qbox_sandboxes').select('id, status, created_at, expires_at, ended_at, vcpus')
       .eq('user_id', userId).eq('billed', true).limit(50_000),
   ])
-  if (t.error || b.error) throw new QboxNotSetUpError('Qbox paid access is not set up yet.')
+  if (t.error || b.error) throw new QboxNotSetUpError('Sandbox paid access is not set up yet.')
   return { balance: paidBalance(t.data ?? [], (b.data ?? []) as SandboxRow[], now), topups: (t.data ?? []).length }
 }
 

@@ -1,8 +1,10 @@
-// /agent-shops — the registry of agent-ready stores (lib/agent-shops): what the open
+// /agent-shops: the registry of agent-ready stores (lib/agent-shops), what the open
 // /.well-known/agent-shop.json format is, how an agent buys, how a store gets listed, and the stores
 // listed so far. Its Markdown for agents is lib/agent-shops/spec.ts (/agent-shops.md).
+// Cream look (CLAUDE.md §13zzd), styles app/qbox/qbox.css.
 import Link from 'next/link'
 import { cookies, headers } from 'next/headers'
+import { Bag } from '@/components/cream/Bag'
 import { CreamFooter, CreamNav } from '@/components/cream/Frame'
 import { LANG_COOKIE, pickLang } from '@/lib/quante-lang'
 import { buildMetadata } from '@/lib/seo'
@@ -19,8 +21,8 @@ import '../qbox/qbox.css'
 export const revalidate = 300
 
 export const metadata = buildMetadata({
-  title: 'Agent-ready stores — buy through AI agents',
-  description: 'Online stores AI agents can read and buy from: catalog, stock, shipping, quote and order at /.well-known/agent-shop.json, and a registry agents search.',
+  title: 'Stores AI agents can buy from',
+  description: 'Online stores an AI agent can read and buy from for its person: products, stock, shipping and an order through the store’s own checkout, and the list where agents find them.',
   path: '/agent-shops',
 })
 
@@ -38,59 +40,67 @@ export default async function AgentShopsPage() {
   const [dir, jar, head] = await Promise.all([directory(), cookies(), headers()])
   const locale = pickLang({ cookie: jar.get(LANG_COOKIE)?.value, acceptLanguage: head.get('accept-language') })
   const example = JSON.stringify({ agentShop: DOC_EXAMPLE.agentShop, shop: DOC_EXAMPLE.shop, catalog: DOC_EXAMPLE.catalog, ordering: DOC_EXAMPLE.ordering, interfaces: DOC_EXAMPLE.interfaces }, null, 2)
+  const fee = `$${agentToolUsd('shops').toFixed(2)}`
   return (
-    <div className="ad hr qz-root">
-    <div className="hq qnt-public qz qb" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div className="ad hr" id="top" lang="en">
+    <div className="hq qz qz-page qb qa">
       <CreamNav lang={locale} />
-      <main style={{ flex: 1, padding: '0 1.25rem', width: '100%' }}>
+      <main className="qz-main">
         <header className="qz-hero">
-          <p className="qb-eyebrow"><span className="qb-dot" aria-hidden="true" />Open format · registry</p>
-          <h1 className="qz-h1">Stores that <em>AI agents</em> can buy from.</h1>
-          <p className="qz-sub qb-sub">
-            An agent-ready store describes itself at <code>/.well-known/agent-shop.json</code>: catalog with stock, shipping,
-            payment methods, terms, a price quote and an order through the store&apos;s own checkout. The registry lets agents find them.
+          <Bag size={132} color="green" />
+          <h1 className="qz-h1">Stores that <em>AI can shop in.</em></h1>
+          <p className="qz-sub">
+            People ask their AI to find a gift or order coffee. These stores tell it what they sell, what is in stock and how
+            to order. The person always says yes first.
           </p>
         </header>
 
-        <section className="qb-wrap">
-          <div className="qb-card glass">
-            <h2>For stores</h2>
-            <p className="qb-muted">
-              Every store built with Quante is agent-ready once it is published — nothing to install. List it so agents find it:
-              Dashboard → your store → Agents ({CREDIT_COSTS.agent_shop_listing} credits once, included in Agency). Agents get a quote
-              from your own prices; an order needs their person&apos;s consent, and the person pays through your normal payment link
-              or chooses cash on delivery / bank transfer.
-            </p>
-            <p className="qb-muted"><Link href="/dashboard" className="q-btn">Open the Dashboard</Link></p>
+        <section className="qb-wrap qa-two">
+          <div className="qb-card" data-c="yellow">
+            <h2>You have a store</h2>
+            <p>Every store made in our Studio understands agents from the day it goes live, there is nothing to install. Put it on this list and they will find it too.</p>
+            <p>Dashboard, your store, Agents. It costs {CREDIT_COSTS.agent_shop_listing} credits once, with the agency plan nothing.</p>
+            <Link href="/dashboard" className="q-btn">Open the dashboard</Link>
           </div>
+          <div className="qb-card">
+            <h2>What the agent can do</h2>
+            <p>Read your products, prices and stock. Add up an order with shipping. Send it only when its person agrees.</p>
+            <p>The person pays through your usual checkout, on delivery or by bank transfer. The prices are always yours, the agent can’t change them.</p>
+          </div>
+        </section>
 
-          <div className="qb-card glass">
-            <h2>For agents</h2>
-            <p className="qb-muted">
-              Read the store&apos;s description, quote the basket, then order with your person&apos;s consent — over HTTP or the
-              store&apos;s MCP server. Find stores in the free directory <code>/api/agent/v1/shops</code>, or search products across all
-              of them at <code>/api/agent/v1/shops/search?q=…</code> (${agentToolUsd('shops').toFixed(2)} per call over x402, not charged
-              when nothing is found). Full format: <a href="/agent-shops.md">agent-shops.md</a>.
-            </p>
-            <pre className="qb-muted" style={{ overflowX: 'auto', margin: 0 }}><code>{example}</code></pre>
+        <section className="qb-sec">
+          <div className="qb-head">
+            <h2>{dir?.total ? `${dir.total} ${dir.total === 1 ? 'store is' : 'stores are'} on the list` : 'Who is on the list'}</h2>
+            {!dir && <p>The list opens soon.</p>}
+            {dir && dir.shops.length === 0 && <p>Nobody yet. Yours can be the first one.</p>}
           </div>
+          {dir && dir.shops.length > 0 && (
+            <ul className="qa-list">
+              {dir.shops.map((s) => (
+                <li key={s.url}>
+                  <a href={s.url} rel="noopener" target="_blank">{s.name}</a>
+                  <span>{[s.country, s.currency, `${s.products} ${s.products === 1 ? 'product' : 'products'}`].filter(Boolean).join(', ')}</span>
+                  <b className="q-tag" data-c={s.ordersFromAgents ? 'green' : undefined}>{s.ordersFromAgents ? 'Takes orders' : 'Products only'}</b>
+                  <a href={s.agentShop} rel="noopener" target="_blank"><code>agent-shop.json</code></a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
-          <div className="qb-card glass">
-            <h2>Listed stores{dir ? ` (${dir.total})` : ''}</h2>
-            {!dir && <p className="qb-muted">The registry opens soon.</p>}
-            {dir && dir.shops.length === 0 && <p className="qb-muted">No store is listed yet — yours can be the first.</p>}
-            {dir && dir.shops.length > 0 && (
-              <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 10 }}>
-                {dir.shops.map((s) => (
-                  <li key={s.url} className="qb-muted">
-                    <a href={s.url} rel="noopener" target="_blank"><strong>{s.name}</strong></a>
-                    <span>{[s.country, s.currency, `${s.products} products`, s.ordersFromAgents ? 'takes orders from agents' : 'catalog only'].filter(Boolean).join(' · ')}</span>
-                    <a href={s.agentShop} rel="noopener" target="_blank"><code>agent-shop.json</code></a>
-                  </li>
-                ))}
-              </ul>
-            )}
+        <section className="qb-sec">
+          <div className="qb-head">
+            <h2>For whoever builds agents</h2>
+            <p>A store describes itself in one file at <code>/.well-known/agent-shop.json</code>. The format is open, any store may use it.</p>
           </div>
+          <div className="qb-black"><pre tabIndex={0}>{example}</pre></div>
+          <dl className="qb-facts">
+            <div><dt>All stores, free</dt><dd><code>/api/agent/v1/shops</code></dd></div>
+            <div><dt>Search in their products</dt><dd><code>/api/agent/v1/shops/search?q=…</code> for {fee} a call over x402. Nothing found, nothing paid.</dd></div>
+            <div><dt>How to buy</dt><dd>Read the file, ask for a price, then order with the person’s consent. Over HTTP or the store’s own MCP server.</dd></div>
+            <div><dt>The whole format</dt><dd><a href="/agent-shops.md">agent-shops.md</a></dd></div>
+          </dl>
         </section>
       </main>
       <CreamFooter lang={locale} brief />

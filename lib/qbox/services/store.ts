@@ -7,7 +7,7 @@ import type { CallRow, ServiceInput, ServiceRow, ServiceStatus } from './model'
 
 export class ServicesNotSetUpError extends Error {
   constructor() {
-    super('Qbox services are not set up yet.')
+    super('Sandbox services are not set up yet.')
   }
 }
 

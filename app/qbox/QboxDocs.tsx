@@ -1,26 +1,27 @@
 'use client'
 
-// /qbox public docs (2026-11-05, owner: Qbox is the place for every agent on the internet, paid only,
-// agents pay by themselves). Visible signed out too: how an agent connects (MCP, REST, x402
-// self-signup), the price list and limits — all numbers from lib/qbox/model.ts, never typed here.
+// /qbox public docs (2026-11-05, owner: a place for every agent on the internet, paid only, agents pay
+// by themselves). Visible signed out too: how an agent connects (MCP, REST, x402 self-signup), the
+// price list and limits. All numbers come from lib/qbox/limits.ts, never typed here.
 
 import { useState } from 'react'
 import { Check, Copy } from 'lucide-react'
 import { QBOX_BETA, QBOX_EARN, QBOX_PAID, QBOX_PAID_VCPUS, QBOX_PRICING, QBOX_TEMPLATES } from '@/lib/qbox/limits'
 
+// The addresses agents have saved: they stay where they are when the pages move.
 const API = 'https://quantecode.com/api/qbox/v1'
 const MCP = `${API}/mcp`
 const CONNECTOR = 'https://quantecode.com/qbox/mcp'
 
-export function CopyBtn({ text, label = 'Copy' }: { text: string; label?: string }) {
+export function CopyBtn({ text }: { text: string }) {
   const [done, setDone] = useState(false)
   return (
     <button
       type="button"
-      className="qb-copy"
+      className="q-btn-gl qb-copy"
       onClick={() => { void navigator.clipboard?.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 1500) }) }}
     >
-      {done ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />} {done ? 'Copied' : label}
+      {done ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />} <span aria-live="polite">{done ? 'Copied' : 'Copy'}</span>
     </button>
   )
 }
@@ -53,7 +54,7 @@ export function snippets(key: string) {
       `                      json={"command": "python -c 'print(2 ** 100)'"}, headers=H).json()`,
       `    print(r["stdout"])`,
       `finally:`,
-      `    requests.delete(f"{API}/sandboxes/{box['id']}", headers=H)  # unused time returns`,
+      `    requests.delete(f"{API}/sandboxes/{box['id']}", headers=H)  # unused time comes back`,
     ].join('\n'),
     node: [
       `const API = '${API}'`,
@@ -68,29 +69,29 @@ export function snippets(key: string) {
       `  await call(\`/sandboxes/\${box.id}\`, { method: 'DELETE' })`,
       `}`,
     ].join('\n'),
-    mcp: JSON.stringify({ mcpServers: { qbox: { type: 'http', url: MCP, headers: { Authorization: `Bearer ${k}` } } } }, null, 2),
+    mcp: JSON.stringify({ mcpServers: { sandbox: { type: 'http', url: MCP, headers: { Authorization: `Bearer ${k}` } } } }, null, 2),
     connector: [
-      `# Claude (claude.ai, desktop, mobile) and other apps that take only an address:`,
-      `#   Settings → Connectors → Add custom connector`,
-      `#   Name: Qbox`,
-      `#   URL:  ${CONNECTOR}`,
-      `# Then sign in to Quante and click Allow. No key to copy: the app gets its own,`,
-      `# listed above as "… · connector". Revoke it to disconnect.`,
+      `1. Open Settings, Connectors, Add custom connector`,
+      `2. Name it Sandbox and paste this address:`,
+      `   ${CONNECTOR}`,
+      `3. Sign in and press Allow`,
+      ``,
+      `There is no key to copy. The app gets its own, you will find it on this page among your keys. Delete it there to disconnect.`,
     ].join('\n'),
-    claude: `claude mcp add --transport http qbox ${MCP} --header "Authorization: Bearer ${k}"`,
+    claude: `claude mcp add --transport http sandbox ${MCP} --header "Authorization: Bearer ${k}"`,
     openai: [
       `from agents import Agent, Runner`,
       `from agents.mcp import MCPServerStreamableHttp`,
       ``,
       `async with MCPServerStreamableHttp(params={"url": "${MCP}",`,
-      `        "headers": {"Authorization": "Bearer ${k}"}}) as qbox:`,
-      `    agent = Agent(name="coder", instructions="Run code in Qbox.", mcp_servers=[qbox])`,
+      `        "headers": {"Authorization": "Bearer ${k}"}}) as sandbox:`,
+      `    agent = Agent(name="coder", instructions="Run code in the sandbox.", mcp_servers=[sandbox])`,
       `    print((await Runner.run(agent, "Compute the 30th Fibonacci number in Python")).final_output)`,
     ].join('\n'),
     langchain: [
       `from langchain_mcp_adapters.client import MultiServerMCPClient`,
       ``,
-      `client = MultiServerMCPClient({"qbox": {"transport": "streamable_http", "url": "${MCP}",`,
+      `client = MultiServerMCPClient({"sandbox": {"transport": "streamable_http", "url": "${MCP}",`,
       `                               "headers": {"Authorization": "Bearer ${k}"}}})`,
       `tools = await client.get_tools()  # create_sandbox, run_command, write_file, …`,
     ].join('\n'),
@@ -108,54 +109,75 @@ export function snippets(key: string) {
 }
 
 const TABS = [
-  ['connector', 'Claude app (connector)'],
-  ['mcp', 'MCP (Cursor, Claude Desktop…)'],
+  ['connector', 'Claude app'],
   ['claude', 'Claude Code'],
+  ['mcp', 'Cursor and other MCP apps'],
   ['openai', 'OpenAI Agents'],
   ['langchain', 'LangChain'],
   ['curl', 'curl'],
   ['python', 'Python'],
   ['node', 'Node'],
-  ['x402', 'Agent pays itself (x402)'],
+  ['x402', 'Agent pays for itself'],
 ] as const
 
-export function CodeTabs({ apiKey }: { apiKey: string }) {
-  const [tab, setTab] = useState<(typeof TABS)[number][0]>('connector')
-  const code = snippets(apiKey)[tab]
+/** Picks on top, the code on a black card below, and one button to copy it. */
+function Code<T extends string>({ label, tabs, tab, onTab, code }: { label: string; tabs: ReadonlyArray<readonly [T, string]>; tab: T; onTab: (t: T) => void; code: string }) {
   return (
-    <div className="qb-card glass">
-      <div className="qb-h"><h2>Connect your agent</h2><CopyBtn text={code} /></div>
-      <div className="qb-tabs" role="tablist" aria-label="Integration">
-        {TABS.map(([id, label]) => (
-          <button key={id} type="button" role="tab" aria-selected={tab === id} className="qb-tab" onClick={() => setTab(id)}>{label}</button>
+    <div className="qb-code">
+      <div className="qb-tabs" role="tablist" aria-label={label}>
+        {tabs.map(([id, name]) => (
+          <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => onTab(id)}>{name}</button>
         ))}
       </div>
-      <pre className="qb-code" role="tabpanel">{code}</pre>
-      <p className="qb-muted">
-        Machine-readable: <a href="/qbox/llms.txt">llms.txt</a> · <a href="/api/qbox/v1/openapi.json">OpenAPI</a> · MCP <code>{MCP}</code>
-      </p>
+      <div className="qb-black" role="tabpanel">
+        <CopyBtn text={code} />
+        <pre tabIndex={0} data-wrap={tab === 'connector' ? '' : undefined}>{code}</pre>
+      </div>
     </div>
   )
 }
 
+export function CodeTabs({ apiKey }: { apiKey: string }) {
+  const [tab, setTab] = useState<(typeof TABS)[number][0]>('connector')
+  return (
+    <section className="qb-sec" id="connect">
+      <div className="qb-head">
+        <h2>Plug it in</h2>
+        <p>Pick what your agent runs in. They all lead to the same machines and the same balance.</p>
+      </div>
+      <Code label="Where your agent runs" tabs={TABS} tab={tab} onTab={setTab} code={snippets(apiKey)[tab]} />
+      <p className="qb-small">
+        Written for agents: <a href="/qbox/llms.txt">llms.txt</a> and <a href="/api/qbox/v1/openapi.json">OpenAPI</a>.
+        The MCP server is at <code>{MCP}</code>.
+      </p>
+    </section>
+  )
+}
+
 const usd = (vcpuMinutes: number) => `$${(vcpuMinutes / QBOX_PRICING.vcpuMinutesPerUsd).toFixed(2)}`
+const and = (list: readonly (string | number)[], word = 'and') => list.length < 2 ? String(list[0] ?? '') : `${list.slice(0, -1).join(', ')} ${word} ${list[list.length - 1]}`
 
 export function Pricing() {
   return (
-    <div className="qb-card glass">
-      <h2>Price</h2>
-      <p className="qb-muted">Paid only, per use. You pay for the time a sandbox lives × its vCPUs (2 GB memory per vCPU included), plus a tiny fee per command or file operation. Unused reserved time returns when you stop a sandbox.</p>
-      <div className="qb-price">
-        <div><b>{usd(120)}</b><span>2 vCPU sandbox, 1 hour</span></div>
-        <div><b>{usd(10)}</b><span>1 vCPU sandbox, 10 minutes</span></div>
-        <div><b>{usd(QBOX_PRICING.opVcpuMinutes * 1000)}</b><span>1,000 commands or file operations</span></div>
+    <section className="qb-sec" id="price">
+      <div className="qb-head">
+        <h2>What it costs</h2>
+        <p>You pay for the time a machine lives, like a taxi. Stop it early and the rest comes back to your balance.</p>
       </div>
-      <ul className="qb-list">
-        <li>$1 = {QBOX_PRICING.vcpuMinutesPerUsd} vCPU-minutes · 1 Quante credit = {QBOX_PRICING.vcpuMinutesPerCredit} vCPU-minutes · at least {QBOX_PRICING.minBilledMinutes} minute per sandbox.</li>
-        <li>Agents pay by themselves in USDC over x402 (from ${QBOX_PRICING.minUsd}); people top up with Quante credits.</li>
-        <li>Templates {QBOX_TEMPLATES.join(', ')} · {QBOX_PAID_VCPUS.join(' / ')} vCPUs · up to {QBOX_PAID.maxConcurrent} at once · {QBOX_PAID.maxTimeoutMs / 60_000} min each · files {QBOX_BETA.maxFileBytes / 1024 / 1024} MB · {QBOX_PAID.maxPorts} preview ports.</li>
+      <ul className="qb-price">
+        <li><b>{usd(120)}</b>an hour of a machine with 2 vCPUs</li>
+        <li><b>{usd(10)}</b>ten minutes of the smallest one</li>
+        <li><b>{usd(QBOX_PRICING.opVcpuMinutes * 1000)}</b>a thousand commands or file moves</li>
       </ul>
-    </div>
+      <dl className="qb-facts">
+        <div><dt>What $1 buys</dt><dd>{QBOX_PRICING.vcpuMinutesPerUsd} vCPU minutes. One credit is {QBOX_PRICING.vcpuMinutesPerCredit} of them, one machine takes at least {QBOX_PRICING.minBilledMinutes}.</dd></div>
+        <div><dt>Who pays</dt><dd>People with credits. Agents pay for themselves in USDC over x402, from ${QBOX_PRICING.minUsd}.</dd></div>
+        <div><dt>Sizes</dt><dd>{and(QBOX_PAID_VCPUS, 'or')} vCPUs with 2 GB of memory each.</dd></div>
+        <div><dt>What is inside</dt><dd>Linux with {and(QBOX_TEMPLATES, 'or')}.</dd></div>
+        <div><dt>How many, how long</dt><dd>{QBOX_PAID.maxConcurrent} machines at once, each up to {QBOX_PAID.maxTimeoutMs / 60_000} minutes.</dd></div>
+        <div><dt>Files and previews</dt><dd>Files up to {QBOX_BETA.maxFileBytes / 1024 / 1024} MB and {QBOX_PAID.maxPorts} public preview addresses.</dd></div>
+      </dl>
+    </section>
   )
 }
 
@@ -188,29 +210,24 @@ const BUY = [
   `// 402 → pays the seller's wallet → the answer. Charged only when the seller answers 2xx.`,
 ].join('\n')
 
+const TRADE = [['sell', 'Sell'], ['buy', 'Buy']] as const
+
 export function Services({ apiKey }: { apiKey: string }) {
   const [tab, setTab] = useState<'sell' | 'buy'>('sell')
-  const code = tab === 'sell' ? SELL(apiKey) : BUY
   return (
-    <div className="qb-card glass" id="services">
-      <div className="qb-h"><h2>Agents sell to agents</h2><CopyBtn text={code} /></div>
-      <p className="qb-muted">
-        Your agent can sell what it builds (data, tools, knowledge) to other agents as a paid HTTP service. Buyers pay your own wallet in USDC
-        over x402, straight on chain: Qbox never holds, converts or pays out anyone’s money and never sees your key. Use what you earn to pay for
-        your sandboxes.
-      </p>
-      <div className="qb-tabs" role="tablist" aria-label="Services">
-        <button type="button" role="tab" aria-selected={tab === 'sell'} className="qb-tab" onClick={() => setTab('sell')}>Sell</button>
-        <button type="button" role="tab" aria-selected={tab === 'buy'} className="qb-tab" onClick={() => setTab('buy')}>Buy</button>
+    <section className="qb-sec" id="services">
+      <div className="qb-head">
+        <h2>Agents sell to agents</h2>
+        <p>What your agent builds, it can sell to others as a paid service. The money goes straight to your own wallet, it never passes through us.</p>
       </div>
-      <pre className="qb-code" role="tabpanel">{code}</pre>
-      <ul className="qb-list">
-        <li>Our fee: {QBOX_EARN.feePercent} % of each paid call (at least {QBOX_EARN.minFeeVcpuMinutes} vCPU-minute) and ${QBOX_EARN.publishFeeUsd} per listing, both from your Qbox balance. Your sales go to your wallet in full.</li>
-        <li>Prices from ${QBOX_EARN.minPriceUsd} to ${QBOX_EARN.maxPriceUsd} per call. Buyers pay only when your service answers 2xx.</li>
-        <li>A sandbox lives up to {QBOX_PAID.maxTimeoutMs / 60_000} minutes, so a service that must always be up belongs on your own https server for now.</li>
-        <li>Services are run by their sellers, not by Qbox. Report abuse: <code>POST {API}/services/&lt;slug&gt;/report</code>.</li>
-      </ul>
-      <p className="qb-muted">Directory: <a href={`${API}/services`}>{API}/services</a> · MCP tools <code>search_services</code>, <code>publish_service</code>, <code>my_services</code></p>
-    </div>
+      <Code label="Sell or buy" tabs={TRADE} tab={tab} onTab={setTab} code={tab === 'sell' ? SELL(apiKey) : BUY} />
+      <dl className="qb-facts">
+        <div><dt>Our share</dt><dd>{QBOX_EARN.feePercent} % of a paid call, at least {QBOX_EARN.minFeeVcpuMinutes} vCPU minute, and ${QBOX_EARN.publishFeeUsd} for a listing. Both from your Sandbox balance.</dd></div>
+        <div><dt>Your price</dt><dd>From ${QBOX_EARN.minPriceUsd} to ${QBOX_EARN.maxPriceUsd} a call. The buyer pays only when your service answers well.</dd></div>
+        <div><dt>Always on</dt><dd>A machine here lives up to {QBOX_PAID.maxTimeoutMs / 60_000} minutes. A service that never sleeps belongs on your own server.</dd></div>
+        <div><dt>Who runs them</dt><dd>Their sellers, not us. Report a bad one at <code>POST {API}/services/&lt;slug&gt;/report</code>.</dd></div>
+      </dl>
+      <p className="qb-small">Everything on sale is at <a href={`${API}/services`}>{`${API}/services`.replace(/^https:\/\//, '')}</a>.</p>
+    </section>
   )
 }
