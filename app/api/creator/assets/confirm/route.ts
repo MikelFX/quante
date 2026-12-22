@@ -4,7 +4,8 @@
 import { NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
 import { rateLimit } from '@/lib/rate-limit'
-import { assetItem, createFromUpload, type AssetError } from '@/lib/creator/assets'
+import { assetItem } from '@/lib/creator/asset-store'
+import { createFromUpload, type AssetError } from '@/lib/creator/assets'
 import { isKitUpload } from '@/lib/creator/kit-files'
 import { ASSET_SLOTS, type AssetSlot } from '@/lib/creator/kit'
 

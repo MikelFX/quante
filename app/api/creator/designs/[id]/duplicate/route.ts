@@ -3,7 +3,7 @@
 import { NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
-import { assetsById, mentionedAssets } from '@/lib/creator/assets'
+import { assetsById, mentionedAssets } from '@/lib/creator/asset-store'
 import { PRESET_DESIGNS } from '@/lib/creator/model'
 import { designToRow, loadOwnRow, rowToDesign, viewOf, type DesignRow } from '@/lib/creator/designs'
 

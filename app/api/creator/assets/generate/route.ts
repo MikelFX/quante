@@ -4,7 +4,8 @@
 import { after, NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
 import { rateLimit } from '@/lib/rate-limit'
-import { MAX_ASSETS, advanceBatch, countAssets, orderGraphics } from '@/lib/creator/assets'
+import { MAX_ASSETS, countAssets } from '@/lib/creator/asset-store'
+import { advanceBatch, orderGraphics } from '@/lib/creator/assets'
 import { cleanIdea, graphicQuote } from '@/lib/creator/graphics'
 import { isGraphicSlot } from '@/lib/creator/kit'
 

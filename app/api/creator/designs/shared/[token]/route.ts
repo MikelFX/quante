@@ -2,7 +2,7 @@
 // description, words, colours, tone, formats and the kit without the owner's logo and own font).
 // Never the owner's reference files or account.
 import { NextResponse } from 'next/server'
-import { assetViews } from '@/lib/creator/assets'
+import { assetViews } from '@/lib/creator/asset-store'
 import { freezeRow, loadByShareToken } from '@/lib/creator/designs'
 
 export async function GET(_req: Request, { params }: { params: Promise<{ token: string }> }) {

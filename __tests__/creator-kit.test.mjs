@@ -189,3 +189,16 @@ test('drawn shapes: valid, in the design’s colour and without scripts', () => 
     ...S.BADGES.filter((x) => x !== 'none' && x !== 'own').map((x) => S.badgeSvg(x, 260, '#2f7d5b')), ...S.BUTTONS.filter((x) => x !== 'none' && x !== 'own').map((x) => S.buttonSvg(x, 500, 120, '#2f7d5b'))]
   for (const s of svgs) { assert.match(s, /^<svg [^>]*xmlns=/); assert.match(s, /#2f7d5b/i); assert.doesNotMatch(s, /<script|NaN|undefined/) }
 })
+
+test('what only reads designs and assets never pulls in ffmpeg (Vercel: 250 MB a function)', () => {
+  const seen = new Set()
+  const walk = (file) => {
+    if (seen.has(file)) return
+    seen.add(file)
+    for (const m of read(file).matchAll(/^(?:import|export) (?!type )[^'\n]*from '(?:\.\/|@\/lib\/creator\/)([\w-]+)'/gm)) walk(`lib/creator/${m[1]}.ts`)
+  }
+  walk('app/api/admin/creator-designs/route.ts')
+  walk('app/api/creator/designs/route.ts')
+  assert.ok(seen.has('lib/creator/asset-store.ts'))
+  for (const heavy of ['assets', 'media', 'composite']) assert.ok(!seen.has(`lib/creator/${heavy}.ts`), heavy)
+})

@@ -2,7 +2,8 @@
 // them. With `batch` the page is waiting for drawn graphics: the order is moved on after the answer.
 import { after, NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
-import { advanceBatch, assetList } from '@/lib/creator/assets'
+import { assetList } from '@/lib/creator/asset-store'
+import { advanceBatch } from '@/lib/creator/assets'
 
 export const maxDuration = 300
 

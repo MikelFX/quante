@@ -6,7 +6,7 @@ import { auth } from '@clerk/nextjs/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { rateLimit } from '@/lib/rate-limit'
 import { reserveUpload } from '@/app/api/upload/_lib/quota'
-import { KIT_BUCKET, MAX_ASSETS, countAssets } from '@/lib/creator/assets'
+import { KIT_BUCKET, MAX_ASSETS, countAssets } from '@/lib/creator/asset-store'
 import { EXT_MIME, uploadKind } from '@/lib/creator/kit-files'
 import { ASSET_SLOTS, type AssetSlot } from '@/lib/creator/kit'
 

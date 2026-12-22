@@ -2,7 +2,7 @@
 // back to the built-in look; pieces being made and approved library designs keep their copy.
 import { NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
-import { deleteAsset } from '@/lib/creator/assets'
+import { deleteAsset } from '@/lib/creator/asset-store'
 
 export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { userId } = await auth()

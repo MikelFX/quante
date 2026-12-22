@@ -24,7 +24,7 @@ const SWAP = {
 registerHooks({
   resolve(spec, ctx, next) {
     if (SWAP[spec]) return next(SWAP[spec], ctx)
-    if (spec === './assets' && ctx.parentURL?.includes('/lib/creator/')) return next(js('export const KIT_BUCKET = "creator-kits"; export const assetViews = async (l) => Object.fromEntries(l.map((a) => [a.id, { id: a.id, slot: a.slot, url: "https://signed.test/" + a.id }])); export const assetsById = async (u, ids) => Object.fromEntries((globalThis.__assets ?? []).filter((a) => a.user === u && ids.includes(a.id)).map((a) => [a.id, a])); export const mentionedAssets = (k) => JSON.stringify(k ?? null).match(/[0-9a-f-]{36}/g) ?? []'), ctx)
+    if (spec === './asset-store' && ctx.parentURL?.includes('/lib/creator/')) return next(js('export const KIT_BUCKET = "creator-kits"; export const assetViews = async (l) => Object.fromEntries(l.map((a) => [a.id, { id: a.id, slot: a.slot, url: "https://signed.test/" + a.id }])); export const assetsById = async (u, ids) => Object.fromEntries((globalThis.__assets ?? []).filter((a) => a.user === u && ids.includes(a.id)).map((a) => [a.id, a])); export const mentionedAssets = (k) => JSON.stringify(k ?? null).match(/[0-9a-f-]{36}/g) ?? []'), ctx)
     if (spec.startsWith('@/') || (spec.startsWith('./') && ctx.parentURL?.includes('/lib/creator/') && !spec.endsWith('.ts'))) {
       const url = spec.startsWith('@/') ? new URL(`${spec.slice(2)}.ts`, ROOT) : new URL(`${spec}.ts`, ctx.parentURL)
       return next(url.href, ctx)

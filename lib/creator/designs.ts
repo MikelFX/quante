@@ -4,7 +4,7 @@
 import 'server-only'
 import { randomBytes } from 'crypto'
 import { supabaseAdmin } from '@/lib/supabase/admin'
-import { assetViews, assetsById, mentionedAssets } from './assets'
+import { assetViews, assetsById, mentionedAssets } from './asset-store'
 import { kitAssetIds, kitForOthers, normalizeKit } from './kit'
 import { listingForUse } from './library'
 import { PRESET_DESIGNS, canUseDesign, isPresetId, kitFontNames, type Design, type DesignSnapshot, type PresetDesign, type SavedAsset, type SavedAssets } from './model'

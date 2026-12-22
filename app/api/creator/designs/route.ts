@@ -5,7 +5,7 @@ import { NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { rateLimit } from '@/lib/rate-limit'
-import { assetsById, mentionedAssets } from '@/lib/creator/assets'
+import { assetsById, mentionedAssets } from '@/lib/creator/asset-store'
 import { normalizeDesign } from '@/lib/creator/model'
 import { designToRow, listDesigns, newShareToken, viewOf, type DesignRow } from '@/lib/creator/designs'
 
