@@ -12,9 +12,14 @@
 //   app/api/checkout/route.ts   (build.ts) reads the cookie and sends it with the order; the
 //                               platform cleans it again (lib/attribution/model.ts) and stores
 //                               store_orders.attribution
+//   app/api/ad-click/route.ts   (scaffold 12, 2026-12-21) a visit that arrives through an ad link
+//                               (utm_id = an ad ref) is counted: the page sends only that ref to the
+//                               store's own route, which passes it to the platform (Plan results,
+//                               lib/qads/plan/results.ts). No cookie, no storage, no identifier — a
+//                               count per ad and day, so no consent is needed; the route keeps no IP.
 //
 // All LOCKED (PLATFORM_LOCKED_FILES): the AI never writes them. White-label: nothing here names the
-// platform, and nothing is sent anywhere but the store's own checkout. The last ad click wins: a
+// platform, and nothing is sent anywhere but the store's own routes. The last ad click wins: a
 // visit without ad parameters leaves the cookie alone. The pure part has no imports, so
 // __tests__/order-attribution.test.mjs loads it straight from this string.
 //
@@ -38,6 +43,15 @@ export const ATTRIBUTION_PARAMS = [
 export type AttributionParam = typeof ATTRIBUTION_PARAMS[number]
 /** The parameters of one ad click; at = when it happened (Unix seconds). */
 export type Attribution = { [K in AttributionParam]?: string } & { at?: number }
+
+/** An ad ref (utm_id of an ad link): 8 hex of the ad, a dash, 8 hex of its version. */
+export const AD_REF_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{8}$/
+
+/** The ad ref of a click worth counting, or null. */
+export function adRefOf(a: Attribution | null): string | null {
+  const ref = a && a.utm_id ? a.utm_id.trim().toLowerCase() : ''
+  return AD_REF_PATTERN.test(ref) ? ref : null
+}
 
 const MAX_VALUE = 200
 const MAX_COOKIE = 3000
@@ -147,12 +161,15 @@ const INSTRUMENTATION = String.raw`// Ad attribution and the ad networks' pixels
 // 1. Which ad link brought the visitor, so an order can be credited to that ad. Until the visitor
 //    allows marketing in the cookie banner the link's parameters stay in this page's memory only;
 //    once allowed — then or later in the visit — they are kept in a first-party cookie for 30 days.
-//    Without consent a cookie from before is deleted. Nothing is sent anywhere: the store's own
-//    /api/checkout reads the cookie when an order is placed.
+//    Without consent a cookie from before is deleted. The store's own /api/checkout reads the cookie
+//    when an order is placed.
 // 2. The ad networks' pixels: nothing of them exists until the visitor allowed analytics or
 //    marketing; then lib/marketing-client.ts is fetched and does the rest.
+// 3. A visit through an ad link is counted for the shop owner: only the ad's ref goes to the store's
+//    own /api/ad-click (no cookie, nothing stored in the browser, no identifier), once per page load.
 import {
   ATTRIBUTION_COOKIE,
+  adRefOf,
   attributionCookie,
   attributionFromSearch,
   type Attribution,
@@ -185,9 +202,26 @@ function sync(): void {
   }
 }
 
+const counted: Record<string, true> = {}
+
+function count(ref: string): void {
+  if (counted[ref]) return
+  counted[ref] = true
+  try {
+    const body = JSON.stringify({ ref: ref })
+    if (navigator.sendBeacon) navigator.sendBeacon('/api/ad-click', new Blob([body], { type: 'application/json' }))
+    else fetch('/api/ad-click', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }).catch(() => undefined)
+  } catch {
+    // Not counted: nothing else depends on it.
+  }
+}
+
 function capture(search: string): void {
   const click = attributionFromSearch(search, Date.now() / 1000)
-  if (click) pending = click
+  if (!click) return
+  pending = click
+  const ref = adRefOf(click)
+  if (ref) count(ref)
 }
 
 type Pixels = typeof import('@/lib/marketing-client')
@@ -226,8 +260,76 @@ export function onRouterTransitionStart(url: string): void {
 }
 `
 
+const AD_CLICK_ROUTE = String.raw`// POST /api/ad-click — one visit through an ad link (locked, platform-managed). The page sends only
+// the ad's ref; hosted stores pass it on to the platform, which counts visits per ad and day for the
+// shop owner. Nothing is stored here and no address or identifier is passed on. A store running on
+// its own counts nothing.
+import { NextResponse } from 'next/server'
+import { AD_REF_PATTERN } from '@/lib/attribution'
+import { platformUrl } from '@/lib/platform'
+
+export const dynamic = 'force-dynamic'
+
+// Request headers carrying this store's API key (the platform knows the store by it). Read only
+// here, inside this locked route handler.
+function storeKeyHeaders(extra: Record<string, string>): Record<string, string> {
+  const key = process.env.QUANTE_API_KEY
+  return key ? { ...extra, Authorization: 'Bearer ' + key } : { ...extra }
+}
+
+// One count per address and ad every 30 minutes on this instance (reloads, double taps). Kept in
+// memory only, as a short hash, and forgotten.
+const seen = new Map<string, number>()
+const WINDOW_MS = 1800000
+
+async function key(ip: string, ref: string): Promise<string> {
+  const data = new TextEncoder().encode(ip + '|' + ref)
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', data))
+  return Array.from(hash.slice(0, 8)).map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+export async function POST(request: Request) {
+  let ref = ''
+  try {
+    const body = await request.json() as { ref?: unknown }
+    ref = typeof body.ref === 'string' ? body.ref.trim().toLowerCase() : ''
+  } catch {
+    ref = ''
+  }
+  if (!AD_REF_PATTERN.test(ref)) return new NextResponse(null, { status: 204 })
+  const base = platformUrl()
+  const headers = storeKeyHeaders({ 'Content-Type': 'application/json' })
+  if (!base || !headers.Authorization) return new NextResponse(null, { status: 204 })
+
+  const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim()
+  const now = Date.now()
+  const k = await key(ip, ref)
+  if ((seen.get(k) || 0) > now) return new NextResponse(null, { status: 204 })
+  seen.set(k, now + WINDOW_MS)
+  if (seen.size > 5000) for (const [s, until] of seen) if (until <= now) seen.delete(s)
+
+  try {
+    await fetch(base + '/api/store/ad-click', {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify({ ref: ref }),
+      cache: 'no-store',
+      signal: AbortSignal.timeout(3000),
+    })
+  } catch {
+    // Not counted.
+  }
+  return new NextResponse(null, { status: 204 })
+}
+`
+
 /** The locked attribution files of every code-gen store, by path. */
 export const ATTRIBUTION_FILES: Readonly<Record<string, string>> = {
   'lib/attribution.ts': CORE,
   'instrumentation-client.ts': INSTRUMENTATION,
+}
+
+/** The locked ad-visit route (scaffold 12): passes an ad link's ref on to the platform. */
+export const AD_VISIT_FILES: Readonly<Record<string, string>> = {
+  'app/api/ad-click/route.ts': AD_CLICK_ROUTE,
 }
