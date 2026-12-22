@@ -1,0 +1,33 @@
+import { auth } from '@clerk/nextjs/server'
+import { appHref } from '@/lib/domains'
+import { creatorCopy } from '../copy'
+import { creatorLang } from '../lang'
+import { CreatorNav } from '../CreatorNav'
+import { DesignsClient } from './DesignsClient'
+
+export const dynamic = 'force-dynamic'
+export const metadata = { title: 'Designs' }
+
+export default async function DesignsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const sp = await searchParams
+  const lang = await creatorLang(sp.lang)
+  const t = creatorCopy(lang)
+  const { userId } = await auth()
+  return (
+    <div lang={lang}>
+      <CreatorNav t={t} here="designs" lang={lang} />
+      <main className="cr-main">
+        <header className="cr-head">
+          <h1>{t.dTitle}</h1>
+          <p>{t.dLead}</p>
+        </header>
+        {userId ? <DesignsClient lang={lang} startNew={sp.new === '1'} shared={sp.shared ?? null} /> : (
+          <section className="cr-card cr-signin">
+            <p>{t.signInNote}</p>
+            <a className="cm-pill" href={appHref(`/login?redirect_url=${encodeURIComponent('/creator/designs')}`)}>{t.signIn}</a>
+          </section>
+        )}
+      </main>
+    </div>
+  )
+}

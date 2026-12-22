@@ -28,6 +28,7 @@ import { getHiggsfieldCredentialsFromEnv, createHiggsfieldProvider } from '@/lib
 import { verifyQadsWebhookToken } from '@/lib/qads/webhook-token'
 import { applyProviderResult, maybeCompleteGeneration, TERMINAL_ITEM_STATUSES } from '@/lib/qads/items'
 import { kickVoiceovers } from '@/lib/qads/voice/queue'
+import { advanceJobForGeneration } from '@/lib/creator/run'
 
 // The reply goes out within Higgsfield's 10 s; the extra time is for a waiting voice-over
 // (speech + ffmpeg mix) that runs after the response.
@@ -116,6 +117,8 @@ export async function POST(request: Request) {
   await maybeCompleteGeneration(item.generation_id as string)
   // A voice-over asked for at Generate runs as soon as its video is in (or fails + refunds).
   after(() => kickVoiceovers(item.generation_id as string))
+  // Content Creator: a render of one of its jobs landed → crop, check and deliver it (lib/creator/run.ts).
+  after(() => advanceJobForGeneration(item.generation_id as string))
 
   return NextResponse.json({ ok: true })
 }

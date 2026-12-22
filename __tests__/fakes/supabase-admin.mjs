@@ -17,6 +17,7 @@ function matches(row, filters) {
       case 'is': return val === null ? v === null || v === undefined : v === val
       case 'notnull': return v !== null && v !== undefined
       case 'in': return val.includes(v)
+      case 'or': return val.some((f) => matches(row, [f]))
       default: throw new Error('fake supabase: unsupported filter ' + op)
     }
   })
@@ -66,6 +67,11 @@ class Query {
   is(c, v) { this.filters.push(['is', c, v]); return this }
   not(c, op, v) { if (op !== 'is' || v !== null) throw new Error('fake supabase: only not(col, "is", null)'); this.filters.push(['notnull', c]); return this }
   in(c, v) { this.filters.push(['in', c, v]); return this }
+  // or('a.is.null,a.neq.x') — the simple PostgREST form: comma-separated col.op.value, ops is/eq/neq.
+  or(expr) {
+    const parts = expr.split(',').map((p) => { const [c, op, ...rest] = p.split('.'); const raw = rest.join('.'); return [op, c, raw === 'null' ? null : raw] })
+    this.filters.push(['or', null, parts]); return this
+  }
   order(c, { ascending = true } = {}) { this.orders.push([c, ascending]); return this }
   limit(n) { this.max = n; return this }
   maybeSingle() { this.single = true; return this }
