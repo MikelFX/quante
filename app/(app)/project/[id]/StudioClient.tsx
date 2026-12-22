@@ -284,6 +284,9 @@ function timeAgo(dateStr: string): string {
   return `${Math.floor(h / 24)}d ago`
 }
 
+/** How an order was paid, in words (ids: lib/store-template/agent-shop.ts). */
+const PAID_BY: Record<string, string> = { stripe: 'Card', comgate: 'Comgate', gopay: 'GoPay', paypal: 'PayPal', prevod: 'Bank transfer', dobirka: 'Cash on delivery' }
+
 function diffManifest(oldM: ShopManifest, newM: ShopManifest): string[] {
   const changes: string[] = []
 
@@ -4539,7 +4542,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
         {[
           { label: 'Paid sales', value: money(storeOrderRevenue || orderRevenue, currency), c: 'green' },
           { label: 'Orders', value: String(storeOrders.length || orders.length), c: 'yellow' },
-          { label: 'Customers', value: String(customers.length), c: 'pink' },
+          { label: 'Customers', value: String(customers.length || new Set(storeOrders.map((o) => o.customerEmail?.toLowerCase())).size), c: 'pink' },
           { label: 'Products', value: String(currentManifest ? productCount : codeProducts?.length ?? 0), c: 'blue' },
         ].map(({ label, value, c }) => <div key={label} data-c={c}><span>{label}</span><b>{value}</b></div>)}
       </div>
@@ -4819,9 +4822,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
     </div>
   )
 
-  /** How an order was paid, in words (ids: lib/store-template/agent-shop.ts). */
-const PAID_BY: Record<string, string> = { stripe: 'Card', comgate: 'Comgate', gopay: 'GoPay', paypal: 'PayPal', prevod: 'Bank transfer', dobirka: 'Cash on delivery' }
-const ADMIN_SETTINGS_TABS: { id: typeof settingsTab; label: string }[] = [
+  const ADMIN_SETTINGS_TABS: { id: typeof settingsTab; label: string }[] = [
     { id: 'business', label: 'Your business' },
     { id: 'payments', label: 'Payments' },
     { id: 'shipping', label: 'Shipping' },
@@ -5042,7 +5043,12 @@ const ADMIN_SETTINGS_TABS: { id: typeof settingsTab; label: string }[] = [
       <div className="st-col">
         {adminTab === 'dashboard'  && AdminDashboard}
         {adminTab === 'orders'     && AdminOrders}
-        {adminTab === 'products'   && <div className="st-scroll">{ProductsPanel}</div>}
+        {adminTab === 'products'   && (
+          <div className="st-page">
+            <header><div><h1 className="q-h1">Products</h1><p className="q-sub">What your store sells. A change waits until you publish.</p></div></header>
+            <section className="st-card st-prods">{ProductsPanel}</section>
+          </div>
+        )}
         {adminTab === 'customers'  && AdminCustomers}
         {adminTab === 'insights'   && AdminInsights}
         {adminTab === 'settings'   && AdminSettings}

@@ -349,7 +349,7 @@
   .ad.hr .sec::before, .ad.hr .sec::after { -webkit-mask-size: 1360px 100%; mask-size: 1360px 100%; }
   .ad.hr :is(.hero, .mod-top) { padding: 26px 0 calc(56px + 34px); }
   .ad.hr .lbl { margin-bottom: 18px; padding: 9px 15px 10px; font-size: 14px; }
-  .ad.hr .btn { min-height: 52px; padding: 0 22px; font-size: 16.5px; }
+  .ad.hr .btn { min-height: 52px; padding: 9px 22px; font-size: 16.5px; line-height: 1.2; }
   .ad.hr .hero .ctas .btn, .ad.hr .mod-top .ctas .btn { flex: 1 1 auto; }
 }
 @media (pointer: coarse) { .ad.hr input, .ad.hr textarea, .ad.hr select { font-size: max(16px, 1em); } }
@@ -597,9 +597,9 @@
 /* Web offer near the top (owner 2026-12-21, „Ceny webu nahoru“): the hero names the cheapest offer
    (.ai-web, prices from site.ts via renewalPrices), the card sits right under the product names, and
    under it the free website check (WebAudit.tsx, .wa-*). */
-.ad.hr .ai-web { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 22px 0 6px; padding: 0; color: var(--fg2); font-size: 16px; line-height: 1.4; text-decoration: none; transition: color .3s; }
+.ad.hr .ai-web { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; margin: 22px 0 6px; padding: 0; color: var(--fg2); font-size: 16px; line-height: 1.4; text-decoration: none; transition: color .3s; }
 .ad.hr .ai-web b { color: var(--fg); font-weight: 700; }
-.ad.hr .ai-web span + b::before, .ad.hr .ai-web b + span::before { content: "·"; margin-right: 10px; color: var(--fg3); }
+.ad.hr .ai-web b::after { content: ","; }
 .ad.hr .ai-web i { font-style: normal; color: var(--goText); transition: transform .3s; }
 @media (hover: hover) { .ad.hr .ai-web:hover { color: var(--fg); } .ad.hr .ai-web:hover i { transform: translateX(3px); } }
 .ad.hr .rw-sec .rw { margin-top: 0; }
@@ -647,3 +647,5 @@
   .ad.hr .rw-card .ctas .btn, .ad.hr .pro-top .ctas .btn, .ad.hr .pro-offer .ctas .btn { width: 100%; justify-content: center; }
 }
 
+/* ── the assistant's pill never sits on the last line of the footer ───── */
+.ad.hr .cm-foot:not(.brief) { padding-bottom: 104px; }

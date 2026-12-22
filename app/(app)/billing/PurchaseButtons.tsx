@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import type { CreditPack } from '@/lib/stripe'
-import { getGenerationsCaption, getPerCreditDisplay, packTotalCredits, promoBonusCredits } from '@/lib/pricing'
+import { packTotalCredits, promoBonusCredits } from '@/lib/pricing'
+import { CREDIT_COSTS } from '@/lib/config'
 
 interface Props {
   packs: CreditPack[]
@@ -47,7 +48,7 @@ export function PurchaseButtons({ packs, stripeReady }: Props) {
                 {(pack.bonusCredits || promo > 0) && (
                   <>{pack.credits}{pack.bonusCredits ? ` + ${pack.bonusCredits} bonus` : ''}{promo > 0 ? ` + ${promo} holiday` : ''}<br /></>
                 )}
-                {getGenerationsCaption(pack)}, {getPerCreditDisplay(pack)}
+                enough for {Math.floor(packTotalCredits(pack, now) / CREDIT_COSTS.generate)} stores, ${(pack.priceCents / 100 / packTotalCredits(pack, now)).toFixed(2)} per credit
               </p>
               <div className="bl-pack-buy">
                 <strong>{pack.priceDisplay}</strong>

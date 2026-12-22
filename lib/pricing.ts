@@ -19,7 +19,6 @@
 
 import {
   CREDIT_PACKS,
-  getPerCreditDisplay,
   getGenerationsCaption,
   getPackDescription,
   packStandardCredits,
@@ -42,7 +41,6 @@ export {
   AGENCY_MONTHLY_USD,
   HOSTING_ANNUAL_USD,
   HOSTING_MONTHLY_USD,
-  getPerCreditDisplay,
   getGenerationsCaption,
   getPackDescription,
   packStandardCredits,
