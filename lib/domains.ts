@@ -128,6 +128,9 @@ export function pageLang(pathname: string): 'cs' | 'en' {
  */
 export function followsLang(pathname: string, host: 'site' | 'app' | 'shared'): boolean {
   if (pathname === '/') return host === 'app' // the website's own homepage is English for everybody (app/(home))
+  // A file under a page's path (public/quante/hero/loop-cs.mp4) is not a page: rewriting it to
+  // /l/<lang>/… answered the 404 page (the proxy runs on .mp4, only images skip it).
+  if (/\.[a-z0-9]{2,5}$/i.test(pathname)) return false
   return isQuantePath(pathname) || (host !== 'app' && matches(WEB_LANG_PATHS, pathname))
 }
 

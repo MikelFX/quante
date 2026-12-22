@@ -12,7 +12,7 @@ import { isCreditPromoActive } from '@/lib/credit-packs'
 import { PromoCountdown } from '@/components/promo/PromoCountdown'
 import { PromoGate } from '@/components/promo/PromoGate'
 import { uiCopy } from './ui-copy'
-import { faqJsonLd, quanteFaq } from '@/content/assetra/quante-faq'
+import { quanteFaq } from '@/content/assetra/quante-faq'
 import { CREDIT_COSTS } from '@/lib/config'
 import { PRICING_TABLE_COPY } from './pricing-copy'
 import { splitPriceValue } from '@/lib/quante-price-row'
@@ -24,7 +24,7 @@ import { splitPriceValue } from '@/lib/quante-price-row'
 export function QuantePricing({ num = '03', locale = 'cs' }: { num?: string; locale?: Locale }) {
   const p = quantePricingFor(locale)
   const tc = PRICING_TABLE_COPY[locale]
-  const faq = quanteFaq(locale)
+  const storesWhy = quanteFaq(locale).find((f) => f.id === 'faq-eshopy')?.a
   const storeCost = CREDIT_COSTS.generate
   const hostMonthly = locale === 'en' ? String(quanteOffers.hostingMonthlyUsd) : String(quanteOffers.hostingMonthlyUsd).replace('.', ',')
   const t = uiCopy(locale)
@@ -169,18 +169,10 @@ export function QuantePricing({ num = '03', locale = 'cs' }: { num?: string; loc
           ))}
         </div>
       </PriceTableToggle>
-      <div className="pzf" aria-labelledby="pzf-h">
-        <h3 id="pzf-h">{tc.faqTitle}</h3>
-        {faq.map((f) => (
-          <details key={f.id} id={f.id}>
-            <summary>{f.q}</summary>
-            <p>{f.a}</p>
-          </details>
-        ))}
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqJsonLd(faq) }} />
-      </div>
-      {/* one block of fine print instead of two paragraphs */}
+      {/* The FAQ moved to its own section above the closing call to action (QuanteFaq.tsx, 2026-12-21);
+          the one answer that explains this table stays here, as its fine print („≈ e-shopů“ links to it). */}
       <p className="fine pz-fine">
+        {storesWhy && <span id="faq-eshopy">{storesWhy}</span>}
         {locale === 'cs' && <span>{t.czkFine(czkRate.rate, czkRate.asOf)}</span>}
         <PromoGate initial={promoNow}>
           <span>{t.promoFine(...promoDays(locale))}</span>

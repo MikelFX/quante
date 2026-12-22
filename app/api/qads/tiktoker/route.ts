@@ -14,6 +14,8 @@ import { randomUUID } from 'crypto'
 import { NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
 import { z } from 'zod'
+import { PlanConceptSchema } from '@/lib/qads/plan/model'
+import { linkGenerationToConcept } from '@/lib/qads/plan/results-store'
 import { anthropic, messageText, MODELS } from '@/lib/claude'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { getHiggsfieldCredentialsFromEnv, createHiggsfieldProvider } from '@/lib/qads/media/providers/higgsfield'
@@ -47,6 +49,8 @@ const BODY = z.object({
   variants: z.number().int().min(1).max(2),
   language: z.enum(['cs', 'en', 'sk', 'de']),
   shareCommunity: z.boolean().optional().default(false),
+  // Made from a Plan concept (lib/qads/plan): the generation is linked to it for Plan results.
+  planConcept: PlanConceptSchema.nullable().optional(),
 })
 
 export async function POST(request: Request) {
@@ -116,6 +120,7 @@ export async function POST(request: Request) {
     if (!agency) await refundGeneratorCredits({ userId, generationId, reason: 'qads_generation_hard_failure' })
     return NextResponse.json({ error: 'Failed to persist generation', code: 'db_error' }, { status: 500 })
   }
+  await linkGenerationToConcept(userId, generationId, body.planConcept)
   const failGeneration = async (reason: string, amount?: number) => {
     await supabaseAdmin.from('qads_generations').update({ status: 'failed', completed_at: new Date().toISOString() }).eq('id', generationId)
     if (!agency && (amount === undefined || amount > 0)) await refundGeneratorCredits({ userId, generationId, reason, amount })

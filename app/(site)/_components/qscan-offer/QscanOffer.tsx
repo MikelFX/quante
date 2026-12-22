@@ -47,9 +47,14 @@ export function QscanOffer() {
   // quantecode.com/ is the Quante overview, rewritten from /quante: the browser's path is '/', which on
   // the website host is the AssetraDigital homepage — so the host decides (known only in the browser).
   const [appRoot, setAppRoot] = useState(false)
-  useEffect(() => { setAppRoot(hostKind(location.hostname) === 'app') }, [])
+  // Rendered only after mount (2026-12-22): the overview is pre-rendered at /l/<lang>/quante, which reads
+  // as /quante there and as / in the browser — deciding during render drew the bar on the server and
+  // nothing on the client, React threw #418 and reset <html lang> to „en“ on quantecode.com/. The bar is
+  // hidden until the visitor scrolls anyway, so nothing is lost.
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => { setAppRoot(hostKind(location.hostname) === 'app'); setMounted(true) }, [])
   const quante = isQuantePath(pathname) || (pathname === '/' && appRoot)
-  return quante ? <Offer pathname={pathname} /> : null
+  return mounted && quante ? <Offer pathname={pathname} /> : null
 }
 
 const noSub = () => () => {}

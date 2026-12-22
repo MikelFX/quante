@@ -26,6 +26,8 @@ import { randomUUID } from 'crypto'
 import { NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
 import { z } from 'zod'
+import { PlanConceptSchema } from '@/lib/qads/plan/model'
+import { linkGenerationToConcept } from '@/lib/qads/plan/results-store'
 import { anthropic, MODELS } from '@/lib/claude'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { kitPromptBlock } from '@/lib/brand-kit/model'
@@ -87,6 +89,8 @@ const REQUEST_SCHEMA = z.object({
   language: z.enum(['cs', 'en', 'sk', 'de']),
   // Asked on every Generate: may the finished outputs appear on the public community wall?
   shareCommunity: z.boolean().optional().default(false),
+  // Made from a Plan concept (lib/qads/plan): the generation is linked to it for Plan results.
+  planConcept: PlanConceptSchema.nullable().optional(),
   // Narrator + music on every video (lib/qads/voice). The text is Claude's voiceover line; the
   // voice-over runs by itself once each video lands (webhook / results poll → kickVoiceovers).
   voice: z.object({
@@ -248,6 +252,7 @@ export async function POST(request: Request) {
     await refundGeneratorCredits({ userId, generationId, reason: 'qads_generation_hard_failure' })
     return NextResponse.json({ error: 'Failed to persist generation', code: 'db_error' }, { status: 500 })
   }
+  await linkGenerationToConcept(userId, generationId, parsed.planConcept)
 
   const failGeneration = async (refundReason: string, amount?: number) => {
     await supabaseAdmin.from('qads_generations')

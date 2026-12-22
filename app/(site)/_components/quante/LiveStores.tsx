@@ -1,5 +1,5 @@
 'use client'
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { quanteApp, type Locale } from '@/content/assetra/modules'
 
 import { StorePreview } from '../ModuleVisual'
@@ -60,7 +60,10 @@ const COPY = {
     build: 'Postavit podobný',
     shot: (name: string) => `Snímek obchodu ${name} na počítači`,
     phone: (name: string) => `Obchod ${name} na telefonu`,
-    scroll: 'Najeďte myší na snímek a projedete celou stránku. Pás posunete šipkami nebo tažením.',
+    scroll: 'Táhlem porovnáte zadání s hotovým obchodem, najetím myší na snímek projedete celou stránku. Pás posunete šipkami nebo tažením.',
+    brief: 'Zadání',
+    slider: (name: string) => `Zadání a obchod ${name}`,
+    sliderValue: (p: number) => `${p} % zadání`,
     strip: 'Obchody postavené v Quante',
     prev: 'Předchozí obchody',
     next: 'Další obchody',
@@ -90,7 +93,10 @@ const COPY = {
     build: 'Build one like it',
     shot: (name: string) => `The ${name} store on a computer`,
     phone: (name: string) => `The ${name} store on a phone`,
-    scroll: 'Hover a picture to scroll through the whole page. Move the strip with the arrows or by dragging.',
+    scroll: 'Drag the handle to compare the brief with the finished store, hover a picture to scroll through the whole page. Move the strip with the arrows or by dragging.',
+    brief: 'Brief',
+    slider: (name: string) => `Brief and store ${name}`,
+    sliderValue: (p: number) => `${p}% brief`,
     strip: 'Stores built in Quante',
     prev: 'Previous stores',
     next: 'More stores',
@@ -120,7 +126,10 @@ const COPY = {
     build: 'So einen bauen',
     shot: (name: string) => `Der Shop ${name} am Computer`,
     phone: (name: string) => `Der Shop ${name} auf dem Smartphone`,
-    scroll: 'Fahren Sie mit der Maus über ein Bild, um durch die ganze Seite zu scrollen. Den Streifen bewegen Sie mit den Pfeilen oder durch Ziehen.',
+    scroll: 'Mit dem Regler vergleichen Sie das Briefing mit dem fertigen Shop, mit der Maus über dem Bild scrollen Sie durch die ganze Seite. Den Streifen bewegen Sie mit den Pfeilen oder durch Ziehen.',
+    brief: 'Briefing',
+    slider: (name: string) => `Briefing und Shop ${name}`,
+    sliderValue: (p: number) => `${p} % Briefing`,
     strip: 'Mit Quante gebaute Shops',
     prev: 'Vorherige Shops',
     next: 'Weitere Shops',
@@ -150,7 +159,10 @@ const COPY = {
     build: 'Построить похожий',
     shot: (name: string) => `Магазин ${name} на компьютере`,
     phone: (name: string) => `Магазин ${name} на телефоне`,
-    scroll: 'Наведите мышь на снимок, чтобы пролистать всю страницу. Ленту двигайте стрелками или перетаскиванием.',
+    scroll: 'Ползунком сравните задание с готовым магазином, наведите мышь на снимок, чтобы пролистать всю страницу. Ленту двигайте стрелками или перетаскиванием.',
+    brief: 'Задание',
+    slider: (name: string) => `Задание и магазин ${name}`,
+    sliderValue: (p: number) => `${p} % задания`,
     strip: 'Магазины, построенные в Quante',
     prev: 'Предыдущие магазины',
     next: 'Следующие магазины',
@@ -217,6 +229,54 @@ function Speed({ id, locale, label, mine }: { id: LiveId; locale: Locale; label:
   )
 }
 
+/** The before/after of a store (owner 2026-12-21: „posuvník popis zadání ↔ vygenerovaný obchod by
+ *  z nich udělal důkaz, ne galerii“): the brief the store was generated from on the left, the store on
+ *  the right, a handle between them. Only the handle takes the pointer (touch-action: none on it alone),
+ *  so swiping the strip and opening the store by a tap on the picture keep working; arrows, Home/End and
+ *  Page keys move it from the keyboard. The brief stays real text in the page. */
+function BriefShot({ brief, label, slider, value, end, children }: {
+  brief: string; label: string; slider: string; value: (p: number) => string; end: number; children: ReactNode
+}) {
+  const [ba, setBa] = useState(50)
+  const box = useRef<HTMLDivElement>(null)
+  const drag = useRef(false)
+  const at = (x: number) => {
+    const r = box.current?.getBoundingClientRect()
+    if (r && r.width > 0) setBa(clampBa(((x - r.left) / r.width) * 100))
+  }
+  const key = (e: KeyboardEvent) => {
+    const step: Record<string, number> = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5, PageDown: -20, PageUp: 20 }
+    if (e.key === 'Home' || e.key === 'End') setBa(e.key === 'Home' ? 0 : 100)
+    else if (e.key in step) setBa((v) => clampBa(v + step[e.key]))
+    else return
+    e.preventDefault()
+  }
+  return (
+    <div className="q-ls-shot q-ls-ba" ref={box}
+      style={{ '--ls-end': `-${end}%`, '--ba': `${ba}%` } as CSSProperties}>
+      {children}
+      <div className="q-ls-brief">
+        <div className="q-ls-brief-in">
+          <span className="q-ls-bk">{label}</span>
+          <q>{brief}</q>
+        </div>
+      </div>
+      <div className="q-ls-knob" role="slider" tabIndex={0} aria-label={slider} aria-orientation="horizontal"
+        aria-valuemin={0} aria-valuemax={100} aria-valuenow={ba} aria-valuetext={value(ba)}
+        onPointerDown={(e) => { drag.current = true; e.currentTarget.setPointerCapture(e.pointerId); e.preventDefault() }}
+        onPointerMove={(e) => { if (drag.current) at(e.clientX) }}
+        onPointerUp={() => { drag.current = false }}
+        onPointerCancel={() => { drag.current = false }}
+        onKeyDown={key}>
+        <span aria-hidden="true">↔</span>
+      </div>
+    </div>
+  )
+}
+
+/** 0–100, whole numbers. */
+export const clampBa = (v: number) => Math.round(Math.min(100, Math.max(0, Number.isFinite(v) ? v : 50)))
+
 const startWith = (brief: string) => `${quanteApp.start}?goal=new&brief=${encodeURIComponent(brief)}`
 const ours = new Set<string>(Object.values(SHOWCASE_URL))
 
@@ -267,14 +327,15 @@ export function LiveStores({ locale = 'cs', founders = [] }: { locale?: Locale; 
         {c.showcase.map((s) => (
           <article key={s.id} className="q-ls-card q-ls-show glass" data-store={s.id}>
             {s.url && s.id !== 'hlina' ? (
-              <a className="q-ls-shot" href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`${c.open}: ${s.name}`}
-                style={{ '--ls-end': `-${scrollShare(PAGE_H[s.id])}%` } as CSSProperties}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- static screenshots, sized here */}
-                <img className="q-ls-page" src={`/quante/stores/${s.id}-page.webp`} width={720} height={PAGE_H[s.id]} alt={c.shot(s.name) + scoreNote(s.id, c.speed)} loading="lazy" decoding="async" />
-                {/* eslint-disable-next-line @next/next/no-img-element -- static screenshots, sized here */}
-                <img className="q-ls-phone" src={`/quante/stores/${s.id}-phone.webp`} width={260} height={562} alt={c.phone(s.name)} loading="lazy" decoding="async" />
+              <BriefShot brief={s.brief} label={c.brief} slider={c.slider(s.name)} value={c.sliderValue} end={scrollShare(PAGE_H[s.id])}>
+                <a className="q-ls-link" href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`${c.open}: ${s.name}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- static screenshots, sized here */}
+                  <img className="q-ls-page" src={`/quante/stores/${s.id}-page.webp`} width={720} height={PAGE_H[s.id]} alt={c.shot(s.name) + scoreNote(s.id, c.speed)} loading="lazy" decoding="async" />
+                  {/* eslint-disable-next-line @next/next/no-img-element -- static screenshots, sized here */}
+                  <img className="q-ls-phone" src={`/quante/stores/${s.id}-phone.webp`} width={260} height={562} alt={c.phone(s.name)} loading="lazy" decoding="async" />
+                </a>
                 <span className="q-ls-tag">{c.made}</span>
-              </a>
+              </BriefShot>
             ) : (
               <div className="q-ls-shot q-ls-sample">
                 <StorePreview id="hlina" locale={locale} />

@@ -125,7 +125,7 @@ test('news: read from changelog_entries (published, newest first), never fails t
   assert.match(ui, /#\$\{encodeURIComponent\(n\.slug\)\}/, 'each item opens its own entry on /changelog')
   assert.match(ui, /lang=\{n\.lang !== locale \? n\.lang : undefined\}/)
   const ov = read('app/(site)/_components/quante/QuanteOverview.tsx')
-  assert.match(ov, /<QuanteNews locale=\{locale\} num="04" \/>/)
+  assert.match(ov, /<QuanteNews locale=\{locale\} num="05" items=\{news\} \/>/)
   assert.match(read('app/(site)/(quante)/l/[lang]/quante/page.tsx'), /export const revalidate = 600/)
   const admin = read('app/api/admin/changelog/route.ts')
   assert.ok(admin.includes(`revalidatePath('/changelog')`))

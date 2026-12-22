@@ -202,3 +202,11 @@ test('what only reads designs and assets never pulls in ffmpeg (Vercel: 250 MB a
   assert.ok(seen.has('lib/creator/asset-store.ts'))
   for (const heavy of ['assets', 'media', 'composite']) assert.ok(!seen.has(`lib/creator/${heavy}.ts`), heavy)
 })
+
+test('the big Creator functions leave .git and the marketing videos out', () => {
+  const excludes = read('next.config.ts').split('outputFileTracingExcludes')[1]
+  for (const route of ['/api/creator', '/api/cron/creator', '/api/webhooks/higgsfield']) {
+    const line = excludes.split('\n').find((l) => l.includes(`'${route}':`))
+    for (const glob of ['./public/*.mp4', './.git/**/*']) assert.ok(line?.includes(`'${glob}'`), `${route} ${glob}`)
+  }
+})
