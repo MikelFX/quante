@@ -2,8 +2,9 @@
 
 import Image from 'next/image'
 import { useRef, useState, type KeyboardEvent } from 'react'
+import { PhoneStill } from './Phone'
 
-export interface Sample { id: string; tab: string; name: string; sells: string; look: string; url: string; ink: readonly string[] }
+export interface Sample { id: string; tab: string; name: string; sells: string; look: string; url: string; ink: readonly string[]; /** the store's header color, behind the phone's status bar */ bar: string; dark?: boolean }
 
 /** The sample stores as tabs: what it sells, how it looks, the store on a computer and a phone. */
 export function SellerTabs({ samples }: { samples: readonly Sample[] }) {
@@ -38,7 +39,7 @@ export function SellerTabs({ samples }: { samples: readonly Sample[] }) {
               <span aria-hidden="true"><i /><i /><i /></span>
               <Image src={`/home/stores/${s.id}.webp`} alt={`Sample store ${s.name} on a computer`} width={1100} height={718} sizes="(max-width: 900px) 92vw, 720px" />
             </div>
-            <Image className="cm-mini" src={`/home/stores/${s.id}-phone.webp`} alt="" width={390} height={818} sizes="190px" />
+            <span className="cm-mini"><PhoneStill store={s.id} top={s.bar} ink={s.dark ? 'light' : 'dark'} sizes="190px" /></span>
           </div>
         </div>
       ))}

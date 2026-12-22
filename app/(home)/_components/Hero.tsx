@@ -1,6 +1,8 @@
 import Image from 'next/image'
 import { LINKS } from '@/content/home'
 import { Pill, Star } from './bits'
+import { Phone } from './Phone'
+import { PhoneLife } from './PhoneLife'
 import { Ribbon, RibbonInk } from './Ribbon'
 
 // The hero is drawn on a 2000-wide sheet (home.css: --u = one hundredth of it), so every object, word
@@ -11,6 +13,7 @@ const Plus = ({ x, y, s = 9 }: { x: number; y: number; s?: number }) => <path d=
 export function Hero() {
   return (
     <section className="cm-hero" id="top">
+      <PhoneLife />
       <div className="cm-sheet">
         <svg className="cm-rib wide" viewBox="0 0 2000 1240" aria-hidden="true">
           <RibbonInk id="hi" />
@@ -24,16 +27,16 @@ export function Hero() {
         </svg>
 
         <div className="cm-obj phone" style={{ '--d': '-2.2' } as React.CSSProperties}>
-          <Image src="/home/phone.webp" alt="A sample toy store built with our tools, shown on a glass phone" width={860} height={1290} priority sizes="(max-width: 860px) 70vw, 27vw" />
+          <Phone id="hero" alt="A sample toy store running on a phone" priority sizes="(max-width: 860px) 54vw, 25vw" />
         </div>
         <div className="cm-obj ads" style={{ '--d': '1.6' } as React.CSSProperties}>
-          <Image src="/home/ads.webp" alt="" width={760} height={595} sizes="(max-width: 860px) 45vw, 20vw" priority />
+          <Image src="/home/card-ads.webp" alt="" width={760} height={580} sizes="(max-width: 860px) 45vw, 20vw" priority />
         </div>
         <div className="cm-obj coin" style={{ '--d': '3.2' } as React.CSSProperties}>
           <Image src="/home/coin.webp" alt="12 free credits" width={640} height={704} sizes="(max-width: 860px) 36vw, 16vw" priority />
         </div>
         <div className="cm-obj audit" style={{ '--d': '2.4' } as React.CSSProperties}>
-          <Image src="/home/audit.webp" alt="" width={760} height={760} sizes="(max-width: 860px) 42vw, 18vw" priority />
+          <Image src="/home/card-audit.webp" alt="" width={760} height={710} sizes="(max-width: 860px) 42vw, 18vw" priority />
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element -- an SVG that moves by itself */}
         <img className="cm-bag" src="/home/bag.svg" alt="" width={356} height={340} />
