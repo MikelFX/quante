@@ -25,8 +25,10 @@ import {
   PLAN_COUNTRIES,
   PLAN_DAYS,
   PLAN_LANGUAGES,
+  hookTypeLabel,
   type Persona,
   type Plan,
+  type PlanConcept,
   type PlanAd,
   type PlanChannel,
   type PlanFormat,
@@ -36,6 +38,7 @@ import type { CompetitorAd, ResearchResult } from '@/lib/qads/plan/ad-library'
 import { calendarCsv, calendarIcs, postDate } from '@/lib/qads/plan/calendar'
 import { describeTraits, type CharacterTraits } from '@/lib/qads/tiktoker'
 import { Field, Seg } from './QadsKit'
+import { PlanResults } from './QadsPlanResults'
 
 export interface PlanStore { projectId: string; projectName: string }
 
@@ -110,8 +113,8 @@ export function QadsPlan({
   stores: PlanStore[]
   initialProjectId: string | null
   onSignIn: (returnTo: string) => void
-  onMakeAd: (ad: PlanAd, projectId: string, language: PlanInput['language']) => void
-  onMakeCharacter: (traits: CharacterTraits, ad: PlanAd | null, projectId: string) => void
+  onMakeAd: (ad: PlanAd, projectId: string, language: PlanInput['language'], concept: PlanConcept | null) => void
+  onMakeCharacter: (traits: CharacterTraits, ad: PlanAd | null, projectId: string, concept: PlanConcept | null) => void
   onCharged: (credits: number) => void
 }) {
   const [picked, setProjectId] = useState<string | null>(initialProjectId)
@@ -132,6 +135,7 @@ export function QadsPlan({
   const [submitting, setSubmitting] = useState(false)
   const [phase, setPhase] = useState(0)
   const [error, setError] = useState<string | null>(null)
+  const [nextError, setNextError] = useState<string | null>(null)
   const [start, setStart] = useState(tomorrow)
 
   const store = stores.find((s) => s.projectId === projectId) ?? null
@@ -186,22 +190,28 @@ export function QadsPlan({
   const toggleChannel = (c: PlanChannel) =>
     setChannels((prev) => (prev.includes(c) ? (prev.length > 1 ? prev.filter((x) => x !== c) : prev) : [...prev, c]))
 
-  const write = async () => {
+  const write = async (next?: { rec: PlanRecord; explore: number; minVisits: number }) => {
     if (!signedIn) return onSignIn('/qads?mode=plan')
     if (!projectId) return setError('Pick a store first.')
     setError(null)
+    setNextError(null)
     setPhase(0)
     setSubmitting(true)
+    // The next round keeps the earlier plan's settings and adds its measured results.
+    const body = next
+      ? { ...next.rec.input, projectId: next.rec.projectId, previous: { planId: next.rec.id, explore: next.explore, minVisits: next.minVisits } }
+      : { projectId, competitors: terms, country, adCount, days, channels, language, goal: goal.trim() }
+    const fail = (m: string) => (next ? setNextError(m) : setError(m))
     try {
       const res = await fetch('/api/qads/plan', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ projectId, competitors: terms, country, adCount, days, channels, language, goal: goal.trim() }),
+        body: JSON.stringify(body),
       })
       const d = await res.json().catch(() => ({}))
       if (!res.ok) {
         if (d.setup) setReady(false)
-        setError(String(d.error ?? 'Writing the plan failed. Try again.'))
+        fail(String(d.error ?? 'Writing the plan failed. Try again.'))
         return
       }
       const rec = d.plan as PlanRecord
@@ -210,7 +220,7 @@ export function QadsPlan({
       if (d.charged) onCharged(Number(d.charged))
       requestAnimationFrame(() => document.getElementById('qp-out')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
     } catch {
-      setError('Could not reach the server. Please try again.')
+      fail('Could not reach the server. Please try again.')
     } finally {
       setSubmitting(false)
     }
@@ -343,7 +353,7 @@ export function QadsPlan({
           <span>Earlier plans</span>
           {finished.map((p) => (
             <button key={p.id} type="button" role="radio" aria-checked={p.id === activeId} onClick={() => setActiveId(p.id)}>
-              {new Date(p.createdAt).toLocaleDateString()} · {p.plan!.ads.length} ads
+              {p.plan!.round && p.plan!.round > 1 ? `Round ${p.plan!.round} · ` : ''}{new Date(p.createdAt).toLocaleDateString()} · {p.plan!.ads.length} ads
             </button>
           ))}
         </div>
@@ -356,8 +366,20 @@ export function QadsPlan({
           storeName={store?.projectName ?? ''}
           start={start}
           setStart={setStart}
-          onMakeAd={(ad) => onMakeAd(ad, active.projectId, active.input.language)}
-          onMakeCharacter={(traits, ad) => onMakeCharacter(traits, ad, active.projectId)}
+          onMakeAd={(ad, index) => onMakeAd(ad, active.projectId, active.input.language, { planId: active.id, index })}
+          onMakeCharacter={(traits, ad, index) => onMakeCharacter(traits, ad, active.projectId, ad && index !== null ? { planId: active.id, index } : null)}
+          results={
+            <PlanResults
+              key={active.id}
+              planId={active.id}
+              plan={active.plan}
+              adCount={active.input.adCount ?? active.plan.ads.length}
+              agency={agency}
+              writing={submitting}
+              onWriteNext={(explore, minVisits) => void write({ rec: active, explore, minVisits })}
+            />
+          }
+          nextError={nextError}
         />
       )}
     </>
@@ -434,14 +456,18 @@ function PlanView({
   setStart,
   onMakeAd,
   onMakeCharacter,
+  results,
+  nextError,
 }: {
   rec: PlanRecord
   plan: Plan
   storeName: string
   start: string
   setStart: (s: string) => void
-  onMakeAd: (ad: PlanAd) => void
-  onMakeCharacter: (traits: CharacterTraits, ad: PlanAd | null) => void
+  onMakeAd: (ad: PlanAd, index: number) => void
+  onMakeCharacter: (traits: CharacterTraits, ad: PlanAd | null, index: number | null) => void
+  results: React.ReactNode
+  nextError: string | null
 }) {
   const research = ('status' in rec.research ? rec.research : { status: 'no_terms', ads: [] }) as ResearchResult
   const adById = new Map<string, CompetitorAd>(research.ads.map((a) => [a.id, a]))
@@ -460,7 +486,7 @@ function PlanView({
   return (
     <section id="qp-out" className="qn-out" aria-label="Your plan">
       <header className="qn-head">
-        <p className="qn-kicker">Plan · {storeName || 'your store'} · {new Date(rec.createdAt).toLocaleDateString()}</p>
+        <p className="qn-kicker">Plan{plan.round && plan.round > 1 ? ` · round ${plan.round}` : ''} · {storeName || 'your store'} · {new Date(rec.createdAt).toLocaleDateString()}</p>
         <p className="qn-summary">{plan.summary}</p>
         <ul className="qn-kpis" aria-label="In this plan">
           <li><b>{plan.ads.length}</b><span>ads</span></li>
@@ -474,6 +500,9 @@ function PlanView({
           </ul>
         )}
       </header>
+
+      {results}
+      {nextError && <p className="qz-err" role="alert">{nextError}</p>}
 
       <div className="qn-sec">
         <h2 className="qn-h">Your key customers <span>{plan.personas.length}</span></h2>
@@ -498,7 +527,7 @@ function PlanView({
                   {p.hooks.map((x) => <q key={x}>{x}</q>)}
                 </div>
               )}
-              <button type="button" className="qn-creator" onClick={() => onMakeCharacter(p.traits, null)} title={describeTraits(p.traits)}>
+              <button type="button" className="qn-creator" onClick={() => onMakeCharacter(p.traits, null, null)} title={describeTraits(p.traits)}>
                 <UserRound aria-hidden="true" /> Create a creator for them <ArrowRight aria-hidden="true" />
               </button>
             </article>
@@ -555,6 +584,13 @@ function PlanView({
                     <span className="qn-kind" data-kind={ad.kind}>{KIND_LABEL[ad.kind]}</span>
                     {persona && <span className={`qn-for t${personaTone.get(persona.id) ?? 0}`}><i aria-hidden="true" />{persona.name}</span>}
                   </p>
+                  {(ad.hookType || (ad.origin && ad.origin !== 'new')) && (
+                    <p className="qn-ad-why">
+                      {ad.hookType && <span>{hookTypeLabel(ad.hookType)} hook</span>}
+                      {ad.origin === 'winner' && <span data-o="winner">{ad.fromAd !== null && ad.fromAd !== undefined ? `Builds on ad ${ad.fromAd + 1} of round ${(plan.round ?? 2) - 1}` : 'Builds on a winner'}</span>}
+                      {ad.origin === 'explore' && <span data-o="explore">New idea to test</span>}
+                    </p>
+                  )}
                   <p className="qn-ad-hook">{ad.hook}</p>
                   {ad.angle && <p className="qn-ad-angle">{ad.angle}</p>}
                   {ad.kind === 'character' && ad.script
@@ -567,7 +603,7 @@ function PlanView({
                   <button
                     type="button"
                     className="qn-make"
-                    onClick={() => (ad.kind === 'character' ? onMakeCharacter(persona?.traits ?? {}, ad) : onMakeAd(ad))}
+                    onClick={() => (ad.kind === 'character' ? onMakeCharacter(persona?.traits ?? {}, ad, i) : onMakeAd(ad, i))}
                   >
                     {ad.kind === 'character' ? 'Make with a creator' : 'Make this ad'}
                     <ArrowRight aria-hidden="true" />
