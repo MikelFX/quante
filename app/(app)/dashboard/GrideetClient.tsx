@@ -8,12 +8,12 @@
 // (paid orders and revenue in 30 days, orders to ship, a failed build) and rule-based next steps
 // (lib/grideet/live.ts). Nothing here spends credits.
 import { Download, Hammer, Image as ImageIcon, Package, PencilLine, Play, ScanSearch, type LucideIcon } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { AGENCY_BATCH_SIZE } from '@/lib/config'
 import {
-  KINDS, MODULES, STATUSES,
+  KINDS, MODULES, STATUSES, brandOpen, viewKey,
   type BrandGroup, type GridAction, type GridItem, type GrideetFilters, type KindId, type StoreState,
 } from '@/lib/grideet/model'
 import type { BrandKit } from '@/lib/brand-kit/model'
@@ -235,7 +235,7 @@ export function GrideetClient({ groups, page, pages, total, filters, isAgency, c
   const pathname = usePathname()
   const [pending, startTransition] = useTransition()
   const [q, setQ] = useState(filters.q ?? '')
-  const [open, setOpen] = useState<Set<string>>(new Set())
+  const [chosen, setChosen] = useState<Record<string, boolean>>({}) // cards the user opened or closed, per list
   const [ask, setAsk] = useState<Ask | null>(null)
   const [notice, setNotice] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
   const [selected, setSelected] = useState<Set<string>>(new Set())
@@ -244,10 +244,10 @@ export function GrideetClient({ groups, page, pages, total, filters, isAgency, c
   const [deleting, setDeleting] = useState<{ id: string; name: string } | null>(null)
   const [assign, setAssign] = useState<Assign | null>(null)
 
-  const itemFilterOn = (filters.module && filters.module !== 'all')
+  const itemFilterOn = !!((filters.module && filters.module !== 'all')
     || (filters.kind && filters.kind !== 'all' && filters.kind !== 'store')
     || (filters.status && ['working', 'open', 'failed'].includes(filters.status))
-    || !!filters.q
+    || filters.q)
   const anyFilter = itemFilterOn || (filters.kind && filters.kind !== 'all') || (filters.status && filters.status !== 'all')
 
   const setParams = useCallback((patch: Record<string, string | null>) => {
@@ -267,8 +267,9 @@ export function GrideetClient({ groups, page, pages, total, filters, isAgency, c
   }, [q, filters.q, setParams])
 
   const visible = useMemo(() => groups.filter((g) => !g.id || !deleted.has(g.id)), [groups, deleted])
-  const isOpen = (g: BrandGroup) => itemFilterOn || open.has(g.id ?? '_') || (visible.length === 1 && g.items.length > 0)
-  const toggleOpen = (g: BrandGroup) => setOpen((s) => { const n = new Set(s); const k = g.id ?? '_'; if (n.has(k)) n.delete(k); else n.add(k); return n })
+  const cardKey = (g: BrandGroup) => `${viewKey(filters)}|${g.id ?? '_'}`
+  const isOpen = (g: BrandGroup) => g.items.length > 0 && brandOpen(chosen[cardKey(g)], { itemFilter: itemFilterOn, only: visible.length === 1 })
+  const toggleOpen = (g: BrandGroup) => setChosen((c) => ({ ...c, [cardKey(g)]: !isOpen(g) }))
 
   // ── Actions ──
   const refresh = () => startTransition(() => router.refresh())
@@ -487,6 +488,19 @@ const ASSETS_PREFIX = `${(process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').replace(/\
 
 function BrandCard({ g, open, onToggle, capped, isAgency, selected, onSelect, onDelete, onAction, brandKitReady }: CardProps) {
   const [shown, setShown] = useState(ITEMS_STEP)
+  const [opened, setOpened] = useState(open) // the items load with the first opening and stay for the fold's animation
+  if (open && !opened) setOpened(true)
+  // On a wide screen an open card takes a row of its own, so the card moves: the page moves with it
+  // and the button that was pressed stays under the pointer.
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const pressedAt = useRef<number | null>(null)
+  const stay = useCallback(() => {
+    const b = toggleRef.current
+    if (!b || pressedAt.current === null) return
+    const by = b.getBoundingClientRect().top - pressedAt.current
+    if (Math.abs(by) >= 1) b.closest('main')?.scrollBy({ top: by, behavior: 'instant' })
+  }, [])
+  useLayoutEffect(stay, [open, stay])
   const [kitOpen, setKitOpen] = useState(false)
   const [agentsOpen, setAgentsOpen] = useState(false)
   const [feedsOpen, setFeedsOpen] = useState(false)
@@ -504,7 +518,8 @@ function BrandCard({ g, open, onToggle, capped, isAgency, selected, onSelect, on
   const photo = t?.image ?? g.items.find((i) => i.kind === 'product' && i.thumb)?.thumb?.src
 
   return (
-    <article className={`gd-brand q-card${open ? ' gd-open' : ''}${selected ? ' gd-selected' : ''}`} aria-label={g.name}>
+    <article className={`gd-brand q-card${open ? ' gd-open' : ''}${selected ? ' gd-selected' : ''}`} aria-label={g.name}
+      onTransitionEnd={(e) => { if (e.target === e.currentTarget && e.propertyName === 'grid-column-start') stay() }}>
       <div className="gd-brand-main">
         {/* Store preview: its own colours and logo / first product photo (config.design, data/products.ts). */}
         {store ? (
@@ -577,7 +592,8 @@ function BrandCard({ g, open, onToggle, capped, isAgency, selected, onSelect, on
           {store && <Link href={`/project/${g.id}`} className="q-btn">Open in Studio</Link>}
           {store && state === 'changes' && <Link href={`/project/${g.id}?tab=publish`} className="q-btn q-btn-gl">Publish</Link>}
           {g.items.length > 0 && (
-            <button type="button" className="q-btn q-btn-gl" aria-expanded={open} aria-controls={itemsId} onClick={onToggle}>
+            <button ref={toggleRef} type="button" className="q-btn q-btn-gl" aria-expanded={open} aria-controls={itemsId}
+              onClick={(e) => { pressedAt.current = e.currentTarget.getBoundingClientRect().top; onToggle() }}>
               {open ? 'Hide items' : `Show ${g.items.length} item${g.items.length === 1 ? '' : 's'}`}
             </button>
           )}
@@ -624,14 +640,20 @@ function BrandCard({ g, open, onToggle, capped, isAgency, selected, onSelect, on
         </div>
       )}
 
-      {open && g.items.length > 0 && (
-        <div id={itemsId} className="gd-items">
-          {g.items.slice(0, shown).map((it) => <ItemCard key={it.id} it={it} onAction={onAction} />)}
-          {g.items.length > shown && (
-            <button type="button" className="q-btn q-btn-gl gd-more" onClick={() => setShown((n) => n + ITEMS_STEP)}>
-              Show more ({g.items.length - shown})
-            </button>
-          )}
+      {g.items.length > 0 && (
+        <div id={itemsId} className="gd-fold" data-open={open} inert={!open}>
+          <div className="gd-fold-in">
+            {opened && (
+              <div className="gd-items">
+                {g.items.slice(0, shown).map((it) => <ItemCard key={it.id} it={it} onAction={onAction} />)}
+                {g.items.length > shown && (
+                  <button type="button" className="q-btn q-btn-gl gd-more" onClick={() => setShown((n) => n + ITEMS_STEP)}>
+                    Show more ({g.items.length - shown})
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       )}
     </article>

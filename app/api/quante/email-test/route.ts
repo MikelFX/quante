@@ -7,16 +7,21 @@
 // rate limit and no cost. That made it a phishing relay ("order confirmation, pay to
 // this IBAN") from Quante's DKIM-signed domain. Now:
 //   - the recipient is always one of the signed-in user's VERIFIED Clerk addresses;
-//   - every manifest value in the HTML is escaped (centrally, in lib/email-templates.ts);
+//   - every value in the HTML is escaped (centrally, in lib/email-templates.ts);
 //   - per-user / per-project hourly limits + a DB-backed cooldown per project.
+//
+// 2026-12-22: it only knew the first, manifest-made stores, so for every store of today it
+// answered "Merchant data not configured" and the checklist's step could never be ticked.
+// The name, colour, currency and contact now come from loadStoreEmailContext(), the same
+// place the store's real order e-mails read them from, so the test looks like the real one.
 
 import { NextResponse } from 'next/server'
 import { auth, clerkClient } from '@clerk/nextjs/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { getOwnedProject } from '@/lib/auth/project'
 import { rateLimit } from '@/lib/rate-limit'
+import { loadStoreEmailContext } from '@/lib/order-emails'
 import { orderConfirmationEmail, sendEmail, getProjectFromEmail } from '@/lib/email-templates'
-import type { ShopManifest } from '@/types/manifest'
 
 const USER_LIMIT_PER_HOUR = 5
 const PROJECT_LIMIT_PER_HOUR = 5
@@ -39,7 +44,7 @@ export async function POST(request: Request) {
   const userLimit = rateLimit(`email-test:${userId}`, USER_LIMIT_PER_HOUR, 3_600_000)
   const projectLimit = rateLimit(`email-test-project:${project.id}`, PROJECT_LIMIT_PER_HOUR, 3_600_000)
   if (!userLimit.allowed || !projectLimit.allowed) {
-    return NextResponse.json({ error: 'Too many test e-mails — try again later.' }, { status: 429 })
+    return NextResponse.json({ error: 'That is a lot of test e-mails. Try again in an hour.' }, { status: 429 })
   }
 
   const { data: secrets } = await supabaseAdmin
@@ -49,42 +54,26 @@ export async function POST(request: Request) {
     .maybeSingle()
   const lastSent = secrets?.email_test_sent_at ? Date.parse(secrets.email_test_sent_at as string) : NaN
   if (Number.isFinite(lastSent) && Date.now() - lastSent < PROJECT_COOLDOWN_MS) {
-    return NextResponse.json({ error: 'A test e-mail was just sent — wait a minute and try again.' }, { status: 429 })
+    return NextResponse.json({ error: 'A test was sent a moment ago. Wait a minute and try again.' }, { status: 429 })
   }
 
-  const { data: versionRow } = await supabaseAdmin
-    .from('manifest_versions')
-    .select('manifest')
-    .eq('project_id', project.id)
-    .order('version_no', { ascending: false })
-    .limit(1)
-    .maybeSingle()
-
-  const manifest = versionRow?.manifest as ShopManifest | undefined
-  if (!manifest?.merchant) {
-    return NextResponse.json({ error: 'Merchant data not configured' }, { status: 422 })
-  }
+  const store = await loadStoreEmailContext(project.id)
+  if (!store) return NextResponse.json({ error: 'Build your store first. The e-mail carries its name and colours.' }, { status: 422 })
 
   // Recipient: only an address the signed-in user has verified with Clerk. Prefer the
-  // manifest's merchant contact e-mail when it IS one of those, else the primary one.
-  const to = await resolveVerifiedRecipient(userId, manifest.merchant.kontakt?.email)
+  // store's contact e-mail when it IS one of those, else the primary one.
+  const to = await resolveVerifiedRecipient(userId, store.merchantEmail)
   if (!to) {
     return NextResponse.json({ error: 'Your account has no verified e-mail address to send the test to.' }, { status: 400 })
   }
 
-  const accent = typeof manifest.design?.palette?.accent === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(manifest.design.palette.accent)
-    ? manifest.design.palette.accent
-    : DEFAULT_ACCENT
-  const rawCurrency = manifest.catalog?.currency
-  const currency = typeof rawCurrency === 'string' && /^[A-Z]{3}$/.test(rawCurrency) ? rawCurrency : 'CZK'
-
   // Raw (plain-text) values only: lib/email-templates.ts escapes every interpolated value
   // itself, so escaping here too would double-encode ("Káva &amp;amp; Čaj") and would also
   // leak entities into the plain-text subject and break the template's isValidEmail().
-  const str = (v: unknown) => (typeof v === 'string' ? v : '')
+  const currency = /^[A-Z]{3}$/.test(store.currency ?? '') ? store.currency! : 'CZK'
   const { subject, html } = orderConfirmationEmail({
     orderNumber: `${new Date().getFullYear()}-TEST`,
-    customerName: str(manifest.merchant.zodpovedna_osoba) || str(manifest.merchant.obchodni_nazev),
+    customerName: store.merchant?.zodpovedna_osoba || store.merchantName,
     customerEmail: to,
     items: [{ name: 'Testovací produkt', quantity: 1, price: 499, currency }],
     subtotal: 499,
@@ -93,17 +82,17 @@ export async function POST(request: Request) {
     total: 578,
     currency,
     paymentMethod: 'prevod',
-    storeName: str(manifest.brand?.name),
-    accentColor: accent,
+    storeName: store.storeName,
+    accentColor: /^#[0-9a-fA-F]{3,8}$/.test(store.accentColor) ? store.accentColor : DEFAULT_ACCENT,
     merchantEmail: to,
-    merchantName: str(manifest.merchant.obchodni_nazev),
-    bankovniUcet: str(manifest.merchant.bankovni_ucet) || undefined,
+    merchantName: store.merchantName,
+    bankovniUcet: store.bankAccount || undefined,
   })
 
-  const from = await getProjectFromEmail(project.id)
+  const from = await getProjectFromEmail(project.id, store.storeName)
   const ok = await sendEmail(to, `[TEST] ${subject}`, html, from)
 
-  if (!ok) return NextResponse.json({ error: 'E-mail se nepodařilo odeslat. Zkontrolujte RESEND_API_KEY.' }, { status: 500 })
+  if (!ok) return NextResponse.json({ error: 'The e-mail did not go out. Try again in a few minutes.' }, { status: 500 })
 
   // Record the send for the Store Health Score checklist (lib/store-health.ts) — also
   // the persistent cooldown above. See supabase/migration-store-health.sql.

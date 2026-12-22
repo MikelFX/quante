@@ -10,10 +10,6 @@ import { computeStoreHealth } from '@/lib/store-health'
 import type { BusinessInfo, PaymentsInfo, ShippingInfo } from '@/types/business'
 import type { CodeVersionFiles } from '@/types/store-code'
 
-// Deterministic legal page paths written by /api/quante/legal (see
-// lib/store-template/build.ts). Kept in sync with that route's scaffold output.
-const LEGAL_PAGE_PATHS = ['app/terms/page.tsx', 'app/privacy/page.tsx', 'app/cookies/page.tsx', 'app/contact/page.tsx']
-
 interface Params { params: Promise<{ id: string }> }
 
 export async function GET(_request: Request, { params }: Params) {
@@ -53,8 +49,6 @@ export async function GET(_request: Request, { params }: Params) {
 
   const files = (codeResult.data?.files ?? {}) as CodeVersionFiles
   const products = files[PRODUCTS_FILE] ? parseProductsFile(files[PRODUCTS_FILE]) : null
-  const hasCookieConsent = Object.keys(files).some((path) => path.endsWith('CookieConsent.tsx'))
-  const legalPagesPresent = LEGAL_PAGE_PATHS.filter((p) => p in files).length
 
   const deploymentRow = deploymentResult.data
   const deployment = deploymentRow
@@ -70,9 +64,8 @@ export async function GET(_request: Request, { params }: Params) {
     merchant: (secretsResult.data?.merchant_json as BusinessInfo | undefined) ?? null,
     payments: (secretsResult.data?.payments_json as PaymentsInfo | undefined) ?? null,
     shipping: (secretsResult.data?.shipping_json as ShippingInfo | undefined) ?? null,
-    legalPagesPresent,
     products,
-    hasCookieConsent,
+    hasStore: Object.keys(files).length > 0,
     deployment,
     emailTestSentAt: (secretsResult.data?.email_test_sent_at as string | null) ?? null,
   })

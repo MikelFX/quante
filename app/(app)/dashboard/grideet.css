@@ -76,8 +76,12 @@
 .ad.hr.ad-app .gd-tools > .gd-del { margin-left: auto; background: none; color: var(--q-fg3); }
 .ad.hr.ad-app .gd-tools > .gd-del:hover { color: var(--q-danger-text); text-decoration: underline; text-underline-offset: 4px; }
 
-/* items of an expanded brand */
-.ad-app .gd-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 16px; padding-top: 20px; border-top: 1.5px solid var(--q-line); }
+/* items of an expanded brand: the fold opens and closes in height; the -18px / 18px pair is the card's own gap,
+   so a closed fold leaves no empty strip */
+.ad-app .gd-fold { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 0fr; margin-top: -18px; visibility: hidden; }
+.ad-app .gd-fold[data-open="true"] { grid-template-rows: 1fr; visibility: visible; }
+.ad-app .gd-fold-in { min-width: 0; min-height: 0; overflow: hidden; }
+.ad-app .gd-items { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 16px; padding-top: 20px; border-top: 1.5px solid var(--q-line); }
 .ad-app .gd-item { display: flex; flex-direction: column; min-width: 0; border-radius: 18px; overflow: hidden; background: var(--q-s2); }
 .ad-app .gd-item-thumb { position: relative; aspect-ratio: 4 / 3; background: var(--q-s3); display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .ad-app .gd-k-product .gd-item-thumb { background: var(--q-green); }
@@ -204,6 +208,12 @@
 @media (pointer: coarse) {
   .ad-app .gd-link { min-height: 44px; }
   .ad.hr.ad-app .gd-tools > * { min-height: 44px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .ad-app .gd-fold { transition: grid-template-rows .26s cubic-bezier(.3, .7, .2, 1), visibility .26s; }
+  /* on a wide screen a closing card keeps its full width until its items are folded away */
+  html:not([data-motion="off"]) .ad-app .gd-brand:not(.gd-open) { transition: grid-column-start 0s .26s allow-discrete, grid-column-end 0s .26s allow-discrete; }
+  html:not([data-motion="off"]) .ad-app .gd-brand:not(.gd-open) > .gd-brand-main { transition: grid-template-columns 0s .26s; }
 }
 @media (prefers-reduced-motion: reduce) { .ad-app .gd-start { transition: none; } .ad-app .gd-start:hover { transform: none; } }
 html[data-motion="off"] .ad-app .gd-start { transition: none; }

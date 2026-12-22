@@ -35,6 +35,8 @@ export interface PaidOrderRow {
 export interface StoreEmailContext {
   storeName: string
   accentColor: string
+  /** The store's currency, as its code says it (ISO 4217); null when unknown. */
+  currency: string | null
   /** Merchant's own contact address; null when not configured (omitted from mails). */
   merchantEmail: string | null
   merchantName: string
@@ -97,6 +99,7 @@ export async function loadStoreEmailContext(projectId: string): Promise<StoreEma
   return {
     storeName,
     accentColor,
+    currency: config?.brand.currency ?? manifest?.catalog?.currency ?? null,
     merchantEmail: isValidEmail(rawEmail) ? rawEmail : null,
     merchantName: merchant?.obchodni_nazev || storeName,
     bankAccount: merchant?.bankovni_ucet ?? null,

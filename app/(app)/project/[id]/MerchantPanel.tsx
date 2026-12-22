@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { validateIco } from '@/lib/ico-validator'
+import { missingBusinessInfo } from '@/lib/store-health'
 import {
   EMPTY_BUSINESS_INFO,
   type BusinessInfo,
@@ -45,6 +46,9 @@ interface Props {
 export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
   void onBalanceRefresh // kept for prop-compatibility with existing call sites; unused here
   const [loaded, setLoaded] = useState(false)
+  // Never show an empty form over saved data: a Save would wipe it.
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const [form, setForm] = useState<BusinessInfo>(EMPTY_BUSINESS_INFO)
   const [icoError, setIcoError] = useState('')
   const [aresLoading, setAresLoading] = useState(false)
@@ -112,8 +116,9 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
 
   useEffect(() => {
     fetch(`/api/project/secrets?projectId=${projectId}`)
-      .then((r) => r.json())
+      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() })
       .then((d) => {
+        setLoadFailed(false)
         if (d.resendFromEmail) setEmailFrom(d.resendFromEmail)
         if (d.comgateMerchantId) setComgateMerchantId(d.comgateMerchantId)
         setHasComgateSecret(!!d.hasComgateSecret)
@@ -156,9 +161,9 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
           setFreeShippingFrom(s.freeShippingFrom ?? 0)
         }
       })
-      .catch(() => {})
+      .catch(() => setLoadFailed(true))
       .finally(() => setLoaded(true))
-  }, [projectId])
+  }, [projectId, attempt])
 
   function setField<K extends keyof BusinessInfo>(key: K, val: BusinessInfo[K]) {
     setForm((prev) => ({ ...prev, [key]: val }))
@@ -214,8 +219,10 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
         body: JSON.stringify({ projectId, merchant_json: form }),
       })
       if (!res.ok) { setSaveMsg(await saveErrorText(res)); return }
-      setSaveMsg('Saved')
-      setTimeout(() => setSaveMsg(''), 2500)
+      // Half a form is saved too, and says what the checklist on Home still waits for.
+      const missing = missingBusinessInfo(form)
+      setSaveMsg(missing.length ? `Saved. Still missing: ${missing.join(', ')}.` : 'Saved')
+      if (!missing.length) setTimeout(() => setSaveMsg(''), 2500)
     } catch {
       setSaveMsg('Failed to save')
     } finally {
@@ -305,10 +312,11 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
         pickupEnabled: shipOsobni,
         freeShippingFrom,
       }
+      // Only what this page shows: saving a delivery must not switch bank transfer on.
       const res = await fetch('/api/project/secrets', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ projectId, payments_json: payments, shipping_json: shipping }),
+        body: JSON.stringify({ projectId, ...(section === 'payments' ? { payments_json: payments } : { shipping_json: shipping }) }),
       })
       if (!res.ok) { setPayShipMsg(await saveErrorText(res)); return }
       setPayShipMsg('Saved')
@@ -359,6 +367,12 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
   }
 
   if (!loaded) return <div className="st-ghosts" aria-label="Loading"><i /><i /></div>
+  if (loadFailed) return (
+    <div className="q-note q-row" data-c="err">
+      <span>Your settings did not load.</span>
+      <button onClick={() => { setLoaded(false); setAttempt((n) => n + 1) }} className="q-btn q-btn-gl q-btn-s">Try again</button>
+    </div>
+  )
 
   // One line under a button: green when it worked, red when it did not.
   const said = (msg: string, bad = msg.includes('Failed')) => msg && <p role="status" className="q-note" data-c={bad ? 'err' : 'ok'}>{msg}</p>
@@ -430,8 +444,8 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
         </section>
         <section className="st-card" data-c="yellow">
           <h2 className="q-h3">See it for yourself</h2>
-          <p className="st-dim">We send you the e-mail a customer gets after an order.{!form.email && ' Fill in your e-mail under Your business first.'}</p>
-          <button onClick={sendTestEmail} disabled={isSendingTest || !form.email} className="q-btn q-btn-gl q-btn-s" style={{ justifySelf: 'start' }}>{isSendingTest ? 'Sending…' : 'Send me a test'}</button>
+          <p className="st-dim">We send you the e-mail a customer gets after an order, to the address you sign in with.</p>
+          <button onClick={sendTestEmail} disabled={isSendingTest} className="q-btn q-btn-gl q-btn-s" style={{ justifySelf: 'start' }}>{isSendingTest ? 'Sending…' : 'Send me a test'}</button>
           {said(testEmailMsg, !testEmailMsg.startsWith('Sent to'))}
         </section>
       </div>
@@ -441,7 +455,7 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
   if (section === 'business') {
     return (
       <>
-        <p className="q-sub">Your legal pages and invoices are written from this. A store can go live only with it filled in.</p>
+        <p className="q-sub">Your legal pages and invoices are written from this, so fill it in before you sell.</p>
         <section className="st-card">
           <h2 className="q-h3">Who sells</h2>
           <div className="st-two">
@@ -507,7 +521,7 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
         </section>
 
         <div className="st-end">
-          <button onClick={saveMerchant} disabled={isSaving || !form.taxId || !form.name} className="q-btn">{isSaving ? 'Saving…' : 'Save'}</button>
+          <button onClick={saveMerchant} disabled={isSaving} className="q-btn">{isSaving ? 'Saving…' : 'Save'}</button>
           {said(saveMsg)}
         </div>
 
