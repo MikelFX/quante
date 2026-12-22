@@ -36,12 +36,11 @@ const SITE: Entry[] = [
   { path: '/agents',    priority: 0.5, changeFrequency: 'monthly' },
 ]
 
+// /qgent, /qads and /qbox are the tools themselves: noindex, their pages on the website rank instead
+// (/audit, /ads, /sandbox).
 const APP: Entry[] = [
-  { path: '/qgent',     priority: 0.7, changeFrequency: 'monthly' },
-  { path: '/qads',      priority: 0.7, changeFrequency: 'monthly' },
   { path: '/creator',   priority: 0.7, changeFrequency: 'monthly' },
   { path: '/qscan',     priority: 0.7, changeFrequency: 'monthly' },
-  { path: '/qbox',      priority: 0.7, changeFrequency: 'monthly' },
   { path: '/agent-shops', priority: 0.6, changeFrequency: 'monthly' },
   { path: '/founders',  priority: 0.5, changeFrequency: 'weekly'  },
   { path: '/changelog', priority: 0.4, changeFrequency: 'weekly'  },

@@ -10,7 +10,7 @@ import { homeMetadata } from '../metadata'
 
 export const metadata: Metadata = homeMetadata({
   path: '/pricing',
-  title: 'Pricing',
+  title: 'Pricing: store packages and tool credits',
   description: 'Have your store built for a one-time price, or build it yourself with credits. Packages from 14 990 CZK, 12 free credits to start with the tools.',
 })
 

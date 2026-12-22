@@ -9,6 +9,9 @@ export const metadata = buildMetadata({
   description:
     'A small Linux computer your AI agent starts with one call or over MCP: it runs code, installs packages and works with files there. You pay by the minute.',
   path: '/qbox',
+  // The tool itself. Search shows its page on the website, assetradigital.agency/sandbox (two pages
+  // with one title on two domains split the ranking, SEO audit 2026-12-22).
+  robots: 'noindex-follow',
 })
 
 export default async function QboxPage() {

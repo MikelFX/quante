@@ -12,8 +12,9 @@ import { homeMetadata } from './metadata'
 
 export const metadata = homeMetadata({
   path: '/',
-  full: 'AssetraDigital — We build it for you. Or give you the tools.',
-  description: 'Websites, stores, ads and audits — built by AI, owned by you.',
+  // What people search for first, the brand line second (Google shows ~60 characters).
+  full: 'AssetraDigital: AI store builder, ads and store audits',
+  description: 'We build your online store, website or ads for you. Or open the tools and make them yourself with AI. Built by AI, owned by you.',
 })
 
 export default function HomePage() {

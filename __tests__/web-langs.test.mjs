@@ -191,7 +191,7 @@ test('every website page is pre-rendered in each language under one public addre
   for (const p of ['page.tsx', 'web-eshop/page.tsx', 'kapsa/page.tsx']) assert.equal(existsSync(new URL(`app/(site)/(web)/${p}`, ROOT)), false, p)
   // share metadata: canonical with ?lang=, all four languages + x-default as hreflang
   const seo = read('app/(site)/_components/seo.ts')
-  assert.match(seo, /export function siteShare\(\{ path, title, description, type, lang = 'cs' \}/)
+  assert.match(seo, /export function siteShare\(\{ path, title, description, type, lang = 'cs'(, image = siteOgImage)? \}/)
   assert.match(seo, /alternates: \{ canonical: url, languages: langAlternates\(path\) \}/)
 })
 

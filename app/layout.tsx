@@ -33,7 +33,7 @@ export default function RootLayout({
   // app's layouts load it (components/auth/QuanteClerk.tsx).
   return (
     <html
-      lang="cs"
+      lang="en"
       data-theme="light"
       data-motion="on"
       suppressHydrationWarning
@@ -41,7 +41,7 @@ export default function RootLayout({
     >
       <head>
         <MotionScript />
-        {/* lang of this page: lib/lang-script.ts. The HTML says cs (the public pages default to Czech, 2026-12-21: readers without JS saw „en“ on the Czech homepage); the script corrects it before paint. */}
+        {/* lang of this page: lib/lang-script.ts. The HTML says en: since 2026-12-22 the homepage, pricing and the tool pages are English for everybody (app/(home)); the script corrects it to cs/de/ru before paint on the pages that follow the visitor's language, and proxy.ts sends Content-Language. */}
         <script dangerouslySetInnerHTML={{ __html: LANG_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground">
