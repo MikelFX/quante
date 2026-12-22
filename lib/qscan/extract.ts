@@ -546,14 +546,19 @@ export function extractPage(html: string, pageUrl: string): PageData {
 
 const GENERIC_FONTS = new Set(['inherit', 'initial', 'sans-serif', 'serif', 'monospace', 'system-ui', 'cursive', 'fantasy', '-apple-system', 'blinkmacsystemfont', 'segoe ui', 'helvetica', 'helvetica neue', 'arial', 'ui-sans-serif', 'ui-serif', 'ui-monospace', 'apple color emoji', 'segoe ui emoji', 'segoe ui symbol', 'noto color emoji', 'var', 'times new roman', 'courier new', 'fontawesome', 'font awesome 5 free', 'font awesome 6 free', 'shoptet', 'icomoon'])
 
+/** The font a font-family value really asks for; null for the system's own and for icon fonts. */
+export function fontName(value: string): string | null {
+  // next/font names its faces __Name_hash; the matching __Name_Fallback_hash is not a font of its own
+  const first = value.split(',')[0].trim().replace(/^['"]|['"]$/g, '').replace(/!important/, '').trim().replace(/^__/, '').replace(/_[0-9a-f]{6}$/, '').replace(/_/g, ' ')
+  if (/fallback/i.test(first)) return null
+  return !first || first.length < 3 || first.startsWith('var(') || GENERIC_FONTS.has(first.toLowerCase()) || /icon|awesome|glyph|^svg$|^inherit|^unset/i.test(first) ? null : first
+}
+
 export function fontFamilies(css: string): string[] {
   const counts = new Map<string, number>()
   for (const m of css.matchAll(/font-family\s*:\s*([^;}]+)/gi)) {
-    // next/font names its faces __Name_hash; the matching __Name_Fallback_hash is not a font of its own
-    const first = m[1].split(',')[0].trim().replace(/^['"]|['"]$/g, '').replace(/!important/, '').trim().replace(/^__/, '').replace(/_[0-9a-f]{6}$/, '').replace(/_/g, ' ')
-    if (/fallback/i.test(first)) continue
-    if (!first || first.length < 3 || first.startsWith('var(') || GENERIC_FONTS.has(first.toLowerCase()) || /icon|awesome|glyph|^svg$|^inherit|^unset/i.test(first)) continue
-    counts.set(first, (counts.get(first) ?? 0) + 1)
+    const first = fontName(m[1])
+    if (first) counts.set(first, (counts.get(first) ?? 0) + 1)
   }
   return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([f]) => f).slice(0, 4)
 }

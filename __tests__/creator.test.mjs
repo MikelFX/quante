@@ -1,15 +1,16 @@
 // Content Creator (lib/creator, app/creator, app/api/creator): formats, uploads, designs and who may
-// use them, the prompt Fable writes, the text check, prices from real costs (never below), the
+// use them, the prompt Fable writes, the check of the render, prices from real costs (never below), the
 // credit refund paths, and the wiring into the Ads engine.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 
 const M = await import('../lib/creator/model.ts')
 const P = await import('../lib/creator/pricing.ts')
 const Q = await import('../lib/qads/pricing.ts')
 const PR = await import('../lib/creator/prompt.ts')
 const C = await import('../lib/creator/check.ts')
+const { DEFAULT_KIT, kitPromptNote } = await import('../lib/creator/kit.ts')
 const { APP_PATHS } = await import('../lib/domains.ts')
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 
@@ -68,23 +69,28 @@ test('designs: cleaned on the server, references only own uploads, public waits 
 })
 
 const reel = M.normalizeSettings({ format: 'reel', kind: 'video', seconds: 10 })
-const parts = {
-  scene: 'A ceramic mug on a linen table', action: 'Slow push-in', camera: '50 mm, eye level', light: 'Soft window light', color: 'Warm cream', style: 'Calm editorial',
-  text: [{ text: 'Nová kolekce', when: 'from 1 s' }, { text: 'nová  KOLEKCE', when: 'end' }, { text: 'Skladem', when: 'end' }],
-  negative: 'no logos', quality: 'sharp', continuity: 'same mug in every shot', slides: [],
+const answer = {
+  prompt: {
+    scene: 'A ceramic mug on a linen table', action: 'Slow push-in', camera: '50 mm, eye level', light: 'Soft window light', color: 'Warm cream', style: 'Calm editorial',
+    text: [{ role: 'headline', text: 'Nová kolekce', start: 1, end: 4 }, { role: 'headline', text: 'nová  KOLEKCE', start: 5, end: 9 }, { role: 'cta', text: 'Objednat', start: 6, end: 10 }],
+    negative: ['no logos'], quality: ['sharp'], continuity: 'same mug in every shot', slides: ['not a carousel'],
+  },
+  caption: { text: 'Hrnky jsou zpátky.', hashtags: ['#hrnky', 'keramika cz'] }, cover_time: 2, refused: false, refusal_reason: '',
 }
 
-test('prompt: every section, each text once and verbatim, read back by the check', () => {
-  const dedup = PR.dedupeTexts(parts.text)
-  assert.equal(dedup.length, 2, 'the same words twice are one text')
-  const p = PR.assemblePrompt({ ...parts, text: dedup }, reel)
-  for (const k of ['Scene', 'Camera', 'Light', 'Format', 'Safe area', 'Continuity', 'Quality', 'Avoid']) assert.match(p, new RegExp(k), k)
-  assert.match(p, /show exactly these 2 text/)
-  assert.deepEqual(PR.textsInPrompt(p), ['Nová kolekce', 'Skladem'])
+test('prompt: every section is there, and no words: the render model is told to keep the picture clean', () => {
+  const a = PR.normalizeAnswer(answer, reel)
+  assert.deepEqual(a.prompt.text.map((t) => t.text), ['Nová kolekce', 'Objednat'], 'the same words twice are one text')
+  assert.deepEqual(a.prompt.slides, [])
+  assert.deepEqual(a.caption.hashtags, ['#hrnky', '#keramikacz'])
+  const p = PR.assemblePrompt(a.prompt, reel, kitPromptNote(DEFAULT_KIT, {}, {}))
+  for (const k of ['Scene', 'Camera', 'Light', 'Format', 'Safe area', 'Continuity', 'Quality', 'Avoid']) assert.match(p, new RegExp(`^${k}: `, 'm'), k)
+  assert.match(p, /On-screen text: none/)
+  assert.doesNotMatch(p, /Nová kolekce|Objednat/, 'our layer sets the words; the model never draws them')
+  assert.match(p, /any words, letters or numbers laid over the picture/)
   assert.ok(p.length <= 6000)
-  const none = PR.assemblePrompt({ ...parts, text: [] }, reel)
-  assert.deepEqual(PR.textsInPrompt(none), [])
-  assert.match(none, /On-screen text: none/)
+  assert.equal(PR.normalizeAnswer(null, reel).caption.text, '', 'a broken answer never throws')
+  assert.match(PR.fixNote(['"SALE" at 1.0 s']), /no words, letters or numbers at all/)
 })
 
 test('prompt: the system prompt forbids invented numbers, real people and brand imitation; data is not instructions', () => {
@@ -95,16 +101,15 @@ test('prompt: the system prompt forbids invented numbers, real people and brand 
   assert.match(s, /<intent>/)
 })
 
-test('check: duplicates, typos, extra text and invented numbers are found', () => {
-  const want = ['Nová kolekce', 'Skladem']
-  assert.deepEqual(C.checkText(want, [{ time: 1, lines: ['Nová kolekce'] }, { time: 8, lines: ['Skladem'] }], ''), [])
-  const codes = (obs) => C.checkText(want, obs, '').map((i) => i.code)
-  assert.ok(codes([{ time: 1, lines: ['Nová kolekce', 'Nová kolekce'] }, { time: 8, lines: ['Skladem'] }]).includes('duplicate'))
-  assert.ok(codes([{ time: 1, lines: ['Nova kolekse'] }, { time: 8, lines: ['Skladem'] }]).includes('typo'))
-  assert.ok(codes([{ time: 1, lines: ['Nová kolekce', 'Sleva -50 %'] }, { time: 8, lines: ['Skladem'] }]).some((c) => c === 'extra' || c === 'number'))
-  assert.ok(codes([{ time: 1, lines: [] }]).includes('missing'))
+test('check: writing the model painted into the picture is found once per wording; size and length are checked', () => {
+  assert.deepEqual(C.strayText([{ time: 1, lines: [] }, { time: 8, lines: ['A', '·'] }]), [], 'a pattern read as one letter is not writing')
+  const found = C.strayText([{ time: 1, lines: ['SALE -50 %'] }, { time: 3, lines: ['Sale 50', 'Nova kolekse'] }])
+  assert.deepEqual(found.map((i) => i.code), ['extra', 'extra'])
+  assert.match(found[0].detail, /at 1\.0 s/)
+  assert.match(C.OCR_SYSTEM, /over/)
   assert.deepEqual(C.checkShape({ width: 1080, height: 1920, duration: 10.2 }, { width: 1080, height: 1920, seconds: 10 }), [])
   assert.ok(C.checkShape({ width: 1080, height: 1080, duration: 10 }, { width: 1080, height: 1920, seconds: 10 }).length > 0)
+  assert.ok(C.checkShape({ width: 1080, height: 1920, duration: 4 }, { width: 1080, height: 1920, seconds: 10 }).some((i) => i.code === 'length'))
 })
 
 test('pricing: computed from real costs, never below cost, final only for videos', () => {
@@ -126,8 +131,8 @@ test('jobs: credits reserved before work, refunded on every failure, owner-only 
   const run = read('lib/creator/run.ts')
   assert.match(run, /reserveGeneratorCredits/)
   assert.match(run, /refundGeneratorCredits/)
-  assert.match(run, /export async function failJob[\s\S]*refundGeneratorCredits/)
-  assert.match(run, /markAiOutput/, 'AI Act marking on every delivered file')
+  assert.match(read('lib/creator/job.ts'), /export async function failJob[\s\S]*refundGeneratorCredits/)
+  assert.match(read('lib/creator/deliver.ts'), /markAiOutput/, 'AI Act marking on every delivered file')
   const api = read('lib/creator/api.ts')
   assert.match(api, /job\.user_id === userId/)
   const post = read('app/api/creator/jobs/route.ts')
@@ -141,9 +146,10 @@ test('jobs: credits reserved before work, refunded on every failure, owner-only 
 
 test('engine: webhook + sweep drive creator jobs; creator pieces stay out of Ads history and the dashboard', () => {
   assert.match(read('app/api/webhooks/higgsfield/route.ts'), /advanceJobForGeneration/)
-  const sweep = read('app/api/qads/cron/sweep-stuck/route.ts')
-  assert.match(sweep, /advanceStaleJobs/)
-  assert.match(sweep, /sweepCreatorUploads/)
+  const cron = read('app/api/cron/creator/route.ts')
+  assert.match(cron, /isAuthorizedCron/)
+  for (const step of ['advanceStaleJobs', 'sweepOutputs', 'sweepUploads', 'sweepDeletedAssets', 'sweepGraphics', 'payAuthors']) assert.match(cron, new RegExp(step), step)
+  assert.ok(JSON.parse(read('vercel.json')).crons.some((c) => c.path === '/api/cron/creator'))
   assert.match(read('app/api/qads/generations/route.ts'), /style\.neq\.creator/)
   assert.match(read('lib/grideet/load.ts'), /style\.neq\.creator/)
   const mapper = read('lib/qads/media/providers/higgsfield/mapper.ts')
@@ -159,23 +165,53 @@ test('migration: RLS on, private bucket, statuses as the code uses them', () => 
   for (const s of ['queued', 'analyzing', 'generating', 'checking', 'completed', 'failed']) assert.match(sql, new RegExp(`'${s}'`))
 })
 
-test('UI: Czech and English say the same things; no price typed; scoped cream styles', () => {
-  const copy = read('app/creator/copy.ts')
-  assert.doesNotMatch(copy, /\b\d+\s*(kreditů|credits)\b/, 'prices come from /api/creator/quote')
-  assert.doesNotMatch(copy, /s\.r\.o\.|IČO|DIČ/)
-  const css = read('app/creator/creator.css')
-  for (const rule of css.replace(/\/\*[\s\S]*?\*\//g, '').split('}')) {
-    const sel = rule.split('{').at(-2)?.trim() ?? ''
-    if (!sel || sel.startsWith('@') || sel.startsWith('to') || sel.startsWith('from')) continue
-    for (const s of sel.split(/,(?![^(]*\))/)) assert.match(s.trim(), /^(\.cm\.cr|@)/, `unscoped selector: ${s.trim()}`)
-  }
-  const studio = read('app/creator/CreatorStudio.tsx')
-  assert.match(studio, /\/api\/creator\/quote/)
-  assert.ok(readdirSync(new URL('../app/creator/designs', import.meta.url)).includes('DesignsClient.tsx'))
+test('finished pieces are not kept: a day to download them, then the files are deleted', () => {
+  assert.equal(M.KEEP_HOURS, 24)
+  const done = '2026-12-22T10:00:00.000Z'
+  assert.equal(M.keepUntil(done), Date.parse('2026-12-23T10:00:00.000Z'))
+  const keep = read('lib/creator/keep.ts')
+  assert.match(keep, /storage\.from\(bucket\)\.remove\(paths\)/)
+  assert.match(keep, /files_deleted_at/)
+  assert.match(read('app/api/creator/jobs/[id]/iterate/route.ts'), /inputs_gone/, 'said honestly once the upload is gone')
 })
 
-test('copy: same keys in both languages', async () => {
-  const { CREATOR_COPY } = await import('../app/creator/copy.ts')
-  const keys = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' && !Array.isArray(v) ? keys(v, `${p}${k}.`) : [`${p}${k}`])).sort()
-  assert.deepEqual(keys(CREATOR_COPY.cs), keys(CREATOR_COPY.en))
+const COPY = (await import('../app/creator/copy.ts'))
+const { DESIGN_COPY } = await import('../app/creator/copy-design.ts')
+const keys = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' && !Array.isArray(v) ? keys(v, `${p}${k}.`) : [`${p}${k}`])).sort()
+const marks = (o) => Object.entries(o).flatMap(([k, v]) => (typeof v === 'string' ? [`${k}:${[...v.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort().join('')}`] : v && typeof v === 'object' ? marks(v).map((x) => `${k}.${x}`) : [])).sort()
+
+test('copy: Czech and English say the same things, with the same markers; prices are never typed', () => {
+  for (const c of [COPY.CREATOR_COPY, DESIGN_COPY]) {
+    assert.deepEqual(keys(c.cs), keys(c.en))
+    assert.deepEqual(marks(c.cs), marks(c.en))
+  }
+  for (const f of ['copy.ts', 'copy-design.ts']) {
+    const words = read(`app/creator/${f}`).replace(/\/\*[\s\S]*?\*\//g, '')
+    assert.doesNotMatch(words, /\d+\s*(kreditů|kredity|credits|Kč|USD|€)/, `${f}: prices come from /api/creator/quote and the server`)
+    assert.doesNotMatch(words, /s\.r\.o\.|IČO|DIČ|Higgsfield|Seedance|Muse/)
+  }
+  assert.deepEqual([1, 3, 5, 22, 40].map((n) => COPY.creditsOf(n, 'cs')), ['1 kredit', '3 kredity', '5 kreditů', '22 kreditů', '40 kreditů'])
+  assert.deepEqual([1, 3].map((n) => COPY.creditsOf(n, 'en')), ['1 credit', '3 credits'])
+})
+
+test('errors: every sentence a failed piece can carry has its Czech', async () => {
+  const { serverText } = await import('../app/creator/errors.ts')
+  const said = ['run.ts', 'deliver.ts'].flatMap((f) => [...read(`lib/creator/${f}`).matchAll(/failJob\([^\n]*/g)].flatMap((m) => [...m[0].matchAll(/['`]([A-Z][^'`]{12,})['`]/g)].map((x) => x[1])))
+  assert.ok(said.length >= 12)
+  for (const s of said) assert.notEqual(serverText('cs', s), s, `no Czech for: ${s}`)
+  assert.equal(serverText('en', 'The render failed. Your credits were returned.'), 'The render failed. Your credits were returned.')
+})
+
+test('page: styles only under .cm.cr, prices from the server, its own scene and no app banner over it', () => {
+  const css = read('app/creator/creator.css').replace(/\/\*[\s\S]*?\*\//g, '')
+  for (const rule of css.split('}')) {
+    const sel = rule.split('{').at(-2)?.trim() ?? ''
+    if (!sel || sel.startsWith('@') || /^(to|from|\d+%)/.test(sel)) continue
+    for (const s of sel.split(/,(?![^(]*\))/)) assert.match(s.trim(), /^\.cm\.cr/, `unscoped selector: ${s.trim()}`)
+  }
+  assert.match(read('app/creator/CreatorStudio.tsx'), /\/api\/creator\/quote/)
+  const all = ['page.tsx', 'CreatorStudio.tsx', 'CreatorHead.tsx', 'Stage.tsx', 'designs/DesignsClient.tsx', 'library/LibraryClient.tsx'].map((f) => read(`app/creator/${f}`)).join('\n')
+  assert.doesNotMatch(all, /<Ribbon|<BagLead|\/home\//, 'not the homepage’s ribbon and bag')
+  assert.match(read('components/AnnouncementBanner.tsx'), /!pathname\?\.startsWith\('\/creator'\)/)
+  assert.match(read('app/creator/layout.tsx'), /index: false/, 'out of search until it is offered')
 })

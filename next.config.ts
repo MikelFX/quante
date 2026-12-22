@@ -53,6 +53,9 @@ function movedPages() {
 // The C2PA library's native binary (lib/qads/provenance/c2pa.ts).
 const C2PA_NATIVE = './node_modules/@contentauth/c2pa-node/dist/index.node'
 
+// What a design is drawn from (lib/creator/composite.ts): the library fonts and the built-in stickers.
+const CREATOR_FILES = ['./public/creator/fonts/*.ttf', './public/creator/stock/*.webp']
+
 const nextConfig: NextConfig = {
   // The Qads community wall's light previews are made with the static ffmpeg binary
   // (lib/qads/community-preview.ts): loaded from node_modules at runtime and shipped with that route.
@@ -67,14 +70,22 @@ const nextConfig: NextConfig = {
     // and the Higgsfield webhook run waiting ones).
     '/api/qads/generations/[id]/voice': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/music/*.m4a', './public/qads/fonts/*', C2PA_NATIVE],
     '/api/qads/generations/[id]': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/music/*.m4a', './public/qads/fonts/*', C2PA_NATIVE],
-    '/api/webhooks/higgsfield': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/music/*.m4a', './public/qads/fonts/*', C2PA_NATIVE],
+    '/api/webhooks/higgsfield': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/music/*.m4a', './public/qads/fonts/*', ...CREATOR_FILES, C2PA_NATIVE],
     // Qads Editor (lib/qads/edit): ffmpeg (with libass) + the bundled Inter fonts it draws text with.
     '/api/qads/generations/[id]/edit': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/fonts/*', C2PA_NATIVE],
     // The sweep stores results the webhook missed (lib/qads/assets.ts → marked + signed).
     '/api/qads/cron/sweep-stuck': ['./node_modules/ffmpeg-static/ffmpeg', C2PA_NATIVE],
-    // Content Creator (lib/creator/run.ts, media.ts): ffmpeg for frames, crop, cover; C2PA marking.
-    '/api/creator/jobs': ['./node_modules/ffmpeg-static/ffmpeg', C2PA_NATIVE],
+    // Content Creator (lib/creator): ffmpeg for frames, covers and the design's layer, the library
+    // fonts its words are set in, the built-in stickers, C2PA marking — in every route that may finish a piece. Uploaded and
+    // drawn graphics need ffmpeg only.
+    '/api/creator/jobs': ['./node_modules/ffmpeg-static/ffmpeg', ...CREATOR_FILES, C2PA_NATIVE],
+    '/api/cron/creator': ['./node_modules/ffmpeg-static/ffmpeg', ...CREATOR_FILES, C2PA_NATIVE],
+    '/api/creator/export': ['./node_modules/ffmpeg-static/ffmpeg', ...CREATOR_FILES, './public/samples/hlina-mlha.webp', C2PA_NATIVE],
+    '/api/creator/ask': ['./node_modules/ffmpeg-static/ffmpeg', ...CREATOR_FILES, './public/samples/hlina-mlha.webp', C2PA_NATIVE],
+    '/api/creator/brand': ['./node_modules/ffmpeg-static/ffmpeg'],
+    '/api/creator/shop': ['./node_modules/ffmpeg-static/ffmpeg', ...CREATOR_FILES, './public/samples/hlina-mlha.webp', C2PA_NATIVE],
     '/api/creator/upload/confirm': ['./node_modules/ffmpeg-static/ffmpeg'],
+    '/api/creator/assets': ['./node_modules/ffmpeg-static/ffmpeg'],
   },
   // The Qads routes trace the whole project (process.cwd() paths in the voice / edit code), so the
   // site's big marketing videos (public/*.mp4, served by the CDN, never read by a route) rode along:
@@ -83,8 +94,11 @@ const nextConfig: NextConfig = {
   // clips (public/produkty) are left out the same way.
   outputFileTracingExcludes: {
     '/api/qads': ['./public/*.mp4', './public/produkty/*.mp4'],
-    '/api/webhooks/higgsfield': ['./public/*.mp4', './public/produkty/*.mp4'],
-    '/api/creator': ['./public/*.mp4', './public/produkty/*.mp4'],
+    '/api/webhooks/higgsfield': ['./public/*.mp4', './public/produkty/*.mp4', './.git/**/*'],
+    // Content Creator reads temporary files by name, which the tracer takes for the whole folder with
+    // .git in it: 125 MB in Vercel's clone, and the build fails on the 250 MB limit.
+    '/api/creator': ['./public/*.mp4', './public/produkty/*.mp4', './.git/**/*'],
+    '/api/cron/creator': ['./public/*.mp4', './public/produkty/*.mp4', './.git/**/*'],
   },
   async headers() {
     return [

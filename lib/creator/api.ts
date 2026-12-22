@@ -2,8 +2,9 @@
 // jobs, the hourly cap, and the JSON a job is shown as.
 import 'server-only'
 import { supabaseAdmin } from '@/lib/supabase/admin'
-import { isOwnCreatorInput, INPUT_LIMITS } from './model'
-import { loadJob, signOutputs, type InputFile, type JobRow } from './run'
+import { hasVideo, loadJob, type InputFile, type JobRow } from './job'
+import { outputsKept, signOutputs } from './keep'
+import { FINAL_DAYS, INPUT_LIMITS, isOwnCreatorInput, keepUntil } from './model'
 import { CREATOR_JOBS_PER_HOUR } from './pricing'
 
 export async function ownUploads(userId: string, paths: unknown): Promise<InputFile[] | null> {
@@ -32,11 +33,19 @@ export async function overHourlyCap(userId: string): Promise<boolean> {
 
 export const OPEN_STATUSES = ['queued', 'analyzing', 'generating', 'checking']
 
+const finalEnds = (job: Pick<JobRow, 'created_at'>) => Date.parse(job.created_at) + FINAL_DAYS * 86_400_000
+/** A finished 480p draft whose 1080p final can still be made. */
+export const canFinal = (job: Pick<JobRow, 'kind' | 'output' | 'created_at'>) => job.kind === 'video' && job.output?.quality === 'draft' && Date.now() < finalEnds(job)
+
+/** Are the uploads of a piece still there? A new version reads them again. */
+export async function inputsKept(job: Pick<JobRow, 'inputs' | 'user_id'>): Promise<boolean> {
+  return !!(await ownUploads(job.user_id, job.inputs.map((i) => i.path)))
+}
+
 /** What the browser sees of a job — no storage paths, no internal ids beyond the job's own. */
 export async function jobView(job: JobRow) {
   const files = job.status === 'completed' ? await signOutputs(job) : null
-  const out = job.output as { quality?: string; mime?: string } | null
-  const createdMs = Date.parse(job.created_at)
+  const out = job.output
   return {
     id: job.id,
     rootId: job.root_id ?? job.id,
@@ -51,9 +60,10 @@ export async function jobView(job: JobRow) {
     intent: job.intent,
     instruction: job.instruction,
     designName: job.design_snapshot?.name ?? null,
-    designId: job.design_id,
+    designId: job.listing_id ? `lib:${job.listing_id}` : job.design_id,
     analysis: job.analysis,
     prompt: job.prompt,
+    texts: job.prompt_parts?.text ?? [],
     caption: job.caption,
     hashtags: job.hashtags ?? [],
     credits: job.credits,
@@ -63,9 +73,11 @@ export async function jobView(job: JobRow) {
     cover: files?.cover ?? null,
     quality: out?.quality ?? null,
     mime: out?.mime ?? null,
-    hasVideoInput: job.inputs.some((i) => i.kind === 'video'),
-    // A 1080p final is possible within 6.5 days of the draft (the provider keeps drafts 7).
-    finalUntil: job.kind === 'video' && out?.quality === 'draft' && Date.now() < createdMs + 6.5 * 86_400_000 ? new Date(createdMs + 6.5 * 86_400_000).toISOString() : null,
+    hasVideoInput: hasVideo(job),
+    // Finished files are not stored: until when they can be downloaded, and whether they are gone.
+    keepUntil: job.status === 'completed' && job.completed_at ? new Date(keepUntil(job.completed_at)).toISOString() : null,
+    gone: job.status === 'completed' && !outputsKept(job),
+    finalUntil: canFinal(job) ? new Date(finalEnds(job)).toISOString() : null,
     createdAt: job.created_at,
   }
 }

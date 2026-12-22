@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import '@ad/ui/styles/cream.css'
 import './creator.css'
+import './editor/editor.css'
 
 // Content Creator (2026-12-22): the cream AssetraDigital look (packages/ui/styles/cream.css, §13zzc) — paper, a serif
 // headline, one orange for what to press — with its own pieces under .cm.cr (creator.css). Sign-in

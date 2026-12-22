@@ -3,15 +3,17 @@ import { Nav } from '@/components/cream/Nav'
 import { LangMemo } from '@/components/cream/LangMemo'
 import type { CreatorCopy } from './copy'
 
-/** The site's bar and, under it, the two pages of the Creator. */
-export function CreatorNav({ t, here, lang }: { t: CreatorCopy; here: 'studio' | 'designs'; lang: 'cs' | 'en' }) {
+export type CreatorPlace = 'make' | 'kits' | 'library'
+
+/** The site's bar and, under it, the pages of the Creator. The editor has a bar of its own. */
+export function CreatorNav({ t, here, lang }: { t: CreatorCopy; here?: CreatorPlace; lang: 'cs' | 'en' }) {
+  const links: [CreatorPlace | 'editor', string, string][] = [['editor', '/creator', t.navEditor], ['kits', '/creator/designs', t.navDesigns], ['library', '/creator/library', t.navLibrary], ['make', '/creator?make=1', t.navMake]]
   return (
     <>
       <Nav lang={lang} />
       <LangMemo lang={lang} />
       <nav className="cr-tabs" aria-label={t.title}>
-        <Link href="/creator" aria-current={here === 'studio' ? 'page' : undefined}>{t.navStudio}</Link>
-        <Link href="/creator/designs" aria-current={here === 'designs' ? 'page' : undefined}>{t.navDesigns}</Link>
+        {links.map(([id, href, words]) => <Link key={id} href={href} aria-current={here === id ? 'page' : undefined}>{words}</Link>)}
       </nav>
     </>
   )

@@ -3,6 +3,7 @@
 import { NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
+import { assetsById, mentionedAssets } from '@/lib/creator/asset-store'
 import { PRESET_DESIGNS } from '@/lib/creator/model'
 import { designToRow, loadOwnRow, rowToDesign, viewOf, type DesignRow } from '@/lib/creator/designs'
 
@@ -13,7 +14,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const preset = PRESET_DESIGNS.find((p) => p.id === id)
   const row = preset ? null : await loadOwnRow(id, userId)
   if (!preset && !row) return NextResponse.json({ error: 'Design not found.' }, { status: 404 })
-  const base = preset ? (({ id: _i, ...d }) => d)(preset) : rowToDesign(row as DesignRow)
+  const base = preset ? (({ id: _i, ...d }) => d)(preset) : rowToDesign(row as DesignRow, await assetsById(userId, mentionedAssets(row?.kit)))
   const copy = { ...base, name: `${base.name} (copy)`.slice(0, 60), visibility: 'private' as const }
   const { data, error } = await supabaseAdmin
     .from('creator_designs')
@@ -21,5 +22,5 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     .select('*')
     .single()
   if (error || !data) return NextResponse.json({ error: 'Content Creator is not set up yet.' }, { status: 503 })
-  return NextResponse.json({ design: viewOf(data as DesignRow, userId) })
+  return NextResponse.json({ design: await viewOf(data as DesignRow, userId) })
 }

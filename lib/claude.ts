@@ -21,6 +21,7 @@ export const MODELS = {
   intake:     'claude-sonnet-4-6', // intake questionnaire, insights, changelog drafts
   fix:        'claude-opus-4-7',   // build-error auto-fix
   publicAssistant: 'claude-haiku-4-5', // Qgent on the AssetraDigital website (cheap, capped per month)
+  creatorEdit: 'claude-opus-5-5', // Creator → "Make it with AI" / "Edit with AI" on layers of a design
   translation: 'claude-opus-5-5', // a store's own texts into its other languages, once per text (§13zh)
 } as const
 

@@ -1,6 +1,8 @@
 // Content Creator — pure rules (no I/O): the four social formats, saved designs, presets, and what a
 // browser may send. Server routes clean every input through here again; tested in
 // __tests__/creator.test.mjs.
+import { kitFonts, libraryFont, normalizeKit, type DesignKit, type KitAsset, type KitAssets } from './kit.ts'
+import { templateKit } from './kit-templates.ts'
 
 // ─── Formats ─────────────────────────────────────────────────────────────────────────────────────
 // Sizes are the platforms' own recommended upload sizes. Seedance has no 4:5, so a 4:5 video is
@@ -86,6 +88,12 @@ export function normalizeSettings(raw: { format?: unknown; kind?: unknown; secon
 }
 
 // ─── Inputs ──────────────────────────────────────────────────────────────────────────────────────
+/** Finished videos and photos are not stored: they can be downloaded for this long, then deleted. */
+export const KEEP_HOURS = 24
+export const keepUntil = (completedAt: string) => Date.parse(completedAt) + KEEP_HOURS * 3_600_000
+/** A 480p draft can be made into its 1080p final this long (the provider keeps its copy for 7 days). */
+export const FINAL_DAYS = 6.5
+
 export const INPUT_LIMITS = {
   video: { maxBytes: 100 * 1024 * 1024, maxSeconds: 60, mimes: ['video/mp4', 'video/quicktime', 'video/webm'] },
   image: { maxBytes: 15 * 1024 * 1024, mimes: ['image/jpeg', 'image/png', 'image/webp'] },
@@ -138,6 +146,7 @@ export interface Design {
   /** The style in words — what Fable reads as the binding look. */
   style: string
   colors: string[]
+  /** Names of the kit's fonts, for the words Fable reads. */
   fonts: string[]
   tone: Tone
   formats: FormatId[]
@@ -149,18 +158,27 @@ export interface Design {
   language: CaptionLang
   category: DesignCategory
   visibility: Visibility
+  /** Font, text style, logo and own graphics drawn over the finished piece (kit.ts). */
+  kit: DesignKit
 }
+
+/** An asset as the server stores it: what the kit needs + where its files are (creator-kits). */
+export interface SavedAsset extends KitAsset { path: string; preview: string | null }
+export type SavedAssets = Record<string, SavedAsset>
+/** A design frozen into a job or a library listing, with the files its kit uses. */
+export type DesignSnapshot = Design & { kitAssets?: SavedAssets }
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim().slice(0, max) : '')
 
-export const DESIGN_LIMITS = { name: 60, description: 300, style: 2000, bans: 600, captionStyle: 400, colors: 8, fonts: 3, references: 6 } as const
+export const DESIGN_LIMITS = { name: 60, description: 300, style: 2000, bans: 600, captionStyle: 400, colors: 8, references: 6 } as const
 
 /**
  * Cleans a design from the browser. References must be the caller's own uploads; colours are hex
- * only; unknown values fall back. `visibility: 'public'` is refused until the marketplace opens
- * (phase 2) — it becomes 'link'.
+ * only; unknown values fall back. The kit keeps only assets of `assets` (the caller's own, loaded by
+ * the route). Publishing in the library is its own step (market.ts): `visibility: 'public'` from the
+ * browser becomes 'link'.
  */
-export function normalizeDesign(raw: Record<string, unknown>, userId: string): { design: Design; errors: string[] } {
+export function normalizeDesign(raw: Record<string, unknown>, userId: string, assets: KitAssets = {}): { design: Design; errors: string[] } {
   const errors: string[] = []
   const name = str(raw.name, DESIGN_LIMITS.name)
   if (!name) errors.push('name')
@@ -170,19 +188,19 @@ export function normalizeDesign(raw: Record<string, unknown>, userId: string): {
     .map((c) => (typeof c === 'string' ? c.trim().toLowerCase() : ''))
     .filter((c) => /^#[0-9a-f]{6}$/.test(c))
     .slice(0, DESIGN_LIMITS.colors)
-  const fonts = (Array.isArray(raw.fonts) ? raw.fonts : []).map((f) => str(f, 40)).filter(Boolean).slice(0, DESIGN_LIMITS.fonts)
   const formats = (Array.isArray(raw.formats) ? raw.formats : []).filter(isFormatId)
   const references = (Array.isArray(raw.references) ? raw.references : [])
     .filter((p): p is string => isOwnCreatorInput(userId, p))
     .slice(0, DESIGN_LIMITS.references)
   const visibility: Visibility = raw.visibility === 'link' || raw.visibility === 'public' ? 'link' : 'private'
+  const kit = normalizeKit(raw.kit, assets, colors)
   return {
     design: {
       name,
       description: str(raw.description, DESIGN_LIMITS.description),
       style,
       colors,
-      fonts,
+      fonts: kitFontNames(kit, assets),
       tone: TONES.includes(raw.tone as Tone) ? (raw.tone as Tone) : 'calm',
       formats: formats.length ? [...new Set(formats)] : [...FORMAT_IDS],
       bans: str(raw.bans, DESIGN_LIMITS.bans),
@@ -191,9 +209,16 @@ export function normalizeDesign(raw: Record<string, unknown>, userId: string): {
       language: CAPTION_LANGS.includes(raw.language as CaptionLang) ? (raw.language as CaptionLang) : 'cs',
       category: DESIGN_CATEGORIES.includes(raw.category as DesignCategory) ? (raw.category as DesignCategory) : 'other',
       visibility,
+      kit,
     },
     errors,
   }
+}
+
+/** The names of a kit's fonts, for the words Fable reads. */
+export function kitFontNames(kit: DesignKit, assets: KitAssets): string[] {
+  const name = (ref: string) => libraryFont(ref)?.name ?? assets[ref]?.name ?? ''
+  return [...new Set(kitFonts(kit).map(name))].filter(Boolean)
 }
 
 /** Who may use a design: its owner, anyone with the link while it is shared, or a preset. */
@@ -230,30 +255,35 @@ export const PRESET_DESIGNS: PresetDesign[] = [
     style: 'Bright seamless studio backdrop in one soft colour, the product centred and sharp, slow push-in or orbit, soft diffused key light from above-left, gentle shadow, no props, generous empty space around the product.',
     colors: ['#f4efe6', '#1d1b18', '#c8b8a0'], fonts: ['Inter'], tone: 'calm', formats: [...FORMAT_IDS], bans: 'busy backgrounds, hands with extra fingers, fake price tags',
     references: [], captionStyle: 'Two short sentences, one emoji at most, 3 hashtags.', language: 'cs', category: 'eshop', visibility: 'public',
+    kit: templateKit('clean'),
   },
   {
     id: 'preset-warm-editorial', name: 'Warm editorial', description: 'Magazine look: warm daylight, film grain, serif titles.',
     style: 'Warm late-afternoon window light, natural materials (linen, wood, ceramics), shallow depth of field, subtle film grain, a calm handheld camera, titles in an elegant serif placed in the upper third.',
     colors: ['#faf6ee', '#3b2f25', '#b5654a'], fonts: ['Newsreader', 'Inter'], tone: 'premium', formats: [...FORMAT_IDS], bans: 'neon colours, stock-photo smiles',
     references: [], captionStyle: 'A short story in 2–3 sentences, no emoji, 2 hashtags.', language: 'cs', category: 'home', visibility: 'public',
+    kit: templateKit('editorial'),
   },
   {
     id: 'preset-bold-promo', name: 'Bold promo', description: 'Fast cuts, strong colour blocks, one big headline.',
     style: 'Punchy cuts on the beat every 1–1.5 s, saturated colour blocks behind the product, hard light with crisp shadows, one large bold sans-serif headline, quick zoom transitions, energetic but clean.',
     colors: ['#111111', '#ff3d7f', '#ffe14d'], fonts: ['Archivo'], tone: 'bold', formats: [...FORMAT_IDS], bans: 'invented discounts, countdowns, fake reviews',
     references: [], captionStyle: 'One punchy line, a call to action, 3–5 hashtags.', language: 'cs', category: 'eshop', visibility: 'public',
+    kit: templateKit('promo'),
   },
   {
     id: 'preset-fresh-lifestyle', name: 'Fresh lifestyle', description: 'Real-life moments outdoors, natural colours, friendly voice.',
     style: 'Product used in a real everyday moment outdoors or at home, natural daylight, gentle handheld camera, true-to-life colours, people shown only from behind or as hands unless the brief provides consented footage.',
     colors: ['#eef3ea', '#2e3b2c', '#7aa36b'], fonts: ['Inter'], tone: 'friendly', formats: [...FORMAT_IDS], bans: 'recognisable faces of real people without consent',
     references: [], captionStyle: 'Friendly, 2 sentences, a question to the audience, 3 hashtags.', language: 'cs', category: 'fitness', visibility: 'public',
+    kit: templateKit('fresh'),
   },
   {
     id: 'preset-tech-minimal', name: 'Tech minimal', description: 'Dark, precise, glowing edges, clean typography.',
     style: 'Dark graphite set, thin rim light outlining the product, slow precise dolly moves, macro details of materials, minimal monospace or geometric sans titles, cool colour temperature.',
     colors: ['#0e0f12', '#e8ecf1', '#5ad1c3'], fonts: ['Inter', 'JetBrains Mono'], tone: 'expert', formats: [...FORMAT_IDS], bans: 'fake specs or numbers, glitch effects over text',
     references: [], captionStyle: 'Factual, one key benefit, 2 hashtags.', language: 'cs', category: 'tech', visibility: 'public',
+    kit: templateKit('tech'),
   },
 ]
 

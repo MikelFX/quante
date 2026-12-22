@@ -10,6 +10,7 @@ import { AuditAdmin } from './AuditAdmin'
 import { ProInterestAdmin } from './ProInterestAdmin'
 import { FoundersAdmin } from './FoundersAdmin'
 import { DomainsAdmin } from './DomainsAdmin'
+import { CreatorDesignsAdmin } from './CreatorDesignsAdmin'
 import './admin.css'
 
 function formatDate(iso: string | null): string {
@@ -72,10 +73,11 @@ export default async function AdminPage() {
       <h1 className="q-h1">Admin</h1>
       <p className="q-lead">Only you see this page.</p>
       <nav className="am-chips" aria-label="On this page">
-        {[['founders', 'Founders'], ['domains', 'Domains'], ['audits', 'Free audits'], ['pro', 'Pro plan'], ['suppliers', 'Suppliers'], ['sandbox', 'Sandbox'], ['agencies', 'Agencies'], ['updates', 'Store updates'], ['news', 'What’s new']].map(([id, name]) => <a key={id} href={`#${id}`} className="st-pick">{name}</a>)}
+        {[['founders', 'Founders'], ['designs', 'Designs'], ['domains', 'Domains'], ['audits', 'Free audits'], ['pro', 'Pro plan'], ['suppliers', 'Suppliers'], ['sandbox', 'Sandbox'], ['agencies', 'Agencies'], ['updates', 'Store updates'], ['news', 'What’s new']].map(([id, name]) => <a key={id} href={`#${id}`} className="st-pick">{name}</a>)}
       </nav>
 
       <FoundersAdmin />
+      <CreatorDesignsAdmin />
       <DomainsAdmin />
       <AuditAdmin />
       <ProInterestAdmin />

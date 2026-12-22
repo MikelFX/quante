@@ -7,8 +7,9 @@ import { after, NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
 import { rateLimit } from '@/lib/rate-limit'
 import { cleanInstruction } from '@/lib/creator/model'
-import { advanceJob, createJob, settingsOf } from '@/lib/creator/run'
-import { overHourlyCap, ownJob } from '@/lib/creator/api'
+import { inputsKept, overHourlyCap, ownJob } from '@/lib/creator/api'
+import { designOf, settingsOf } from '@/lib/creator/job'
+import { advanceJob, createJob } from '@/lib/creator/run'
 
 export const maxDuration = 300
 
@@ -24,12 +25,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const instruction = cleanInstruction(b.instruction)
   const prompt = typeof b.prompt === 'string' ? b.prompt.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim().slice(0, 6000) : ''
   if (!instruction && prompt.length < 20) return NextResponse.json({ error: 'Write what should change.' }, { status: 400 })
+  if (!(await inputsKept(parent))) return NextResponse.json({ error: 'The upload behind this piece has been deleted. Start a new one.', code: 'inputs_gone' }, { status: 410 })
   if (await overHourlyCap(userId)) return NextResponse.json({ error: 'You have reached the hourly limit. Try again later.', code: 'rate_limited' }, { status: 429 })
 
   const step = instruction ? 'iterate' : 'rerender'
   const res = await createJob({
     userId, step, settings: settingsOf(parent), intent: parent.intent, instruction, inputs: parent.inputs, consent: parent.consent,
-    design: parent.design_snapshot ? { id: parent.design_id, snapshot: parent.design_snapshot } : null, language: parent.language,
+    design: designOf(parent), language: parent.language,
     parent, promptOverride: step === 'rerender' ? prompt : null,
   })
   if (!res.ok) return NextResponse.json({ error: res.error, code: res.code, balance: res.balance, needed: res.needed }, { status: res.status })
