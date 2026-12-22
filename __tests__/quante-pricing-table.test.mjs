@@ -68,7 +68,10 @@ test('FAQ: four languages, same ids, numbers from config, JSON-LD from the same 
   assert.equal(ld['@type'], 'FAQPage')
   assert.equal(ld.mainEntity.length, ids.length)
   assert.ok(!faqJsonLd([{ id: 'x', q: '</script>', a: 'a' }]).includes('</script>'))
-  assert.match(read('app/(site)/_components/quante/QuantePricing.tsx'), /application\/ld\+json[\s\S]*faqJsonLd\(faq\)/)
+  // Since 2026-12-21 the questions sit on the overview above the closing call to action (QuanteFaq):
+  // the JSON-LD is printed there once, never a second copy in the pricing.
+  assert.match(read('app/(site)/_components/quante/QuanteFaq.tsx'), /application\/ld\+json[\s\S]*faqJsonLd\(faq\)/)
+  assert.doesNotMatch(read('app/(site)/_components/quante/QuantePricing.tsx'), /application\/ld\+json|faqJsonLd/)
 })
 
 test('styles: scoped and tokens only', () => {

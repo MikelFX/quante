@@ -1,7 +1,7 @@
 import { InView, SectionLabel, SectionTitle, Sub } from '@ad/ui'
 import type { Locale } from '@/content/assetra/modules'
 import { appHref } from '@/lib/domains'
-import { loadQuanteNews } from '@/lib/quante-news'
+import { loadQuanteNews, type NewsItem } from '@/lib/quante-news'
 import { NUMBER_LOCALE } from '@/lib/site-lang'
 
 // „Co je nového“ on the overview (CLAUDE.md §13zv): the three newest published changelog entries,
@@ -41,8 +41,9 @@ const COPY = {
 const DATE = (iso: string, locale: Locale) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString(NUMBER_LOCALE[locale], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
-export async function QuanteNews({ locale = 'cs', num }: { locale?: Locale; num: string }) {
-  const items = await loadQuanteNews(locale)
+// `items` = already loaded by the overview (it numbers the sections after this one by whether news exist).
+export async function QuanteNews({ locale = 'cs', num, items: given }: { locale?: Locale; num: string; items?: NewsItem[] }) {
+  const items = given ?? (await loadQuanteNews(locale))
   if (!items.length) return null
   const c = COPY[locale]
   const all = appHref('/changelog')

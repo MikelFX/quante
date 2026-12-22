@@ -5,6 +5,7 @@ import { quanteApp, type Locale } from '@/content/assetra/modules'
 import { appHref } from '@/lib/domains'
 import { LIMITS } from '@/lib/onboarding/model'
 import { ruCredits } from '@/lib/site-lang'
+import { HeroLoop } from './HeroLoop'
 
 // The overview's hero, right half. Two kinds of visitor, both served at the top (owner 2026-12-10:
 // „Hero mluví jen k těm, kdo e-shop nemají“): a switch „Začínám / Mám e-shop“ over one field.
@@ -20,8 +21,6 @@ const COPY = {
   cs: {
     modes: { new: 'Začínám', have: 'Mám e-shop' },
     modesLabel: 'Kde začínáte?',
-    app: { new: 'Quante Generate', have: 'Qscan · Qgent' },
-    step: { new: 'Zadání', have: 'Adresa' },
     question: { new: 'Co budete prodávat a komu?', have: 'Jakou adresu má váš e-shop?' },
     placeholder: 'Např. ručně točenou keramiku pro lidi, kteří mají rádi klidný domov.',
     urlPh: 'vas-eshop.cz',
@@ -41,8 +40,6 @@ const COPY = {
   en: {
     modes: { new: 'Starting out', have: 'I have a store' },
     modesLabel: 'Where are you starting?',
-    app: { new: 'Quante Generate', have: 'Qscan · Qgent' },
-    step: { new: 'Brief', have: 'Address' },
     question: { new: 'What will you sell, and to whom?', have: 'What is your store’s address?' },
     placeholder: 'E.g. hand-thrown ceramics for people who like a calm home.',
     urlPh: 'yourstore.com',
@@ -62,8 +59,6 @@ const COPY = {
   de: {
     modes: { new: 'Ich fange an', have: 'Ich habe einen Shop' },
     modesLabel: 'Wo starten Sie?',
-    app: { new: 'Quante Generate', have: 'Qscan · Qgent' },
-    step: { new: 'Briefing', have: 'Adresse' },
     question: { new: 'Was verkaufen Sie, und an wen?', have: 'Wie lautet die Adresse Ihres Shops?' },
     placeholder: 'Z. B. handgedrehte Keramik für Menschen, die ein ruhiges Zuhause lieben.',
     urlPh: 'ihr-shop.de',
@@ -83,8 +78,6 @@ const COPY = {
   ru: {
     modes: { new: 'Только начинаю', have: 'У меня есть магазин' },
     modesLabel: 'С чего вы начинаете?',
-    app: { new: 'Quante Generate', have: 'Qscan · Qgent' },
-    step: { new: 'Задание', have: 'Адрес' },
     question: { new: 'Что вы будете продавать и кому?', have: 'Какой адрес у вашего магазина?' },
     placeholder: 'Например, керамику ручной работы для тех, кто любит спокойный дом.',
     urlPh: 'vash-magazin.ru',
@@ -120,6 +113,8 @@ export function HeroPrompt({ locale = 'cs', freeCredits, storeCost, reviewCost }
   }[locale]
   return (
     <div className="q-hp glass rv" data-mode={mode}>
+      {/* Owner 2026-12-21: the result before anyone types — a 20 s loop, brief → store (sped up). */}
+      <HeroLoop locale={locale} />
       <div className="q-hp-modes" role="tablist" aria-label={c.modesLabel}>
         {(['new', 'have'] as const).map((m) => (
           <button key={m} type="button" role="tab" id={`${id}-t-${m}`} aria-selected={mode === m} aria-controls={`${id}-p`} onClick={() => setMode(m)}>
@@ -137,10 +132,6 @@ export function HeroPrompt({ locale = 'cs', freeCredits, storeCost, reviewCost }
         key={mode}
       >
         <input type="hidden" name="goal" value={mode === 'new' ? 'new' : 'scan'} />
-        <div className="q-hp-bar" aria-hidden="true">
-          <b>{c.app[mode]}</b>
-          <span><i>01</i>{c.step[mode]}</span>
-        </div>
         <p className="q-hp-msg">
           <small aria-hidden="true">Quante</small>
           <label htmlFor={`${id}-in`}>{c.question[mode]}</label>
