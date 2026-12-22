@@ -12,10 +12,10 @@ const STARTS = [
 
 export function GrideetEmpty() {
   return (
-    <section className="q-card glass q-empty gd-empty" aria-labelledby="gd-empty-title">
+    <section className="q-card q-empty gd-empty" aria-labelledby="gd-empty-title">
       <Bag size={170} />
       <p id="gd-empty-title" className="gd-empty-title">Nothing here yet</p>
-      <p className="gd-empty-text">Everything you make — stores, products, ads, imports — will live here, grouped by brand.</p>
+      <p className="gd-empty-text">Stores, products, ads and imports will live here, sorted by brand.</p>
       <p className="gd-empty-text">
         Not sure where to start? <Link href="/start">Answer three quick questions</Link> and we’ll take you there.
       </p>
@@ -23,7 +23,7 @@ export function GrideetEmpty() {
         {STARTS.map((s) => (
           <Link key={s.href} href={s.href} className={`gd-start${'primary' in s ? ' gd-start-primary' : ''}`}>
             <span className="gd-start-mod">{s.module}</span>
-            <span className="gd-start-label">{s.label} →</span>
+            <span className="gd-start-label">{s.label}</span>
             <span className="gd-start-text">{s.text}</span>
           </Link>
         ))}

@@ -7,6 +7,7 @@
 // store…" for Unassigned Qads generations and scans. Phases 3 + 4: each store's live numbers
 // (paid orders and revenue in 30 days, orders to ship, a failed build) and rule-based next steps
 // (lib/grideet/live.ts). Nothing here spends credits.
+import { Download, Hammer, Image as ImageIcon, Package, PencilLine, Play, ScanSearch, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
@@ -17,6 +18,7 @@ import {
 } from '@/lib/grideet/model'
 import type { BrandKit } from '@/lib/brand-kit/model'
 import { LIVE_DAYS, type MoneySum } from '@/lib/grideet/live'
+import { Bag } from '@/components/cream/Bag'
 import { GridImage, GridVideo } from './GrideetMedia'
 import { BrandKitPanel } from './BrandKitPanel'
 import { AgentShopPanel } from './AgentShopPanel'
@@ -47,8 +49,9 @@ const STATE_LABEL: Record<StoreState, string> = {
   draft: 'Not published',
   generating: 'Generating',
 }
+const STATE_COLOR: Record<StoreState, string> = { live: 'green', changes: 'yellow', draft: 'blue', generating: 'peach' }
 const MODULE_LABEL: Record<string, string> = Object.fromEntries(MODULES.map((m) => [m.id, m.label]))
-const KIND_ICON: Record<KindId, string> = { product: '▣', video: '▶', photo: '◩', scan: '⌕', edit: '✎', export: '⇩', build: '◌' }
+const KIND_ICON: Record<KindId, LucideIcon> = { product: Package, video: Play, photo: ImageIcon, scan: ScanSearch, edit: PencilLine, export: Download, build: Hammer }
 
 function timeAgo(iso: string): string {
   const t = Date.parse(iso)
@@ -99,7 +102,7 @@ function ConfirmDialog({ ask, onClose }: { ask: Ask; onClose: () => void }) {
   }, [busy, onClose])
   return (
     <div className="gd-modal" role="presentation" onClick={() => { if (!busy) onClose() }}>
-      <div className="gd-dialog q-card glass" role="dialog" aria-modal="true" aria-label="Confirm" onClick={(e) => e.stopPropagation()}>
+      <div className="gd-dialog q-card" role="dialog" aria-modal="true" aria-label="Confirm" onClick={(e) => e.stopPropagation()}>
         <p>{ask.text}</p>
         <div className="gd-dialog-actions">
           <button type="button" className="q-btn q-btn-gl" onClick={onClose} disabled={busy}>Cancel</button>
@@ -151,7 +154,7 @@ function DeleteStoreDialog({ store, onClose, onDeleted }: {
   return (
     <div className="gd-modal" role="presentation" onClick={() => { if (!busy) onClose() }}>
       <form
-        className="gd-dialog q-card glass" role="dialog" aria-modal="true" aria-labelledby="gd-del-title"
+        className="gd-dialog q-card" role="dialog" aria-modal="true" aria-labelledby="gd-del-title"
         onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); void run() }}
       >
         <h2 id="gd-del-title" className="gd-dialog-h">Delete “{store.name}”?</h2>
@@ -202,7 +205,7 @@ function AssignDialog({ assign, stores, onClose, onDone }: {
   }
   return (
     <div className="gd-modal" role="presentation" onClick={() => { if (!busy) onClose() }}>
-      <div className="gd-dialog q-card glass" role="dialog" aria-modal="true" aria-label="Assign to a store" onClick={(e) => e.stopPropagation()}>
+      <div className="gd-dialog q-card" role="dialog" aria-modal="true" aria-label="Assign to a store" onClick={(e) => e.stopPropagation()}>
         {stores.length === 0 ? (
           <p>You have no store to assign it to yet.</p>
         ) : (
@@ -295,7 +298,7 @@ export function GrideetClient({ groups, page, pages, total, filters, isAgency, c
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'revert' }),
         }).catch(() => null)
         const d = res ? await res.json().catch(() => ({})) : {}
-        setNotice(res?.ok ? { kind: 'ok', text: 'Undone — saved as a new draft version. Shoppers see it after you Publish.' } : { kind: 'error', text: d.error ?? 'Could not undo this change.' })
+        setNotice(res?.ok ? { kind: 'ok', text: 'Undone and saved as a new draft version. Shoppers see it after you publish.' } : { kind: 'error', text: d.error ?? 'Could not undo this change.' })
         if (res?.ok) refresh()
       }
     }
@@ -364,8 +367,8 @@ export function GrideetClient({ groups, page, pages, total, filters, isAgency, c
             maxLength={100}
           />
         </label>
-        <Select label="Module" value={filters.module ?? 'all'} onChange={(v) => setParams({ module: v })}
-          options={[{ id: 'all', label: 'All modules' }, ...MODULES]} />
+        <Select label="Tool" value={filters.module ?? 'all'} onChange={(v) => setParams({ module: v })}
+          options={[{ id: 'all', label: 'All tools' }, ...MODULES]} />
         <Select label="Type" value={filters.kind ?? 'all'} onChange={(v) => setParams({ kind: v })}
           options={[{ id: 'all', label: 'All types' }, ...KINDS.filter((k) => k.id !== 'build').map((k) => ({ id: k.id, label: k.label }))]} />
         <Select label="Status" value={filters.status ?? 'all'} onChange={(v) => setParams({ status: v })}
@@ -377,14 +380,14 @@ export function GrideetClient({ groups, page, pages, total, filters, isAgency, c
       </div>
 
       {notice && (
-        <div role="status" className={`gd-note${notice.kind === 'error' ? ' gd-note-error' : ' gd-note-ok'}`}>
+        <div role="status" className="q-note gd-note" data-c={notice.kind === 'error' ? 'err' : 'ok'}>
           {notice.text}
           <button type="button" className="gd-note-x" aria-label="Dismiss" onClick={() => setNotice(null)}>✕</button>
         </div>
       )}
 
       {skipped.length > 0 && (
-        <p className="gd-quiet">Some sources could not be read right now ({skipped.join(', ')}) — what they hold is not shown.</p>
+        <p className="gd-quiet">Some sources could not be read right now ({skipped.join(', ')}). What they hold is not shown.</p>
       )}
 
       {/* ── Agency bulk export ── */}
@@ -392,7 +395,7 @@ export function GrideetClient({ groups, page, pages, total, filters, isAgency, c
         <div className={`gd-bulk${selected.size ? ' gd-bulk-on' : ''}`}>
           <span>
             {selected.size ? `${selected.size} selected` : 'Select stores to export their code'}
-            <span className="gd-mono"> · up to {AGENCY_BATCH_SIZE} per export</span>
+            <span className="gd-dim"> · up to {AGENCY_BATCH_SIZE} per export</span>
           </span>
           <span style={{ display: 'flex', gap: 8 }}>
             {selected.size > 0 && <button type="button" className="gd-link" onClick={() => setSelected(new Set())}>Clear</button>}
@@ -407,7 +410,7 @@ export function GrideetClient({ groups, page, pages, total, filters, isAgency, c
 
       {/* ── Brands ── */}
       {visible.length === 0 ? (
-        <div className="q-card glass gd-none">
+        <div className="q-card gd-none">
           <p>Nothing matches these filters.</p>
           <button type="button" className="q-btn q-btn-gl" onClick={() => { setQ(''); setParams({ q: null, module: null, kind: null, status: null }) }}>Show everything</button>
         </div>
@@ -498,26 +501,33 @@ function BrandCard({ g, open, onToggle, capped, isAgency, selected, onSelect, on
   const counts = countsLine(g, capped)
   const itemsId = `gd-items-${g.id ?? 'unassigned'}`
   const t = g.meta.theme
+  const photo = t?.image ?? g.items.find((i) => i.kind === 'product' && i.thumb)?.thumb?.src
 
   return (
-    <article className={`gd-brand q-card glass${open ? ' gd-open' : ''}${selected ? ' gd-selected' : ''}`} aria-label={g.name}>
-      <div className="gd-brand-top">
+    <article className={`gd-brand q-card${open ? ' gd-open' : ''}${selected ? ' gd-selected' : ''}`} aria-label={g.name}>
+      <div className="gd-brand-main">
         {/* Store preview: its own colours and logo / first product photo (config.design, data/products.ts). */}
         {store ? (
           <Link href={`/project/${g.id}`} className="gd-thumb" aria-hidden="true" tabIndex={-1}
-            style={t ? { background: t.bg, color: t.text, borderColor: t.surface } : undefined}>
+            style={t ? { background: t.bg, color: t.text } : undefined}>
             <span className="gd-thumb-bar" style={t?.accent ? { background: t.accent } : undefined} />
             <span className="gd-thumb-name">{g.name}</span>
-            {t?.image && <GridImage src={t.image} alt="" />}
-            {!t?.image && g.items.find((i) => i.kind === 'product' && i.thumb) && (
-              <GridImage src={g.items.find((i) => i.kind === 'product' && i.thumb)!.thumb!.src} alt="" />
-            )}
+            <span className="gd-thumb-cta" style={t?.accent ? { background: t.accent } : undefined} />
+            {photo && <GridImage src={photo} alt="" />}
           </Link>
         ) : (
-          <div className="gd-thumb gd-thumb-none" aria-hidden="true"><span>∅</span></div>
+          <div className="gd-thumb gd-thumb-none" aria-hidden="true"><Bag size={104} /></div>
         )}
 
         <div className="gd-brand-info">
+          <div className="gd-brand-meta">
+            {store && state && <span className="q-tag" data-c={STATE_COLOR[state]}>{STATE_LABEL[state]}</span>}
+            {!store && <span className="q-tag">Not linked to a store</span>}
+            {g.meta.hosting && <span className="q-tag">Hosting</span>}
+            {store && g.meta.live && g.meta.live.toShip > 0 && <span className="q-tag" data-c="pink">{g.meta.live.toShip} to ship</span>}
+            {store && g.meta.live?.build === 'failed' && <span className="q-tag" data-c="red">Build failed</span>}
+            {store && g.meta.live?.build === 'running' && <span className="q-tag">Building…</span>}
+          </div>
           <div className="gd-brand-title">
             <h2>{store ? <Link href={`/project/${g.id}`}>{g.name}</Link> : g.name}</h2>
             {isAgency && store && (
@@ -526,77 +536,63 @@ function BrandCard({ g, open, onToggle, capped, isAgency, selected, onSelect, on
               </label>
             )}
           </div>
-          <div className="gd-brand-meta">
-            {store && state && <span className={`gd-badge gd-st-${state}`}>{STATE_LABEL[state]}</span>}
-            {!store && <span className="gd-badge">Not linked to a store</span>}
-            {g.meta.hosting && <span className="gd-badge gd-st-host">Hosting</span>}
-            {store && g.meta.live && g.meta.live.toShip > 0 && <span className="gd-badge gd-st-ship">{g.meta.live.toShip} to ship</span>}
-            {store && g.meta.live?.build === 'failed' && <span className="gd-badge gd-st-fail">Build failed</span>}
-            {store && g.meta.live?.build === 'running' && <span className="gd-badge">Building…</span>}
-            {g.lastActivity && <span className="gd-mono">{timeAgo(g.lastActivity)}</span>}
-          </div>
           {g.meta.domain && (
-            <a className="gd-domain gd-mono" href={`https://${g.meta.domain}`} target="_blank" rel="noopener noreferrer">{g.meta.domain} ↗</a>
+            <a className="gd-domain" href={`https://${g.meta.domain}`} target="_blank" rel="noopener noreferrer">{g.meta.domain} ↗</a>
           )}
-          {counts.length > 0 && <p className="gd-counts">{counts.join(' · ')}</p>}
-          {store && counts.length === 0 && <p className="gd-counts gd-quiet">No products, ads or imports yet</p>}
+          <p className="gd-counts">
+            {counts.length > 0 ? counts.join(', ') : store ? 'No products, ads or imports yet' : 'Nothing here'}
+            {g.lastActivity && <span> · {timeAgo(g.lastActivity)}</span>}
+          </p>
           {store && g.meta.live && (g.meta.live.paidOrders > 0 || state === 'live' || state === 'changes') && (
-            <p className="gd-counts gd-live">
+            <p className="gd-counts">
               {g.meta.live.paidOrders > 0
-                ? <>{g.meta.live.paidOrders} paid order{g.meta.live.paidOrders === 1 ? '' : 's'} · <strong>{g.meta.live.revenue.map(money).join(' + ')}</strong> in {LIVE_DAYS} days</>
-                : <span className="gd-quiet-inline">No paid orders in {LIVE_DAYS} days</span>}
+                ? <>{g.meta.live.paidOrders} paid order{g.meta.live.paidOrders === 1 ? '' : 's'}, <strong>{g.meta.live.revenue.map(money).join(' + ')}</strong> in {LIVE_DAYS} days</>
+                : `No paid orders in ${LIVE_DAYS} days`}
             </p>
           )}
           {store && g.meta.adSales && g.meta.adSales.orders > 0 && (
-            <p className="gd-counts gd-live">
-              From Qads ad links: {g.meta.adSales.orders} order{g.meta.adSales.orders === 1 ? '' : 's'} · <strong>{g.meta.adSales.revenue.map(money).join(' + ')}</strong>
+            <p className="gd-counts">
+              From ad links: {g.meta.adSales.orders} order{g.meta.adSales.orders === 1 ? '' : 's'}, <strong>{g.meta.adSales.revenue.map(money).join(' + ')}</strong>
             </p>
           )}
           {store && kit && (kitCount > 0 || kitTexts > 0 || kit.logoUrl) && (
-            <p className="gd-counts">Brand kit · {[kit.logoUrl ? 'logo' : null, kitCount ? `${kitCount} photo${kitCount === 1 ? '' : 's'}` : null, kitTexts ? `${kitTexts} text${kitTexts === 1 ? '' : 's'}` : null].filter(Boolean).join(' · ')}</p>
+            <p className="gd-counts">Brand kit: {[kit.logoUrl ? 'logo' : null, kitCount ? `${kitCount} photo${kitCount === 1 ? '' : 's'}` : null, kitTexts ? `${kitTexts} text${kitTexts === 1 ? '' : 's'}` : null].filter(Boolean).join(', ')}</p>
           )}
         </div>
-      </div>
-
-      <div className="gd-brand-actions">
-        {store && <Link href={`/project/${g.id}`} className="q-btn">Open in Studio</Link>}
-        {store && state === 'changes' && <Link href={`/project/${g.id}?tab=publish`} className="q-btn q-btn-gl">Publish…</Link>}
-        {store && <Link href={`/project/${g.id}?tab=qgent`} className="q-btn q-btn-gl">Qgent check</Link>}
-        {store && <Link href={`/qads?mode=plan&project=${g.id}`} className="q-btn q-btn-gl">Plan ads</Link>}
-        {store && (
-          <button type="button" className="q-btn q-btn-gl" aria-expanded={kitOpen} aria-controls={kitId} onClick={() => setKitOpen((v) => !v)}>
-            {kitOpen ? 'Close brand kit' : 'Brand kit'}
-          </button>
-        )}
-        {store && (
-          <button type="button" className="q-btn q-btn-gl" aria-expanded={agentsOpen} aria-controls={agentsId} onClick={() => setAgentsOpen((v) => !v)}>
-            {agentsOpen ? 'Close agents' : 'Agents'}
-          </button>
-        )}
-        {store && (
-          <button type="button" className="q-btn q-btn-gl" aria-expanded={feedsOpen} aria-controls={feedsId} onClick={() => setFeedsOpen((v) => !v)}>
-            {feedsOpen ? 'Close feeds' : 'Product feeds'}
-          </button>
-        )}
-        {store && <Link href={`/project/${g.id}?tab=publish`} className="q-btn q-btn-gl">{state === 'draft' ? 'Q-LIVE / hosting' : 'Export & hosting'}</Link>}
-        {g.items.length > 0 && (
-          <button type="button" className="q-btn q-btn-gl" aria-expanded={open} aria-controls={itemsId} onClick={onToggle}>
-            {open ? 'Hide items' : `Show ${g.items.length} item${g.items.length === 1 ? '' : 's'}`}
-          </button>
-        )}
-        {store && <button type="button" className="gd-link gd-del" onClick={onDelete}>Delete store…</button>}
       </div>
 
       {store && g.meta.tips && g.meta.tips.length > 0 && (
         <ul className="gd-tips" aria-label={`Next steps for ${g.name}`}>
           {g.meta.tips.slice(0, MAX_TIPS).map((tip) => (
-            <li key={tip.id} className={`gd-tip gd-tip-${tip.level}`}>
-              <span className="gd-tip-dot" aria-hidden="true" />
+            <li key={tip.id} className="gd-tip">
               <span className="gd-tip-text">{tip.text}</span>
               <ActionButton a={tip.action} onAction={onAction} />
             </li>
           ))}
         </ul>
+      )}
+
+      {(store || g.items.length > 0) && (
+        <div className="gd-brand-actions">
+          {store && <Link href={`/project/${g.id}`} className="q-btn">Open in Studio</Link>}
+          {store && state === 'changes' && <Link href={`/project/${g.id}?tab=publish`} className="q-btn q-btn-gl">Publish</Link>}
+          {g.items.length > 0 && (
+            <button type="button" className="q-btn q-btn-gl" aria-expanded={open} aria-controls={itemsId} onClick={onToggle}>
+              {open ? 'Hide items' : `Show ${g.items.length} item${g.items.length === 1 ? '' : 's'}`}
+            </button>
+          )}
+        </div>
+      )}
+      {store && (
+        <div className="gd-tools">
+          <Link href={`/project/${g.id}?tab=qgent`}>Code review</Link>
+          <Link href={`/qads?mode=plan&project=${g.id}`}>Plan ads</Link>
+          <button type="button" aria-expanded={kitOpen} aria-controls={kitId} onClick={() => setKitOpen((v) => !v)}>Brand kit</button>
+          <button type="button" aria-expanded={agentsOpen} aria-controls={agentsId} onClick={() => setAgentsOpen((v) => !v)}>AI agents</button>
+          <button type="button" aria-expanded={feedsOpen} aria-controls={feedsId} onClick={() => setFeedsOpen((v) => !v)}>Product feeds</button>
+          <Link href={`/project/${g.id}?tab=publish`}>{state === 'draft' ? 'Go live' : 'Hosting and export'}</Link>
+          <button type="button" className="gd-del" onClick={onDelete}>Delete</button>
+        </div>
       )}
 
       {kitOpen && store && (
@@ -611,7 +607,7 @@ function BrandCard({ g, open, onToggle, capped, isAgency, selected, onSelect, on
               onSaved={setKit}
             />
           ) : (
-            <p className="gd-kit gd-quiet">The brand kit is not set up yet — it appears here once the database update has run.</p>
+            <p className="gd-kit gd-quiet">The brand kit is not set up yet. It appears here once the database update has run.</p>
           )}
         </div>
       )}
@@ -645,19 +641,20 @@ function BrandCard({ g, open, onToggle, capped, isAgency, selected, onSelect, on
 // ─── Item card ──────────────────────────────────────────────────────────────────────────────
 
 function ActionButton({ a, primary, onAction }: { a: GridAction; primary?: boolean; onAction: (a: GridAction) => void }) {
-  const cls = primary ? 'q-btn gd-act' : 'gd-link'
+  const cls = primary ? 'q-btn q-btn-gl q-btn-s' : 'gd-link'
   if (a.type === 'link') return <Link href={a.href!} className={cls}>{a.label}</Link>
   if (a.type === 'download') return <a href={a.href} className={cls} download rel="noopener">{a.label}</a>
   return <button type="button" className={cls} onClick={() => onAction(a)}>{a.label}</button>
 }
 
 function ItemCard({ it, onAction }: { it: GridItem; onAction: (a: GridAction) => void }) {
+  const Icon = KIND_ICON[it.kind]
   return (
     <div className={`gd-item gd-k-${it.kind}`}>
       <div className="gd-item-thumb">
         {it.thumb?.type === 'video' ? <GridVideo src={it.thumb.src} label={it.title} />
           : it.thumb ? <GridImage src={it.thumb.src} alt="" />
-          : <span className="gd-item-icon" aria-hidden="true">{KIND_ICON[it.kind]}</span>}
+          : <span className="gd-item-icon" aria-hidden="true"><Icon strokeWidth={1.6} /></span>}
         <span className="gd-item-mod">{MODULE_LABEL[it.module]}</span>
       </div>
       <div className="gd-item-body">
@@ -668,7 +665,7 @@ function ItemCard({ it, onAction }: { it: GridItem; onAction: (a: GridAction) =>
         )}
         <p className="gd-item-status">
           <span className={`gd-dot gd-s-${it.status}`} aria-hidden="true" />{it.statusLabel}
-          <span className="gd-mono"> · {timeAgo(it.updatedAt)}</span>
+          <span className="gd-dim">{timeAgo(it.updatedAt)}</span>
         </p>
         <div className="gd-item-actions">
           <ActionButton a={it.primaryAction} primary onAction={onAction} />

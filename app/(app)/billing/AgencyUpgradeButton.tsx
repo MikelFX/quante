@@ -36,30 +36,19 @@ export function AgencyUpgradeButton({ stripeReady }: { stripeReady: boolean }) {
   if (!stripeReady) return null
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
-      <div className="q-interval" role="radiogroup" aria-label="Billing period">
+    <div className="bl-up">
+      <div className="q-seg" role="radiogroup" aria-label="Billing period">
         <button type="button" role="radio" aria-checked={interval === 'month'} onClick={() => setInterval('month')}>
-          Monthly · ${AGENCY_MONTHLY_USD}
+          ${AGENCY_MONTHLY_USD} a month
         </button>
         <button type="button" role="radio" aria-checked={interval === 'year'} onClick={() => setInterval('year')}>
-          Yearly · ${AGENCY_ANNUAL_USD.toLocaleString('en-US')} <span>2 months free</span>
+          ${AGENCY_ANNUAL_USD.toLocaleString('en-US')} a year
         </button>
       </div>
-      <button
-        type="button"
-        onClick={start}
-        disabled={loading}
-        style={{
-          fontSize: 12, fontWeight: 600,
-          color: 'var(--q-acc-ink)', background: 'var(--q-acc)',
-          border: 0, padding: '7px 14px', borderRadius: 999, minHeight: 32,
-          cursor: loading ? 'wait' : 'pointer', opacity: loading ? 0.7 : 1,
-          whiteSpace: 'nowrap',
-        }}
-      >
-        {loading ? 'Opening payment…' : interval === 'year' ? 'Upgrade to Agency — yearly' : 'Upgrade to Agency — monthly'}
+      <button type="button" className="q-btn" onClick={start} disabled={loading}>
+        {loading ? 'Opening the payment…' : `Get Agency, paid ${interval === 'year' ? 'yearly' : 'monthly'}`}
       </button>
-      <span aria-live="polite" style={{ fontSize: 12, color: 'var(--q-danger-text)' }}>{msg}</span>
+      <span aria-live="polite">{msg}</span>
     </div>
   )
 }

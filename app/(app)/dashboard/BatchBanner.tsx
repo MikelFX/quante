@@ -43,18 +43,14 @@ export function BatchBanner() {
   return (
     <div aria-live="polite" style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 20 }}>
       {batches.map((b) => (
-        <div key={b.batchId} style={{
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap',
-          padding: '10px 14px', borderRadius: 12, border: '1px solid rgb(var(--q-acc-rgb) / .3)', background: 'rgb(var(--q-acc-rgb) / .06)',
-          fontSize: 13, color: 'var(--q-fg)',
-        }}>
+        <div key={b.batchId} className="q-note q-row" style={{ margin: 0 }}>
           <span>
-            Batch generation: <b style={{ fontFamily: 'var(--q-mono)' }}>{b.completed} / {b.total}</b> generated
-            {b.running > 0 && <> · {b.running} in progress</>}
-            {b.queued > 0 && <> · {b.queued} waiting</>}
-            {b.failed > 0 && <> · <span style={{ color: 'var(--q-danger-text)' }}>{b.failed} failed</span></>}
+            Several stores at once: <b>{b.completed} of {b.total}</b> ready
+            {b.running > 0 && <>, {b.running} in progress</>}
+            {b.queued > 0 && <>, {b.queued} waiting</>}
+            {b.failed > 0 && <>, {b.failed} failed</>}
           </span>
-          <Link href={`/new/batch?b=${b.batchId}`} style={{ color: 'var(--q-acc-text)', fontWeight: 600 }}>View batch →</Link>
+          <Link href={`/new/batch?b=${b.batchId}`}>See them</Link>
         </div>
       ))}
     </div>

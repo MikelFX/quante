@@ -1,307 +1,80 @@
-/* Quante app shell in the AssetraDigital design — the calm variant: glass header and sidebar,
-   no grain, cursor, bands or giant type. Colours come from the --q-* tokens
-   (packages/ui/styles/app-tokens.css); everything is scoped under .ad-app. */
-
-/* The design system's own variables (assetra.css, the website's magenta) follow the app's --q-*
-   tokens here: Quante stays green (owner, 2026-10-26). Doubled class beats [data-theme] .ad. */
-.ad.ad-app.ad-app:not(.hr) {
-  --bg: var(--q-bg);
-  --bg2: var(--q-s1);
-  --fg: var(--q-fg);
-  --fg2: var(--q-fg2);
-  --fg3: var(--q-fg3);
-  --dim: var(--q-dim);
-  --line: var(--q-line);
-  --line2: var(--q-line2);
-  --acc: var(--q-acc);
-  --acc2: var(--q-acc2);
-  --accInk: var(--q-acc-ink);
-  --accText: var(--q-acc-text);
-  --shadow: var(--q-shadow);
-}
-.ad.ad-app {
-  font-size: 16px;
-  line-height: 1.5;
-}
-
-.ad-app-head {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  height: 3rem;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 .75rem 0 1rem;
-  background: var(--q-px) 0 0 / 192px 192px, rgb(var(--q-bg-rgb) / .72);
-  -webkit-backdrop-filter: blur(20px) saturate(170%);
-  backdrop-filter: blur(20px) saturate(170%);
-  border-bottom: 1px solid var(--q-line);
-}
-.ad-app-logo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  color: var(--q-fg);
-}
-.ad-app-logo .mark {
-  width: 22px;
-  height: 22px;
-}
-.ad-app-logo span {
-  font: 700 11px/1 var(--q-mono);
-  letter-spacing: .16em;
-  text-transform: uppercase;
-}
-.ad-app .ad-app-head .ib {
-  width: 34px;
-  height: 34px;
-}
-.ad-app .ad-app-head .ib svg {
-  width: 17px;
-  height: 17px;
-}
-
-.ad-app-side {
-  background: var(--q-px) 0 0 / 192px 192px, linear-gradient(180deg, var(--q-glass1), var(--q-glass2));
-  -webkit-backdrop-filter: blur(20px) saturate(170%);
-  backdrop-filter: blur(20px) saturate(170%);
-  border-right: 1px solid var(--q-line);
-}
-.ad-app-label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  padding: 6px 12px 12px;
-  font: 500 10.5px/1 var(--q-mono);
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--q-fg4);
-}
-.ad-app-label::before {
-  content: "";
-  width: 18px;
-  height: 1px;
-  background: var(--q-acc);
-}
-
-.ad-app-ambient {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-.ad-app-ambient i {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  /* sprayed like the website's glows (the pixel mask, --q-px-mask) */
-  -webkit-mask: var(--q-px-mask) 0 0 / 192px 192px;
-  mask: var(--q-px-mask) 0 0 / 192px 192px;
-}
-.ad-app-ambient i:first-child {
-  width: 560px;
-  height: 560px;
-  top: -160px;
-  right: 8%;
-  background: radial-gradient(circle, rgb(var(--q-acc-rgb) / .2), transparent 70%);
-}
-.ad-app-ambient i:last-child {
-  width: 420px;
-  height: 420px;
-  bottom: -140px;
-  left: 18%;
-  background: radial-gradient(circle, rgb(var(--q-acc2-rgb) / .14), transparent 70%);
-}
-
-/* The pixel grain behind the app's content (never over it: the Studio shows the merchant's store,
-   which keeps its own look). Glass surfaces carry the same grain in their own background. */
-.ad.ad-app:not(.hr)::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image: var(--q-px);
-  background-size: 192px 192px;
-  image-rendering: pixelated;
-}
-
-/* Particle zones in the app (empty and loading states) are smaller and quieter. */
-.ad-app .pz {
-  max-height: 220px;
-}
-/* On the website a formation's canvas sits behind the content; app panels (the Studio) have opaque
-   backgrounds that would hide it, so here it stays in front. */
-.ad-app .pz > canvas {
-  z-index: auto;
-}
-
-/* ── Shared app pieces (dashboard, billing, settings, new, marketplace) ── */
-.q-h1 {
-  margin: 0;
-  font-family: var(--q-disp);
-  font-stretch: 70%;
-  font-weight: 850;
-  font-size: clamp(34px, 4vw, 52px);
-  line-height: .95;
-  letter-spacing: 0;
-  text-transform: uppercase;
-  color: var(--q-fg);
-}
-.q-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 18px;
-  border-radius: 999px;
-  border: 1px solid transparent;
-  font: 600 13px/1 var(--q-sans);
-  letter-spacing: .01em;
-  color: var(--q-acc-ink);
-  background: var(--q-acc);
-  box-shadow: 0 10px 30px -14px rgb(var(--q-acc-rgb) / .7);
-  text-decoration: none;
-  cursor: pointer;
-  transition: transform .4s var(--q-ease), background .25s, box-shadow .25s;
-}
-.q-btn:hover { background: var(--q-acc-hover); }
-.q-btn:active { transform: scale(.97); }
-.q-btn-gl {
-  color: var(--q-fg);
-  background: linear-gradient(180deg, var(--q-glass1), var(--q-glass2));
-  border-color: var(--q-glass-border);
-  box-shadow: none;
-}
-.q-btn-gl:hover { background: rgb(var(--q-ink-rgb) / .08); border-color: var(--q-line2); }
-/* A link styled as a button: the design's `.ad a { color: inherit }` (higher specificity) would
-   otherwise turn the text light on the mint button in the dark theme. */
-.ad a.q-btn { color: var(--q-acc-ink); }
-.ad a.q-btn-gl { color: var(--q-fg); }
-.q-card {
-  position: relative;
-  border-radius: 22px;
-  background: var(--q-px) 0 0 / 192px 192px, linear-gradient(180deg, var(--q-glass1), var(--q-glass2));
-  -webkit-backdrop-filter: blur(20px) saturate(170%);
-  backdrop-filter: blur(20px) saturate(170%);
-  border: 1px solid var(--q-glass-border);
-  box-shadow: inset 0 1px 0 var(--q-glass-hi), 0 24px 60px -28px var(--q-shadow);
-}
-.q-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 28px 24px 36px;
-  text-align: center;
-}
-.q-empty .pz {
-  width: min(420px, 100%);
-  height: 200px;
-  aspect-ratio: auto;
-}
-/* a plain, lighter card for the empty state's particle formation (no frosted glass) */
-.q-card.q-empty {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  background: linear-gradient(180deg, rgb(var(--q-ink-rgb) / .035), rgb(var(--q-ink-rgb) / .01));
-}
-.q-load-pz {
-  height: 180px;
-  aspect-ratio: auto;
-  max-height: none;
-}
-
-/* ── Discounts on Billing (2026-12-05): permanent pack bonus, holiday offer, yearly Agency ── */
-.q-save {
-  display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 99px;
-  font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; vertical-align: 1px;
-  color: var(--q-ok-text); background: rgb(var(--q-ok-rgb) / .12); border: 1px solid rgb(var(--q-ok-rgb) / .25);
-}
-.q-bonus { margin: 6px 0 0; font-size: 11px; color: var(--q-fg3); font-family: var(--q-mono); }
-.q-bonus b { color: var(--q-ok-text); font-weight: 600; }
-.q-promo-note {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 14px; padding: 10px 14px;
-  border-radius: 10px; border: 1px solid rgb(var(--q-acc-rgb) / .3); background: rgb(var(--q-acc-rgb) / .06);
-  font-size: 13px; color: var(--q-fg);
-}
-.q-promo-note span { color: var(--q-fg3); font-size: 12px; }
-.q-interval { display: inline-flex; padding: 3px; gap: 3px; border-radius: 999px; background: rgb(var(--q-ink-rgb) / .06); }
-.q-interval button {
-  border: 0; background: transparent; color: var(--q-fg3); font-size: 11px; font-weight: 600;
-  padding: 5px 10px; border-radius: 999px; min-height: 28px; cursor: pointer; white-space: nowrap;
-}
-.q-interval button[aria-checked='true'] { background: var(--q-s1); color: var(--q-fg); box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
-.q-interval button span { color: var(--q-ok-text); margin-left: 4px; }
-
-/* ── „Hrana“ glass (owner 2026-12-14: „dashboard má starý design“; CLAUDE.md §13zu) ──────────────
-   Every app page but the Studio: root `.ad.ad-app.hr` (hrana.css: the studio of light, the glass
-   tokens), inside it `.ad-q.hq` (Quante green, the --q-* tokens in Hrana values: hrana-app.css).
-   The bar and the side are glass; the current page is a neutral plate; green only on what one clicks. */
+/* The app's frame (AppShell.tsx) in the cream look (owner 2026-12-22, CLAUDE.md §13zzd): the bar on top,
+   the list of pages on the left, the tab bar of a phone; and the pages shared by Billing and Settings.
+   Cards, buttons, stickers and notes are packages/ui/styles/paper-app.css. Tokens only. */
+.ad.ad-app { font-size: 16px; line-height: 1.5; }
 .ad.hr.ad-app { overflow-x: clip; }
-.ad.hr .hq .ad-app-head {
-  border-bottom: 0;
-  background:
-    linear-gradient(90deg, var(--pp-lo), var(--pp-rim) 50%, var(--pp-hi) 92%, var(--pp-rim)) left bottom / 100% 1px no-repeat,
-    linear-gradient(180deg, var(--pp-top), transparent 60%),
-    linear-gradient(var(--pp-bar), var(--pp-bar));
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  backdrop-filter: blur(14px) saturate(150%);
+
+/* ── the bar ── */
+.ad-app-head {
+  position: sticky; top: 0; z-index: 40; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  height: 60px; padding: 0 16px 0 20px; background: var(--q-bg); border-bottom: 2px solid var(--q-edge);
 }
-.ad.hr .hq .ad-app-logo span { color: var(--fg); }
-.ad.hr .hq .ad-app-side {
-  border-right: 0;
-  background:
-    linear-gradient(180deg, var(--pp-rim), var(--pp-lo)) right top / 1px 100% no-repeat,
-    linear-gradient(180deg, var(--pp-top), transparent 40%),
-    var(--pp-tint),
-    linear-gradient(var(--pp-smoke), var(--pp-smoke));
-  -webkit-backdrop-filter: var(--pp-blur);
-  backdrop-filter: var(--pp-blur);
+.ad-app-logo { display: flex; align-items: center; min-height: 44px; color: var(--q-fg); text-decoration: none; }
+.ad-app-tools { display: flex; align-items: center; gap: 8px; }
+.ad-app .ad-app-head .ib { width: 40px; height: 40px; border: 2px solid var(--q-edge); border-radius: 50%; background: var(--q-s1); box-shadow: none; color: var(--q-fg); }
+.ad-app .ad-app-head .ib:hover { background: var(--q-yellow); }
+.ad-app .ad-app-head .ib svg { width: 18px; height: 18px; }
+
+/* the balance: a coin and a number */
+.ad-app-coins {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 15px 0 8px; border: 2px solid var(--q-edge); border-radius: 99px;
+  background: var(--q-s1); color: var(--q-fg); text-decoration: none; font: 650 15.5px/1 var(--q-sans); font-variant-numeric: tabular-nums; white-space: nowrap;
 }
+.ad-app-coins:hover { background: var(--q-yellow); }
+.ad-app-coins i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--q-edge); background: var(--q-pink); box-shadow: inset 0 0 0 3px var(--q-s1); }
+.ad-app-coins small { font-size: 14px; font-weight: 500; color: var(--q-fg3); }
+.ad-app-coins[data-verify] { background: var(--q-yellow); }
+
+/* ── the list of pages ── */
+.ad-app-side { width: 236px; flex-shrink: 0; position: relative; z-index: 1; border-right: 2px solid var(--q-edge); background: var(--q-s1); overflow-y: auto; }
+.ad-app-nav { flex: 1; display: flex; flex-direction: column; gap: 3px; padding: 18px 14px; }
+.ad-app-label { margin: 0; padding: 4px 12px 8px; font: 600 14px/1.2 var(--q-sans); color: var(--q-fg3); }
+.ad-app-nav .ad-app-label:not(:first-child) { margin-top: 20px; }
 .ad.hr .hq .ad-app-link {
-  position: relative; display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 8px 12px;
-  font-size: 13px; font-weight: 400; color: var(--fg3); text-decoration: none; transition: color .12s, background .12s;
+  display: flex; align-items: center; gap: 11px; min-height: 42px; padding: 0 13px; border: 2px solid transparent; border-radius: 14px;
+  font: 500 15.5px/1.2 var(--q-sans); color: var(--q-fg2); text-decoration: none; transition: background .14s;
 }
-.ad.hr .hq .ad-app-link:hover { color: var(--fg); background: var(--bg2); }
-.ad.hr .hq .ad-app-link[aria-current="page"] { color: var(--fg); font-weight: 600; background: var(--pp-chip); box-shadow: var(--pp-chip-in); }
-.ad.hr .hq .ad-app-link[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: 50%; width: 3px; height: 16px; transform: translateY(-50%); background: var(--fg); }
-.ad.hr .hq .ad-app-badge {
-  margin-left: auto; padding: 3px 6px; font: 650 9.5px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase;
-  color: var(--fg2); background: var(--pp-chip); box-shadow: var(--pp-chip-in);
-}
-/* the phone's tab bar: dense glass, a lighter live blur (it stays put while the page scrolls under it) */
-.ad.hr .hq .ad-app-tabs {
-  position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; height: 4rem; padding-bottom: env(safe-area-inset-bottom);
-  background:
-    linear-gradient(90deg, var(--pp-lo), var(--pp-rim) 50%, var(--pp-hi) 92%, var(--pp-rim)) left top / 100% 1px no-repeat,
-    linear-gradient(color-mix(in srgb, var(--pp-page) 90%, transparent), color-mix(in srgb, var(--pp-page) 90%, transparent));
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  backdrop-filter: blur(14px) saturate(150%);
+.ad.hr .hq .ad-app-link svg { flex: none; width: 19px; height: 19px; }
+.ad.hr .hq .ad-app-link:hover { background: var(--q-s2); color: var(--q-fg); }
+.ad.hr .hq .ad-app-link[aria-current="page"] { background: var(--q-yellow); border-color: var(--q-edge); color: var(--q-fg); font-weight: 650; }
+.ad-app-badge { margin-left: auto; padding: 3px 8px; border-radius: 99px; background: var(--q-lilac); color: var(--q-fg); font: 600 12.5px/1.2 var(--q-sans); white-space: nowrap; }
+.ad-app-me { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px 18px 20px; border-top: 2px solid var(--q-edge); background: var(--q-green); }
+.ad-app-me p { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 15px; font-weight: 500; }
+
+/* ── the phone's tab bar ── */
+.ad-app-tabs {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; height: calc(4.25rem + env(safe-area-inset-bottom)); padding: 0 4px env(safe-area-inset-bottom);
+  background: var(--q-s1); border-top: 2px solid var(--q-edge);
 }
 .ad.hr .hq .ad-app-tab {
-  position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  min-width: 0; color: var(--fg3); text-decoration: none; transition: color .15s;
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; color: var(--q-fg3); text-decoration: none;
 }
-.ad.hr .hq .ad-app-tab span { font-size: 10px; white-space: nowrap; }
-.ad.hr .hq .ad-app-tab[aria-current="page"] { color: var(--fg); }
-.ad.hr .hq .ad-app-tab[aria-current="page"] span { font-weight: 600; }
-.ad.hr .hq .ad-app-tab[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 50%; width: 28px; height: 2px; transform: translateX(-50%); background: var(--fg); }
+.ad.hr .hq .ad-app-tab i { display: grid; place-items: center; width: 44px; height: 28px; border: 2px solid transparent; border-radius: 99px; }
+.ad.hr .hq .ad-app-tab span { font: 500 12px/1 var(--q-sans); white-space: nowrap; }
+.ad.hr .hq .ad-app-tab[aria-current="page"] { color: var(--q-fg); }
+.ad.hr .hq .ad-app-tab[aria-current="page"] i { background: var(--q-yellow); border-color: var(--q-edge); }
+.ad.hr .hq .ad-app-tab[aria-current="page"] span { font-weight: 650; }
 
-/* the page: titles, cards and buttons are the shared Hrana pieces (hrana-app.css, hrana.css .glass) */
-.ad.hr .hq .q-h1 { font-size: clamp(34px, 4.4vw, 54px); line-height: 1.02; margin-bottom: 8px; }
-.ad.hr .hq .q-btn { min-height: 42px; }
-@media (pointer: coarse) { .ad.hr .hq .gd-select select { padding: 0 28px 0 12px; } }
-.ad.hr .hq .q-card.glass { box-shadow: var(--pp-shadow); }
-/* dialogs float over everything: opaque glass, words never show through */
-.ad.hr .hq .gd-dialog.glass { --pp-smoke: var(--pp-opaque); }
-/* Hrana has square pixels, not pills: every corner of the app's pages is square (inline ones too),
-   except what is round on purpose (avatars, spinners: 50 %) */
-.ad.hr .hq .ad-app-main :is(button, a, input, select, textarea, [class*="gd-"], [class*="q-"]) { border-radius: 0; }
-.ad.hr .hq .ad-app-main [style*="border-radius"]:not([style*="50%"]) { border-radius: 0 !important; }
+/* ── a page of the app ── */
+.ad.hr .hq .q-h1 { margin: 0; font-size: clamp(40px, 4.6vw, 62px); line-height: 1; }
+.q-lead { margin: 10px 0 0; max-width: 60ch; font-size: 17px; line-height: 1.5; color: var(--q-fg2); text-wrap: pretty; }
+.q-h2 { margin: 0; font: 480 clamp(25px, 2.3vw, 31px)/1.1 var(--q-disp); letter-spacing: -.025em; color: var(--q-fg); }
+.q-h3 { margin: 0; font: 650 17px/1.3 var(--q-sans); letter-spacing: -.01em; color: var(--q-fg); }
+.q-sub { margin: 0; font-size: 15px; line-height: 1.5; color: var(--q-fg3); }
+.q-pad { padding: clamp(20px, 2.4vw, 30px); }
+.q-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.q-field { display: grid; gap: 6px; font: 500 14.5px/1.3 var(--q-sans); color: var(--q-fg2); }
+.q-in { width: 100%; min-height: 48px; padding: 10px 15px; border: 2px solid var(--q-edge); background: var(--q-s1); color: var(--q-fg); font: 400 16px/1.45 var(--q-sans); }
+.q-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.q-table :is(th, td) { padding: 12px 10px; text-align: left; border-top: 1.5px solid var(--q-line); vertical-align: top; }
+.q-table thead th { border-top: 0; font-weight: 600; font-size: 14px; color: var(--q-fg3); }
+.q-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: clamp(28px, 4vw, 48px) 22px; text-align: center; }
+
+/* a switch of two or three choices; the picked one is a yellow plate */
+.q-seg { display: inline-flex; padding: 3px; border: 2px solid var(--q-edge); border-radius: 99px; background: var(--q-s1); }
+.q-seg button { min-height: 38px; padding: 0 16px; border: 0; border-radius: 99px; background: none; color: var(--q-fg2); font: 600 14.5px/1.1 var(--q-sans); white-space: nowrap; cursor: pointer; }
+.q-seg button[aria-checked="true"] { background: var(--q-yellow); color: var(--q-fg); box-shadow: inset 0 0 0 1.5px var(--q-edge); }
+.q-facts { margin: 16px 0 0; }
+.q-facts div { display: flex; justify-content: space-between; gap: 4px 20px; flex-wrap: wrap; padding: 12px 0; border-top: 1.5px solid var(--q-line); }
+.q-facts dt { font-size: 15px; color: var(--q-fg3); }
+.q-facts dd { margin: 0; font-size: 16px; font-weight: 550; overflow-wrap: anywhere; }

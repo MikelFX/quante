@@ -90,9 +90,9 @@ export function BrandKitPanel({ projectId, name, kit, theme, suggestions, onSave
       if (!res.ok || !data.kit) { setMsg({ kind: 'error', text: data.error ?? 'Could not save.' }); return }
       setDraft(data.kit)
       onSaved(data.kit)
-      setMsg({ kind: 'ok', text: 'Saved. Qads, Qgent and the visual editor use it from now on.' })
+      setMsg({ kind: 'ok', text: 'Saved. Ads, Audit and the visual editor use it from now on.' })
     } catch {
-      setMsg({ kind: 'error', text: 'Could not save — check your connection.' })
+      setMsg({ kind: 'error', text: 'Could not save. Check your connection.' })
     } finally {
       setBusy(null)
     }
@@ -102,7 +102,7 @@ export function BrandKitPanel({ projectId, name, kit, theme, suggestions, onSave
 
   return (
     <section className="gd-kit" aria-label={`Brand kit of ${name}`}>
-      <p className="gd-kit-lead">Kept once for this brand. Qads uses the photos and texts, Qgent the texts, the visual editor the photos.</p>
+      <p className="gd-kit-lead">Kept once for this brand. Ads use the photos and texts, Audit the texts, the visual editor the photos.</p>
 
       <div className="gd-kit-row">
         <div className="gd-kit-block">
@@ -115,7 +115,7 @@ export function BrandKitPanel({ projectId, name, kit, theme, suggestions, onSave
           </div>
           {!draft.logoUrl && logo && <p className="gd-kit-hint">The store&apos;s own logo. Upload one to keep a separate one here.</p>}
           <div className="gd-kit-btns">
-            <button type="button" className="q-btn q-btn-gl" disabled={!!busy} onClick={() => logoRef.current?.click()}>{draft.logoUrl ? 'Replace' : 'Upload'}</button>
+            <button type="button" className="q-btn q-btn-gl q-btn-s" disabled={!!busy} onClick={() => logoRef.current?.click()}>{draft.logoUrl ? 'Replace' : 'Upload'}</button>
             {draft.logoUrl && <button type="button" className="gd-link" disabled={!!busy} onClick={() => setDraft((d) => ({ ...d, logoUrl: null }))}>Remove</button>}
           </div>
           <input ref={logoRef} type="file" accept={ACCEPT} hidden onChange={(e) => void setLogo(e.target.files)} />
@@ -126,16 +126,16 @@ export function BrandKitPanel({ projectId, name, kit, theme, suggestions, onSave
           {swatches.length > 0 ? (
             <ul className="gd-kit-sw">
               {swatches.map(([label, c]) => (
-                <li key={label}><span className="gd-kit-chip" style={{ background: c }} aria-hidden="true" /><span>{label}</span><span className="gd-mono">{c}</span></li>
+                <li key={label}><span className="gd-kit-chip" style={{ background: c }} aria-hidden="true" /><span>{label}</span><span className="gd-dim">{c}</span></li>
               ))}
             </ul>
           ) : <p className="gd-quiet">The colours appear once the store is generated.</p>}
-          <Link href={`/project/${projectId}?tab=theme`} className="gd-link">Change colours in the Studio →</Link>
+          <Link href={`/project/${projectId}?tab=theme`} className="gd-link">Change colours in the Studio</Link>
         </div>
       </div>
 
       <div className="gd-kit-block">
-        <h3>Photos <span className="gd-mono">{draft.photos.length} / {MAX_PHOTOS}</span></h3>
+        <h3>Photos <span className="gd-dim">{draft.photos.length} / {MAX_PHOTOS}</span></h3>
         <div className="gd-kit-photos">
           {draft.photos.map((u, i) => (
             <div key={u} className="gd-kit-ph">
@@ -146,14 +146,14 @@ export function BrandKitPanel({ projectId, name, kit, theme, suggestions, onSave
           ))}
           {room > 0 && (
             <button type="button" className="gd-kit-add" disabled={!!busy} onClick={() => photoRef.current?.click()}>
-              {busy === 'upload' ? 'Uploading…' : '+ Add photos'}
+              {busy === 'upload' ? 'Uploading…' : 'Add photos'}
             </button>
           )}
         </div>
         <input ref={photoRef} type="file" accept={ACCEPT} multiple hidden onChange={(e) => void addPhotos(e.target.files)} />
         {offer.length > 0 && room > 0 && (
           <div className="gd-kit-offer">
-            <span className="gd-kit-hint">From the store&apos;s products — tap to add:</span>
+            <span className="gd-kit-hint">From the store&apos;s products. Tap one to add it:</span>
             <div className="gd-kit-photos">
               {offer.map((u) => (
                 <button key={u} type="button" className="gd-kit-ph gd-kit-pick" disabled={!!busy} aria-label="Add this product photo to the brand kit"

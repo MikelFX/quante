@@ -43,7 +43,7 @@ export function FeedsPanel({ projectId, name }: { projectId: string; name: strin
       setCopied(c)
       setTimeout(() => setCopied((x) => (x === c ? null : x)), 2000)
     } catch {
-      setError('Copying did not work — select the address and copy it by hand.')
+      setError('Copying did not work. Select the address and copy it by hand.')
     }
   }
 
@@ -51,7 +51,7 @@ export function FeedsPanel({ projectId, name }: { projectId: string; name: strin
   const lead = (
     <p className="gd-kit-lead">
       Your catalog as product feeds for Google, Facebook &amp; Instagram, Heureka and Zboží.cz. Paste an address once in the
-      channel — it then reads names, prices, stock and photos from the store by itself, every few hours.
+      channel. It then reads names, prices, stock and photos from the store by itself, every few hours.
     </p>
   )
   const retry = (
@@ -72,8 +72,8 @@ export function FeedsPanel({ projectId, name }: { projectId: string; name: strin
     return (
       <section className="gd-kit" aria-label={label}>
         {lead}
-        <p className="gd-kit-lead">Publish the store first — the feeds live on the store’s own address.</p>
-        <div className="gd-brand-actions"><Link href={`/project/${projectId}?tab=publish`} className="q-btn">Q-LIVE / hosting</Link></div>
+        <p className="gd-kit-lead">Publish the store first. The feeds live on the store’s own address.</p>
+        <div className="gd-brand-actions"><Link href={`/project/${projectId}?tab=publish`} className="q-btn">Go live</Link></div>
       </section>
     )
   }
@@ -86,11 +86,11 @@ export function FeedsPanel({ projectId, name }: { projectId: string; name: strin
           {s.building
             ? 'The store update with the feeds is being built right now. Check again in a few minutes.'
             : s.canUpdate
-              ? 'The feeds come with the latest store update — free, your products and design stay the same. Open the Studio and press Update now, or wait: live stores update by themselves overnight.'
-              : 'The feeds come with a new build of the store. Publish the store once more from the Studio — your products and design stay the same.'}
+              ? 'The feeds come with the latest store update. It is free, and your products and design stay the same. Open the Studio and press Update now, or wait: live stores update by themselves overnight.'
+              : 'The feeds come with a new build of the store. Publish the store once more from the Studio. Your products and design stay the same.'}
         </p>
         <div className="gd-brand-actions">
-          {!s.building && <Link href={s.canUpdate ? `/project/${projectId}` : `/project/${projectId}?tab=publish`} className="q-btn">{s.canUpdate ? 'Open in Studio' : 'Publish…'}</Link>}
+          {!s.building && <Link href={s.canUpdate ? `/project/${projectId}` : `/project/${projectId}?tab=publish`} className="q-btn">{s.canUpdate ? 'Open in Studio' : 'Publish'}</Link>}
           {retry}
         </div>
       </section>
@@ -111,7 +111,7 @@ export function FeedsPanel({ projectId, name }: { projectId: string; name: strin
   return (
     <section className="gd-kit" aria-label={label}>
       {lead}
-      <p className="gd-counts">{plural(check.products, 'product')} in the store · every feed below says how many it carries and what it left out.</p>
+      <p className="gd-counts">{plural(check.products, 'product')} in the store. Every feed below says how many it carries and what it left out.</p>
       <ul className="gd-fd-list">
         {FEED_CHANNELS.map((c) => {
           const g = FEED_GUIDE[c]
@@ -125,8 +125,8 @@ export function FeedsPanel({ projectId, name }: { projectId: string; name: strin
               </div>
               <p className="gd-kit-hint">{g.what}</p>
               <div className="gd-fd-url">
-                <a className="gd-mono gd-domain" href={url} target="_blank" rel="noopener noreferrer" title={url}>{url.replace(/^https:\/\//, '')}</a>
-                <button type="button" className="q-btn q-btn-gl gd-fd-copy" onClick={() => copy(c, url)} aria-label={`Copy the ${g.label} feed address`}>
+                <a className="gd-domain" href={url} target="_blank" rel="noopener noreferrer" title={url}>{url.replace(/^https:\/\//, '')}</a>
+                <button type="button" className="q-btn q-btn-gl q-btn-s" onClick={() => copy(c, url)} aria-label={`Copy the ${g.label} feed address`}>
                   {copied === c ? 'Copied' : 'Copy'}
                 </button>
               </div>
@@ -148,8 +148,8 @@ export function FeedsPanel({ projectId, name }: { projectId: string; name: strin
         })}
       </ul>
       <p className="gd-kit-hint">
-        Brand and EAN barcode: Studio → Products → Edit. Google and the comparison sites pair products by them; a product
-        without a barcode goes out as your own goods. Stock, prices and shipping follow the store — nothing to update here.
+        Brand and EAN barcode: Studio, Products, Edit. Google and the comparison sites pair products by them; a product
+        without a barcode goes out as your own goods. Stock, prices and shipping follow the store, so there is nothing to update here.
       </p>
       {error && <p role="status" className="gd-kit-err">{error}</p>}
     </section>

@@ -9,14 +9,14 @@ import { AGENCY_BATCH_CONCURRENCY, AGENCY_BATCH_SIZE, AGENCY_FAIR_USE } from './
 const F = AGENCY_FAIR_USE
 
 export const AGENCY_FEATURES: Array<{ text: string; soon?: boolean }> = [
-  { text: 'Unlimited stores — no project limit' },
-  { text: `Batch generation of up to ${AGENCY_BATCH_SIZE} stores from one list, ${AGENCY_BATCH_CONCURRENCY} at a time` },
-  { text: `Store generations without credits — fair use ${F.generationsPerDay} a day` },
-  { text: 'Chat, editor and Qgent edits, image actions, insights and the agent-registry listing without credits' },
-  { text: `Qads included — fair use ${F.qadsVideoSecondsPerDay} seconds of video and ${F.qadsPhotosPerDay} photos a day` },
-  { text: `Bulk export of up to ${AGENCY_BATCH_SIZE} stores at once — white-label ZIP, no Quante branding` },
+  { text: 'Unlimited stores, no project limit' },
+  { text: `Up to ${AGENCY_BATCH_SIZE} stores at once from one list, ${AGENCY_BATCH_CONCURRENCY} at a time` },
+  { text: `Store generations without credits, fair use ${F.generationsPerDay} a day` },
+  { text: 'Chat, editor and audit edits, image actions, insights and the agent-registry listing without credits' },
+  { text: `Ads included, fair use ${F.qadsVideoSecondsPerDay} seconds of video and ${F.qadsPhotosPerDay} photos a day` },
+  { text: `Bulk export of up to ${AGENCY_BATCH_SIZE} stores at once as white-label ZIPs, without our name` },
   { text: 'Production hosting for every store included' },
 ]
 
 export const AGENCY_SUMMARY =
-  `Unlimited stores · batch generation of up to ${AGENCY_BATCH_SIZE} · generations, edits and Qads without credits (fair use) · white-label bulk export · hosting included`
+  `Unlimited stores, up to ${AGENCY_BATCH_SIZE} of them at once. New stores, edits and ads without credits (fair use), white-label export in bulk and hosting included.`
