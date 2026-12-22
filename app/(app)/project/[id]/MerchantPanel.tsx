@@ -282,17 +282,7 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
     }
   }
 
-  const fieldStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '0.4rem 0.6rem',
-    background: 'rgb(var(--q-ink-rgb) / 0.05)',
-    border: '1px solid var(--border)',
-    borderRadius: 6,
-    color: 'var(--foreground)',
-    fontSize: 12,
-    fontFamily: 'inherit',
-    boxSizing: 'border-box',
-  }
+  const fieldStyle: React.CSSProperties = { width: '100%', padding: '0.4rem 0.6rem', background: 'var(--q-s2)', border: '1.5px solid var(--q-edge)', borderRadius: 14, color: 'var(--q-fg)', fontSize: 14.5, fontFamily: 'inherit', boxSizing: 'border-box' }
 
   async function savePaymentsShipping() {
     setIsSavingPayShip(true)
@@ -372,29 +362,14 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
     }
   }
 
-  const labelStyle: React.CSSProperties = {
-    display: 'block',
-    fontSize: 10,
-    fontWeight: 500,
-    color: 'var(--muted-foreground)',
-    textTransform: 'uppercase',
-    letterSpacing: '0.06em',
-    marginBottom: '0.3rem',
-  }
+  const labelStyle: React.CSSProperties = { display: 'block', fontSize: 13, fontWeight: 500, color: 'var(--q-fg3)', marginBottom: '0.3rem' }
 
-  const sectionHeadStyle: React.CSSProperties = {
-    fontSize: 11,
-    fontWeight: 600,
-    color: 'var(--foreground)',
-    marginBottom: 8,
-    paddingBottom: 6,
-    borderBottom: '1px solid var(--border)',
-  }
+  const sectionHeadStyle: React.CSSProperties = { fontSize: 13.5, fontWeight: 600, color: 'var(--q-fg)', marginBottom: 8, paddingBottom: 6, borderBottom: '1.5px solid var(--q-line)' }
 
   if (!loaded) {
     return (
       <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '3rem' }}>
-        <p style={{ fontSize: 12, color: 'var(--muted-foreground)' }}>Loading…</p>
+        <p style={{ fontSize: 14.5, color: 'var(--q-fg3)' }}>Loading…</p>
       </div>
     )
   }
@@ -404,28 +379,18 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
       <button
         onClick={savePaymentsShipping}
         disabled={isSavingPayShip}
-        style={{
-          padding: '0.5rem 0.75rem',
-          background: 'var(--q-acc)',
-          color: 'var(--q-acc-ink)',
-          border: 'none',
-          borderRadius: 6,
-          fontSize: 12,
-          fontWeight: 600,
-          cursor: 'pointer',
-          opacity: isSavingPayShip ? 0.6 : 1,
-        }}
+        className="q-btn q-btn-s"
       >
         {isSavingPayShip ? 'Saving…' : 'Save payments & shipping'}
       </button>
-      {payShipMsg && <p style={{ fontSize: 10, color: payShipMsg.includes('Failed') ? 'var(--q-danger-text)' : 'var(--q-ok-text)', margin: 0 }}>{payShipMsg}</p>}
+      {payShipMsg && <p style={{ fontSize: 13, color: payShipMsg.includes('Failed') ? 'var(--q-danger-text)' : 'var(--q-ok-text)', margin: 0 }}>{payShipMsg}</p>}
     </div>
   )
 
   return (
     <div style={{ flex: 1, overflowY: 'auto', padding: '16px 14px', display: 'flex', flexDirection: 'column', gap: 16 }}>
       {section === 'business' && (
-      <p style={{ fontSize: 11, color: 'var(--muted-foreground)', margin: 0, lineHeight: 1.5 }}>
+      <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.5 }}>
         Business details are required for generating legal pages and invoicing.
         Without them the store cannot be published to a live domain.
       </p>
@@ -435,13 +400,13 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
       {section === 'market' && (
       <div>
         <p style={sectionHeadStyle}>Storefront market & language</p>
-        <p style={{ fontSize: 10, color: 'var(--muted-foreground)', margin: '0 0 8px', lineHeight: 1.5 }}>
+        <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: '0 0 8px', lineHeight: 1.5 }}>
           The store&apos;s main language — the one it is written in — and its market (formatting of prices, dates and addresses). Quante infers both from your brief when generating the store; override them here if it guessed wrong — the next generation or edit uses it. The other languages shoppers can switch to are below.
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 8 }}>
           <div>
             <label style={labelStyle}>Country</label>
-            <select style={fieldStyle} value={marketCountry} onChange={(e) => setMarketCountry(e.target.value)}>
+            <select className="q-in" value={marketCountry} onChange={(e) => setMarketCountry(e.target.value)}>
               <option value="">Auto (from generation)</option>
               <option value="US">United States</option>
               <option value="GB">United Kingdom</option>
@@ -456,7 +421,7 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
           </div>
           <div>
             <label style={labelStyle}>Language</label>
-            <select style={fieldStyle} value={marketLanguage} onChange={(e) => setMarketLanguage(e.target.value)}>
+            <select className="q-in" value={marketLanguage} onChange={(e) => setMarketLanguage(e.target.value)}>
               <option value="">Auto (from generation)</option>
               <option value="en">English</option>
               <option value="cs">Čeština</option>
@@ -469,11 +434,11 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
         <button
           onClick={saveMarket}
           disabled={isSavingMarket}
-          style={{ padding: '0.4rem 0.75rem', background: 'rgb(var(--q-ink-rgb) / 0.05)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--foreground)', fontSize: 11, fontWeight: 600, cursor: 'pointer', opacity: isSavingMarket ? 0.6 : 1 }}
+          className="q-btn q-btn-gl q-btn-s"
         >
           {isSavingMarket ? 'Saving…' : 'Save market & language'}
         </button>
-        {marketMsg && <p style={{ fontSize: 10, color: marketMsg.includes('Failed') ? 'var(--q-danger-text)' : 'var(--q-ok-text)', margin: '4px 0 0' }}>{marketMsg}</p>}
+        {marketMsg && <p style={{ fontSize: 13, color: marketMsg.includes('Failed') ? 'var(--q-danger-text)' : 'var(--q-ok-text)', margin: '4px 0 0' }}>{marketMsg}</p>}
       </div>
       )}
 
@@ -485,7 +450,7 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
         <div style={{ marginBottom: 8 }}>
           <label style={labelStyle}>Country *</label>
           <select
-            style={fieldStyle}
+            className="q-in"
             value={form.country}
             onChange={(e) => setField('country', e.target.value)}
           >
@@ -503,7 +468,7 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
             <label style={labelStyle}>{isCz ? 'IČO *' : 'Company / registration number *'}</label>
             <div style={{ display: 'flex', gap: 4 }}>
               <input
-                style={{ ...fieldStyle, flex: 1 }}
+                className="q-in" style={{ flex: 1 }}
                 value={form.taxId}
                 onChange={(e) => { setField('taxId', isCz ? e.target.value.replace(/\D/g, '').slice(0, 8) : e.target.value); setIcoError('') }}
                 onBlur={icoBlur}
@@ -514,30 +479,19 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
                 <button
                   onClick={lookupAres}
                   disabled={aresLoading || form.taxId.length < 8}
-                  style={{
-                    padding: '0 8px',
-                    background: 'rgb(var(--q-acc-rgb) / 0.15)',
-                    border: '1px solid rgb(var(--q-acc-rgb) / 0.3)',
-                    borderRadius: 6,
-                    color: 'var(--q-acc-text)',
-                    fontSize: 10,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    whiteSpace: 'nowrap',
-                    opacity: form.taxId.length < 8 ? 0.5 : 1,
-                  }}
+                  className="q-btn q-btn-gl q-btn-s"
                 >
                   {aresLoading ? '…' : 'ARES lookup'}
                 </button>
               )}
             </div>
-            {icoError && <p style={{ fontSize: 10, color: 'var(--q-danger-text)', marginTop: 3 }}>{icoError}</p>}
-            {aresMsg && <p style={{ fontSize: 10, color: aresMsg.includes('Error') || aresMsg.includes('not found') ? 'var(--q-danger-text)' : 'var(--q-ok-text)', marginTop: 3 }}>{aresMsg}</p>}
+            {icoError && <p style={{ fontSize: 13, color: 'var(--q-danger-text)', marginTop: 3 }}>{icoError}</p>}
+            {aresMsg && <p style={{ fontSize: 13, color: aresMsg.includes('Error') || aresMsg.includes('not found') ? 'var(--q-danger-text)' : 'var(--q-ok-text)', marginTop: 3 }}>{aresMsg}</p>}
           </div>
           <div>
             <label style={labelStyle}>VAT number</label>
             <input
-              style={fieldStyle}
+              className="q-in"
               value={form.vatId ?? ''}
               onChange={(e) => setField('vatId', e.target.value)}
               placeholder={isCz ? 'CZ12345678' : 'e.g. EU VAT / sales tax ID'}
@@ -547,7 +501,7 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
         <div style={{ marginBottom: 8 }}>
           <label style={labelStyle}>Business name *</label>
           <input
-            style={fieldStyle}
+            className="q-in"
             value={form.name}
             onChange={(e) => setField('name', e.target.value)}
             placeholder="Your Company Ltd."
@@ -561,7 +515,7 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
             onChange={(e) => setField('vatRegistered', e.target.checked)}
             style={{ margin: 0 }}
           />
-          <label htmlFor="vat_registered" style={{ fontSize: 11, color: 'var(--foreground)', cursor: 'pointer' }}>
+          <label htmlFor="vat_registered" style={{ fontSize: 13.5, color: 'var(--q-fg)', cursor: 'pointer' }}>
             VAT registered
           </label>
         </div>
@@ -573,16 +527,16 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <div>
             <label style={labelStyle}>Street and number *</label>
-            <input style={fieldStyle} value={form.street} onChange={(e) => setField('street', e.target.value)} placeholder="Example Street 1" />
+            <input className="q-in" value={form.street} onChange={(e) => setField('street', e.target.value)} placeholder="Example Street 1" />
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 80px', gap: 6 }}>
             <div>
               <label style={labelStyle}>City *</label>
-              <input style={fieldStyle} value={form.city} onChange={(e) => setField('city', e.target.value)} placeholder="City" />
+              <input className="q-in" value={form.city} onChange={(e) => setField('city', e.target.value)} placeholder="City" />
             </div>
             <div>
               <label style={labelStyle}>ZIP / postal code *</label>
-              <input style={fieldStyle} value={form.postalCode} onChange={(e) => setField('postalCode', e.target.value)} placeholder="00000" maxLength={10} />
+              <input className="q-in" value={form.postalCode} onChange={(e) => setField('postalCode', e.target.value)} placeholder="00000" maxLength={10} />
             </div>
           </div>
         </div>
@@ -594,11 +548,11 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <div>
             <label style={labelStyle}>E-mail *</label>
-            <input style={fieldStyle} type="email" value={form.email} onChange={(e) => setField('email', e.target.value)} placeholder="info@yourshop.com" />
+            <input className="q-in" type="email" value={form.email} onChange={(e) => setField('email', e.target.value)} placeholder="info@yourshop.com" />
           </div>
           <div>
             <label style={labelStyle}>Phone *</label>
-            <input style={fieldStyle} type="tel" value={form.phone} onChange={(e) => setField('phone', e.target.value)} placeholder="+1 555 123 4567" />
+            <input className="q-in" type="tel" value={form.phone} onChange={(e) => setField('phone', e.target.value)} placeholder="+1 555 123 4567" />
           </div>
         </div>
       </div>
@@ -608,7 +562,7 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
         <p style={sectionHeadStyle}>Banking</p>
         <div>
           <label style={labelStyle}>Bank account (for bank transfer)</label>
-          <input style={fieldStyle} value={form.bankAccount ?? ''} onChange={(e) => setField('bankAccount', e.target.value)} placeholder="IBAN or account number" />
+          <input className="q-in" value={form.bankAccount ?? ''} onChange={(e) => setField('bankAccount', e.target.value)} placeholder="IBAN or account number" />
         </div>
       </div>
 
@@ -617,22 +571,12 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
         <button
           onClick={saveMerchant}
           disabled={isSaving || !form.taxId || !form.name}
-          style={{
-            padding: '0.5rem 0.75rem',
-            background: 'var(--q-acc)',
-            color: 'var(--q-acc-ink)',
-            border: 'none',
-            borderRadius: 6,
-            fontSize: 12,
-            fontWeight: 600,
-            cursor: 'pointer',
-            opacity: isSaving || !form.taxId || !form.name ? 0.6 : 1,
-          }}
+          className="q-btn q-btn-s"
         >
           {isSaving ? 'Saving…' : 'Save business data'}
         </button>
         {saveMsg && (
-          <p style={{ fontSize: 10, color: saveMsg.includes('Failed') ? 'var(--q-danger-text)' : 'var(--q-ok-text)', margin: 0 }}>{saveMsg}</p>
+          <p style={{ fontSize: 13, color: saveMsg.includes('Failed') ? 'var(--q-danger-text)' : 'var(--q-ok-text)', margin: 0 }}>{saveMsg}</p>
         )}
       </div>
       </>
@@ -641,13 +585,13 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
       {/* E-mail sender */}
       {section === 'emails' && (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <p style={{ fontSize: 11, fontWeight: 600, margin: 0 }}>Transactional emails</p>
-        <p style={{ fontSize: 10, color: 'var(--muted-foreground)', margin: 0, lineHeight: 1.5 }}>
-          Customer emails are sent from <code style={{ fontSize: 9 }}>objednavky@quantecode.com</code> (default). To send from your own address, it must be on a custom domain connected and verified for this store — otherwise mail goes out from the platform mailbox under your store name. The test email goes to your account email.
+        <p style={{ fontSize: 13.5, fontWeight: 600, margin: 0 }}>Transactional emails</p>
+        <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.5 }}>
+          Customer emails are sent from <code style={{ fontSize: 13 }}>objednavky@quantecode.com</code> (default). To send from your own address, it must be on a custom domain connected and verified for this store — otherwise mail goes out from the platform mailbox under your store name. The test email goes to your account email.
         </p>
         <div style={{ display: 'flex', gap: 4 }}>
           <input
-            style={{ ...fieldStyle, flex: 1 }}
+            className="q-in" style={{ flex: 1 }}
             type="email"
             value={emailFrom}
             onChange={(e) => setEmailFrom(e.target.value)}
@@ -656,29 +600,29 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
           <button
             onClick={saveEmailFrom}
             disabled={isSavingEmail}
-            style={{ padding: '0.4rem 0.6rem', background: 'rgb(var(--q-ink-rgb) / 0.05)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--foreground)', fontSize: 11, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}
+            className="q-btn q-btn-gl q-btn-s"
           >
             {isSavingEmail ? '…' : 'Save'}
           </button>
         </div>
-        {emailFromMsg && <p style={{ fontSize: 10, color: emailFromMsg.includes('Failed') ? 'var(--q-danger-text)' : 'var(--q-ok-text)', margin: 0 }}>{emailFromMsg}</p>}
+        {emailFromMsg && <p style={{ fontSize: 13, color: emailFromMsg.includes('Failed') ? 'var(--q-danger-text)' : 'var(--q-ok-text)', margin: 0 }}>{emailFromMsg}</p>}
         <button
           onClick={sendTestEmail}
           disabled={isSendingTest || !form.email}
-          style={{ padding: '0.4rem 0.75rem', background: 'rgb(var(--q-ink-rgb) / 0.05)', border: '1px solid var(--border)', borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: 'pointer', color: 'var(--foreground)', opacity: isSendingTest || !form.email ? 0.5 : 1 }}
+          className="q-btn q-btn-gl q-btn-s"
         >
           {isSendingTest ? 'Sending…' : 'Send test email →'}
         </button>
-        {testEmailMsg && <p style={{ fontSize: 10, color: testEmailMsg.startsWith('Test email sent') ? 'var(--q-ok-text)' : 'var(--q-danger-text)', margin: 0 }}>{testEmailMsg}</p>}
+        {testEmailMsg && <p style={{ fontSize: 13, color: testEmailMsg.startsWith('Test email sent') ? 'var(--q-ok-text)' : 'var(--q-danger-text)', margin: 0 }}>{testEmailMsg}</p>}
       </div>
       )}
 
       {/* Legal pages — always live at /terms, /privacy, /cookies, /contact; content is
           generated automatically from the business data above, no separate step needed. */}
       {section === 'business' && (
-      <div style={{ borderTop: '1px solid var(--border)', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <p style={{ fontSize: 11, fontWeight: 600, margin: 0 }}>Legal pages</p>
-        <p style={{ fontSize: 10, color: 'var(--muted-foreground)', margin: 0, lineHeight: 1.5 }}>
+      <div style={{ borderTop: '1.5px solid var(--q-line)', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <p style={{ fontSize: 13.5, fontWeight: 600, margin: 0 }}>Legal pages</p>
+        <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.5 }}>
           {form.name
             ? 'Terms of Service, Privacy Policy, Cookies and Contact pages are live on your store and generated from the business data above — no separate step needed. Save changes above to update them.'
             : 'Save your business data above to fill in the Terms of Service, Privacy Policy, Cookies and Contact pages on your store.'}
@@ -690,10 +634,10 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
             { label: 'Cookies', href: '/cookies' },
             { label: 'Contact', href: '/contact' },
           ].map((p) => (
-            <span key={p.href} style={{ fontSize: 10, padding: '3px 8px', borderRadius: 5, border: '1px solid var(--border)', color: 'var(--muted-foreground)' }}>{p.label}</span>
+            <span key={p.href} style={{ fontSize: 13, padding: '3px 8px', borderRadius: 99, border: '1.5px solid var(--q-edge)', color: 'var(--q-fg3)' }}>{p.label}</span>
           ))}
         </div>
-        <p style={{ fontSize: 9, color: 'var(--muted-foreground)', margin: 0, fontStyle: 'italic', lineHeight: 1.5 }}>
+        <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: 0, fontStyle: 'italic', lineHeight: 1.5 }}>
           Templates are a starting point — the operator is ultimately responsible. We recommend a legal review.
         </p>
       </div>
@@ -703,15 +647,15 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
       {section === 'payments' && (
       <>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <p style={{ fontSize: 11, fontWeight: 600, margin: 0 }}>Payment methods</p>
+        <p style={{ fontSize: 13.5, fontWeight: 600, margin: 0 }}>Payment methods</p>
 
         {/* Quante managed payments banner */}
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, padding: '8px 10px', borderRadius: 6, background: 'rgb(var(--q-ok-rgb) / 0.06)', border: '1px solid rgb(var(--q-ok-rgb) / 0.2)' }}>
-          <span style={{ fontSize: 12, marginTop: 1 }}>🔒</span>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, padding: '8px 10px', borderRadius: 14, background: 'var(--q-green)', border: '1.5px solid var(--q-edge)' }}>
+          <span style={{ fontSize: 14.5, marginTop: 1 }}>🔒</span>
           <div>
-            <p style={{ fontSize: 10, fontWeight: 600, color: 'var(--q-ok-text)', margin: '0 0 2px' }}>Card payments work without setup</p>
-            <p style={{ fontSize: 10, color: 'var(--muted-foreground)', margin: 0, lineHeight: 1.5 }}>
-              Card (Stripe) runs through Quante — revenue appears in the <strong style={{ color: 'var(--foreground)' }}>Payouts</strong> tab and is paid out via bank transfer.
+            <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-ok-text)', margin: '0 0 2px' }}>Card payments work without setup</p>
+            <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.5 }}>
+              Card (Stripe) runs through Quante — revenue appears in the <strong style={{ color: 'var(--q-fg)' }}>Payouts</strong> tab and is paid out via bank transfer.
               Comgate, GoPay and PayPal are offered to customers only once you enter your own credentials in the section below.
               Bank transfer and cash on delivery need no account.
             </p>
@@ -719,53 +663,53 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
         </div>
 
         {/* Stripe — always available via Quante */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'rgb(var(--q-acc-rgb) / 0.04)' }}>
-          <span style={{ fontSize: 10, width: 14, textAlign: 'center', color: 'var(--q-ok-text)' }}>✓</span>
-          <span style={{ fontSize: 11, flex: 1 }}>Stripe — card, Apple Pay, Google Pay</span>
-          <span style={{ fontSize: 9, padding: '1px 5px', borderRadius: 3, background: 'rgb(var(--q-ok-rgb) / 0.1)', color: 'var(--q-ok-text)', fontWeight: 600, whiteSpace: 'nowrap' }}>Quante</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 8px', borderRadius: 14, border: '1.5px solid var(--q-edge)', background: 'var(--q-yellow)' }}>
+          <span style={{ fontSize: 13, width: 14, textAlign: 'center', color: 'var(--q-ok-text)' }}>✓</span>
+          <span style={{ fontSize: 13.5, flex: 1 }}>Stripe — card, Apple Pay, Google Pay</span>
+          <span style={{ fontSize: 13, padding: '1px 5px', borderRadius: 3, background: 'var(--q-green)', color: 'var(--q-ok-text)', fontWeight: 600, whiteSpace: 'nowrap' }}>Quante</span>
         </div>
 
         {isCz && (
           <>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'rgb(var(--q-ink-rgb) / .02)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 8px', borderRadius: 14, border: '1.5px solid var(--q-edge)', background: 'var(--q-s2)' }}>
               <input type="checkbox" id="pay_comgate" checked={payComgate} onChange={(e) => setPayComgate(e.target.checked)} style={{ margin: 0 }} />
-              <label htmlFor="pay_comgate" style={{ fontSize: 11, cursor: 'pointer', flex: 1 }}>Comgate (card, Apple Pay, bank buttons)</label>
-              {payComgate && <span style={{ fontSize: 9, padding: '1px 5px', borderRadius: 3, background: 'rgb(var(--q-ink-rgb) / 0.06)', color: 'var(--muted-foreground)', fontWeight: 600, whiteSpace: 'nowrap' }}>Your account below</span>}
+              <label htmlFor="pay_comgate" style={{ fontSize: 13.5, cursor: 'pointer', flex: 1 }}>Comgate (card, Apple Pay, bank buttons)</label>
+              {payComgate && <span style={{ fontSize: 13, padding: '1px 5px', borderRadius: 3, background: 'var(--q-s2)', color: 'var(--q-fg3)', fontWeight: 600, whiteSpace: 'nowrap' }}>Your account below</span>}
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'rgb(var(--q-ink-rgb) / .02)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 8px', borderRadius: 14, border: '1.5px solid var(--q-edge)', background: 'var(--q-s2)' }}>
               <input type="checkbox" id="pay_gopay" checked={payGopay} onChange={(e) => setPayGopay(e.target.checked)} style={{ margin: 0 }} />
-              <label htmlFor="pay_gopay" style={{ fontSize: 11, cursor: 'pointer', flex: 1 }}>GoPay (card, Google Pay, bank transfer)</label>
-              {payGopay && <span style={{ fontSize: 9, padding: '1px 5px', borderRadius: 3, background: 'rgb(var(--q-ink-rgb) / 0.06)', color: 'var(--muted-foreground)', fontWeight: 600, whiteSpace: 'nowrap' }}>Your account below</span>}
+              <label htmlFor="pay_gopay" style={{ fontSize: 13.5, cursor: 'pointer', flex: 1 }}>GoPay (card, Google Pay, bank transfer)</label>
+              {payGopay && <span style={{ fontSize: 13, padding: '1px 5px', borderRadius: 3, background: 'var(--q-s2)', color: 'var(--q-fg3)', fontWeight: 600, whiteSpace: 'nowrap' }}>Your account below</span>}
             </div>
           </>
         )}
 
         {/* Cash on delivery */}
-        <div style={{ padding: 8, borderRadius: 6, border: '1px solid var(--border)', background: 'rgb(var(--q-ink-rgb) / .02)' }}>
+        <div style={{ padding: 8, borderRadius: 14, border: '1.5px solid var(--q-edge)', background: 'var(--q-s2)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: payCod ? 6 : 0 }}>
             <input type="checkbox" id="pay_cod" checked={payCod} onChange={(e) => setPayCod(e.target.checked)} style={{ margin: 0 }} />
-            <label htmlFor="pay_cod" style={{ fontSize: 11, cursor: 'pointer' }}>Cash on delivery</label>
+            <label htmlFor="pay_cod" style={{ fontSize: 13.5, cursor: 'pointer' }}>Cash on delivery</label>
           </div>
           {payCod && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <label style={{ fontSize: 10, color: 'var(--muted-foreground)', whiteSpace: 'nowrap' }}>Surcharge:</label>
-              <input style={{ ...fieldStyle, width: 80 }} type="number" min={0} value={payCodFee} onChange={(e) => setPayCodFee(Number(e.target.value))} />
+              <label style={{ fontSize: 13, color: 'var(--q-fg3)', whiteSpace: 'nowrap' }}>Surcharge:</label>
+              <input className="q-in" style={{ width: 80 }} type="number" min={0} value={payCodFee} onChange={(e) => setPayCodFee(Number(e.target.value))} />
             </div>
           )}
         </div>
 
         {/* Bank transfer */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'rgb(var(--q-ink-rgb) / .02)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 8px', borderRadius: 14, border: '1.5px solid var(--q-edge)', background: 'var(--q-s2)' }}>
           <input type="checkbox" id="pay_transfer" checked={payBankTransfer} onChange={(e) => setPayBankTransfer(e.target.checked)} style={{ margin: 0 }} />
-          <label htmlFor="pay_transfer" style={{ fontSize: 11, cursor: 'pointer' }}>Bank transfer (QR code + payment instructions)</label>
+          <label htmlFor="pay_transfer" style={{ fontSize: 13.5, cursor: 'pointer' }}>Bank transfer (QR code + payment instructions)</label>
         </div>
       </div>
 
       {/* Own gateway credentials */}
-      <div style={{ borderTop: '1px solid var(--border)', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <p style={{ fontSize: 11, fontWeight: 600, margin: 0 }}>Own gateway credentials (optional)</p>
-        <p style={{ fontSize: 10, color: 'var(--muted-foreground)', margin: 0, lineHeight: 1.5 }}>
+      <div style={{ borderTop: '1.5px solid var(--q-line)', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <p style={{ fontSize: 13.5, fontWeight: 600, margin: 0 }}>Own gateway credentials (optional)</p>
+        <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.5 }}>
           Comgate, GoPay and PayPal take payments straight into your own gateway account — there is no shared Quante account for them.
           Secrets are stored encrypted and never shown again.
         </p>
@@ -773,53 +717,53 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
         {isCz && (
           <>
             {/* Comgate */}
-            <div style={{ padding: 8, borderRadius: 6, border: '1px solid var(--border)', background: 'rgb(var(--q-ink-rgb) / .02)', display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <p style={{ fontSize: 10, fontWeight: 600, margin: 0 }}>Comgate</p>
-              <input style={fieldStyle} value={comgateMerchantId} onChange={(e) => setComgateMerchantId(e.target.value)} placeholder="Merchant ID" />
-              <input style={fieldStyle} type="password" value={comgateSecret} onChange={(e) => setComgateSecret(e.target.value)} placeholder={hasComgateSecret ? 'Secret saved — enter new value to replace' : 'Secret'} autoComplete="new-password" />
+            <div style={{ padding: 8, borderRadius: 14, border: '1.5px solid var(--q-edge)', background: 'var(--q-s2)', display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <p style={{ fontSize: 13, fontWeight: 600, margin: 0 }}>Comgate</p>
+              <input className="q-in" value={comgateMerchantId} onChange={(e) => setComgateMerchantId(e.target.value)} placeholder="Merchant ID" />
+              <input className="q-in" type="password" value={comgateSecret} onChange={(e) => setComgateSecret(e.target.value)} placeholder={hasComgateSecret ? 'Secret saved — enter new value to replace' : 'Secret'} autoComplete="new-password" />
             </div>
 
             {/* GoPay */}
-            <div style={{ padding: 8, borderRadius: 6, border: '1px solid var(--border)', background: 'rgb(var(--q-ink-rgb) / .02)', display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <p style={{ fontSize: 10, fontWeight: 600, margin: 0 }}>GoPay</p>
-              <input style={fieldStyle} value={gopayGoId} onChange={(e) => setGopayGoId(e.target.value)} placeholder="GoID" />
-              <input style={fieldStyle} value={gopayClientId} onChange={(e) => setGopayClientId(e.target.value)} placeholder="Client ID" />
-              <input style={fieldStyle} type="password" value={gopayClientSecret} onChange={(e) => setGopayClientSecret(e.target.value)} placeholder={hasGopaySecret ? 'Client secret saved — enter new value to replace' : 'Client secret'} autoComplete="new-password" />
+            <div style={{ padding: 8, borderRadius: 14, border: '1.5px solid var(--q-edge)', background: 'var(--q-s2)', display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <p style={{ fontSize: 13, fontWeight: 600, margin: 0 }}>GoPay</p>
+              <input className="q-in" value={gopayGoId} onChange={(e) => setGopayGoId(e.target.value)} placeholder="GoID" />
+              <input className="q-in" value={gopayClientId} onChange={(e) => setGopayClientId(e.target.value)} placeholder="Client ID" />
+              <input className="q-in" type="password" value={gopayClientSecret} onChange={(e) => setGopayClientSecret(e.target.value)} placeholder={hasGopaySecret ? 'Client secret saved — enter new value to replace' : 'Client secret'} autoComplete="new-password" />
             </div>
           </>
         )}
 
         {/* PayPal */}
-        <div style={{ padding: 8, borderRadius: 6, border: '1px solid var(--border)', background: 'rgb(var(--q-ink-rgb) / .02)', display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <p style={{ fontSize: 10, fontWeight: 600, margin: 0 }}>PayPal</p>
-          <input style={fieldStyle} value={paypalClientId} onChange={(e) => setPaypalClientId(e.target.value)} placeholder="Client ID" />
-          <input style={fieldStyle} type="password" value={paypalClientSecret} onChange={(e) => setPaypalClientSecret(e.target.value)} placeholder={hasPaypalSecret ? 'Client secret saved — enter new value to replace' : 'Client secret'} autoComplete="new-password" />
+        <div style={{ padding: 8, borderRadius: 14, border: '1.5px solid var(--q-edge)', background: 'var(--q-s2)', display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <p style={{ fontSize: 13, fontWeight: 600, margin: 0 }}>PayPal</p>
+          <input className="q-in" value={paypalClientId} onChange={(e) => setPaypalClientId(e.target.value)} placeholder="Client ID" />
+          <input className="q-in" type="password" value={paypalClientSecret} onChange={(e) => setPaypalClientSecret(e.target.value)} placeholder={hasPaypalSecret ? 'Client secret saved — enter new value to replace' : 'Client secret'} autoComplete="new-password" />
         </div>
 
         {/* Sandbox / test mode for the credentials above */}
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 6, padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'rgb(var(--q-ink-rgb) / .02)' }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 6, padding: '6px 8px', borderRadius: 14, border: '1.5px solid var(--q-edge)', background: 'var(--q-s2)' }}>
           <input type="checkbox" id="pay_test_mode" checked={paymentTestMode} onChange={(e) => setPaymentTestMode(e.target.checked)} style={{ margin: '2px 0 0' }} />
-          <label htmlFor="pay_test_mode" style={{ fontSize: 11, cursor: 'pointer', flex: 1, lineHeight: 1.5 }}>
+          <label htmlFor="pay_test_mode" style={{ fontSize: 13.5, cursor: 'pointer', flex: 1, lineHeight: 1.5 }}>
             Test mode (sandbox)
-            <span style={{ display: 'block', fontSize: 10, color: 'var(--muted-foreground)' }}>
+            <span style={{ display: 'block', fontSize: 13, color: 'var(--q-fg3)' }}>
               Use your gateways&apos; sandbox credentials. Orders are marked as test payments and no real money moves. Takes effect when you save.
             </span>
           </label>
         </div>
         {paymentTestMode && (
-          <div style={{ padding: '6px 10px', borderRadius: 6, background: 'rgb(var(--q-warn-rgb) / 0.08)', border: '1px solid rgb(var(--q-warn-rgb) / 0.35)' }}>
-            <p style={{ fontSize: 10, fontWeight: 700, color: 'var(--q-warn-text)', margin: 0, letterSpacing: '0.04em' }}>TEST MODE: payments through your own gateways are not real.</p>
+          <div style={{ padding: '6px 10px', borderRadius: 14, background: 'var(--q-yellow)', border: '1.5px solid var(--q-edge)' }}>
+            <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--q-warn-text)', margin: 0 }}>TEST MODE: payments through your own gateways are not real.</p>
           </div>
         )}
 
         <button
           onClick={saveGatewayCredentials}
           disabled={isSavingGateways}
-          style={{ padding: '0.4rem 0.75rem', background: 'rgb(var(--q-ink-rgb) / 0.05)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--foreground)', fontSize: 11, fontWeight: 600, cursor: 'pointer', opacity: isSavingGateways ? 0.6 : 1 }}
+          className="q-btn q-btn-gl q-btn-s"
         >
           {isSavingGateways ? 'Saving…' : 'Save gateway credentials'}
         </button>
-        {gatewaysMsg && <p style={{ fontSize: 10, color: gatewaysMsg === 'Saved' ? 'var(--q-ok-text)' : 'var(--q-danger-text)', margin: 0 }}>{gatewaysMsg}</p>}
+        {gatewaysMsg && <p style={{ fontSize: 13, color: gatewaysMsg === 'Saved' ? 'var(--q-ok-text)' : 'var(--q-danger-text)', margin: 0 }}>{gatewaysMsg}</p>}
       </div>
 
       {savePayShipButton}
@@ -830,9 +774,9 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
       {section === 'shipping' && (
       <>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <p style={{ fontSize: 11, fontWeight: 600, margin: 0 }}>Shipping</p>
+        <p style={{ fontSize: 13.5, fontWeight: 600, margin: 0 }}>Shipping</p>
         {!isCz && (
-          <p style={{ fontSize: 10, color: 'var(--muted-foreground)', margin: 0, lineHeight: 1.5 }}>
+          <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.5 }}>
             The carriers below are common in Czechia/Slovakia. Use &quot;Custom carrier&quot; for any other market.
           </p>
         )}
@@ -842,29 +786,29 @@ export function MerchantPanel({ projectId, onBalanceRefresh, section }: Props) {
           { id: 'dpd', label: 'DPD — home delivery', enabled: shipDpd, setEnabled: setShipDpd, price: shipDpdPrice, setPrice: setShipDpdPrice },
           { id: 'balikovna', label: 'Balíkovna', enabled: shipBalikovna, setEnabled: setShipBalikovna, price: shipBalikovnaPrice, setPrice: setShipBalikovnaPrice },
         ].map((m) => (
-          <div key={m.id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'rgb(var(--q-ink-rgb) / .02)' }}>
+          <div key={m.id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 8px', borderRadius: 14, border: '1.5px solid var(--q-edge)', background: 'var(--q-s2)' }}>
             <input type="checkbox" id={`ship_${m.id}`} checked={m.enabled} onChange={(e) => m.setEnabled(e.target.checked)} style={{ margin: 0 }} />
-            <label htmlFor={`ship_${m.id}`} style={{ fontSize: 11, cursor: 'pointer', flex: 1 }}>{m.label}</label>
+            <label htmlFor={`ship_${m.id}`} style={{ fontSize: 13.5, cursor: 'pointer', flex: 1 }}>{m.label}</label>
             {m.enabled && (
-              <input style={{ ...fieldStyle, width: 70, textAlign: 'right' }} type="number" min={0} value={m.price} onChange={(e) => m.setPrice(Number(e.target.value))} />
+              <input className="q-in" style={{ width: 70, textAlign: 'right' }} type="number" min={0} value={m.price} onChange={(e) => m.setPrice(Number(e.target.value))} />
             )}
           </div>
         ))}
         {/* Generic flat-rate carrier — the fallback for any market */}
-        <div style={{ padding: 8, borderRadius: 6, border: '1px solid var(--border)', background: 'rgb(var(--q-ink-rgb) / .02)', display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <p style={{ fontSize: 10, fontWeight: 600, margin: 0 }}>Custom carrier / flat-rate shipping</p>
+        <div style={{ padding: 8, borderRadius: 14, border: '1.5px solid var(--q-edge)', background: 'var(--q-s2)', display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <p style={{ fontSize: 13, fontWeight: 600, margin: 0 }}>Custom carrier / flat-rate shipping</p>
           <div style={{ display: 'flex', gap: 6 }}>
-            <input style={{ ...fieldStyle, flex: 1 }} value={shipCustomLabel} onChange={(e) => setShipCustomLabel(e.target.value)} placeholder="e.g. Standard shipping" />
-            <input style={{ ...fieldStyle, width: 80, textAlign: 'right' }} type="number" min={0} value={shipCustomPrice} onChange={(e) => setShipCustomPrice(Number(e.target.value))} />
+            <input className="q-in" style={{ flex: 1 }} value={shipCustomLabel} onChange={(e) => setShipCustomLabel(e.target.value)} placeholder="e.g. Standard shipping" />
+            <input className="q-in" style={{ width: 80, textAlign: 'right' }} type="number" min={0} value={shipCustomPrice} onChange={(e) => setShipCustomPrice(Number(e.target.value))} />
           </div>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'rgb(var(--q-ink-rgb) / .02)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 8px', borderRadius: 14, border: '1.5px solid var(--q-edge)', background: 'var(--q-s2)' }}>
           <input type="checkbox" id="ship_osobni" checked={shipOsobni} onChange={(e) => setShipOsobni(e.target.checked)} style={{ margin: 0 }} />
-          <label htmlFor="ship_osobni" style={{ fontSize: 11, cursor: 'pointer' }}>Local pickup (free)</label>
+          <label htmlFor="ship_osobni" style={{ fontSize: 13.5, cursor: 'pointer' }}>Local pickup (free)</label>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <label style={{ fontSize: 10, color: 'var(--muted-foreground)', whiteSpace: 'nowrap' }}>Free shipping from:</label>
-          <input style={{ ...fieldStyle, width: 90 }} type="number" min={0} value={freeShippingFrom} onChange={(e) => setFreeShippingFrom(Number(e.target.value))} placeholder="0 = off" />
+          <label style={{ fontSize: 13, color: 'var(--q-fg3)', whiteSpace: 'nowrap' }}>Free shipping from:</label>
+          <input className="q-in" style={{ width: 90 }} type="number" min={0} value={freeShippingFrom} onChange={(e) => setFreeShippingFrom(Number(e.target.value))} placeholder="0 = off" />
         </div>
       </div>
 

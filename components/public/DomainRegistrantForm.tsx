@@ -53,18 +53,13 @@ export default function DomainRegistrantForm({
         label: 'var(--qp-sub)',
       }
 
-  const inputStyle: React.CSSProperties = {
-    width: '100%', padding: '9px 12px', borderRadius: 8, fontSize: 13,
-    border: `1px solid ${c.border}`, background: c.bg, color: c.text, outline: 'none',
-  }
-  const labelStyle: React.CSSProperties = {
-    display: 'block', fontSize: 11, fontWeight: 600, color: c.label, marginBottom: 5,
-  }
+  const inputStyle: React.CSSProperties = { width: '100%', padding: '9px 12px', borderRadius: 14, fontSize: 15, border: '2px solid var(--q-edge)', background: c.bg, color: c.text, outline: 'none' }
+  const labelStyle: React.CSSProperties = { display: 'block', fontSize: 13.5, fontWeight: 600, color: c.label, marginBottom: 5 }
   const field = (label: string, key: keyof DomainRegistrant, opts?: { placeholder?: string; half?: boolean }) => (
     <div style={{ flex: opts?.half ? '1 1 0' : '1 1 100%', minWidth: 140 }}>
       <label style={labelStyle}>{label}</label>
       <input
-        style={inputStyle}
+        className="q-in"
         value={registrant[key]}
         placeholder={opts?.placeholder}
         onChange={(e) => set(key, e.target.value)}
@@ -75,10 +70,10 @@ export default function DomainRegistrantForm({
   return (
     <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div>
-        <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: c.text }}>
+        <p style={{ margin: 0, fontSize: 15, fontWeight: 600, color: c.text }}>
           Registrant details for {domain}
         </p>
-        <p style={{ margin: '4px 0 0', fontSize: 11.5, color: c.sub, lineHeight: 1.5 }}>
+        <p style={{ margin: '4px 0 0', fontSize: 13.5, color: c.sub, lineHeight: 1.5 }}>
           Required by the domain registry (WHOIS record) — this is who legally owns the domain, not Quante.
           ${price.toFixed(2)}/yr, charged now.
         </p>
@@ -98,7 +93,7 @@ export default function DomainRegistrantForm({
         <div style={{ flex: '1 1 0', minWidth: 140 }}>
           <label style={labelStyle}>Country</label>
           <select
-            style={inputStyle}
+            className="q-in"
             value={registrant.country}
             onChange={(e) => set('country', e.target.value)}
           >
@@ -115,13 +110,13 @@ export default function DomainRegistrantForm({
       </div>
 
       {tld === 'eu' && (
-        <p style={{ margin: 0, fontSize: 11, color: c.sub, lineHeight: 1.5 }}>
+        <p style={{ margin: 0, fontSize: 13.5, color: c.sub, lineHeight: 1.5 }}>
           .eu domains require an EU/EEA registrant (citizen, resident, or organisation established in the EU/EEA).
         </p>
       )}
 
       {touched && error && (
-        <p style={{ margin: 0, fontSize: 12, color: c.danger }}>{error}</p>
+        <p style={{ margin: 0, fontSize: 14.5, color: c.danger }}>{error}</p>
       )}
 
       <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
@@ -129,22 +124,14 @@ export default function DomainRegistrantForm({
           type="button"
           onClick={onCancel}
           disabled={submitting}
-          style={{
-            flex: 1, padding: '10px 14px', borderRadius: 8, fontSize: 12.5, fontWeight: 600,
-            border: `1px solid ${c.border}`, background: 'transparent', color: c.sub,
-            cursor: submitting ? 'not-allowed' : 'pointer',
-          }}
+          className="q-btn q-btn-gl q-btn-s" style={{ flex: 1 }}
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={submitting}
-          style={{
-            flex: 2, padding: '10px 14px', borderRadius: 8, fontSize: 12.5, fontWeight: 700,
-            border: 'none', background: c.accent, color: dark ? 'var(--q-acc-ink)' : '#fff',
-            cursor: submitting ? 'not-allowed' : 'pointer', opacity: submitting ? 0.6 : 1,
-          }}
+          className="q-btn q-btn-gl q-btn-s" style={{ flex: 2 }}
         >
           {submitting ? 'Processing…' : `Continue to payment — $${price.toFixed(2)}`}
         </button>

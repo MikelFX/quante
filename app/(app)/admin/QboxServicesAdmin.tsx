@@ -19,9 +19,9 @@ interface Data {
   stats: { servicesLive: number; sellers: number; buyers: number; paidCalls: number; volumeUsd: string } | null
 }
 
-const small: React.CSSProperties = { fontSize: 11, fontFamily: mono, color: 'var(--q-fg4)' }
-const row: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', flexWrap: 'wrap', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .05)' }
-const btn: React.CSSProperties = { background: 'none', color: 'var(--q-fg3)', border: '1px solid rgb(var(--q-ink-rgb) / .12)', borderRadius: 8, padding: '6px 12px', fontSize: 12, cursor: 'pointer' }
+const small: React.CSSProperties = { fontSize: 13.5, color: 'var(--q-fg3)' }
+const row: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', flexWrap: 'wrap', borderBottom: '1.5px solid var(--q-line)' }
+const btn: React.CSSProperties = { background: 'none', color: 'var(--q-fg3)', border: '2px solid var(--q-edge)', borderRadius: 14, padding: '6px 12px', fontSize: 14.5, cursor: 'pointer' }
 
 export function QboxServicesAdmin() {
   const [data, setData] = useState<Data | null>(null)
@@ -58,21 +58,21 @@ export function QboxServicesAdmin() {
 
   return (
     <div>
-      <h2 style={{ fontSize: 13, fontWeight: 600, margin: '0 0 8px', color: 'var(--q-fg)' }}>Services agents sell</h2>
+      <h2 style={{ fontSize: 15, fontWeight: 600, margin: '0 0 8px', color: 'var(--q-fg)' }}>Services agents sell</h2>
       {!data && !error && <p style={small}>Loading…</p>}
-      {data && !data.setUp && <p style={{ fontSize: 13, color: 'var(--q-warn-text)' }}>Not set up: run <code>supabase/migration-qbox-services.sql</code>.</p>}
+      {data && !data.setUp && <p style={{ fontSize: 15, color: 'var(--q-warn-text)' }}>Not set up: run <code>supabase/migration-qbox-services.sql</code>.</p>}
       {data?.stats && (
         <p style={{ ...small, margin: '0 0 8px' }}>
           {data.stats.servicesLive} live · {data.stats.sellers} sellers · {data.stats.buyers} buyers · {data.stats.paidCalls} paid calls · ${data.stats.volumeUsd} paid to sellers
         </p>
       )}
       {data?.setUp && (
-        <div style={{ borderRadius: 10, border: '1px solid rgb(var(--q-ink-rgb) / .07)', overflow: 'hidden' }}>
+        <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', overflow: 'hidden' }}>
           {data.services.length === 0 && <p style={{ ...row, ...small, margin: 0 }}>No services yet.</p>}
           {data.services.map((s) => (
             <div key={s.slug} style={row}>
               <div style={{ flex: 1, minWidth: 240 }}>
-                <p style={{ margin: 0, fontSize: 13, color: s.status === 'live' ? 'var(--q-fg)' : 'var(--q-fg3)' }}>
+                <p style={{ margin: 0, fontSize: 15, color: s.status === 'live' ? 'var(--q-fg)' : 'var(--q-fg3)' }}>
                   {s.name} <span style={small}>/{s.slug} · ${s.priceUsd} · {s.status}</span>
                   {s.reports.length > 0 && <span style={{ ...small, color: 'var(--q-warn-text)' }}> · {s.reports.length} report{s.reports.length === 1 ? '' : 's'}</span>}
                 </p>
@@ -81,17 +81,17 @@ export function QboxServicesAdmin() {
                 </p>
                 {s.blockedReason && <p style={{ ...small, margin: '2px 0 0', color: 'var(--q-danger-text)' }}>Blocked: {s.blockedReason}</p>}
                 {s.reports.slice(0, 3).map((r, i) => (
-                  <p key={i} style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--q-fg2)' }}>“{r.reason}”{r.reporter ? ` — ${r.reporter}` : ''}</p>
+                  <p key={i} style={{ margin: '4px 0 0', fontSize: 14.5, color: 'var(--q-fg2)' }}>“{r.reason}”{r.reporter ? ` — ${r.reporter}` : ''}</p>
                 ))}
               </div>
               {s.status === 'blocked'
-                ? <button type="button" style={btn} disabled={!!busy} onClick={() => void act(s.slug, 'unblock')}>Unblock</button>
-                : s.status !== 'removed' && <button type="button" style={btn} disabled={!!busy} onClick={() => void act(s.slug, 'block')}>Block</button>}
+                ? <button type="button" className="q-btn q-btn-gl q-btn-s" disabled={!!busy} onClick={() => void act(s.slug, 'unblock')}>Unblock</button>
+                : s.status !== 'removed' && <button type="button" className="q-btn q-btn-gl q-btn-s" disabled={!!busy} onClick={() => void act(s.slug, 'block')}>Block</button>}
             </div>
           ))}
         </div>
       )}
-      {error && <p role="alert" style={{ fontSize: 12.5, color: 'var(--q-danger-text)', marginTop: 10 }}>{error}</p>}
+      {error && <p role="alert" style={{ fontSize: 14.5, color: 'var(--q-danger-text)', marginTop: 10 }}>{error}</p>}
     </div>
   )
 }

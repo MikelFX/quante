@@ -67,21 +67,11 @@ interface Props {
 const QADS_DRAFT_KEY = 'qads:draft:v1'
 const QADS_LANGS = new Set(['cs', 'en', 'sk', 'de'])
 
-const label: React.CSSProperties = {
-  fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600, textTransform: 'uppercase',
-  letterSpacing: '.06em', color: 'var(--q-fg4)', margin: 0,
-}
-const card: React.CSSProperties = {
-  borderRadius: 14, border: '1px solid rgb(var(--q-ink-rgb) / .09)', background: 'rgb(var(--q-ink-rgb) / .025)', padding: 14,
-}
-const small: React.CSSProperties = { fontSize: 12, lineHeight: 1.5, color: 'var(--q-fg3)', margin: 0 }
-const btnGhost: React.CSSProperties = {
-  minHeight: 32, padding: '0 12px', borderRadius: 999, border: '1px solid rgb(var(--q-ink-rgb) / .14)',
-  background: 'transparent', color: 'var(--q-fg)', fontSize: 12, fontWeight: 550, cursor: 'pointer',
-}
-const btnPrimary: React.CSSProperties = {
-  ...btnGhost, border: '1px solid transparent', background: 'var(--q-acc)', color: 'var(--q-acc-ink)', fontWeight: 650,
-}
+const label: React.CSSProperties = { fontSize: 13, fontWeight: 600, color: 'var(--q-fg3)', margin: 0 }
+const card: React.CSSProperties = { borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-s2)', padding: 14 }
+const small: React.CSSProperties = { fontSize: 14.5, lineHeight: 1.5, color: 'var(--q-fg3)', margin: 0 }
+const btnGhost: React.CSSProperties = { minHeight: 32, padding: '0 12px', borderRadius: 999, border: '2px solid var(--q-edge)', background: 'transparent', color: 'var(--q-fg)', fontSize: 14.5, fontWeight: 550, cursor: 'pointer' }
+const btnPrimary: React.CSSProperties = { ...btnGhost, border: '1px solid transparent', background: 'var(--q-acc)', color: 'var(--q-acc-ink)', fontWeight: 650 }
 
 const SEVERITY: Record<Action['severity'], { text: string; color: string }> = {
   high: { text: 'Important', color: 'var(--q-danger-text)' },
@@ -211,8 +201,8 @@ export function QgentPanel({ projectId, draftMode, onApplied, onBalanceRefresh }
   if (!state.ready) {
     return (
       <div style={{ padding: 16 }}>
-        <div style={card}>
-          <p style={{ fontSize: 13, fontWeight: 600, margin: '0 0 6px', color: 'var(--q-fg)' }}>Qgent isn&apos;t set up yet</p>
+        <div className="st-card">
+          <p style={{ fontSize: 15, fontWeight: 600, margin: '0 0 6px', color: 'var(--q-fg)' }}>Qgent isn&apos;t set up yet</p>
           <p style={small}>The database migration for Qgent hasn&apos;t run on this environment yet (supabase/migration-qgent-shop.sql).</p>
         </div>
       </div>
@@ -229,7 +219,7 @@ export function QgentPanel({ projectId, draftMode, onApplied, onBalanceRefresh }
 
   return (
     <div style={{ flex: 1, overflowY: 'auto', padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div style={card}>
+      <div className="st-card">
         <p style={{ ...small, color: 'var(--q-fg2)' }}>
           Qgent goes through your store page by page and suggests fixes. You see every change as a diff first and nothing
           changes until you confirm it. Changes are saved as drafts{draftMode ? ' (shoppers see them after Publish)' : ''},
@@ -239,21 +229,21 @@ export function QgentPanel({ projectId, draftMode, onApplied, onBalanceRefresh }
           <button type="button" className="q-btn" onClick={review} disabled={running || !state.hasStore} style={running || !state.hasStore ? { opacity: 0.6, cursor: 'default' } : undefined}>
             {running ? 'Reviewing…' : state.review ? 'Review again' : 'Review my store'}
           </button>
-          <span style={{ ...small, fontSize: 11 }}>{costText} · ~1–2 min</span>
+          <span style={{ ...small, fontSize: 13.5 }}>{costText} · ~1–2 min</span>
         </div>
         {!state.hasStore && <p style={{ ...small, marginTop: 8 }}>Generate your store first.</p>}
       </div>
 
       {running && (
-        <div style={{ ...card, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, textAlign: 'center' }} aria-live="polite">
+        <div className="st-card" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, textAlign: 'center' }} aria-live="polite">
           <Bag color="yellow" size={110} />
-          <p style={{ fontSize: 13, fontWeight: 600, margin: 0, color: 'var(--q-fg)' }}>Qgent is going through your store</p>
+          <p style={{ fontSize: 15, fontWeight: 600, margin: 0, color: 'var(--q-fg)' }}>Qgent is going through your store</p>
           <p style={small}>Pages, products, links, texts and SEO. This usually takes a minute or two.</p>
         </div>
       )}
 
       {notice && (
-        <p role={notice.kind === 'error' ? 'alert' : 'status'} style={{ ...small, padding: '8px 10px', borderRadius: 10, color: notice.kind === 'error' ? 'var(--q-danger-text)' : 'var(--q-ok-text)', background: notice.kind === 'error' ? 'rgb(var(--q-danger-rgb) / .08)' : 'rgb(var(--q-ok-rgb) / .08)' }}>
+        <p role={notice.kind === 'error' ? 'alert' : 'status'} style={{ ...small, padding: '8px 10px', borderRadius: 18, color: notice.kind === 'error' ? 'var(--q-danger-text)' : 'var(--q-ok-text)', background: notice.kind === 'error' ? 'var(--q-peach)' : 'var(--q-green)' }}>
           {notice.text}
         </p>
       )}
@@ -283,7 +273,7 @@ export function QgentPanel({ projectId, draftMode, onApplied, onBalanceRefresh }
       ))}
 
       {state.review?.status === 'done' && state.review.adsBrief && state.review.adsBrief.products.length > 0 && (
-        <div style={card}>
+        <div className="st-card">
           <p style={label}>For Qads</p>
           <p style={{ ...small, marginTop: 6 }}>
             Qgent collected what your store says about itself. Pick a product to start ads in Qads with it filled in (you add the photos there).
@@ -296,9 +286,9 @@ export function QgentPanel({ projectId, draftMode, onApplied, onBalanceRefresh }
           )}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 10 }}>
             {state.review.adsBrief.products.slice(0, 6).map((p) => (
-              <button key={p.name} type="button" onClick={() => toQads(state.review!.adsBrief!, p)} style={{ ...btnGhost, textAlign: 'left', borderRadius: 10, padding: '8px 12px', minHeight: 40 }}>
+              <button key={p.name} type="button" onClick={() => toQads(state.review!.adsBrief!, p)} className="q-btn q-btn-gl q-btn-s" style={{ textAlign: 'left', minHeight: 40 }}>
                 <span style={{ display: 'block', fontWeight: 600 }}>{p.name} →</span>
-                {p.description && <span style={{ display: 'block', fontSize: 11, fontWeight: 400, color: 'var(--q-fg3)', marginTop: 2 }}>{p.description}</span>}
+                {p.description && <span style={{ display: 'block', fontSize: 13.5, fontWeight: 400, color: 'var(--q-fg3)', marginTop: 2 }}>{p.description}</span>}
               </button>
             ))}
           </div>
@@ -307,14 +297,14 @@ export function QgentPanel({ projectId, draftMode, onApplied, onBalanceRefresh }
 
       {actions.length > 0 && (
         <div>
-          <button type="button" onClick={() => setShowLog((v) => !v)} aria-expanded={showLog} style={{ ...btnGhost, border: 'none', padding: 0, minHeight: 28, color: 'var(--q-fg3)' }}>
+          <button type="button" onClick={() => setShowLog((v) => !v)} aria-expanded={showLog} className="q-btn q-btn-gl q-btn-s" style={{ minHeight: 28 }}>
             {showLog ? '▾' : '▸'} Log ({actions.length})
           </button>
           {showLog && (
             <ol style={{ listStyle: 'none', margin: '6px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
               {actions.map((a) => (
-                <li key={a.id} style={{ ...small, fontSize: 11, display: 'flex', gap: 8 }}>
-                  <span style={{ flex: 'none', minWidth: 74, fontFamily: 'var(--q-mono)', color: 'var(--q-fg4)' }}>{when(a.revertedAt ?? a.confirmedAt ?? a.createdAt)}</span>
+                <li key={a.id} style={{ ...small, fontSize: 13.5, display: 'flex', gap: 8 }}>
+                  <span style={{ flex: 'none', minWidth: 74, color: 'var(--q-fg3)' }}>{when(a.revertedAt ?? a.confirmedAt ?? a.createdAt)}</span>
                   <span>
                     <b style={{ color: 'var(--q-fg2)', fontWeight: 600 }}>{STATUS_TEXT[a.status]}</b> · {a.title}
                     {a.status === 'applied' && a.appliedVersionNo ? ` · draft v${a.appliedVersionNo}` : ''}
@@ -347,62 +337,62 @@ function Finding({ a, busy, applyCost, money, onMoneyCheck, onMoneyCancel, onApp
   const sev = SEVERITY[a.severity]
   const muted = a.status === 'rejected' || a.status === 'stale' || a.status === 'reverted'
   return (
-    <div style={{ ...card, opacity: muted ? 0.7 : 1 }}>
+    <div className="st-card" style={{ opacity: muted ? 0.7 : 1 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <span style={{ ...label, color: sev.color }}>{sev.text}</span>
         {a.area && <span style={label}>· {a.area}</span>}
-        <span style={{ ...label, marginLeft: 'auto', color: a.status === 'applied' ? 'var(--q-ok-text)' : 'var(--q-fg4)' }}>{STATUS_TEXT[a.status]}</span>
+        <span style={{ ...label, marginLeft: 'auto', color: a.status === 'applied' ? 'var(--q-ok-text)' : 'var(--q-fg3)' }}>{STATUS_TEXT[a.status]}</span>
       </div>
-      <p style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.35, margin: '6px 0 4px', color: 'var(--q-fg)' }}>{a.title}</p>
+      <p style={{ fontSize: 15, fontWeight: 600, lineHeight: 1.35, margin: '6px 0 4px', color: 'var(--q-fg)' }}>{a.title}</p>
       {a.why && <p style={small}>{a.why}</p>}
 
       {a.status === 'proposed' && a.sensitiveReasons.length > 0 && (
-        <p style={{ ...small, marginTop: 8, padding: '6px 9px', borderRadius: 8, color: 'var(--q-warn-text)', background: 'rgb(var(--q-warn-rgb) / .08)' }}>
+        <p style={{ ...small, marginTop: 8, padding: '6px 9px', borderRadius: 14, color: 'var(--q-warn-text)', background: 'var(--q-yellow)' }}>
           Money-related: {a.sensitiveReasons.join(', ')}. Needs a second confirmation.
         </p>
       )}
 
       {a.hunks.length > 0 && (
         <>
-          <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} style={{ ...btnGhost, border: 'none', padding: 0, minHeight: 28, marginTop: 6, color: 'var(--q-acc-text)' }}>
+          <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="q-btn q-btn-gl q-btn-s" style={{ minHeight: 28, marginTop: 6 }}>
             {open ? '▾ Hide change' : '▸ Show change'}
           </button>
           {open && <Diff hunks={a.hunks} />}
         </>
       )}
 
-      {a.status === 'advice' && <p style={{ ...small, marginTop: 8, fontSize: 11 }}>No automatic fix — change it yourself, in Chat or in the visual editor.</p>}
-      {(a.status === 'stale' || a.status === 'failed') && a.error && <p style={{ ...small, marginTop: 8, fontSize: 11 }}>{a.error}</p>}
-      {a.status === 'applied' && <p style={{ ...small, marginTop: 8, fontSize: 11, color: 'var(--q-ok-text)' }}>Applied{a.appliedVersionNo ? ` as draft v${a.appliedVersionNo}` : ''} · {when(a.confirmedAt)}</p>}
-      {a.status === 'reverted' && <p style={{ ...small, marginTop: 8, fontSize: 11 }}>Undone{a.revertedVersionNo ? ` in v${a.revertedVersionNo}` : ''} · {when(a.revertedAt)}</p>}
+      {a.status === 'advice' && <p style={{ ...small, marginTop: 8, fontSize: 13.5 }}>No automatic fix — change it yourself, in Chat or in the visual editor.</p>}
+      {(a.status === 'stale' || a.status === 'failed') && a.error && <p style={{ ...small, marginTop: 8, fontSize: 13.5 }}>{a.error}</p>}
+      {a.status === 'applied' && <p style={{ ...small, marginTop: 8, fontSize: 13.5, color: 'var(--q-ok-text)' }}>Applied{a.appliedVersionNo ? ` as draft v${a.appliedVersionNo}` : ''} · {when(a.confirmedAt)}</p>}
+      {a.status === 'reverted' && <p style={{ ...small, marginTop: 8, fontSize: 13.5 }}>Undone{a.revertedVersionNo ? ` in v${a.revertedVersionNo}` : ''} · {when(a.revertedAt)}</p>}
 
       {money ? (
-        <div role="group" aria-label="Confirm a money-related change" style={{ marginTop: 10, padding: 10, borderRadius: 10, border: '1px solid rgb(var(--q-warn-rgb) / .35)', background: 'rgb(var(--q-warn-rgb) / .06)' }}>
+        <div role="group" aria-label="Confirm a money-related change" style={{ marginTop: 10, padding: 10, borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-yellow)' }}>
           <p style={{ ...small, color: 'var(--q-fg)', fontWeight: 600 }}>Second confirmation: this fix {money.reasons.join(', ')}.</p>
           <p style={{ ...small, marginTop: 4 }}>Prices, payments and shipping only change with this separate confirmation. Check the diff above first.</p>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8, fontSize: 12, color: 'var(--q-fg)', cursor: 'pointer' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8, fontSize: 14.5, color: 'var(--q-fg)', cursor: 'pointer' }}>
             <input type="checkbox" checked={money.checked} onChange={(e) => onMoneyCheck(e.target.checked)} />
             I checked it and want this money change
           </label>
           <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-            <button type="button" disabled={!money.checked || busy} onClick={() => onApply(true)} style={{ ...btnPrimary, opacity: !money.checked || busy ? 0.55 : 1, cursor: !money.checked || busy ? 'default' : 'pointer' }}>
+            <button type="button" disabled={!money.checked || busy} onClick={() => onApply(true)} className="q-btn q-btn-s">
               {busy ? 'Applying…' : 'Confirm money change'}
             </button>
-            <button type="button" onClick={onMoneyCancel} style={btnGhost}>Cancel</button>
+            <button type="button" onClick={onMoneyCancel} className="q-btn q-btn-gl q-btn-s">Cancel</button>
           </div>
         </div>
       ) : (
         <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
           {a.status === 'proposed' && (
             <>
-              <button type="button" disabled={busy} onClick={() => onApply(false)} style={{ ...btnPrimary, opacity: busy ? 0.6 : 1 }}>
+              <button type="button" disabled={busy} onClick={() => onApply(false)} className="q-btn q-btn-s">
                 {busy ? 'Applying…' : `Apply${applyCost ? ` · ${credits(applyCost)}` : ''}`}
               </button>
-              <button type="button" disabled={busy} onClick={onReject} style={btnGhost}>Dismiss</button>
+              <button type="button" disabled={busy} onClick={onReject} className="q-btn q-btn-gl q-btn-s">Dismiss</button>
             </>
           )}
-          {a.status === 'advice' && <button type="button" disabled={busy} onClick={onReject} style={btnGhost}>Dismiss</button>}
-          {a.status === 'applied' && <button type="button" disabled={busy} onClick={onRevert} style={btnGhost}>{busy ? 'Undoing…' : 'Undo'}</button>}
+          {a.status === 'advice' && <button type="button" disabled={busy} onClick={onReject} className="q-btn q-btn-gl q-btn-s">Dismiss</button>}
+          {a.status === 'applied' && <button type="button" disabled={busy} onClick={onRevert} className="q-btn q-btn-gl q-btn-s">{busy ? 'Undoing…' : 'Undo'}</button>}
         </div>
       )}
     </div>
@@ -411,19 +401,22 @@ function Finding({ a, busy, applyCost, money, onMoneyCheck, onMoneyCancel, onApp
 
 function Diff({ hunks }: { hunks: Hunk[] }) {
   return (
-    <div style={{ marginTop: 6, maxHeight: 280, overflow: 'auto', borderRadius: 8, border: '1px solid rgb(var(--q-ink-rgb) / .08)', background: 'var(--q-s1)', fontFamily: 'var(--q-mono)', fontSize: 11, lineHeight: 1.55 }}>
+    <div style={{ marginTop: 6, maxHeight: 280, overflow: 'auto', borderRadius: 14, border: '2px solid var(--q-edge)', background: 'var(--q-s1)', fontSize: 13.5, lineHeight: 1.55 }}>
       {hunks.map((h, i) => (
         <div key={i}>
-          <div style={{ padding: '4px 8px', color: 'var(--q-fg4)', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .06)', borderTop: i ? '1px solid rgb(var(--q-ink-rgb) / .06)' : undefined }}>
+          <div style={{ padding: '4px 8px', color: 'var(--q-fg3)', borderBottom: '1.5px solid var(--q-line)', borderTop: i ? '1.5px solid var(--q-line)' : undefined }}>
             {h.path}:{h.line}
           </div>
           {h.lines.map((l, j) => (
             <div
               key={j}
               style={{
-                padding: '0 8px 0 22px', textIndent: -14, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere',
+                padding: '0 8px 0 22px',
+                textIndent: -14,
+                whiteSpace: 'pre-wrap',
+                overflowWrap: 'anywhere',
                 color: l.t === '+' ? 'var(--q-ok-text)' : l.t === '-' ? 'var(--q-danger-text)' : 'var(--q-fg3)',
-                background: l.t === '+' ? 'rgb(var(--q-ok-rgb) / .08)' : l.t === '-' ? 'rgb(var(--q-danger-rgb) / .08)' : 'transparent',
+                background: l.t === '+' ? 'var(--q-green)' : l.t === '-' ? 'var(--q-peach)' : 'transparent',
               }}
             >
               <span aria-hidden="true" style={{ userSelect: 'none', opacity: 0.6 }}>{l.t} </span>

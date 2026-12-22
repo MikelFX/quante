@@ -39,17 +39,13 @@ const NAMES: Record<MarketingKey, string> = {
   meta: 'Meta pixel', tiktok: 'TikTok pixel', ga4: 'Google Analytics', googleAds: 'Google Ads', googleAdsLabel: 'conversion label', sklik: 'Sklik',
 }
 
-const field: React.CSSProperties = {
-  width: '100%', padding: '0.45rem 0.6rem', background: 'rgb(var(--q-ink-rgb) / .05)',
-  border: '1px solid rgb(var(--q-ink-rgb) / .12)', borderRadius: 6, color: 'var(--q-fg)',
-  fontSize: 12, fontFamily: 'var(--q-mono)', boxSizing: 'border-box',
-}
+const field: React.CSSProperties = { width: '100%', padding: '0.45rem 0.6rem', background: 'var(--q-s2)', border: '1.5px solid var(--q-edge)', borderRadius: 14, color: 'var(--q-fg)', fontSize: 14.5, boxSizing: 'border-box' }
 const chip = (tone: 'ok' | 'off' | 'warn' | 'info'): React.CSSProperties => ({
   fontSize: 9, fontWeight: 600, padding: '2px 6px', borderRadius: 4, whiteSpace: 'nowrap', letterSpacing: '.02em',
   background: tone === 'ok' ? 'rgb(var(--q-ok-rgb) / .12)' : tone === 'warn' ? 'rgb(var(--q-warn-rgb) / .14)' : tone === 'info' ? 'rgb(var(--q-acc-rgb) / .1)' : 'rgb(var(--q-ink-rgb) / .06)',
   color: tone === 'ok' ? 'var(--q-ok-text)' : tone === 'warn' ? 'var(--q-warn-text)' : tone === 'info' ? 'var(--q-acc-text)' : 'var(--q-fg3)',
 })
-const note: React.CSSProperties = { fontSize: 11, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.55 }
+const note: React.CSSProperties = { fontSize: 13.5, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.55 }
 
 export function MarketingPanel({ projectId, onUpdateStore, updating }: Props) {
   const [loaded, setLoaded] = useState(false)
@@ -165,7 +161,7 @@ export function MarketingPanel({ projectId, onUpdateStore, updating }: Props) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div>
-        <p style={{ fontSize: 13, fontWeight: 600, margin: '0 0 4px', color: 'var(--q-fg)' }}>Ads & tracking</p>
+        <p style={{ fontSize: 15, fontWeight: 600, margin: '0 0 4px', color: 'var(--q-fg)' }}>Ads & tracking</p>
         <p style={note}>
           Measure your ads in Meta, TikTok, Google and Sklik. Paste a pixel ID (or the network&apos;s whole code) and save —
           the store loads a network only for visitors who allow it in its cookie banner, and tells it about product views,
@@ -195,17 +191,14 @@ export function MarketingPanel({ projectId, onUpdateStore, updating }: Props) {
         <button
           onClick={() => void save()}
           disabled={saving || !dirty || !ready}
-          style={{
-            padding: '0.5rem 0.9rem', background: 'var(--q-acc)', color: 'var(--q-acc-ink)', border: 'none', borderRadius: 6,
-            fontSize: 12, fontWeight: 600, cursor: saving || !dirty || !ready ? 'default' : 'pointer', opacity: saving || !dirty || !ready ? 0.55 : 1,
-          }}
+          className="q-btn q-btn-s"
         >
           {saving ? 'Saving…' : 'Save'}
         </button>
         {dirty && !saving && (
           <button
             onClick={() => { setForm(saved); setErrors({}); setMsg('') }}
-            style={{ padding: '0.5rem 0.75rem', background: 'transparent', color: 'var(--q-fg3)', border: '1px solid rgb(var(--q-ink-rgb) / .12)', borderRadius: 6, fontSize: 12, cursor: 'pointer' }}
+            className="q-btn q-btn-gl q-btn-s"
           >
             Undo changes
           </button>
@@ -215,23 +208,23 @@ export function MarketingPanel({ projectId, onUpdateStore, updating }: Props) {
         )}
       </div>
 
-      <div style={{ borderTop: '1px solid rgb(var(--q-ink-rgb) / .08)', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <p style={{ fontSize: 11, fontWeight: 600, margin: 0, color: 'var(--q-fg)' }}>What the store tells each network</p>
+      <div style={{ borderTop: '1.5px solid var(--q-line)', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <p style={{ fontSize: 13.5, fontWeight: 600, margin: 0, color: 'var(--q-fg)' }}>What the store tells each network</p>
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11, minWidth: 460 }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5, minWidth: 460 }}>
             <thead>
               <tr>
                 {['When', 'Meta', 'TikTok', 'Google', 'Sklik'].map((h) => (
-                  <th key={h} style={{ textAlign: 'left', fontWeight: 600, color: 'var(--q-fg3)', padding: '4px 6px', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .1)' }}>{h}</th>
+                  <th key={h} style={{ textAlign: 'left', fontWeight: 600, color: 'var(--q-fg3)', padding: '4px 6px', borderBottom: '1.5px solid var(--q-line)' }}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {EVENT_TABLE.map((r) => (
                 <tr key={r.when}>
-                  <td style={{ padding: '4px 6px', color: 'var(--q-fg)', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .05)' }}>{r.when}</td>
+                  <td style={{ padding: '4px 6px', color: 'var(--q-fg)', borderBottom: '1.5px solid var(--q-line)' }}>{r.when}</td>
                   {[r.meta, r.tiktok, r.google, r.sklik].map((v, i) => (
-                    <td key={i} style={{ padding: '4px 6px', fontFamily: 'var(--q-mono)', fontSize: 10, color: 'var(--q-fg2)', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .05)' }}>{v}</td>
+                    <td key={i} style={{ padding: '4px 6px', fontSize: 13, color: 'var(--q-fg2)', borderBottom: '1.5px solid var(--q-line)' }}>{v}</td>
                   ))}
                 </tr>
               ))}
@@ -258,28 +251,28 @@ function StoreNotice({ ready, store, onUpdateStore, updating }: { ready: boolean
   })
   if (!ready) {
     return (
-      <div style={box('warn')}>
+      <div className="q-note" data-c="warn">
         <p style={{ ...note, color: 'var(--q-warn-text)', flex: 1 }}>Ads & tracking is not set up on the server yet (a database update is pending). You can look around; saving will work once it is done.</p>
       </div>
     )
   }
   if (!store || !store.live) {
     return (
-      <div style={box('info')}>
+      <div className="q-note">
         <p style={{ ...note, flex: 1 }}>Your store is not published yet. Save the IDs now — the pixels start on the published store.</p>
       </div>
     )
   }
   if (store.building) {
     return (
-      <div style={box('info')}>
+      <div className="q-note">
         <p style={{ ...note, flex: 1 }}>Your store is being updated. Pixels and the new cookie banner are on once the build is live.</p>
       </div>
     )
   }
   if (store.outdated) {
     return (
-      <div style={box('warn')}>
+      <div className="q-note" data-c="warn">
         <p style={{ ...note, color: 'var(--q-fg2)', flex: '1 1 260px' }}>
           Your live store runs an older version without pixels and the new cookie banner. The free store update brings them —
           your content stays the same. Otherwise it updates by itself overnight.
@@ -288,7 +281,7 @@ function StoreNotice({ ready, store, onUpdateStore, updating }: { ready: boolean
           <button
             onClick={onUpdateStore}
             disabled={updating}
-            style={{ fontSize: 11, fontWeight: 600, padding: '5px 12px', borderRadius: 6, border: 'none', background: 'var(--q-acc)', color: 'var(--q-acc-ink)', cursor: updating ? 'default' : 'pointer', opacity: updating ? 0.6 : 1 }}
+            className="q-btn q-btn-s"
           >
             {updating ? 'Updating…' : 'Update now'}
           </button>
@@ -308,14 +301,14 @@ function BannerPicture() {
     color: kind === 'accent' ? 'var(--q-acc-ink)' : kind === 'plain' ? 'var(--q-bg)' : 'var(--q-fg2)',
   })
   return (
-    <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', padding: 10, borderRadius: 10, border: '1px solid rgb(var(--q-ink-rgb) / .08)', background: 'rgb(var(--q-ink-rgb) / .02)' }}>
-      <div aria-hidden style={{ flex: '0 0 200px', borderRadius: 8, padding: 8, background: 'var(--q-s2)', border: '1px solid rgb(var(--q-ink-rgb) / .1)', boxShadow: 'var(--q-shadow)' }}>
-        <div style={{ height: 4, width: '88%', borderRadius: 2, background: 'rgb(var(--q-ink-rgb) / .22)', marginBottom: 4 }} />
-        <div style={{ height: 4, width: '64%', borderRadius: 2, background: 'rgb(var(--q-ink-rgb) / .14)', marginBottom: 8 }} />
+    <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', padding: 10, borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-s2)' }}>
+      <div aria-hidden style={{ flex: '0 0 200px', borderRadius: 14, padding: 8, background: 'var(--q-s2)', border: '2px solid var(--q-edge)', boxShadow: 'var(--q-lift)' }}>
+        <div style={{ height: 4, width: '88%', borderRadius: 2, background: 'var(--q-s3)', marginBottom: 4 }} />
+        <div style={{ height: 4, width: '64%', borderRadius: 2, background: 'var(--q-s3)', marginBottom: 8 }} />
         <div style={{ display: 'flex', gap: 4, justifyContent: 'flex-end' }}>
-          <span style={btn('quiet')}>Settings</span>
-          <span style={btn('plain')}>Only necessary</span>
-          <span style={btn('accent')}>Accept all</span>
+          <span className="q-btn q-btn-gl q-btn-s">Settings</span>
+          <span className="q-btn q-btn-gl q-btn-s">Only necessary</span>
+          <span className="q-btn q-btn-s">Accept all</span>
         </div>
       </div>
       <p style={{ ...note, flex: '1 1 200px' }}>
@@ -341,20 +334,20 @@ function NetworkCard({ g, form, saved, errors, open, onToggle, onChange, onPaste
   const err = errors[g.key] || (g.key === 'googleAds' ? errors.googleAdsLabel : undefined)
   const inputId = `mk-${g.key}`
   return (
-    <div style={{ borderRadius: 10, border: `1px solid ${err ? 'rgb(var(--q-danger-rgb) / .4)' : 'rgb(var(--q-ink-rgb) / .08)'}`, padding: 12, display: 'flex', flexDirection: 'column', gap: 8, background: on ? 'rgb(var(--q-ok-rgb) / .03)' : 'transparent' }}>
+    <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', padding: 12, display: 'flex', flexDirection: 'column', gap: 8, background: on ? 'var(--q-green)' : 'transparent' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--q-fg)', flex: '1 1 auto' }}>{g.name}</span>
-        <span style={chip(g.consent === 'analytics' ? 'info' : 'off')} title="Which answer in the cookie banner it needs">
+        <span style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--q-fg)', flex: '1 1 auto' }}>{g.name}</span>
+        <span className="q-tag" data-c={g.consent === 'analytics' ? 'blue' : 'lilac'} title="Which answer in the cookie banner it needs">
           {g.consent === 'analytics' ? 'Needs: analytics consent' : 'Needs: marketing consent'}
         </span>
-        <span style={chip(changed ? 'warn' : on ? 'ok' : 'off')}>{changed ? 'Not saved' : on ? 'On' : 'Off'}</span>
+        <span className="q-tag" data-c={changed ? 'yellow' : on ? 'green' : undefined}>{changed ? 'Not saved' : on ? 'On' : 'Off'}</span>
       </div>
       <p style={note}>{g.gets}</p>
-      <label htmlFor={inputId} style={{ fontSize: 10, fontWeight: 500, color: 'var(--q-fg3)', textTransform: 'uppercase', letterSpacing: '.06em' }}>{g.field}</label>
+      <label htmlFor={inputId} style={{ fontSize: 13, fontWeight: 500, color: 'var(--q-fg3)' }}>{g.field}</label>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
         <input
           id={inputId}
-          style={{ ...field, flex: '2 1 180px' }}
+          className="q-in" style={{ flex: '2 1 180px' }}
           value={form[g.key]}
           onChange={(e) => onChange(g.key, e.target.value)}
           onPaste={(e) => onPaste(g.key, e)}
@@ -366,7 +359,7 @@ function NetworkCard({ g, form, saved, errors, open, onToggle, onChange, onPaste
         {g.key === 'googleAds' && (
           <input
             aria-label="Purchase conversion label"
-            style={{ ...field, flex: '1 1 140px' }}
+            className="q-in" style={{ flex: '1 1 140px' }}
             value={form.googleAdsLabel}
             onChange={(e) => onChange('googleAdsLabel', e.target.value)}
             onPaste={(e) => onPaste('googleAdsLabel', e)}
@@ -384,12 +377,12 @@ function NetworkCard({ g, form, saved, errors, open, onToggle, onChange, onPaste
       <button
         onClick={onToggle}
         aria-expanded={open}
-        style={{ alignSelf: 'flex-start', fontSize: 11, padding: 0, border: 'none', background: 'transparent', color: 'var(--q-acc-text)', cursor: 'pointer' }}
+        className="st-link" style={{ alignSelf: 'flex-start' }}
       >
         {open ? 'Hide where to find it' : 'Where do I find it?'}
       </button>
       {open && (
-        <div style={{ padding: '8px 10px', borderRadius: 8, background: 'rgb(var(--q-ink-rgb) / .03)', display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div style={{ padding: '8px 10px', borderRadius: 14, background: 'var(--q-s2)', display: 'flex', flexDirection: 'column', gap: 6 }}>
           <ol style={{ ...note, paddingLeft: 18, margin: 0, listStyle: 'decimal', display: 'flex', flexDirection: 'column', gap: 2 }}>
             {g.steps.map((s) => <li key={s}>{s}</li>)}
           </ol>
@@ -397,11 +390,11 @@ function NetworkCard({ g, form, saved, errors, open, onToggle, onChange, onPaste
             You can also paste the network&apos;s whole code here — the ID is taken out of it.
             {g.example && (
               <>
-                {' '}Example: <code style={{ fontFamily: 'var(--q-mono)', color: 'var(--q-fg2)' }}>{g.example}</code>
+                {' '}Example: <code style={{ fontFamily: 'var(--q-code)', color: 'var(--q-fg2)' }}>{g.example}</code>
               </>
             )}
           </p>
-          <a href={g.link.href} target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, color: 'var(--q-acc-text)', alignSelf: 'flex-start' }}>
+          <a href={g.link.href} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13.5, color: 'var(--q-fg)', alignSelf: 'flex-start' }}>
             Open {g.link.label} ↗
           </a>
         </div>

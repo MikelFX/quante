@@ -45,8 +45,8 @@ const ui = {
   text: 'var(--q-fg)', muted: 'var(--q-fg3)', faint: 'var(--q-fg4)', accent: 'var(--q-acc)',
   field: 'var(--q-bg)', border: 'rgb(var(--q-ink-rgb) / .1)', hover: 'rgb(var(--q-ink-rgb) / .06)',
 }
-const fieldBox: React.CSSProperties = { display: 'flex', alignItems: 'center', height: 26, background: ui.field, border: `1px solid ${ui.border}`, borderRadius: 6, minWidth: 0 }
-const inputStyle: React.CSSProperties = { flex: 1, minWidth: 0, width: '100%', background: 'transparent', border: 'none', outline: 'none', color: ui.text, fontSize: 11, fontFamily: 'var(--q-mono)', padding: '0 6px 0 0' }
+const fieldBox: React.CSSProperties = { display: 'flex', alignItems: 'center', height: 26, background: ui.field, border: '2px solid var(--q-edge)', borderRadius: 14, minWidth: 0 }
+const inputStyle: React.CSSProperties = { flex: 1, minWidth: 0, width: '100%', background: 'transparent', border: 'none', outline: 'none', color: ui.text, fontSize: 13.5, padding: '0 6px 0 0' }
 
 const px = (s?: string) => { const n = parseFloat(s ?? ''); return Number.isFinite(n) ? n : null }
 const round = (n: number, d = 2) => Math.round(n * 10 ** d) / 10 ** d
@@ -70,8 +70,8 @@ const firstFont = (f?: string) => (f ?? '').split(',')[0].replace(/["']/g, '').t
 function Section({ title, children, defaultOpen = true }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen)
   return (
-    <div style={{ borderTop: '1px solid rgb(var(--q-ink-rgb) / .06)', padding: '10px 0 4px' }}>
-      <button onClick={() => setOpen((o) => !o)} style={{ display: 'flex', alignItems: 'center', gap: 4, width: '100%', background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: ui.text, fontSize: 11, fontWeight: 600, marginBottom: open ? 8 : 6 }}>
+    <div style={{ borderTop: '1.5px solid var(--q-line)', padding: '10px 0 4px' }}>
+      <button onClick={() => setOpen((o) => !o)} className="st-link" style={{ width: '100%', marginBottom: open ? 8 : 6 }}>
         {open ? <ChevronDown size={11} color={ui.muted} /> : <ChevronRight size={11} color={ui.muted} />} {title}
       </button>
       {open && <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>{children}</div>}
@@ -82,10 +82,10 @@ function Section({ title, children, defaultOpen = true }: { title: string; child
 function Row({ label, children, override, device }: { label: string; children: React.ReactNode; override?: () => void; device: Device }) {
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '62px 1fr', alignItems: 'center', gap: 8 }}>
-      <span style={{ fontSize: 11, color: override ? ui.accent : ui.muted, display: 'flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' }}>
+      <span style={{ fontSize: 13.5, color: override ? ui.accent : ui.muted, display: 'flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' }}>
         {label}
         {override && (
-          <button onClick={override} title={`Own value on ${DEVICE_LABEL[device]} — click to use the larger screen's value`} style={{ width: 7, height: 7, borderRadius: 4, background: ui.accent, border: 'none', padding: 0, cursor: 'pointer' }} />
+          <button onClick={override} title={`Own value on ${DEVICE_LABEL[device]} — click to use the larger screen's value`} className="q-btn q-btn-gl q-btn-s" style={{ width: 7 }} />
         )}
       </span>
       <div style={{ minWidth: 0, display: 'flex', gap: 5, alignItems: 'center' }}>{children}</div>
@@ -99,11 +99,11 @@ function Segmented<T extends string>({ options, value, onChange }: {
   onChange: (v: T) => void
 }) {
   return (
-    <div style={{ display: 'flex', flex: 1, height: 26, background: ui.field, border: `1px solid ${ui.border}`, borderRadius: 6, padding: 2, gap: 2 }}>
+    <div style={{ display: 'flex', flex: 1, height: 26, background: ui.field, border: '2px solid var(--q-edge)', borderRadius: 14, padding: 2, gap: 2 }}>
       {options.map((o) => {
         const on = o.value === value
         return (
-          <button key={o.value} title={o.title ?? o.label} onClick={() => onChange(o.value)} style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 3, border: 'none', borderRadius: 4, cursor: 'pointer', fontSize: 10, fontWeight: 600, color: on ? ui.text : ui.muted, background: on ? 'rgb(var(--q-ink-rgb) / .12)' : 'transparent', padding: '0 4px', whiteSpace: 'nowrap', overflow: 'hidden' }}>
+          <button key={o.value} title={o.title ?? o.label} onClick={() => onChange(o.value)} className="st-pick" data-on={on || undefined} style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
             {o.icon ? <o.icon size={12} /> : o.label}
           </button>
         )
@@ -114,7 +114,7 @@ function Segmented<T extends string>({ options, value, onChange }: {
 
 function Toggle({ on, onClick, icon: Icon, title }: { on: boolean; onClick: () => void; icon: React.ElementType; title: string }) {
   return (
-    <button title={title} onClick={onClick} style={{ width: 28, height: 26, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 6, cursor: 'pointer', border: `1px solid ${on ? 'rgb(var(--q-acc-rgb) / .45)' : ui.border}`, background: on ? 'rgb(var(--q-acc-rgb) / .12)' : ui.field, color: on ? ui.accent : ui.muted }}>
+    <button title={title} onClick={onClick} className="st-pick" data-on={on || undefined} style={{ width: 28, flexShrink: 0 }}>
       <Icon size={12} />
     </button>
   )
@@ -183,7 +183,7 @@ function NumberField({ label, value, unit, step = 1, min, max, stamp, placeholde
         }}
         onPointerUp={() => { const d = drag.current; drag.current = null; if (d?.moved && live !== null) onCommit(live) }}
         title="Drag to change"
-        style={{ cursor: 'ew-resize', userSelect: 'none', padding: '0 6px', fontSize: 10, color: ui.faint, fontFamily: 'var(--q-mono)', minWidth: label ? 18 : 8, textAlign: 'center' }}
+        style={{ cursor: 'ew-resize', userSelect: 'none', padding: '0 6px', fontSize: 13, color: ui.faint, minWidth: label ? 18 : 8, textAlign: 'center' }}
       >
         {label ?? '↔'}
       </span>
@@ -198,9 +198,9 @@ function NumberField({ label, value, unit, step = 1, min, max, stamp, placeholde
           else if (e.key === 'Escape') { setDraft(null); e.currentTarget.blur() }
           else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); nudge(e.key === 'ArrowUp' ? 1 : -1, e.shiftKey) }
         }}
-        style={inputStyle}
+        className="q-in"
       />
-      {unit && <span style={{ fontSize: 10, color: ui.faint, paddingRight: 6 }}>{unit}</span>}
+      {unit && <span style={{ fontSize: 13, color: ui.faint, paddingRight: 6 }}>{unit}</span>}
     </div>
   )
 }
@@ -234,14 +234,14 @@ function ColorField({ prefix, classColor, computed, theme, allowNone, onPreview,
   return (
     <div style={{ flex: 1, minWidth: 0 }}>
       <button onClick={() => setOpen((o) => !o)} style={{ ...fieldBox, width: '100%', cursor: 'pointer', gap: 6, padding: '0 6px' }}>
-        <span style={{ width: 14, height: 14, borderRadius: 4, flexShrink: 0, border: '1px solid rgb(var(--q-ink-rgb) / .2)', background: hex === 'transparent' ? 'repeating-conic-gradient(var(--q-dim) 0 25%, var(--q-s3) 0 50%) 0 0 / 8px 8px' : computed || 'transparent' }} />
-        <span style={{ fontSize: 11, color: ui.text, fontFamily: token ? 'inherit' : 'var(--q-mono)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
+        <span style={{ width: 14, height: 14, borderRadius: 99, flexShrink: 0, border: '1.5px solid var(--q-edge)', background: hex === 'transparent' ? 'repeating-conic-gradient(var(--q-dim) 0 25%, var(--q-s3) 0 50%) 0 0 / 8px 8px' : computed || 'transparent' }} />
+        <span style={{ fontSize: 13.5, color: ui.text, fontFamily: token ? 'inherit' : 'var(--q-mono)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
       </button>
       {open && (
-        <div style={{ marginTop: 6, padding: 8, background: 'var(--q-s1)', border: `1px solid ${ui.border}`, borderRadius: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div style={{ marginTop: 6, padding: 8, background: 'var(--q-s1)', border: '2px solid var(--q-edge)', borderRadius: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 5 }}>
             {THEME_COLOR_TOKENS.map((t) => (
-              <button key={t} title={t} onClick={() => onPick(t, { [prop]: `var(--color-${t})` })} style={{ aspectRatio: '1', borderRadius: 5, cursor: 'pointer', background: theme[`--color-${t}`] || 'var(--q-fg3)', border: token === t ? `2px solid ${ui.accent}` : '1px solid rgb(var(--q-ink-rgb) / .2)' }} />
+              <button key={t} title={t} onClick={() => onPick(t, { [prop]: `var(--color-${t})` })} className="q-btn q-btn-gl q-btn-s" style={{ aspectRatio: '1' }} />
             ))}
           </div>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
@@ -258,9 +258,9 @@ function ColorField({ prefix, classColor, computed, theme, allowNone, onPreview,
               onBlur={flush}
               style={{ width: 30, height: 24, padding: 0, border: 'none', background: 'none', cursor: 'pointer' }}
             />
-            <span style={{ fontSize: 10, color: ui.faint, flex: 1 }}>Custom color</span>
+            <span style={{ fontSize: 13, color: ui.faint, flex: 1 }}>Custom color</span>
             {allowNone && (
-              <button onClick={() => onPick(null, prefix === 'bg' ? { [prop]: 'transparent' } : undefined)} style={{ fontSize: 10, color: ui.muted, background: 'none', border: `1px solid ${ui.border}`, borderRadius: 5, padding: '2px 6px', cursor: 'pointer' }}>None</button>
+              <button onClick={() => onPick(null, prefix === 'bg' ? { [prop]: 'transparent' } : undefined)} className="q-btn q-btn-gl q-btn-s">None</button>
             )}
           </div>
         </div>
@@ -294,7 +294,7 @@ function BoxField({ values, stamp, allowNegative, autoX, onPreview, onCommit }: 
   }
   const side = (k: keyof Box, label: string) => (
     cur[k] === 'auto'
-      ? <div style={{ ...fieldBox, flex: 1, padding: '0 6px', fontSize: 10, color: ui.faint }}>{label} auto</div>
+      ? <div style={{ ...fieldBox, flex: 1, padding: '0 6px', fontSize: 13, color: ui.faint }}>{label} auto</div>
       : <NumberField label={label} value={values[k]} min={min} max={500} stamp={stamp}
           onPreview={(v) => onPreview({ ...cur, [k]: v })} onCommit={(v) => onCommit({ ...cur, [k]: v ?? 0 })} />
   )
@@ -319,7 +319,7 @@ const boxCss = (prop: 'padding' | 'margin', b: Box): Css => ({
 
 export function DesignPanel({ node, styles, theme, stamp, device, onPreview, onCommit }: Props) {
   if (node.className === null) {
-    return <p style={{ fontSize: 11, color: ui.faint, margin: 0, lineHeight: 1.5 }}>This element builds its classes in code — change its look in Chat.</p>
+    return <p style={{ fontSize: 13.5, color: ui.faint, margin: 0, lineHeight: 1.5 }}>This element builds its classes in code — change its look in Chat.</p>
   }
   const s: Styles = styles ?? {}
   const className = node.className
@@ -400,7 +400,7 @@ export function DesignPanel({ node, styles, theme, stamp, device, onPreview, onC
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 8 }}>
-        <span style={{ fontSize: 10, color: ui.faint }}>Editing <b style={{ color: ui.muted }}>{DEVICE_LABEL[device]}</b>{device !== 'desktop' ? ' — overrides larger screens' : ' — flows to Tablet & Phone'}</span>
+        <span style={{ fontSize: 13, color: ui.faint }}>Editing <b style={{ color: ui.muted }}>{DEVICE_LABEL[device]}</b>{device !== 'desktop' ? ' — overrides larger screens' : ' — flows to Tablet & Phone'}</span>
         <Toggle on={hiddenHere} icon={hiddenHere ? EyeOff : Eye} title={hiddenHere ? `Hidden on ${DEVICE_LABEL[device]} — click to show` : `Hide on ${DEVICE_LABEL[device]}`} onClick={toggleHidden} />
       </div>
 
@@ -413,7 +413,7 @@ export function DesignPanel({ node, styles, theme, stamp, device, onPreview, onC
           {R('Weight', 'fontWeight', (
             <select value={FONT_WEIGHTS.reduce((a, b) => (Math.abs(b[0] - weight) < Math.abs(a[0] - weight) ? b : a))[0]}
               onChange={(e) => { const w = Number(e.target.value); set('fontWeight', [fontWeightClass(w)], { 'font-weight': String(w) }) }}
-              style={{ ...fieldBox, flex: 1, color: ui.text, fontSize: 11, padding: '0 6px', cursor: 'pointer' }}>
+              style={{ ...fieldBox, flex: 1, color: ui.text, fontSize: 13.5, padding: '0 6px', cursor: 'pointer' }}>
               {FONT_WEIGHTS.map(([w, n]) => <option key={w} value={w}>{w} · {n}</option>)}
             </select>
           ))}
@@ -490,7 +490,7 @@ export function DesignPanel({ node, styles, theme, stamp, device, onPreview, onC
                   const v = e.target.value
                   const css = ({ start: 'flex-start', center: 'center', end: 'flex-end', between: 'space-between', around: 'space-around', evenly: 'space-evenly' } as Record<string, string>)[v]
                   set('justify', [`justify-${v}`], { 'justify-content': css })
-                }} style={{ ...fieldBox, flex: 1, color: ui.text, fontSize: 11, padding: '0 6px', cursor: 'pointer' }}>
+                }} style={{ ...fieldBox, flex: 1, color: ui.text, fontSize: 13.5, padding: '0 6px', cursor: 'pointer' }}>
                   <option value="start">Start</option><option value="center">Center</option><option value="end">End</option>
                   <option value="between">Space between</option><option value="around">Space around</option><option value="evenly">Space evenly</option>
                 </select>

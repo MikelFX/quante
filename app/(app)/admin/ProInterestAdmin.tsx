@@ -18,19 +18,19 @@ export function ProInterestAdmin() {
       .catch(() => setError('Could not load.'))
   }, [])
   const row = (label: string, s?: S) => (
-    <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr 1fr', gap: 8, padding: '8px 12px', borderTop: '1px solid rgb(var(--q-ink-rgb) / .07)', fontSize: 13 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr 1fr', gap: 8, padding: '8px 12px', borderTop: '1.5px solid var(--q-line)', fontSize: 15 }}>
       <span>{label}</span><b>{s?.views ?? 0}</b><b>{s?.clicks ?? 0}</b><b>{pct(s?.rate ?? null)}</b>
     </div>
   )
   return (
     <section style={{ marginBottom: '2.5rem' }}>
-      <h2 style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>Pro 149 USD — interest test</h2>
-      <p style={{ fontSize: 12, color: 'var(--q-fg3)', marginBottom: 10 }}>Views = the Agency page&apos;s calculator showed Pro as the cheapest way (once per visitor a day). Clicks = „I&apos;m interested“. Not for sale; nothing charged.</p>
-      {error && <p style={{ fontSize: 12, color: 'var(--q-danger-text)' }}>{error}</p>}
-      {d && !d.setUp && <p style={{ fontSize: 12, fontFamily: mono, color: 'var(--q-fg3)' }}>Not set up: run supabase/migration-pro-interest.sql.</p>}
+      <h2 style={{ fontSize: 16.5, fontWeight: 600, marginBottom: 6 }}>Pro 149 USD — interest test</h2>
+      <p style={{ fontSize: 14.5, color: 'var(--q-fg3)', marginBottom: 10 }}>Views = the Agency page&apos;s calculator showed Pro as the cheapest way (once per visitor a day). Clicks = „I&apos;m interested“. Not for sale; nothing charged.</p>
+      {error && <p style={{ fontSize: 14.5, color: 'var(--q-danger-text)' }}>{error}</p>}
+      {d && !d.setUp && <p style={{ fontSize: 14.5, color: 'var(--q-fg3)' }}>Not set up: run supabase/migration-pro-interest.sql.</p>}
       {d?.setUp && (
-        <div style={{ borderRadius: 10, border: '1px solid rgb(var(--q-ink-rgb) / .07)' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr 1fr', gap: 8, padding: '8px 12px', fontSize: 11, fontFamily: mono, color: 'var(--q-fg4)' }}>
+        <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr 1fr', gap: 8, padding: '8px 12px', fontSize: 13.5, color: 'var(--q-fg3)' }}>
             <span /><span>Views</span><span>Clicks</span><span>Click rate</span>
           </div>
           {row('Last 14 days', d.last14)}

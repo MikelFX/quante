@@ -37,7 +37,7 @@ interface Props {
   updating?: boolean
 }
 
-const note: React.CSSProperties = { fontSize: 11, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.55 }
+const note: React.CSSProperties = { fontSize: 13.5, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.55 }
 const chip = (tone: 'ok' | 'off' | 'warn' | 'info'): React.CSSProperties => ({
   fontSize: 9, fontWeight: 600, padding: '2px 6px', borderRadius: 4, whiteSpace: 'nowrap', letterSpacing: '.02em',
   background: tone === 'ok' ? 'rgb(var(--q-ok-rgb) / .12)' : tone === 'warn' ? 'rgb(var(--q-warn-rgb) / .14)' : tone === 'info' ? 'rgb(var(--q-acc-rgb) / .1)' : 'rgb(var(--q-ink-rgb) / .06)',
@@ -164,9 +164,9 @@ export function LanguagesPanel({ projectId, onUpdateStore, updating }: Props) {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14, borderTop: '1px solid rgb(var(--q-ink-rgb) / .08)', paddingTop: 16 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 14, borderTop: '1.5px solid var(--q-line)', paddingTop: 16 }}>
       <div>
-        <p style={{ fontSize: 13, fontWeight: 600, margin: '0 0 4px', color: 'var(--q-fg)' }}>Languages for shoppers</p>
+        <p style={{ fontSize: 15, fontWeight: 600, margin: '0 0 4px', color: 'var(--q-fg)' }}>Languages for shoppers</p>
         <p style={note}>
           Shoppers pick the language in your store&apos;s top bar. Your store is written in {ENGLISH_NAMES[main]}; the cart,
           checkout, cookie banner and legal pages come in every language as written by people, and your own texts and products
@@ -184,26 +184,31 @@ export function LanguagesPanel({ projectId, onUpdateStore, updating }: Props) {
           const isMain = l === main
           const count = data.translated[l] ?? 0
           const status = isMain
-            ? <span style={chip('info')}>Main language</span>
+            ? <span className="q-tag" data-c="blue">Main language</span>
             : !savedSet.has(l)
-              ? <span style={chip('off')}>{on ? 'Not saved' : 'Off'}</span>
+              ? <span className="q-tag">{on ? 'Not saved' : 'Off'}</span>
               : corpus === 0
-                ? <span style={chip('off')}>Waiting for the first translation</span>
+                ? <span className="q-tag">Waiting for the first translation</span>
                 : count >= corpus
-                  ? <span style={chip('ok')}>All {corpus} texts translated</span>
-                  : <span style={chip(running ? 'info' : 'warn')}>{running ? 'Translating… ' : ''}{Math.min(count, corpus)} of {corpus} texts</span>
+                  ? <span className="q-tag" data-c="green">All {corpus} texts translated</span>
+                  : <span className="q-tag" data-c={running ? 'blue' : 'yellow'}>{running ? 'Translating… ' : ''}{Math.min(count, corpus)} of {corpus} texts</span>
           return (
             <label
               key={l}
               style={{
-                display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 8, cursor: isMain ? 'default' : 'pointer',
-                border: `1px solid ${on ? 'rgb(var(--q-acc-rgb) / .28)' : 'rgb(var(--q-ink-rgb) / .1)'}`,
-                background: on ? 'rgb(var(--q-acc-rgb) / .05)' : 'transparent',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 10,
+                padding: '8px 10px',
+                borderRadius: 14,
+                cursor: isMain ? 'default' : 'pointer',
+                border: '2px solid var(--q-edge)',
+                background: on ? 'var(--q-yellow)' : 'transparent',
               }}
             >
               <input type="checkbox" checked={on} disabled={isMain || !data.ready} onChange={() => toggle(l)} style={{ accentColor: 'var(--q-acc)' }} />
-              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--q-fg)', minWidth: 22, fontFamily: 'var(--q-mono)' }}>{l.toUpperCase()}</span>
-              <span style={{ fontSize: 12, color: 'var(--q-fg)', flex: 1 }}>
+              <span style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--q-fg)', minWidth: 22 }}>{l.toUpperCase()}</span>
+              <span style={{ fontSize: 14.5, color: 'var(--q-fg)', flex: 1 }}>
                 {STORE_LANG_NAMES[l]} <span style={{ color: 'var(--q-fg3)' }}>· {ENGLISH_NAMES[l]}</span>
               </span>
               {status}
@@ -216,21 +221,14 @@ export function LanguagesPanel({ projectId, onUpdateStore, updating }: Props) {
         <button
           onClick={() => void save()}
           disabled={saving || !dirty || !data.ready}
-          style={{
-            padding: '0.5rem 0.9rem', background: 'var(--q-acc)', color: 'var(--q-acc-ink)', border: 'none', borderRadius: 6,
-            fontSize: 12, fontWeight: 600, cursor: saving || !dirty || !data.ready ? 'default' : 'pointer', opacity: saving || !dirty || !data.ready ? 0.55 : 1,
-          }}
+          className="q-btn q-btn-s"
         >
           {saving ? 'Saving…' : 'Save languages'}
         </button>
         <button
           onClick={() => void translateNow()}
           disabled={starting || running || !data.ready || data.offered.length < 2}
-          style={{
-            padding: '0.5rem 0.75rem', background: 'transparent', color: 'var(--q-fg2)', border: '1px solid rgb(var(--q-ink-rgb) / .14)', borderRadius: 6,
-            fontSize: 12, cursor: starting || running || !data.ready || data.offered.length < 2 ? 'default' : 'pointer',
-            opacity: starting || running || !data.ready || data.offered.length < 2 ? 0.55 : 1,
-          }}
+          className="q-btn q-btn-gl q-btn-s"
         >
           {running ? 'Translating…' : starting ? 'Starting…' : 'Translate new texts now'}
         </button>
@@ -257,7 +255,7 @@ function Notice({ data, onUpdateStore, updating }: { data: Data; onUpdateStore?:
   })
   if (!data.ready) {
     return (
-      <div style={box('warn')}>
+      <div className="q-note" data-c="warn">
         <p style={{ ...note, color: 'var(--q-warn-text)', flex: 1 }}>Languages are not set up on the server yet (a database update is pending). Until then the store shows its main language only.</p>
       </div>
     )
@@ -265,21 +263,21 @@ function Notice({ data, onUpdateStore, updating }: { data: Data; onUpdateStore?:
   const store = data.store
   if (!store || !store.live) {
     return (
-      <div style={box('info')}>
+      <div className="q-note">
         <p style={{ ...note, flex: 1 }}>Your store is not published yet. Pick the languages now — the switcher shows on the published store.</p>
       </div>
     )
   }
   if (store.building) {
     return (
-      <div style={box('info')}>
+      <div className="q-note">
         <p style={{ ...note, flex: 1 }}>Your store is being updated. The language switcher is on once the build is live.</p>
       </div>
     )
   }
   if (store.outdated) {
     return (
-      <div style={box('warn')}>
+      <div className="q-note" data-c="warn">
         <p style={{ ...note, color: 'var(--q-fg2)', flex: '1 1 260px' }}>
           Your live store runs an older version without the language switcher. The free store update brings it — your content
           stays the same. Otherwise it updates by itself overnight.
@@ -288,7 +286,7 @@ function Notice({ data, onUpdateStore, updating }: { data: Data; onUpdateStore?:
           <button
             onClick={onUpdateStore}
             disabled={updating}
-            style={{ fontSize: 11, fontWeight: 600, padding: '5px 12px', borderRadius: 6, border: 'none', background: 'var(--q-acc)', color: 'var(--q-acc-ink)', cursor: updating ? 'default' : 'pointer', opacity: updating ? 0.6 : 1 }}
+            className="q-btn q-btn-s"
           >
             {updating ? 'Updating…' : 'Update now'}
           </button>
@@ -323,24 +321,24 @@ function JobLine({ job }: { job: JobState | null }) {
 function SwitcherPicture({ main, offered }: { main: StoreLang; offered: StoreLang[] }) {
   const list = offered.length ? offered : [main]
   return (
-    <div aria-hidden="true" style={{ borderRadius: 10, border: '1px solid rgb(var(--q-ink-rgb) / .1)', background: 'rgb(var(--q-ink-rgb) / .03)', padding: 10 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 10px', borderRadius: 7, background: 'var(--q-bg)', border: '1px solid rgb(var(--q-ink-rgb) / .08)' }}>
-        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--q-fg)' }}>Your store</span>
+    <div aria-hidden="true" style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-s2)', padding: 10 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 10px', borderRadius: 14, background: 'var(--q-bg)', border: '1.5px solid var(--q-edge)' }}>
+        <span style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--q-fg)' }}>Your store</span>
         <span style={{ flex: 1, display: 'flex', gap: 10, justifyContent: 'center' }}>
-          {[48, 36, 42].map((w, i) => <span key={i} style={{ width: w, height: 6, borderRadius: 3, background: 'rgb(var(--q-ink-rgb) / .12)' }} />)}
+          {[48, 36, 42].map((w, i) => <span key={i} style={{ width: w, height: 6, borderRadius: 3, background: 'var(--q-s3)' }} />)}
         </span>
-        <span style={{ position: 'relative', fontSize: 10, fontWeight: 700, color: 'var(--q-fg)', padding: '3px 7px', borderRadius: 5, border: '1px solid rgb(var(--q-acc-rgb) / .35)', fontFamily: 'var(--q-mono)' }}>
+        <span style={{ position: 'relative', fontSize: 13, fontWeight: 700, color: 'var(--q-fg)', padding: '3px 7px', borderRadius: 99, border: '1.5px solid var(--q-edge)' }}>
           {list.length > 1 ? `${main.toUpperCase()} ▾` : main.toUpperCase()}
         </span>
-        <span style={{ width: 14, height: 14, borderRadius: 4, border: '1.5px solid rgb(var(--q-ink-rgb) / .35)' }} />
+        <span style={{ width: 14, height: 14, borderRadius: 99, border: '1.5px solid var(--q-edge)' }} />
       </div>
       {list.length > 1 ? (
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 6 }}>
-          <div style={{ minWidth: 150, borderRadius: 7, background: 'var(--q-bg)', border: '1px solid rgb(var(--q-ink-rgb) / .1)', padding: 4, boxShadow: '0 6px 18px rgba(0,0,0,.12)' }}>
+          <div style={{ minWidth: 150, borderRadius: 14, background: 'var(--q-bg)', border: '1.5px solid var(--q-edge)', padding: 4, boxShadow: 'var(--q-lift)' }}>
             {list.map((l) => (
-              <div key={l} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '4px 8px', borderRadius: 5, fontSize: 11, fontWeight: l === main ? 700 : 500, color: 'var(--q-fg)', background: l === main ? 'rgb(var(--q-ink-rgb) / .05)' : 'transparent' }}>
+              <div key={l} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '4px 8px', borderRadius: 99, fontSize: 13.5, fontWeight: l === main ? 700 : 500, color: 'var(--q-fg)', background: l === main ? 'var(--q-s2)' : 'transparent' }}>
                 <span>{STORE_LANG_NAMES[l]}</span>
-                <span style={{ fontSize: 9, color: 'var(--q-fg3)', fontFamily: 'var(--q-mono)' }}>{l === main ? '✓' : l.toUpperCase()}</span>
+                <span style={{ fontSize: 13, color: 'var(--q-fg3)' }}>{l === main ? '✓' : l.toUpperCase()}</span>
               </div>
             ))}
           </div>

@@ -24,10 +24,10 @@ const btn = (primary: boolean, disabled = false): React.CSSProperties => ({
   borderRadius: 8, padding: '6px 12px', fontSize: 12, fontWeight: primary ? 600 : 500,
   cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.55 : 1, whiteSpace: 'nowrap',
 })
-const box: React.CSSProperties = { borderRadius: 10, border: '1px solid rgb(var(--q-ink-rgb) / .07)', overflow: 'hidden' }
-const row: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', flexWrap: 'wrap', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .05)' }
-const small: React.CSSProperties = { fontSize: 11, fontFamily: mono, color: 'var(--q-fg4)' }
-const h2: React.CSSProperties = { fontSize: 13, fontWeight: 600, margin: '0 0 8px', color: 'var(--q-fg)' }
+const box: React.CSSProperties = { borderRadius: 18, border: '2px solid var(--q-edge)', overflow: 'hidden' }
+const row: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', flexWrap: 'wrap', borderBottom: '1.5px solid var(--q-line)' }
+const small: React.CSSProperties = { fontSize: 13.5, color: 'var(--q-fg3)' }
+const h2: React.CSSProperties = { fontSize: 15, fontWeight: 600, margin: '0 0 8px', color: 'var(--q-fg)' }
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '—')
 
 export function QboxAdmin() {
@@ -66,9 +66,9 @@ export function QboxAdmin() {
   return (
     <section style={{ margin: '0 0 2.5rem' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 12 }}>
-        <h1 style={{ fontSize: 17, fontWeight: 600, letterSpacing: '-.02em', margin: 0 }}>Qbox beta</h1>
+        <h1 style={{ fontSize: 17, fontWeight: 600, margin: 0 }}>Qbox beta</h1>
         {data?.setUp && (
-          <span style={{ ...small, padding: '3px 8px', borderRadius: 5, background: 'rgb(var(--q-ink-rgb) / .05)' }}>
+          <span style={{ ...small, padding: '3px 8px', borderRadius: 99, background: 'var(--q-s2)' }}>
             {waiting.length} waiting · {data.members.length} invited
           </span>
         )}
@@ -76,7 +76,7 @@ export function QboxAdmin() {
 
       {!data && !error && <p style={small}>Loading…</p>}
       {data && !data.setUp && (
-        <p style={{ fontSize: 13, color: 'var(--q-warn-text)' }}>Not set up: run <code>supabase/migration-qbox-beta.sql</code> in Supabase first.</p>
+        <p style={{ fontSize: 15, color: 'var(--q-warn-text)' }}>Not set up: run <code>supabase/migration-qbox-beta.sql</code> in Supabase first.</p>
       )}
 
       {data?.setUp && (
@@ -88,11 +88,11 @@ export function QboxAdmin() {
               {waiting.map((r) => (
                 <div key={r.userId} style={row}>
                   <div style={{ flex: 1, minWidth: 220 }}>
-                    <p style={{ margin: 0, fontSize: 13, color: 'var(--q-fg)' }}>{r.email ?? r.userId}</p>
+                    <p style={{ margin: 0, fontSize: 15, color: 'var(--q-fg)' }}>{r.email ?? r.userId}</p>
                     <p style={{ ...small, margin: '2px 0 0' }}>{day(r.requestedAt)} · {r.userId}</p>
-                    {r.useCase && <p style={{ margin: '6px 0 0', fontSize: 12.5, color: 'var(--q-fg2)' }}>“{r.useCase}”</p>}
+                    {r.useCase && <p style={{ margin: '6px 0 0', fontSize: 14.5, color: 'var(--q-fg2)' }}>“{r.useCase}”</p>}
                   </div>
-                  <button type="button" style={btn(true, !!busy)} disabled={!!busy} onClick={() => void act(r.userId, 'invite')}>
+                  <button type="button" className="q-btn q-btn-s" disabled={!!busy} onClick={() => void act(r.userId, 'invite')}>
                     {busy === r.userId + 'invite' ? 'Inviting…' : 'Invite'}
                   </button>
                 </div>
@@ -107,7 +107,7 @@ export function QboxAdmin() {
               {data.members.map((m) => (
                 <div key={m.userId} style={row}>
                   <div style={{ flex: 1, minWidth: 220 }}>
-                    <p style={{ margin: 0, fontSize: 13, color: m.paused ? 'var(--q-fg3)' : 'var(--q-fg)' }}>
+                    <p style={{ margin: 0, fontSize: 15, color: m.paused ? 'var(--q-fg3)' : 'var(--q-fg)' }}>
                       {m.email ?? m.userId}{m.paused && <span style={{ ...small, color: 'var(--q-warn-text)' }}> · paused</span>}
                     </p>
                     <p style={{ ...small, margin: '2px 0 0' }}>
@@ -116,10 +116,10 @@ export function QboxAdmin() {
                     </p>
                   </div>
                   <div style={{ display: 'flex', gap: 6 }}>
-                    <button type="button" style={btn(false, !!busy)} disabled={!!busy} onClick={() => void act(m.userId, m.paused ? 'resume' : 'pause')}>
+                    <button type="button" className="q-btn q-btn-gl q-btn-s" disabled={!!busy} onClick={() => void act(m.userId, m.paused ? 'resume' : 'pause')}>
                       {m.paused ? 'Resume' : 'Pause'}
                     </button>
-                    <button type="button" style={btn(false, !!busy)} disabled={!!busy} onClick={() => void act(m.userId, 'remove')}>Remove</button>
+                    <button type="button" className="q-btn q-btn-gl q-btn-s" disabled={!!busy} onClick={() => void act(m.userId, 'remove')}>Remove</button>
                   </div>
                 </div>
               ))}
@@ -130,19 +130,19 @@ export function QboxAdmin() {
             style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}
             onSubmit={(e) => { e.preventDefault(); if (manualId.trim()) void act(manualId.trim(), 'invite') }}
           >
-            <label htmlFor="qbox-manual" style={{ fontSize: 12, color: 'var(--q-fg3)' }}>Invite by Clerk user id</label>
+            <label htmlFor="qbox-manual" style={{ fontSize: 14.5, color: 'var(--q-fg3)' }}>Invite by Clerk user id</label>
             <input
               id="qbox-manual" value={manualId} onChange={(e) => setManualId(e.currentTarget.value)} placeholder="user_…"
-              style={{ flex: 1, minWidth: 200, padding: '7px 10px', borderRadius: 8, border: '1px solid rgb(var(--q-ink-rgb) / .12)', background: 'transparent', color: 'var(--q-fg)', fontFamily: mono, fontSize: 12 }}
+              className="q-in" style={{ flex: 1, minWidth: 200 }}
             />
-            <button type="submit" style={btn(false, !!busy || !manualId.trim())} disabled={!!busy || !manualId.trim()}>Invite</button>
+            <button type="submit" className="q-btn q-btn-gl q-btn-s" disabled={!!busy || !manualId.trim()}>Invite</button>
           </form>
 
           <QboxServicesAdmin />
         </div>
       )}
 
-      {error && <p role="alert" style={{ fontSize: 12.5, color: 'var(--q-danger-text)', marginTop: 10 }}>{error}</p>}
+      {error && <p role="alert" style={{ fontSize: 14.5, color: 'var(--q-danger-text)', marginTop: 10 }}>{error}</p>}
     </section>
   )
 }

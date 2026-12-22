@@ -166,7 +166,7 @@ export function QscanClient({ locale = 'en', navLang = locale }: { locale?: Quan
       })
       const data = await res.json().catch(() => null)
       if (!res.ok || !data?.jobId) {
-        if (data?.code === 'billing_hold') setError('Your account is on a billing hold, so credits can’t be spent right now. Please contact support@quantecode.com.')
+        if (data?.code === 'billing_hold') setError('Your account is on a billing hold, so credits can’t be spent right now. Please contact info@assetradigital.agency.')
         else {
           setError(data?.error ?? 'Could not start building. Please try again.')
           setNeedsCredits(res.status === 402)

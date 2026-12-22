@@ -38,10 +38,10 @@ interface SavedBlock { id: string; name: string; snippet: string }
 
 const TOKEN_HINTS = ['bg-accent', 'text-accent', 'text-muted', 'bg-surface', 'border-border', 'rounded-store', 'font-heading']
 
-const panel: React.CSSProperties = { background: 'var(--q-s1)', borderLeft: '1px solid rgb(var(--q-ink-rgb) / .07)' }
-const label: React.CSSProperties = { fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--q-fg4)', margin: '0 0 6px' }
-const input: React.CSSProperties = { width: '100%', background: 'var(--q-bg)', border: '1px solid rgb(var(--q-ink-rgb) / .1)', borderRadius: 7, color: 'var(--q-fg)', fontSize: 12, padding: '7px 8px', outline: 'none', resize: 'vertical' }
-const btn: React.CSSProperties = { fontSize: 11, fontWeight: 600, padding: '5px 10px', borderRadius: 6, border: '1px solid rgb(var(--q-ink-rgb) / .12)', background: 'rgb(var(--q-ink-rgb) / .04)', color: 'var(--q-fg)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 5 }
+const panel: React.CSSProperties = { background: 'var(--q-s1)', borderLeft: '1.5px solid var(--q-line)' }
+const label: React.CSSProperties = { fontSize: 13, fontWeight: 600, color: 'var(--q-fg3)', margin: '0 0 6px' }
+const input: React.CSSProperties = { width: '100%', background: 'var(--q-bg)', border: '1.5px solid var(--q-edge)', borderRadius: 14, color: 'var(--q-fg)', fontSize: 14.5, padding: '7px 8px', outline: 'none', resize: 'vertical' }
+const btn: React.CSSProperties = { fontSize: 13.5, fontWeight: 600, padding: '5px 10px', borderRadius: 14, border: '1.5px solid var(--q-edge)', background: 'var(--q-s2)', color: 'var(--q-fg)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 5 }
 
 const DEVICES: Array<{ id: Device; icon: React.ElementType; title: string }> = [
   { id: 'desktop', icon: Monitor, title: 'Desktop' },
@@ -482,28 +482,28 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, background: 'var(--q-bg)' }}>
       {/* Toolbar */}
-      <div data-editor-toolbar style={{ flexShrink: 0, minHeight: 40, display: 'flex', flexWrap: narrow ? 'wrap' : 'nowrap', alignItems: 'center', gap: narrow ? 6 : 8, padding: narrow ? '6px 8px' : '0 10px', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .06)', background: 'var(--q-s1)' }}>
-        <span style={{ display: narrow ? 'none' : undefined, fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 700, letterSpacing: '.05em', color: 'var(--q-acc-text)', textTransform: 'uppercase' }}>Visual edit</span>
-        <div style={{ display: 'flex', borderRadius: 7, border: '1px solid rgb(var(--q-ink-rgb) / .1)', overflow: 'hidden' }}>
-          <button onClick={() => setSelectMode(true)} title="Click elements to select them, double-click text to edit it" style={{ ...btn, border: 'none', borderRadius: 0, background: selectMode ? 'rgb(var(--q-acc-rgb) / .16)' : 'transparent' }}><MousePointer2 size={11} /> Select</button>
-          <button onClick={() => setSelectMode(false)} title="Use the store normally (links, menus) — nothing is selectable" style={{ ...btn, border: 'none', borderRadius: 0, borderLeft: '1px solid rgb(var(--q-ink-rgb) / .08)', background: !selectMode ? 'rgb(var(--q-acc-rgb) / .16)' : 'transparent' }}><Hand size={11} /> Browse</button>
+      <div data-editor-toolbar style={{ flexShrink: 0, minHeight: 40, display: 'flex', flexWrap: narrow ? 'wrap' : 'nowrap', alignItems: 'center', gap: narrow ? 6 : 8, padding: narrow ? '6px 8px' : '0 10px', borderBottom: '1.5px solid var(--q-line)', background: 'var(--q-s1)' }}>
+        <span style={{ display: narrow ? 'none' : undefined, fontSize: 13, fontWeight: 700, color: 'var(--q-fg)' }}>Visual edit</span>
+        <div style={{ display: 'flex', borderRadius: 14, border: '1.5px solid var(--q-edge)', overflow: 'hidden' }}>
+          <button onClick={() => setSelectMode(true)} title="Click elements to select them, double-click text to edit it" className="q-btn q-btn-gl q-btn-s"><MousePointer2 size={11} /> Select</button>
+          <button onClick={() => setSelectMode(false)} title="Use the store normally (links, menus) — nothing is selectable" className="q-btn q-btn-gl q-btn-s"><Hand size={11} /> Browse</button>
         </div>
-        <button onClick={() => setFrameKey((k) => k + 1)} title="Reload the preview" style={btn}><RotateCcw size={11} /></button>
+        <button onClick={() => setFrameKey((k) => k + 1)} title="Reload the preview" className="q-btn q-btn-gl q-btn-s"><RotateCcw size={11} /></button>
         <span style={{ flex: 1 }} />
-        <div style={{ display: 'flex', borderRadius: 7, border: '1px solid rgb(var(--q-ink-rgb) / .1)', overflow: 'hidden' }}>
+        <div style={{ display: 'flex', borderRadius: 14, border: '1.5px solid var(--q-edge)', overflow: 'hidden' }}>
           {DEVICES.map((d, i) => (
-            <button key={d.id} onClick={() => setDevice(d.id)} title={d.title} style={{ ...btn, border: 'none', borderRadius: 0, borderLeft: i ? '1px solid rgb(var(--q-ink-rgb) / .08)' : 'none', padding: '5px 9px', background: device === d.id ? 'rgb(var(--q-acc-rgb) / .16)' : 'transparent', color: device === d.id ? 'var(--q-acc-text)' : 'var(--q-fg3)' }}>
+            <button key={d.id} onClick={() => setDevice(d.id)} title={d.title} className="q-btn q-btn-gl q-btn-s">
               <d.icon size={12} />
             </button>
           ))}
         </div>
         <span style={{ flex: 1 }} />
         {saving ? (
-          <span style={{ fontSize: 11, color: 'var(--q-fg3)', fontFamily: 'var(--q-mono)' }}>Saving…</span>
-        ) : savedNote && <span style={{ fontSize: 11, color: 'var(--q-ok-text)', fontFamily: 'var(--q-mono)' }}>{savedNote}</span>}
-        <button onClick={() => void done(false)} disabled={!!closing} title="Close the editor — your edits stay saved as a draft" style={{ ...btn, opacity: closing ? 0.5 : 1 }}><Check size={11} /> {closing === 'done' ? 'Closing…' : 'Done'}</button>
+          <span style={{ fontSize: 13.5, color: 'var(--q-fg3)' }}>Saving…</span>
+        ) : savedNote && <span style={{ fontSize: 13.5, color: 'var(--q-ok-text)' }}>{savedNote}</span>}
+        <button onClick={() => void done(false)} disabled={!!closing} title="Close the editor — your edits stay saved as a draft" className="q-btn q-btn-gl q-btn-s"><Check size={11} /> {closing === 'done' ? 'Closing…' : 'Done'}</button>
         {canPublish && (
-          <button onClick={() => void done(true)} disabled={!!closing} title="Close the editor and make your edits live (as soon as they are built, ~1 min)" style={{ ...btn, borderColor: 'rgb(var(--q-acc-rgb) / .45)', background: 'rgb(var(--q-acc-rgb) / .14)', color: 'var(--q-acc-text)', opacity: closing ? 0.5 : 1 }}>
+          <button onClick={() => void done(true)} disabled={!!closing} title="Close the editor and make your edits live (as soon as they are built, ~1 min)" className="q-btn q-btn-gl q-btn-s">
             <Rocket size={11} /> {closing === 'publish' ? 'Publishing…' : 'Publish'}
           </button>
         )}
@@ -513,7 +513,7 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
         {/* Preview */}
         <div ref={areaRef} style={{ flex: narrow ? '0 0 52%' : 1, position: 'relative', minWidth: 0, overflow: 'hidden', background: device === 'desktop' ? 'var(--q-bg)' : 'var(--q-s2)' }}>
           {phase === 'ready' && url ? (
-            <div style={{ position: 'absolute', top: pad, left: '50%', width: frameW * scale, height: frameH * scale, transform: 'translateX(-50%)', borderRadius: device === 'desktop' ? 0 : 14, overflow: 'hidden', boxShadow: device === 'desktop' ? 'none' : '0 0 0 1px rgb(var(--q-ink-rgb) / .1), 0 20px 50px rgba(0,0,0,.5)' }}>
+            <div style={{ position: 'absolute', top: pad, left: '50%', width: frameW * scale, height: frameH * scale, transform: 'translateX(-50%)', borderRadius: device === 'desktop' ? 0 : 18, overflow: 'hidden', boxShadow: device === 'desktop' ? 'none' : '0 0 0 1px rgb(var(--q-ink-rgb) / .1), 0 20px 50px rgba(0,0,0,.5)' }}>
               <iframe key={frameKey} ref={frameRef} src={url} title="Visual editor preview" style={{ width: frameW, height: frameH, border: 'none', background: '#fff', transform: `scale(${scale})`, transformOrigin: '0 0' }} />
             </div>
           ) : null}
@@ -540,13 +540,13 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
             <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, textAlign: 'center' }}>
               {phase === 'starting' ? (
                 <div>
-                  <div style={{ width: 22, height: 22, margin: '0 auto 12px', borderRadius: '50%', border: '2px solid rgb(var(--q-ink-rgb) / .1)', borderTopColor: 'var(--q-acc)', animation: 'spin .8s linear infinite' }} />
-                  <p style={{ fontSize: 12, color: 'var(--q-fg3)', margin: 0 }}>Starting the live editor… (about 10 s)</p>
+                  <div style={{ width: 22, height: 22, margin: '0 auto 12px', borderRadius: '50%', border: '2px solid var(--q-edge)', borderTopColor: 'var(--q-acc)', animation: 'spin .8s linear infinite' }} />
+                  <p style={{ fontSize: 14.5, color: 'var(--q-fg3)', margin: 0 }}>Starting the live editor… (about 10 s)</p>
                 </div>
               ) : (
                 <div style={{ maxWidth: 420 }}>
-                  <p style={{ fontSize: 12, color: 'var(--q-danger-text)', margin: '0 0 12px', whiteSpace: 'pre-wrap', textAlign: 'left' }}>{error}</p>
-                  <button onClick={() => void start()} style={btn}>Try again</button>
+                  <p style={{ fontSize: 14.5, color: 'var(--q-danger-text)', margin: '0 0 12px', whiteSpace: 'pre-wrap', textAlign: 'left' }}>{error}</p>
+                  <button onClick={() => void start()} className="q-btn q-btn-gl q-btn-s">Try again</button>
                 </div>
               )}
             </div>
@@ -557,46 +557,46 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
         <div data-editor-inspector style={{ ...panel, ...(narrow ? { width: '100%', flex: 1, minHeight: 0, borderLeft: 'none', borderTop: '1px solid rgb(var(--q-ink-rgb) / .07)' } : { width: 300, flexShrink: 0 }), overflowY: 'auto', padding: 14, display: 'flex', flexDirection: 'column', gap: 14 }}>
           {!node ? (
             <div>
-              <p style={{ fontSize: 12, color: 'var(--q-fg)', margin: '0 0 8px', fontWeight: 600 }}>{phase === 'ready' ? (selectMode ? (narrow ? 'Tap any element in the preview' : 'Click any element in the preview') : 'Browse mode') : ''}</p>
+              <p style={{ fontSize: 14.5, color: 'var(--q-fg)', margin: '0 0 8px', fontWeight: 600 }}>{phase === 'ready' ? (selectMode ? (narrow ? 'Tap any element in the preview' : 'Click any element in the preview') : 'Browse mode') : ''}</p>
               {phase === 'ready' && (
-                <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.6 }}>
+                <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.5 }}>
                   {selectMode && narrow
-                    ? <>Tap an element to select it — its text, design, order and AI changes appear here. Changes are saved as a <b style={{ color: 'var(--q-acc-text)' }}>draft</b> — Publish makes them live.</>
+                    ? <>Tap an element to select it — its text, design, order and AI changes appear here. Changes are saved as a <b style={{ color: 'var(--q-fg)' }}>draft</b> — Publish makes them live.</>
                     : selectMode
-                    ? <>Click to select · double-click a text to rewrite it · switch Desktop / Tablet / Phone above to style each screen size. Changes are saved as a <b style={{ color: 'var(--q-acc-text)' }}>draft</b> — Publish makes them live.</>
-                    : <>The store works normally (links, menus). Switch to <b style={{ color: 'var(--q-acc-text)' }}>Select</b> to edit elements.</>}
+                    ? <>Click to select · double-click a text to rewrite it · switch Desktop / Tablet / Phone above to style each screen size. Changes are saved as a <b style={{ color: 'var(--q-fg)' }}>draft</b> — Publish makes them live.</>
+                    : <>The store works normally (links, menus). Switch to <b style={{ color: 'var(--q-fg)' }}>Select</b> to edit elements.</>}
                 </p>
               )}
-              {editError && <p style={{ fontSize: 11, color: 'var(--q-danger-text)', margin: '10px 0 0', lineHeight: 1.5 }}>{editError}</p>}
+              {editError && <p style={{ fontSize: 13.5, color: 'var(--q-danger-text)', margin: '10px 0 0', lineHeight: 1.5 }}>{editError}</p>}
             </div>
           ) : (
             <>
               <div>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-                  <p style={{ fontSize: 13, color: 'var(--q-fg)', margin: 0, fontFamily: 'var(--q-mono)' }}>&lt;{node.tag}&gt;</p>
-                  <p style={{ fontSize: 10, color: 'var(--q-fg4)', margin: 0, fontFamily: 'var(--q-mono)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{fileLabel}</p>
+                  <p style={{ fontSize: 15, color: 'var(--q-fg)', margin: 0 }}>&lt;{node.tag}&gt;</p>
+                  <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{fileLabel}</p>
                   <span style={{ flex: 1 }} />
                   {parentOid && nodes[parentOid] && (
-                    <button onClick={selectParent} title={`Select the element around it (<${nodes[parentOid].tag}>) — e.g. the whole frame, card or section`} style={{ ...btn, padding: '3px 6px', color: 'var(--q-fg3)' }}><ArrowUp size={11} /> Parent</button>
+                    <button onClick={selectParent} title={`Select the element around it (<${nodes[parentOid].tag}>) — e.g. the whole frame, card or section`} className="q-btn q-btn-gl q-btn-s"><ArrowUp size={11} /> Parent</button>
                   )}
-                  <button onClick={() => { applyNodes(nodesRef.current, versionIdRef.current, null); post({ type: 'select', oid: null }) }} title="Deselect" style={{ ...btn, padding: '3px 5px', color: 'var(--q-fg3)' }}><X size={11} /></button>
+                  <button onClick={() => { applyNodes(nodesRef.current, versionIdRef.current, null); post({ type: 'select', oid: null }) }} title="Deselect" className="q-btn q-btn-gl q-btn-s"><X size={11} /></button>
                 </div>
                 {(node.repeated || selectedCount > 1) && (
-                  <p style={{ fontSize: 11, color: 'var(--q-warn-text)', margin: '6px 0 0', lineHeight: 1.5 }}>
+                  <p style={{ fontSize: 13.5, color: 'var(--q-warn-text)', margin: '6px 0 0', lineHeight: 1.5 }}>
                     This element repeats (list item) — a change applies to every copy.
                   </p>
                 )}
               </div>
 
-              <div style={{ display: 'flex', borderRadius: 7, border: '1px solid rgb(var(--q-ink-rgb) / .1)', overflow: 'hidden', flexShrink: 0 }}>
+              <div style={{ display: 'flex', borderRadius: 14, border: '1.5px solid var(--q-edge)', overflow: 'hidden', flexShrink: 0 }}>
                 {(['design', 'content'] as const).map((t) => (
-                  <button key={t} onClick={() => setTab(t)} style={{ ...btn, flex: 1, justifyContent: 'center', border: 'none', borderRadius: 0, background: tab === t ? 'rgb(var(--q-ink-rgb) / .1)' : 'transparent', color: tab === t ? 'var(--q-fg)' : 'var(--q-fg3)' }}>
+                  <button key={t} onClick={() => setTab(t)} className="q-btn q-btn-gl q-btn-s" style={{ flex: 1 }}>
                     {t === 'design' ? 'Design' : 'Content'}
                   </button>
                 ))}
               </div>
 
-              {editError && <p style={{ fontSize: 11, color: 'var(--q-danger-text)', margin: 0, lineHeight: 1.5 }}>{editError}</p>}
+              {editError && <p style={{ fontSize: 13.5, color: 'var(--q-danger-text)', margin: 0, lineHeight: 1.5 }}>{editError}</p>}
 
               {tab === 'design' ? (
                 <>
@@ -610,8 +610,8 @@ export function VisualEditor({ projectId, canPublish = false, onExit, onSaved }:
                   <div>
                     <p style={label}>Order</p>
                     <div style={{ display: 'flex', gap: 6 }}>
-                      <button onClick={() => void edit({ kind: 'move', direction: 'up' })} disabled={busy || !node.canMoveUp} style={{ ...btn, opacity: busy || !node.canMoveUp ? 0.4 : 1 }}><ArrowUp size={11} /> Move up</button>
-                      <button onClick={() => void edit({ kind: 'move', direction: 'down' })} disabled={busy || !node.canMoveDown} style={{ ...btn, opacity: busy || !node.canMoveDown ? 0.4 : 1 }}><ArrowDown size={11} /> Move down</button>
+                      <button onClick={() => void edit({ kind: 'move', direction: 'up' })} disabled={busy || !node.canMoveUp} className="q-btn q-btn-gl q-btn-s"><ArrowUp size={11} /> Move up</button>
+                      <button onClick={() => void edit({ kind: 'move', direction: 'down' })} disabled={busy || !node.canMoveDown} className="q-btn q-btn-gl q-btn-s"><ArrowDown size={11} /> Move down</button>
                     </div>
                   </div>
 
@@ -688,16 +688,16 @@ function AskQuante({ tag, anchor, area, busySince, result, onSubmit, onClose, on
     if (await onSubmit(text.trim())) setText('')
   }
   return (
-    <div style={{ position: 'absolute', left, top, width: W, zIndex: 5, background: 'var(--q-s1)', border: '1px solid rgb(var(--q-acc-rgb) / .35)', borderRadius: 12, boxShadow: '0 12px 40px rgba(0,0,0,.55)', padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div style={{ position: 'absolute', left, top, width: W, zIndex: 5, background: 'var(--q-s1)', border: '2px solid var(--q-edge)', borderRadius: 18, boxShadow: 'var(--q-lift)', padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-        <Sparkles size={12} style={{ color: 'var(--q-acc-text)' }} />
-        <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--q-fg)' }}>Ask Quante</span>
-        <span style={{ fontSize: 10, color: 'var(--q-fg4)', fontFamily: 'var(--q-mono)' }}>&lt;{tag}&gt;</span>
+        <Sparkles size={12} style={{ color: 'var(--q-fg)' }} />
+        <span style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--q-fg)' }}>Ask Quante</span>
+        <span style={{ fontSize: 13, color: 'var(--q-fg3)' }}>&lt;{tag}&gt;</span>
         {onParent && !busy && (
-          <button onClick={onParent} title={`Select the element around it${parentTag ? ` (<${parentTag}>)` : ''} — e.g. the whole frame or section`} style={{ ...btn, padding: '2px 6px', fontSize: 10, color: 'var(--q-fg3)' }}><ArrowUp size={10} /> Parent</button>
+          <button onClick={onParent} title={`Select the element around it${parentTag ? ` (<${parentTag}>)` : ''} — e.g. the whole frame or section`} className="q-btn q-btn-gl q-btn-s"><ArrowUp size={10} /> Parent</button>
         )}
         <span style={{ flex: 1 }} />
-        <button onClick={onClose} title="Hide (comes back when you select another element)" style={{ background: 'none', border: 'none', padding: 2, cursor: 'pointer', color: 'var(--q-fg3)', display: 'flex' }}><X size={12} /></button>
+        <button onClick={onClose} title="Hide (comes back when you select another element)" className="st-ic"><X size={12} /></button>
       </div>
       <textarea
         value={text}
@@ -710,28 +710,28 @@ function AskQuante({ tag, anchor, area, busySince, result, onSubmit, onClose, on
         maxLength={2000}
         disabled={busy}
         placeholder="What should change? Quante sees the whole store — e.g. the photo doesn't fill the frame · make this section slide in slower · swap this for a 3-column product grid · change the price to 299 Kč"
-        style={{ ...input, fontSize: 12, resize: 'none', opacity: busy ? 0.6 : 1 }}
+        className="q-in" style={{ resize: 'none' }}
       />
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         {busy ? (
-          <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: 'var(--q-fg3)' }}>
-            <span style={{ width: 11, height: 11, borderRadius: '50%', border: '2px solid rgb(var(--q-ink-rgb) / .12)', borderTopColor: 'var(--q-acc)', animation: 'spin .8s linear infinite' }} />
+          <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13.5, color: 'var(--q-fg3)' }}>
+            <span style={{ width: 11, height: 11, borderRadius: '50%', border: '2px solid var(--q-edge)', borderTopColor: 'var(--q-acc)', animation: 'spin .8s linear infinite' }} />
             Quante is editing… <Elapsed key={busySince} />
           </span>
         ) : (
-          <span style={{ fontSize: 10, color: 'var(--q-fg4)' }}>Enter to send · Shift+Enter new line · 1 credit</span>
+          <span style={{ fontSize: 13, color: 'var(--q-fg3)' }}>Enter to send · Shift+Enter new line · 1 credit</span>
         )}
         {!busy && !result && onUndo && (
-          <button onClick={onUndo} disabled={undoBusy} title="Put the store back to how it was before the last Quante change" style={{ ...btn, padding: '4px 8px', opacity: undoBusy ? 0.5 : 1 }}><RotateCcw size={10} /> Undo</button>
+          <button onClick={onUndo} disabled={undoBusy} title="Put the store back to how it was before the last Quante change" className="q-btn q-btn-gl q-btn-s"><RotateCcw size={10} /> Undo</button>
         )}
         <span style={{ flex: 1 }} />
-        <button onClick={() => void submit()} disabled={!ready} style={{ ...btn, padding: '4px 10px', borderColor: 'rgb(var(--q-acc-rgb) / .45)', color: 'var(--q-acc-text)', opacity: ready ? 1 : 0.4 }}><Sparkles size={11} /> Do it</button>
+        <button onClick={() => void submit()} disabled={!ready} className="q-btn q-btn-gl q-btn-s"><Sparkles size={11} /> Do it</button>
       </div>
       {result && (
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-          <p style={{ flex: 1, margin: 0, fontSize: 11, lineHeight: 1.5, color: result.ok ? 'var(--q-ok-text)' : 'var(--q-danger-text)', maxHeight: 72, overflowY: 'auto' }}>{result.text}</p>
+          <p style={{ flex: 1, margin: 0, fontSize: 13.5, lineHeight: 1.5, color: result.ok ? 'var(--q-ok-text)' : 'var(--q-danger-text)', maxHeight: 72, overflowY: 'auto' }}>{result.text}</p>
           {onUndo && (
-            <button onClick={onUndo} disabled={undoBusy} title="Put the store back to how it was before this change" style={{ ...btn, padding: '3px 8px', flexShrink: 0, opacity: undoBusy ? 0.5 : 1 }}><RotateCcw size={10} /> {undoBusy ? 'Undoing…' : 'Undo'}</button>
+            <button onClick={onUndo} disabled={undoBusy} title="Put the store back to how it was before this change" className="q-btn q-btn-gl q-btn-s"><RotateCcw size={10} /> {undoBusy ? 'Undoing…' : 'Undo'}</button>
           )}
         </div>
       )}
@@ -747,12 +747,12 @@ function TextField({ node, busy, onEdit }: { node: EditorNode; busy: boolean; on
     <div>
       <p style={label}>Text</p>
       {node.text === null ? (
-        <p style={{ fontSize: 11, color: 'var(--q-fg4)', margin: 0, lineHeight: 1.5 }}>Mixed or dynamic content — select an inner element, or change it in Chat.</p>
+        <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.5 }}>Mixed or dynamic content — select an inner element, or change it in Chat.</p>
       ) : (
         <>
-          <textarea value={textDraft} onChange={(e) => setTextDraft(e.target.value)} rows={3} style={input} disabled={busy} />
-          <button onClick={() => onEdit({ kind: 'text', value: textDraft })} disabled={busy || textSame} style={{ ...btn, marginTop: 6, opacity: busy || textSame ? 0.5 : 1 }}>Save text</button>
-          <p style={{ fontSize: 10, color: 'var(--q-fg4)', margin: '6px 0 0' }}>Tip: double-click the text in the preview to edit it right there.</p>
+          <textarea value={textDraft} onChange={(e) => setTextDraft(e.target.value)} rows={3} className="q-in" disabled={busy} />
+          <button onClick={() => onEdit({ kind: 'text', value: textDraft })} disabled={busy || textSame} className="q-btn q-btn-gl q-btn-s" style={{ marginTop: 6 }}>Save text</button>
+          <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: '6px 0 0' }}>Tip: double-click the text in the preview to edit it right there.</p>
         </>
       )}
     </div>
@@ -766,19 +766,19 @@ function ClassesField({ node, busy, onEdit }: { node: EditorNode; busy: boolean;
   const classSame = classDraft.trim() === (node.className ?? '').trim()
   if (node.className === null) return null
   return (
-    <div style={{ borderTop: '1px solid rgb(var(--q-ink-rgb) / .06)', paddingTop: 10 }}>
-      <button onClick={() => setOpen((o) => !o)} style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'var(--q-fg3)', fontSize: 11, fontWeight: 600 }}>
+    <div style={{ borderTop: '1.5px solid var(--q-line)', paddingTop: 10 }}>
+      <button onClick={() => setOpen((o) => !o)} className="st-link">
         {open ? <ChevronDown size={11} /> : <ChevronRight size={11} />} Advanced — classes
       </button>
       {open && (
         <div style={{ marginTop: 8 }}>
-          <textarea value={classDraft} onChange={(e) => setClassDraft(e.target.value)} rows={3} spellCheck={false} style={{ ...input, fontFamily: 'var(--q-mono)', fontSize: 11 }} disabled={busy} />
+          <textarea value={classDraft} onChange={(e) => setClassDraft(e.target.value)} rows={3} spellCheck={false} className="q-in" disabled={busy} />
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
             {TOKEN_HINTS.map((t) => (
-              <button key={t} onClick={() => setClassDraft((c) => (c.split(/\s+/).includes(t) ? c : `${c} ${t}`.trim()))} style={{ ...btn, fontSize: 10, padding: '2px 6px', fontFamily: 'var(--q-mono)' }}>+ {t}</button>
+              <button key={t} onClick={() => setClassDraft((c) => (c.split(/\s+/).includes(t) ? c : `${c} ${t}`.trim()))} className="q-btn q-btn-gl q-btn-s">+ {t}</button>
             ))}
           </div>
-          <button onClick={() => onEdit({ kind: 'classes', value: classDraft })} disabled={busy || classSame} style={{ ...btn, marginTop: 8, opacity: busy || classSame ? 0.5 : 1 }}>Save classes</button>
+          <button onClick={() => onEdit({ kind: 'classes', value: classDraft })} disabled={busy || classSame} className="q-btn q-btn-gl q-btn-s" style={{ marginTop: 8 }}>Save classes</button>
         </div>
       )}
     </div>
@@ -811,11 +811,11 @@ const PALETTE: Array<{ id: string; label: string; icon: React.ElementType; snipp
 
 function PositionToggle({ node, value, onChange }: { node: EditorNode; value: 'after' | 'inside'; onChange: (v: 'after' | 'inside') => void }) {
   return (
-    <div style={{ display: 'flex', borderRadius: 7, border: '1px solid rgb(var(--q-ink-rgb) / .1)', overflow: 'hidden', alignSelf: 'flex-start' }}>
+    <div style={{ display: 'flex', borderRadius: 14, border: '1.5px solid var(--q-edge)', overflow: 'hidden', alignSelf: 'flex-start' }}>
       {(['after', 'inside'] as const).map((p) => {
         const allowed = p === 'after' ? node.canDelete : node.canInsertInside
         return (
-          <button key={p} disabled={!allowed} onClick={() => onChange(p)} style={{ ...btn, border: 'none', borderRadius: 0, fontSize: 10, padding: '3px 8px', opacity: allowed ? 1 : 0.35, background: value === p ? 'rgb(var(--q-acc-rgb) / .16)' : 'transparent' }}>
+          <button key={p} disabled={!allowed} onClick={() => onChange(p)} className="q-btn q-btn-gl q-btn-s">
             {p === 'after' ? 'After this' : 'Inside this'}
           </button>
         )
@@ -843,17 +843,17 @@ function AddBlock({ node, busy, onInsert, onImage, blocks, onRemoveBlock, brandP
     <div>
       <p style={label}>Add element</p>
       {!possible ? (
-        <p style={{ fontSize: 11, color: 'var(--q-fg4)', margin: 0 }}>Nothing can be added here — select a container or a neighbouring element.</p>
+        <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: 0 }}>Nothing can be added here — select a container or a neighbouring element.</p>
       ) : (
         <>
           <PositionToggle node={node} value={position} onChange={setPosition} />
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 5, marginTop: 8 }}>
             {PALETTE.map((b) => (
-              <button key={b.id} disabled={busy} onClick={() => onInsert(position, b.snippet)} style={{ ...btn, justifyContent: 'flex-start', fontWeight: 500, opacity: busy ? 0.5 : 1 }}>
+              <button key={b.id} disabled={busy} onClick={() => onInsert(position, b.snippet)} className="q-btn q-btn-gl q-btn-s">
                 <b.icon size={11} /> {b.label}
               </button>
             ))}
-            <button disabled={busy} onClick={() => fileRef.current?.click()} style={{ ...btn, justifyContent: 'flex-start', fontWeight: 500, opacity: busy ? 0.5 : 1 }}>
+            <button disabled={busy} onClick={() => fileRef.current?.click()} className="q-btn q-btn-gl q-btn-s">
               <ImagePlus size={11} /> Image
             </button>
           </div>
@@ -868,7 +868,7 @@ function AddBlock({ node, busy, onInsert, onImage, blocks, onRemoveBlock, brandP
                     onClick={() => onInsert(position, `<img src="${url}" alt="" className="w-full h-auto rounded-store" />`)}
                     title="Insert this photo"
                     aria-label="Insert this photo from the brand kit"
-                    style={{ width: 44, height: 44, padding: 0, borderRadius: 8, overflow: 'hidden', border: '1px solid var(--q-line2)', background: 'var(--q-s2)', cursor: 'pointer', opacity: busy ? 0.5 : 1 }}
+                    className="q-btn q-btn-gl q-btn-s" style={{ width: 44, overflow: 'hidden' }}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={url} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
@@ -881,16 +881,16 @@ function AddBlock({ node, busy, onInsert, onImage, blocks, onRemoveBlock, brandP
             <>
               <p style={{ ...label, margin: '12px 0 6px' }}>My elements</p>
               {blocks.length === 0 ? (
-                <p style={{ fontSize: 11, color: 'var(--q-fg4)', margin: 0, lineHeight: 1.5 }}>Nothing saved yet — select an element you like and use “Save to My elements”.</p>
+                <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.5 }}>Nothing saved yet — select an element you like and use “Save to My elements”.</p>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 180, overflowY: 'auto' }}>
                   {blocks.map((b) => (
                     <div key={b.id} style={{ display: 'flex', gap: 4 }}>
-                      <button disabled={busy} onClick={() => onInsert(position, b.snippet)} title="Insert" style={{ ...btn, flex: 1, minWidth: 0, justifyContent: 'flex-start', fontWeight: 500, opacity: busy ? 0.5 : 1 }}>
+                      <button disabled={busy} onClick={() => onInsert(position, b.snippet)} title="Insert" className="q-btn q-btn-gl q-btn-s" style={{ flex: 1, minWidth: 0 }}>
                         <Bookmark size={11} style={{ flexShrink: 0 }} />
                         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.name}</span>
                       </button>
-                      <button onClick={() => onRemoveBlock(b.id)} title="Remove from My elements (the store is not changed)" style={{ ...btn, color: 'var(--q-fg3)', padding: '5px 7px' }}><X size={11} /></button>
+                      <button onClick={() => onRemoveBlock(b.id)} title="Remove from My elements (the store is not changed)" className="q-btn q-btn-gl q-btn-s"><X size={11} /></button>
                     </div>
                   ))}
                 </div>
@@ -917,21 +917,21 @@ function AiBlock({ node, busy, onRun }: { node: EditorNode; busy: boolean; onRun
   const go = async (mode: 'after' | 'inside' | 'replace') => { if (await onRun(mode, prompt.trim())) setPrompt('') }
   return (
     <div>
-      <p style={label}>✦ Create with AI <span style={{ color: 'var(--q-fg4)', textTransform: 'none', letterSpacing: 0 }}>· 1 credit</span></p>
+      <p style={label}>✦ Create with AI <span style={{ color: 'var(--q-fg3)' }}>· 1 credit</span></p>
       <textarea
         value={prompt}
         onChange={(e) => setPrompt(e.target.value)}
         rows={3}
         disabled={busy}
         placeholder="e.g. a gold “Shop now” button with an arrow · three benefit cards with icons · a customer quote"
-        style={input}
+        className="q-in"
       />
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 6 }}>
-        <button disabled={!ready || !node.canDelete} onClick={() => void go('after')} style={{ ...btn, opacity: ready && node.canDelete ? 1 : 0.4 }}><Sparkles size={11} /> Add after</button>
-        <button disabled={!ready || !node.canInsertInside} onClick={() => void go('inside')} style={{ ...btn, opacity: ready && node.canInsertInside ? 1 : 0.4 }}><Sparkles size={11} /> Add inside</button>
-        <button disabled={!ready || !node.static} title={node.static ? '' : 'Shows live data — rewrite it in Chat'} onClick={() => void go('replace')} style={{ ...btn, opacity: ready && node.static ? 1 : 0.4 }}><Sparkles size={11} /> Rewrite this</button>
+        <button disabled={!ready || !node.canDelete} onClick={() => void go('after')} className="q-btn q-btn-gl q-btn-s"><Sparkles size={11} /> Add after</button>
+        <button disabled={!ready || !node.canInsertInside} onClick={() => void go('inside')} className="q-btn q-btn-gl q-btn-s"><Sparkles size={11} /> Add inside</button>
+        <button disabled={!ready || !node.static} title={node.static ? '' : 'Shows live data — rewrite it in Chat'} onClick={() => void go('replace')} className="q-btn q-btn-gl q-btn-s"><Sparkles size={11} /> Rewrite this</button>
       </div>
-      {busy && <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: '6px 0 0' }}>Working…</p>}
+      {busy && <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '6px 0 0' }}>Working…</p>}
     </div>
   )
 }
@@ -945,11 +945,11 @@ function SaveBlock({ node, busy, onSave }: { node: EditorNode; busy: boolean; on
     <div>
       <p style={label}>Save to My elements</p>
       {!node.static ? (
-        <p style={{ fontSize: 11, color: 'var(--q-fg4)', margin: 0, lineHeight: 1.5 }}>This element shows live data or code — only plain elements (text, buttons, images, sections you built) can be saved.</p>
+        <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.5 }}>This element shows live data or code — only plain elements (text, buttons, images, sections you built) can be saved.</p>
       ) : (
         <div style={{ display: 'flex', gap: 5 }}>
-          <input value={name} onChange={(e) => { setName(e.target.value); setSaved(false) }} maxLength={60} placeholder="Name, e.g. Gold CTA button" disabled={busy} style={{ ...input, flex: 1, minWidth: 0 }} />
-          <button disabled={!ready || saved} onClick={() => void onSave(name.trim()).then((ok) => setSaved(ok))} style={{ ...btn, opacity: ready && !saved ? 1 : 0.4, flexShrink: 0 }}>
+          <input value={name} onChange={(e) => { setName(e.target.value); setSaved(false) }} maxLength={60} placeholder="Name, e.g. Gold CTA button" disabled={busy} className="q-in" style={{ flex: 1, minWidth: 0 }} />
+          <button disabled={!ready || saved} onClick={() => void onSave(name.trim()).then((ok) => setSaved(ok))} className="q-btn q-btn-gl q-btn-s">
             {saved ? <><Check size={11} /> Saved</> : <><BookmarkPlus size={11} /> Save</>}
           </button>
         </div>
@@ -962,8 +962,8 @@ function SaveBlock({ node, busy, onSave }: { node: EditorNode; busy: boolean; on
 function DeleteButton({ disabled, onDelete }: { disabled: boolean; onDelete: () => void }) {
   const [armed, setArmed] = useState(false)
   return armed ? (
-    <button onClick={() => { setArmed(false); onDelete() }} style={{ ...btn, color: 'var(--q-danger-text)', borderColor: 'rgb(var(--q-danger-rgb) / .5)' }}><Trash2 size={11} /> Confirm delete</button>
+    <button onClick={() => { setArmed(false); onDelete() }} className="q-btn q-btn-gl q-btn-s"><Trash2 size={11} /> Confirm delete</button>
   ) : (
-    <button disabled={disabled} onClick={() => setArmed(true)} style={{ ...btn, color: 'var(--q-danger-text)', opacity: disabled ? 0.4 : 1 }}><Trash2 size={11} /> Delete</button>
+    <button disabled={disabled} onClick={() => setArmed(true)} className="q-btn q-btn-gl q-btn-s"><Trash2 size={11} /> Delete</button>
   )
 }

@@ -24,8 +24,12 @@ import {
   GripVertical, Eye, EyeOff, Trash2, Plus, X,
   LayoutDashboard, ShoppingBag, ClipboardList, Settings2, ArrowLeft, TrendingUp, Share2, Users,
   Terminal, Wrench, CheckCircle, AlertCircle, Sparkles, RefreshCw, ScanSearch,
-  MoreHorizontal, PenLine, Download,
+  MoreHorizontal, PenLine, Download, Globe, Megaphone, Coins, Check, Paperclip, ArrowUp, Image as ImageIcon,
 } from 'lucide-react'
+import { UserButton } from '@clerk/nextjs'
+import { LogoMark } from '@/components/shell/Brand'
+import { Bag } from '@/components/cream/Bag'
+import './studio.css'
 import { RevenueChart } from '@/components/admin/RevenueChart'
 import DomainRegistrantForm from '@/components/public/DomainRegistrantForm'
 import type { DomainRegistrant } from '@/lib/domain-registrant'
@@ -3083,18 +3087,18 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
     const set = (key: string, val: unknown) => setSectionDraft((prev: unknown) => ({ ...(prev as object), props: { ...(prev as any).props, [key]: val } }))
     const inputStyle = { width: '100%', fontSize: 12, borderRadius: 6, border: '1px solid var(--border)', background: 'var(--secondary)', color: 'var(--foreground)', padding: '6px 8px', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' as const }
     const taStyle = { ...inputStyle, resize: 'none' as const }
-    const label = (t: string) => <p style={{ fontSize: 10, color: 'var(--muted-foreground)', marginBottom: 3, marginTop: 8 }}>{t}</p>
+    const label = (t: string) => <p style={{ fontSize: 13, color: 'var(--q-fg3)', marginBottom: 3, marginTop: 8 }}>{t}</p>
 
     if (d.type === 'hero') return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
         {label('Headline')}<textarea rows={2} style={taStyle} value={d.props.headline ?? ''} onChange={e => set('headline', e.target.value)} />
-        {label('Subheadline')}<input style={inputStyle} value={d.props.subheadline ?? ''} onChange={e => set('subheadline', e.target.value)} />
-        {label('CTA text')}<input style={inputStyle} value={d.props.ctaLabel ?? ''} onChange={e => set('ctaLabel', e.target.value)} />
-        {label('CTA link')}<input style={inputStyle} value={d.props.ctaHref ?? ''} onChange={e => set('ctaHref', e.target.value)} />
+        {label('Subheadline')}<input className="q-in" value={d.props.subheadline ?? ''} onChange={e => set('subheadline', e.target.value)} />
+        {label('CTA text')}<input className="q-in" value={d.props.ctaLabel ?? ''} onChange={e => set('ctaLabel', e.target.value)} />
+        {label('CTA link')}<input className="q-in" value={d.props.ctaHref ?? ''} onChange={e => set('ctaHref', e.target.value)} />
         {label('Image URL')}
         <div style={{ display: 'flex', gap: 6 }}>
-          <input style={{ ...inputStyle, flex: 1 }} value={d.props.imageSrc ?? ''} onChange={e => set('imageSrc', e.target.value)} placeholder="https://..." />
-          <button onClick={() => openImagePicker(url => set('imageSrc', url), sectionImageInputRef)} style={{ fontSize: 11, padding: '5px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--secondary)', color: 'var(--foreground)', cursor: 'pointer', flexShrink: 0 }}>
+          <input className="q-in" style={{ flex: 1 }} value={d.props.imageSrc ?? ''} onChange={e => set('imageSrc', e.target.value)} placeholder="https://..." />
+          <button onClick={() => openImagePicker(url => set('imageSrc', url), sectionImageInputRef)} className="q-btn q-btn-gl q-btn-s" style={{ flexShrink: 0 }}>
             {isUploadingImage ? '…' : '↑'}
           </button>
         </div>
@@ -3103,17 +3107,17 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
 
     if (d.type === 'banner') return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-        {label('Text')}<input style={inputStyle} value={d.props.text ?? ''} onChange={e => set('text', e.target.value)} />
-        {label('CTA text')}<input style={inputStyle} value={d.props.ctaLabel ?? ''} onChange={e => set('ctaLabel', e.target.value)} />
-        {label('CTA link')}<input style={inputStyle} value={d.props.ctaHref ?? ''} onChange={e => set('ctaHref', e.target.value)} />
+        {label('Text')}<input className="q-in" value={d.props.text ?? ''} onChange={e => set('text', e.target.value)} />
+        {label('CTA text')}<input className="q-in" value={d.props.ctaLabel ?? ''} onChange={e => set('ctaLabel', e.target.value)} />
+        {label('CTA link')}<input className="q-in" value={d.props.ctaHref ?? ''} onChange={e => set('ctaHref', e.target.value)} />
       </div>
     )
 
     if (d.type === 'newsletter') return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-        {label('Title')}<input style={inputStyle} value={d.props.title ?? ''} onChange={e => set('title', e.target.value)} />
-        {label('Description')}<input style={inputStyle} value={d.props.description ?? ''} onChange={e => set('description', e.target.value)} />
-        {label('Button text')}<input style={inputStyle} value={d.props.buttonLabel ?? ''} onChange={e => set('buttonLabel', e.target.value)} />
+        {label('Title')}<input className="q-in" value={d.props.title ?? ''} onChange={e => set('title', e.target.value)} />
+        {label('Description')}<input className="q-in" value={d.props.description ?? ''} onChange={e => set('description', e.target.value)} />
+        {label('Button text')}<input className="q-in" value={d.props.buttonLabel ?? ''} onChange={e => set('buttonLabel', e.target.value)} />
       </div>
     )
 
@@ -3125,47 +3129,47 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
 
     if (d.type === 'faq') return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-        {label('Title (optional)')}<input style={inputStyle} value={d.props.title ?? ''} onChange={e => set('title', e.target.value)} />
+        {label('Title (optional)')}<input className="q-in" value={d.props.title ?? ''} onChange={e => set('title', e.target.value)} />
         {label('Items')}
         {(d.props.items as Array<{ question: string; answer: string }>).map((item, i) => (
-          <div key={i} style={{ marginBottom: 8, padding: 8, borderRadius: 6, border: '1px solid var(--border)', background: 'rgb(var(--q-ink-rgb) / .03)' }}>
-            <input style={{ ...inputStyle, marginBottom: 4 }} placeholder="Question" value={item.question} onChange={e => { const items = [...d.props.items]; items[i] = { ...items[i], question: e.target.value }; set('items', items) }} />
+          <div key={i} style={{ marginBottom: 8, padding: 8, borderRadius: 14, border: '1.5px solid var(--q-edge)', background: 'var(--q-s2)' }}>
+            <input className="q-in" style={{ marginBottom: 4 }} placeholder="Question" value={item.question} onChange={e => { const items = [...d.props.items]; items[i] = { ...items[i], question: e.target.value }; set('items', items) }} />
             <textarea rows={2} style={taStyle} placeholder="Answer" value={item.answer} onChange={e => { const items = [...d.props.items]; items[i] = { ...items[i], answer: e.target.value }; set('items', items) }} />
-            <button onClick={() => { const items = d.props.items.filter((_: unknown, j: number) => j !== i); set('items', items) }} style={{ fontSize: 10, color: 'var(--q-danger-text)', background: 'none', border: 'none', cursor: 'pointer', marginTop: 2 }}>Remove</button>
+            <button onClick={() => { const items = d.props.items.filter((_: unknown, j: number) => j !== i); set('items', items) }} className="st-link st-red-t" style={{ marginTop: 2 }}>Remove</button>
           </div>
         ))}
-        <button onClick={() => set('items', [...d.props.items, { question: '', answer: '' }])} style={{ fontSize: 11, padding: '5px', borderRadius: 6, border: '1px dashed var(--border)', background: 'none', color: 'var(--muted-foreground)', cursor: 'pointer' }}>+ Add item</button>
+        <button onClick={() => set('items', [...d.props.items, { question: '', answer: '' }])} className="q-btn q-btn-gl q-btn-s">+ Add item</button>
       </div>
     )
 
     if (d.type === 'featureRow') return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-        {label('Title (optional)')}<input style={inputStyle} value={d.props.title ?? ''} onChange={e => set('title', e.target.value)} />
+        {label('Title (optional)')}<input className="q-in" value={d.props.title ?? ''} onChange={e => set('title', e.target.value)} />
         {label('Features')}
         {(d.props.features as Array<{ title: string; description: string; icon?: string }>).map((f, i) => (
-          <div key={i} style={{ marginBottom: 8, padding: 8, borderRadius: 6, border: '1px solid var(--border)', background: 'rgb(var(--q-ink-rgb) / .03)' }}>
-            <input style={{ ...inputStyle, marginBottom: 4 }} placeholder="Title" value={f.title} onChange={e => { const items = [...d.props.features]; items[i] = { ...items[i], title: e.target.value }; set('features', items) }} />
+          <div key={i} style={{ marginBottom: 8, padding: 8, borderRadius: 14, border: '1.5px solid var(--q-edge)', background: 'var(--q-s2)' }}>
+            <input className="q-in" style={{ marginBottom: 4 }} placeholder="Title" value={f.title} onChange={e => { const items = [...d.props.features]; items[i] = { ...items[i], title: e.target.value }; set('features', items) }} />
             <textarea rows={2} style={taStyle} placeholder="Description" value={f.description} onChange={e => { const items = [...d.props.features]; items[i] = { ...items[i], description: e.target.value }; set('features', items) }} />
-            <button onClick={() => set('features', d.props.features.filter((_: unknown, j: number) => j !== i))} style={{ fontSize: 10, color: 'var(--q-danger-text)', background: 'none', border: 'none', cursor: 'pointer', marginTop: 2 }}>Remove</button>
+            <button onClick={() => set('features', d.props.features.filter((_: unknown, j: number) => j !== i))} className="st-link st-red-t" style={{ marginTop: 2 }}>Remove</button>
           </div>
         ))}
-        <button onClick={() => set('features', [...d.props.features, { title: '', description: '' }])} style={{ fontSize: 11, padding: '5px', borderRadius: 6, border: '1px dashed var(--border)', background: 'none', color: 'var(--muted-foreground)', cursor: 'pointer' }}>+ Add feature</button>
+        <button onClick={() => set('features', [...d.props.features, { title: '', description: '' }])} className="q-btn q-btn-gl q-btn-s">+ Add feature</button>
       </div>
     )
 
     if (d.type === 'testimonials') return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-        {label('Title (optional)')}<input style={inputStyle} value={d.props.title ?? ''} onChange={e => set('title', e.target.value)} />
+        {label('Title (optional)')}<input className="q-in" value={d.props.title ?? ''} onChange={e => set('title', e.target.value)} />
         {label('Reviews')}
         {(d.props.items as Array<{ quote: string; author: string; role?: string }>).map((item, i) => (
-          <div key={i} style={{ marginBottom: 8, padding: 8, borderRadius: 6, border: '1px solid var(--border)', background: 'rgb(var(--q-ink-rgb) / .03)' }}>
-            <input style={{ ...inputStyle, marginBottom: 4 }} placeholder="Author name" value={item.author} onChange={e => { const items = [...d.props.items]; items[i] = { ...items[i], author: e.target.value }; set('items', items) }} />
-            <input style={{ ...inputStyle, marginBottom: 4 }} placeholder="Role (optional)" value={item.role ?? ''} onChange={e => { const items = [...d.props.items]; items[i] = { ...items[i], role: e.target.value }; set('items', items) }} />
+          <div key={i} style={{ marginBottom: 8, padding: 8, borderRadius: 14, border: '1.5px solid var(--q-edge)', background: 'var(--q-s2)' }}>
+            <input className="q-in" style={{ marginBottom: 4 }} placeholder="Author name" value={item.author} onChange={e => { const items = [...d.props.items]; items[i] = { ...items[i], author: e.target.value }; set('items', items) }} />
+            <input className="q-in" style={{ marginBottom: 4 }} placeholder="Role (optional)" value={item.role ?? ''} onChange={e => { const items = [...d.props.items]; items[i] = { ...items[i], role: e.target.value }; set('items', items) }} />
             <textarea rows={2} style={taStyle} placeholder="Quote" value={item.quote} onChange={e => { const items = [...d.props.items]; items[i] = { ...items[i], quote: e.target.value }; set('items', items) }} />
-            <button onClick={() => set('items', d.props.items.filter((_: unknown, j: number) => j !== i))} style={{ fontSize: 10, color: 'var(--q-danger-text)', background: 'none', border: 'none', cursor: 'pointer', marginTop: 2 }}>Remove</button>
+            <button onClick={() => set('items', d.props.items.filter((_: unknown, j: number) => j !== i))} className="st-link st-red-t" style={{ marginTop: 2 }}>Remove</button>
           </div>
         ))}
-        <button onClick={() => set('items', [...d.props.items, { quote: '', author: '' }])} style={{ fontSize: 11, padding: '5px', borderRadius: 6, border: '1px dashed var(--border)', background: 'none', color: 'var(--muted-foreground)', cursor: 'pointer' }}>+ Add review</button>
+        <button onClick={() => set('items', [...d.props.items, { quote: '', author: '' }])} className="q-btn q-btn-gl q-btn-s">+ Add review</button>
       </div>
     )
 
@@ -3173,35 +3177,31 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
         {label('Images')}
         {(d.props.images as Array<{ src: string; alt: string }>).map((img, i) => (
-          <div key={i} style={{ marginBottom: 8, padding: 8, borderRadius: 6, border: '1px solid var(--border)', background: 'rgb(var(--q-ink-rgb) / .03)' }}>
+          <div key={i} style={{ marginBottom: 8, padding: 8, borderRadius: 14, border: '1.5px solid var(--q-edge)', background: 'var(--q-s2)' }}>
             <div style={{ display: 'flex', gap: 4, marginBottom: 4 }}>
-              <input style={{ ...inputStyle, flex: 1 }} placeholder="Image URL" value={img.src} onChange={e => { const items = [...d.props.images]; items[i] = { ...items[i], src: e.target.value }; set('images', items) }} />
-              <button onClick={() => openImagePicker(url => { const items = [...d.props.images]; items[i] = { ...items[i], src: url }; set('images', items) }, sectionImageInputRef)} style={{ fontSize: 11, padding: '5px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--secondary)', color: 'var(--foreground)', cursor: 'pointer', flexShrink: 0 }}>
+              <input className="q-in" style={{ flex: 1 }} placeholder="Image URL" value={img.src} onChange={e => { const items = [...d.props.images]; items[i] = { ...items[i], src: e.target.value }; set('images', items) }} />
+              <button onClick={() => openImagePicker(url => { const items = [...d.props.images]; items[i] = { ...items[i], src: url }; set('images', items) }, sectionImageInputRef)} className="q-btn q-btn-gl q-btn-s" style={{ flexShrink: 0 }}>
                 {isUploadingImage ? '…' : '↑'}
               </button>
             </div>
-            <input style={inputStyle} placeholder="Alt text" value={img.alt} onChange={e => { const items = [...d.props.images]; items[i] = { ...items[i], alt: e.target.value }; set('images', items) }} />
-            <button onClick={() => set('images', d.props.images.filter((_: unknown, j: number) => j !== i))} style={{ fontSize: 10, color: 'var(--q-danger-text)', background: 'none', border: 'none', cursor: 'pointer', marginTop: 2 }}>Remove</button>
+            <input className="q-in" placeholder="Alt text" value={img.alt} onChange={e => { const items = [...d.props.images]; items[i] = { ...items[i], alt: e.target.value }; set('images', items) }} />
+            <button onClick={() => set('images', d.props.images.filter((_: unknown, j: number) => j !== i))} className="st-link st-red-t" style={{ marginTop: 2 }}>Remove</button>
           </div>
         ))}
-        <button onClick={() => set('images', [...d.props.images, { src: '', alt: '' }])} style={{ fontSize: 11, padding: '5px', borderRadius: 6, border: '1px dashed var(--border)', background: 'none', color: 'var(--muted-foreground)', cursor: 'pointer' }}>+ Add image</button>
+        <button onClick={() => set('images', [...d.props.images, { src: '', alt: '' }])} className="q-btn q-btn-gl q-btn-s">+ Add image</button>
       </div>
     )
 
-    return <p style={{ fontSize: 12, color: 'var(--muted-foreground)', padding: '8px 0' }}>Use AI to edit this section type.</p>
+    return <p style={{ fontSize: 14.5, color: 'var(--q-fg3)', padding: '8px 0' }}>Use AI to edit this section type.</p>
   }
 
   // ── Products panel ────────────────────────────────────────────────────────────
   const inputSt = { width: '100%', fontSize: 12, borderRadius: 6, border: '1px solid var(--border)', background: 'var(--secondary)', color: 'var(--foreground)', padding: '6px 8px', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' as const }
   const taSt = { ...inputSt, resize: 'none' as const }
-  const fldLabel = (t: string) => <p style={{ fontSize: 10, color: 'var(--muted-foreground)', marginBottom: 3, marginTop: 8 }}>{t}</p>
+  const fldLabel = (t: string) => <p style={{ fontSize: 13, color: 'var(--q-fg3)', marginBottom: 3, marginTop: 8 }}>{t}</p>
 
   // Shared eyebrow label style (used in Publish + Theme panels)
-  const eyebrowSt: React.CSSProperties = {
-    fontSize: 10, fontWeight: 600, fontFamily: 'var(--q-mono)',
-    textTransform: 'uppercase', letterSpacing: '.07em',
-    color: 'var(--q-fg4)', marginBottom: 8,
-  }
+  const eyebrowSt: React.CSSProperties = { fontSize: 13, fontWeight: 600, color: 'var(--q-fg3)', marginBottom: 8 }
 
   const ProductsPanel = (
     <div style={{ flex: 1, overflowY: 'auto' }}>
@@ -3223,14 +3223,14 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
 
       {!hasGeneratedOnce ? (
         <div style={{ textAlign: 'center', padding: '3rem 1rem' }}>
-          <p style={{ fontSize: 14, color: 'var(--muted-foreground)' }}>Generate a store first.</p>
+          <p style={{ fontSize: 16, color: 'var(--q-fg3)' }}>Generate a store first.</p>
         </div>
       ) : productDraft ? (
         // ── Product form ──
         <div style={{ padding: '12px 14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-            <p style={{ fontSize: 13, fontWeight: 600 }}>{(currentManifest ? currentManifest.catalog.products.some(p => p.id === productDraft.id) : (codeProducts ?? []).some(p => p.id === productDraft.id)) ? 'Edit product' : 'New product'}</p>
-            <button onClick={() => setProductDraft(null)} style={{ fontSize: 11, color: 'var(--muted-foreground)', background: 'none', border: 'none', cursor: 'pointer' }}>✕ Cancel</button>
+            <p style={{ fontSize: 15, fontWeight: 600 }}>{(currentManifest ? currentManifest.catalog.products.some(p => p.id === productDraft.id) : (codeProducts ?? []).some(p => p.id === productDraft.id)) ? 'Edit product' : 'New product'}</p>
+            <button onClick={() => setProductDraft(null)} className="st-link">✕ Cancel</button>
           </div>
 
           {/* Image */}
@@ -3239,14 +3239,14 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
               {productDraft.images.map((img, i) => (
                 <div key={i} style={{ position: 'relative' }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={img} alt="" style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 8, border: '1px solid var(--border)' }} />
-                  <button onClick={() => setProductDraft(d => d ? { ...d, images: d.images.filter((_, j) => j !== i) } : d)} style={{ position: 'absolute', top: -4, right: -4, width: 16, height: 16, borderRadius: '50%', background: 'var(--q-danger)', border: 'none', color: 'var(--q-on-danger)', fontSize: 9, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1 }}>✕</button>
+                  <img src={img} alt="" style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 14, border: '2px solid var(--q-edge)' }} />
+                  <button onClick={() => setProductDraft(d => d ? { ...d, images: d.images.filter((_, j) => j !== i) } : d)} className="q-btn q-btn-s st-red" style={{ position: 'absolute', top: -4, right: -4, width: 16 }}>✕</button>
                 </div>
               ))}
               <button
                 onClick={() => openImagePicker(url => setProductDraft(d => d ? { ...d, images: [...d.images, url] } : d), imageInputRef)}
                 disabled={isUploadingImage}
-                style={{ width: 64, height: 64, borderRadius: 8, border: '1px dashed var(--border)', background: 'none', color: 'var(--muted-foreground)', fontSize: 20, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                className="q-btn q-btn-gl q-btn-s" style={{ width: 64 }}
               >
                 {isUploadingImage ? '…' : '+'}
               </button>
@@ -3255,7 +3255,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             <button
               onClick={handleImageSuggest}
               disabled={isSuggestingImages || !productDraft.name.trim()}
-              style={{ marginTop: 8, width: '100%', fontSize: 11, padding: '5px', borderRadius: 7, border: '1px dashed rgb(var(--q-acc-rgb) / .35)', background: 'rgb(var(--q-acc-rgb) / .05)', color: isSuggestingImages ? 'var(--q-fg3)' : 'var(--q-acc-hi)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}
+              className="q-btn q-btn-gl q-btn-s" style={{ marginTop: 8, width: '100%' }}
             >
               {isSuggestingImages ? '✦ Finding images…' : '✦ Find product images · 1 credit'}
             </button>
@@ -3263,8 +3263,8 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             {suggestedImages && suggestedImages.length > 0 && (
               <div style={{ marginTop: 8 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                  <p style={{ fontSize: 10, color: 'var(--q-fg3)' }}>Click to add</p>
-                  <button onClick={() => setSuggestedImages(null)} style={{ fontSize: 10, color: 'var(--q-fg4)', background: 'none', border: 'none', cursor: 'pointer' }}>✕ Close</button>
+                  <p style={{ fontSize: 13, color: 'var(--q-fg3)' }}>Click to add</p>
+                  <button onClick={() => setSuggestedImages(null)} className="st-link">✕ Close</button>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4 }}>
                   {suggestedImages.slice(0, 9).map((img, i) => (
@@ -3274,16 +3274,14 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                         setProductDraft(d => d ? { ...d, images: d.images.includes(img.url) ? d.images : [...d.images, img.url] } : d)
                       }}
                       title={`Photo by ${img.credit} on Unsplash`}
-                      style={{ padding: 0, border: '2px solid transparent', borderRadius: 6, overflow: 'hidden', cursor: 'pointer', background: 'none', aspectRatio: '1', transition: 'border-color 0.1s' }}
-                      onMouseEnter={e => (e.currentTarget.style.borderColor = 'var(--q-acc)')}
-                      onMouseLeave={e => (e.currentTarget.style.borderColor = 'transparent')}
+                      className="q-btn q-btn-gl q-btn-s" style={{ overflow: 'hidden', aspectRatio: '1' }}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={img.thumb} alt={img.alt} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                     </button>
                   ))}
                 </div>
-                <p style={{ fontSize: 9, color: 'var(--q-fg4)', marginTop: 4, textAlign: 'center' }}>Photos via Unsplash</p>
+                <p style={{ fontSize: 13, color: 'var(--q-fg3)', marginTop: 4, textAlign: 'center' }}>Photos via Unsplash</p>
               </div>
             )}
           </div>
@@ -3308,7 +3306,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
               <input style={inputSt} value={productDraft.brand} maxLength={70} onChange={e => setProductDraft(d => d ? { ...d, brand: e.target.value } : d)} placeholder={`Who makes it (empty = ${projectName || 'your store'})`} />
               {fldLabel('EAN barcode (optional)')}
               <input style={inputSt} inputMode="numeric" value={productDraft.gtin} onChange={e => setProductDraft(d => d ? { ...d, gtin: e.target.value } : d)} placeholder="e.g. 8594001021499" />
-              <p style={{ fontSize: 11, lineHeight: 1.4, marginTop: 4, color: productDraft.gtin.trim() && !validGtin(productDraft.gtin) ? 'var(--q-danger-text)' : 'var(--q-fg3)' }}>
+              <p style={{ fontSize: 13.5, lineHeight: 1.4, marginTop: 4, color: productDraft.gtin.trim() && !validGtin(productDraft.gtin) ? 'var(--q-danger-text)' : 'var(--q-fg3)' }}>
                 {productDraft.gtin.trim() && !validGtin(productDraft.gtin)
                   ? 'Not a valid barcode — check the digits.'
                   : 'Google Shopping, Heureka and Zboží.cz match products by brand and barcode.'}
@@ -3317,39 +3315,39 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           )}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10 }}>
             <input type="checkbox" id="avail" checked={productDraft.available} onChange={e => setProductDraft(d => d ? { ...d, available: e.target.checked } : d)} />
-            <label htmlFor="avail" style={{ fontSize: 12, color: 'var(--foreground)', cursor: 'pointer' }}>Available for purchase</label>
+            <label htmlFor="avail" style={{ fontSize: 14.5, color: 'var(--q-fg)', cursor: 'pointer' }}>Available for purchase</label>
           </div>
           <button
             onClick={handleProductSave}
             disabled={isSavingManifest || isSavingProducts || !productDraft.name.trim()}
-            style={{ marginTop: 14, width: '100%', padding: '9px', fontSize: 13, fontWeight: 600, borderRadius: 8, border: 'none', cursor: isSavingManifest || isSavingProducts || !productDraft.name.trim() ? 'not-allowed' : 'pointer', background: 'var(--primary)', color: 'var(--primary-foreground)', opacity: isSavingManifest || isSavingProducts || !productDraft.name.trim() ? 0.4 : 1 }}
+            className="q-btn q-btn-s" style={{ marginTop: 14, width: '100%' }}
           >
             {isSavingManifest || isSavingProducts ? 'Saving…' : 'Save product'}
           </button>
           {!currentManifest && (
-            <p style={{ fontSize: 10, color: 'var(--q-fg4)', marginTop: 8, textAlign: 'center' }}>Changes go live with your next deploy.</p>
+            <p style={{ fontSize: 13, color: 'var(--q-fg3)', marginTop: 8, textAlign: 'center' }}>Changes go live with your next deploy.</p>
           )}
         </div>
       ) : currentManifest ? (
         // ── Product list (manifest) ──
         <>
           {/* Header */}
-          <div style={{ padding: '10px 14px', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .07)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
-            <span style={{ fontSize: 11, fontFamily: 'var(--q-mono)', color: 'var(--q-fg3)' }}>
+          <div style={{ padding: '10px 14px', borderBottom: '1.5px solid var(--q-line)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
+            <span style={{ fontSize: 13.5, color: 'var(--q-fg3)' }}>
               {currentManifest.catalog.products.length} products · {currentManifest.catalog.currency}
             </span>
             <div style={{ display: 'flex', gap: 6 }}>
               {selectedProductIds.size > 0 && (
                 <button
                   onClick={handleBulkDeleteProducts}
-                  style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 600, padding: '4px 10px', borderRadius: 6, border: '1px solid rgb(var(--q-danger-rgb) / .4)', background: 'rgb(var(--q-danger-rgb) / .1)', color: 'var(--q-danger-text)', cursor: 'pointer' }}
+                  className="q-btn q-btn-gl q-btn-s st-red-t"
                 >
                   <Trash2 size={11} /> Delete {selectedProductIds.size}
                 </button>
               )}
               <button
                 onClick={() => setProductDraft(emptyProduct())}
-                style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 600, padding: '4px 10px', borderRadius: 6, border: '1px solid rgb(var(--q-acc-rgb) / .4)', background: 'rgb(var(--q-acc-rgb) / .1)', color: 'var(--q-acc-text)', cursor: 'pointer' }}
+                className="q-btn q-btn-gl q-btn-s"
               >
                 <Plus size={11} /> Add product
               </button>
@@ -3359,14 +3357,14 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           {/* List */}
           {currentManifest.catalog.products.length === 0 ? (
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '3rem 1.5rem', gap: 8 }}>
-              <Package size={28} style={{ color: 'var(--q-fg4)' }} />
-              <p style={{ fontSize: 13, color: 'var(--q-fg3)', textAlign: 'center' }}>No products yet.</p>
-              <button onClick={() => setProductDraft(emptyProduct())} style={{ fontSize: 12, color: 'var(--q-acc-text)', background: 'none', border: 'none', cursor: 'pointer' }}>Add your first product →</button>
+              <Package size={28} style={{ color: 'var(--q-fg3)' }} />
+              <p style={{ fontSize: 15, color: 'var(--q-fg3)', textAlign: 'center' }}>No products yet.</p>
+              <button onClick={() => setProductDraft(emptyProduct())} className="st-link">Add your first product →</button>
             </div>
           ) : currentManifest.catalog.products.map(p => {
             const isSelected = selectedProductIds.has(p.id)
             return (
-              <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .05)', background: isSelected ? 'rgb(var(--q-acc-rgb) / .05)' : 'transparent', transition: 'background 0.1s' }}>
+              <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderBottom: '1.5px solid var(--q-line)', background: isSelected ? 'var(--q-yellow)' : 'transparent' }}>
                 {/* Checkbox */}
                 <input
                   type="checkbox"
@@ -3378,23 +3376,23 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                 {/* Thumbnail */}
                 {p.images[0] ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.images[0]} alt={p.name} style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 7, flexShrink: 0, border: '1px solid rgb(var(--q-ink-rgb) / .07)' }} />
+                  <img src={p.images[0]} alt={p.name} style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 14, flexShrink: 0, border: '1.5px solid var(--q-edge)' }} />
                 ) : (
-                  <div style={{ width: 40, height: 40, borderRadius: 7, background: 'rgb(var(--q-ink-rgb) / .05)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid rgb(var(--q-ink-rgb) / .07)' }}>
-                    <Package size={16} style={{ color: 'var(--q-fg4)' }} />
+                  <div style={{ width: 40, height: 40, borderRadius: 14, background: 'var(--q-s2)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid var(--q-edge)' }}>
+                    <Package size={16} style={{ color: 'var(--q-fg3)' }} />
                   </div>
                 )}
 
                 {/* Name + price */}
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ fontSize: 13, fontWeight: 500, color: 'var(--q-fg)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>{p.name}</p>
-                  <p style={{ fontSize: 11, color: 'var(--q-fg3)', marginTop: 2 }}>
+                  <p style={{ fontSize: 15, fontWeight: 500, color: 'var(--q-fg)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>{p.name}</p>
+                  <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', marginTop: 2 }}>
                     {currentManifest.catalog.currency} {p.price}
                     {p.compareAtPrice && p.compareAtPrice > p.price && (
                       <span style={{ marginLeft: 6, textDecoration: 'line-through', opacity: 0.5 }}>{p.compareAtPrice}</span>
                     )}
                     {p.compareAtPrice && p.compareAtPrice > p.price && (
-                      <span style={{ marginLeft: 6, color: 'var(--q-acc-text)', fontWeight: 600 }}>SALE</span>
+                      <span style={{ marginLeft: 6, color: 'var(--q-fg)', fontWeight: 600 }}>SALE</span>
                     )}
                     {!p.available && <span style={{ marginLeft: 6, color: 'var(--q-danger-text)' }}>· unavailable</span>}
                   </p>
@@ -3403,7 +3401,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                 {/* Edit */}
                 <button
                   onClick={() => setProductDraft({ id: p.id, name: p.name, description: p.description, price: String(p.price), compareAtPrice: p.compareAtPrice ? String(p.compareAtPrice) : '', slug: p.slug, tags: (p.tags ?? []).join(', '), images: p.images, available: p.available, sku: '', brand: '', gtin: '' })}
-                  style={{ fontSize: 11, padding: '5px 9px', borderRadius: 6, border: '1px solid rgb(var(--q-ink-rgb) / .09)', background: 'transparent', color: 'var(--q-fg3)', cursor: 'pointer', flexShrink: 0 }}
+                  className="q-btn q-btn-gl q-btn-s" style={{ flexShrink: 0 }}
                 >
                   Edit
                 </button>
@@ -3412,9 +3410,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                 <button
                   onClick={() => handleProductDelete(p.id)}
                   title="Delete product"
-                  style={{ padding: '5px 6px', borderRadius: 5, border: 'none', background: 'none', color: 'var(--q-fg4)', cursor: 'pointer', display: 'flex', alignItems: 'center', flexShrink: 0, transition: 'color 0.12s' }}
-                  onMouseEnter={e => (e.currentTarget.style.color = 'var(--q-danger-text)')}
-                  onMouseLeave={e => (e.currentTarget.style.color = 'var(--q-fg4)')}
+                  className="st-ic" style={{ flexShrink: 0 }}
                 >
                   <Trash2 size={14} />
                 </button>
@@ -3424,11 +3420,11 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
         </>
       ) : codeProducts === null ? (
         <div style={{ textAlign: 'center', padding: '3rem 1rem' }}>
-          <p style={{ fontSize: 13, color: 'var(--muted-foreground)' }}>Loading products…</p>
+          <p style={{ fontSize: 15, color: 'var(--q-fg3)' }}>Loading products…</p>
         </div>
       ) : !codeProductsEditable ? (
         <div style={{ textAlign: 'center', padding: '3rem 1.5rem' }}>
-          <p style={{ fontSize: 13, color: 'var(--muted-foreground)', lineHeight: 1.6 }}>
+          <p style={{ fontSize: 15, color: 'var(--q-fg3)', lineHeight: 1.5 }}>
             This store&apos;s product file can&apos;t be edited directly.<br />
             Use the chat to add or edit products — e.g. &quot;change the price of X to 499&quot;.
           </p>
@@ -3437,8 +3433,8 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
         // ── Product list (code-gen store — edits create a new version) ──
         <>
           {/* Header */}
-          <div style={{ padding: '10px 14px', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .07)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
-            <span style={{ fontSize: 11, fontFamily: 'var(--q-mono)', color: 'var(--q-fg3)' }}>
+          <div style={{ padding: '10px 14px', borderBottom: '1.5px solid var(--q-line)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
+            <span style={{ fontSize: 13.5, color: 'var(--q-fg3)' }}>
               {codeProducts.length} products · {codeCurrency}
             </span>
             <div style={{ display: 'flex', gap: 6 }}>
@@ -3446,7 +3442,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                 <button
                   onClick={handleCodeBulkDelete}
                   disabled={isSavingProducts}
-                  style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 600, padding: '4px 10px', borderRadius: 6, border: '1px solid rgb(var(--q-danger-rgb) / .4)', background: 'rgb(var(--q-danger-rgb) / .1)', color: 'var(--q-danger-text)', cursor: 'pointer', opacity: isSavingProducts ? 0.5 : 1 }}
+                  className="q-btn q-btn-gl q-btn-s st-red-t"
                 >
                   <Trash2 size={11} /> Delete {selectedProductIds.size}
                 </button>
@@ -3454,13 +3450,13 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
               <button
                 onClick={() => setCatalogOpen(true)}
                 title="Products from suppliers who ship to your customers for you"
-                style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 600, padding: '4px 10px', borderRadius: 6, border: '1px solid rgb(var(--q-ink-rgb) / .12)', background: 'transparent', color: 'var(--q-fg2)', cursor: 'pointer' }}
+                className="q-btn q-btn-gl q-btn-s"
               >
                 <Package size={11} /> Catalog
               </button>
               <button
                 onClick={() => setProductDraft(emptyProduct())}
-                style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 600, padding: '4px 10px', borderRadius: 6, border: '1px solid rgb(var(--q-acc-rgb) / .4)', background: 'rgb(var(--q-acc-rgb) / .1)', color: 'var(--q-acc-text)', cursor: 'pointer' }}
+                className="q-btn q-btn-gl q-btn-s"
               >
                 <Plus size={11} /> Add product
               </button>
@@ -3478,22 +3474,22 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
 
           {/* Saved note */}
           {productsSavedNote && (
-            <div style={{ padding: '8px 14px', borderBottom: '1px solid rgb(var(--q-ok-rgb) / .2)', background: 'rgb(var(--q-ok-rgb) / .06)' }}>
-              <p style={{ fontSize: 11, color: 'var(--q-ok-text)', margin: 0 }}>✓ Saved — changes go live with your next deploy.</p>
+            <div style={{ padding: '8px 14px', borderBottom: '1.5px solid var(--q-line)', background: 'var(--q-green)' }}>
+              <p style={{ fontSize: 13.5, color: 'var(--q-ok-text)', margin: 0 }}>✓ Saved — changes go live with your next deploy.</p>
             </div>
           )}
 
           {/* List */}
           {codeProducts.length === 0 ? (
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '3rem 1.5rem', gap: 8 }}>
-              <Package size={28} style={{ color: 'var(--q-fg4)' }} />
-              <p style={{ fontSize: 13, color: 'var(--q-fg3)', textAlign: 'center' }}>No products yet.</p>
-              <button onClick={() => setProductDraft(emptyProduct())} style={{ fontSize: 12, color: 'var(--q-acc-text)', background: 'none', border: 'none', cursor: 'pointer' }}>Add your first product →</button>
+              <Package size={28} style={{ color: 'var(--q-fg3)' }} />
+              <p style={{ fontSize: 15, color: 'var(--q-fg3)', textAlign: 'center' }}>No products yet.</p>
+              <button onClick={() => setProductDraft(emptyProduct())} className="st-link">Add your first product →</button>
             </div>
           ) : codeProducts.map(p => {
             const isSelected = selectedProductIds.has(p.id)
             return (
-              <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .05)', background: isSelected ? 'rgb(var(--q-acc-rgb) / .05)' : 'transparent', transition: 'background 0.1s' }}>
+              <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderBottom: '1.5px solid var(--q-line)', background: isSelected ? 'var(--q-yellow)' : 'transparent' }}>
                 <input
                   type="checkbox"
                   checked={isSelected}
@@ -3502,46 +3498,44 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                 />
                 {p.images[0] ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.images[0]} alt={p.name} style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 7, flexShrink: 0, border: '1px solid rgb(var(--q-ink-rgb) / .07)' }} />
+                  <img src={p.images[0]} alt={p.name} style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 14, flexShrink: 0, border: '1.5px solid var(--q-edge)' }} />
                 ) : (
-                  <div style={{ width: 40, height: 40, borderRadius: 7, background: 'rgb(var(--q-ink-rgb) / .05)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid rgb(var(--q-ink-rgb) / .07)' }}>
-                    <Package size={16} style={{ color: 'var(--q-fg4)' }} />
+                  <div style={{ width: 40, height: 40, borderRadius: 14, background: 'var(--q-s2)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid var(--q-edge)' }}>
+                    <Package size={16} style={{ color: 'var(--q-fg3)' }} />
                   </div>
                 )}
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ fontSize: 13, fontWeight: 500, color: 'var(--q-fg)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>{p.name}</p>
-                  <p style={{ fontSize: 11, color: 'var(--q-fg3)', marginTop: 2 }}>
+                  <p style={{ fontSize: 15, fontWeight: 500, color: 'var(--q-fg)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>{p.name}</p>
+                  <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', marginTop: 2 }}>
                     {codeCurrency} {p.price}
                     {p.compareAtPrice && p.compareAtPrice > p.price && (
                       <span style={{ marginLeft: 6, textDecoration: 'line-through', opacity: 0.5 }}>{p.compareAtPrice}</span>
                     )}
                     {p.compareAtPrice && p.compareAtPrice > p.price && (
-                      <span style={{ marginLeft: 6, color: 'var(--q-acc-text)', fontWeight: 600 }}>SALE</span>
+                      <span style={{ marginLeft: 6, color: 'var(--q-fg)', fontWeight: 600 }}>SALE</span>
                     )}
-                    {p.sku && <span style={{ marginLeft: 6, fontFamily: 'var(--q-mono)', color: 'var(--q-fg4)' }}>{p.sku}</span>}
+                    {p.sku && <span style={{ marginLeft: 6, color: 'var(--q-fg3)' }}>{p.sku}</span>}
                     {p.available === false && <span style={{ marginLeft: 6, color: 'var(--q-danger-text)' }}>· unavailable</span>}
-                    {p.id.startsWith('sup-') && <span style={{ marginLeft: 6, color: 'var(--q-fg4)' }} title="From the catalog: the supplier ships it">· supplier</span>}
+                    {p.id.startsWith('sup-') && <span style={{ marginLeft: 6, color: 'var(--q-fg3)' }} title="From the catalog: the supplier ships it">· supplier</span>}
                   </p>
                 </div>
                 <button
                   onClick={() => setProductDraft({ id: p.id, name: p.name, description: p.description ?? '', price: String(p.price), compareAtPrice: p.compareAtPrice ? String(p.compareAtPrice) : '', slug: p.slug, tags: (p.tags ?? []).join(', '), images: p.images, available: p.available !== false, sku: p.sku ?? '', brand: p.brand ?? '', gtin: p.gtin ?? '' })}
-                  style={{ fontSize: 11, padding: '5px 9px', borderRadius: 6, border: '1px solid rgb(var(--q-ink-rgb) / .09)', background: 'transparent', color: 'var(--q-fg3)', cursor: 'pointer', flexShrink: 0 }}
+                  className="q-btn q-btn-gl q-btn-s" style={{ flexShrink: 0 }}
                 >
                   Edit
                 </button>
                 <button
                   onClick={() => editProductWithQuante(p.name)}
                   title="Edit with Quante (AI chat)"
-                  style={{ fontSize: 11, padding: '5px 9px', borderRadius: 6, border: '1px solid rgb(var(--q-acc-rgb) / .3)', background: 'rgb(var(--q-acc-rgb) / .06)', color: 'var(--q-acc-hi)', cursor: 'pointer', flexShrink: 0 }}
+                  className="q-btn q-btn-gl q-btn-s" style={{ flexShrink: 0 }}
                 >
                   ✦ Quante
                 </button>
                 <button
                   onClick={() => handleCodeProductDelete(p.id)}
                   title="Delete product"
-                  style={{ padding: '5px 6px', borderRadius: 5, border: 'none', background: 'none', color: 'var(--q-fg4)', cursor: 'pointer', display: 'flex', alignItems: 'center', flexShrink: 0, transition: 'color 0.12s' }}
-                  onMouseEnter={e => (e.currentTarget.style.color = 'var(--q-danger-text)')}
-                  onMouseLeave={e => (e.currentTarget.style.color = 'var(--q-fg4)')}
+                  className="st-ic" style={{ flexShrink: 0 }}
                 >
                   <Trash2 size={14} />
                 </button>
@@ -3555,325 +3549,175 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
 
   // ── Studio modes (desktop rail) ──────────────────────────────────────────────
   const STUDIO_MODES: { id: DesktopTab; icon: React.ElementType; label: string }[] = [
-    { id: 'chat',     icon: MessageCircle, label: 'Chat'     },
-    { id: 'sections', icon: Layers,        label: 'Sections' },
-    { id: 'products', icon: Package,       label: 'Products' },
-    { id: 'theme',    icon: Paintbrush,    label: 'Theme'    },
-    { id: 'qgent',    icon: ScanSearch,    label: 'Qgent'    },
-    { id: 'publish',  icon: Rocket,        label: 'Publish'  },
+    { id: 'chat',     icon: MessageCircle, label: 'Chat'        },
+    { id: 'sections', icon: Layers,        label: 'Sections'    },
+    { id: 'products', icon: Package,       label: 'Products'    },
+    { id: 'theme',    icon: Paintbrush,    label: 'Theme'       },
+    { id: 'qgent',    icon: ScanSearch,    label: 'Code review' },
+    { id: 'publish',  icon: Rocket,        label: 'Publish'     },
   ]
 
-  // Slim countdown / suspension banner under the TopBar (trial ≤7 days, expired, or suspended)
+  // A strip under the bar: the trial's last week, a trial that ended, a paused store
   const HostingBanner = showHostingBanner ? (
-    <div style={{
-      flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
-      padding: '6px 12px', fontSize: 12, fontWeight: 500,
-      background: hostingInfo.suspendedAt || trialExpired ? 'rgb(var(--q-danger-rgb) / .1)' : 'rgb(var(--q-warn-rgb) / .08)',
-      borderBottom: `1px solid ${hostingInfo.suspendedAt || trialExpired ? 'rgb(var(--q-danger-rgb) / .25)' : 'rgb(var(--q-warn-rgb) / .2)'}`,
-      color: hostingInfo.suspendedAt || trialExpired ? 'var(--q-danger-text)' : 'var(--q-warn-text)',
-    }}>
-      <span>
+    <div className="st-strip" data-c={hostingInfo.suspendedAt || trialExpired ? 'err' : undefined}>
+      <p>
         {hostingInfo.suspendedAt
-          ? 'Store paused — visitors see a maintenance page. Your data is safe.'
+          ? 'Your store is paused and visitors see a maintenance page. Your data is safe.'
           : trialUsedElsewhere
             ? trialUsedText
             : trialExpired
-              ? 'Free hosting trial ended — subscribe to keep your store live.'
-              : `Free hosting trial: ${trialDaysLeft} day${trialDaysLeft !== 1 ? 's' : ''} left`}
-      </span>
-      <button
-        onClick={() => handleHostingSubscribe('year')}
-        disabled={isSubscribing}
-        style={{ fontSize: 11, fontWeight: 600, padding: '3px 10px', borderRadius: 5, border: 'none', background: 'var(--q-acc)', color: 'var(--q-acc-ink)', cursor: 'pointer', opacity: isSubscribing ? 0.6 : 1 }}
-      >
-        {isSubscribing ? '…' : '$99/year'}
+              ? 'The free hosting ended. Subscribe to keep your store live.'
+              : `Free hosting: ${trialDaysLeft} day${trialDaysLeft !== 1 ? 's' : ''} left`}
+      </p>
+      <button onClick={() => handleHostingSubscribe('year')} disabled={isSubscribing} className="q-btn q-btn-s">
+        {isSubscribing ? '…' : '$99 a year'}
       </button>
-      <button
-        onClick={() => handleHostingSubscribe('month')}
-        disabled={isSubscribing}
-        style={{ fontSize: 11, fontWeight: 600, padding: '3px 10px', borderRadius: 5, border: '1px solid rgb(var(--q-ink-rgb) / .15)', background: 'transparent', color: 'var(--q-fg)', cursor: 'pointer', opacity: isSubscribing ? 0.6 : 1 }}
-      >
-        {isSubscribing ? '…' : '$9.99/mo'}
+      <button onClick={() => handleHostingSubscribe('month')} disabled={isSubscribing} className="q-btn q-btn-gl q-btn-s">
+        {isSubscribing ? '…' : '$9.99 a month'}
       </button>
     </div>
   ) : null
 
-  // Dismissible "store update available" strip (platform scaffold rollout).
+  // "Store update available" (platform scaffold rollout), can be closed
   const StoreUpdateBanner = (storeUpdateAvailable || storeUpdateError) && !storeUpdateDismissed ? (
-    <div style={{
-      flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 10,
-      padding: '6px 12px', fontSize: 12, fontWeight: 500,
-      background: storeUpdateError ? 'rgb(var(--q-danger-rgb) / .1)' : 'rgb(var(--q-acc-rgb) / .06)',
-      borderBottom: `1px solid ${storeUpdateError ? 'rgb(var(--q-danger-rgb) / .25)' : 'rgb(var(--q-acc-rgb) / .18)'}`,
-      color: storeUpdateError ? 'var(--q-danger-text)' : 'var(--q-fg)',
-    }}>
-      <span>
+    <div className="st-strip" data-c={storeUpdateError ? 'err' : 'ok'}>
+      <p>
         {storeUpdateError
           ? storeUpdateError
-          : 'A store update is available (security & checkout improvements). Update now — free, your content stays the same.'}
-      </span>
+          : 'A free store update is ready: better security and checkout. Your content stays the same.'}
+      </p>
       {storeUpdateAvailable && (
-        <button
-          onClick={() => void handleStoreUpdate()}
-          disabled={isUpdatingStore || isDeploying}
-          style={{ fontSize: 11, fontWeight: 600, padding: '3px 10px', borderRadius: 5, border: 'none', background: 'var(--q-acc)', color: 'var(--q-acc-ink)', cursor: 'pointer', opacity: isUpdatingStore || isDeploying ? 0.6 : 1 }}
-        >
-          {isUpdatingStore ? '…' : 'Update now'}
+        <button onClick={() => void handleStoreUpdate()} disabled={isUpdatingStore || isDeploying} className="q-btn q-btn-s">
+          {isUpdatingStore ? 'Updating…' : 'Update now'}
         </button>
       )}
-      <button
-        onClick={() => setStoreUpdateDismissed(true)}
-        aria-label="Dismiss"
-        style={{ fontSize: 13, lineHeight: 1, padding: '2px 6px', borderRadius: 5, border: 'none', background: 'transparent', color: 'var(--q-fg3)', cursor: 'pointer' }}
-      >
-        ×
+      <button onClick={() => setStoreUpdateDismissed(true)} aria-label="Close" className="st-ic">
+        <X />
       </button>
     </div>
   ) : null
 
+  const liveHref = (deployStatus === 'ready' || draftMode) ? (liveUrl ?? (draftMode ? storeUrl : null)) : null
+  const pendingChanges = !!(draftMode && publishState && !publishState.upToDate)
+  const busyLive = isDeploying || deployStatus === 'building'
+  const publishLabel = pendingPublish ? 'Publishing when ready' : isPublishing || busyLive ? 'Publishing…' : null
+
+  const VersionsMenu = (
+    <>
+      <div className="st-shut" onClick={() => setShowVersions(false)} />
+      <div className="st-menu" data-versions>
+        <p className="q-h3">Versions</p>
+        {versions.length === 0 ? <p className="st-dim">No versions yet.</p> : (
+          <ol>
+            {versions.map((v, i) => (
+              <li key={v.id}>
+                <b>{v.version_no}</b>
+                <span title={v.prompt || undefined}>{v.prompt || 'New store'}<small>{timeAgo(v.created_at)}</small></span>
+                {i === 0
+                  ? <span className="q-tag" data-c="yellow">Now</span>
+                  : <button onClick={() => handleRestore(v.id)} className="st-link">Restore</button>}
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+    </>
+  )
+
   const TopBar = (
-    // Own stacking layer above the tabs and the store frame: its menus (versions, phone
-    // "More") open downwards over them (backdrop-filter alone makes a layer at level 0).
-    <header style={{
-      flexShrink: 0, height: '3rem', position: 'relative', zIndex: 20,
-      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-      padding: '0 0.875rem', gap: 8,
-      borderBottom: '1px solid rgb(var(--q-ink-rgb) / .07)',
-      background: 'rgb(var(--q-bg-rgb) / .95)',
-      backdropFilter: 'blur(12px)',
-    }}>
-      {/* Left: breadcrumb */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 0, minWidth: 0, flex: 1 }}>
-        <Link href="/dashboard" style={{
-          fontSize: 12, color: 'var(--q-fg3)', textDecoration: 'none',
-          display: 'flex', alignItems: 'center', gap: 4,
-          flexShrink: 0,
-          transition: 'color 0.12s',
-        }}
-          onMouseEnter={e => (e.currentTarget as HTMLAnchorElement).style.color = 'var(--q-fg)'}
-          onMouseLeave={e => (e.currentTarget as HTMLAnchorElement).style.color = 'var(--q-fg3)'}
-        >
-          {isDesktop ? '◀ Projects' : '◀'}
+    // Its own layer above the tabs and the store frame (zIndex: 20 in studio.css): the menus open over them.
+    <header className="st-top">
+      <div className="st-where">
+        <Link href="/dashboard" className="st-home" title="Back to your dashboard" aria-label="Back to your dashboard">
+          <LogoMark />
         </Link>
-        <span style={{ fontSize: 12, color: 'var(--q-fg4)', padding: '0 6px' }}>/</span>
-        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-          {projectName}
-        </span>
+        <h1 className="st-name">{projectName}</h1>
+        {isDesktop && (
+          <div className="st-pop">
+            <button
+              onClick={() => { const next = !showVersions; setShowVersions(next); if (next) fetchVersions() }}
+              aria-expanded={showVersions}
+              title="Every version of this store"
+              className="q-btn q-btn-gl q-btn-s"
+            >
+              {latestVersion ? `Version ${latestVersion.version_no}` : 'Versions'}
+              <ChevronDown />
+            </button>
+            {showVersions && VersionsMenu}
+          </div>
+        )}
       </div>
 
-      {/* Right: controls */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-        {/* Version picker */}
-        <div style={{ position: 'relative' }}>
-          <button
-            onClick={() => { const next = !showVersions; setShowVersions(next); if (next) fetchVersions() }}
-            style={{
-              fontFamily: 'var(--q-mono)', fontSize: 11,
-              padding: '4px 8px', borderRadius: 6,
-              border: '1px solid rgb(var(--q-ink-rgb) / .1)',
-              color: 'var(--q-fg3)', background: 'transparent',
-              cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4,
-            }}
-          >
-            {latestVersion ? `v${latestVersion.version_no}` : 'v—'}
-            <ChevronDown size={10} />
-          </button>
-
-          {showVersions && (
-            <>
-              <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={() => setShowVersions(false)} />
-              <div style={{
-                position: 'absolute', right: 0, top: '100%', marginTop: 4,
-                width: 290, background: 'var(--q-s1)',
-                border: '1px solid rgb(var(--q-ink-rgb) / .1)', borderRadius: 10,
-                boxShadow: '0 8px 40px rgba(0,0,0,.6)', zIndex: 50, overflow: 'hidden',
-              }}>
-                <div style={{ padding: '8px 12px', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .07)' }}>
-                  <p style={{ fontSize: 10, color: 'var(--q-fg3)', textTransform: 'uppercase', letterSpacing: '.05em', fontFamily: 'var(--q-mono)' }}>
-                    Version history
-                  </p>
-                </div>
-                <div style={{ maxHeight: 280, overflowY: 'auto' }}>
-                  {versions.length === 0 ? (
-                    <p style={{ fontSize: 12, color: 'var(--q-fg3)', padding: '12px 14px' }}>No versions yet.</p>
-                  ) : versions.map((v) => (
-                    <div key={v.id} style={{
-                      display: 'flex', alignItems: 'flex-start', gap: 10,
-                      padding: '10px 12px', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .04)',
-                    }}>
-                      <span style={{ fontFamily: 'var(--q-mono)', fontSize: 10, color: 'var(--q-acc-text)', flexShrink: 0, marginTop: 2 }}>v{v.version_no}</span>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <p style={{ fontSize: 12, color: 'var(--q-fg)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          {v.prompt || 'Generated'}
-                        </p>
-                        <p style={{ fontSize: 10, color: 'var(--q-fg3)', marginTop: 2 }}>{timeAgo(v.created_at)}</p>
-                      </div>
-                      {versions[0]?.id !== v.id ? (
-                        <button onClick={() => handleRestore(v.id)} style={{ fontSize: 11, color: 'var(--q-acc-text)', background: 'none', border: 'none', cursor: 'pointer', flexShrink: 0, padding: '2px 0' }}>
-                          Restore
-                        </button>
-                      ) : (
-                        <span style={{ fontSize: 10, color: 'var(--q-fg4)', flexShrink: 0 }}>current</span>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </>
-          )}
+      <div className="st-acts">
+        <div className="q-seg" role="radiogroup" aria-label="What you work on">
+          <button role="radio" aria-checked={!adminMode} onClick={() => setAdminMode(false)}>Build</button>
+          <button role="radio" aria-checked={adminMode} onClick={() => { setAdminMode(true); handleLoadStoreOrders() }}>Admin</button>
         </div>
 
-        {/* Builder / Admin segmented toggle */}
-        <div style={{
-          display: 'flex', borderRadius: 7,
-          border: '1px solid rgb(var(--q-ink-rgb) / .1)',
-          background: 'rgb(var(--q-ink-rgb) / .04)',
-          overflow: 'hidden',
-        }}>
-          <button
-            onClick={() => setAdminMode(false)}
-            style={{
-              fontSize: 11, fontWeight: 500, padding: '4px 10px',
-              border: 'none', cursor: 'pointer', transition: 'all 0.12s',
-              background: !adminMode ? 'rgb(var(--q-acc-rgb) / .18)' : 'transparent',
-              color: !adminMode ? 'var(--q-acc2-text)' : 'var(--q-fg3)',
-            }}
-          >
-            Builder
-          </button>
-          <button
-            onClick={() => { setAdminMode(true); handleLoadStoreOrders() }}
-            style={{
-              fontSize: 11, fontWeight: 500, padding: '4px 10px',
-              border: 'none', borderLeft: '1px solid rgb(var(--q-ink-rgb) / .08)',
-              cursor: 'pointer', transition: 'all 0.12s',
-              background: adminMode ? 'rgb(var(--q-acc-rgb) / .18)' : 'transparent',
-              color: adminMode ? 'var(--q-acc2-text)' : 'var(--q-fg3)',
-            }}
-          >
-            Admin
-          </button>
-        </div>
+        {isDesktop && (isAgency
+          ? <span className="q-tag" data-c="green">Agency</span>
+          : <Link href="/billing" className="st-coins" data-long title="Your credits">{balance} credits</Link>)}
 
-        {/* Ads (formerly /project/[id]/ads) moved out of the Studio entirely — Qads
-            is now a standalone generator at /qads that doesn't tie to a project. Link
-            preserved as an external link so a merchant already deep in the Studio
-            still has a one-click path to the generator. */}
-        {isDesktop && <a
-          href="/qads"
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{
-            fontSize: 11, fontWeight: 500, padding: '4px 10px', borderRadius: 7,
-            border: '1px solid rgb(var(--q-ink-rgb) / .1)', background: 'rgb(var(--q-ink-rgb) / .04)',
-            color: 'var(--q-fg3)', textDecoration: 'none', whiteSpace: 'nowrap',
-          }}
-        >
-          Ads ↗
-        </a>}
-
-        {/* Credit balance / Agency indicator */}
-        {isAgency ? (
-          <span style={{
-            fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600,
-            textTransform: 'uppercase', letterSpacing: '.05em',
-            padding: '2px 8px', borderRadius: 99,
-            background: 'rgb(var(--q-ok-rgb) / .08)',
-            color: 'var(--q-ok-text)', border: '1px solid rgb(var(--q-ok-rgb) / .2)',
-          }}>
-            Agency
-          </span>
-        ) : (
-          <span style={{ fontFamily: 'var(--q-mono)', fontSize: 11, color: 'var(--q-fg3)' }}>
-            {balance} cr
-          </span>
-        )}
-
-        {/* Phone: every top-bar action the desktop shows, in one menu */}
+        {/* Phone: everything the wide bar shows, in one menu */}
         {!isDesktop && (() => {
-          const liveHref = (deployStatus === 'ready' || draftMode) ? (liveUrl ?? (draftMode ? storeUrl : null)) : null
-          const pendingChanges = !!(draftMode && publishState && !publishState.upToDate)
-          const busyLive = isDeploying || deployStatus === 'building'
-          const item: React.CSSProperties = {
-            width: '100%', display: 'flex', alignItems: 'center', gap: 10, minHeight: 44,
-            padding: '0 14px', fontSize: 13, color: 'var(--q-fg)', background: 'none', border: 'none',
-            borderBottom: '1px solid rgb(var(--q-ink-rgb) / .05)', cursor: 'pointer', textAlign: 'left',
-            textDecoration: 'none',
-          }
-          const off = (dis: boolean): React.CSSProperties => (dis ? { opacity: 0.4, cursor: 'not-allowed' } : {})
-          const close = () => setShowMobileMenu(false)
+          const close = () => { setShowMobileMenu(false); setShowVersions(false) }
           return (
-            <div style={{ position: 'relative' }}>
+            <div className="st-pop">
               <button
                 data-mobile-more
-                onClick={() => setShowMobileMenu(v => !v)}
+                onClick={() => (showMobileMenu || showVersions ? close() : setShowMobileMenu(true))}
                 aria-label="More actions"
                 aria-expanded={showMobileMenu}
-                style={{
-                  width: 32, height: 28, borderRadius: 7, cursor: 'pointer', position: 'relative',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  border: `1px solid ${pendingChanges ? 'rgb(var(--q-acc-rgb) / .45)' : 'rgb(var(--q-ink-rgb) / .12)'}`,
-                  background: showMobileMenu ? 'rgb(var(--q-ink-rgb) / .1)' : 'rgb(var(--q-ink-rgb) / .04)',
-                  color: 'var(--q-fg)',
-                }}
+                className="st-more"
               >
-                <MoreHorizontal size={15} />
-                {(pendingChanges || buildError) && (
-                  <span style={{ position: 'absolute', top: -3, right: -3, width: 7, height: 7, borderRadius: '50%', background: buildError ? 'var(--q-danger)' : 'var(--q-acc)' }} />
-                )}
+                <MoreHorizontal size={19} />
+                {(pendingChanges || buildError) && <span className="st-dot" data-c={buildError ? 'err' : 'new'} />}
               </button>
+              {showVersions && !showMobileMenu && VersionsMenu}
               {showMobileMenu && (
                 <>
-                  <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={close} />
-                  <div data-mobile-menu style={{
-                    position: 'absolute', right: 0, top: '100%', marginTop: 6, width: 236, zIndex: 50,
-                    background: 'var(--q-s1)', border: '1px solid rgb(var(--q-ink-rgb) / .1)', borderRadius: 12,
-                    boxShadow: '0 12px 40px rgba(0,0,0,.55)', overflow: 'hidden',
-                  }}>
-                    <button
-                      style={{ ...item, ...off(!hasGeneratedOnce) }} disabled={!hasGeneratedOnce}
-                      onClick={() => { close(); setAdminMode(false); setVisualEdit(true) }}
-                    >
-                      <PenLine size={14} style={{ color: 'var(--q-acc-text)' }} /> Edit visually
-                    </button>
+                  <div className="st-shut" onClick={close} />
+                  <div data-mobile-menu className="st-menu">
                     {pendingChanges && (
                       <button
-                        style={{ ...item, color: 'var(--q-acc-text)', fontWeight: 600, ...off(isPublishing || busyLive || pendingPublish) }}
+                        className="st-item" data-c="go"
                         disabled={isPublishing || busyLive || pendingPublish}
                         onClick={() => { close(); void handlePublish() }}
                       >
-                        <Rocket size={14} /> {pendingPublish ? 'Publishing when ready' : isPublishing || busyLive ? 'Publishing…' : 'Publish changes'}
+                        <Rocket /> {publishLabel ?? 'Publish changes'}
                       </button>
                     )}
                     {liveHref ? (
-                      <a href={liveHref} target="_blank" rel="noopener noreferrer" onClick={close} style={{ ...item, color: 'var(--q-ok-text)', fontWeight: 600 }}>
-                        <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--q-ok)', margin: '0 3px' }} /> Open Q-LIVE store ↗
+                      <a className="st-item" href={liveHref} target="_blank" rel="noopener noreferrer" onClick={close}>
+                        <Globe /> Open the live store <span className="st-dot" />
                       </a>
                     ) : (
                       <button
-                        style={{ ...item, color: 'var(--q-ok-text)', fontWeight: 600, ...off(!hasGeneratedOnce || busyLive) }}
+                        className="st-item" data-c="live"
                         disabled={!hasGeneratedOnce || busyLive}
                         onClick={() => { close(); setAdminMode(false); setActiveTab('logs'); void handleDeploy() }}
                       >
-                        <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--q-ok)', margin: '0 3px' }} /> {busyLive ? 'Q-LIVE…' : 'Put on Q-LIVE'}
+                        <Globe /> {busyLive ? 'Going live…' : 'Go live'}
                       </button>
                     )}
-                    <button
-                      style={{ ...item, ...off(!hasGeneratedOnce) }} disabled={!hasGeneratedOnce}
-                      onClick={() => { close(); setAdminMode(false); setActiveTab('logs') }}
-                    >
-                      <Terminal size={14} style={{ color: 'var(--q-fg3)' }} /> Build logs
-                      {buildError && <span style={{ marginLeft: 'auto', width: 7, height: 7, borderRadius: '50%', background: 'var(--q-danger)' }} />}
+                    <button className="st-item" disabled={!hasGeneratedOnce} onClick={() => { close(); setAdminMode(false); setVisualEdit(true) }}>
+                      <PenLine /> Edit visually
                     </button>
-                    <button
-                      style={{ ...item, ...off(!hasGeneratedOnce || isExporting) }} disabled={!hasGeneratedOnce || isExporting}
-                      onClick={() => { close(); void handleExport(false) }}
-                    >
-                      <Download size={14} style={{ color: 'var(--q-fg3)' }} /> {isExporting ? 'Exporting…' : 'Export code (ZIP)'}
+                    <button className="st-item" onClick={() => { setShowMobileMenu(false); setShowVersions(true); fetchVersions() }}>
+                      <RotateCcw /> Versions
                     </button>
-                    <a href="/qads" target="_blank" rel="noopener noreferrer" onClick={close} style={{ ...item, borderBottom: 'none' }}>
-                      <Sparkles size={14} style={{ color: 'var(--q-fg3)' }} /> Ads ↗
+                    <button className="st-item" disabled={!hasGeneratedOnce} onClick={() => { close(); setAdminMode(false); setActiveTab('logs') }}>
+                      <Terminal /> Build log {buildError && <span className="st-dot" data-c="err" />}
+                    </button>
+                    <button className="st-item" disabled={!hasGeneratedOnce || isExporting} onClick={() => { close(); void handleExport(false) }}>
+                      <Download /> {isExporting ? 'Exporting…' : 'Export the code (ZIP)'}
+                    </button>
+                    <a className="st-item" href="/qads" target="_blank" rel="noopener noreferrer" onClick={close}>
+                      <Megaphone /> Make an ad
                     </a>
+                    <Link className="st-item" href="/billing" onClick={close}>
+                      <Coins /> {isAgency ? 'Agency plan' : `${balance} credits`}
+                    </Link>
                   </div>
                 </>
               )}
@@ -3881,137 +3725,58 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           )
         })()}
 
-        {/* Preview / Logs toggle (desktop only) */}
-        {isDesktop && hasGeneratedOnce && (
-          <div style={{
-            display: 'flex', borderRadius: 7,
-            border: '1px solid rgb(var(--q-ink-rgb) / .1)',
-            background: 'rgb(var(--q-ink-rgb) / .04)',
-            overflow: 'hidden',
-          }}>
-            <button
-              onClick={() => setRightPanel('preview')}
-              style={{
-                fontSize: 11, fontWeight: 500, padding: '4px 9px',
-                border: 'none', cursor: 'pointer', transition: 'all 0.12s',
-                background: rightPanel === 'preview' ? 'rgb(var(--q-acc-rgb) / .18)' : 'transparent',
-                color: rightPanel === 'preview' ? 'var(--q-acc2-text)' : 'var(--q-fg3)',
-                display: 'flex', alignItems: 'center', gap: 4,
-              }}
-            >
-              <Monitor size={11} /> Store
-            </button>
-            <button
-              onClick={() => setRightPanel('logs')}
-              style={{
-                fontSize: 11, fontWeight: 500, padding: '4px 9px',
-                border: 'none', borderLeft: '1px solid rgb(var(--q-ink-rgb) / .08)',
-                cursor: 'pointer', transition: 'all 0.12s',
-                background: rightPanel === 'logs' ? 'rgb(var(--q-acc-rgb) / .18)' : 'transparent',
-                color: rightPanel === 'logs' ? 'var(--q-acc2-text)' : 'var(--q-fg3)',
-                display: 'flex', alignItems: 'center', gap: 4,
-              }}
-            >
-              <Terminal size={11} /> Logs
-              {buildError && (
-                <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--q-danger)', marginLeft: 2 }} />
-              )}
-            </button>
-          </div>
-        )}
-
-        {/* Export + Live (desktop only) */}
         {isDesktop && (
           <>
-            <div style={{ position: 'relative', display: 'flex' }}>
-              <button
-                onClick={() => handleExport(false)}
-                disabled={!hasGeneratedOnce || isExporting || isExportingAdmin}
-                style={{
-                  fontSize: 11, fontWeight: 500,
-                  padding: '4px 10px', borderRadius: 6,
-                  border: '1px solid rgb(var(--q-ink-rgb) / .12)',
-                  background: 'rgb(var(--q-ink-rgb) / .04)',
-                  color: hasGeneratedOnce ? 'var(--q-fg)' : 'var(--q-fg3)',
-                  cursor: hasGeneratedOnce && !isExporting ? 'pointer' : 'not-allowed',
-                  opacity: hasGeneratedOnce ? 1 : 0.4,
-                  transition: 'background 0.12s',
-                }}
-              >
-                {isExporting ? '…' : 'Export'}
-              </button>
-            </div>
-
-            {draftMode && publishState && !publishState.upToDate && (
+            <button
+              onClick={() => handleExport(false)}
+              disabled={!hasGeneratedOnce || isExporting || isExportingAdmin}
+              title="Download the whole code as a ZIP"
+              className="q-btn q-btn-gl q-btn-s"
+            >
+              {isExporting ? 'Exporting…' : 'Export'}
+            </button>
+            {pendingChanges && (
               <button
                 onClick={handlePublish}
-                disabled={isPublishing || isDeploying || pendingPublish || deployStatus === 'building'}
-                title="Make your latest changes live"
-                style={{
-                  fontSize: 11, fontWeight: 600, padding: '4px 12px', borderRadius: 6,
-                  border: '1px solid rgb(var(--q-acc-rgb) / .45)',
-                  background: isPublishing || isDeploying ? 'transparent' : 'rgb(var(--q-acc-rgb) / .14)',
-                  color: 'var(--q-acc-text)', cursor: isPublishing || isDeploying ? 'not-allowed' : 'pointer',
-                  display: 'flex', alignItems: 'center', gap: 5,
-                }}
+                disabled={isPublishing || pendingPublish || busyLive}
+                title="Show your latest changes to shoppers"
+                className="q-btn q-btn-s"
               >
-                <span style={{ width: 5, height: 5, borderRadius: '50%', background: 'var(--q-acc)' }} />
-                {pendingPublish ? '⟳ Publishing when ready' : isPublishing || isDeploying || deployStatus === 'building' ? '⟳ Publishing' : 'Publish'}
+                {publishLabel ?? 'Publish'}
               </button>
             )}
-            {(deployStatus === 'ready' || draftMode) && (liveUrl ?? (draftMode ? storeUrl : null)) ? (
-              <a
-                href={(liveUrl ?? storeUrl) as string}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  fontSize: 11, fontWeight: 600, padding: '4px 10px', borderRadius: 6,
-                  border: '1px solid rgb(var(--q-ok-rgb) / .35)',
-                  background: 'rgb(var(--q-ok-rgb) / .1)', color: 'var(--q-ok-text)',
-                  textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 4,
-                }}
-              >
-                <span style={{ width: 5, height: 5, borderRadius: '50%', background: 'var(--q-ok)', boxShadow: '0 0 6px rgb(var(--q-ok-rgb) / .7)' }} />
-                Q-LIVE ↗
+            {liveHref ? (
+              <a href={liveHref} target="_blank" rel="noopener noreferrer" title="Open the live store" className="q-btn q-btn-gl q-btn-s">
+                <span className="st-dot" /> Live
               </a>
             ) : (
               <button
                 onClick={handleDeploy}
-                disabled={!hasGeneratedOnce || isDeploying || deployStatus === 'building'}
-                style={{
-                  fontSize: 11, fontWeight: 500, padding: '4px 10px', borderRadius: 6,
-                  border: '1px solid rgb(var(--q-ok-rgb) / .25)',
-                  background: hasGeneratedOnce && !isDeploying ? 'rgb(var(--q-ok-rgb) / .08)' : 'transparent',
-                  color: hasGeneratedOnce && !isDeploying ? 'var(--q-ok-text)' : 'var(--q-fg3)',
-                  cursor: hasGeneratedOnce && !isDeploying ? 'pointer' : 'not-allowed',
-                  opacity: hasGeneratedOnce ? 1 : 0.4,
-                }}
+                disabled={!hasGeneratedOnce || busyLive}
+                title="Put your store on its address. It takes about 2 minutes."
+                className="q-btn q-btn-s"
               >
-                {isDeploying || deployStatus === 'building' ? '⟳ Q-LIVE…' : 'Q-LIVE'}
+                {busyLive ? 'Going live…' : 'Go live'}
               </button>
             )}
           </>
         )}
+        <UserButton appearance={{ elements: { avatarBox: { width: 34, height: 34 } } }} />
       </div>
     </header>
   )
 
   const ChatPanel = (
     <>
-      {/* ── Messages ─────────────────────────────────────────────────── */}
-      <div style={{ flex: 1, overflowY: 'auto', padding: '14px 14px 6px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div className="st-talk">
         {messages.length === 0 && (
-          <div style={{ textAlign: 'center', padding: '3rem 1rem' }}>
-            <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgb(var(--q-acc-rgb) / .15)', border: '1px solid rgb(var(--q-acc-rgb) / .25)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
-              <MessageCircle size={15} style={{ color: 'var(--q-acc-text)' }} />
-            </div>
-            <p style={{ fontSize: 14, fontWeight: 600, color: 'var(--q-fg)', marginBottom: 4 }}>
-              {hasGeneratedOnce ? 'Store ready — iterate freely' : 'Describe your store'}
-            </p>
-            <p style={{ fontSize: 12, color: 'var(--q-fg3)', lineHeight: 1.5 }}>
+          <div className="st-hello">
+            <Bag size={78} />
+            <h2 className="q-h2">{hasGeneratedOnce ? 'Your store is ready.' : 'What do you sell?'}</h2>
+            <p>
               {hasGeneratedOnce
-                ? 'Tell Quante what to change — copy, colors, products, new pages, anything.'
-                : 'Brand, products, vibe, currency. Quante generates the full code.'}
+                ? 'Tell us what to change: words, colours, products, a new page, anything.'
+                : 'Tell us about the brand, the products, the mood and the currency. We write the whole store.'}
             </p>
           </div>
         )}
@@ -4026,149 +3791,90 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
         <div ref={messagesEndRef} />
       </div>
 
-      {/* ── Input area ───────────────────────────────────────────────── */}
-      <div style={{ flexShrink: 0, padding: '10px 12px 12px', borderTop: '1px solid rgb(var(--q-ink-rgb) / .06)' }}>
-
-        {/* Design quick actions — the one useful piece of the old manifest-only
-            Theme panel (Image → Brand), folded into Chat for code-gen stores since
-            that's where all their other design changes already happen. */}
-        {hasGeneratedOnce && !currentManifest && !isGenerating && (
-          <div style={{
-            marginBottom: 10, padding: '8px 10px', borderRadius: 8,
-            border: '1px solid rgb(var(--q-acc-rgb) / .18)', background: 'rgb(var(--q-acc-rgb) / .05)',
-          }}>
-            <p style={{ fontSize: 11, fontWeight: 600, color: 'var(--q-acc-hi)', margin: '0 0 6px', display: 'flex', alignItems: 'center', gap: 4 }}>
-              ✦ Design quick actions
-            </p>
-            <input
-              ref={visionInputRef}
-              type="file"
-              accept={VISION_IMAGE_ACCEPT}
-              style={{ display: 'none' }}
-              onChange={e => {
-                const file = e.target.files?.[0]
-                if (file) handleVisionAnalyze(file)
-                e.target.value = ''
-              }}
-            />
-            {!visionResult ? (
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                <button
-                  onClick={() => visionInputRef.current?.click()}
-                  disabled={isVisionAnalyzing}
-                  style={{
-                    fontSize: 11, padding: '3px 9px', borderRadius: 20,
-                    border: '1px solid rgb(var(--q-acc-rgb) / .3)',
-                    background: 'rgb(var(--q-acc-rgb) / .08)',
-                    color: isVisionAnalyzing ? 'var(--q-fg3)' : 'var(--q-acc-hi)',
-                    cursor: isVisionAnalyzing ? 'not-allowed' : 'pointer', whiteSpace: 'nowrap',
-                  }}
-                >
-                  {isVisionAnalyzing ? '✦ Analysing…' : '↑ Image → Brand · 1 cr'}
-                </button>
-                <button
-                  onClick={() => { setInput('Change the accent color to '); setTimeout(() => textareaRef.current?.focus(), 10) }}
-                  style={{
-                    fontSize: 11, padding: '3px 9px', borderRadius: 20,
-                    border: '1px solid rgb(var(--q-ink-rgb) / .1)', background: 'rgb(var(--q-ink-rgb) / .04)',
-                    color: 'var(--q-fg3)', cursor: 'pointer', whiteSpace: 'nowrap',
-                  }}
-                >
-                  Change accent
-                </button>
-                <button
-                  onClick={() => { setInput('Change the fonts to '); setTimeout(() => textareaRef.current?.focus(), 10) }}
-                  style={{
-                    fontSize: 11, padding: '3px 9px', borderRadius: 20,
-                    border: '1px solid rgb(var(--q-ink-rgb) / .1)', background: 'rgb(var(--q-ink-rgb) / .04)',
-                    color: 'var(--q-fg3)', cursor: 'pointer', whiteSpace: 'nowrap',
-                  }}
-                >
-                  Change fonts
-                </button>
-              </div>
-            ) : (
-              <div>
-                <div style={{ display: 'flex', gap: 4, marginBottom: 6 }}>
-                  {Object.entries(visionResult.palette).map(([k, v]) => (
-                    <div key={k} title={k} style={{ width: 16, height: 16, borderRadius: 4, background: v as string, border: '1px solid rgb(var(--q-ink-rgb) / .15)' }} />
-                  ))}
-                </div>
-                <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: '0 0 6px', lineHeight: 1.5 }}>{visionResult.reasoning}</p>
-                <div style={{ display: 'flex', gap: 6 }}>
-                  <button
-                    onClick={handleApplyVision}
-                    style={{
-                      fontSize: 11, fontWeight: 600, padding: '4px 10px', borderRadius: 6,
-                      border: 'none', background: 'var(--q-acc)', color: 'var(--q-acc-ink)', cursor: 'pointer',
-                    }}
-                  >
-                    Apply to store
-                  </button>
-                  <button
-                    onClick={() => setVisionResult(null)}
-                    style={{
-                      fontSize: 11, padding: '4px 10px', borderRadius: 6,
-                      border: '1px solid rgb(var(--q-ink-rgb) / .1)', background: 'transparent', color: 'var(--q-fg3)', cursor: 'pointer',
-                    }}
-                  >
-                    Discard
-                  </button>
-                </div>
-              </div>
-            )}
+      <div className="st-say">
+        {/* Design by picture or by one word, for code-gen stores (their design changes happen here) */}
+        {hasGeneratedOnce && !currentManifest && !isGenerating && visionResult && (
+          <div className="st-look">
+            <h3 className="q-h3">Colours from your picture</h3>
+            <div className="st-colors">
+              {Object.entries(visionResult.palette).map(([k, v]) => <i key={k} title={k} style={{ background: v as string }} />)}
+            </div>
+            <p>{visionResult.reasoning}</p>
+            <div className="q-row">
+              <button onClick={handleApplyVision} className="q-btn q-btn-s">Use it in the store</button>
+              <button onClick={() => setVisionResult(null)} className="q-btn q-btn-gl q-btn-s">No, thanks</button>
+            </div>
           </div>
         )}
 
-        {/* Quick suggestion chips */}
         {hasGeneratedOnce && !isGenerating && (
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
+          <div className="st-chips" aria-label="Ideas">
+            {!currentManifest && (
+              <>
+                <input
+                  ref={visionInputRef}
+                  type="file"
+                  accept={VISION_IMAGE_ACCEPT}
+                  style={{ display: 'none' }}
+                  onChange={e => {
+                    const file = e.target.files?.[0]
+                    if (file) handleVisionAnalyze(file)
+                    e.target.value = ''
+                  }}
+                />
+                <button onClick={() => visionInputRef.current?.click()} disabled={isVisionAnalyzing} title="We read the colours and the mood of a picture. 1 credit." className="q-btn q-btn-gl">
+                  <ImageIcon /> {isVisionAnalyzing ? 'Looking at it…' : 'Colours from a picture'}
+                </button>
+                {[['Accent colour', 'Change the accent color to '], ['Fonts', 'Change the fonts to ']].map(([label, prompt]) => (
+                  <button key={label} onClick={() => { setInput(prompt); setTimeout(() => textareaRef.current?.focus(), 10) }} className="q-btn q-btn-gl">{label}</button>
+                ))}
+              </>
+            )}
             {QUICK_CHIPS.map(({ label, prompt }) => (
-              <button
-                key={label}
-                onClick={() => { setInput(prompt); setTimeout(() => textareaRef.current?.focus(), 10) }}
-                style={{
-                  fontSize: 11, padding: '3px 9px', borderRadius: 20,
-                  border: '1px solid rgb(var(--q-ink-rgb) / .1)',
-                  background: 'rgb(var(--q-ink-rgb) / .04)',
-                  color: 'var(--q-fg3)', cursor: 'pointer',
-                  transition: 'border-color 0.12s, color 0.12s',
-                  whiteSpace: 'nowrap',
-                }}
-                onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.color = 'var(--q-fg)'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgb(var(--q-ink-rgb) / .2)' }}
-                onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.color = 'var(--q-fg3)'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgb(var(--q-ink-rgb) / .1)' }}
-              >
-                {label}
-              </button>
+              <button key={label} onClick={() => { setInput(prompt); setTimeout(() => textareaRef.current?.focus(), 10) }} className="q-btn q-btn-gl">{label}</button>
             ))}
           </div>
         )}
 
-        {/* Attached chat image preview — only meaningful once there's a store
-            to iterate on; drop the photo, tell the AI where it goes, send. */}
+        {/* A photo for the store: drop it, say where it goes, send */}
         {hasGeneratedOnce && chatAttachedImage && (
-          <div style={{
-            display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8,
-            padding: '6px 8px', borderRadius: 8, border: '1px solid rgb(var(--q-ink-rgb) / .1)', background: 'rgb(var(--q-ink-rgb) / .03)',
-          }}>
+          <div className="st-photo">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={chatAttachedImage.previewUrl} alt="" style={{ width: 32, height: 32, borderRadius: 6, objectFit: 'cover', flexShrink: 0 }} />
-            <span style={{ fontSize: 11.5, color: 'var(--q-fg2)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {chatAttachedImage.uploading ? `Uploading ${chatAttachedImage.name}…` : chatAttachedImage.name}
-            </span>
-            <button
-              onClick={clearChatAttachedImage}
-              title="Remove attached image"
-              style={{ background: 'none', border: 'none', color: 'var(--q-fg3)', cursor: 'pointer', fontSize: 14, lineHeight: 1, padding: 2 }}
-            >
-              ×
-            </button>
+            <img src={chatAttachedImage.previewUrl} alt="" />
+            <span>{chatAttachedImage.uploading ? `Uploading ${chatAttachedImage.name}…` : chatAttachedImage.name}</span>
+            <button onClick={clearChatAttachedImage} aria-label="Remove the photo" className="st-ic"><X /></button>
           </div>
         )}
 
-        {/* Textarea + send */}
-        <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
-          {hasGeneratedOnce && (
+        <div className="st-box">
+          <textarea
+            ref={textareaRef}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend() } }}
+            disabled={isGenerating}
+            aria-label={hasGeneratedOnce ? 'What should change?' : 'Describe your store'}
+            placeholder={
+              !hasGeneratedOnce
+                ? 'Handmade candles, calm and natural, prices in euro…'
+                : chatAttachedImage
+                  ? 'Say where the photo goes, for example: the big picture on the home page'
+                  : 'What should change?'
+            }
+            rows={3}
+          />
+          <button
+            onClick={() => handleSend()}
+            disabled={isGenerating || (!input.trim() && !(chatAttachedImage?.uploadedUrl && !chatAttachedImage.uploading))}
+            aria-label="Send"
+            className="q-btn st-round"
+            style={{ gridArea: '1 / 3' }}
+          >
+            <ArrowUp />
+          </button>
+        </div>
+        <div className="st-hint">
+          {hasGeneratedOnce ? (
             <>
               <input
                 ref={chatImageInputRef}
@@ -4181,69 +3887,11 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                   if (file) await handleChatImageSelect(file)
                 }}
               />
-              <button
-                onClick={() => chatImageInputRef.current?.click()}
-                disabled={isGenerating}
-                title="Attach an image — the AI will place it where the prompt describes"
-                style={{
-                  flexShrink: 0, width: 36, height: 36, borderRadius: 8,
-                  border: '1px solid rgb(var(--q-ink-rgb) / .1)', background: 'rgb(var(--q-ink-rgb) / .04)',
-                  color: 'var(--q-fg3)', cursor: isGenerating ? 'not-allowed' : 'pointer', fontSize: 15,
-                }}
-              >
-                📎
-              </button>
+              <button onClick={() => chatImageInputRef.current?.click()} disabled={isGenerating} className="st-link"><Paperclip size={15} /> Add a photo</button>
+              <span>1 credit a change</span>
             </>
-          )}
-          <textarea
-            ref={textareaRef}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend() } }}
-            disabled={isGenerating}
-            placeholder={
-              !hasGeneratedOnce
-                ? 'Describe your store — we\'ll build the whole thing…'
-                : chatAttachedImage
-                  ? 'Say where this image goes — e.g. "use as the hero image for the candle product"…'
-                  : 'Anything — new page, different design, rewrite copy, add products…'
-            }
-            rows={3}
-            style={{
-              flex: 1, resize: 'none', fontSize: 13, borderRadius: 8,
-              border: '1px solid rgb(var(--q-ink-rgb) / .1)',
-              background: 'var(--q-s2)',
-              color: 'var(--q-fg)', padding: '8px 10px',
-              outline: 'none', fontFamily: 'inherit', lineHeight: 1.5,
-              opacity: isGenerating ? 0.5 : 1,
-              transition: 'border-color 0.12s',
-            }}
-            onFocus={e => (e.target.style.borderColor = 'rgb(var(--q-acc-rgb) / .4)')}
-            onBlur={e => (e.target.style.borderColor = 'rgb(var(--q-ink-rgb) / .1)')}
-          />
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
-            <button
-              onClick={() => handleSend()}
-              disabled={isGenerating || (!input.trim() && !(chatAttachedImage?.uploadedUrl && !chatAttachedImage.uploading))}
-              style={{
-                padding: '8px 14px', fontSize: 13, fontWeight: 600,
-                borderRadius: 8, border: 'none',
-                cursor: isGenerating || (!input.trim() && !chatAttachedImage?.uploadedUrl) ? 'not-allowed' : 'pointer',
-                background: isGenerating || (!input.trim() && !chatAttachedImage?.uploadedUrl) ? 'rgb(var(--q-ink-rgb) / .06)' : 'var(--q-acc)',
-                color: isGenerating || (!input.trim() && !chatAttachedImage?.uploadedUrl) ? 'var(--q-fg3)' : 'var(--q-acc-ink)',
-                transition: 'background 0.12s',
-              }}
-            >
-              {isGenerating ? '…' : '→'}
-            </button>
-            <span style={{ fontSize: 9, fontFamily: 'var(--q-mono)', color: 'var(--q-fg4)', whiteSpace: 'nowrap' }}>
-              {!hasGeneratedOnce ? '10 cr' : '1 cr'}
-            </span>
-          </div>
+          ) : <><span>Enter sends it</span><span>{isAgency ? 'In your plan' : `${CREDIT_COSTS.generate} credits`}</span></>}
         </div>
-        <p style={{ fontSize: 10, color: 'var(--q-fg4)', marginTop: 5 }}>
-          ↵ send · shift+↵ newline{hasGeneratedOnce ? ' · 📎 attach a photo for the AI to place' : ''}
-        </p>
       </div>
     </>
   )
@@ -4252,29 +3900,24 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
     <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
       {!hasGeneratedOnce ? (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 1, padding: '3rem 1.5rem', gap: 8 }}>
-          <Layers size={28} style={{ color: 'var(--q-fg4)' }} />
-          <p style={{ fontSize: 14, color: 'var(--q-fg3)', textAlign: 'center' }}>Generate a store first to manage sections.</p>
+          <Layers size={28} style={{ color: 'var(--q-fg3)' }} />
+          <p style={{ fontSize: 16, color: 'var(--q-fg3)', textAlign: 'center' }}>Generate a store first to manage sections.</p>
         </div>
       ) : !currentManifest ? (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 1, padding: '3rem 1.5rem', gap: 8 }}>
-          <Layers size={28} style={{ color: 'var(--q-fg4)' }} />
-          <p style={{ fontSize: 14, color: 'var(--q-fg3)', textAlign: 'center' }}>Use the chat to add or rearrange sections — e.g. &quot;add a testimonials section&quot;.</p>
+          <Layers size={28} style={{ color: 'var(--q-fg3)' }} />
+          <p style={{ fontSize: 16, color: 'var(--q-fg3)', textAlign: 'center' }}>Use the chat to add or rearrange sections — e.g. &quot;add a testimonials section&quot;.</p>
         </div>
       ) : (
         <>
           {/* Header */}
-          <div style={{ padding: '10px 14px', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .07)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
-            <span style={{ fontSize: 11, fontFamily: 'var(--q-mono)', color: 'var(--q-fg3)' }}>
+          <div style={{ padding: '10px 14px', borderBottom: '1.5px solid var(--q-line)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
+            <span style={{ fontSize: 13.5, color: 'var(--q-fg3)' }}>
               {homeSections.length} sections
             </span>
             <button
               onClick={() => setShowSectionPicker(true)}
-              style={{
-                display: 'flex', alignItems: 'center', gap: 4,
-                fontSize: 11, fontWeight: 600, padding: '4px 10px', borderRadius: 6,
-                border: '1px solid rgb(var(--q-acc-rgb) / .4)',
-                background: 'rgb(var(--q-acc-rgb) / .1)', color: 'var(--q-acc-text)', cursor: 'pointer',
-              }}
+              className="q-btn q-btn-gl q-btn-s"
             >
               <Plus size={11} /> Add section
             </button>
@@ -4284,8 +3927,8 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           <div style={{ flex: 1, overflowY: 'auto' }}>
             {homeSections.length === 0 ? (
               <div style={{ padding: '2rem 1.5rem', textAlign: 'center' }}>
-                <p style={{ fontSize: 13, color: 'var(--q-fg3)' }}>No sections yet.</p>
-                <button onClick={() => setShowSectionPicker(true)} style={{ marginTop: 8, fontSize: 12, color: 'var(--q-acc-text)', background: 'none', border: 'none', cursor: 'pointer' }}>
+                <p style={{ fontSize: 15, color: 'var(--q-fg3)' }}>No sections yet.</p>
+                <button onClick={() => setShowSectionPicker(true)} className="st-link" style={{ marginTop: 8 }}>
                   Add your first section →
                 </button>
               </div>
@@ -4305,17 +3948,16 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                   onDragOver={e => { e.preventDefault(); setDragOverIndex(i) }}
                   onDragLeave={() => setDragOverIndex(null)}
                   style={{
-                    borderBottom: isDragOver ? '2px solid var(--q-acc)' : '1px solid rgb(var(--q-ink-rgb) / .05)',
+                    borderBottom: isDragOver ? '2px solid var(--q-edge)' : '1.5px solid var(--q-line)',
                     opacity: isDraggingThis ? 0.4 : isHidden ? 0.45 : 1,
-                    background: isDragOver ? 'rgb(var(--q-acc-rgb) / .04)' : 'transparent',
-                    transition: 'opacity 0.12s, background 0.12s',
+                    background: isDragOver ? 'var(--q-yellow)' : 'transparent',
                   }}
                 >
                   {/* Row */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 12px 10px 8px' }}>
                     {/* Drag handle */}
                     <span
-                      style={{ color: 'var(--q-fg4)', cursor: 'grab', flexShrink: 0, display: 'flex', alignItems: 'center', padding: '0 2px' }}
+                      style={{ color: 'var(--q-fg3)', cursor: 'grab', flexShrink: 0, display: 'flex', alignItems: 'center', padding: '0 2px' }}
                       title="Drag to reorder"
                     >
                       <GripVertical size={14} />
@@ -4323,10 +3965,10 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
 
                     {/* Info */}
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ fontSize: 13, fontWeight: 500, color: isHidden ? 'var(--q-fg4)' : 'var(--q-fg)', margin: 0 }}>
+                      <p style={{ fontSize: 15, fontWeight: 500, color: isHidden ? 'var(--q-fg3)' : 'var(--q-fg)', margin: 0 }}>
                         {SECTION_LABELS[section.type] ?? section.type}
                       </p>
-                      <p style={{ fontSize: 11, color: 'var(--q-fg3)', marginTop: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', marginTop: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {sectionSummary(section)}
                       </p>
                     </div>
@@ -4337,7 +3979,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                       <button
                         onClick={() => setHiddenSections(prev => { const next = new Set(prev); if (next.has(i)) next.delete(i); else next.add(i); return next })}
                         title={isHidden ? 'Show section' : 'Hide section'}
-                        style={{ padding: '5px 6px', borderRadius: 5, border: 'none', background: 'none', color: isHidden ? 'var(--q-fg4)' : 'var(--q-fg3)', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
+                        className="st-ic"
                       >
                         {isHidden ? <EyeOff size={13} /> : <Eye size={13} />}
                       </button>
@@ -4348,7 +3990,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                           if (isEditingDirect) { setEditingSection(null); setSectionDraft(null); setSectionEditMode(null) }
                           else { setEditingSection(i); setSectionDraft(JSON.parse(JSON.stringify(homeSections[i]))); setSectionEditMode('direct'); setExpandedSection(null); setSectionInput('') }
                         }}
-                        style={{ fontSize: 11, padding: '5px 8px', borderRadius: 6, border: `1px solid ${isEditingDirect ? 'rgb(var(--q-acc-rgb) / .4)' : 'rgb(var(--q-ink-rgb) / .09)'}`, background: isEditingDirect ? 'rgb(var(--q-acc-rgb) / .12)' : 'transparent', color: isEditingDirect ? 'var(--q-acc-text)' : 'var(--q-fg3)', cursor: 'pointer' }}
+                        className="q-btn q-btn-gl q-btn-s"
                       >
                         Edit
                       </button>
@@ -4360,7 +4002,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                           else { setExpandedSection(i); setSectionInput(''); setSectionEditMode('ai'); setEditingSection(null); setSectionDraft(null) }
                         }}
                         disabled={isGenerating}
-                        style={{ fontSize: 11, padding: '5px 8px', borderRadius: 6, border: `1px solid ${isEditingAI ? 'rgb(var(--q-acc-rgb) / .4)' : 'rgb(var(--q-ink-rgb) / .09)'}`, background: isEditingAI ? 'rgb(var(--q-acc-rgb) / .12)' : 'transparent', color: isEditingAI ? 'var(--q-acc-text)' : 'var(--q-fg3)', cursor: isGenerating ? 'not-allowed' : 'pointer', opacity: regeneratingSection === i ? 0.5 : isGenerating ? 0.4 : 1 }}
+                        className="q-btn q-btn-gl q-btn-s"
                       >
                         {regeneratingSection === i ? '…' : 'AI'}
                       </button>
@@ -4369,9 +4011,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                       <button
                         onClick={() => { if (confirm(`Remove ${SECTION_LABELS[section.type] ?? section.type}?`)) handleDeleteSection(i) }}
                         title="Remove section"
-                        style={{ padding: '5px 6px', borderRadius: 5, border: 'none', background: 'none', color: 'var(--q-fg4)', cursor: 'pointer', display: 'flex', alignItems: 'center', transition: 'color 0.12s' }}
-                        onMouseEnter={e => (e.currentTarget.style.color = 'var(--q-danger-text)')}
-                        onMouseLeave={e => (e.currentTarget.style.color = 'var(--q-fg4)')}
+                        className="st-ic"
                       >
                         <Trash2 size={13} />
                       </button>
@@ -4383,10 +4023,10 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                     <div style={{ padding: '0 12px 12px 32px', display: 'flex', flexDirection: 'column', gap: 8 }}>
                       {SectionEditFields()}
                       <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-                        <button onClick={handleSectionDirectSave} disabled={isSavingManifest} style={{ flex: 1, fontSize: 12, fontWeight: 600, padding: '7px', borderRadius: 6, border: 'none', cursor: isSavingManifest ? 'not-allowed' : 'pointer', background: 'var(--q-acc)', color: 'var(--q-acc-ink)', opacity: isSavingManifest ? 0.4 : 1 }}>
+                        <button onClick={handleSectionDirectSave} disabled={isSavingManifest} className="q-btn q-btn-s" style={{ flex: 1 }}>
                           {isSavingManifest ? 'Saving…' : 'Save'}
                         </button>
-                        <button onClick={() => { setEditingSection(null); setSectionDraft(null); setSectionEditMode(null) }} style={{ fontSize: 12, padding: '7px 14px', borderRadius: 6, border: '1px solid rgb(var(--q-ink-rgb) / .09)', background: 'none', color: 'var(--q-fg3)', cursor: 'pointer' }}>
+                        <button onClick={() => { setEditingSection(null); setSectionDraft(null); setSectionEditMode(null) }} className="q-btn q-btn-gl q-btn-s">
                           Cancel
                         </button>
                       </div>
@@ -4402,13 +4042,13 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                         placeholder="Describe what to change, or leave blank for auto-improvement"
                         rows={2}
                         autoFocus
-                        style={{ width: '100%', resize: 'none', fontSize: 12, borderRadius: 6, border: '1px solid rgb(var(--q-ink-rgb) / .09)', background: 'var(--q-s2)', color: 'var(--q-fg)', padding: '7px 10px', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }}
+                        className="q-in" style={{ width: '100%', resize: 'none', boxSizing: 'border-box' }}
                       />
                       <div style={{ display: 'flex', gap: 8 }}>
-                        <button onClick={() => handleSectionRegenerate(i, sectionInput)} disabled={isGenerating} style={{ flex: 1, fontSize: 12, fontWeight: 600, padding: '7px', borderRadius: 6, border: 'none', cursor: isGenerating ? 'not-allowed' : 'pointer', background: 'var(--q-acc)', color: 'var(--q-acc-ink)', opacity: isGenerating ? 0.4 : 1 }}>
+                        <button onClick={() => handleSectionRegenerate(i, sectionInput)} disabled={isGenerating} className="q-btn q-btn-s" style={{ flex: 1 }}>
                           Regenerate
                         </button>
-                        <button onClick={() => { setExpandedSection(null); setSectionInput(''); setSectionEditMode(null) }} style={{ fontSize: 12, padding: '7px 14px', borderRadius: 6, border: '1px solid rgb(var(--q-ink-rgb) / .09)', background: 'none', color: 'var(--q-fg3)', cursor: 'pointer' }}>
+                        <button onClick={() => { setExpandedSection(null); setSectionInput(''); setSectionEditMode(null) }} className="q-btn q-btn-gl q-btn-s">
                           Cancel
                         </button>
                       </div>
@@ -4476,7 +4116,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
 
       {/* IMAGE→BRAND vision */}
       <section>
-        <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--q-fg3)', fontFamily: 'var(--q-mono)', marginBottom: 8 }}>Image → Brand</p>
+        <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg3)', marginBottom: 8 }}>Image → Brand</p>
         <input ref={visionInputRef} type="file" accept={VISION_IMAGE_ACCEPT} style={{ display: 'none' }} onChange={e => {
           const file = e.target.files?.[0]
           if (file) handleVisionAnalyze(file)
@@ -4486,37 +4126,32 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           <button
             onClick={() => visionInputRef.current?.click()}
             disabled={isVisionAnalyzing}
-            style={{
-              width: '100%', padding: '10px', borderRadius: 8, border: '1px dashed rgb(var(--q-acc-rgb) / .4)',
-              background: 'rgb(var(--q-acc-rgb) / .05)', color: isVisionAnalyzing ? 'var(--q-fg3)' : 'var(--q-acc-hi)',
-              fontSize: 12, cursor: isVisionAnalyzing ? 'not-allowed' : 'pointer', display: 'flex',
-              alignItems: 'center', justifyContent: 'center', gap: 6,
-            }}
+            className="q-btn q-btn-gl q-btn-s" style={{ width: '100%' }}
           >
             {isVisionAnalyzing ? '✦ Analysing…' : '↑ Upload inspiration photo · 1 credit'}
           </button>
         ) : (
-          <div style={{ borderRadius: 10, border: '1px solid rgb(var(--q-ok-rgb) / .25)', background: 'rgb(var(--q-ok-rgb) / .04)', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-green)', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
               {Object.entries(visionResult.palette).map(([k, v]) => (
-                <div key={k} title={`${k}: ${v}`} style={{ width: 22, height: 22, borderRadius: 4, background: v as string, border: '1px solid rgb(var(--q-ink-rgb) / .1)', flexShrink: 0 }} />
+                <div key={k} title={`${k}: ${v}`} style={{ width: 22, height: 22, borderRadius: 99, background: v as string, border: '1.5px solid var(--q-edge)', flexShrink: 0 }} />
               ))}
             </div>
-            <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.5 }}>{visionResult.reasoning}</p>
-            <p style={{ fontSize: 11, color: 'var(--q-acc-hi)', margin: 0 }}>
+            <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.5 }}>{visionResult.reasoning}</p>
+            <p style={{ fontSize: 13.5, color: 'var(--q-fg)', margin: 0 }}>
               {visionResult.typography.headingFont} + {visionResult.typography.bodyFont} · {visionResult.voice} · {visionResult.radius} radius
             </p>
             <div style={{ display: 'flex', gap: 6 }}>
               <button
                 onClick={handleApplyVision}
                 disabled={isSavingManifest}
-                style={{ flex: 1, padding: '7px', borderRadius: 7, border: 'none', background: 'var(--live)', color: 'var(--q-acc-ink)', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}
+                className="q-btn q-btn-s" style={{ flex: 1 }}
               >
                 Apply to store
               </button>
               <button
                 onClick={() => setVisionResult(null)}
-                style={{ padding: '7px 10px', borderRadius: 7, border: '1px solid rgb(var(--q-ink-rgb) / .09)', background: 'transparent', color: 'var(--q-fg3)', fontSize: 11, cursor: 'pointer' }}
+                className="q-btn q-btn-gl q-btn-s"
               >
                 Discard
               </button>
@@ -4527,7 +4162,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
 
       {/* Palette */}
       <section>
-        <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--q-fg3)', fontFamily: 'var(--q-mono)', marginBottom: 10 }}>Palette</p>
+        <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg3)', marginBottom: 10 }}>Palette</p>
         {([
           { key: 'bg',         label: 'Background'  },
           { key: 'surface',    label: 'Surface'     },
@@ -4551,11 +4186,11 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
               onBlur={() => {
                 if (currentManifest) handleSaveManifest(currentManifest, `Theme: ${key}`)
               }}
-              style={{ width: 28, height: 28, borderRadius: 6, border: '1px solid rgb(var(--q-ink-rgb) / .12)', cursor: 'pointer', padding: 2, background: 'transparent', flexShrink: 0 }}
+              style={{ width: 28, height: 28, borderRadius: 14, border: '1.5px solid var(--q-edge)', cursor: 'pointer', padding: 2, background: 'transparent', flexShrink: 0 }}
             />
             <div style={{ flex: 1 }}>
-              <p style={{ fontSize: 12, color: 'var(--q-fg)' }}>{label}</p>
-              <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', color: 'var(--q-fg3)' }}>{currentManifest.design.palette[key]}</p>
+              <p style={{ fontSize: 14.5, color: 'var(--q-fg)' }}>{label}</p>
+              <p style={{ fontSize: 13, color: 'var(--q-fg3)' }}>{currentManifest.design.palette[key]}</p>
             </div>
           </div>
         ))}
@@ -4563,8 +4198,8 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
 
       {/* Typography scale */}
       <section>
-        <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--q-fg3)', fontFamily: 'var(--q-mono)', marginBottom: 10 }}>Typography</p>
-        <label style={{ fontSize: 12, color: 'var(--q-fg3)', display: 'block', marginBottom: 4 }}>Scale</label>
+        <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg3)', marginBottom: 10 }}>Typography</p>
+        <label style={{ fontSize: 14.5, color: 'var(--q-fg3)', display: 'block', marginBottom: 4 }}>Scale</label>
         <select
           value={currentManifest.design.typography.scale}
           onChange={async (e) => {
@@ -4572,7 +4207,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             setCurrentManifest(updated)
             await handleSaveManifest(updated, 'Theme: scale')
           }}
-          style={{ width: '100%', fontSize: 12, padding: '7px 10px', borderRadius: 6, border: '1px solid rgb(var(--q-ink-rgb) / .1)', background: 'var(--q-s2)', color: 'var(--q-fg)', outline: 'none' }}
+          className="q-in" style={{ width: '100%' }}
         >
           {['compact', 'comfortable', 'spacious'].map(v => <option key={v} value={v}>{v.charAt(0).toUpperCase() + v.slice(1)}</option>)}
         </select>
@@ -4580,14 +4215,14 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
 
       {/* Shape & feel */}
       <section>
-        <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--q-fg3)', fontFamily: 'var(--q-mono)', marginBottom: 10 }}>Shape & Feel</p>
+        <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg3)', marginBottom: 10 }}>Shape & Feel</p>
         {([
           { key: 'radius',  label: 'Radius',  opts: ['none', 'sm', 'md', 'lg', 'full'] },
           { key: 'density', label: 'Density', opts: ['tight', 'normal', 'airy'] },
           { key: 'motion',  label: 'Motion',  opts: ['none', 'subtle', 'expressive'] },
         ] as { key: 'radius' | 'density' | 'motion'; label: string; opts: string[] }[]).map(({ key, label, opts }) => (
           <div key={key} style={{ marginBottom: 10 }}>
-            <label style={{ fontSize: 12, color: 'var(--q-fg3)', display: 'block', marginBottom: 4 }}>{label}</label>
+            <label style={{ fontSize: 14.5, color: 'var(--q-fg3)', display: 'block', marginBottom: 4 }}>{label}</label>
             <select
               value={currentManifest.design[key]}
               onChange={async (e) => {
@@ -4596,7 +4231,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                 setCurrentManifest(updated)
                 await handleSaveManifest(updated, `Theme: ${key}`)
               }}
-              style={{ width: '100%', fontSize: 12, padding: '7px 10px', borderRadius: 6, border: '1px solid rgb(var(--q-ink-rgb) / .1)', background: 'var(--q-s2)', color: 'var(--q-fg)', outline: 'none' }}
+              className="q-in" style={{ width: '100%' }}
             >
               {opts.map(v => <option key={v} value={v}>{v.charAt(0).toUpperCase() + v.slice(1)}</option>)}
             </select>
@@ -4605,16 +4240,16 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       </section>
 
       {isSavingManifest && (
-        <p style={{ fontSize: 11, color: 'var(--q-fg3)', textAlign: 'center', fontFamily: 'var(--q-mono)', marginTop: 4 }}>Saving…</p>
+        <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', textAlign: 'center', marginTop: 4 }}>Saving…</p>
       )}
     </div>
   ) : hasGeneratedOnce ? (
     <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '0 1.5rem' }}>
-      <p style={{ fontSize: 12, color: 'var(--q-fg3)' }}>Use the chat to change design — e.g. &ldquo;change accent to blue&rdquo; or &ldquo;use a minimal font&rdquo;.</p>
+      <p style={{ fontSize: 14.5, color: 'var(--q-fg3)' }}>Use the chat to change design — e.g. &ldquo;change accent to blue&rdquo; or &ldquo;use a minimal font&rdquo;.</p>
     </div>
   ) : (
     <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <p style={{ fontSize: 12, color: 'var(--q-fg3)' }}>Generate a store to unlock Theme controls.</p>
+      <p style={{ fontSize: 14.5, color: 'var(--q-fg3)' }}>Generate a store to unlock Theme controls.</p>
     </div>
   )
 
@@ -4623,12 +4258,12 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
     <div style={{ padding: '16px 14px', display: 'flex', flexDirection: 'column', gap: 20 }}>
 
       {/* ── 0. Domain section ────────────────────────────────────────────────── */}
-      <div style={{ borderRadius: 12, border: '1px solid rgb(var(--q-ink-rgb) / .08)', overflow: 'hidden', flexShrink: 0 }}>
-        <div style={{ padding: '14px 16px', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .06)', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ fontSize: 16 }}>🌐</span>
+      <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', overflow: 'hidden', flexShrink: 0 }}>
+        <div style={{ padding: '14px 16px', borderBottom: '1.5px solid var(--q-line)', display: 'flex', alignItems: 'center', gap: 10 }}>
+          <span style={{ fontSize: 17 }}>🌐</span>
           <div>
-            <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: 'var(--q-fg)' }}>Your Domain</p>
-            <p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--q-fg4)' }}>Buy a domain or connect one you already own</p>
+            <p style={{ margin: 0, fontSize: 15, fontWeight: 600, color: 'var(--q-fg)' }}>Your Domain</p>
+            <p style={{ margin: '2px 0 0', fontSize: 13.5, color: 'var(--q-fg3)' }}>Buy a domain or connect one you already own</p>
           </div>
         </div>
         <div style={{ padding: '16px' }}>
@@ -4639,22 +4274,12 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
               onChange={e => setDomainQuery(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') handleDomainSearch() }}
               placeholder="mystorename"
-              style={{
-                flex: 1, padding: '9px 12px', borderRadius: 8, fontSize: 13,
-                border: '1px solid rgb(var(--q-ink-rgb) / .08)', background: 'rgb(var(--q-ink-rgb) / .04)',
-                color: 'var(--q-fg)', outline: 'none',
-              }}
+              className="q-in" style={{ flex: 1 }}
             />
             <button
               onClick={handleDomainSearch}
               disabled={domainSearching || !domainQuery.trim()}
-              style={{
-                padding: '9px 16px', borderRadius: 8, fontSize: 12, fontWeight: 600,
-                border: '1px solid rgb(var(--q-acc-rgb) / .3)', background: 'rgb(var(--q-acc-rgb) / .12)',
-                color: 'var(--q-acc-text)', cursor: domainSearching || !domainQuery.trim() ? 'not-allowed' : 'pointer',
-                opacity: domainSearching || !domainQuery.trim() ? 0.5 : 1,
-                flexShrink: 0,
-              }}
+              className="q-btn q-btn-gl q-btn-s" style={{ flexShrink: 0 }}
             >
               {domainSearching ? '…' : 'Search'}
             </button>
@@ -4666,20 +4291,18 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
               zero available TLDs or when Namecheap credentials fail. */}
           {domainSearchError ? (
             <div style={{
-              padding: '10px 12px', borderRadius: 8, marginBottom: 16,
-              background: 'rgb(var(--q-danger-rgb) / 0.08)',
-              border: '1px solid rgb(var(--q-danger-rgb) / 0.30)',
+              padding: '10px 12px',
+              borderRadius: 14,
+              marginBottom: 16,
+              background: 'var(--q-peach)',
+              border: '2px solid var(--q-edge)',
             }}>
-              <p style={{ margin: 0, fontSize: 12, color: 'var(--q-danger-text)' }}>{domainSearchError}</p>
+              <p style={{ margin: 0, fontSize: 14.5, color: 'var(--q-danger-text)' }}>{domainSearchError}</p>
             </div>
           ) : domainSearched && !domainSearching && domainResults.length === 0 ? (
-            <div style={{
-              padding: '10px 12px', borderRadius: 8, marginBottom: 16,
-              background: 'rgb(var(--q-ink-rgb) / 0.03)',
-              border: '1px solid rgb(var(--q-ink-rgb) / 0.06)',
-            }}>
-              <p style={{ margin: 0, fontSize: 12, color: 'var(--q-fg3)' }}>
-                No available domains for <span style={{ fontFamily: 'var(--q-mono)', color: 'var(--q-fg2)' }}>{domainQuery}</span>. Try a different name.
+            <div style={{ padding: '10px 12px', borderRadius: 14, marginBottom: 16, background: 'var(--q-s2)', border: '2px solid var(--q-edge)' }}>
+              <p style={{ margin: 0, fontSize: 14.5, color: 'var(--q-fg3)' }}>
+                No available domains for <span style={{ color: 'var(--q-fg2)' }}>{domainQuery}</span>. Try a different name.
               </p>
             </div>
           ) : null}
@@ -4689,32 +4312,31 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 16 }}>
               {domainResults.map(r => (
                 <div key={r.domain} style={{
-                  display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                  padding: '9px 12px', borderRadius: 8,
-                  border: `1px solid ${r.available ? 'rgb(var(--q-ok-rgb) / .2)' : 'rgb(var(--q-ink-rgb) / .05)'}`,
-                  background: r.available ? 'rgb(var(--q-ok-rgb) / .04)' : 'rgb(var(--q-ink-rgb) / .02)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '9px 12px',
+                  borderRadius: 14,
+                  border: '2px solid var(--q-edge)',
+                  background: r.available ? 'var(--q-green)' : 'var(--q-s2)',
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <div style={{ width: 6, height: 6, borderRadius: '50%', background: r.available ? 'var(--q-ok)' : 'var(--q-dim)', flexShrink: 0 }} />
-                    <span style={{ fontSize: 13, fontFamily: 'var(--q-mono)', color: r.available ? 'var(--q-fg)' : 'var(--q-fg4)' }}>{r.domain}</span>
+                    <span style={{ fontSize: 15, color: r.available ? 'var(--q-fg)' : 'var(--q-fg3)' }}>{r.domain}</span>
                   </div>
                   {r.available ? (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <span style={{ fontSize: 12, color: 'var(--q-fg3)', fontFamily: 'var(--q-mono)' }}>${r.price.toFixed(2)}/yr</span>
+                      <span style={{ fontSize: 14.5, color: 'var(--q-fg3)' }}>${r.price.toFixed(2)}/yr</span>
                       <button
                         onClick={() => handleDomainBuy(r.domain, r.price)}
                         disabled={domainPurchasing}
-                        style={{
-                          padding: '5px 12px', borderRadius: 6, fontSize: 11, fontWeight: 600,
-                          border: 'none', background: 'var(--q-ok)', color: 'var(--q-acc-ink)',
-                          cursor: domainPurchasing ? 'not-allowed' : 'pointer', opacity: domainPurchasing ? 0.6 : 1,
-                        }}
+                        className="q-btn q-btn-s"
                       >
                         Buy
                       </button>
                     </div>
                   ) : (
-                    <span style={{ fontSize: 11, color: 'var(--q-fg4)' }}>taken</span>
+                    <span style={{ fontSize: 13.5, color: 'var(--q-fg3)' }}>taken</span>
                   )}
                 </div>
               ))}
@@ -4731,19 +4353,23 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
               it as if it already belonged here. */}
           {ownedDomains.filter(d => d.project_id === projectId).length > 0 && (
             <div style={{ marginBottom: 16 }}>
-              <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', color: 'var(--q-fg4)', textTransform: 'uppercase', letterSpacing: '.08em', margin: '0 0 8px' }}>Your domains</p>
+              <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: '0 0 8px' }}>Your domains</p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {ownedDomains.filter(d => d.project_id === projectId).map(d => (
                   <div key={d.id} style={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                    padding: '8px 12px', borderRadius: 8, border: '1px solid rgb(var(--q-ink-rgb) / .07)',
-                    background: 'rgb(var(--q-ink-rgb) / .02)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '8px 12px',
+                    borderRadius: 14,
+                    border: '2px solid var(--q-edge)',
+                    background: 'var(--q-s2)',
                   }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <div style={{ width: 6, height: 6, borderRadius: '50%', background: d.status === 'active' ? 'var(--q-ok)' : d.status === 'pending' ? 'var(--q-warn)' : 'var(--q-danger)' }} />
-                      <span style={{ fontSize: 12, fontFamily: 'var(--q-mono)', color: 'var(--q-fg2)' }}>{d.domain}</span>
+                      <span style={{ fontSize: 14.5, color: 'var(--q-fg2)' }}>{d.domain}</span>
                     </div>
-                    <span style={{ fontSize: 10, color: 'var(--q-fg4)', textTransform: 'uppercase' }}>
+                    <span style={{ fontSize: 13, color: 'var(--q-fg3)' }}>
                       {d.dns_verified ? 'verified' : d.status}
                     </span>
                   </div>
@@ -4758,27 +4384,26 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
               into the list above. */}
           {ownedDomains.filter(d => !d.project_id).length > 0 && (
             <div style={{ marginBottom: 16 }}>
-              <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', color: 'var(--q-fg4)', textTransform: 'uppercase', letterSpacing: '.08em', margin: '0 0 8px' }}>Available to connect</p>
+              <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: '0 0 8px' }}>Available to connect</p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {ownedDomains.filter(d => !d.project_id).map(d => (
                   <div key={d.id} style={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                    padding: '8px 12px', borderRadius: 8, border: '1px solid rgb(var(--q-ink-rgb) / .07)',
-                    background: 'rgb(var(--q-ink-rgb) / .02)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '8px 12px',
+                    borderRadius: 14,
+                    border: '2px solid var(--q-edge)',
+                    background: 'var(--q-s2)',
                   }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <div style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--q-fg4)' }} />
-                      <span style={{ fontSize: 12, fontFamily: 'var(--q-mono)', color: 'var(--q-fg2)' }}>{d.domain}</span>
+                      <span style={{ fontSize: 14.5, color: 'var(--q-fg2)' }}>{d.domain}</span>
                     </div>
                     <button
                       onClick={() => handleDomainAssign(d.id)}
                       disabled={domainAssigning === d.id}
-                      style={{
-                        padding: '3px 10px', borderRadius: 6, fontSize: 10, fontWeight: 600,
-                        border: '1px solid rgb(var(--q-ink-rgb) / .1)', background: 'rgb(var(--q-ink-rgb) / .06)',
-                        color: 'var(--q-fg2)', cursor: domainAssigning === d.id ? 'not-allowed' : 'pointer',
-                        opacity: domainAssigning === d.id ? 0.5 : 1, textTransform: 'uppercase',
-                      }}
+                      className="q-btn q-btn-gl q-btn-s"
                     >
                       {domainAssigning === d.id ? '…' : 'Connect'}
                     </button>
@@ -4790,38 +4415,29 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
 
           {/* Connect own domain */}
           <div>
-            <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', color: 'var(--q-fg4)', textTransform: 'uppercase', letterSpacing: '.08em', margin: '0 0 8px' }}>Connect existing domain</p>
+            <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: '0 0 8px' }}>Connect existing domain</p>
             <div style={{ display: 'flex', gap: 8 }}>
               <input
                 value={domainConnectInput}
                 onChange={e => setDomainConnectInput(e.target.value)}
                 placeholder="yourstore.com"
-                style={{
-                  flex: 1, padding: '9px 12px', borderRadius: 8, fontSize: 13,
-                  border: '1px solid rgb(var(--q-ink-rgb) / .08)', background: 'rgb(var(--q-ink-rgb) / .04)',
-                  color: 'var(--q-fg)', outline: 'none',
-                }}
+                className="q-in" style={{ flex: 1 }}
               />
               <button
                 onClick={handleDomainConnect}
                 disabled={domainConnecting || !domainConnectInput.trim()}
-                style={{
-                  padding: '9px 14px', borderRadius: 8, fontSize: 12, fontWeight: 600,
-                  border: '1px solid rgb(var(--q-ink-rgb) / .1)', background: 'rgb(var(--q-ink-rgb) / .06)',
-                  color: 'var(--q-fg2)', cursor: domainConnecting || !domainConnectInput.trim() ? 'not-allowed' : 'pointer',
-                  opacity: domainConnecting || !domainConnectInput.trim() ? 0.5 : 1, flexShrink: 0,
-                }}
+                className="q-btn q-btn-gl q-btn-s" style={{ flexShrink: 0 }}
               >
                 {domainConnecting ? '…' : 'Connect'}
               </button>
             </div>
             {domainConnectResult && (
-              <div style={{ marginTop: 12, padding: '12px 14px', borderRadius: 8, background: 'rgb(var(--q-acc-rgb) / .06)', border: '1px solid rgb(var(--q-acc-rgb) / .15)' }}>
-                <p style={{ margin: '0 0 8px', fontSize: 11, color: 'var(--q-acc-text)', fontFamily: 'var(--q-mono)', fontWeight: 600 }}>Add this DNS record:</p>
-                <pre style={{ margin: 0, fontSize: 11, color: 'var(--q-fg2)', fontFamily: 'var(--q-mono)', whiteSpace: 'pre-wrap' }}>{domainConnectResult.instructions}</pre>
+              <div style={{ marginTop: 12, padding: '12px 14px', borderRadius: 14, background: 'var(--q-yellow)', border: '2px solid var(--q-edge)' }}>
+                <p style={{ margin: '0 0 8px', fontSize: 13.5, color: 'var(--q-fg)', fontWeight: 600 }}>Add this DNS record:</p>
+                <pre style={{ margin: 0, fontSize: 13.5, color: 'var(--q-fg2)', fontFamily: 'var(--q-code)', whiteSpace: 'pre-wrap' }}>{domainConnectResult.instructions}</pre>
                 <button
                   onClick={() => navigator.clipboard.writeText(domainConnectResult!.dnsValue)}
-                  style={{ marginTop: 8, fontSize: 11, color: 'var(--q-acc-text)', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+                  className="st-link" style={{ marginTop: 8 }}
                 >
                   Copy DNS value
                 </button>
@@ -4836,11 +4452,13 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
         <section>
           <p style={eyebrowSt}>{checklistAllOk ? 'Ready to publish' : 'Complete before publishing'}</p>
           <div style={{
-            borderRadius: 10,
-            border: `1px solid ${checklistAllOk ? 'rgb(var(--q-ok-rgb) / .25)' : 'rgb(var(--q-warn-rgb) / .25)'}`,
-            background: checklistAllOk ? 'rgb(var(--q-ok-rgb) / .04)' : 'rgb(var(--q-warn-rgb) / .04)',
+            borderRadius: 18,
+            border: '2px solid var(--q-edge)',
+            background: checklistAllOk ? 'var(--q-green)' : 'var(--q-yellow)',
             padding: '12px 14px',
-            display: 'flex', flexDirection: 'column', gap: 7,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 7,
           }}>
             {publishChecklist.map((item) => {
               // Builder-tab items jump within the Builder rail; the rest now live
@@ -4861,16 +4479,16 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
               const settingsMode = settingsFix[item.id]
               return (
                 <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <span style={{ flexShrink: 0, fontSize: 13, lineHeight: 1, color: item.ok ? 'var(--q-ok-text)' : 'var(--q-danger-text)' }}>
+                  <span style={{ flexShrink: 0, fontSize: 15, lineHeight: 1, color: item.ok ? 'var(--q-ok-text)' : 'var(--q-danger-text)' }}>
                     {item.ok ? '✓' : '✗'}
                   </span>
-                  <span style={{ flex: 1, fontSize: 12, color: item.ok ? 'var(--q-fg)' : 'var(--q-fg3)', lineHeight: 1.4 }}>
+                  <span style={{ flex: 1, fontSize: 14.5, color: item.ok ? 'var(--q-fg)' : 'var(--q-fg3)', lineHeight: 1.4 }}>
                     {item.label}
                   </span>
                   {!item.ok && builderMode && (
                     <button
                       onClick={() => { setDesktopTab(builderMode); setActiveTab(builderMode) }}
-                      style={{ fontSize: 10, fontFamily: 'var(--q-mono)', color: 'var(--q-acc-text)', background: 'none', border: 'none', cursor: 'pointer', padding: 0, flexShrink: 0 }}
+                      className="st-link" style={{ flexShrink: 0 }}
                     >
                       Fix →
                     </button>
@@ -4878,7 +4496,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                   {!item.ok && settingsMode && (
                     <button
                       onClick={() => { setSettingsTab(settingsMode); setAdminTab('settings'); setAdminMode(true) }}
-                      style={{ fontSize: 10, fontFamily: 'var(--q-mono)', color: 'var(--q-acc-text)', background: 'none', border: 'none', cursor: 'pointer', padding: 0, flexShrink: 0 }}
+                      className="st-link" style={{ flexShrink: 0 }}
                     >
                       Fix →
                     </button>
@@ -4895,12 +4513,12 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
         <p style={eyebrowSt}>Deploy</p>
         {(deployStatus === 'ready' || (liveDeployment?.domain && liveDeployment?.status === 'ready')) && liveUrl ? (
           /* Live card */
-          <div style={{ borderRadius: 10, border: '1px solid rgb(var(--q-ok-rgb) / .25)', background: 'rgb(var(--q-ok-rgb) / .05)', padding: '14px' }}>
+          <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-green)', padding: '14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
-              <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--live)', boxShadow: '0 0 8px rgb(var(--q-ok-rgb) / .6)', flexShrink: 0 }} />
-              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--q-ok-text)' }}>Q-LIVE</span>
+              <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--q-ok)', flexShrink: 0 }} />
+              <span style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--q-ok-text)' }}>Q-LIVE</span>
             </div>
-            <p style={{ fontSize: 13, fontFamily: 'var(--q-mono)', color: 'var(--q-fg)', wordBreak: 'break-all', marginBottom: 12 }}>
+            <p style={{ fontSize: 15, color: 'var(--q-fg)', wordBreak: 'break-all', marginBottom: 12 }}>
               {liveDomain ?? liveUrl}
             </p>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -4908,13 +4526,13 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                 href={liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                style={{ flex: 1, minWidth: 80, fontSize: 12, fontWeight: 600, padding: '8px', borderRadius: 7, border: 'none', cursor: 'pointer', background: 'var(--live)', color: 'var(--q-acc-ink)', textDecoration: 'none', textAlign: 'center' }}
+                className="q-btn q-btn-s" style={{ flex: 1, minWidth: 80 }}
               >
                 Visit ↗
               </a>
               <button
                 onClick={() => navigator.clipboard.writeText(liveUrl ?? '')}
-                style={{ fontSize: 12, padding: '8px 10px', borderRadius: 7, border: '1px solid rgb(var(--q-ink-rgb) / .09)', background: 'transparent', color: 'var(--q-fg3)', cursor: 'pointer' }}
+                className="q-btn q-btn-gl q-btn-s"
               >
                 Copy
               </button>
@@ -4922,7 +4540,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                 onClick={handleDeploy}
                 disabled={isDeploying}
                 title="Rebuild your store on Q-LIVE — included in your hosting plan"
-                style={{ fontSize: 12, padding: '8px 10px', borderRadius: 7, border: '1px solid rgb(var(--q-ink-rgb) / .09)', background: 'transparent', color: 'var(--q-fg3)', cursor: isDeploying ? 'not-allowed' : 'pointer', opacity: isDeploying ? 0.5 : 1 }}
+                className="q-btn q-btn-gl q-btn-s"
               >
                 {isDeploying ? '…' : '⟳ Q-LIVE'}
               </button>
@@ -4930,54 +4548,48 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           </div>
         ) : deployStatus === 'building' || (liveDeployment?.domain && liveDeployment?.status === 'building') ? (
           /* Building card */
-          <div style={{ borderRadius: 10, border: '1px solid rgb(var(--q-warn-rgb) / .2)', background: 'rgb(var(--q-warn-rgb) / .05)', padding: '14px' }}>
+          <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-yellow)', padding: '14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-              <div style={{ width: 10, height: 10, borderRadius: '50%', border: '2px solid rgb(var(--q-warn-rgb) / .35)', borderTopColor: 'var(--q-warn)', animation: 'spin 0.9s linear infinite', flexShrink: 0 }} />
-              <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--q-warn-text)' }}>Building — check back in a minute</span>
+              <div style={{ width: 10, height: 10, borderRadius: '50%', border: '2px solid var(--q-edge)', borderTopColor: 'var(--q-warn)', animation: 'spin 0.9s linear infinite', flexShrink: 0 }} />
+              <span style={{ fontSize: 14.5, fontWeight: 500, color: 'var(--q-warn-text)' }}>Building — check back in a minute</span>
             </div>
             {liveDeployment?.domain && (
-              <p style={{ fontSize: 11, fontFamily: 'var(--q-mono)', color: 'var(--q-fg3)', marginTop: 4 }}>
+              <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', marginTop: 4 }}>
                 Will be live at: {liveDeployment.domain}
               </p>
             )}
           </div>
         ) : (
           /* Not deployed yet */
-          <div style={{ borderRadius: 10, border: '1px solid rgb(var(--q-ink-rgb) / .07)', padding: '16px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>Put your store on Q-LIVE</p>
-            <p style={{ fontSize: 12, color: 'var(--q-fg3)', lineHeight: 1.5, margin: 0 }}>
-              <strong style={{ color: 'var(--q-fg)' }}>Q-LIVE</strong> puts your store live on your <span style={{ fontFamily: 'var(--q-mono)' }}>.stores.quantecode.com</span> address (no credits — included with hosting). Until then you see your store here in the Studio.
+          <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', padding: '16px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>Put your store on Q-LIVE</p>
+            <p style={{ fontSize: 14.5, color: 'var(--q-fg3)', lineHeight: 1.5, margin: 0 }}>
+              <strong style={{ color: 'var(--q-fg)' }}>Q-LIVE</strong> puts your store live on your <span>.stores.quantecode.com</span> address (no credits — included with hosting). Until then you see your store here in the Studio.
             </p>
             {!hostingInfo.subscribed && !hostingInfo.trialEndsAt && !trialUsedElsewhere && (
-              <p style={{ fontSize: 11, color: 'var(--q-warn-text)', margin: 0 }}>Your first Q-LIVE starts your 30-day free hosting trial.</p>
+              <p style={{ fontSize: 13.5, color: 'var(--q-warn-text)', margin: 0 }}>Your first Q-LIVE starts your 30-day free hosting trial.</p>
             )}
             {trialUsedElsewhere && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '10px 12px', borderRadius: 8, border: '1px solid rgb(var(--q-warn-rgb) / .25)', background: 'rgb(var(--q-warn-rgb) / .06)' }}>
-                <p style={{ fontSize: 11, color: 'var(--q-warn-text)', margin: 0, lineHeight: 1.5 }}>{trialUsedText}</p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '10px 12px', borderRadius: 14, border: '2px solid var(--q-edge)', background: 'var(--q-yellow)' }}>
+                <p style={{ fontSize: 13.5, color: 'var(--q-warn-text)', margin: 0, lineHeight: 1.5 }}>{trialUsedText}</p>
                 <div style={{ display: 'flex', gap: 6 }}>
-                  <button onClick={() => handleHostingSubscribe('year')} disabled={isSubscribing} style={{ fontSize: 11, fontWeight: 600, padding: '5px 12px', borderRadius: 6, border: 'none', background: 'var(--q-acc)', color: 'var(--q-acc-ink)', cursor: 'pointer', opacity: isSubscribing ? 0.6 : 1 }}>
+                  <button onClick={() => handleHostingSubscribe('year')} disabled={isSubscribing} className="q-btn q-btn-s">
                     {isSubscribing ? '…' : 'Subscribe · $99/year'}
                   </button>
-                  <button onClick={() => handleHostingSubscribe('month')} disabled={isSubscribing} style={{ fontSize: 11, fontWeight: 600, padding: '5px 12px', borderRadius: 6, border: '1px solid rgb(var(--q-ink-rgb) / .12)', background: 'transparent', color: 'var(--q-fg)', cursor: 'pointer', opacity: isSubscribing ? 0.6 : 1 }}>
+                  <button onClick={() => handleHostingSubscribe('month')} disabled={isSubscribing} className="q-btn q-btn-gl q-btn-s">
                     {isSubscribing ? '…' : '$9.99/mo'}
                   </button>
                 </div>
               </div>
             )}
             {!hasGeneratedOnce ? (
-              <p style={{ fontSize: 12, color: 'var(--q-fg4)', margin: 0, textAlign: 'center' }}>Generate a store first</p>
+              <p style={{ fontSize: 14.5, color: 'var(--q-fg3)', margin: 0, textAlign: 'center' }}>Generate a store first</p>
             ) : (
               <div style={{ display: 'flex', gap: 8 }}>
                 <button
                   onClick={handleDeploy}
                   disabled={isDeploying || !checklistAllOk}
-                  style={{
-                    flex: 1, padding: '9px', fontSize: 12, fontWeight: 700, letterSpacing: '.02em', borderRadius: 7, border: 'none',
-                    cursor: isDeploying || !checklistAllOk ? 'not-allowed' : 'pointer',
-                    background: checklistAllOk ? 'var(--live)' : 'rgb(var(--q-ink-rgb) / .06)',
-                    color: checklistAllOk ? 'var(--q-acc-ink)' : 'var(--q-fg4)',
-                    transition: 'background 0.15s, color 0.15s',
-                  }}
+                  className="q-btn q-btn-s" style={{ flex: 1 }}
                 >
                   {isDeploying ? '⟳ …' : !checklistAllOk ? 'Complete checklist' : 'Q-LIVE'}
                 </button>
@@ -4992,38 +4604,22 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
              first-time buy/connect) ───────────────────────────────────────── */}
       <section>
         <p style={eyebrowSt}>Export</p>
-        <div style={{ borderRadius: 10, border: '1px solid rgb(var(--q-ink-rgb) / .07)', padding: '14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <p style={{ fontSize: 12, color: 'var(--q-fg3)', lineHeight: 1.5, margin: 0 }}>
-            Download your store as a standalone Next.js project. Runs with <span style={{ fontFamily: 'var(--q-mono)', color: 'var(--q-fg)' }}>npm install && npm run dev</span> — deploy anywhere.
+        <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', padding: '14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <p style={{ fontSize: 14.5, color: 'var(--q-fg3)', lineHeight: 1.5, margin: 0 }}>
+            Download your store as a standalone Next.js project. Runs with <span style={{ color: 'var(--q-fg)' }}>npm install && npm run dev</span> — deploy anywhere.
           </p>
           <div style={{ display: 'flex', gap: 6 }}>
             <button
               onClick={() => handleExport(false)}
               disabled={!hasGeneratedOnce || isExporting}
-              style={{
-                flex: 1, fontSize: 12, fontWeight: 600, padding: '8px', borderRadius: 7,
-                border: '1px solid rgb(var(--q-ink-rgb) / .09)', background: 'transparent',
-                color: hasGeneratedOnce && !isExporting ? 'var(--q-fg)' : 'var(--q-fg4)',
-                cursor: hasGeneratedOnce && !isExporting ? 'pointer' : 'not-allowed',
-                transition: 'background 0.12s',
-              }}
-              onMouseEnter={e => { if (hasGeneratedOnce && !isExporting) (e.currentTarget as HTMLButtonElement).style.background = 'rgb(var(--q-ink-rgb) / .06)' }}
-              onMouseLeave={e => (e.currentTarget as HTMLButtonElement).style.background = 'transparent'}
+              className="q-btn q-btn-gl q-btn-s" style={{ flex: 1 }}
             >
-              {isExporting ? '…' : '↓ ZIP'} <span style={{ fontSize: 10, color: 'var(--q-fg4)', marginLeft: 4, fontFamily: 'var(--q-mono)' }}>{CREDIT_COSTS.export} cr · once</span>
+              {isExporting ? '…' : '↓ ZIP'} <span style={{ fontSize: 13, color: 'var(--q-fg3)', marginLeft: 4 }}>{CREDIT_COSTS.export} cr · once</span>
             </button>
             <button
               onClick={() => handleExport(true)}
               disabled={!hasGeneratedOnce || isExportingAdmin}
-              style={{
-                flex: 1, fontSize: 12, fontWeight: 600, padding: '8px', borderRadius: 7,
-                border: '1px solid rgb(var(--q-acc-rgb) / .3)', background: 'rgb(var(--q-acc-rgb) / .07)',
-                color: hasGeneratedOnce && !isExportingAdmin ? 'var(--q-acc-text)' : 'var(--q-fg4)',
-                cursor: hasGeneratedOnce && !isExportingAdmin ? 'pointer' : 'not-allowed',
-                transition: 'background 0.12s',
-              }}
-              onMouseEnter={e => { if (hasGeneratedOnce && !isExportingAdmin) (e.currentTarget as HTMLButtonElement).style.background = 'rgb(var(--q-acc-rgb) / .13)' }}
-              onMouseLeave={e => (e.currentTarget as HTMLButtonElement).style.background = 'rgb(var(--q-acc-rgb) / .07)'}
+              className="q-btn q-btn-gl q-btn-s" style={{ flex: 1 }}
             >
               {isExportingAdmin ? '…' : '↓ ZIP + Admin'}
             </button>
@@ -5041,22 +4637,29 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       <>
         <div
           onClick={() => !domainPurchasing && setPendingBuyDomain(null)}
-          style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(0,0,0,.6)', backdropFilter: 'blur(3px)' }}
+          style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgb(var(--q-ink-rgb) / .38)' }}
         />
         <div style={{
-          position: 'fixed', inset: 0, zIndex: 101,
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          padding: '1rem', pointerEvents: 'none',
+          position: 'fixed',
+          inset: 0,
+          zIndex: 101,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '1rem',
+          pointerEvents: 'none',
         }}>
           <div style={{
             pointerEvents: 'all',
-            width: '100%', maxWidth: 460,
+            width: '100%',
+            maxWidth: 460,
             background: 'var(--q-s1)',
-            border: '1px solid rgb(var(--q-ink-rgb) / .1)',
-            borderRadius: 14,
-            boxShadow: '0 24px 80px rgba(0,0,0,.8)',
+            border: '2px solid var(--q-edge)',
+            borderRadius: 18,
+            boxShadow: 'var(--q-lift)',
             padding: '18px',
-            maxHeight: '85vh', overflowY: 'auto',
+            maxHeight: '85vh',
+            overflowY: 'auto',
           }}>
             <DomainRegistrantForm
               domain={pendingBuyDomain.domain}
@@ -5079,35 +4682,32 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
   }
 
   // ── Logs Panel ────────────────────────────────────────────────────────────────
+  // The store or its build log: one switch in the head of the right pane
+  const PaneSwitch = isDesktop && hasGeneratedOnce ? (
+    <div className="q-seg" role="radiogroup" aria-label="What to show">
+      <button role="radio" aria-checked={rightPanel === 'preview'} onClick={() => setRightPanel('preview')}>Store</button>
+      <button role="radio" aria-checked={rightPanel === 'logs'} onClick={() => setRightPanel('logs')}>
+        Build log {buildError && <span className="st-dot" data-c="err" />}
+      </button>
+    </div>
+  ) : null
+
   const LogsPane = (
-    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', background: 'var(--q-bg)', overflow: 'hidden', minWidth: 0 }}>
-      {/* Toolbar */}
-      <div style={{ flexShrink: 0, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 12px', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .06)', background: 'var(--q-s1)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Terminal size={13} style={{ color: 'var(--q-fg3)' }} />
-          <span style={{ fontSize: 11, fontFamily: 'var(--q-mono)', color: 'var(--q-fg3)' }}>Build logs</span>
-          {logEventSourceRef.current && (
-            <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, color: 'var(--q-acc-text)' }}>
-              <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--q-acc)', animation: 'blink 1s ease-in-out infinite' }} />
-              live
-            </span>
-          )}
+    <div className="st-col">
+      <div className="st-tools">
+        <div>
+          {PaneSwitch ?? <h2 className="q-h3">Build log</h2>}
+          {logEventSourceRef.current && <span className="q-tag" data-c="yellow">Building now</span>}
         </div>
-        <button
-          onClick={() => setDeployLogs([])}
-          style={{ fontSize: 10, color: 'var(--q-fg4)', background: 'none', border: 'none', cursor: 'pointer' }}
-        >
-          Clear
-        </button>
+        <button onClick={() => setDeployLogs([])} className="st-link">Clear</button>
       </div>
 
-      {/* Log lines */}
-      <div style={{ flex: 1, overflowY: 'auto', padding: '8px 12px', fontFamily: 'var(--q-mono)', fontSize: 11, lineHeight: 1.7 }}>
+      <div className="st-log">
         {deployLogs.length === 0 ? (
-          <p style={{ color: 'var(--q-fg4)', margin: 0 }}>No logs yet. Generate or iterate to start a build.</p>
+          <p className="st-dim">Nothing here yet. The log starts with the next build.</p>
         ) : (
           deployLogs.map((line, i) => (
-            <div key={i} style={{ color: line.type === 'stderr' || line.text.includes('Error') || line.text.includes('error') ? 'var(--q-danger-text)' : 'var(--q-fg2)' }}>
+            <div key={i} data-err={line.type === 'stderr' || line.text.includes('Error') || line.text.includes('error') || undefined}>
               {line.text}
             </div>
           ))
@@ -5115,244 +4715,125 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
         <div ref={logsEndRef} />
       </div>
 
-      {/* Build error card */}
       {buildError && (
-        <div style={{ flexShrink: 0, margin: '0 12px 12px', padding: '12px', borderRadius: 10, border: '1px solid rgb(var(--q-danger-rgb) / .3)', background: 'rgb(var(--q-danger-rgb) / .06)' }}>
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-            <AlertCircle size={16} style={{ marginTop: 1, flexShrink: 0, color: 'var(--q-danger-text)' }} />
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <p style={{ fontSize: 12, fontWeight: 600, color: 'var(--q-danger-text)', margin: '0 0 4px' }}>Build error</p>
-              <p style={{ fontSize: 11, fontFamily: 'var(--q-mono)', color: 'var(--q-fg)', margin: '0 0 2px', wordBreak: 'break-all' }}>
-                {buildError.filePath}{buildError.line ? `:${buildError.line}` : ''}
-              </p>
-              <p style={{ fontSize: 11, color: 'var(--q-fg2)', margin: '0 0 10px', lineHeight: 1.5 }}>
-                {buildError.message}
-              </p>
-              <button
-                onClick={handleFix}
-                disabled={isFixing}
-                style={{
-                  display: 'flex', alignItems: 'center', gap: 6,
-                  fontSize: 12, fontWeight: 600,
-                  padding: '6px 14px', borderRadius: 7,
-                  border: '1px solid rgb(var(--q-acc-rgb) / .4)',
-                  background: isFixing ? 'transparent' : 'rgb(var(--q-acc-rgb) / .12)',
-                  color: isFixing ? 'var(--q-fg4)' : 'var(--q-acc2-text)',
-                  cursor: isFixing ? 'not-allowed' : 'pointer',
-                }}
-              >
-                <Wrench size={12} />
-                {isFixing ? 'Fixing…' : 'Fix this error · free'}
-              </button>
-            </div>
-          </div>
+        <div className="q-note" data-c="err" style={{ margin: '0 14px 14px', flexShrink: 0 }}>
+          <h3 className="q-h3">The store did not build</h3>
+          <p style={{ margin: '5px 0 0', wordBreak: 'break-all' }}>{buildError.filePath}{buildError.line ? `, line ${buildError.line}` : ''}</p>
+          <p style={{ margin: '2px 0 12px' }}>{buildError.message}</p>
+          <button onClick={handleFix} disabled={isFixing} className="q-btn q-btn-s">
+            <Wrench /> {isFixing ? 'Fixing…' : 'Fix it for free'}
+          </button>
         </div>
       )}
       {isFixing && (
-        <div style={{ padding: '8px 14px', borderTop: '1px solid rgb(var(--q-ink-rgb) / .05)', fontSize: 11, color: 'var(--q-acc-text)', fontFamily: 'var(--q-mono)', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <div style={{ width: 10, height: 10, borderRadius: '50%', border: '1.5px solid rgb(var(--q-acc-rgb) / .3)', borderTopColor: 'var(--q-acc)', animation: 'spin 0.7s linear infinite', flexShrink: 0 }} />
-          Auto-fixing error (attempt {Math.min(autoFixAttempts + 1, MAX_AUTO_FIX)}/{MAX_AUTO_FIX})…
-        </div>
+        <p className="st-strip" style={{ margin: 0, borderTop: '2px solid var(--q-edge)', borderBottom: 0 }}>
+          We are fixing it, try {Math.min(autoFixAttempts + 1, MAX_AUTO_FIX)} of {MAX_AUTO_FIX}…
+        </p>
       )}
       {!isFixing && (autoFixAttempts >= MAX_AUTO_FIX || autoFixGaveUp) && buildError && (
-        <div style={{ padding: '8px 14px', borderTop: '1px solid rgb(var(--q-ink-rgb) / .05)', fontSize: 11, color: 'var(--q-danger-text)', fontFamily: 'var(--q-mono)' }}>
-          {autoFixAttempts >= MAX_AUTO_FIX ? `Auto-fix failed after ${MAX_AUTO_FIX} attempts` : 'Auto-fix stopped'}
+        <p className="st-strip" data-c="err" style={{ margin: 0, borderTop: '2px solid var(--q-edge)', borderBottom: 0 }}>
+          {autoFixAttempts >= MAX_AUTO_FIX ? `We tried ${MAX_AUTO_FIX} times and it still does not build` : 'We stopped fixing it'}
           {autoFixRefund?.status === 'pending'
-            ? ' — checking whether your credits can be refunded…'
+            ? '. We are checking whether your credits can be returned…'
             : autoFixRefund?.status === 'refunded'
-              ? ` — your ${autoFixRefund.credits} credit${autoFixRefund.credits > 1 ? 's were' : ' was'} refunded.`
+              ? `. ${autoFixRefund.credits} credit${autoFixRefund.credits > 1 ? 's are' : ' is'} back on your account.`
               : autoFixRefund?.status === 'not_refunded'
-                ? ` — ${autoFixRefund.message}`
+                ? `. ${autoFixRefund.message}`
                 : '.'}
-          {' '}Try describing the fix in chat.
-        </div>
+          {' '}Describe the problem in the chat.
+        </p>
       )}
     </div>
   )
 
   // ── Preview Pane ──────────────────────────────────────────────────────────────
   const PreviewPane = (
-    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', background: 'var(--q-bg)', overflow: 'hidden', minWidth: 0 }}>
-      {/* Toolbar */}
-      <div style={{
-        flexShrink: 0, height: 40,
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        padding: '0 10px',
-        borderBottom: '1px solid rgb(var(--q-ink-rgb) / .06)',
-        background: 'var(--q-s1)',
-      }}>
-        {/* Device selector */}
-        <div style={{ display: 'flex', gap: 2 }}>
-          {([
-            { id: 'desktop', icon: Monitor  },
-            { id: 'tablet',  icon: Tablet   },
-            { id: 'mobile',  icon: Smartphone },
-          ] as { id: typeof previewDevice; icon: React.ElementType }[]).map(({ id, icon: Icon }) => (
-            <button key={id} onClick={() => setPreviewDevice(id)} style={{
-              width: 28, height: 28, borderRadius: 6, border: 'none', cursor: 'pointer',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              background: previewDevice === id ? 'rgb(var(--q-ink-rgb) / .1)' : 'transparent',
-              color: previewDevice === id ? 'var(--q-fg)' : 'var(--q-fg4)',
-              transition: 'background 0.12s, color 0.12s',
-            }}>
-              <Icon size={13} />
-            </button>
-          ))}
+    <div className="st-col">
+      <div className="st-tools">
+        <div>
+          {PaneSwitch}
+          <div className="q-seg" role="radiogroup" aria-label="Screen size">
+            {([
+              { id: 'desktop', icon: Monitor, name: 'Computer'  },
+              { id: 'tablet',  icon: Tablet, name: 'Tablet'   },
+              { id: 'mobile',  icon: Smartphone, name: 'Phone' },
+            ] as { id: typeof previewDevice; icon: React.ElementType; name: string }[]).map(({ id, icon: Icon, name }) => (
+              <button key={id} role="radio" aria-checked={previewDevice === id} aria-label={name} title={name} onClick={() => setPreviewDevice(id)}>
+                <Icon size={17} />
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* URL + controls */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div>
+          {previewUrl && isDesktop && <span className="st-url">{previewUrl.replace('https://', '')}</span>}
+          {draftMode && publishState && previewUrl && (
+            <span
+              className="q-tag" data-c={publishState.upToDate ? 'green' : 'yellow'}
+              title={publishState.upToDate ? 'This is what shoppers see.' : 'Shoppers still see the published version.'}
+            >
+              {publishState.upToDate ? 'Live' : 'Draft'}
+            </span>
+          )}
+          {previewUrl && (
+            <a href={previewUrl} target="_blank" rel="noopener noreferrer" title="Open in a new tab" aria-label="Open in a new tab" className="st-ic">
+              <ExternalLink />
+            </a>
+          )}
           {hasGeneratedOnce && (
             <button
               data-edit-visually
               onClick={() => setVisualEdit(true)}
-              title="Click elements in your store to edit text, classes and order"
-              style={{
-                fontSize: isDesktop ? 11 : 12, fontWeight: 600, padding: isDesktop ? '3px 9px' : '5px 11px', borderRadius: 6, cursor: 'pointer',
-                border: '1px solid rgb(var(--q-acc-rgb) / .35)', background: 'rgb(var(--q-acc-rgb) / .08)', color: 'var(--q-acc-text)',
-              }}
+              title="Click anything in your store and change it"
+              className="q-btn q-btn-gl q-btn-s"
             >
-              {isDesktop ? '✎ Edit visually' : '✎ Edit'}
+              <PenLine /> {isDesktop ? 'Edit visually' : 'Edit'}
             </button>
-          )}
-          {draftMode && publishState && previewUrl && (
-            <span
-              title={publishState.upToDate ? 'The Studio shows what shoppers see.' : 'Unpublished changes — shoppers still see the published version.'}
-              style={{
-                fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.05em',
-                padding: '2px 7px', borderRadius: 99,
-                color: publishState.upToDate ? 'var(--q-ok-text)' : 'var(--q-acc-text)',
-                background: publishState.upToDate ? 'rgb(var(--q-ok-rgb) / .08)' : 'rgb(var(--q-acc-rgb) / .08)',
-                border: `1px solid ${publishState.upToDate ? 'rgb(var(--q-ok-rgb) / .25)' : 'rgb(var(--q-acc-rgb) / .25)'}`,
-              }}
-            >
-              {publishState.upToDate ? 'Q-LIVE' : 'Draft'}
-            </span>
-          )}
-          {previewUrl && isDesktop && (
-            <span style={{ fontSize: 10, fontFamily: 'var(--q-mono)', color: 'var(--q-fg4)', maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {previewUrl.replace('https://', '')}
-            </span>
-          )}
-          {latestVersion && (
-            <span style={{ fontSize: 10, fontFamily: 'var(--q-mono)', color: 'var(--q-fg4)' }}>
-              v{latestVersion.version_no}
-            </span>
-          )}
-          {previewUrl && (
-            <a href={previewUrl} target="_blank" rel="noopener noreferrer" title="Open in a new tab" style={{ width: 24, height: 24, borderRadius: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--q-fg4)', textDecoration: 'none' }}>
-              <ExternalLink size={11} />
-            </a>
           )}
         </div>
       </div>
 
-      {/* Q-LIVE bar — a store that is not live yet: its draft shows below, one click puts it live */}
+      {/* A store that is not live yet: its draft shows below, one click puts it on its address */}
       {hasGeneratedOnce && !isDeploying && deployStatus !== 'ready' && deployStatus !== 'building' && (showPushToLive || !everLive) && (
-        <div data-qlive-bar style={{
-          flexShrink: 0, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap',
-          padding: '8px 12px', borderBottom: '1px solid rgb(var(--q-ok-rgb) / .2)',
-          background: 'rgb(var(--q-ok-rgb) / .06)',
-        }}>
-          <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'rgb(var(--q-ok-rgb) / .5)', flexShrink: 0 }} />
-          <p style={{ flex: '1 1 180px', minWidth: 0, fontSize: 12, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.45 }}>
-            <strong style={{ color: 'var(--q-fg)' }}>Draft</strong> — only you see it. Q-LIVE puts it on{' '}
-            <span style={{ color: 'var(--q-fg)', fontFamily: 'var(--q-mono)', fontSize: 11 }}>
-              {storeUrl?.replace('https://', '') ?? 'your address'}
-            </span>
-          </p>
-          <button
-            onClick={handleDeploy}
-            disabled={isDeploying}
-            title="Put your store live — about 2 minutes"
-            style={{
-              flexShrink: 0, fontSize: 12, fontWeight: 700, letterSpacing: '.02em', padding: '7px 18px',
-              borderRadius: 8, border: 'none', cursor: 'pointer',
-              background: 'rgb(var(--q-ok-rgb) / 1)', color: 'var(--q-acc-ink)',
-              boxShadow: '0 0 18px rgb(var(--q-ok-rgb) / .3)',
-            }}
-          >
-            Q-LIVE
-          </button>
+        <div data-qlive-bar className="st-strip" data-c="ok">
+          <p>Only you see this draft. Its address will be <b>{storeUrl?.replace('https://', '') ?? 'ready with the first launch'}</b>.</p>
+          <button onClick={handleDeploy} disabled={isDeploying} title="It takes about 2 minutes" className="q-btn q-btn-s">Go live</button>
         </div>
       )}
 
-      {/* Store area */}
-      <div style={{
-        flex: 1, position: 'relative', overflow: 'hidden',
-        display: 'flex', alignItems: 'flex-start', justifyContent: 'center',
-      }}>
+      <div className="st-stage">
         {!previewUrl ? (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', textAlign: 'center' }}>
-            <div>
-              <p style={{ color: 'rgb(var(--q-ink-rgb) / .18)', fontSize: 13, fontFamily: 'var(--q-mono)', marginBottom: 6 }}>no build yet</p>
-              {hasGeneratedOnce ? (
-                <button
-                  onClick={() => triggerRedeploy()}
-                  style={{
-                    marginTop: 12, fontSize: 12, fontWeight: 600, padding: '7px 16px',
-                    borderRadius: 7, border: '1px solid rgb(var(--q-acc-rgb) / .3)',
-                    background: 'rgb(var(--q-acc-rgb) / .08)', color: 'var(--q-acc-text)', cursor: 'pointer',
-                  }}
-                >
-                  ⟳ Rebuild
-                </button>
-              ) : (
-                <p style={{ color: 'rgb(var(--q-ink-rgb) / .1)', fontSize: 11 }}>Describe a store to generate it</p>
-              )}
-            </div>
+          <div className="st-wait">
+            <Bag size={92} />
+            <p>{hasGeneratedOnce ? 'This store has no build yet.' : 'Your store will show here.'}</p>
+            {hasGeneratedOnce && <button onClick={() => triggerRedeploy()} className="q-btn q-btn-s">Build it</button>}
           </div>
         ) : !previewReady ? (
           (() => {
-            // Real state, not hardcoded (fix 2026-08-18): drive each checklist step
-            // from actual client state so the UI can't lie about progress the way it
-            // used to when Vercel silently rejected the deployment.
+            // Real state, never a made-up progress (fix 2026-08-18): each step reads the build's own stage.
             const stage = logStreamStage
-            const isTimeout = stage === 'timeout' || stage === 'error'
-            const steps = [
-              { label: 'Store generated', done: hasGeneratedOnce, active: false },
-              { label: 'Pushed to Vercel', done: stage === 'building' || stage === 'ready', active: stage === 'pushed' },
-              { label: isTimeout ? 'Build failed' : 'Building…', done: stage === 'ready', active: stage === 'building', failed: isTimeout },
-            ] as { label: string; done: boolean; active: boolean; failed?: boolean }[]
+            const failed = stage === 'timeout' || stage === 'error'
+            const steps: { label: string; state: 'done' | 'now' | 'err' | 'todo' }[] = [
+              { label: 'The code is written', state: hasGeneratedOnce ? 'done' : 'todo' },
+              { label: 'Sent to the server', state: stage === 'building' || stage === 'ready' ? 'done' : stage === 'pushed' ? 'now' : 'todo' },
+              { label: failed ? 'The build failed' : 'Building the store', state: failed ? 'err' : stage === 'ready' ? 'done' : stage === 'building' ? 'now' : 'todo' },
+            ]
             return (
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: 16, padding: '0 24px', textAlign: 'center' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  {steps.map(({ label, done, active, failed }) => (
-                    <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      {failed ? (
-                        <span style={{ width: 16, height: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--q-danger-text)', fontSize: 13, flexShrink: 0 }}>×</span>
-                      ) : done ? (
-                        <span style={{ width: 16, height: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--q-ok-text)', fontSize: 13, flexShrink: 0 }}>✓</span>
-                      ) : active ? (
-                        <div style={{ width: 16, height: 16, borderRadius: '50%', border: '1.5px solid rgb(var(--q-ink-rgb) / .08)', borderTopColor: 'var(--q-acc)', animation: 'spin 0.8s linear infinite', flexShrink: 0 }} />
-                      ) : (
-                        <div style={{ width: 16, height: 16, borderRadius: '50%', border: '1.5px solid rgb(var(--q-ink-rgb) / .08)', flexShrink: 0 }} />
-                      )}
-                      <p style={{ fontSize: 12, color: failed ? 'var(--q-danger-text)' : done ? 'var(--q-fg4)' : active ? 'var(--q-fg)' : 'var(--q-fg4)', fontFamily: 'var(--q-mono)', margin: 0 }}>{label}</p>
-                    </div>
+              <div className="st-wait">
+                <Bag size={92} />
+                <ol className="st-steps">
+                  {steps.map(({ label, state }) => (
+                    <li key={label} data-s={state}><i>{state === 'done' ? <Check /> : state === 'err' ? <X /> : null}</i>{label}</li>
                   ))}
-                </div>
-                {isTimeout ? (
-                  <>
-                    <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: 0, maxWidth: 320, lineHeight: 1.5 }}>
-                      {stage === 'timeout'
-                        ? 'The build never returned. This usually means Vercel didn’t register the deployment.'
-                        : 'The build failed. Chat with Quante to fix, or try again.'}
-                    </p>
-                    <button
-                      onClick={() => triggerRedeploy()}
-                      style={{
-                        marginTop: 4, fontSize: 12, fontWeight: 600, padding: '7px 16px',
-                        borderRadius: 7, border: '1px solid rgb(var(--q-acc-rgb) / .3)',
-                        background: 'rgb(var(--q-acc-rgb) / .08)', color: 'var(--q-acc-text)', cursor: 'pointer',
-                      }}
-                    >
-                      ⟳ Rebuild
-                    </button>
-                  </>
-                ) : (
-                  <p style={{ fontSize: 11, color: 'var(--q-fg4)', margin: 0 }}>Usually takes 1–2 minutes</p>
-                )}
+                </ol>
+                <p>
+                  {stage === 'timeout'
+                    ? 'The server never answered. Please build it once more.'
+                    : failed
+                      ? 'Describe the problem in the chat, or build it once more.'
+                      : 'It usually takes 1 to 2 minutes.'}
+                </p>
+                {failed && <button onClick={() => triggerRedeploy()} className="q-btn q-btn-s">Build it again</button>}
               </div>
             )
           })()
@@ -5369,10 +4850,10 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             width: DEVICE_WIDTHS[previewDevice]!,
             height: previewDevice === 'tablet' ? 900 : 780,
             flexShrink: 0,
-            borderRadius: previewDevice === 'tablet' ? 14 : 20,
+            borderRadius: previewDevice === 'tablet' ? 30 : 44,
             overflow: 'hidden',
-            border: '1px solid rgb(var(--q-ink-rgb) / .12)',
-            boxShadow: '0 4px 40px rgba(0,0,0,.6)',
+            border: `${previewDevice === 'tablet' ? 12 : 10}px solid var(--q-edge)`,
+            boxShadow: 'var(--q-lift)',
             transform: previewDevice === 'tablet' ? 'scale(0.55)' : 'scale(0.72)',
             transformOrigin: 'top center',
           }}>
@@ -5386,20 +4867,10 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
         )}
 
         {isDeploying && (
-          <div style={{
-            position: 'absolute', inset: 0, background: 'rgba(0,0,0,.55)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            backdropFilter: 'blur(6px)',
-          }}>
-            <div style={{ textAlign: 'center' }}>
-              <div style={{
-                width: 30, height: 30, borderRadius: '50%',
-                border: '2px solid rgb(var(--q-ink-rgb) / .1)', borderTopColor: 'var(--q-acc)',
-                animation: 'spin 0.7s linear infinite', margin: '0 auto 10px',
-              }} />
-              <p style={{ fontSize: 11, color: 'var(--q-fg3)', fontFamily: 'var(--q-mono)' }}>
-                deploying…
-              </p>
+          <div className="st-veil">
+            <div className="st-wait q-wait">
+              <Bag size={92} />
+              <p>Putting it together…</p>
             </div>
           </div>
         )}
@@ -5430,40 +4901,40 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
   const AdminInsights = (
     <div style={{ flex: 1, overflowY: 'auto', padding: '24px 20px', maxWidth: 680 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 4 }}>
-        <h2 style={{ fontSize: 16, fontWeight: 600, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Sparkles size={16} style={{ color: 'var(--q-acc-hi)' }} /> AI Insights
+        <h2 style={{ fontSize: 17, fontWeight: 600, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Sparkles size={16} style={{ color: 'var(--q-fg)' }} /> AI Insights
         </h2>
         <button
           onClick={handleInsightsRefresh}
           disabled={insightsRefreshing}
-          style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 600, padding: '6px 12px', borderRadius: 7, border: '1px solid rgb(var(--q-acc-rgb) / .4)', background: 'rgb(var(--q-acc-rgb) / .1)', color: insightsRefreshing ? 'var(--q-fg3)' : 'var(--q-acc-hi)', cursor: insightsRefreshing ? 'wait' : 'pointer' }}
+          className="q-btn q-btn-gl q-btn-s"
         >
           <RefreshCw size={11} style={insightsRefreshing ? { animation: 'spin 1s linear infinite' } : undefined} />
           {insightsRefreshing ? 'Analyzing…' : '✦ Refresh · 1 credit'}
         </button>
       </div>
-      <p style={{ fontSize: 11, color: 'var(--q-fg4)', margin: '0 0 16px' }}>
+      <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '0 0 16px' }}>
         {insightsUpdatedAt
           ? `Last analyzed ${new Date(insightsUpdatedAt).toLocaleString()}`
           : 'Quante analyzes your catalog, prices and sales, then suggests improvements.'}
       </p>
 
       {insightsError && (
-        <div style={{ borderRadius: 10, border: '1px solid rgb(var(--q-danger-rgb) / .35)', background: 'rgb(var(--q-danger-rgb) / .07)', padding: '10px 14px', marginBottom: 14 }}>
-          <p style={{ fontSize: 12, color: 'var(--q-danger-text)', margin: 0 }}>{insightsError}</p>
+        <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-peach)', padding: '10px 14px', marginBottom: 14 }}>
+          <p style={{ fontSize: 14.5, color: 'var(--q-danger-text)', margin: 0 }}>{insightsError}</p>
         </div>
       )}
 
       {(!insightCards || insightCards.length === 0) && !insightsRefreshing ? (
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '3rem 1.5rem', gap: 10, borderRadius: 12, border: '1px dashed rgb(var(--q-ink-rgb) / .09)' }}>
-          <Sparkles size={26} style={{ color: 'var(--q-fg4)' }} />
-          <p style={{ fontSize: 13, color: 'var(--q-fg3)', textAlign: 'center', maxWidth: 380, lineHeight: 1.6, margin: 0 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '3rem 1.5rem', gap: 10, borderRadius: 18, border: '2px dashed var(--q-line2)' }}>
+          <Sparkles size={26} style={{ color: 'var(--q-fg3)' }} />
+          <p style={{ fontSize: 15, color: 'var(--q-fg3)', textAlign: 'center', maxWidth: 380, lineHeight: 1.5, margin: 0 }}>
             No analysis yet. Run your first one — Quante reviews product images, descriptions, pricing and sales data, and returns concrete recommendations.
           </p>
           <button
             onClick={handleInsightsRefresh}
             disabled={insightsRefreshing}
-            style={{ fontSize: 12, fontWeight: 600, padding: '8px 16px', borderRadius: 8, border: 'none', background: 'var(--primary)', color: 'var(--primary-foreground)', cursor: 'pointer', marginTop: 4 }}
+            className="q-btn q-btn-s" style={{ marginTop: 4 }}
           >
             Analyze my store · 1 credit
           </button>
@@ -5475,19 +4946,19 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             if (cards.length === 0) return null
             return (
               <div key={cat}>
-                <p style={{ fontSize: 10, fontWeight: 600, fontFamily: 'var(--q-mono)', textTransform: 'uppercase', letterSpacing: '.07em', color: 'var(--q-fg4)', marginBottom: 8 }}>
+                <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg3)', marginBottom: 8 }}>
                   {cat === 'finance' ? 'Finance & pricing' : 'Store experience'}
                 </p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {cards.map((c, i) => {
                     const sv = INSIGHT_SEVERITY[c.severity]
                     return (
-                      <div key={i} style={{ borderRadius: 10, border: `1px solid ${sv.border}`, background: sv.bg, padding: '12px 14px' }}>
+                      <div key={i} style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: sv.bg, padding: '12px 14px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                          <span style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.06em', color: sv.color }}>{sv.label}</span>
-                          <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>{c.title}</p>
+                          <span style={{ fontSize: 13, fontWeight: 700, color: sv.color }}>{sv.label}</span>
+                          <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>{c.title}</p>
                         </div>
-                        <p style={{ fontSize: 12, color: 'var(--q-fg2)', lineHeight: 1.55, margin: 0 }}>{c.body}</p>
+                        <p style={{ fontSize: 14.5, color: 'var(--q-fg2)', lineHeight: 1.55, margin: 0 }}>{c.body}</p>
                       </div>
                     )
                   })}
@@ -5505,12 +4976,12 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
 
       {/* Store live banner */}
       {liveUrl ? (
-        <div style={{ borderRadius: 12, border: '1px solid rgb(var(--q-ok-rgb) / .25)', background: 'rgb(var(--q-ok-rgb) / .05)', padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-green)', padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-            <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--live)', boxShadow: '0 0 8px rgb(var(--q-ok-rgb) / .6)', flexShrink: 0 }} />
+            <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--q-ok)', flexShrink: 0 }} />
             <div style={{ minWidth: 0 }}>
-              <p style={{ fontSize: 10, fontWeight: 600, color: 'var(--q-ok-text)', textTransform: 'uppercase', letterSpacing: '.06em', margin: '0 0 2px' }}>Store live</p>
-              <p style={{ fontSize: 13, fontFamily: 'var(--q-mono)', color: 'var(--q-fg)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>
+              <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-ok-text)', margin: '0 0 2px' }}>Store live</p>
+              <p style={{ fontSize: 15, color: 'var(--q-fg)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>
                 {liveDomain ?? liveUrl}
               </p>
             </div>
@@ -5519,38 +4990,39 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             <button
               onClick={() => navigator.clipboard.writeText(liveUrl ?? '')}
               title="Copy link"
-              style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, padding: '6px 10px', borderRadius: 6, border: '1px solid rgb(var(--q-ink-rgb) / .09)', background: 'transparent', color: 'var(--q-fg3)', cursor: 'pointer' }}
+              className="q-btn q-btn-gl q-btn-s"
             >
               <Share2 size={11} /> Share
             </button>
-            <a href={liveUrl} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 600, padding: '6px 12px', borderRadius: 6, background: 'var(--live)', color: 'var(--q-acc-ink)', textDecoration: 'none' }}>
+            <a href={liveUrl} target="_blank" rel="noopener noreferrer" className="q-btn q-btn-s">
               Visit ↗
             </a>
           </div>
         </div>
       ) : (
-        <div style={{ borderRadius: 12, border: '1px solid rgb(var(--q-ink-rgb) / .07)', padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <div>
-            <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg)', margin: '0 0 2px' }}>Store not live yet</p>
-            <p style={{ fontSize: 12, color: 'var(--q-fg3)', margin: 0 }}>Deploy in the Builder to go live and start selling.</p>
+            <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)', margin: '0 0 2px' }}>Store not live yet</p>
+            <p style={{ fontSize: 14.5, color: 'var(--q-fg3)', margin: 0 }}>Deploy in the Builder to go live and start selling.</p>
           </div>
-          <button onClick={() => setAdminMode(false)} style={{ fontSize: 11, fontWeight: 600, padding: '6px 12px', borderRadius: 6, border: 'none', background: 'var(--q-acc)', color: 'var(--q-acc-ink)', cursor: 'pointer', flexShrink: 0, whiteSpace: 'nowrap' }}>
+          <button onClick={() => setAdminMode(false)} className="q-btn q-btn-s" style={{ flexShrink: 0 }}>
             Go to Builder
           </button>
         </div>
       )}
 
       {/* Store Health Score */}
-      <div style={{ borderRadius: 12, border: '1px solid rgb(var(--q-ink-rgb) / .07)', background: 'var(--q-s1)', padding: '16px 18px' }}>
+      <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-s1)', padding: '16px 18px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-          <h3 style={{ fontSize: 13, fontWeight: 600, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <CheckCircle size={14} style={{ color: healthData?.readyToSell ? 'var(--live)' : 'var(--q-fg3)' }} />
+          <h3 style={{ fontSize: 15, fontWeight: 600, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <CheckCircle size={14} style={{ color: healthData?.readyToSell ? 'var(--q-ok-text)' : 'var(--q-fg3)' }} />
             Ready to sell
           </h3>
           {healthData && (
             <span style={{
-              fontSize: 12, fontFamily: 'var(--q-mono)', fontWeight: 700,
-              color: healthData.score === 100 ? 'var(--live)' : healthData.score >= 50 ? 'var(--q-warn-text)' : 'var(--q-danger-text)',
+              fontSize: 14.5,
+              fontWeight: 700,
+              color: healthData.score === 100 ? 'var(--q-ok-text)' : healthData.score >= 50 ? 'var(--q-warn-text)' : 'var(--q-danger-text)',
             }}>
               {healthData.score}%
             </span>
@@ -5560,45 +5032,45 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
         {!healthData ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {[1, 2, 3].map(i => (
-              <div key={i} style={{ height: 28, borderRadius: 6, background: 'rgb(var(--q-ink-rgb) / .04)', animation: 'pulse 1.5s ease-in-out infinite' }} />
+              <div key={i} style={{ height: 28, borderRadius: 14, background: 'var(--q-s2)', animation: 'pulse 1.5s ease-in-out infinite' }} />
             ))}
           </div>
         ) : (
           <>
-            <div style={{ height: 5, borderRadius: 3, background: 'rgb(var(--q-ink-rgb) / .06)', overflow: 'hidden', marginBottom: 14 }}>
+            <div style={{ height: 5, borderRadius: 3, background: 'var(--q-s2)', overflow: 'hidden', marginBottom: 14 }}>
               <div style={{
-                height: '100%', width: `${healthData.score}%`, borderRadius: 3,
-                background: healthData.score === 100 ? 'var(--live)' : 'var(--q-acc)',
-                transition: 'width 0.3s ease',
+                height: '100%',
+                width: `${healthData.score}%`,
+                borderRadius: 3,
+                background: healthData.score === 100 ? 'var(--q-ok)' : 'var(--q-acc)',
               }} />
             </div>
 
             {healthActionError && (
-              <p style={{ fontSize: 11, color: 'var(--q-danger-text)', margin: '0 0 10px' }}>{healthActionError}</p>
+              <p style={{ fontSize: 13.5, color: 'var(--q-danger-text)', margin: '0 0 10px' }}>{healthActionError}</p>
             )}
 
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               {healthData.items.map((item, i) => (
                 <div key={item.id} style={{
-                  display: 'flex', alignItems: 'flex-start', gap: 10, padding: '8px 0',
-                  borderBottom: i < healthData.items.length - 1 ? '1px solid rgb(var(--q-ink-rgb) / .04)' : 'none',
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: 10,
+                  padding: '8px 0',
+                  borderBottom: i < healthData.items.length - 1 ? '1.5px solid var(--q-line)' : 'none',
                 }}>
                   {item.done
                     ? <CheckCircle size={15} style={{ color: 'var(--q-ok-text)', flexShrink: 0, marginTop: 1 }} />
-                    : <AlertCircle size={15} style={{ color: 'var(--q-fg4)', flexShrink: 0, marginTop: 1 }} />}
+                    : <AlertCircle size={15} style={{ color: 'var(--q-fg3)', flexShrink: 0, marginTop: 1 }} />}
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ fontSize: 13, fontWeight: 600, color: item.done ? 'var(--q-fg)' : 'var(--q-fg2)', margin: 0 }}>{item.label}</p>
-                    <p style={{ fontSize: 11, color: 'var(--q-fg4)', margin: '2px 0 0', lineHeight: 1.4 }}>{item.detail}</p>
+                    <p style={{ fontSize: 15, fontWeight: 600, color: item.done ? 'var(--q-fg)' : 'var(--q-fg2)', margin: 0 }}>{item.label}</p>
+                    <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '2px 0 0', lineHeight: 1.4 }}>{item.detail}</p>
                   </div>
                   {!item.done && item.actionLabel && (
                     <button
                       onClick={() => handleHealthAction(item)}
                       disabled={item.id === 'legal_pages' && isGeneratingLegal}
-                      style={{
-                        fontSize: 10.5, fontWeight: 600, padding: '4px 10px', borderRadius: 6,
-                        border: '1px solid rgb(var(--q-acc-rgb) / .35)', background: 'rgb(var(--q-acc-rgb) / .08)',
-                        color: 'var(--q-acc-hi)', cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0,
-                      }}
+                      className="q-btn q-btn-gl q-btn-s" style={{ flexShrink: 0 }}
                     >
                       {item.id === 'legal_pages' && isGeneratingLegal ? '…' : item.actionLabel}
                     </button>
@@ -5618,15 +5090,15 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           { label: 'Customers', value: customers.length > 0 ? String(customers.length) : null, empty: '0', icon: Users, color: 'var(--q-acc-hi)' },
           { label: 'Products', value: productCount > 0 ? String(productCount) : null, empty: '0', icon: ShoppingBag, color: 'var(--q-acc-text)' },
         ].map(({ label, value, empty, icon: Icon, color }) => (
-          <div key={label} style={{ borderRadius: 10, border: '1px solid rgb(var(--q-ink-rgb) / .07)', background: 'var(--q-s1)', padding: '14px 16px' }}>
+          <div key={label} style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-s1)', padding: '14px 16px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-              <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: 0 }}>{label}</p>
-              <Icon size={13} style={{ color: 'var(--q-fg4)' }} />
+              <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: 0 }}>{label}</p>
+              <Icon size={13} style={{ color: 'var(--q-fg3)' }} />
             </div>
             {value ? (
-              <p style={{ fontSize: 22, fontWeight: 700, color, fontFamily: 'var(--q-mono)', margin: 0 }}>{value}</p>
+              <p style={{ fontSize: 22, fontWeight: 700, color, margin: 0 }}>{value}</p>
             ) : (
-              <p style={{ fontSize: 13, color: 'var(--q-fg4)', fontFamily: 'var(--q-mono)', margin: 0 }}>{empty}</p>
+              <p style={{ fontSize: 15, color: 'var(--q-fg3)', margin: 0 }}>{empty}</p>
             )}
           </div>
         ))}
@@ -5637,15 +5109,15 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
 
       {/* Orders empty state — shown prominently when no orders yet */}
       {orders.length === 0 && !ordersError && liveUrl && (
-        <div style={{ borderRadius: 12, border: '1px solid rgb(var(--q-ink-rgb) / .07)', padding: '24px 20px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
-          <ClipboardList size={32} style={{ color: 'var(--q-fg4)' }} />
-          <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>No orders yet</p>
-          <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.5, maxWidth: 320 }}>
+        <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', padding: '24px 20px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+          <ClipboardList size={32} style={{ color: 'var(--q-fg3)' }} />
+          <p style={{ fontSize: 16.5, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>No orders yet</p>
+          <p style={{ fontSize: 15, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.5, maxWidth: 320 }}>
             Share your store link to make your first sale. Orders appear here automatically.
           </p>
           <button
             onClick={() => navigator.clipboard.writeText(liveUrl ?? '')}
-            style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, padding: '8px 16px', borderRadius: 7, border: '1px solid rgb(var(--q-ok-rgb) / .35)', background: 'rgb(var(--q-ok-rgb) / .08)', color: 'var(--q-ok-text)', cursor: 'pointer' }}
+            className="q-btn q-btn-gl q-btn-s"
           >
             <Share2 size={13} /> Copy store link
           </button>
@@ -5653,29 +5125,29 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       )}
 
       {/* Hosting */}
-      <div style={{ borderRadius: 10, border: '1px solid rgb(var(--q-ink-rgb) / .07)', padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+      <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <div>
-          <p style={{ fontSize: 11, fontFamily: 'var(--q-mono)', color: 'var(--q-fg3)', textTransform: 'uppercase', letterSpacing: '.06em', margin: '0 0 6px' }}>Hosting</p>
+          <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '0 0 6px' }}>Hosting</p>
           {hostingInfo.subscribed ? (
-            <p style={{ fontSize: 13, fontWeight: 500, color: 'var(--q-ok-text)', margin: 0 }}>● Hosting active</p>
+            <p style={{ fontSize: 15, fontWeight: 500, color: 'var(--q-ok-text)', margin: 0 }}>● Hosting active</p>
           ) : trialUsedElsewhere ? (
-            <p style={{ fontSize: 13, fontWeight: 500, color: 'var(--q-warn-text)', margin: 0, lineHeight: 1.5 }}>
+            <p style={{ fontSize: 15, fontWeight: 500, color: 'var(--q-warn-text)', margin: 0, lineHeight: 1.5 }}>
               ● {trialUsedText}
             </p>
           ) : hostingInfo.trialEndsAt ? (
-            <p style={{ fontSize: 13, fontWeight: 500, color: trialExpired ? 'var(--q-danger-text)' : 'var(--q-warn-text)', margin: 0 }}>
+            <p style={{ fontSize: 15, fontWeight: 500, color: trialExpired ? 'var(--q-danger-text)' : 'var(--q-warn-text)', margin: 0 }}>
               ● {hostingInfo.suspendedAt ? 'Store paused' : trialExpired ? 'Trial ended' : `Free trial · ${trialDaysLeft} day${trialDaysLeft !== 1 ? 's' : ''} left`}
             </p>
           ) : (
-            <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: 0 }}>Not deployed</p>
+            <p style={{ fontSize: 15, color: 'var(--q-fg3)', margin: 0 }}>Not deployed</p>
           )}
         </div>
         {showSubscribeOptions && (
           <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-            <button onClick={() => handleHostingSubscribe('year')} disabled={isSubscribing} style={{ fontSize: 12, fontWeight: 600, padding: '7px 14px', borderRadius: 6, border: 'none', background: 'var(--q-acc)', color: 'var(--q-acc-ink)', cursor: 'pointer', opacity: isSubscribing ? 0.6 : 1 }}>
+            <button onClick={() => handleHostingSubscribe('year')} disabled={isSubscribing} className="q-btn q-btn-s">
               {isSubscribing ? '…' : '$99/year'}
             </button>
-            <button onClick={() => handleHostingSubscribe('month')} disabled={isSubscribing} style={{ fontSize: 12, fontWeight: 600, padding: '7px 14px', borderRadius: 6, border: '1px solid rgb(var(--q-ink-rgb) / .12)', background: 'transparent', color: 'var(--q-fg)', cursor: 'pointer', opacity: isSubscribing ? 0.6 : 1 }}>
+            <button onClick={() => handleHostingSubscribe('month')} disabled={isSubscribing} className="q-btn q-btn-gl q-btn-s">
               {isSubscribing ? '…' : '$9.99/mo'}
             </button>
           </div>
@@ -5684,7 +5156,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
 
       {/* Quick actions */}
       <div>
-        <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', color: 'var(--q-fg4)', textTransform: 'uppercase', letterSpacing: '.07em', marginBottom: 10 }}>Quick actions</p>
+        <p style={{ fontSize: 13, color: 'var(--q-fg3)', marginBottom: 10 }}>Quick actions</p>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
           {[
             { label: 'View orders', sub: 'Revenue + order history', action: () => { setAdminTab('orders'); handleLoadOrders() }, icon: ClipboardList },
@@ -5693,14 +5165,12 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             { label: 'Settings', sub: 'Business, payments, shipping, domain', action: () => setAdminTab('settings'), icon: Settings2 },
             { label: 'AI Builder', sub: 'Edit design + content', action: () => setAdminMode(false), icon: Paintbrush },
           ].map(({ label, sub, action, icon: Icon }) => (
-            <button key={label} onClick={action} style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '12px 14px', borderRadius: 10, border: '1px solid rgb(var(--q-ink-rgb) / .07)', background: 'transparent', color: 'var(--q-fg)', cursor: 'pointer', textAlign: 'left', transition: 'background 0.12s' }}
-              onMouseEnter={e => (e.currentTarget as HTMLButtonElement).style.background = 'rgb(var(--q-ink-rgb) / .04)'}
-              onMouseLeave={e => (e.currentTarget as HTMLButtonElement).style.background = 'transparent'}
+            <button key={label} onClick={action} style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '12px 14px', borderRadius: 18, border: '2px solid var(--q-edge)', background: 'transparent', color: 'var(--q-fg)', cursor: 'pointer', textAlign: 'left' }}
             >
               <Icon size={16} style={{ color: 'var(--q-fg3)' }} />
               <div>
-                <p style={{ fontSize: 13, fontWeight: 600, margin: '0 0 2px' }}>{label}</p>
-                <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: 0 }}>{sub}</p>
+                <p style={{ fontSize: 15, fontWeight: 600, margin: '0 0 2px' }}>{label}</p>
+                <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: 0 }}>{sub}</p>
               </div>
             </button>
           ))}
@@ -5713,7 +5183,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
     <div style={{ flex: 1, overflowY: 'auto', padding: '24px 20px', display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 720 }}>
 
       {/* Tab switcher: Store orders vs Stripe */}
-      <div style={{ display: 'flex', gap: 4, background: 'rgb(var(--q-ink-rgb) / .04)', borderRadius: 9, padding: 4, alignSelf: 'flex-start' }}>
+      <div style={{ display: 'flex', gap: 4, background: 'var(--q-s2)', borderRadius: 14, padding: 4, alignSelf: 'flex-start' }}>
         {[
           { id: 'store' as const, label: 'All orders' },
           { id: 'stripe' as const, label: 'Paid · items' },
@@ -5725,12 +5195,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
               if (id === 'store' && storeOrders.length === 0) handleLoadStoreOrders()
               if (id === 'stripe' && orders.length === 0 && !ordersError) handleLoadOrders()
             }}
-            style={{
-              fontSize: 11, fontWeight: 600, padding: '5px 12px', borderRadius: 6,
-              border: 'none', cursor: 'pointer', transition: 'all 0.12s',
-              background: ordersTab === id ? 'rgb(var(--q-ink-rgb) / .09)' : 'transparent',
-              color: ordersTab === id ? 'var(--q-fg)' : 'var(--q-fg3)',
-            }}
+            className="st-pick" data-on={ordersTab === id || undefined}
           >
             {label}
           </button>
@@ -5742,29 +5207,29 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
         isLoadingStoreOrders ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {[1, 2, 3].map(i => (
-              <div key={i} style={{ height: 56, borderRadius: 8, background: 'rgb(var(--q-ink-rgb) / .04)', animation: 'pulse 1.5s ease-in-out infinite' }} />
+              <div key={i} style={{ height: 56, borderRadius: 14, background: 'var(--q-s2)', animation: 'pulse 1.5s ease-in-out infinite' }} />
             ))}
           </div>
         ) : storeOrders.length === 0 ? (
-          <div style={{ borderRadius: 12, border: '1px solid rgb(var(--q-ink-rgb) / .07)', padding: '32px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
-            <ClipboardList size={36} style={{ color: 'var(--q-fg4)' }} />
-            <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>No orders yet</p>
-            <p style={{ fontSize: 12, color: 'var(--q-fg3)', margin: 0 }}>Orders via bank transfer, cash on delivery, or other connected payment/shipping providers will appear here.</p>
-            <button onClick={handleLoadStoreOrders} style={{ fontSize: 11, color: 'var(--q-fg3)', background: 'none', border: 'none', cursor: 'pointer' }}>↻ Refresh</button>
+          <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', padding: '32px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
+            <ClipboardList size={36} style={{ color: 'var(--q-fg3)' }} />
+            <p style={{ fontSize: 16.5, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>No orders yet</p>
+            <p style={{ fontSize: 14.5, color: 'var(--q-fg3)', margin: 0 }}>Orders via bank transfer, cash on delivery, or other connected payment/shipping providers will appear here.</p>
+            <button onClick={handleLoadStoreOrders} className="st-link">↻ Refresh</button>
           </div>
         ) : (
           <>
             {/* Summary */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-              <div style={{ borderRadius: 10, border: '1px solid rgb(var(--q-ok-rgb) / .2)', background: 'rgb(var(--q-ok-rgb) / .04)', padding: '14px 16px' }}>
-                <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', color: 'var(--q-fg3)', textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: 6 }}>Revenue (paid)</p>
-                <p style={{ fontSize: 24, fontWeight: 700, color: 'var(--q-ok-text)', fontFamily: 'var(--q-mono)', margin: 0 }}>
+              <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-green)', padding: '14px 16px' }}>
+                <p style={{ fontSize: 13, color: 'var(--q-fg3)', marginBottom: 6 }}>Revenue (paid)</p>
+                <p style={{ fontSize: 24, fontWeight: 700, color: 'var(--q-ok-text)', margin: 0 }}>
                   {currency} {storeOrderRevenue.toFixed(2)}
                 </p>
               </div>
-              <div style={{ borderRadius: 10, border: '1px solid rgb(var(--q-ink-rgb) / .07)', background: 'var(--q-s1)', padding: '14px 16px' }}>
-                <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', color: 'var(--q-fg3)', textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: 6 }}>Orders</p>
-                <p style={{ fontSize: 24, fontWeight: 700, color: 'var(--q-fg)', fontFamily: 'var(--q-mono)', margin: 0 }}>{storeOrders.length}</p>
+              <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-s1)', padding: '14px 16px' }}>
+                <p style={{ fontSize: 13, color: 'var(--q-fg3)', marginBottom: 6 }}>Orders</p>
+                <p style={{ fontSize: 24, fontWeight: 700, color: 'var(--q-fg)', margin: 0 }}>{storeOrders.length}</p>
               </div>
             </div>
 
@@ -5778,36 +5243,36 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                 const testPaid = o.paymentStatus === 'test_paid'
 
                 return (
-                  <div key={o.id} style={{ borderRadius: 10, border: '1px solid rgb(var(--q-ink-rgb) / .07)', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <div key={o.id} style={{ borderRadius: 18, border: '2px solid var(--q-edge)', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
                     {/* Row 1: customer + amount */}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
                       <div style={{ minWidth: 0 }}>
-                        <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {o.customerName !== '—' ? o.customerName : o.customerEmail}
                         </p>
                         {o.customerName !== '—' && (
-                          <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: '1px 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.customerEmail}</p>
+                          <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '1px 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.customerEmail}</p>
                         )}
-                        <p style={{ fontSize: 10, color: 'var(--q-fg4)', fontFamily: 'var(--q-mono)', margin: '3px 0 0' }}>#{o.orderNumber}</p>
+                        <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: '3px 0 0' }}>#{o.orderNumber}</p>
                       </div>
                       <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                        <p style={{ fontSize: 14, fontWeight: 700, fontFamily: 'var(--q-mono)', color: paid ? 'var(--live)' : 'var(--q-fg)', margin: 0 }}>
+                        <p style={{ fontSize: 16, fontWeight: 700, color: paid ? 'var(--q-ok-text)' : 'var(--q-fg)', margin: 0 }}>
                           {o.amount.toFixed(2)} {o.currency}
                         </p>
-                        <p style={{ fontSize: 10, color: 'var(--q-fg3)', fontFamily: 'var(--q-mono)', margin: '2px 0 0' }}>{new Date(o.createdAt).toLocaleDateString('en-GB')}</p>
+                        <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: '2px 0 0' }}>{new Date(o.createdAt).toLocaleDateString('en-GB')}</p>
                       </div>
                     </div>
 
                     {/* Row 2: badges */}
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                      <span style={{ fontSize: 10, fontWeight: 600, padding: '2px 7px', borderRadius: 5, background: paid ? 'rgb(var(--q-ok-rgb) / .12)' : 'rgb(var(--q-warn-rgb) / .12)', color: paid ? 'var(--live)' : 'var(--q-warn-text)' }}>
+                      <span style={{ fontSize: 13, fontWeight: 600, padding: '2px 7px', borderRadius: 99, background: paid ? 'var(--q-green)' : 'var(--q-yellow)', color: paid ? 'var(--q-ok-text)' : 'var(--q-warn-text)' }}>
                         {paid ? 'Paid' : testPaid ? 'Test payment — not real' : o.paymentStatus}
                       </span>
-                      <span style={{ fontSize: 10, fontWeight: 600, padding: '2px 7px', borderRadius: 5, background: 'rgb(var(--q-ink-rgb) / .06)', color: 'var(--q-fg3)' }}>
+                      <span style={{ fontSize: 13, fontWeight: 600, padding: '2px 7px', borderRadius: 99, background: 'var(--q-s2)', color: 'var(--q-fg3)' }}>
                         {o.paymentMethod}
                       </span>
                       {isZasilkovna && (
-                        <span style={{ fontSize: 10, fontWeight: 600, padding: '2px 7px', borderRadius: 5, background: 'rgb(var(--q-acc-rgb) / .12)', color: 'var(--q-acc-hi)' }}>
+                        <span style={{ fontSize: 13, fontWeight: 600, padding: '2px 7px', borderRadius: 99, background: 'var(--q-yellow)', color: 'var(--q-fg)' }}>
                           📦 {o.zasilkovnaBranchCountry && o.zasilkovnaBranchCountry !== 'cz'
                             ? `Packeta International · ${o.zasilkovnaBranchCountry.toUpperCase()}`
                             : 'Packeta'}
@@ -5815,7 +5280,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                         </span>
                       )}
                       {shipped && (
-                        <span style={{ fontSize: 10, fontWeight: 600, padding: '2px 7px', borderRadius: 5, background: 'rgb(var(--q-ok-rgb) / .12)', color: 'var(--q-ok-text)' }}>
+                        <span style={{ fontSize: 13, fontWeight: 600, padding: '2px 7px', borderRadius: 99, background: 'var(--q-green)', color: 'var(--q-ok-text)' }}>
                           ✓ Shipped
                         </span>
                       )}
@@ -5845,19 +5310,19 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 4 }}>
                           {shipped || tracking ? (
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                              <span style={{ fontSize: 11, fontFamily: 'var(--q-mono)', color: 'var(--q-ok-text)', fontWeight: 600 }}>
+                              <span style={{ fontSize: 13.5, color: 'var(--q-ok-text)', fontWeight: 600 }}>
                                 {tracking}
                               </span>
                               {trackUrl && (
                                 <a href={trackUrl} target="_blank" rel="noopener noreferrer"
-                                  style={{ fontSize: 10, color: 'var(--q-acc-text)', textDecoration: 'none' }}>
+                                  style={{ fontSize: 13, color: 'var(--q-fg)', textDecoration: 'none' }}>
                                   Track →
                                 </a>
                               )}
                               {label && (
                                 <button
                                   onClick={() => downloadLabelPdf(`${label.prefix}-${o.orderNumber}.pdf`, label.base64)}
-                                  style={{ fontSize: 10, fontWeight: 600, padding: '2px 8px', borderRadius: 5, border: '1px solid rgb(var(--q-warn-rgb) / .3)', background: 'rgb(var(--q-warn-rgb) / .08)', color: 'var(--q-warn-text)', cursor: 'pointer' }}
+                                  className="q-btn q-btn-gl q-btn-s"
                                 >
                                   ⬇ PDF Label
                                 </button>
@@ -5865,27 +5330,27 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                             </div>
                           ) : byrdRef ? (
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                              <span style={{ fontSize: 11, fontFamily: 'var(--q-mono)', color: 'var(--q-acc-hi)' }}>
+                              <span style={{ fontSize: 13.5, color: 'var(--q-fg)' }}>
                                 byrd · {byrdStatus} · {byrdRef}
                               </span>
                               <button
                                 onClick={() => handleRefreshByrd(o.id)}
                                 disabled={refreshingByrd === o.id}
                                 title="Check byrd for the current status and tracking number"
-                                style={{ fontSize: 10, fontWeight: 600, padding: '2px 8px', borderRadius: 5, border: '1px solid rgb(var(--q-acc-rgb) / .3)', background: 'rgb(var(--q-acc-rgb) / .08)', color: 'var(--q-acc-hi)', cursor: refreshingByrd === o.id ? 'wait' : 'pointer' }}
+                                className="q-btn q-btn-gl q-btn-s"
                               >
                                 {refreshingByrd === o.id ? 'Checking…' : '↻ Refresh tracking'}
                               </button>
-                              {shipErr && <span style={{ fontSize: 11, color: 'var(--q-danger-text)' }}>{shipErr}</span>}
+                              {shipErr && <span style={{ fontSize: 13.5, color: 'var(--q-danger-text)' }}>{shipErr}</span>}
                             </div>
                           ) : (
                             <>
-                              {shipErr && <p style={{ fontSize: 11, color: 'var(--q-danger-text)', margin: 0 }}>{shipErr}</p>}
+                              {shipErr && <p style={{ fontSize: 13.5, color: 'var(--q-danger-text)', margin: 0 }}>{shipErr}</p>}
                               <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                                 <select
                                   value={carrier}
                                   onChange={e => setShipmentCarrier(p => ({ ...p, [o.id]: e.target.value as 'packeta' | 'dhl' | 'gls' | 'byrd' }))}
-                                  style={{ fontSize: 11, padding: '4px 7px', borderRadius: 5, border: '1px solid rgb(var(--q-ink-rgb) / .12)', background: 'var(--q-s2)', color: 'var(--q-fg)' }}
+                                  className="q-in"
                                 >
                                   <option value="packeta" disabled={!o.zasilkovnaBranchId}>📦 Packeta{!o.zasilkovnaBranchId ? ' (no pickup point)' : ''}</option>
                                   <option value="dhl">✈️ DHL Express</option>
@@ -5898,7 +5363,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                                     value={shipmentWeights[o.id] ?? ''}
                                     onChange={e => setShipmentWeights(p => ({ ...p, [o.id]: e.target.value }))}
                                     title="Shipment weight in kg"
-                                    style={{ width: 56, fontSize: 11, padding: '4px 7px', borderRadius: 5, border: '1px solid rgb(var(--q-ink-rgb) / .12)', background: 'rgb(var(--q-ink-rgb) / .05)', color: 'var(--q-fg)', fontFamily: 'var(--q-mono)' }}
+                                    className="q-in" style={{ width: 56 }}
                                   />
                                 )}
                                 <button
@@ -5911,7 +5376,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                                   }}
                                   disabled={creatingAny || !paid}
                                   title={!paid ? 'Order must be paid first' : 'Create shipment with the selected carrier'}
-                                  style={{ fontSize: 11, fontWeight: 600, padding: '5px 12px', borderRadius: 6, border: '1px solid rgb(var(--q-acc-rgb) / .3)', background: 'rgb(var(--q-acc-rgb) / .08)', color: 'var(--q-acc-hi)', cursor: creatingAny || !paid ? 'not-allowed' : 'pointer', opacity: !paid ? 0.5 : 1 }}
+                                  className="q-btn q-btn-gl q-btn-s"
                                 >
                                   {creatingAny ? (carrier === 'byrd' ? 'Sending…' : 'Creating…') : shipErr ? '↻ Retry' : carrier === 'byrd' ? '🏭 Send to fulfillment' : '📦 Create shipment'}
                                 </button>
@@ -5920,7 +5385,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                           )}
                           {o.invoiceUrl && (
                             <a href={o.invoiceUrl} target="_blank" rel="noopener noreferrer"
-                              style={{ fontSize: 10, color: 'var(--q-fg3)', textDecoration: 'none', alignSelf: 'flex-start' }}>
+                              style={{ fontSize: 13, color: 'var(--q-fg3)', textDecoration: 'none', alignSelf: 'flex-start' }}>
                               Invoice →
                             </a>
                           )}
@@ -5932,7 +5397,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
               })}
             </div>
 
-            <button onClick={handleLoadStoreOrders} style={{ alignSelf: 'flex-start', fontSize: 11, color: 'var(--q-fg3)', background: 'none', border: 'none', cursor: 'pointer' }}>↻ Refresh</button>
+            <button onClick={handleLoadStoreOrders} className="st-link" style={{ alignSelf: 'flex-start' }}>↻ Refresh</button>
           </>
         )
       ) : (
@@ -5943,89 +5408,89 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           // per-project Stripe key to add, so this used to link to a Settings
           // field that never existed. This tab only has data for the rare
           // project with its own connected Stripe account.
-          <div style={{ borderRadius: 12, border: '1px solid rgb(var(--q-acc-rgb) / .25)', background: 'rgb(var(--q-acc-rgb) / .05)', padding: '28px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
-            <Settings2 size={32} style={{ color: 'var(--q-fg4)' }} />
-            <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>No Stripe orders here</p>
-            <p style={{ fontSize: 13, color: 'var(--q-fg3)', lineHeight: 1.6, maxWidth: 320, margin: 0 }}>
+          <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-yellow)', padding: '28px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
+            <Settings2 size={32} style={{ color: 'var(--q-fg3)' }} />
+            <p style={{ fontSize: 16.5, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>No Stripe orders here</p>
+            <p style={{ fontSize: 15, color: 'var(--q-fg3)', lineHeight: 1.5, maxWidth: 320, margin: 0 }}>
               Card payments run through Quante&apos;s managed Stripe account, not a key you configure — check the &quot;All orders&quot; tab.
             </p>
-            <button onClick={() => setOrdersTab('store')} style={{ fontSize: 12, fontWeight: 600, padding: '8px 20px', borderRadius: 7, border: 'none', background: 'var(--q-acc)', color: 'var(--q-acc-ink)', cursor: 'pointer' }}>
+            <button onClick={() => setOrdersTab('store')} className="q-btn q-btn-s">
               View all orders
             </button>
           </div>
         ) : isLoadingOrders ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {[1, 2, 3].map(i => (
-              <div key={i} style={{ height: 56, borderRadius: 8, background: 'rgb(var(--q-ink-rgb) / .04)', animation: 'pulse 1.5s ease-in-out infinite' }} />
+              <div key={i} style={{ height: 56, borderRadius: 14, background: 'var(--q-s2)', animation: 'pulse 1.5s ease-in-out infinite' }} />
             ))}
           </div>
         ) : ordersError ? (
-          <div style={{ borderRadius: 10, border: '1px solid rgb(var(--q-danger-rgb) / .25)', background: 'rgb(var(--q-danger-rgb) / .05)', padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-            <p style={{ fontSize: 13, color: 'var(--q-danger-text)', margin: 0 }}>{ordersError}</p>
-            <button onClick={handleLoadOrders} style={{ fontSize: 12, fontWeight: 600, padding: '6px 12px', borderRadius: 6, border: '1px solid rgb(var(--q-danger-rgb) / .3)', background: 'transparent', color: 'var(--q-danger-text)', cursor: 'pointer', flexShrink: 0 }}>Retry</button>
+          <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-peach)', padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <p style={{ fontSize: 15, color: 'var(--q-danger-text)', margin: 0 }}>{ordersError}</p>
+            <button onClick={handleLoadOrders} className="q-btn q-btn-gl q-btn-s st-red-t" style={{ flexShrink: 0 }}>Retry</button>
           </div>
         ) : orders.length === 0 ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div style={{ borderRadius: 12, border: '1px solid rgb(var(--q-ink-rgb) / .07)', padding: '32px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
-              <ClipboardList size={36} style={{ color: 'var(--q-fg4)' }} />
-              <p style={{ fontSize: 16, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>No orders yet</p>
-              <p style={{ fontSize: 13, color: 'var(--q-fg3)', lineHeight: 1.55, maxWidth: 300, margin: 0 }}>
+            <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', padding: '32px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
+              <ClipboardList size={36} style={{ color: 'var(--q-fg3)' }} />
+              <p style={{ fontSize: 17, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>No orders yet</p>
+              <p style={{ fontSize: 15, color: 'var(--q-fg3)', lineHeight: 1.55, maxWidth: 300, margin: 0 }}>
                 Share your store link to make your first sale — orders appear here automatically.
               </p>
               {liveUrl && (
                 <button
                   onClick={() => navigator.clipboard.writeText(liveUrl ?? '')}
-                  style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, padding: '8px 16px', borderRadius: 7, border: '1px solid rgb(var(--q-ok-rgb) / .3)', background: 'rgb(var(--q-ok-rgb) / .07)', color: 'var(--q-ok-text)', cursor: 'pointer' }}
+                  className="q-btn q-btn-gl q-btn-s"
                 >
                   <Share2 size={13} /> Copy store link
                 </button>
               )}
             </div>
-            <button onClick={handleLoadOrders} style={{ alignSelf: 'center', fontSize: 11, color: 'var(--q-fg3)', background: 'none', border: 'none', cursor: 'pointer' }}>↻ Refresh</button>
+            <button onClick={handleLoadOrders} className="st-link" style={{ alignSelf: 'center' }}>↻ Refresh</button>
           </div>
         ) : (
           <>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-              <div style={{ borderRadius: 10, border: '1px solid rgb(var(--q-ok-rgb) / .2)', background: 'rgb(var(--q-ok-rgb) / .04)', padding: '14px 16px' }}>
-                <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', color: 'var(--q-fg3)', textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: 6 }}>Revenue</p>
-                <p style={{ fontSize: 24, fontWeight: 700, color: 'var(--q-ok-text)', fontFamily: 'var(--q-mono)', margin: 0 }}>
+              <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-green)', padding: '14px 16px' }}>
+                <p style={{ fontSize: 13, color: 'var(--q-fg3)', marginBottom: 6 }}>Revenue</p>
+                <p style={{ fontSize: 24, fontWeight: 700, color: 'var(--q-ok-text)', margin: 0 }}>
                   {currency} {orderRevenue.toFixed(2)}
                 </p>
               </div>
-              <div style={{ borderRadius: 10, border: '1px solid rgb(var(--q-ink-rgb) / .07)', background: 'var(--q-s1)', padding: '14px 16px' }}>
-                <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', color: 'var(--q-fg3)', textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: 6 }}>Orders</p>
-                <p style={{ fontSize: 24, fontWeight: 700, color: 'var(--q-fg)', fontFamily: 'var(--q-mono)', margin: 0 }}>{orders.length}</p>
+              <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-s1)', padding: '14px 16px' }}>
+                <p style={{ fontSize: 13, color: 'var(--q-fg3)', marginBottom: 6 }}>Orders</p>
+                <p style={{ fontSize: 24, fontWeight: 700, color: 'var(--q-fg)', margin: 0 }}>{orders.length}</p>
               </div>
             </div>
-            <div style={{ borderRadius: 10, border: '1px solid rgb(var(--q-ink-rgb) / .07)', overflow: 'auto' }}>
-              <div style={{ minWidth: 460, display: 'grid', gridTemplateColumns: '1fr 1fr auto auto', gap: 12, padding: '9px 16px', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .07)', background: 'rgb(var(--q-ink-rgb) / .02)' }}>
+            <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', overflow: 'auto' }}>
+              <div style={{ minWidth: 460, display: 'grid', gridTemplateColumns: '1fr 1fr auto auto', gap: 12, padding: '9px 16px', borderBottom: '1.5px solid var(--q-line)', background: 'var(--q-s2)' }}>
                 {['Customer', 'Items', 'Amount', 'Date'].map(h => (
-                  <p key={h} style={{ fontSize: 10, fontWeight: 600, fontFamily: 'var(--q-mono)', color: 'var(--q-fg4)', textTransform: 'uppercase', letterSpacing: '.06em', margin: 0 }}>{h}</p>
+                  <p key={h} style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg3)', margin: 0 }}>{h}</p>
                 ))}
               </div>
               {orders.map((o, idx) => (
-                <div key={o.id} style={{ minWidth: 460, display: 'grid', gridTemplateColumns: '1fr 1fr auto auto', gap: 12, padding: '12px 16px', borderBottom: idx < orders.length - 1 ? '1px solid rgb(var(--q-ink-rgb) / .04)' : 'none', alignItems: 'center' }}>
+                <div key={o.id} style={{ minWidth: 460, display: 'grid', gridTemplateColumns: '1fr 1fr auto auto', gap: 12, padding: '12px 16px', borderBottom: idx < orders.length - 1 ? '1.5px solid var(--q-line)' : 'none', alignItems: 'center' }}>
                   <div style={{ minWidth: 0 }}>
-                    <p style={{ fontSize: 13, fontWeight: 500, color: 'var(--q-fg)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>
+                    <p style={{ fontSize: 15, fontWeight: 500, color: 'var(--q-fg)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>
                       {o.customerName !== '—' ? o.customerName : o.customerEmail}
                     </p>
                     {o.customerName !== '—' && (
-                      <p style={{ fontSize: 11, color: 'var(--q-fg3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: '2px 0 0' }}>{o.customerEmail}</p>
+                      <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: '2px 0 0' }}>{o.customerEmail}</p>
                     )}
                   </div>
-                  <p style={{ fontSize: 11, color: 'var(--q-fg3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>
+                  <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>
                     {o.items.map(i => `${i.qty}× ${i.name}`).join(', ') || '—'}
                   </p>
-                  <p style={{ fontSize: 13, fontWeight: 600, fontFamily: 'var(--q-mono)', color: 'var(--q-ok-text)', whiteSpace: 'nowrap', margin: 0 }}>
+                  <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-ok-text)', whiteSpace: 'nowrap', margin: 0 }}>
                     {o.amount.toFixed(2)} {o.currency}
                   </p>
-                  <p style={{ fontSize: 11, color: 'var(--q-fg3)', whiteSpace: 'nowrap', fontFamily: 'var(--q-mono)', margin: 0 }}>
+                  <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', whiteSpace: 'nowrap', margin: 0 }}>
                     {new Date(o.createdAt).toLocaleDateString('en-GB')}
                   </p>
                 </div>
               ))}
             </div>
-            <button onClick={handleLoadOrders} style={{ alignSelf: 'flex-start', fontSize: 11, color: 'var(--q-fg3)', background: 'none', border: 'none', cursor: 'pointer' }}>↻ Refresh</button>
+            <button onClick={handleLoadOrders} className="st-link" style={{ alignSelf: 'flex-start' }}>↻ Refresh</button>
           </>
         )
       )}
@@ -6034,12 +5499,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
     </div>
   )
 
-  const inpSt: React.CSSProperties = {
-    width: '100%', fontSize: 13, padding: '8px 10px', borderRadius: 7,
-    border: '1px solid var(--border)', background: 'var(--secondary)',
-    color: 'var(--foreground)', outline: 'none', boxSizing: 'border-box',
-    fontFamily: 'var(--q-mono)',
-  }
+  const inpSt: React.CSSProperties = { width: '100%', fontSize: 15, padding: '8px 10px', borderRadius: 14, border: '1.5px solid var(--q-edge)', background: 'var(--q-s2)', color: 'var(--q-fg)', outline: 'none', boxSizing: 'border-box' }
 
   const AdminCustomers = (
     <div style={{ flex: 1, overflowY: 'auto', padding: '24px 20px', display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 720 }}>
@@ -6047,8 +5507,8 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
         <div>
-          <h2 style={{ fontSize: 16, fontWeight: 700, color: 'var(--q-fg)', margin: '0 0 2px' }}>Customers</h2>
-          <p style={{ fontSize: 12, color: 'var(--q-fg3)', margin: 0 }}>
+          <h2 style={{ fontSize: 17, fontWeight: 700, color: 'var(--q-fg)', margin: '0 0 2px' }}>Customers</h2>
+          <p style={{ fontSize: 14.5, color: 'var(--q-fg3)', margin: 0 }}>
             {customers.length > 0 ? `${customers.length} unique customer${customers.length !== 1 ? 's' : ''}` : 'Aggregated from store orders'}
           </p>
         </div>
@@ -6056,7 +5516,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           {customers.length > 0 && (
             <button
               onClick={exportCustomersCsv}
-              style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, fontWeight: 600, padding: '6px 12px', borderRadius: 7, border: '1px solid rgb(var(--q-ok-rgb) / .35)', background: 'rgb(var(--q-ok-rgb) / .07)', color: 'var(--q-ok-text)', cursor: 'pointer' }}
+              className="q-btn q-btn-gl q-btn-s"
             >
               ↓ Export CSV
             </button>
@@ -6064,7 +5524,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           <button
             onClick={handleLoadCustomers}
             disabled={isLoadingCustomers}
-            style={{ fontSize: 11, padding: '6px 10px', borderRadius: 7, border: '1px solid rgb(var(--q-ink-rgb) / .09)', background: 'transparent', color: 'var(--q-fg3)', cursor: 'pointer' }}
+            className="q-btn q-btn-gl q-btn-s"
           >
             {isLoadingCustomers ? '…' : '↻ Refresh'}
           </button>
@@ -6074,48 +5534,48 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       {isLoadingCustomers ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {[1, 2, 3, 4].map(i => (
-            <div key={i} style={{ height: 60, borderRadius: 10, background: 'rgb(var(--q-ink-rgb) / .04)', animation: 'pulse 1.5s ease-in-out infinite' }} />
+            <div key={i} style={{ height: 60, borderRadius: 18, background: 'var(--q-s2)', animation: 'pulse 1.5s ease-in-out infinite' }} />
           ))}
         </div>
       ) : customers.length === 0 ? (
-        <div style={{ borderRadius: 12, border: '1px solid rgb(var(--q-ink-rgb) / .07)', padding: '40px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
-          <Users size={36} style={{ color: 'var(--q-fg4)' }} />
-          <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>No customers yet</p>
-          <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: 0, maxWidth: 280, lineHeight: 1.5 }}>
+        <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', padding: '40px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
+          <Users size={36} style={{ color: 'var(--q-fg3)' }} />
+          <p style={{ fontSize: 16.5, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>No customers yet</p>
+          <p style={{ fontSize: 15, color: 'var(--q-fg3)', margin: 0, maxWidth: 280, lineHeight: 1.5 }}>
             Customers appear here once orders come in from your live store.
           </p>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {customers.map((c) => (
-            <div key={c.email} style={{ borderRadius: 10, border: '1px solid rgb(var(--q-ink-rgb) / .07)', padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+            <div key={c.email} style={{ borderRadius: 18, border: '2px solid var(--q-edge)', padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
               {/* Avatar */}
-              <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'rgb(var(--q-acc-rgb) / .15)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid rgb(var(--q-acc-rgb) / .25)' }}>
-                <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--q-acc-hi)' }}>
+              <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--q-yellow)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid var(--q-edge)' }}>
+                <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--q-fg)' }}>
                   {(c.name || c.email).charAt(0).toUpperCase()}
                 </span>
               </div>
 
               {/* Info */}
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {c.name || '—'}
                 </p>
-                <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: '2px 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.email}</p>
+                <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '2px 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.email}</p>
                 {c.phone && (
-                  <p style={{ fontSize: 11, color: 'var(--q-fg4)', fontFamily: 'var(--q-mono)', margin: '1px 0 0' }}>{c.phone}</p>
+                  <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '1px 0 0' }}>{c.phone}</p>
                 )}
               </div>
 
               {/* Stats */}
               <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                <p style={{ fontSize: 13, fontWeight: 700, fontFamily: 'var(--q-mono)', color: 'var(--q-ok-text)', margin: 0 }}>
+                <p style={{ fontSize: 15, fontWeight: 700, color: 'var(--q-ok-text)', margin: 0 }}>
                   {c.currency} {c.totalSpent.toFixed(2)}
                 </p>
-                <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: '2px 0 0' }}>
+                <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '2px 0 0' }}>
                   {c.orderCount} order{c.orderCount !== 1 ? 's' : ''}
                 </p>
-                <p style={{ fontSize: 10, color: 'var(--q-fg4)', fontFamily: 'var(--q-mono)', margin: '2px 0 0' }}>
+                <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: '2px 0 0' }}>
                   {new Date(c.lastOrderAt).toLocaleDateString('en-GB')}
                 </p>
               </div>
@@ -6143,20 +5603,14 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           into pills, and now also absorbs MerchantPanel's content plus the
           Earnings/Payout and Hosting blocks that used to live stacked under
           Builder -> Publish. */}
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', padding: '16px 20px 14px', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .06)', flexShrink: 0 }}>
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', padding: '16px 20px 14px', borderBottom: '1.5px solid var(--q-line)', flexShrink: 0 }}>
         {ADMIN_SETTINGS_TABS.map(({ id, label }) => {
           const active = settingsTab === id
           return (
             <button
               key={id}
               onClick={() => setSettingsTab(id)}
-              style={{
-                fontSize: 12, fontWeight: active ? 600 : 400, padding: '6px 14px', borderRadius: 20,
-                border: `1px solid ${active ? 'rgb(var(--q-ok-rgb) / .4)' : 'rgb(var(--q-ink-rgb) / .1)'}`,
-                background: active ? 'rgb(var(--q-ok-rgb) / .1)' : 'transparent',
-                color: active ? 'var(--live)' : 'var(--q-fg3)', cursor: 'pointer', whiteSpace: 'nowrap',
-                transition: 'background 0.12s, color 0.12s, border-color 0.12s',
-              }}
+              className="st-pick" data-on={active || undefined}
             >
               {label}
             </button>
@@ -6196,20 +5650,20 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       <MerchantPanel projectId={projectId} onBalanceRefresh={refreshBalance} section="shipping" />
 
       {/* Zásilkovna */}
-      <div style={{ borderRadius: 12, border: '1px solid rgb(var(--q-acc-rgb) / .2)', overflow: 'hidden', flexShrink: 0 }}>
-        <div style={{ padding: '14px 18px', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .07)', background: 'rgb(var(--q-acc-rgb) / .04)', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 16 }}>📦</span>
+      <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', overflow: 'hidden', flexShrink: 0 }}>
+        <div style={{ padding: '14px 18px', borderBottom: '1.5px solid var(--q-line)', background: 'var(--q-yellow)', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ fontSize: 17 }}>📦</span>
           <div>
-            <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>Zásilkovna / Packeta</p>
-            <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: '2px 0 0' }}>
+            <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>Zásilkovna / Packeta</p>
+            <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '2px 0 0' }}>
               API keys for the pickup-point widget and shipment creation. Find both in your
-              {' '}<a href="https://client.packeta.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--q-acc-hi)', textDecoration: 'none' }}>Packeta client zone</a>.
+              {' '}<a href="https://client.packeta.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--q-fg)', textDecoration: 'none' }}>Packeta client zone</a>.
             </p>
           </div>
         </div>
         <div style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div>
-            <label style={{ fontSize: 11, color: 'var(--q-fg3)', display: 'block', marginBottom: 5, fontFamily: 'var(--q-mono)' }}>
+            <label style={{ fontSize: 13.5, color: 'var(--q-fg3)', display: 'block', marginBottom: 5 }}>
               API key — widget (public)
               {hasZasilkovnaKey && <span style={{ color: 'var(--q-ok-text)', marginLeft: 8 }}>✓ set</span>}
             </label>
@@ -6217,11 +5671,11 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
               value={zasilkovnaKey}
               onChange={e => setZasilkovnaKey(e.target.value)}
               placeholder={hasZasilkovnaKey ? '••••••••••••••••' : 'Enter widget API key…'}
-              style={inpSt}
+              className="q-in"
             />
           </div>
           <div>
-            <label style={{ fontSize: 11, color: 'var(--q-fg3)', display: 'block', marginBottom: 5, fontFamily: 'var(--q-mono)' }}>
+            <label style={{ fontSize: 13.5, color: 'var(--q-fg3)', display: 'block', marginBottom: 5 }}>
               API password — shipments (private)
               {hasZasilkovnaPassword && <span style={{ color: 'var(--q-ok-text)', marginLeft: 8 }}>✓ set</span>}
             </label>
@@ -6230,18 +5684,18 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
               value={zasilkovnaPassword}
               onChange={e => setZasilkovnaPassword(e.target.value)}
               placeholder={hasZasilkovnaPassword ? '••••••••••••••••' : 'Enter API password…'}
-              style={inpSt}
+              className="q-in"
             />
           </div>
           <button
             onClick={handleSaveZasilkovna}
             disabled={isSavingZasilkovna || (!zasilkovnaKey && !zasilkovnaPassword)}
-            style={{ width: '100%', padding: '9px', fontSize: 13, fontWeight: 600, borderRadius: 7, border: 'none', cursor: 'pointer', background: 'var(--q-acc)', color: 'var(--q-acc-ink)', opacity: isSavingZasilkovna || (!zasilkovnaKey && !zasilkovnaPassword) ? 0.5 : 1 }}
+            className="q-btn q-btn-s" style={{ width: '100%' }}
           >
             {isSavingZasilkovna ? 'Saving…' : 'Save Packeta keys'}
           </button>
           {(hasZasilkovnaKey && hasZasilkovnaPassword) && (
-            <p style={{ fontSize: 11, color: 'var(--q-ok-text)', margin: 0 }}>
+            <p style={{ fontSize: 13.5, color: 'var(--q-ok-text)', margin: 0 }}>
               ✓ Packeta is configured — the &quot;Create shipment&quot; button is active in Orders.
             </p>
           )}
@@ -6249,46 +5703,46 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       </div>
 
       {/* DHL Express */}
-      <div style={{ borderRadius: 12, border: '1px solid rgb(var(--q-warn-rgb) / .18)', overflow: 'hidden', flexShrink: 0 }}>
-        <div style={{ padding: '14px 18px', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .07)', background: 'rgb(var(--q-warn-rgb) / .04)', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 16 }}>✈️</span>
+      <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', overflow: 'hidden', flexShrink: 0 }}>
+        <div style={{ padding: '14px 18px', borderBottom: '1.5px solid var(--q-line)', background: 'var(--q-yellow)', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ fontSize: 17 }}>✈️</span>
           <div>
-            <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>DHL Express — worldwide shipping</p>
-            <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: '2px 0 0' }}>
+            <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>DHL Express — worldwide shipping</p>
+            <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '2px 0 0' }}>
               Find your credentials at{' '}
-              <a href="https://developer.dhl.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--q-acc-hi)', textDecoration: 'none' }}>developer.dhl.com</a>
+              <a href="https://developer.dhl.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--q-fg)', textDecoration: 'none' }}>developer.dhl.com</a>
               {' '}→ MyDHL+ API.
             </p>
           </div>
         </div>
         <div style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div>
-            <label style={{ fontSize: 11, color: 'var(--q-fg3)', display: 'block', marginBottom: 5, fontFamily: 'var(--q-mono)' }}>
+            <label style={{ fontSize: 13.5, color: 'var(--q-fg3)', display: 'block', marginBottom: 5 }}>
               API Key{hasDhlApiKey && <span style={{ color: 'var(--q-ok-text)', marginLeft: 8 }}>✓ set</span>}
             </label>
-            <input value={dhlApiKey} onChange={e => setDhlApiKey(e.target.value)} placeholder={hasDhlApiKey ? '••••••••••••••••' : 'DHL API Key…'} style={inpSt} />
+            <input value={dhlApiKey} onChange={e => setDhlApiKey(e.target.value)} placeholder={hasDhlApiKey ? '••••••••••••••••' : 'DHL API Key…'} className="q-in" />
           </div>
           <div>
-            <label style={{ fontSize: 11, color: 'var(--q-fg3)', display: 'block', marginBottom: 5, fontFamily: 'var(--q-mono)' }}>
+            <label style={{ fontSize: 13.5, color: 'var(--q-fg3)', display: 'block', marginBottom: 5 }}>
               API Secret{hasDhlApiSecret && <span style={{ color: 'var(--q-ok-text)', marginLeft: 8 }}>✓ set</span>}
             </label>
-            <input type="password" value={dhlApiSecret} onChange={e => setDhlApiSecret(e.target.value)} placeholder={hasDhlApiSecret ? '••••••••••••••••' : 'DHL API Secret…'} style={inpSt} />
+            <input type="password" value={dhlApiSecret} onChange={e => setDhlApiSecret(e.target.value)} placeholder={hasDhlApiSecret ? '••••••••••••••••' : 'DHL API Secret…'} className="q-in" />
           </div>
           <div>
-            <label style={{ fontSize: 11, color: 'var(--q-fg3)', display: 'block', marginBottom: 5, fontFamily: 'var(--q-mono)' }}>
+            <label style={{ fontSize: 13.5, color: 'var(--q-fg3)', display: 'block', marginBottom: 5 }}>
               Account Number{hasDhlAccount && <span style={{ color: 'var(--q-ok-text)', marginLeft: 8 }}>✓ set</span>}
             </label>
-            <input value={dhlAccountNumber} onChange={e => setDhlAccountNumber(e.target.value)} placeholder={hasDhlAccount ? '••••••••' : '123456789'} style={inpSt} />
+            <input value={dhlAccountNumber} onChange={e => setDhlAccountNumber(e.target.value)} placeholder={hasDhlAccount ? '••••••••' : '123456789'} className="q-in" />
           </div>
           <button
             onClick={handleSaveDhl}
             disabled={isSavingDhl || (!dhlApiKey && !dhlApiSecret && !dhlAccountNumber)}
-            style={{ width: '100%', padding: '9px', fontSize: 13, fontWeight: 600, borderRadius: 7, border: 'none', cursor: 'pointer', background: 'var(--q-acc)', color: 'var(--q-acc-ink)', opacity: isSavingDhl || (!dhlApiKey && !dhlApiSecret && !dhlAccountNumber) ? 0.5 : 1 }}
+            className="q-btn q-btn-s" style={{ width: '100%' }}
           >
             {isSavingDhl ? 'Saving…' : 'Save DHL keys'}
           </button>
           {(hasDhlApiKey && hasDhlApiSecret && hasDhlAccount) && (
-            <p style={{ fontSize: 11, color: 'var(--q-ok-text)', margin: 0 }}>
+            <p style={{ fontSize: 13.5, color: 'var(--q-ok-text)', margin: 0 }}>
               ✓ DHL configured — the &quot;Send DHL&quot; button is active in Orders.
             </p>
           )}
@@ -6296,44 +5750,44 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       </div>
 
       {/* GLS */}
-      <div style={{ borderRadius: 12, border: '1px solid rgba(0,102,204,.22)', overflow: 'hidden', flexShrink: 0 }}>
-        <div style={{ padding: '14px 18px', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .07)', background: 'rgba(0,102,204,.05)', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 16 }}>🚚</span>
+      <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', overflow: 'hidden', flexShrink: 0 }}>
+        <div style={{ padding: '14px 18px', borderBottom: '1.5px solid var(--q-line)', background: 'rgba(0,102,204,.05)', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ fontSize: 17 }}>🚚</span>
           <div>
-            <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>GLS — parcel delivery</p>
-            <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: '2px 0 0' }}>
+            <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>GLS — parcel delivery</p>
+            <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '2px 0 0' }}>
               Use your MyGLS account credentials from the{' '}
-              <a href="https://www.mygls.cz" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--q-acc-hi)', textDecoration: 'none' }}>MyGLS client zone</a>.
+              <a href="https://www.mygls.cz" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--q-fg)', textDecoration: 'none' }}>MyGLS client zone</a>.
             </p>
           </div>
         </div>
         <div style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div>
-            <label style={{ fontSize: 11, color: 'var(--q-fg3)', display: 'block', marginBottom: 5, fontFamily: 'var(--q-mono)' }}>
+            <label style={{ fontSize: 13.5, color: 'var(--q-fg3)', display: 'block', marginBottom: 5 }}>
               Username (e-mail){hasGlsUsername && <span style={{ color: 'var(--q-ok-text)', marginLeft: 8 }}>✓ set</span>}
             </label>
-            <input value={glsUsername} onChange={e => setGlsUsername(e.target.value)} placeholder={hasGlsUsername ? '••••••••••••' : 'name@company.com'} style={inpSt} />
+            <input value={glsUsername} onChange={e => setGlsUsername(e.target.value)} placeholder={hasGlsUsername ? '••••••••••••' : 'name@company.com'} className="q-in" />
           </div>
           <div>
-            <label style={{ fontSize: 11, color: 'var(--q-fg3)', display: 'block', marginBottom: 5, fontFamily: 'var(--q-mono)' }}>
+            <label style={{ fontSize: 13.5, color: 'var(--q-fg3)', display: 'block', marginBottom: 5 }}>
               Password{hasGlsPassword && <span style={{ color: 'var(--q-ok-text)', marginLeft: 8 }}>✓ set</span>}
             </label>
-            <input type="password" value={glsPassword} onChange={e => setGlsPassword(e.target.value)} placeholder={hasGlsPassword ? '••••••••••••••••' : 'MyGLS password…'} style={inpSt} />
+            <input type="password" value={glsPassword} onChange={e => setGlsPassword(e.target.value)} placeholder={hasGlsPassword ? '••••••••••••••••' : 'MyGLS password…'} className="q-in" />
           </div>
           <div>
-            <label style={{ fontSize: 11, color: 'var(--q-fg3)', display: 'block', marginBottom: 5, fontFamily: 'var(--q-mono)' }}>
+            <label style={{ fontSize: 13.5, color: 'var(--q-fg3)', display: 'block', marginBottom: 5 }}>
               Client number{hasGlsClientNumber && <span style={{ color: 'var(--q-ok-text)', marginLeft: 8 }}>✓ set</span>}
             </label>
-            <input value={glsClientNumber} onChange={e => setGlsClientNumber(e.target.value)} placeholder={hasGlsClientNumber ? '••••••••' : '100123456'} style={inpSt} />
+            <input value={glsClientNumber} onChange={e => setGlsClientNumber(e.target.value)} placeholder={hasGlsClientNumber ? '••••••••' : '100123456'} className="q-in" />
           </div>
           <div>
-            <label style={{ fontSize: 11, color: 'var(--q-fg3)', display: 'block', marginBottom: 5, fontFamily: 'var(--q-mono)' }}>
+            <label style={{ fontSize: 13.5, color: 'var(--q-fg3)', display: 'block', marginBottom: 5 }}>
               Account country
             </label>
             <select
               value={glsCountry}
               onChange={e => setGlsCountry(e.target.value)}
-              style={{ ...inpSt, cursor: 'pointer' }}
+              className="q-in"
             >
               <option value="cz">Czech Republic</option>
               <option value="sk">Slovakia</option>
@@ -6346,12 +5800,12 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           <button
             onClick={handleSaveGls}
             disabled={isSavingGls || (!glsUsername && !glsPassword && !glsClientNumber)}
-            style={{ width: '100%', padding: '9px', fontSize: 13, fontWeight: 600, borderRadius: 7, border: 'none', cursor: 'pointer', background: 'var(--q-acc)', color: 'var(--q-acc-ink)', opacity: isSavingGls || (!glsUsername && !glsPassword && !glsClientNumber) ? 0.5 : 1 }}
+            className="q-btn q-btn-s" style={{ width: '100%' }}
           >
             {isSavingGls ? 'Saving…' : 'Save GLS credentials'}
           </button>
           {(hasGlsUsername && hasGlsPassword && hasGlsClientNumber) && (
-            <p style={{ fontSize: 11, color: 'var(--q-ok-text)', margin: 0 }}>
+            <p style={{ fontSize: 13.5, color: 'var(--q-ok-text)', margin: 0 }}>
               ✓ GLS configured — pick GLS in the &quot;Create shipment&quot; dropdown in Orders.
             </p>
           )}
@@ -6359,40 +5813,40 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       </div>
 
       {/* byrd fulfillment */}
-      <div style={{ borderRadius: 12, border: '1px solid rgb(var(--q-ok-rgb) / .18)', overflow: 'hidden', flexShrink: 0 }}>
-        <div style={{ padding: '14px 18px', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .07)', background: 'rgb(var(--q-ok-rgb) / .04)', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 16 }}>🏭</span>
+      <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', overflow: 'hidden', flexShrink: 0 }}>
+        <div style={{ padding: '14px 18px', borderBottom: '1.5px solid var(--q-line)', background: 'var(--q-green)', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ fontSize: 17 }}>🏭</span>
           <div>
-            <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>byrd — fulfillment warehouse</p>
-            <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: '2px 0 0' }}>
+            <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>byrd — fulfillment warehouse</p>
+            <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '2px 0 0' }}>
               byrd stores your products and ships orders for you. Request API credentials at{' '}
-              <a href="https://developers.getbyrd.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--q-acc-hi)', textDecoration: 'none' }}>developers.getbyrd.com</a>.
+              <a href="https://developers.getbyrd.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--q-fg)', textDecoration: 'none' }}>developers.getbyrd.com</a>.
               Product SKUs must match the ones registered in your byrd account.
             </p>
           </div>
         </div>
         <div style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div>
-            <label style={{ fontSize: 11, color: 'var(--q-fg3)', display: 'block', marginBottom: 5, fontFamily: 'var(--q-mono)' }}>
+            <label style={{ fontSize: 13.5, color: 'var(--q-fg3)', display: 'block', marginBottom: 5 }}>
               API Key{hasByrdApiKey && <span style={{ color: 'var(--q-ok-text)', marginLeft: 8 }}>✓ set</span>}
             </label>
-            <input value={byrdApiKey} onChange={e => setByrdApiKey(e.target.value)} placeholder={hasByrdApiKey ? '••••••••••••••••' : 'byrd API key…'} style={inpSt} />
+            <input value={byrdApiKey} onChange={e => setByrdApiKey(e.target.value)} placeholder={hasByrdApiKey ? '••••••••••••••••' : 'byrd API key…'} className="q-in" />
           </div>
           <div>
-            <label style={{ fontSize: 11, color: 'var(--q-fg3)', display: 'block', marginBottom: 5, fontFamily: 'var(--q-mono)' }}>
+            <label style={{ fontSize: 13.5, color: 'var(--q-fg3)', display: 'block', marginBottom: 5 }}>
               API Secret{hasByrdApiSecret && <span style={{ color: 'var(--q-ok-text)', marginLeft: 8 }}>✓ set</span>}
             </label>
-            <input type="password" value={byrdApiSecret} onChange={e => setByrdApiSecret(e.target.value)} placeholder={hasByrdApiSecret ? '••••••••••••••••' : 'byrd API secret…'} style={inpSt} />
+            <input type="password" value={byrdApiSecret} onChange={e => setByrdApiSecret(e.target.value)} placeholder={hasByrdApiSecret ? '••••••••••••••••' : 'byrd API secret…'} className="q-in" />
           </div>
           <button
             onClick={handleSaveByrd}
             disabled={isSavingByrd || (!byrdApiKey && !byrdApiSecret)}
-            style={{ width: '100%', padding: '9px', fontSize: 13, fontWeight: 600, borderRadius: 7, border: 'none', cursor: 'pointer', background: 'var(--q-acc)', color: 'var(--q-acc-ink)', opacity: isSavingByrd || (!byrdApiKey && !byrdApiSecret) ? 0.5 : 1 }}
+            className="q-btn q-btn-s" style={{ width: '100%' }}
           >
             {isSavingByrd ? 'Saving…' : 'Save byrd credentials'}
           </button>
           {(hasByrdApiKey && hasByrdApiSecret) && (
-            <p style={{ fontSize: 11, color: 'var(--q-ok-text)', margin: 0 }}>
+            <p style={{ fontSize: 13.5, color: 'var(--q-ok-text)', margin: 0 }}>
               ✓ byrd configured — pick byrd fulfillment in the &quot;Create shipment&quot; dropdown in Orders.
             </p>
           )}
@@ -6404,40 +5858,40 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       {settingsTab === 'domain' && (
         <>
       {/* Custom domain */}
-      <div style={{ borderRadius: 12, border: '1px solid rgb(var(--q-ink-rgb) / .07)', overflow: 'hidden', flexShrink: 0 }}>
-        <div style={{ padding: '14px 18px', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .07)', background: 'rgb(var(--q-ink-rgb) / .02)' }}>
-          <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>Custom domain</p>
-          <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: '2px 0 0' }}>Connect your own domain. Works with any registrar — just add a CNAME record.</p>
+      <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', overflow: 'hidden', flexShrink: 0 }}>
+        <div style={{ padding: '14px 18px', borderBottom: '1.5px solid var(--q-line)', background: 'var(--q-s2)' }}>
+          <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>Custom domain</p>
+          <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '2px 0 0' }}>Connect your own domain. Works with any registrar — just add a CNAME record.</p>
         </div>
         <div style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 10 }}>
           {liveDeployment?.customDomain && !domainResult && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 7, background: 'rgb(var(--q-ink-rgb) / .04)', border: '1px solid rgb(var(--q-ink-rgb) / .07)' }}>
-              <span style={{ fontSize: 11, color: liveDeployment.customDomainVerified ? 'var(--live)' : 'var(--q-warn-text)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 14, background: 'var(--q-s2)', border: '1.5px solid var(--q-edge)' }}>
+              <span style={{ fontSize: 13.5, color: liveDeployment.customDomainVerified ? 'var(--q-ok-text)' : 'var(--q-warn-text)' }}>
                 {liveDeployment.customDomainVerified ? '✓' : '⚠'}
               </span>
-              <span style={{ flex: 1, fontSize: 12, fontFamily: 'var(--q-mono)', color: 'var(--q-fg)' }}>{liveDeployment.customDomain}</span>
-              <span style={{ fontSize: 10, color: liveDeployment.customDomainVerified ? 'var(--live)' : 'var(--q-warn-text)' }}>
+              <span style={{ flex: 1, fontSize: 14.5, color: 'var(--q-fg)' }}>{liveDeployment.customDomain}</span>
+              <span style={{ fontSize: 13, color: liveDeployment.customDomainVerified ? 'var(--q-ok-text)' : 'var(--q-warn-text)' }}>
                 {liveDeployment.customDomainVerified ? 'active' : 'pending DNS'}
               </span>
             </div>
           )}
           <div style={{ display: 'flex', gap: 8 }}>
-            <input value={customDomainInput} onChange={e => setCustomDomainInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleAddDomain()} placeholder="yourdomain.com" style={{ ...inpSt, flex: 1 }} />
-            <button onClick={handleAddDomain} disabled={isAddingDomain || !customDomainInput.trim()} style={{ fontSize: 12, fontWeight: 600, padding: '8px 16px', borderRadius: 7, border: 'none', cursor: 'pointer', background: 'var(--q-acc)', color: 'var(--q-acc-ink)', opacity: isAddingDomain || !customDomainInput.trim() ? 0.5 : 1, flexShrink: 0 }}>
+            <input value={customDomainInput} onChange={e => setCustomDomainInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleAddDomain()} placeholder="yourdomain.com" className="q-in" style={{ flex: 1 }} />
+            <button onClick={handleAddDomain} disabled={isAddingDomain || !customDomainInput.trim()} className="q-btn q-btn-s" style={{ flexShrink: 0 }}>
               {isAddingDomain ? '…' : 'Connect'}
             </button>
           </div>
           {domainResult && (
-            <div style={{ borderRadius: 8, background: domainResult.verified ? 'rgb(var(--q-ok-rgb) / .07)' : 'rgb(var(--q-acc-rgb) / .07)', border: `1px solid ${domainResult.verified ? 'rgb(var(--q-ok-rgb) / .2)' : 'rgb(var(--q-acc-rgb) / .2)'}`, padding: '10px 12px' }}>
+            <div style={{ borderRadius: 14, background: domainResult.verified ? 'var(--q-green)' : 'var(--q-yellow)', border: '2px solid var(--q-edge)', padding: '10px 12px' }}>
               {domainResult.verified ? (
-                <p style={{ fontSize: 12, color: 'var(--q-ok-text)', fontWeight: 600, margin: 0 }}>✓ Domain connected and live!</p>
+                <p style={{ fontSize: 14.5, color: 'var(--q-ok-text)', fontWeight: 600, margin: 0 }}>✓ Domain connected and live!</p>
               ) : (
                 <>
-                  <p style={{ fontSize: 11, fontWeight: 600, color: 'var(--q-fg)', marginBottom: 6 }}>Add this DNS record at your registrar:</p>
-                  <div style={{ fontFamily: 'var(--q-mono)', fontSize: 11, background: 'rgba(0,0,0,.3)', borderRadius: 6, padding: '8px 10px', color: 'var(--q-acc-hi)', marginBottom: 6 }}>
+                  <p style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--q-fg)', marginBottom: 6 }}>Add this DNS record at your registrar:</p>
+                  <div style={{ fontSize: 13.5, background: 'rgb(var(--q-ink-rgb) / .38)', borderRadius: 14, padding: '8px 10px', color: 'var(--q-fg)', marginBottom: 6 }}>
                     {domainResult.dnsInstructions ?? `CNAME  @  →  cname.vercel-dns.com`}
                   </div>
-                  <p style={{ fontSize: 10, color: 'var(--q-fg3)', margin: 0 }}>DNS changes can take up to 48 hours. Click Connect again to re-check.</p>
+                  <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: 0 }}>DNS changes can take up to 48 hours. Click Connect again to re-check.</p>
                 </>
               )}
             </div>
@@ -6447,19 +5901,19 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
 
       {/* Hosting plan — moved here from Builder -> Publish, which now only
           keeps the first-time domain buy/connect flow. */}
-      <div style={{ borderRadius: 12, border: '1px solid rgb(var(--q-ink-rgb) / .07)', overflow: 'hidden', flexShrink: 0 }}>
-        <div style={{ padding: '14px 18px', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .07)', background: 'rgb(var(--q-ink-rgb) / .02)' }}>
-          <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>Hosting</p>
+      <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', overflow: 'hidden', flexShrink: 0 }}>
+        <div style={{ padding: '14px 18px', borderBottom: '1.5px solid var(--q-line)', background: 'var(--q-s2)' }}>
+          <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>Hosting</p>
         </div>
         <div style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 8 }}>
           {hostingInfo.subscribed ? (
             <>
               <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--live)', boxShadow: '0 0 8px rgb(var(--q-ok-rgb) / .6)', flexShrink: 0 }} />
-                <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg)' }}>Hosting active</span>
+                <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--q-ok)', flexShrink: 0 }} />
+                <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)' }}>Hosting active</span>
               </div>
               {hostingInfo.subscriptionEndsAt && (
-                <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: 0 }}>
+                <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: 0 }}>
                   {hostingInfo.cancelAtPeriodEnd ? 'Ends' : 'Renews'} {new Date(hostingInfo.subscriptionEndsAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
                 </p>
               )}
@@ -6468,7 +5922,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             <>
               <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
                 <span style={{ width: 7, height: 7, borderRadius: '50%', background: trialExpired ? 'var(--q-danger)' : 'var(--q-warn)', flexShrink: 0 }} />
-                <span style={{ fontSize: 13, fontWeight: 600, color: trialExpired ? 'var(--q-danger-text)' : 'var(--q-warn-text)' }}>
+                <span style={{ fontSize: 15, fontWeight: 600, color: trialExpired ? 'var(--q-danger-text)' : 'var(--q-warn-text)' }}>
                   {hostingInfo.suspendedAt
                     ? 'Store paused — hosting expired'
                     : trialUsedElsewhere
@@ -6477,32 +5931,32 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                 </span>
               </div>
               {trialUsedElsewhere && (
-                <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.5 }}>
+                <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.5 }}>
                   {trialUsedText}
                 </p>
               )}
               {hostingInfo.suspendedAt && (
-                <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.5 }}>
+                <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.5 }}>
                   Visitors see a maintenance page. Your data is safe — subscribe and the store goes back online automatically.
                 </p>
               )}
               <button
                 onClick={() => handleHostingSubscribe('year')}
                 disabled={isSubscribing}
-                style={{ width: '100%', padding: '8px', fontSize: 12, fontWeight: 600, borderRadius: 7, border: 'none', cursor: isSubscribing ? 'not-allowed' : 'pointer', background: 'var(--q-acc)', color: 'var(--q-acc-ink)', opacity: isSubscribing ? 0.6 : 1 }}
+                className="q-btn q-btn-s" style={{ width: '100%' }}
               >
                 {isSubscribing ? '…' : 'Subscribe · $99/year'}
               </button>
               <button
                 onClick={() => handleHostingSubscribe('month')}
                 disabled={isSubscribing}
-                style={{ width: '100%', padding: '8px', fontSize: 12, fontWeight: 600, borderRadius: 7, border: '1px solid rgb(var(--q-ink-rgb) / .12)', cursor: isSubscribing ? 'not-allowed' : 'pointer', background: 'transparent', color: 'var(--q-fg)', opacity: isSubscribing ? 0.6 : 1 }}
+                className="q-btn q-btn-gl q-btn-s" style={{ width: '100%' }}
               >
                 {isSubscribing ? '…' : 'Or $9.99/month'}
               </button>
             </>
           ) : (
-            <p style={{ fontSize: 12, color: 'var(--q-fg3)', margin: 0 }}>Deploy your store to start your 30-day free trial.</p>
+            <p style={{ fontSize: 14.5, color: 'var(--q-fg3)', margin: 0 }}>Deploy your store to start your 30-day free trial.</p>
           )}
         </div>
       </div>
@@ -6512,69 +5966,69 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       {settingsTab === 'payout' && (
         <>
       {/* Earnings + Payout — moved here from Builder -> Publish. */}
-      <p style={eyebrowSt}>Earnings <span style={{ color: 'var(--q-fg4)', marginLeft: 4 }}>5% platform fee</span></p>
-      <div style={{ borderRadius: 10, border: '1px solid rgb(var(--q-ink-rgb) / .07)', padding: '14px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <p style={eyebrowSt}>Earnings <span style={{ color: 'var(--q-fg3)', marginLeft: 4 }}>5% platform fee</span></p>
+      <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', padding: '14px', display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div style={{ display: 'flex', gap: 8 }}>
-          <div style={{ flex: 1, background: 'var(--q-s2)', borderRadius: 8, padding: '10px 12px' }}>
-            <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', color: 'var(--q-fg3)', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '.05em' }}>Available</p>
-            <p style={{ fontSize: 20, fontWeight: 700, color: 'var(--q-ok-text)', fontFamily: 'var(--q-mono)', margin: 0 }}>
+          <div style={{ flex: 1, background: 'var(--q-s2)', borderRadius: 14, padding: '10px 12px' }}>
+            <p style={{ fontSize: 13, color: 'var(--q-fg3)', marginBottom: 4 }}>Available</p>
+            <p style={{ fontSize: 20, fontWeight: 700, color: 'var(--q-ok-text)', margin: 0 }}>
               {earnings ? `${earnings.currency} ${earnings.available.toFixed(2)}` : '—'}
             </p>
           </div>
-          <div style={{ flex: 1, background: 'var(--q-s2)', borderRadius: 8, padding: '10px 12px' }}>
-            <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', color: 'var(--q-fg3)', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '.05em' }}>Sales</p>
-            <p style={{ fontSize: 20, fontWeight: 700, color: 'var(--q-fg)', fontFamily: 'var(--q-mono)', margin: 0 }}>
+          <div style={{ flex: 1, background: 'var(--q-s2)', borderRadius: 14, padding: '10px 12px' }}>
+            <p style={{ fontSize: 13, color: 'var(--q-fg3)', marginBottom: 4 }}>Sales</p>
+            <p style={{ fontSize: 20, fontWeight: 700, color: 'var(--q-fg)', margin: 0 }}>
               {earnings ? String(earnings.saleCount) : '—'}
             </p>
           </div>
         </div>
         {(earnings?.heldCents ?? 0) > 0 && (
-          <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.5 }}>
+          <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.5 }}>
             {earnings!.currency} {((earnings!.heldCents ?? 0) / 100).toFixed(2)} is still in the {earnings!.holdDays ? `${earnings!.holdDays}-day ` : ''}hold period and becomes available afterwards.
           </p>
         )}
-        <div style={{ borderTop: '1px solid rgb(var(--q-ink-rgb) / .06)', paddingTop: 12 }}>
-          <p style={{ fontSize: 11, fontWeight: 600, color: 'var(--q-fg)', marginBottom: 8 }}>Payout account</p>
+        <div style={{ borderTop: '1.5px solid var(--q-line)', paddingTop: 12 }}>
+          <p style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--q-fg)', marginBottom: 8 }}>Payout account</p>
           <input
             value={holderInput}
             onChange={e => setHolderInput(e.target.value)}
             placeholder="Account holder name"
-            style={{ width: '100%', fontSize: 12, padding: '7px 10px', borderRadius: 7, border: '1px solid rgb(var(--q-ink-rgb) / .09)', background: 'var(--q-s2)', color: 'var(--q-fg)', outline: 'none', marginBottom: 6, boxSizing: 'border-box' }}
+            className="q-in" style={{ width: '100%', marginBottom: 6, boxSizing: 'border-box' }}
           />
           <input
             value={ibanInput}
             onChange={e => setIbanInput(e.target.value)}
             placeholder="Your IBAN"
-            style={{ width: '100%', fontSize: 12, padding: '7px 10px', borderRadius: 7, border: '1px solid rgb(var(--q-ink-rgb) / .09)', background: 'var(--q-s2)', color: 'var(--q-fg)', outline: 'none', marginBottom: 8, boxSizing: 'border-box', fontFamily: 'var(--q-mono)' }}
+            className="q-in" style={{ width: '100%', marginBottom: 8, boxSizing: 'border-box' }}
           />
           {payoutAccountWillChange && (
-            <p style={{ fontSize: 11, color: 'var(--q-warn-text)', lineHeight: 1.5, margin: '0 0 8px' }}>
+            <p style={{ fontSize: 13.5, color: 'var(--q-warn-text)', lineHeight: 1.5, margin: '0 0 8px' }}>
               Changing the IBAN or account holder pauses payouts for 7 days and the new account has to be re-verified before the next payout.
             </p>
           )}
           {!payoutAccount?.iban && (ibanInput.trim() || holderInput.trim()) && (
-            <p style={{ fontSize: 11, color: 'var(--q-fg3)', lineHeight: 1.5, margin: '0 0 8px' }}>
+            <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', lineHeight: 1.5, margin: '0 0 8px' }}>
               After you add a payout account there is a 7-day waiting period, and we verify the account holder before the first payout.
             </p>
           )}
           {payoutAccount?.iban && !payoutAccountWillChange && payoutAccount.identity_verified === false && (
-            <p style={{ fontSize: 11, color: 'var(--q-fg3)', lineHeight: 1.5, margin: '0 0 8px' }}>
+            <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', lineHeight: 1.5, margin: '0 0 8px' }}>
               Awaiting identity verification — we check that the account holder matches the store owner before the first payout.
             </p>
           )}
           {payoutAccount?.iban && !payoutAccountWillChange && payoutsPausedUntil && (
-            <p style={{ fontSize: 11, color: 'var(--q-fg3)', lineHeight: 1.5, margin: '0 0 8px' }}>
+            <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', lineHeight: 1.5, margin: '0 0 8px' }}>
               Payouts are in the security waiting period after the payout account was added or changed — available from {new Date(payoutsPausedUntil).toLocaleDateString('en-GB')}.
             </p>
           )}
           {payoutAccount?.iban && payableBalances.length > 1 && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-              <label htmlFor="payout-currency" style={{ fontSize: 11, color: 'var(--q-fg3)', whiteSpace: 'nowrap' }}>Pay out</label>
+              <label htmlFor="payout-currency" style={{ fontSize: 13.5, color: 'var(--q-fg3)', whiteSpace: 'nowrap' }}>Pay out</label>
               <select
                 id="payout-currency"
                 value={selectedPayoutCurrency ?? ''}
                 onChange={e => setPayoutCurrency(e.target.value)}
-                style={{ flex: 1, fontSize: 12, padding: '6px 8px', borderRadius: 7, border: '1px solid rgb(var(--q-ink-rgb) / .09)', background: 'var(--q-s2)', color: 'var(--q-fg)', fontFamily: 'var(--q-mono)' }}
+                className="q-in" style={{ flex: 1 }}
               >
                 {payableBalances.map(b => (
                   <option key={b.currency} value={b.currency}>{b.currency} {(b.availableCents / 100).toFixed(2)}</option>
@@ -6586,7 +6040,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             <button
               onClick={handleSaveIban}
               disabled={isSavingIban || !ibanInput.trim() || !holderInput.trim()}
-              style={{ flex: 1, padding: '7px', fontSize: 12, fontWeight: 600, borderRadius: 7, border: '1px solid rgb(var(--q-ink-rgb) / .09)', cursor: isSavingIban ? 'not-allowed' : 'pointer', background: 'transparent', color: 'var(--q-fg)', opacity: isSavingIban ? 0.5 : 1 }}
+              className="q-btn q-btn-gl q-btn-s" style={{ flex: 1 }}
             >
               {isSavingIban ? '…' : payoutAccount?.iban ? 'Update IBAN' : 'Save IBAN'}
             </button>
@@ -6594,14 +6048,14 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
               <button
                 onClick={handleRequestPayout}
                 disabled={isRequestingPayout || !selectedPayoutCurrency}
-                style={{ flex: 1, padding: '7px', fontSize: 12, fontWeight: 600, borderRadius: 7, border: 'none', cursor: isRequestingPayout ? 'not-allowed' : 'pointer', background: 'var(--q-acc)', color: 'var(--q-acc-ink)', opacity: isRequestingPayout ? 0.5 : 1 }}
+                className="q-btn q-btn-s" style={{ flex: 1 }}
               >
                 {isRequestingPayout ? '…' : 'Request payout'}
               </button>
             )}
           </div>
           {payoutMsg && (
-            <p style={{ fontSize: 11, marginTop: 8, color: payoutMsgIsError ? 'var(--q-danger-text)' : 'var(--live)', lineHeight: 1.5, margin: '8px 0 0' }}>
+            <p style={{ fontSize: 13.5, marginTop: 8, color: payoutMsgIsError ? 'var(--q-danger-text)' : 'var(--q-ok-text)', lineHeight: 1.5, margin: '8px 0 0' }}>
               {payoutMsg}
             </p>
           )}
@@ -6614,348 +6068,147 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
     </div>
   )
 
-  // Admin panel layout (full-screen, no preview pane)
-  // Visually distinct from Builder: green accent on sidebar + green header underline
-  const ADMIN_ACCENT = 'var(--live)' // var(--q-ok)
-  const ADMIN_ACCENT_TEXT = 'var(--q-ok-text)' // text needs the darker shade in the light theme
-  const ADMIN_ACCENT_BG = 'rgb(var(--q-ok-rgb) / .1)'
-  const ADMIN_ACCENT_BORDER = 'rgb(var(--q-ok-rgb) / .25)'
-
-  if (adminMode) {
-    return (
-      <div style={{ position: 'fixed', top: '3rem', left: 0, right: 0, bottom: 0, zIndex: 30, display: 'flex', flexDirection: 'column', background: 'var(--q-bg)' }}>
-        {/* Admin-tinted TopBar: same as builder but with green bottom accent line */}
-        <div style={{ position: 'relative' }}>
-          {TopBar}
-          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 1, background: ADMIN_ACCENT, opacity: 0.35 }} />
-        </div>
-        {HostingBanner}
-        {StoreUpdateBanner}
-
-        {isDesktop ? (
-          // Desktop: sidebar + content
-          <div style={{ flex: 1, overflow: 'hidden', display: 'flex' }}>
-            {/* Sidebar */}
-            <div style={{ width: 200, flexShrink: 0, borderRight: '1px solid rgb(var(--q-ink-rgb) / .07)', display: 'flex', flexDirection: 'column', background: 'var(--q-s1)' }}>
-              <nav style={{ flex: 1, padding: '12px 10px', display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--q-fg4)', padding: '4px 12px 10px' }}>
-                  Store admin
-                </p>
-                {ADMIN_TABS.map(({ id, label, icon: Icon }) => {
-                  const active = adminTab === id
-                  return (
-                    <button
-                      key={id}
-                      onClick={() => { setAdminTab(id); if (id === 'orders' && orders.length === 0 && !ordersError) handleLoadOrders(); if (id === 'customers' && customers.length === 0 && !isLoadingCustomers) handleLoadCustomers() }}
-                      style={{
-                        width: '100%', textAlign: 'left', padding: '8px 12px 8px 14px', borderRadius: 8,
-                        border: 'none', cursor: 'pointer', fontSize: 13,
-                        fontWeight: active ? 550 : 400,
-                        background: active ? ADMIN_ACCENT_BG : 'transparent',
-                        color: active ? ADMIN_ACCENT_TEXT : 'var(--q-fg3)',
-                        display: 'flex', alignItems: 'center', gap: 9,
-                        position: 'relative', transition: 'background 0.12s, color 0.12s',
-                      }}
-                      onMouseEnter={e => { if (!active) { (e.currentTarget as HTMLButtonElement).style.color = 'var(--q-fg)'; (e.currentTarget as HTMLButtonElement).style.background = 'rgb(var(--q-ink-rgb) / .05)' } }}
-                      onMouseLeave={e => { if (!active) { (e.currentTarget as HTMLButtonElement).style.color = 'var(--q-fg3)'; (e.currentTarget as HTMLButtonElement).style.background = 'transparent' } }}
-                    >
-                      {active && (
-                        <span style={{ position: 'absolute', left: 0, top: '50%', transform: 'translateY(-50%)', width: 3, height: 16, borderRadius: '0 2px 2px 0', background: ADMIN_ACCENT, boxShadow: `0 0 8px rgb(var(--q-ok-rgb) / .5)` }} />
-                      )}
-                      <Icon size={14} strokeWidth={active ? 2.2 : 1.7} />
-                      {label}
-                    </button>
-                  )
-                })}
-              </nav>
-
-              {/* Back to Builder */}
-              <div style={{ padding: '12px 10px 16px', borderTop: '1px solid rgb(var(--q-ink-rgb) / .07)' }}>
-                <button
-                  onClick={() => setAdminMode(false)}
-                  style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 12, background: 'transparent', color: 'var(--q-fg3)', transition: 'color 0.12s' }}
-                  onMouseEnter={e => (e.currentTarget as HTMLButtonElement).style.color = 'var(--q-fg)'}
-                  onMouseLeave={e => (e.currentTarget as HTMLButtonElement).style.color = 'var(--q-fg3)'}
-                >
-                  <ArrowLeft size={13} /> AI Builder
-                </button>
-              </div>
-            </div>
-
-            {/* Content */}
-            <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-              {adminTab === 'dashboard'  && AdminDashboard}
-              {adminTab === 'orders'     && AdminOrders}
-              {adminTab === 'products'   && <div style={{ flex: 1, overflowY: 'auto' }}>{ProductsPanel}</div>}
-              {adminTab === 'customers'  && AdminCustomers}
-              {adminTab === 'insights'   && AdminInsights}
-              {adminTab === 'settings'   && AdminSettings}
-            </div>
-          </div>
-        ) : (
-          // Mobile: content + bottom tab bar (native app pattern)
-          <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column', position: 'relative' }}>
-            {/* Scrollable content — padded at bottom so bottom bar doesn't overlap */}
-            <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column', paddingBottom: 56 }}>
-              {adminTab === 'dashboard'  && AdminDashboard}
-              {adminTab === 'orders'     && AdminOrders}
-              {adminTab === 'products'   && <div style={{ flex: 1, overflowY: 'auto' }}>{ProductsPanel}</div>}
-              {adminTab === 'customers'  && AdminCustomers}
-              {adminTab === 'insights'   && AdminInsights}
-              {adminTab === 'settings'   && AdminSettings}
-            </div>
-            {/* Bottom tab bar */}
-            <div style={{
-              position: 'absolute', bottom: 0, left: 0, right: 0, height: 56,
-              borderTop: '1px solid rgb(var(--q-ink-rgb) / .07)', background: 'var(--q-s1)',
-              display: 'flex', alignItems: 'stretch',
-              // safe-area for iPhone home indicator
-              paddingBottom: 'env(safe-area-inset-bottom, 0px)',
-            }}>
-              {ADMIN_TABS.map(({ id, label, icon: Icon }) => {
-                const active = adminTab === id
-                return (
-                  <button
-                    key={id}
-                    onClick={() => { setAdminTab(id); if (id === 'orders' && orders.length === 0 && !ordersError) handleLoadOrders(); if (id === 'customers' && customers.length === 0 && !isLoadingCustomers) handleLoadCustomers() }}
-                    style={{
-                      flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                      gap: 3, background: 'none', border: 'none', cursor: 'pointer',
-                      color: active ? ADMIN_ACCENT_TEXT : 'var(--q-fg4)',
-                      transition: 'color 0.12s',
-                    }}
-                  >
-                    <Icon size={18} strokeWidth={active ? 2.2 : 1.7} />
-                    <span style={{ fontSize: 9, fontWeight: active ? 600 : 400, letterSpacing: '.02em' }}>{label}</span>
-                    {active && (
-                      <span style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 2, background: ADMIN_ACCENT, borderRadius: '0 0 2px 2px', opacity: 0.8 }} />
-                    )}
-                  </button>
-                )
-              })}
-              <button
-                onClick={() => setAdminMode(false)}
-                style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--q-fg4)' }}
-              >
-                <ArrowLeft size={18} strokeWidth={1.7} />
-                <span style={{ fontSize: 9 }}>Builder</span>
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-    )
+  const openAdminTab = (id: AdminTab) => {
+    setAdminTab(id)
+    if (id === 'orders' && orders.length === 0 && !ordersError) handleLoadOrders()
+    if (id === 'customers' && customers.length === 0 && !isLoadingCustomers) handleLoadCustomers()
   }
 
-  // Suppress unused-variable warnings for admin accent vars — they're inside the adminMode block above
-  void ADMIN_ACCENT_BG; void ADMIN_ACCENT_BORDER
-
-  // ── Desktop 3-pane layout ────────────────────────────────────────────────────
-  if (isDesktop) {
+  // ── Admin: the store's orders, products, customers and settings over the whole width ──
+  if (adminMode) {
+    const page = (
+      <div className="st-col">
+        {adminTab === 'dashboard'  && AdminDashboard}
+        {adminTab === 'orders'     && AdminOrders}
+        {adminTab === 'products'   && <div className="st-scroll">{ProductsPanel}</div>}
+        {adminTab === 'customers'  && AdminCustomers}
+        {adminTab === 'insights'   && AdminInsights}
+        {adminTab === 'settings'   && AdminSettings}
+      </div>
+    )
     return (
-      <div style={{
-        position: 'fixed', top: '3rem', left: 0, right: 0, bottom: 0,
-        zIndex: 30, display: 'flex', flexDirection: 'column',
-        background: 'var(--q-bg)',
-      }}>
+      <div className="st-root">
         {TopBar}
         {HostingBanner}
         {StoreUpdateBanner}
-        <div style={{ flex: 1, overflow: 'hidden', display: 'flex' }}>
-
-          {/* ── Mode rail (icon + label — unified with Admin's sidebar pattern) ── */}
-          <div style={{
-            width: 190, flexShrink: 0,
-            display: 'flex', flexDirection: 'column',
-            padding: '12px 10px', gap: 2,
-            background: 'var(--q-s1)',
-            borderRight: '1px solid rgb(var(--q-ink-rgb) / .07)',
-          }}>
-            <p style={{ fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--q-fg4)', padding: '4px 12px 10px' }}>
-              Build
-            </p>
-            {/* Sections/Theme only shown for legacy manifest-type stores — for code-gen
-                stores (the current default), design changes go through Chat instead, so
-                those two panels would otherwise be dead-ends here. */}
-            {STUDIO_MODES.filter(m => m.id === 'sections' ? !!currentManifest : m.id === 'theme' ? (!!currentManifest || hasGeneratedOnce) : m.id === 'qgent' ? hasGeneratedOnce : true).map(({ id, icon: Icon, label }) => {
-              const active = desktopTab === id
-              return (
-                <button
-                  key={id}
-                  onClick={() => setDesktopTab(id)}
-                  style={{
-                    width: '100%', textAlign: 'left', padding: '8px 12px 8px 14px', borderRadius: 8,
-                    border: 'none', cursor: 'pointer', fontSize: 13,
-                    fontWeight: active ? 550 : 400,
-                    background: active ? 'rgb(var(--q-acc-rgb) / .1)' : 'transparent',
-                    color: active ? 'var(--q-fg)' : 'var(--q-fg3)',
-                    display: 'flex', alignItems: 'center', gap: 9,
-                    position: 'relative', transition: 'background 0.12s, color 0.12s',
-                  }}
-                  onMouseEnter={e => { if (!active) { (e.currentTarget as HTMLButtonElement).style.color = 'var(--q-fg)'; (e.currentTarget as HTMLButtonElement).style.background = 'rgb(var(--q-ink-rgb) / .05)' } }}
-                  onMouseLeave={e => { if (!active) { (e.currentTarget as HTMLButtonElement).style.color = 'var(--q-fg3)'; (e.currentTarget as HTMLButtonElement).style.background = 'transparent' } }}
-                >
-                  {active && (
-                    <span style={{ position: 'absolute', left: 0, top: '50%', transform: 'translateY(-50%)', width: 3, height: 16, borderRadius: '0 2px 2px 0', background: 'var(--q-acc)', boxShadow: '0 0 8px rgb(var(--q-acc-rgb) / .5)' }} />
-                  )}
-                  <Icon size={14} strokeWidth={active ? 2.2 : 1.7} style={active ? { color: 'var(--q-acc-text)' } : undefined} />
-                  {label}
-                  {id === 'publish' && currentManifest && !checklistAllOk && (
-                    <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--q-danger)', marginLeft: 'auto', flexShrink: 0 }} />
-                  )}
-                  {id === 'publish' && deployStatus === 'ready' && (
-                    <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--q-ok)', marginLeft: 'auto', flexShrink: 0 }} />
-                  )}
+        <div className="st-body" style={isDesktop ? undefined : { flexDirection: 'column' }}>
+          {isDesktop && (
+            <div className="st-rail">
+              <nav aria-label="Store admin">
+                {ADMIN_TABS.map(({ id, label, icon: Icon }) => (
+                  <button key={id} onClick={() => openAdminTab(id)} className="st-mode" aria-current={adminTab === id ? 'page' : undefined}>
+                    <Icon strokeWidth={adminTab === id ? 2.2 : 1.8} /> {label}
+                  </button>
+                ))}
+              </nav>
+            </div>
+          )}
+          {page}
+          {!isDesktop && (
+            <nav className="st-tabs" data-low aria-label="Store admin">
+              {ADMIN_TABS.map(({ id, label, icon: Icon }) => (
+                <button key={id} onClick={() => openAdminTab(id)} className="st-tab" aria-current={adminTab === id ? 'page' : undefined}>
+                  <i><Icon strokeWidth={adminTab === id ? 2.2 : 1.8} /></i>
+                  {id === 'dashboard' ? 'Home' : label}
                 </button>
-              )
-            })}
-          </div>
-
-          {/* ── Active panel ────────────────────────────────────────── */}
-          <div style={{
-            width: 380, flexShrink: 0,
-            display: 'flex', flexDirection: 'column',
-            borderRight: '1px solid rgb(var(--q-ink-rgb) / .07)',
-            background: 'var(--q-bg)',
-          }}>
-            {/* Panel header */}
-            <div style={{
-              flexShrink: 0, height: 36,
-              display: 'flex', alignItems: 'center',
-              padding: '0 14px',
-              borderBottom: '1px solid rgb(var(--q-ink-rgb) / .05)',
-            }}>
-              <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--q-fg)', letterSpacing: '-.01em' }}>
-                {STUDIO_MODES.find(m => m.id === desktopTab)?.label}
-              </span>
-            </div>
-
-            <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-              {desktopTab === 'chat'     && ChatPanel}
-              {desktopTab === 'sections' && SectionsPanel}
-              {desktopTab === 'products' && ProductsPanel}
-              {desktopTab === 'theme'    && (currentManifest ? ThemePanel : CodeThemePanelEl)}
-              {desktopTab === 'qgent'    && QgentPanelEl}
-              {desktopTab === 'publish'  && (
-                <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
-                  {PublishPanel}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* ── Right panel: Preview or Logs ────────────────────────── */}
-          {visualEdit ? (
-            <VisualEditor
-              projectId={projectId}
-              canPublish={draftMode}
-              onExit={handleEditorExit}
-              onSaved={() => { fetchVersions(); fetchPublishState(); refreshBalance() }}
-            />
-          ) : rightPanel === 'logs' ? LogsPane : PreviewPane}
+              ))}
+            </nav>
+          )}
         </div>
-        {showCommandPalette && (
-          <CommandPalette
-            onClose={() => setShowCommandPalette(false)}
-            onSwitchMode={tab => { setDesktopTab(tab); setActiveTab(tab as StudioTab) }}
-            onExport={handleExport}
-            onDeploy={handleDeploy}
-            onAddSection={handleAddSection}
-            onRestoreVersion={handleRestore}
-            versions={versions}
-          />
-        )}
       </div>
     )
   }
 
-  // ── Mobile tabbed layout ─────────────────────────────────────────────────────
+  const palette = showCommandPalette && (
+    <CommandPalette
+      onClose={() => setShowCommandPalette(false)}
+      onSwitchMode={tab => { setDesktopTab(tab); setActiveTab(tab as StudioTab) }}
+      onExport={handleExport}
+      onDeploy={handleDeploy}
+      onAddSection={handleAddSection}
+      onRestoreVersion={handleRestore}
+      versions={versions}
+    />
+  )
+  const editor = (
+    <VisualEditor
+      projectId={projectId}
+      canPublish={draftMode}
+      onExit={handleEditorExit}
+      onSaved={() => { fetchVersions(); fetchPublishState(); refreshBalance() }}
+    />
+  )
+  const panel = (id: DesktopTab | StudioTab) => (
+    <>
+      {id === 'chat'     && ChatPanel}
+      {id === 'sections' && SectionsPanel}
+      {id === 'products' && ProductsPanel}
+      {id === 'theme'    && (currentManifest ? ThemePanel : CodeThemePanelEl)}
+      {id === 'qgent'    && QgentPanelEl}
+      {id === 'publish'  && <div className="st-scroll">{PublishPanel}</div>}
+    </>
+  )
+  // Sections and the old theme panel belong to the first, manifest-made stores only.
+  const modes = STUDIO_MODES.filter(m => m.id === 'sections' ? !!currentManifest : m.id === 'theme' ? (!!currentManifest || hasGeneratedOnce) : m.id === 'qgent' ? hasGeneratedOnce : true)
+  const publishDot = deployStatus === 'ready' ? <span className="st-dot" /> : currentManifest && !checklistAllOk ? <span className="st-dot" data-c="err" /> : null
+
+  // ── Computer: the modes, the open panel, the store ──
+  if (isDesktop) {
+    return (
+      <div className="st-root">
+        {TopBar}
+        {HostingBanner}
+        {StoreUpdateBanner}
+        <div className="st-body">
+          <div className="st-rail">
+            <nav aria-label="Studio">
+              {modes.map(({ id, icon: Icon, label }) => (
+                <button key={id} onClick={() => setDesktopTab(id)} className="st-mode" aria-current={desktopTab === id ? 'page' : undefined}>
+                  <Icon strokeWidth={desktopTab === id ? 2.2 : 1.8} /> {label}
+                  {id === 'publish' && publishDot}
+                </button>
+              ))}
+            </nav>
+            <footer>
+              <a href="/qads" target="_blank" rel="noopener noreferrer" className="st-mode"><Megaphone strokeWidth={1.8} /> Make an ad</a>
+            </footer>
+          </div>
+          <section className="st-panel">
+            {desktopTab !== 'chat' && <h2 className="q-h2">{STUDIO_MODES.find(m => m.id === desktopTab)?.label}</h2>}
+            {panel(desktopTab)}
+          </section>
+          {visualEdit ? editor : rightPanel === 'logs' ? LogsPane : PreviewPane}
+        </div>
+        {palette}
+      </div>
+    )
+  }
+
+  // ── Phone: one thing at a time, every tab fits a 320 px screen (icon over label) ──
   return (
-    <div style={{
-      position: 'fixed', top: '3rem', left: 0, right: 0, bottom: 0,
-      zIndex: 30, display: 'flex', flexDirection: 'column',
-      background: 'var(--q-bg)',
-    }}>
+    <div className="st-root">
       {TopBar}
       {HostingBanner}
       {StoreUpdateBanner}
-
-      {/* Mobile mode tabs — all of them fit on a 320 px screen (icon over label), none hidden past the edge */}
-      <div data-mobile-tabs style={{ flexShrink: 0, display: visualEdit ? 'none' : 'flex', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .07)', overflowX: 'auto', scrollbarWidth: 'none', background: 'var(--q-s1)' }}>
+      <nav data-mobile-tabs className="st-tabs" aria-label="Studio" style={visualEdit ? { display: 'none' } : undefined}>
         {([
-          { id: 'chat',     label: 'Chat',     icon: MessageCircle },
-          { id: 'preview',  label: 'Store',    icon: Monitor       },
-          { id: 'sections', label: 'Sections', icon: Layers        },
-          { id: 'products', label: 'Products', icon: Package       },
-          { id: 'theme',    label: 'Theme',    icon: Paintbrush    },
-          ...(hasGeneratedOnce ? [{ id: 'qgent', label: 'Qgent', icon: ScanSearch }] : []),
-          { id: 'publish',  label: 'Publish',  icon: Rocket        },
-          ...(activeTab === 'logs' ? [{ id: 'logs', label: 'Logs', icon: Terminal }] : []),
+          modes[0],
+          { id: 'preview', label: 'Store', icon: Monitor },
+          ...modes.slice(1),
+          ...(activeTab === 'logs' ? [{ id: 'logs', label: 'Log', icon: Terminal }] : []),
         ] as { id: StudioTab; label: string; icon: React.ElementType }[]).map(({ id: tab, label, icon: Icon }) => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            style={{
-              flex: '1 1 0', minWidth: 44, padding: '6px 2px 5px', fontSize: 10,
-              display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3,
-              fontWeight: activeTab === tab ? 600 : 450,
-              background: 'none', border: 'none', cursor: 'pointer',
-              color: activeTab === tab ? 'var(--q-fg)' : 'var(--q-fg3)',
-              borderBottom: activeTab === tab ? '2px solid var(--q-acc)' : '2px solid transparent',
-              transition: 'color 0.12s', position: 'relative', whiteSpace: 'nowrap',
-            }}
-          >
-            <Icon size={15} strokeWidth={activeTab === tab ? 2.2 : 1.8} />
-            {label}
-            {tab === 'preview' && isGenerating && (
-              <span style={{ marginLeft: 3, fontSize: 8, color: 'var(--q-acc-text)' }}>●</span>
-            )}
-            {tab === 'publish' && deployStatus === 'ready' && (
-              <span style={{ position: 'absolute', top: 5, right: 5, width: 4, height: 4, borderRadius: '50%', background: 'var(--q-ok)' }} />
-            )}
-            {tab === 'publish' && currentManifest && !checklistAllOk && deployStatus !== 'ready' && (
-              <span style={{ position: 'absolute', top: 5, right: 5, width: 4, height: 4, borderRadius: '50%', background: 'var(--q-danger)' }} />
-            )}
+          <button key={tab} onClick={() => setActiveTab(tab)} className="st-tab" aria-current={activeTab === tab ? 'page' : undefined}>
+            <i><Icon strokeWidth={activeTab === tab ? 2.2 : 1.8} /></i>
+            {tab === 'qgent' ? 'Review' : label}
+            {tab === 'preview' && isGenerating && <span className="st-dot" data-c="new" />}
+            {tab === 'publish' && publishDot}
           </button>
         ))}
+      </nav>
+      <div className="st-col">
+        {visualEdit ? editor : activeTab === 'preview' ? PreviewPane : activeTab === 'logs' ? LogsPane : panel(activeTab)}
       </div>
-
-      {visualEdit ? (
-        <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-          <VisualEditor
-            projectId={projectId}
-            canPublish={draftMode}
-            onExit={handleEditorExit}
-            onSaved={() => { fetchVersions(); fetchPublishState(); refreshBalance() }}
-          />
-        </div>
-      ) : (
-      <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-        {activeTab === 'chat'     && ChatPanel}
-        {activeTab === 'preview'  && PreviewPane}
-        {activeTab === 'logs'     && LogsPane}
-        {activeTab === 'sections' && SectionsPanel}
-        {activeTab === 'products' && ProductsPanel}
-        {activeTab === 'theme'    && (currentManifest ? ThemePanel : CodeThemePanelEl)}
-        {activeTab === 'qgent'    && QgentPanelEl}
-        {activeTab === 'publish'  && (
-          <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
-            {PublishPanel}
-          </div>
-        )}
-      </div>
-      )}
-      {showCommandPalette && (
-        <CommandPalette
-          onClose={() => setShowCommandPalette(false)}
-          onSwitchMode={tab => { setDesktopTab(tab); setActiveTab(tab as StudioTab) }}
-          onExport={handleExport}
-          onDeploy={handleDeploy}
-          onAddSection={handleAddSection}
-          onRestoreVersion={handleRestore}
-          versions={versions}
-        />
-      )}
+      {palette}
     </div>
   )
 }
@@ -6964,59 +6217,20 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
 
 function StreamingView({ text }: { text: string }) {
   return (
-    <div style={{
-      borderRadius: 8,
-      background: 'rgb(var(--q-acc-rgb) / .06)',
-      border: '1px solid rgb(var(--q-acc-rgb) / .15)',
-      padding: '10px 12px',
-      overflow: 'hidden',
-    }}>
-      <div style={{
-        display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6,
-      }}>
-        <span style={{
-          width: 5, height: 5, borderRadius: '50%',
-          background: 'var(--q-acc)',
-          boxShadow: '0 0 6px rgb(var(--q-acc-rgb) / .8)',
-          animation: 'pulse 1.5s ease-in-out infinite',
-          flexShrink: 0,
-        }} />
-        <span style={{ fontSize: 10, color: 'rgb(var(--q-acc-rgb) / .7)', fontFamily: 'var(--q-mono)', letterSpacing: '.04em' }}>
-          AI writing
-        </span>
-      </div>
-      <p style={{
-        fontFamily: 'var(--q-mono)', fontSize: 10,
-        color: 'rgb(var(--q-ink-rgb) / .25)', lineHeight: 1.6,
-        wordBreak: 'break-all', margin: 0,
-        display: '-webkit-box', WebkitLineClamp: 4,
-        WebkitBoxOrient: 'vertical', overflow: 'hidden',
-      }}>
-        {text}<span style={{ animation: 'blink 1s step-end infinite', opacity: 1, color: 'rgb(var(--q-acc-rgb) / .6)' }}>▋</span>
-      </p>
-      <style>{`
-        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
-        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
-      `}</style>
+    <div className="st-writing">
+      <h3 className="q-h3">Writing your store…</h3>
+      <pre>{text.slice(-360)}</pre>
     </div>
   )
 }
 
 function ChatMessage({ message, onUndo }: { message: Message; onUndo?: () => void }) {
-  const isUser = message.role === 'user'
   const isError = message.type === 'error'
-  const isStatus = message.type === 'status'
+  const kind = message.role === 'user' ? 'me' : isError ? 'err' : message.type === 'status' ? 'info' : undefined
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: isUser ? 'flex-end' : 'flex-start', gap: 6 }}>
-      <div style={{
-        maxWidth: '88%', borderRadius: 10, padding: '8px 12px',
-        fontSize: isStatus ? 12 : 14, lineHeight: 1.5,
-        background: isUser ? 'var(--primary)' : isError ? 'rgb(var(--q-danger-rgb) / .12)' : isStatus ? 'transparent' : 'var(--secondary)',
-        color: isUser ? 'var(--primary-foreground)' : isError ? 'var(--q-danger-text)' : isStatus ? 'var(--muted-foreground)' : 'var(--foreground)',
-        border: isError ? '1px solid rgb(var(--q-danger-rgb) / .25)' : 'none',
-        fontStyle: isStatus ? 'italic' : 'normal',
-      }}>
+    <div className="st-msg" data-k={kind}>
+      <div>
         {message.content.split('**').map((part, i) =>
           i % 2 === 1 ? <strong key={i}>{part}</strong> : <span key={i}>{part}</span>
         )}
@@ -7025,30 +6239,10 @@ function ChatMessage({ message, onUndo }: { message: Message; onUndo?: () => voi
         <ChangeSummaryCard summary={message.changeSummary} onUndo={onUndo} />
       )}
       {isError && message.content.toLowerCase().includes('insufficient credits') && (
-        <Link
-          href="/billing"
-          style={{
-            display: 'inline-flex', alignItems: 'center', gap: 4,
-            fontSize: 11, fontWeight: 600, padding: '5px 12px', borderRadius: 7,
-            border: '1px solid rgb(var(--q-acc-rgb) / .3)', background: 'rgb(var(--q-acc-rgb) / .08)',
-            color: 'var(--q-acc-text)', textDecoration: 'none',
-          }}
-        >
-          Buy credits →
-        </Link>
+        <Link href="/billing" className="q-btn q-btn-s">Get credits</Link>
       )}
       {isError && isBillingHoldText(message.content) && (
-        <Link
-          href="/contact"
-          style={{
-            display: 'inline-flex', alignItems: 'center', gap: 4,
-            fontSize: 11, fontWeight: 600, padding: '5px 12px', borderRadius: 7,
-            border: '1px solid rgb(var(--q-warn-rgb) / .35)', background: 'rgb(var(--q-warn-rgb) / .08)',
-            color: 'var(--q-warn-text)', textDecoration: 'none',
-          }}
-        >
-          Contact support →
-        </Link>
+        <a href="mailto:info@assetradigital.agency" className="q-btn q-btn-gl q-btn-s">Write to us</a>
       )}
     </div>
   )
@@ -7056,50 +6250,13 @@ function ChatMessage({ message, onUndo }: { message: Message; onUndo?: () => voi
 
 function ChangeSummaryCard({ summary, onUndo }: { summary: ChangeSummary; onUndo?: () => void }) {
   return (
-    <div style={{
-      maxWidth: '88%',
-      borderRadius: 8,
-      background: 'rgb(var(--q-ok-rgb) / .05)',
-      border: '1px solid rgb(var(--q-ok-rgb) / .18)',
-      padding: '8px 10px',
-      display: 'flex', flexDirection: 'column', gap: 6,
-    }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <span style={{
-          fontSize: 10, fontFamily: 'var(--q-mono)',
-          color: 'var(--q-ok-text)', letterSpacing: '.04em', fontWeight: 600,
-        }}>
-          CHANGES
-        </span>
-        {onUndo && (
-          <button
-            onClick={onUndo}
-            style={{
-              display: 'flex', alignItems: 'center', gap: 4,
-              fontSize: 10, fontFamily: 'var(--q-mono)',
-              color: 'var(--q-fg3)', background: 'none', border: 'none',
-              cursor: 'pointer', padding: '1px 6px',
-              borderRadius: 4,
-              transition: 'color 0.12s',
-            }}
-            onMouseEnter={e => (e.currentTarget.style.color = 'var(--q-fg)')}
-            onMouseLeave={e => (e.currentTarget.style.color = 'var(--q-fg3)')}
-          >
-            <RotateCcw size={10} />
-            undo
-          </button>
-        )}
+    <div className="st-changes">
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <h3 className="q-h3">What changed</h3>
+        {onUndo && <button onClick={onUndo} className="st-link"><RotateCcw size={14} /> Undo</button>}
       </div>
-      <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 3 }}>
-        {summary.changes.map((change, i) => (
-          <li key={i} style={{
-            fontSize: 12, color: 'rgb(var(--q-ok-rgb) / .85)', lineHeight: 1.4,
-            display: 'flex', alignItems: 'flex-start', gap: 5,
-          }}>
-            <span style={{ flexShrink: 0, marginTop: 1 }}>✓</span>
-            <span>{change}</span>
-          </li>
-        ))}
+      <ul>
+        {summary.changes.map((change, i) => <li key={i}><Check /> <span>{change}</span></li>)}
       </ul>
     </div>
   )
@@ -7125,33 +6282,37 @@ function SectionPickerModal({ onPick, onClose }: { onPick: (type: string) => voi
       {/* Backdrop */}
       <div
         onClick={onClose}
-        style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(0,0,0,.6)', backdropFilter: 'blur(3px)' }}
+        style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgb(var(--q-ink-rgb) / .38)' }}
       />
 
       {/* Modal */}
       <div style={{
-        position: 'fixed', inset: 0, zIndex: 101,
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        padding: '1rem', pointerEvents: 'none',
+        position: 'fixed',
+        inset: 0,
+        zIndex: 101,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '1rem',
+        pointerEvents: 'none',
       }}>
         <div style={{
           pointerEvents: 'all',
-          width: '100%', maxWidth: 440,
+          width: '100%',
+          maxWidth: 440,
           background: 'var(--q-s1)',
-          border: '1px solid rgb(var(--q-ink-rgb) / .1)',
-          borderRadius: 14,
-          boxShadow: '0 24px 80px rgba(0,0,0,.8)',
+          border: '2px solid var(--q-edge)',
+          borderRadius: 18,
+          boxShadow: 'var(--q-lift)',
           overflow: 'hidden',
         }}>
           {/* Header */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .07)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', borderBottom: '1.5px solid var(--q-line)' }}>
             <div>
-              <p style={{ fontSize: 14, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>Add section</p>
-              <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: '2px 0 0' }}>Pick a section type to add to the home page</p>
+              <p style={{ fontSize: 16, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>Add section</p>
+              <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '2px 0 0' }}>Pick a section type to add to the home page</p>
             </div>
-            <button onClick={onClose} style={{ padding: 4, border: 'none', background: 'none', color: 'var(--q-fg3)', cursor: 'pointer', display: 'flex', borderRadius: 6, transition: 'color 0.12s' }}
-              onMouseEnter={e => (e.currentTarget.style.color = 'var(--q-fg)')}
-              onMouseLeave={e => (e.currentTarget.style.color = 'var(--q-fg3)')}
+            <button onClick={onClose} className="st-ic"
             >
               <X size={16} />
             </button>
@@ -7164,18 +6325,21 @@ function SectionPickerModal({ onPick, onClose }: { onPick: (type: string) => voi
                 key={type}
                 onClick={() => onPick(type)}
                 style={{
-                  display: 'flex', flexDirection: 'column', alignItems: 'flex-start',
-                  gap: 4, padding: '12px 14px', borderRadius: 10,
-                  border: '1px solid rgb(var(--q-ink-rgb) / .07)',
-                  background: 'transparent', cursor: 'pointer', textAlign: 'left',
-                  transition: 'background 0.12s, border-color 0.12s',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'flex-start',
+                  gap: 4,
+                  padding: '12px 14px',
+                  borderRadius: 18,
+                  border: '2px solid var(--q-edge)',
+                  background: 'transparent',
+                  cursor: 'pointer',
+                  textAlign: 'left',
                 }}
-                onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'rgb(var(--q-acc-rgb) / .08)'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgb(var(--q-acc-rgb) / .3)' }}
-                onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'transparent'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgb(var(--q-ink-rgb) / .07)' }}
               >
                 <span style={{ fontSize: 20, lineHeight: 1 }}>{emoji}</span>
-                <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>{label}</p>
-                <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.35 }}>{desc}</p>
+                <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--q-fg)', margin: 0 }}>{label}</p>
+                <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.35 }}>{desc}</p>
               </button>
             ))}
           </div>
@@ -7277,49 +6441,48 @@ function CommandPalette({
       {/* Backdrop */}
       <div
         onClick={onClose}
-        style={{ position: 'fixed', inset: 0, zIndex: 200, background: 'rgba(0,0,0,.65)', backdropFilter: 'blur(4px)' }}
+        style={{ position: 'fixed', inset: 0, zIndex: 200, background: 'rgb(var(--q-ink-rgb) / .38)' }}
       />
 
       {/* Palette */}
       <div style={{
-        position: 'fixed', top: '18vh', left: '50%', transform: 'translateX(-50%)',
-        zIndex: 201, width: '100%', maxWidth: 520,
-        background: 'var(--q-s1)', borderRadius: 14,
-        border: '1px solid rgb(var(--q-ink-rgb) / .1)',
-        boxShadow: '0 32px 100px rgba(0,0,0,.9)',
+        position: 'fixed',
+        top: '18vh',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        zIndex: 201,
+        width: '100%',
+        maxWidth: 520,
+        background: 'var(--q-s1)',
+        borderRadius: 18,
+        border: '2px solid var(--q-edge)',
+        boxShadow: 'var(--q-lift)',
         overflow: 'hidden',
       }}>
         {/* Search */}
-        <div style={{ padding: '12px 14px', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .07)', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 15, color: 'var(--q-fg4)', fontFamily: 'var(--q-mono)', flexShrink: 0 }}>⌘</span>
+        <div style={{ padding: '12px 14px', borderBottom: '1.5px solid var(--q-line)', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ fontSize: 16.5, color: 'var(--q-fg3)', flexShrink: 0 }}>⌘</span>
           <input
             ref={inputRef}
             value={query}
             onChange={e => setQuery(e.target.value)}
             onKeyDown={handleKey}
             placeholder="Search commands…"
-            style={{
-              flex: 1, background: 'none', border: 'none', outline: 'none',
-              fontSize: 14, color: 'var(--q-fg)', fontFamily: 'inherit',
-            }}
+            className="q-in" style={{ flex: 1 }}
           />
           {query && (
-            <button onClick={() => setQuery('')} style={{ background: 'none', border: 'none', color: 'var(--q-fg4)', cursor: 'pointer', fontSize: 12, padding: '2px 4px', borderRadius: 4, lineHeight: 1 }}>✕</button>
+            <button onClick={() => setQuery('')} className="st-ic">✕</button>
           )}
         </div>
 
         {/* Results */}
         <div style={{ maxHeight: 360, overflowY: 'auto', padding: '6px 0' }}>
           {filtered.length === 0 ? (
-            <p style={{ fontSize: 13, color: 'var(--q-fg4)', textAlign: 'center', padding: '2rem 1rem', margin: 0 }}>No commands found</p>
+            <p style={{ fontSize: 15, color: 'var(--q-fg3)', textAlign: 'center', padding: '2rem 1rem', margin: 0 }}>No commands found</p>
           ) : (
             groups.map(group => (
               <div key={group.name}>
-                <p style={{
-                  fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600,
-                  textTransform: 'uppercase', letterSpacing: '.07em',
-                  color: 'var(--q-fg4)', padding: '6px 14px 2px', margin: 0,
-                }}>
+                <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--q-fg3)', padding: '6px 14px 2px', margin: 0 }}>
                   {group.name}
                 </p>
                 {group.items.map(cmd => {
@@ -7330,19 +6493,14 @@ function CommandPalette({
                       key={`${cmd.group}-${cmd.label}`}
                       onClick={cmd.action}
                       onMouseEnter={() => setCursor(idx)}
-                      style={{
-                        width: '100%', display: 'flex', alignItems: 'center',
-                        padding: '7px 14px', border: 'none', cursor: 'pointer', textAlign: 'left',
-                        background: active ? 'rgb(var(--q-acc-rgb) / .12)' : 'transparent',
-                        transition: 'background 0.08s',
-                      }}
+                      className="st-pick" data-on={active || undefined} style={{ width: '100%', textAlign: 'left' }}
                     >
                       <div>
-                        <p style={{ fontSize: 13, color: active ? 'var(--q-fg)' : 'var(--q-fg2)', margin: 0, fontWeight: active ? 500 : 400 }}>
+                        <p style={{ fontSize: 15, color: active ? 'var(--q-fg)' : 'var(--q-fg2)', margin: 0, fontWeight: active ? 500 : 400 }}>
                           {cmd.label}
                         </p>
                         {cmd.hint && (
-                          <p style={{ fontSize: 11, color: 'var(--q-fg4)', margin: '1px 0 0' }}>{cmd.hint}</p>
+                          <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '1px 0 0' }}>{cmd.hint}</p>
                         )}
                       </div>
                     </button>
@@ -7354,15 +6512,10 @@ function CommandPalette({
         </div>
 
         {/* Footer hints */}
-        <div style={{ padding: '8px 14px', borderTop: '1px solid rgb(var(--q-ink-rgb) / .06)', display: 'flex', gap: 16 }}>
+        <div style={{ padding: '8px 14px', borderTop: '1.5px solid var(--q-line)', display: 'flex', gap: 16 }}>
           {([['↑↓', 'Navigate'], ['↵', 'Select'], ['Esc', 'Close']] as [string, string][]).map(([key, label]) => (
-            <span key={key} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, color: 'var(--q-fg4)' }}>
-              <kbd style={{
-                padding: '1px 5px', borderRadius: 4,
-                border: '1px solid rgb(var(--q-ink-rgb) / .1)',
-                fontFamily: 'var(--q-mono)', fontSize: 10,
-                background: 'rgb(var(--q-ink-rgb) / .04)',
-              }}>{key}</kbd>
+            <span key={key} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13, color: 'var(--q-fg3)' }}>
+              <kbd style={{ padding: '1px 5px', borderRadius: 99, border: '1.5px solid var(--q-edge)', fontSize: 13, background: 'var(--q-s2)' }}>{key}</kbd>
               {label}
             </span>
           ))}

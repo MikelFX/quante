@@ -39,20 +39,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className={isStudio ? 'ad ad-app hr ad-app-studio' : 'ad ad-app hr'} style={{ display: 'flex', flexDirection: 'column', height: 'calc(100dvh - var(--banner-h, 0px))' }}>
     <div className="hq" style={{ display: 'contents' }}>
 
-      <header className="ad-app-head">
+      {/* the Studio has a bar of its own (StudioClient.tsx) */}
+      {!isStudio && <header className="ad-app-head">
         <Link href="/dashboard" className="ad-app-logo" aria-label="AssetraDigital, your dashboard">
           <Brand size={20} />
         </Link>
         <div className="ad-app-tools">
-          {!isStudio && <CreditPill />}
+          <CreditPill />
           <MotionToggle lang="en" />
           <UserButton appearance={{ elements: { avatarBox: { width: 34, height: 34 } } }} />
         </div>
-      </header>
+      </header>}
 
       {isStudio ? (
-        /* the Studio fills everything below the bar and brings its own chrome */
-        <div style={{ flex: 1, overflow: 'hidden' }}>{children}</div>
+        <div style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>{children}</div>
       ) : (
         <>
           <div style={{ flex: 1, display: 'flex', overflow: 'hidden', position: 'relative' }}>

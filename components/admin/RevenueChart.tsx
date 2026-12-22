@@ -28,22 +28,17 @@ export function RevenueChart({ projectId }: Props) {
   const hasData = data.some(d => d.revenue > 0)
 
   return (
-    <div style={{ borderRadius: 12, border: '1px solid rgb(var(--q-ink-rgb) / .07)', background: 'var(--q-s1)', padding: '16px 18px' }}>
+    <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-s1)', padding: '16px 18px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-        <p style={{ fontSize: 12, fontFamily: 'var(--q-mono)', color: 'var(--q-fg3)', textTransform: 'uppercase', letterSpacing: '.06em', margin: 0 }}>
+        <p style={{ fontSize: 14.5, color: 'var(--q-fg3)', margin: 0 }}>
           Revenue ({currency})
         </p>
-        <div style={{ display: 'flex', gap: 3, background: 'rgb(var(--q-ink-rgb) / .04)', borderRadius: 7, padding: 3 }}>
+        <div style={{ display: 'flex', gap: 3, background: 'var(--q-s2)', borderRadius: 14, padding: 3 }}>
           {([7, 30, 90] as const).map(d => (
             <button
               key={d}
               onClick={() => setDays(d)}
-              style={{
-                fontSize: 10, fontWeight: 600, padding: '3px 9px', borderRadius: 5,
-                border: 'none', cursor: 'pointer',
-                background: days === d ? 'rgb(var(--q-ink-rgb) / .1)' : 'transparent',
-                color: days === d ? 'var(--q-fg)' : 'var(--q-fg3)',
-              }}
+              className="st-pick" data-on={days === d || undefined}
             >
               {d}d
             </button>
@@ -52,10 +47,10 @@ export function RevenueChart({ projectId }: Props) {
       </div>
 
       {loading ? (
-        <div style={{ height: 140, borderRadius: 8, background: 'rgb(var(--q-ink-rgb) / .03)', animation: 'pulse 1.5s ease-in-out infinite' }} />
+        <div style={{ height: 140, borderRadius: 14, background: 'var(--q-s2)', animation: 'pulse 1.5s ease-in-out infinite' }} />
       ) : !hasData ? (
         <div style={{ height: 140, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <p style={{ fontSize: 13, color: 'var(--q-fg4)', margin: 0 }}>No paid orders in this period</p>
+          <p style={{ fontSize: 15, color: 'var(--q-fg3)', margin: 0 }}>No paid orders in this period</p>
         </div>
       ) : (
         <ResponsiveContainer width="100%" height={140}>

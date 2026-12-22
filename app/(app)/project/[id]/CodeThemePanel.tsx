@@ -56,14 +56,8 @@ function radiusPx(value: string): number | null {
   return value.trim() === '0' ? 0 : null
 }
 
-const label: React.CSSProperties = {
-  fontSize: 10, fontFamily: 'var(--q-mono)', fontWeight: 600, textTransform: 'uppercase',
-  letterSpacing: '.06em', color: 'var(--q-fg4)', margin: '0 0 8px',
-}
-const inputBase: React.CSSProperties = {
-  background: 'var(--q-s1)', border: '1px solid rgb(var(--q-ink-rgb) / .1)', borderRadius: 7,
-  color: 'var(--q-fg)', fontSize: 12, padding: '6px 8px', outline: 'none',
-}
+const label: React.CSSProperties = { fontSize: 13, fontWeight: 600, color: 'var(--q-fg3)', margin: '0 0 8px' }
+const inputBase: React.CSSProperties = { background: 'var(--q-s1)', border: '1.5px solid var(--q-edge)', borderRadius: 14, color: 'var(--q-fg)', fontSize: 14.5, padding: '6px 8px', outline: 'none' }
 
 export function CodeThemePanel({ projectId, onPreview, onSaved, publishHint }: Props) {
   const [theme, setTheme] = useState<StoreTheme | null>(null)
@@ -150,10 +144,10 @@ export function CodeThemePanel({ projectId, onPreview, onSaved, publishHint }: P
   }
 
   if (loadError) {
-    return <div style={{ padding: 16, fontSize: 12, color: 'var(--q-fg3)', lineHeight: 1.6 }}>{loadError}</div>
+    return <div style={{ padding: 16, fontSize: 14.5, color: 'var(--q-fg3)', lineHeight: 1.5 }}>{loadError}</div>
   }
   if (!theme) {
-    return <div style={{ padding: 16, fontSize: 12, color: 'var(--q-fg4)', fontFamily: 'var(--q-mono)' }}>loading theme…</div>
+    return <div style={{ padding: 16, fontSize: 14.5, color: 'var(--q-fg3)' }}>loading theme…</div>
   }
 
   const fontGroups: Array<{ kind: FontOption['kind']; title: string }> = [
@@ -169,7 +163,7 @@ export function CodeThemePanel({ projectId, onPreview, onSaved, publishHint }: P
         value={current}
         disabled={!editable}
         onChange={(e) => update({ ...theme, fonts: { ...theme.fonts, [which]: e.target.value } })}
-        style={{ ...inputBase, width: '100%', cursor: editable ? 'pointer' : 'not-allowed' }}
+        className="q-in" style={{ width: '100%' }}
       >
         {!known && <option value={current}>{themeFirstFamily(current)} (current)</option>}
         {fontGroups.map((g) => (
@@ -187,15 +181,16 @@ export function CodeThemePanel({ projectId, onPreview, onSaved, publishHint }: P
   return (
     <div style={{ flex: 1, overflowY: 'auto', padding: '14px 14px 24px', display: 'flex', flexDirection: 'column', gap: 20 }}>
       <div>
-        <p style={{ fontSize: 12, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.6 }}>{publishHint}</p>
+        <p style={{ fontSize: 14.5, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.5 }}>{publishHint}</p>
         {!editable && (
-          <p style={{ fontSize: 12, color: 'var(--q-warn-text)', margin: '8px 0 0', lineHeight: 1.6 }}>
+          <p style={{ fontSize: 14.5, color: 'var(--q-warn-text)', margin: '8px 0 0', lineHeight: 1.5 }}>
             This store&apos;s config can&apos;t be edited by the panel — describe theme changes in Chat instead.
           </p>
         )}
         <p style={{
-          fontSize: 11, margin: '8px 0 0', fontFamily: 'var(--q-mono)',
-          color: saveState.kind === 'error' ? 'var(--q-danger-text)' : saveState.kind === 'saved' ? 'var(--q-ok-text)' : 'var(--q-fg4)',
+          fontSize: 13.5,
+          margin: '8px 0 0',
+          color: saveState.kind === 'error' ? 'var(--q-danger-text)' : saveState.kind === 'saved' ? 'var(--q-ok-text)' : 'var(--q-fg3)',
         }}>
           {saveState.kind === 'dirty' ? 'Unsaved changes…'
             : saveState.kind === 'saving' ? 'Saving…'
@@ -218,9 +213,9 @@ export function CodeThemePanel({ projectId, onPreview, onSaved, publishHint }: P
                   disabled={!editable}
                   onChange={(e) => { setHexDrafts((d) => ({ ...d, [key]: undefined })); setColor(key, e.target.value) }}
                   aria-label={COLOR_LABELS[key]}
-                  style={{ width: 30, height: 30, padding: 0, border: '1px solid rgb(var(--q-ink-rgb) / .12)', borderRadius: 7, background: 'none', cursor: editable ? 'pointer' : 'not-allowed', flexShrink: 0 }}
+                  style={{ width: 30, height: 30, padding: 0, border: '1.5px solid var(--q-edge)', borderRadius: 14, background: 'none', cursor: editable ? 'pointer' : 'not-allowed', flexShrink: 0 }}
                 />
-                <span style={{ flex: 1, fontSize: 12, color: 'var(--q-fg2)' }}>{COLOR_LABELS[key]}</span>
+                <span style={{ flex: 1, fontSize: 14.5, color: 'var(--q-fg2)' }}>{COLOR_LABELS[key]}</span>
                 <input
                   type="text"
                   value={draft}
@@ -232,10 +227,7 @@ export function CodeThemePanel({ projectId, onPreview, onSaved, publishHint }: P
                     if (THEME_COLOR_RE.test(v.trim())) setColor(key, v.trim())
                   }}
                   onBlur={() => setHexDrafts((d) => ({ ...d, [key]: undefined }))}
-                  style={{
-                    ...inputBase, width: 96, fontFamily: 'var(--q-mono)', fontSize: 11,
-                    borderColor: THEME_COLOR_RE.test(draft.trim()) ? 'rgb(var(--q-ink-rgb) / .1)' : 'rgb(var(--q-danger-rgb) / .6)',
-                  }}
+                  className="q-in" style={{ width: 96 }}
                 />
               </div>
             )
@@ -247,11 +239,11 @@ export function CodeThemePanel({ projectId, onPreview, onSaved, publishHint }: P
         <p style={label}>Fonts</p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div>
-            <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: '0 0 5px' }}>Headings</p>
+            <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '0 0 5px' }}>Headings</p>
             {fontSelect('heading')}
           </div>
           <div>
-            <p style={{ fontSize: 11, color: 'var(--q-fg3)', margin: '0 0 5px' }}>Body text</p>
+            <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: '0 0 5px' }}>Body text</p>
             {fontSelect('body')}
           </div>
         </div>
@@ -273,7 +265,7 @@ export function CodeThemePanel({ projectId, onPreview, onSaved, publishHint }: P
             }}
             style={{ flex: 1, accentColor: 'var(--q-acc)' }}
           />
-          <span style={{ fontSize: 11, fontFamily: 'var(--q-mono)', color: 'var(--q-fg2)', width: 44, textAlign: 'right' }}>
+          <span style={{ fontSize: 13.5, color: 'var(--q-fg2)', width: 44, textAlign: 'right' }}>
             {theme.radius}
           </span>
         </div>

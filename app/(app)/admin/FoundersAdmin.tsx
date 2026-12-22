@@ -19,10 +19,10 @@ interface Seats { seats: number; taken: number; left: number; full: boolean; per
 
 const LABEL: Record<FounderStatus, string> = { pending: 'Waiting', approved: 'Approved', rejected: 'Rejected', withdrawn: 'Withdrawn' }
 const COLOR: Record<FounderStatus, string> = { pending: 'var(--q-warn)', approved: 'var(--q-ok)', rejected: 'var(--q-fg3)', withdrawn: 'var(--q-fg4)' }
-const box: React.CSSProperties = { border: '1px solid rgb(var(--q-ink-rgb) / .07)', overflow: 'hidden' }
-const small: React.CSSProperties = { fontSize: 11, fontFamily: mono, color: 'var(--q-fg4)' }
-const field: React.CSSProperties = { minWidth: 0, fontSize: 12, padding: '6px 9px', background: 'transparent', color: 'var(--q-fg)', border: '1px solid rgb(var(--q-ink-rgb) / .12)' }
-const btn: React.CSSProperties = { fontSize: 12, padding: '6px 12px', border: '1px solid rgb(var(--q-ink-rgb) / .12)', background: 'none', color: 'var(--q-fg2)', cursor: 'pointer' }
+const box: React.CSSProperties = { border: '2px solid var(--q-edge)', overflow: 'hidden' }
+const small: React.CSSProperties = { fontSize: 13.5, color: 'var(--q-fg3)' }
+const field: React.CSSProperties = { minWidth: 0, fontSize: 14.5, padding: '6px 9px', background: 'transparent', color: 'var(--q-fg)', border: '2px solid var(--q-edge)' }
+const btn: React.CSSProperties = { fontSize: 14.5, padding: '6px 12px', border: '2px solid var(--q-edge)', background: 'none', color: 'var(--q-fg2)', cursor: 'pointer' }
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
@@ -69,20 +69,20 @@ export function FoundersAdmin() {
   return (
     <section style={{ marginBottom: '2.5rem' }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 10, gap: 12 }}>
-        <h1 style={{ fontSize: 17, fontWeight: 600, letterSpacing: '-.02em', margin: 0 }}>Founders · first {seats?.seats ?? 20} stores</h1>
+        <h1 style={{ fontSize: 17, fontWeight: 600, margin: 0 }}>Founders · first {seats?.seats ?? 20} stores</h1>
         <span style={small}>{seats && setUp ? `${seats.taken}/${seats.seats} approved · ${waiting} waiting` : '…'}</span>
       </div>
-      <p style={{ fontSize: 12.5, color: 'var(--q-fg3)', margin: '0 0 12px' }}>
+      <p style={{ fontSize: 14.5, color: 'var(--q-fg3)', margin: '0 0 12px' }}>
         Approve = the store shows on quantecode.com as a real reference, the counter of free seats drops and the owner gets
         {seats?.perkMonths ? ` ${seats.perkMonths} months of free hosting for that store (once: the free period, and a paid hosting subscription's next charge, move ${seats.perkMonths} months later)` : ' no hosting perk (perk is 0)'}. Every applicant ticked that the store may be shown.
       </p>
-      {error && <p role="alert" style={{ fontSize: 12.5, color: 'var(--q-warn-text, var(--q-warn))', margin: '0 0 10px' }}>{error}</p>}
+      {error && <p role="alert" style={{ fontSize: 14.5, color: 'var(--q-warn-text, var(--q-warn))', margin: '0 0 10px' }}>{error}</p>}
       {!setUp && (
-        <p style={{ fontSize: 12.5, color: 'var(--q-fg3)' }}>
-          Not set up yet: run <code style={{ fontFamily: mono }}>supabase/migration-founders.sql</code>. Until then the overview shows no founders block and nobody can apply.
+        <p style={{ fontSize: 14.5, color: 'var(--q-fg3)' }}>
+          Not set up yet: run <code style={{ fontFamily: 'var(--q-code)' }}>supabase/migration-founders.sql</code>. Until then the overview shows no founders block and nobody can apply.
         </p>
       )}
-      {setUp && rows && rows.length === 0 && <p style={{ fontSize: 12.5, color: 'var(--q-fg4)' }}>No applications yet.</p>}
+      {setUp && rows && rows.length === 0 && <p style={{ fontSize: 14.5, color: 'var(--q-fg3)' }}>No applications yet.</p>}
       {rows && rows.length > 0 && (
         <div style={box}>
           {rows.map((r) => {
@@ -90,31 +90,31 @@ export function FoundersAdmin() {
             const dirty = (d.name !== undefined && d.name !== r.store_name) || (d.text !== undefined && d.text !== r.public_text)
             const locked = busy === r.id || r.status === 'withdrawn'
             return (
-              <div key={r.id} style={{ display: 'grid', gap: 8, padding: '12px 14px', borderBottom: '1px solid rgb(var(--q-ink-rgb) / .05)' }}>
+              <div key={r.id} style={{ display: 'grid', gap: 8, padding: '12px 14px', borderBottom: '1.5px solid var(--q-line)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                   <span style={{ width: 7, height: 7, background: COLOR[r.status], flex: 'none' }} aria-hidden="true" />
-                  <b style={{ fontSize: 13.5 }}>{r.store_name}</b>
-                  {r.store_url && <a href={r.store_url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12.5, color: 'var(--q-fg2)' }}>{r.store_url.replace(/^https:\/\//, '')} ↗</a>}
+                  <b style={{ fontSize: 15 }}>{r.store_name}</b>
+                  {r.store_url && <a href={r.store_url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 14.5, color: 'var(--q-fg2)' }}>{r.store_url.replace(/^https:\/\//, '')} ↗</a>}
                   <span style={{ ...small, marginLeft: 'auto' }}>{LABEL[r.status]} · {when(r.created_at)}{r.perk_granted_at && r.hosting_until ? ` · free hosting until ${day(r.hosting_until)}` : ''}</span>
                 </div>
-                {r.note && <p style={{ fontSize: 12, color: 'var(--q-fg3)', margin: 0 }}>Note: {r.note}</p>}
+                {r.note && <p style={{ fontSize: 14.5, color: 'var(--q-fg3)', margin: 0 }}>Note: {r.note}</p>}
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <input aria-label="Name shown" value={d.name ?? r.store_name} disabled={locked} maxLength={60}
-                    onChange={(e) => setDrafts((x) => ({ ...x, [r.id]: { ...x[r.id], name: e.target.value } }))} style={{ ...field, flex: '0 1 180px' }} />
+                    onChange={(e) => setDrafts((x) => ({ ...x, [r.id]: { ...x[r.id], name: e.target.value } }))} className="q-in" style={{ flex: '0 1 180px' }} />
                   <input aria-label="Sentence shown" value={d.text ?? r.public_text} disabled={locked} maxLength={160}
-                    onChange={(e) => setDrafts((x) => ({ ...x, [r.id]: { ...x[r.id], text: e.target.value } }))} style={{ ...field, flex: '1 1 260px' }} />
-                  <button type="button" style={btn} disabled={locked || !dirty} onClick={() => save(r.id, { name: d.name, text: d.text })}>Save text</button>
+                    onChange={(e) => setDrafts((x) => ({ ...x, [r.id]: { ...x[r.id], text: e.target.value } }))} className="q-in" style={{ flex: '1 1 260px' }} />
+                  <button type="button" className="q-btn q-btn-gl q-btn-s" disabled={locked || !dirty} onClick={() => save(r.id, { name: d.name, text: d.text })}>Save text</button>
                 </div>
                 {r.status !== 'withdrawn' && (
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     {r.status !== 'approved' && (
-                      <button type="button" style={{ ...btn, color: 'var(--q-ok)' }} disabled={locked || !!seats?.full} onClick={() => save(r.id, { status: 'approved' })}>Approve</button>
+                      <button type="button" className="q-btn q-btn-gl q-btn-s" disabled={locked || !!seats?.full} onClick={() => save(r.id, { status: 'approved' })}>Approve</button>
                     )}
                     {r.status === 'approved' && !r.perk_granted_at && (seats?.perkMonths ?? 0) > 0 && (
-                      <button type="button" style={btn} disabled={locked} onClick={() => save(r.id, { status: 'approved' })}>Retry free hosting</button>
+                      <button type="button" className="q-btn q-btn-gl q-btn-s" disabled={locked} onClick={() => save(r.id, { status: 'approved' })}>Retry free hosting</button>
                     )}
-                    {r.status !== 'rejected' && <button type="button" style={btn} disabled={locked} onClick={() => save(r.id, { status: 'rejected' })}>Reject</button>}
-                    {r.status !== 'pending' && <button type="button" style={btn} disabled={locked} onClick={() => save(r.id, { status: 'pending' })}>Back to waiting</button>}
+                    {r.status !== 'rejected' && <button type="button" className="q-btn q-btn-gl q-btn-s" disabled={locked} onClick={() => save(r.id, { status: 'rejected' })}>Reject</button>}
+                    {r.status !== 'pending' && <button type="button" className="q-btn q-btn-gl q-btn-s" disabled={locked} onClick={() => save(r.id, { status: 'pending' })}>Back to waiting</button>}
                   </div>
                 )}
               </div>
