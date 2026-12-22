@@ -235,8 +235,8 @@ export async function callSiteTool(name: string, a: Record<string, unknown>, dep
       const s = typeof a.section === 'string' ? a.section : 'all'
       if (s === 'services') return json(c.offerings.filter((o) => o.kind === 'service'))
       // 'quante' and 'qbox' are the names these sections had until 2026-12-22
-      if (s === 'tools' || s === 'quante') return json({ tools: c.offerings.filter((o) => o.id.startsWith('quante-')), pricing: c.toolPricing })
-      if (s === 'qbox') return json(c.offerings.find((o) => o.id === 'qbox'))
+      if (s === 'tools' || s === 'quante') return json({ tools: c.offerings.filter((o) => o.id.startsWith('assetra-')), pricing: c.toolPricing })
+      if (s === 'sandbox' || s === 'qbox') return json(c.offerings.find((o) => o.id === 'qbox'))
       if (s === 'pricing') return json({ tools: c.toolPricing, services: c.offerings.filter((o) => o.kind === 'service').map((o) => ({ id: o.id, price: o.price })), qbox: c.offerings.find((o) => o.id === 'qbox')?.price })
       return json(c)
     }

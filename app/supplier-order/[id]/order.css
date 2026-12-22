@@ -1,0 +1,24 @@
+/* The page a supplier opens from its order e-mail (cream look, CLAUDE.md §13zze). Tokens only. */
+.so-page { min-height: 100dvh; padding: 48px 20px 80px; background: var(--q-bg); color: var(--q-fg); font: 400 16px/1.5 var(--q-sans); }
+.so-page > main { max-width: 620px; margin: 0 auto; }
+.so-page h1 { margin: 6px 0 8px; font: 480 clamp(30px, 6vw, 42px)/1.08 var(--q-disp); letter-spacing: -.02em; text-wrap: balance; }
+.so-page p { margin: 0; color: var(--q-fg2); }
+.so-card { margin-top: 24px; padding: 20px; border: 2px solid var(--q-edge); border-radius: 22px; background: var(--q-s1); box-shadow: var(--q-lift-s); }
+.so-card table { width: 100%; border-collapse: collapse; }
+.so-card :is(th, td) { padding: 10px 6px; text-align: left; vertical-align: top; }
+.so-card :is(th, td):last-child { text-align: right; }
+.so-card th { font: 500 13px/1.3 var(--q-sans); color: var(--q-fg3); }
+.so-card td { border-top: 1px solid var(--q-line); }
+.so-card td:first-child { font: 400 13px/1.6 var(--q-code); }
+.so-page .so-ok { color: var(--q-ok-text); font-weight: 600; }
+.so-form { display: grid; gap: 16px; }
+.so-form label { display: grid; gap: 7px; font: 600 15px/1.3 var(--q-sans); }
+.so-form :is(input, textarea) { box-sizing: border-box; width: 100%; padding: 12px 15px; border: 1.5px solid var(--q-edge); border-radius: 14px; background: var(--q-bg); color: var(--q-fg); font: 400 16px/1.4 var(--q-sans); }
+.so-form textarea { min-height: 96px; }
+.so-form :is(input, textarea)::placeholder { color: var(--q-fg4); }
+.so-form :is(input, textarea):focus-visible { outline: 3px solid var(--q-yellow); }
+.so-page .so-err { color: var(--q-danger-text); }
+.so-act { display: flex; flex-wrap: wrap; gap: 12px; }
+.so-act button { min-height: 48px; padding: 0 22px; border: 2px solid var(--q-edge); border-radius: 99px; background: var(--q-s1); color: var(--q-fg); font: 600 16px/1 var(--q-sans); cursor: pointer; }
+.so-act button[type="submit"] { background: var(--q-acc); box-shadow: var(--q-lift-s); }
+.so-act button:disabled { opacity: .55; cursor: default; }

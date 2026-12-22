@@ -37,9 +37,10 @@ export function AnnouncementBanner() {
     if (!localStorage.getItem(isPromo ? PROMO_KEY : DOMAINS_KEY)) setVisible(true)
   }, [])
 
-  // The website pages have their own offer notes; Plnolet is its own service. There the bar is not
+  // The website pages have their own offer notes; Plnolet is its own service and a supplier's order
+  // page is not for our customers. There the bar is not
   // drawn and takes no room, also after a client navigation.
-  const here = !isSiteRoute(pathname) && !pathname?.startsWith('/plnolet')
+  const here = !isSiteRoute(pathname) && !pathname?.startsWith('/plnolet') && !pathname?.startsWith('/supplier-order')
   useEffect(() => {
     document.documentElement.style.setProperty('--banner-h', visible && here ? `${BANNER_H_PX}px` : '0px')
   }, [visible, here])

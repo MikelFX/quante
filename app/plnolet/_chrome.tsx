@@ -12,7 +12,7 @@ export function PnTop({ links = true }: { links?: boolean }) {
       <Link href="/plnolet" className="pn-brand"><PnMark />Plnolet</Link>
       {links && (
         <nav className="pn-nav" aria-label="Plnolet">
-          <a href="/plnolet#jak">Jak to funguje</a>
+          <a href="/plnolet#jak">Postup</a>
           <a href="/plnolet#cenik">Ceník</a>
           <a href="/plnolet#api">API</a>
           <Link href="/plnolet/ucet">Účet</Link>
