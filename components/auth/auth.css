@@ -1,0 +1,23 @@
+/* Sign-in and sign-up (AuthPage.tsx): a coloured sheet with a torn side edge, the form on cream. */
+.au { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); }
+.au-words { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: clamp(24px, 3vw, 44px) clamp(40px, 6vw, 96px) 0 clamp(24px, 4vw, 64px); }
+/* the sheet: the page's torn edge turned to stand on its side */
+.au-words::before, .au-words::after { content: ""; position: absolute; z-index: -1; inset: 0 40px 0 0; background: var(--q-yellow); }
+.au[data-bag="orange"] .au-words::before { background: var(--q-pink); }
+.au-words::after { inset: 0 auto 0 calc(100% - 98px); width: 100dvh; height: 58px; transform-origin: 0 0; transform: translateX(116px) rotate(90deg); background: var(--q-yellow); -webkit-mask: url(/home/torn.svg) 50% 100% / max(100%, 1800px) 100% no-repeat; mask: url(/home/torn.svg) 50% 100% / max(100%, 1800px) 100% no-repeat; }
+.au[data-bag="orange"] .au-words::after { background: var(--q-pink); }
+.au-words > a { width: fit-content; min-height: 44px; display: flex; align-items: center; text-decoration: none; }
+.ad.hr .au .q-h1 { margin: 0; font-size: clamp(56px, 6.4vw, 104px); line-height: .96; }
+.au-words p { max-width: 22em; margin: 22px 0 0; font: 400 clamp(17px, 1.4vw, 20px)/1.5 var(--q-sans); color: var(--q-fg2); }
+.au-words .q-bag { align-self: flex-end; margin-right: 24px; }
+.au-card { display: grid; place-items: center; padding: 40px 20px; }
+@media (max-width: 860px) {
+  .au { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .au-words { gap: 26px; padding: 20px 20px 74px; }
+  .au-words::before { inset: 0 0 34px; }
+  .au-words::after { inset: auto 0 0; width: auto; height: 36px; transform-origin: 50% 50%; transform: scaleY(-1); -webkit-mask-size: 1360px 100%; mask-size: 1360px 100%; }
+  .ad.hr .au .q-h1 { max-width: 5.4em; font-size: clamp(46px, 13vw, 64px); }
+  .au-words p { max-width: 15em; margin-top: 12px; font-size: 16.5px; }
+  .au-words .q-bag { position: absolute; right: 4px; bottom: 38px; width: 118px !important; margin: 0; }
+  .au-card { place-items: start center; padding: 22px 16px 60px; }
+}

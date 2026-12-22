@@ -238,8 +238,8 @@ export function QadsCommunityWall({ locale = 'en' }: { locale?: 'cs' | 'en' } = 
       <div ref={stageRef} className="qz-wall-stage">
         {/* (its liquid heading is drawn ahead of time and simply fades in with the header) */}
         <header ref={headRef} className="qz-wall-head">
-          <p className="qz-wall-kicker"><span className="lbl"><b>03</b>{cs ? 'Komunita' : 'Community library'}</span></p>
-          <h2 id="qz-wall-h">{cs ? 'Vytvořeno v Qads' : 'Made with Qads'}</h2>
+          <p className="lbl">{cs ? 'Od lidí' : 'From people'}</p>
+          <h2 id="qz-wall-h">{cs ? 'Vytvořeno tady' : 'Made here'}</h2>
           <p className="qz-wall-sub">{cs
             ? `Reklamy, které lidé udělali z jediné fotky produktu${shared.length ? `, sdílených zatím ${shared.length}` : ''}.`
             : `Ads people made from a single product photo${shared.length ? ` — ${shared.length} shared so far` : ''}.`}</p>
@@ -266,7 +266,6 @@ export function QadsCommunityWall({ locale = 'en' }: { locale?: 'cs' | 'en' } = 
                       // eslint-disable-next-line @next/next/no-img-element -- remote signed URLs and seed WebPs, sized by the tile
                       <img src={m.src} alt={m.label} loading={near ? 'eager' : 'lazy'} decoding="async" />
                     )}
-                    <span className="qz-wt-idx" aria-hidden="true">#{String(i + 1).padStart(2, '0')}</span>
                     <figcaption>{m.label}</figcaption>
                   </div>
                 </figure>

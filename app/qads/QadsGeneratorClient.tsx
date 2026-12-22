@@ -23,11 +23,9 @@ import Link from 'next/link'
 import { useUser } from '@clerk/nextjs'
 import { ArrowRight, AtSign, ChevronDown, Image as ImageIcon, ImagePlus, Plus, SlidersHorizontal, Video, X } from 'lucide-react'
 import '@ad/ui/styles/assetra.css'
-import '../(site)/site.css'
 import { CreamFooter, CreamNav } from '@/components/cream/Frame'
 import type { QuanteLang } from '@/lib/quante-lang'
 import type { SiteLang } from '@/lib/site-lang'
-import { isCreditPromoActive } from '@/lib/credit-packs'
 import { QADS_STYLES, type QadsStyleId } from '@/lib/qads/styles'
 import { computeGeneratorCost, type HiggsfieldOutputKind, type VideoQuality } from '@/lib/qads/pricing'
 import { AGENCY_FAIR_USE, CREDIT_COSTS } from '@/lib/config'
@@ -42,12 +40,10 @@ import type { MusicBed, VoiceLanguage } from '@/lib/qads/voice/model'
 import { useQadsVoices, VoiceOptions } from './QadsVoice'
 import { HistoryPanel, ResultsPanel, ResultsPending, type Format, type GenerationDetail, type GenerationSummary, type Language } from './QadsResults'
 import { Field, Seg } from './QadsKit'
-import './qads.css'
-import './qads-panels.css'
-import './qads-home.css'
 import '@ad/ui/styles/paper.css'
 import '@ad/ui/styles/paper-app.css'
-import './qads-hrana.css'
+import './qads.css'
+import './qads-panels.css'
 
 // ─── Types ──────────────────────────────────────────────────────────
 
@@ -588,23 +584,21 @@ export function QadsGeneratorClient({ locale = 'en', navLang = locale }: { local
 
   // ─── Render ──
   return (
-    // „Hrana“ in glass (owner 2026-12-12: „teď do té samé grafiky UI uděláme i Qads“): the look of the
-    // Quante pages — .ad.hr is the studio and the glass (packages/ui/styles/paper.css), .ad-q its green,
-    // .qzh the Qads panels in it (qads-hrana.css). CLAUDE.md §13zs.
-    <div className="ad hr qz-root" id="top" lang={locale}>
-    <div className="hq qnt-public qz qzh" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    // The cream look (owner 2026-12-22, CLAUDE.md §13zzd): .ad.hr is the paper (packages/ui/styles/paper.css),
+    // .hq the shared tool pieces (paper-app.css), .qz this tool (qads.css + qads-panels.css).
+    <div className="ad hr" id="top" lang={locale}>
+    <div className="hq qz qz-page">
       <CreamNav lang={navLang} />
 
-      <main ref={mainRef} style={{ flex: 1, padding: '0 1.25rem', width: '100%' }}>
-        {/* The homepage hero (owner 2026-12-09): the presenter of our own Qads ad behind the headline, the
-            models under it, the live composer on top of the photo and the models' strip below. */}
+      <main ref={mainRef} className="qz-main">
+        {/* The hero: words and the live composer, beside them the presenter of our own ad as a print, below
+            them the strip of models. */}
         <div className="qh" data-mode={mode}>
         <QadsHeroPhoto locale={locale} />
         <header className="qz-hero">
-          {/* Owner 2026-12-16: „čistý a hezký vzhled a ne tolik textu a sekcí na sebe“ — kicker, headline, one
-              sentence; no slab, no chips, no ticks. The models are named once, in the strip under the composer. */}
-          {/* The product's name as the kicker, the claim as the page's heading — plain text, polished. */}
-          <p className="qz-word"><span className="qz-word-px" aria-hidden="true" />Qads<span className="qz-word-by">{locale === 'cs' ? 'reklamy od Quante' : 'ads by Quante'}</span></p>
+          {/* Owner 2026-12-16: „čistý a hezký vzhled a ne tolik textu a sekcí na sebe“ — the tool's name, the
+              headline and one sentence. The models are named once, in the strip under the composer. */}
+          <p className="lbl">Ads</p>
           {locale === 'cs'
             ? (mode === 'ads'
               ? <h1 className="qz-h1">Reklama z <em>jedné fotky.</em></h1>
@@ -655,7 +649,7 @@ export function QadsGeneratorClient({ locale = 'en', navLang = locale }: { local
         {/* ── Composer: one obvious start (the photo), an optional line of text, one button ── */}
         <section
           ref={boxRef}
-          className={'qz-box glass hr-edge spot' + (dragOver ? ' drag' : '')}
+          className={'qz-box' + (dragOver ? ' drag' : '')}
           aria-label="Create an ad"
           onDragOver={e => { e.preventDefault(); setDragOver(true) }}
           onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragOver(false) }}
@@ -926,7 +920,7 @@ function ProductMenu({ projects, signedIn, onPick, onSignIn }: { projects: Store
     <div className="qz-pop wide" role="menu" aria-label="Products from your stores" style={{ top: 'calc(100% - 6px)', left: 12 }}>
       {!signedIn ? (
         <div className="qz-pop-note">
-          Sign in to pick a product from your Quante store.
+          Sign in to pick a product from your store.
           <br />
           <button type="button" className="qz-b" onClick={onSignIn}>Sign in</button>
         </div>
@@ -966,10 +960,9 @@ function ShareConsent({ onAnswer, onCancel }: { onAnswer: (share: boolean) => vo
   const keep = <button ref={lastShared ? undefined : firstRef} type="button" className="qz-b qz-consent-no" onClick={() => onAnswer(false)}>Keep private</button>
   return (
     <div className="qz-consent" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onCancel() }}>
-      <div className="qz-consent-box glass" role="dialog" aria-modal="true" aria-labelledby="qz-consent-h" aria-describedby="qz-consent-p">
+      <div className="qz-consent-box" role="dialog" aria-modal="true" aria-labelledby="qz-consent-h" aria-describedby="qz-consent-p">
         <button type="button" className="qz-consent-x" onClick={onCancel} aria-label="Cancel"><X aria-hidden="true" /></button>
-        <p className="qz-consent-k">Community library</p>
-        <h2 id="qz-consent-h">Share this ad with the Qads community?</h2>
+        <h2 id="qz-consent-h">Share this ad on the community wall?</h2>
         <p id="qz-consent-p">
           The finished photos and videos from this generation would appear on the public wall on this page.
           Your uploaded product photos are never shown. You can take them down anytime in your history.

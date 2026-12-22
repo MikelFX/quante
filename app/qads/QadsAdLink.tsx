@@ -246,8 +246,8 @@ export function AdLinkStudio({ generationId, productName, version, mediaUrl, sal
                   {ownBad
                     ? 'That isn’t a web address. Start with https://'
                     : target && stores.length === 0
-                      ? 'Orders are counted in your Quante stores. Publish a store to link it here, or use your own site’s address for your analytics.'
-                      : 'Orders are counted when the address is one of your Quante stores.'}
+                      ? 'Orders are counted in your stores made here. Publish a store to link it here, or use your own site’s address for your analytics.'
+                      : 'Orders are counted when the address is one of your stores made here.'}
                 </p>
               </>
             )}

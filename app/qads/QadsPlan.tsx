@@ -218,14 +218,14 @@ export function QadsPlan({
 
   if (signedIn && stores.length === 0) {
     return (
-      <section className="qz-box glass qn" aria-label="Growth plan">
+      <section className="qz-box qn" aria-label="Growth plan">
         <div className="qn-empty">
           <span className="qn-empty-ic" aria-hidden="true"><Store /></span>
           <p className="qn-empty-h">A plan starts from a store.</p>
-          <p>Qads reads your products and brand to plan the ads. Build a store first, or bring your current one over with Qscan.</p>
+          <p>The plan reads your products and brand. Build a store first, or bring your current one over.</p>
           <div className="qn-empty-a">
             <Link className="qz-go" href="/new">Build a store <span className="ar" aria-hidden="true"><ArrowRight /></span></Link>
-            <Link className="qz-b" href="/qscan">Import with Qscan</Link>
+            <Link className="qz-b" href="/qscan">Import a store</Link>
           </div>
         </div>
       </section>
@@ -234,7 +234,7 @@ export function QadsPlan({
 
   return (
     <>
-      <section className="qz-box glass qn" aria-label="Growth plan">
+      <section className="qz-box qn" aria-label="Growth plan">
         <div className="qn-grid">
           <div className="qn-form">
             <p className="qn-lead"><Sparkles aria-hidden="true" />Who to target, what works for your competitors, the ads to make and when to post them.</p>
@@ -252,7 +252,7 @@ export function QadsPlan({
                   ))}
                 </div>
               ) : (
-                <p className="qn-note">Sign in and pick one of your Quante stores — Qads reads its products and brand kit.</p>
+                <p className="qn-note">Sign in and pick one of your stores. The plan reads its products and brand kit.</p>
               )}
             </div>
 
@@ -283,7 +283,7 @@ export function QadsPlan({
               </Field>
               <p className="qn-note">
                 {researchReady
-                  ? 'Qads reads their active ads in Meta’s public Ad Library and learns the hooks and formats that keep running. It adapts ideas — it never copies their ads.'
+                  ? 'We read their active ads in Meta’s public Ad Library and learn the hooks and formats that keep running. Ideas are adapted, ads are never copied.'
                   : 'Competitor research isn’t connected yet — the plan is built from your store alone.'}
               </p>
             </div>
@@ -334,7 +334,7 @@ export function QadsPlan({
             <span className="ar" aria-hidden="true"><ArrowRight /></span>
           </button>
         </div>
-        {!ready && <p className="qz-err" role="alert">Qads Plan isn’t set up yet on this server.</p>}
+        {!ready && <p className="qz-err" role="alert">Plan isn’t set up yet on this server.</p>}
         {error && <p className="qz-err" role="alert">{error}</p>}
       </section>
 
@@ -400,7 +400,7 @@ function PlanPreview({ store, terms, country, adCount, days, channels, language,
         {terms.length ? (
           <div className="qn-pv-terms">{terms.map((t) => <span key={t}>{t}</span>)}</div>
         ) : (
-          <p className="qn-pv-t">Name a competitor and Qads learns from the ads they keep running. Optional.</p>
+          <p className="qn-pv-t">Name a competitor and the plan learns from the ads they keep running. Optional.</p>
         )}
       </div>
 
@@ -512,7 +512,7 @@ function PlanView({
           <ol className="qn-insights">
             {plan.insights.map((i, k) => (
               <li key={i.title} className="qn-card">
-                <span className="qn-num" aria-hidden="true">{String(k + 1).padStart(2, '0')}</span>
+                <span className="qn-num" aria-hidden="true">{k + 1}</span>
                 <div>
                   <p className="qn-insight-t">{i.title}</p>
                   <p>{i.detail}</p>

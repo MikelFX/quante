@@ -129,7 +129,7 @@ export function ResultsPending() {
         </div>
       </header>
       <div className="qr-grid">
-        {[0, 1, 2].map(i => <div key={i} className="qr-card glass ghost"><div className="qr-media" style={{ aspectRatio: i === 1 ? '4 / 5' : '9 / 16' }}><div className="qr-wait" /></div></div>)}
+        {[0, 1, 2].map(i => <div key={i} className="qr-card ghost"><div className="qr-media" style={{ aspectRatio: i === 1 ? '4 / 5' : '9 / 16' }}><div className="qr-wait" /></div></div>)}
       </div>
     </div>
   )
@@ -231,7 +231,7 @@ export function ResultsPanel({ detail, activeGenerationId, agency, onItemRegener
         })}
       </div>
       {/* lib/qads/provenance: every stored photo and video is marked inside the file (AI Act Art. 50(2)). */}
-      <p className="qr-ai"><ShieldCheck aria-hidden="true" />Qads marks its photos and videos as AI-made inside the file (EU AI Act). When you post an ad, label it as AI-generated too.</p>
+      <p className="qr-ai"><ShieldCheck aria-hidden="true" />We mark the photos and videos as AI-made inside the file (EU AI Act). When you post an ad, label it as AI-generated too.</p>
     </div>
   )
 }
@@ -359,7 +359,7 @@ function ItemCard({ item, copy, generationId, onRegenerated, voice, quality, edi
   ]
 
   return (
-    <article className={'qr-card glass' + (done ? '' : failed ? ' failed' : ' busy')}>
+    <article className={'qr-card' + (done ? '' : failed ? ' failed' : ' busy')}>
       <div className="qr-media" style={{ aspectRatio: item.format.replace(':', ' / ') }}>
         {done && mediaUrl ? (
           item.kind === 'video'
@@ -666,7 +666,7 @@ export function HistoryPanel({ history, activeGenerationId, onSelect, onShared, 
     setBusy(null)
   }
   return (
-    <div className="qr-hist glass spot">
+    <div className="qr-hist">
       <p className="lbl qr-hist-k"><b>04</b>{cs ? 'Vaše knihovna' : 'Your library'}</p>
       <div className="qr-hist-h">
         <h2>{cs ? 'Vaše reklamy' : 'Your ads'}</h2>

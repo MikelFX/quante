@@ -215,7 +215,7 @@ export function QadsTiktoker({
   }
 
   return (
-    <section className="qz-box glass qc" aria-label="Character video">
+    <section className="qz-box qc" aria-label="Character video">
       <div className="qc-grid">
         <CharacterStage
           mode={stage}
@@ -233,7 +233,7 @@ export function QadsTiktoker({
         />
 
         <div className="qc-side">
-          <p className="qc-collab" aria-hidden="true"><b>Qads</b><i>×</i><span>Higgsfield</span></p>
+          <p className="qc-collab" aria-hidden="true"><b>Ads</b><i>×</i><span>Higgsfield</span></p>
 
           {/* ── 1 · who talks ── */}
           <div className="qk-step">
