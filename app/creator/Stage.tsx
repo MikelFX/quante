@@ -8,7 +8,8 @@ import type { FormatId } from '@/lib/creator/model'
 import { creatorCopy } from './copy'
 import { designCopy } from './copy-design'
 import { KitPreview, type Backdrop, type PreviewAssets } from './KitPreview'
-import { BACKDROPS, SAMPLE_SECONDS, canvasOf, sampleTexts } from './samples'
+import { SAMPLE_SECONDS, sampleTexts } from './sample-words'
+import { BACKDROPS, canvasOf } from './samples'
 
 export function Stage({ lang, kit = DEFAULT_KIT, assets = {}, name, format = 'reel', video = true, bg = BACKDROPS[0] }: { lang: 'cs' | 'en'; kit?: DesignKit; assets?: PreviewAssets; name?: string; format?: FormatId; video?: boolean; bg?: Backdrop }) {
   const t = creatorCopy(lang)

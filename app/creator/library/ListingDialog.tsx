@@ -10,7 +10,8 @@ import type { DesignCategory, FormatId, Tone } from '@/lib/creator/model'
 import { creatorCopy, creditsOf } from '../copy'
 import { designCopy, errorText, fill, type DesignCopy } from '../copy-design'
 import { KitPreview, type PreviewAssets } from '../KitPreview'
-import { SAMPLE_SECONDS, backdropFor, canvasOf, sampleTexts } from '../samples'
+import { SAMPLE_SECONDS, sampleTexts } from '../sample-words'
+import { backdropFor, canvasOf } from '../samples'
 import { api } from '../designs/useAssets'
 
 export interface Listing {

@@ -21,7 +21,7 @@ import { EXT_MIME, sniffKit, uploadKind } from './kit-files'
 import { bounds, borderColor, centreColor, crop, hasAlpha, inkFor, keyFor, keyOut, openMiddle, rgbOf, type Pixels } from './key'
 import type { AssetSlot, GraphicSlot } from './kit'
 import type { TypePlan } from './type-build'
-import { download, probe, run, withTemp } from './media'
+import { download, pixels, probe, run, withTemp, writePng } from './media'
 import { KIT_BUCKET, assetFiles, assetTable, assetsById, type AssetRow } from './asset-store'
 
 /** Frames, end cards and photos may fill the whole picture, the rest only a part of it. */
@@ -34,32 +34,6 @@ const STUCK_MS = 15 * 60_000
 
 const table = assetTable
 const store = assetFiles
-
-// ─── Pixels in and out of ffmpeg ─────────────────────────────────────────────────────────────────
-
-async function pixels(bin: string, dir: string, file: string, max: number, extra: string[] = []): Promise<Pixels | null> {
-  const p = await probe(bin, file)
-  if (!p || !(p.width > 0) || p.width * p.height > 60_000_000) return null
-  const k = Math.min(1, max / Math.max(p.width, p.height))
-  const w = Math.max(1, Math.round(p.width * k))
-  const h = Math.max(1, Math.round(p.height * k))
-  const out = join(dir, `px-${randomUUID()}.raw`)
-  const r = await run(bin, ['-hide_banner', '-loglevel', 'error', '-y', ...extra, '-i', file, '-frames:v', '1', '-vf', `scale=${w}:${h}:flags=lanczos,format=rgba`, '-f', 'rawvideo', out], 40_000)
-  if (r.failed) return null
-  const data = new Uint8Array(await readFile(out))
-  return data.length === w * h * 4 ? { data, w, h } : null
-}
-
-async function writePng(bin: string, dir: string, p: Pixels, name: string, max?: number): Promise<Buffer | null> {
-  const raw = join(dir, `${name}.raw`)
-  const out = join(dir, `${name}.${max ? 'webp' : 'png'}`)
-  await writeFile(raw, p.data)
-  const k = max ? Math.min(1, max / Math.max(p.w, p.h)) : 1
-  const vf = k < 1 ? ['-vf', `scale=${Math.max(1, Math.round(p.w * k))}:-1:flags=lanczos`] : []
-  const enc = max ? ['-c:v', 'libwebp', '-quality', '86', '-pix_fmt', 'yuva420p'] : []
-  const r = await run(bin, ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${p.w}x${p.h}`, '-i', raw, ...vf, '-frames:v', '1', ...enc, out], 40_000)
-  return r.failed ? null : readFile(out)
-}
 
 async function saveStill(bin: string, dir: string, userId: string, id: string, slot: AssetSlot, p: Pixels): Promise<{ path: string; preview_path: string } | null> {
   const png = await writePng(bin, dir, p, 'still')

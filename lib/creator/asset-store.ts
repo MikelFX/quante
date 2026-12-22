@@ -79,6 +79,13 @@ export async function assetsById(userId: string, ids: string[]): Promise<SavedAs
   return Object.fromEntries(((data ?? []) as AssetRow[]).map((r) => [r.id, savedAsset(r)]))
 }
 
+/** Has AI drawn any of these files? What is made of them is then marked as made with AI. */
+export async function drawnByAi(userId: string, ids: string[]): Promise<boolean> {
+  if (!ids.length) return false
+  const { count } = await assetTable().select('id', { count: 'exact', head: true }).eq('user_id', userId).in('id', ids).not('batch_id', 'is', null)
+  return (count ?? 0) > 0
+}
+
 /** Ids a kit from the browser mentions, wherever they stand. */
 export function mentionedAssets(kit: unknown): string[] {
   const out: string[] = []

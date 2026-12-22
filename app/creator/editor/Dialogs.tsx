@@ -23,16 +23,16 @@ function Choice<T extends string>({ name, value, options, onChange }: { name: st
   return <div className="ce-choice" role="radiogroup" aria-label={name}>{options.map((o) => <label key={o.id} data-off={o.off || undefined}><input type="radio" name={name} checked={value === o.id} disabled={o.off} onChange={() => onChange(o.id)} /><span><b>{o.words[0]}</b><small>{o.words[1]}{o.more && ` ${o.more}`}</small></span></label>)}</div>
 }
 
-interface Common { e: EditorCopy; d: DesignCopy; kit: DesignKit; view: 'reel' | 'post'; sel: string[]; name: string; signedIn: boolean; loginUrl: string; onClose: () => void }
+interface Common { e: EditorCopy; d: DesignCopy; lang: 'cs' | 'en'; kit: DesignKit; view: 'reel' | 'post'; /** The second the picture stands at. */ at: number; sel: string[]; name: string; signedIn: boolean; loginUrl: string; onClose: () => void }
 type FileKind = 'jpg' | 'png' | 'pick' | 'mp4'
 
-export function ExportDialog({ e, d, kit, view, sel, name, signedIn, loginUrl, onClose }: Common) {
+export function ExportDialog({ e, d, lang, kit, view, at, sel, name, signedIn, loginUrl, onClose }: Common) {
   const [kind, setKind] = useState<FileKind>(sel.length ? 'pick' : view === 'reel' ? 'mp4' : 'jpg')
   const [state, setState] = useState<{ busy?: boolean; error?: string }>({})
   async function go() {
     setState({ busy: true })
     try {
-      const res = await fetch('/api/creator/export', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kit, view, kind, ids: kind === 'pick' ? sel : [] }) })
+      const res = await fetch('/api/creator/export', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kit, view, at, lang, kind, ids: kind === 'pick' ? sel : [] }) })
       if (!res.ok) { const x = await res.json().catch(() => ({})); setState({ error: errorText(d, res.status === 429 ? 'rate_limited' : x.code) }); return }
       const url = URL.createObjectURL(await res.blob())
       const a = document.createElement('a')
@@ -56,7 +56,7 @@ export function ExportDialog({ e, d, kit, view, sel, name, signedIn, loginUrl, o
 }
 
 type ShopKind = 'pick' | 'all' | 'look' | 'ai'
-export function ShopDialog({ e, d, kit, view, sel, name, signedIn, loginUrl, onClose }: Common) {
+export function ShopDialog({ e, d, lang, kit, view, at, sel, name, signedIn, loginUrl, onClose }: Common) {
   const [shops, setShops] = useState<{ id: string; name: string }[] | null>(null)
   const [price, setPrice] = useState<number | null>(null)
   const [shop, setShop] = useState('')
@@ -68,7 +68,7 @@ export function ShopDialog({ e, d, kit, view, sel, name, signedIn, loginUrl, onC
   }, [signedIn])
   async function go() {
     setState({ busy: true })
-    const r = await api<{ url: string }>('/api/creator/shop', 'POST', { shop, kind, kit, view, ids: kind === 'pick' ? sel : [], name: name.trim() || e.namePh })
+    const r = await api<{ url: string }>('/api/creator/shop', 'POST', { shop, kind, kit, view, at, lang, ids: kind === 'pick' ? sel : [], name: name.trim() || e.namePh })
     setState(r.ok ? { done: { text: kind === 'pick' || kind === 'all' ? e.sPicDone : e.sLookDone, url: r.data.url } } : { error: errorText(d, r.code) })
   }
   return (

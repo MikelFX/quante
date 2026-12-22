@@ -9,7 +9,7 @@ import { readFile, writeFile } from 'fs/promises'
 import { join } from 'path'
 import { libraryFont, type DesignKit } from './kit'
 import { FX, fontFamily, fxId, gradeOf, layerNodes } from './kit-dom'
-import { layoutKit, type KitLayer, type KitNode } from './kit-layout'
+import { VIGNETTE, layoutKit, type KitLayer, type KitNode } from './kit-layout'
 import { movesOf, type Moves } from './kit-motion'
 import { STOCK } from './stock'
 import type { OverlayText } from './kit-text'
@@ -128,6 +128,10 @@ export interface CompositeInput {
   texts: OverlayText[]; seconds: number; slide?: number
   /** Output width: 720 for a draft, the format's own for a final and for photos. */
   width: number; name: string
+  /** What the editor saves. `hold` = a still picture shown for the whole video; `bare` = no picture
+   *  under the layers, a see-through PNG; `only` = just these layers; `at` = a photo of a video design
+   *  as it looks at that second. */
+  hold?: boolean; bare?: boolean; only?: string[]; at?: number
 }
 
 const FPS = 30
@@ -140,7 +144,9 @@ export async function composite(p: CompositeInput): Promise<{ file: string; laye
   const H = Math.round((W * fmt.height) / fmt.width / 2) * 2
   const k = W / fmt.width
   const S = p.video ? p.seconds : 0
-  const all = layoutKit(kit, assets, fmt, { texts: p.texts, seconds: S, slide: p.slide })
+  const drawn = layoutKit(kit, assets, fmt, { texts: p.texts, seconds: p.at === undefined ? S : p.seconds, slide: p.slide })
+    .filter((l) => (p.only ? p.only.includes(l.src) : !(p.bare && l.src === VIGNETTE) && (S > 0 || p.at === undefined || (p.at >= l.start && (!l.end || p.at < l.end)))))
+  const all = S > 0 ? drawn : drawn.map((l) => ({ ...l, start: 0, end: 0 }))
 
   // Files: pictures as data addresses for next/og, moving logos as they are for ffmpeg.
   const src = new Map<string, string>()
@@ -257,22 +263,28 @@ export async function composite(p: CompositeInput): Promise<{ file: string; laye
     cur = `b${n}`
   }
 
-  const { stderr: about } = await run(bin, ['-hide_banner', '-i', p.file], 20_000)
+  const { stderr: about } = p.bare || p.hold ? { stderr: '' } : await run(bin, ['-hide_banner', '-i', p.file], 20_000)
   const cut = p.crop ? `crop=${p.crop.w}:${p.crop.h}:${p.crop.x}:${p.crop.y},` : ''
   const g = gradeOf(kit.look)
   const grade = g ? `,format=gbrp,${['r', 'g', 'b'].map((x, i) => `${i ? '' : 'lutrgb='}${x}='clip(val*${g.slope}+${n3(g.shift * 255)},0,255)'`).join(':')},colorchannelmixer=${['rr', 'rg', 'rb', 'gr', 'gg', 'gb', 'br', 'bg', 'bb'].map((x, i) => `${x}=${g.m[i]}`).join(':')}` : ''
-  const out = join(dir, `${p.name}.${p.video ? 'mp4' : 'jpg'}`)
+  const out = join(dir, `${p.name}.${p.video ? 'mp4' : p.bare ? 'png' : 'jpg'}`)
+  const args = ['-hide_banner', '-loglevel', 'error', '-y']
+  if (p.bare) {
+    const r = await run(bin, [...args, '-f', 'lavfi', '-i', `color=c=black@0:s=${W}x${H}:d=1:r=1,format=rgba`, ...inputs, '-filter_complex', ['[0:v]format=gbrap[b0]', ...graph, `[${cur}]format=rgba[v]`].join(';'), '-map', '[v]', '-frames:v', '1', out], 60_000)
+    if (r.failed) { console.error('[creator] see-through composite failed:', r.stderr.slice(-600)); return null }
+    return { file: out, layers: all }
+  }
   if (!p.video) {
-    const r = await run(bin, ['-hide_banner', '-loglevel', 'error', '-y', '-i', p.file, ...inputs, '-filter_complex', [`[0:v]${cut}scale=${W}:${H}:flags=lanczos${grade},format=gbrp[b0]`, ...graph, `[${cur}]format=yuvj444p[v]`].join(';'), '-map', '[v]', '-frames:v', '1', '-q:v', '2', out], 60_000)
+    const r = await run(bin, [...args, '-i', p.file, ...inputs, '-filter_complex', [`[0:v]${cut}scale=${W}:${H}:flags=lanczos${grade},format=gbrp[b0]`, ...graph, `[${cur}]format=yuvj444p[v]`].join(';'), '-map', '[v]', '-frames:v', '1', '-q:v', '2', out], 60_000)
     if (r.failed) { console.error('[creator] photo composite failed:', r.stderr.slice(-600)); return null }
     return { file: out, layers: all }
   }
   const from = `[0:v]${cut}scale=${W}:${H}:flags=lanczos:in_color_matrix=${matrixOf(about)}`
   const base = g ? `${from},setsar=1${grade},${TV},format=yuv444p[b0]` : `${from}:out_color_matrix=bt709:out_range=tv,setsar=1,format=yuv444p[b0]`
-  const info = await probe(bin, p.file)
+  const length = p.hold ? S : (await probe(bin, p.file))?.duration
   const r = await run(bin, [
-    '-hide_banner', '-loglevel', 'error', '-y', '-i', p.file, ...inputs, '-filter_complex', [base, ...graph, `[${cur}]format=yuv420p[v]`].join(';'), '-map', '[v]', '-map', '0:a?',
-    ...(info?.duration ? ['-t', n3(info.duration)] : []), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p',
+    ...args, ...(p.hold ? ['-loop', '1', '-framerate', String(FPS), '-t', n3(S)] : []), '-i', p.file, ...inputs, '-filter_complex', [base, ...graph, `[${cur}]format=yuv420p[v]`].join(';'), '-map', '[v]', '-map', '0:a?',
+    ...(length ? ['-t', n3(length)] : []), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p',
     '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', '-c:a', 'copy', out,
   ], 200_000)
   if (r.failed) { console.error('[creator] composite failed:', r.stderr.slice(-600)); return null }

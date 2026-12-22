@@ -7,7 +7,8 @@ import type { DesignKit } from '@/lib/creator/kit'
 import { creatorCopy } from './copy'
 import { designCopy } from './copy-design'
 import { KitPreview, type PreviewAssets } from './KitPreview'
-import { SAMPLE_SECONDS, backdropFor, canvasOf, sampleTexts } from './samples'
+import { SAMPLE_SECONDS, sampleTexts } from './sample-words'
+import { backdropFor, canvasOf } from './samples'
 
 export interface PickDesign { key: string; name: string; from: string; kit: DesignKit; assets: PreviewAssets; fee: number }
 

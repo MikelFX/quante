@@ -8,7 +8,8 @@
 import { useEffect, useState } from 'react'
 import { KitPreview } from '@/app/creator/KitPreview'
 import { designCopy } from '@/app/creator/copy-design'
-import { SAMPLE_SECONDS, backdropFor, canvasOf, sampleTexts } from '@/app/creator/samples'
+import { SAMPLE_SECONDS, sampleTexts } from '@/app/creator/sample-words'
+import { backdropFor, canvasOf } from '@/app/creator/samples'
 import type { AdminListing } from '@/lib/creator/library'
 
 const mono = 'var(--q-mono)'

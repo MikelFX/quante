@@ -53,6 +53,9 @@ function movedPages() {
 // The C2PA library's native binary (lib/qads/provenance/c2pa.ts).
 const C2PA_NATIVE = './node_modules/@contentauth/c2pa-node/dist/index.node'
 
+// What a design is drawn from (lib/creator/composite.ts): the library fonts and the built-in stickers.
+const CREATOR_FILES = ['./public/creator/fonts/*.ttf', './public/creator/stock/*.webp']
+
 const nextConfig: NextConfig = {
   // The Qads community wall's light previews are made with the static ffmpeg binary
   // (lib/qads/community-preview.ts): loaded from node_modules at runtime and shipped with that route.
@@ -67,16 +70,18 @@ const nextConfig: NextConfig = {
     // and the Higgsfield webhook run waiting ones).
     '/api/qads/generations/[id]/voice': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/music/*.m4a', './public/qads/fonts/*', C2PA_NATIVE],
     '/api/qads/generations/[id]': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/music/*.m4a', './public/qads/fonts/*', C2PA_NATIVE],
-    '/api/webhooks/higgsfield': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/music/*.m4a', './public/qads/fonts/*', './public/creator/fonts/*.ttf', C2PA_NATIVE],
+    '/api/webhooks/higgsfield': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/music/*.m4a', './public/qads/fonts/*', ...CREATOR_FILES, C2PA_NATIVE],
     // Qads Editor (lib/qads/edit): ffmpeg (with libass) + the bundled Inter fonts it draws text with.
     '/api/qads/generations/[id]/edit': ['./node_modules/ffmpeg-static/ffmpeg', './public/qads/fonts/*', C2PA_NATIVE],
     // The sweep stores results the webhook missed (lib/qads/assets.ts → marked + signed).
     '/api/qads/cron/sweep-stuck': ['./node_modules/ffmpeg-static/ffmpeg', C2PA_NATIVE],
     // Content Creator (lib/creator): ffmpeg for frames, covers and the design's layer, the library
-    // fonts its words are set in, C2PA marking — in every route that may finish a piece. Uploaded and
+    // fonts its words are set in, the built-in stickers, C2PA marking — in every route that may finish a piece. Uploaded and
     // drawn graphics need ffmpeg only.
-    '/api/creator/jobs': ['./node_modules/ffmpeg-static/ffmpeg', './public/creator/fonts/*.ttf', C2PA_NATIVE],
-    '/api/cron/creator': ['./node_modules/ffmpeg-static/ffmpeg', './public/creator/fonts/*.ttf', C2PA_NATIVE],
+    '/api/creator/jobs': ['./node_modules/ffmpeg-static/ffmpeg', ...CREATOR_FILES, C2PA_NATIVE],
+    '/api/cron/creator': ['./node_modules/ffmpeg-static/ffmpeg', ...CREATOR_FILES, C2PA_NATIVE],
+    '/api/creator/export': ['./node_modules/ffmpeg-static/ffmpeg', ...CREATOR_FILES, './public/samples/hlina-mlha.webp', C2PA_NATIVE],
+    '/api/creator/shop': ['./node_modules/ffmpeg-static/ffmpeg', ...CREATOR_FILES, './public/samples/hlina-mlha.webp', C2PA_NATIVE],
     '/api/creator/upload/confirm': ['./node_modules/ffmpeg-static/ffmpeg'],
     '/api/creator/assets': ['./node_modules/ffmpeg-static/ffmpeg'],
   },

@@ -20,7 +20,8 @@ import { designCopy, errorText } from '../copy-design'
 import type { Draft, SavedDesign } from '../drafts'
 import { api, useAssets } from '../designs/useAssets'
 import { groundOf, type PreviewAssets } from '../KitPreview'
-import { EDIT_AT, SAMPLE_SECONDS, canvasOf, editorTexts } from '../samples'
+import { EDIT_AT, SAMPLE_SECONDS, editorTexts } from '../sample-words'
+import { canvasOf } from '../samples'
 import { AI_IDLE, AiPanel, type AiState, type AiWhat } from './AiPanel'
 import { BrandPanel, type Meta } from './BrandPanel'
 import { Canvas } from './Canvas'
@@ -416,8 +417,8 @@ export function Editor({ lang, signedIn, first, known, restored, startTab }: { l
       </section>
 
       {carry && <span className="ce-carry" style={{ left: carry.x, top: carry.y }} aria-hidden>{'photo' in carry.take ? assets[carry.take.photo.id]?.url && <img src={assets[carry.take.photo.id].url as string} alt="" /> : <Thumb look={'look' in carry.take ? carry.take.look : { ...itemLayers(carry.take.lib, lang, kit, { fonts: ownFonts }), fonts: kit.fonts }} assets={assets} />}</span>}
-      {open === 'export' && <ExportDialog e={e} d={d} kit={kit} view={view} sel={picked} name={name} signedIn={signedIn} loginUrl={loginUrl} onClose={() => setOpen(null)} />}
-      {open === 'shop' && <ShopDialog e={e} d={d} kit={kit} view={view} sel={picked} name={name} signedIn={signedIn} loginUrl={loginUrl} onClose={() => setOpen(null)} />}
+      {open === 'export' && <ExportDialog lang={lang} at={clock.get().t} e={e} d={d} kit={kit} view={view} sel={picked} name={name} signedIn={signedIn} loginUrl={loginUrl} onClose={() => setOpen(null)} />}
+      {open === 'shop' && <ShopDialog lang={lang} at={clock.get().t} e={e} d={d} kit={kit} view={view} sel={picked} name={name} signedIn={signedIn} loginUrl={loginUrl} onClose={() => setOpen(null)} />}
       {type && <TypeStudio e={e} first={type.plan} busy={busy === 'font'} error={type.error ?? null} onClose={() => setType(null)} onSave={saveType} />}
     </div>
   )
