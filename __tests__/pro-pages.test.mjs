@@ -84,7 +84,7 @@ test('the card and the pages fill the contact form (lead source pro), sending no
   assert.doesNotMatch(view, /fetch\(/)
   assert.match(read('app/(site)/_components/ai/sections.tsx'), /<RenewalCard \/>/)
   // the homepage already ends with the contact form the card scrolls to
-  assert.match(read('app/(site)/(web)/l/[lang]/page.tsx'), /<Contact num=/)
+  assert.match(read('app/(site)/(web)/l/[lang]/custom/page.tsx'), /<Contact num=/)
 })
 
 test('the slider is a real range input and moves only a clip-path', () => {

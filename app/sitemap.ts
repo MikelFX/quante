@@ -5,7 +5,7 @@ import { landingProducts } from '@/content/assetra/products'
 import { APP_ORIGIN, SITE_ORIGIN, hostKind } from '@/lib/domains'
 import { SITE_LANGS, langUrl } from '@/lib/site-lang'
 
-// Sitemap per host (lib/domains.ts): assetradigital.agency lists the AssetraDigital website (cs/en/de/ru via ?lang=),
+// Sitemap per host (lib/domains.ts): assetradigital.agency lists the AssetraDigital website (English home + pricing, the rest cs/en/de/ru via ?lang=),
 // quantecode.com the Quante product pages (overview at /, /quante/<modul>, each in cs/en/de/ru via ?lang=) and the public tools
 // (Qads, Qscan, Qgent), changelog, legal.
 // Previews and localhost list both, on their own origin. The old English marketing pages redirect
@@ -15,10 +15,12 @@ import { SITE_LANGS, langUrl } from '@/lib/site-lang'
 // robots.ts disallows /api/*, the app and the store previews, so this sitemap only enumerates URLs
 // Google is allowed to crawl.
 
-type Entry = { path: string; priority: number; changeFrequency: 'yearly' | 'monthly' | 'weekly' }
+type Entry = { path: string; priority: number; changeFrequency: 'yearly' | 'monthly' | 'weekly'; english?: true }
 
 const SITE: Entry[] = [
-  { path: '/',          priority: 1.0, changeFrequency: 'monthly' },
+  { path: '/',          priority: 1.0, changeFrequency: 'monthly', english: true },
+  { path: '/pricing',   priority: 0.9, changeFrequency: 'monthly', english: true },
+  { path: '/custom',    priority: 0.8, changeFrequency: 'monthly' },
   { path: '/web-eshop', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/kapsa',     priority: 0.6, changeFrequency: 'monthly' },
   { path: '/el-sklad',  priority: 0.6, changeFrequency: 'monthly' },
@@ -63,10 +65,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // than none.
   // The website and Quante pages follow the visitor's language (owner 2026-12-16: one address,
   // ?lang= for each language so Google finds all four): every language is its own entry with the
-  // hreflang set. The app's own tools (/qads, /qgent, …) are not translated yet.
+  // hreflang set. The app's own tools (/qads, /qgent, …) are not translated yet,
+  // and the website's homepage + pricing are English only (lib/domains.ts ENGLISH_SITE_PATHS).
   const ownLang = new Set(APP.slice(AGENCY_INDEX + 1).map((e) => e.path))
-  return entries.flatMap(([origin, { path, priority, changeFrequency }]) => {
-    const follows = !ownLang.has(path)
+  return entries.flatMap(([origin, { path, priority, changeFrequency, english }]) => {
+    const follows = !english && !ownLang.has(path)
     if (!follows) return [{ url: new URL(path, origin).toString(), changeFrequency, priority }]
     const languages = Object.fromEntries(SITE_LANGS.map((l) => [l, new URL(langUrl(path, l), origin).toString()]))
     return SITE_LANGS.map((l) => ({

@@ -66,7 +66,8 @@ export function pixelBootstrap(pixelId = OAI_PIXEL_ID, debug = OAI_PIXEL_DEBUG):
  *  (the Quante tool pages, components/useToolLang.ts). */
 type ConsentLang = 'cs' | 'en' | 'de' | 'ru'
 export function consentCopy(pathname: string, lang?: ConsentLang | null) {
-  const l = lang ?? pageLang(pathname)
+  // the bar lives on quantecode.com only (pixelAllowed), where „/“ is the Czech Quante overview
+  const l = lang ?? (pathname === '/' ? 'cs' : pageLang(pathname))
   if (l === 'de') return CONSENT_DE
   if (l === 'ru') return CONSENT_RU
   return l === 'cs'

@@ -7,6 +7,7 @@ import { AGENCY_PAGE, modules, quanteFlow } from '@/content/assetra/modules'
 import { agencyFeatures, quanteOffers, quantePricing } from '@/content/assetra/quante-pricing'
 import { buildQgentKnowledge } from '@/content/assetra/qgent'
 import { APP_ORIGIN, SITE_ORIGIN, hostKind } from '@/lib/domains'
+import { AGENCY, COST, FAQ, PACKS, PLANS, TOOLS, cr } from '@/content/home'
 import { AGENT_MODULE_SLUGS as MODULE_SLUGS, AGENT_PRODUCT_SLUGS, agentPageId } from './page-ids'
 import { productBySlug, products, productsIndex } from '@/content/assetra/products'
 import { elSkladStudy } from '@/content/assetra/el-sklad-studie'
@@ -34,6 +35,67 @@ const nul = (v: unknown, what: string) => (v === null || v === undefined ? `[${w
 
 function footer(rt: AgentRuntime) {
   return `\n---\n\nFor agents: whole offer as JSON ${AGENT_LINKS.catalog} · MCP server ${AGENT_LINKS.mcp} · ${AGENT_LINKS.llmsFull}${rt.qboxOpen ? ` · sandboxes for agents ${AGENT_LINKS.qbox.llms}` : ''}\n`
+}
+
+/** The homepage and pricing (app/(home)), English like the pages; same data (content/home). */
+const plansMd = () => PLANS.map((p) => `### ${p.name}: ${p.price} CZK, one-time\n\n${p.who}.\n\n${list([...p.items])}`).join('\n\n')
+const creditsMd = () => list([
+  `Store (a whole store from a brief): ${cr(COST.store)}`,
+  `Ad (one photo ad): ${cr(COST.adPhoto)}, plus ${cr(COST.adPrep)} for preparing a set`,
+  `Audit (20 agents): ${cr(COST.audit)}`,
+  `Chat edit of a store: ${cr(COST.edit)}`,
+  `Free at sign-up: ${cr(COST.free)}`,
+  ...PACKS.map((p) => `Pack of ${p.credits} credits: ${p.price} USD`),
+  `Agency plan: ${AGENCY.price} USD a month (${AGENCY.items.join('; ')}). ${AGENCY.fine}`,
+])
+
+function homePage(): AgentPage {
+  const md = `# AssetraDigital: we build it for you, or give you the tools
+
+> Websites, stores, ads and audits, built by AI and owned by you. Order a finished store for a one-time price, or build it yourself with credits.
+
+## The tools
+
+${TOOLS.map((t) => `- **${t.name}** (${t.line}): ${t.text}`).join('\n')}
+
+## Done for you
+
+${plansMd()}
+
+## Credits
+
+${creditsMd()}
+
+## Questions
+
+${FAQ.map((f) => `### ${f.q}\n\n${f.a}`).join('\n\n')}
+
+## More pages
+
+- [Pricing](${SITE_ORIGIN}/pricing.md)
+- [Custom AI work, in Czech](${SITE_ORIGIN}/custom.md)
+- [Websites and stores to order, in Czech](${SITE_ORIGIN}/web-eshop.md)
+- [For AI agents](${SITE_ORIGIN}/agents.md)
+`
+  return { id: 'home', title: 'AssetraDigital: we build it for you, or give you the tools', url: `${SITE_ORIGIN}/`, md: `${SITE_ORIGIN}/index.md`, markdown: md }
+}
+
+function pricingPage(): AgentPage {
+  const md = `# AssetraDigital pricing
+
+> Have a store built for a one-time price in CZK, or build it yourself with credits bought in USD.
+
+## Done for you
+
+${plansMd()}
+
+## The tools, with credits
+
+${creditsMd()}
+
+To order, use the \`request_quote\` tool at ${SITE_ORIGIN}/api/mcp or the form at ${SITE_ORIGIN}/custom?lang=en#kontakt.
+`
+  return { id: 'pricing', title: 'AssetraDigital pricing', url: `${SITE_ORIGIN}/pricing`, md: `${SITE_ORIGIN}/pricing.md`, markdown: md }
 }
 
 function aiPage(rt: AgentRuntime): AgentPage {
@@ -72,7 +134,7 @@ ${k.ai.note}
 
 ## Kontakt
 
-${k.contact.howToReachUs} Formulář: ${SITE_ORIGIN}/#kontakt. Telefon: ${nul(k.contact.phone, 'telefon')}. E-mail: ${nul(k.contact.email, 'e-mail')}.
+${k.contact.howToReachUs} Formulář: ${SITE_ORIGIN}/custom#kontakt. Telefon: ${nul(k.contact.phone, 'telefon')}. E-mail: ${nul(k.contact.email, 'e-mail')}.
 
 ## Další stránky
 
@@ -84,7 +146,7 @@ ${k.contact.howToReachUs} Formulář: ${SITE_ORIGIN}/#kontakt. Telefon: ${nul(k.
 - [Quante: e-shop s AI, který si uděláte sami](${APP_ORIGIN}/index.md)
 - [Pro AI agenty](${SITE_ORIGIN}/agents.md)
 ${footer(rt)}`
-  return { id: 'ai', title: 'AssetraDigital: AI řešení a software na míru', url: `${SITE_ORIGIN}/`, md: `${SITE_ORIGIN}/index.md`, markdown: md }
+  return { id: 'ai', title: 'AssetraDigital: AI řešení a software na míru', url: `${SITE_ORIGIN}/custom`, md: `${SITE_ORIGIN}/custom.md`, markdown: md }
 }
 
 function webPage(rt: AgentRuntime): AgentPage {
@@ -157,7 +219,7 @@ function elSkladPage(rt: AgentRuntime): AgentPage {
 
 > ${k.what}
 
-${k.relation} Stav: ${k.status}. Cena: po konzultaci. Poptávka: ${SITE_ORIGIN}/#kontakt.
+${k.relation} Stav: ${k.status}. Cena: po konzultaci. Poptávka: ${SITE_ORIGIN}/custom#kontakt.
 
 ## Co umí
 
@@ -376,6 +438,8 @@ function qboxPage(rt: AgentRuntime, qboxLlms: string): AgentPage {
 
 /** One page by id (see agentPageId). `qboxLlms` = lib/qbox/openapi.ts llmsTxt(), passed in to keep this file free of it. */
 export function agentPage(id: string, rt: AgentRuntime = RUNTIME_OFF, qboxLlms = ''): AgentPage | null {
+  if (id === 'home') return homePage()
+  if (id === 'pricing') return pricingPage()
   if (id === 'ai') return aiPage(rt)
   if (id === 'web-eshop') return webPage(rt)
   if (id === 'kapsa') return kapsaPage(rt)
@@ -395,7 +459,7 @@ export function agentPage(id: string, rt: AgentRuntime = RUNTIME_OFF, qboxLlms =
 
 /** Every page, in reading order. */
 export function agentPages(rt: AgentRuntime = RUNTIME_OFF, qboxLlms = ''): AgentPage[] {
-  const ids = ['agents', 'ai', 'web-eshop', 'kapsa', 'el-sklad', 'el-sklad-studie', 'docthink', 'produkty', ...AGENT_PRODUCT_SLUGS.map((s) => `produkt:${s}`), 'quante', 'agency', ...MODULE_SLUGS.map((s) => `module:${s}`), 'qbox', 'agent-shops']
+  const ids = ['home', 'pricing', 'agents', 'ai', 'web-eshop', 'kapsa', 'el-sklad', 'el-sklad-studie', 'docthink', 'produkty', ...AGENT_PRODUCT_SLUGS.map((s) => `produkt:${s}`), 'quante', 'agency', ...MODULE_SLUGS.map((s) => `module:${s}`), 'qbox', 'agent-shops']
   return ids.map((id) => agentPage(id, rt, qboxLlms)).filter((p): p is AgentPage => !!p)
 }
 

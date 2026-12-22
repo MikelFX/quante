@@ -79,7 +79,9 @@ test('every page has Markdown, page ids follow the host', () => {
     assert.doesNotMatch(p.markdown, /undefined|\[object Object\]/, p.id)
   }
   const id = IDS.agentPageId
-  assert.equal(id('/', 'site'), 'ai')
+  assert.equal(id('/', 'site'), 'home')
+  assert.equal(id('/pricing', 'site'), 'pricing')
+  assert.equal(id('/custom.md', 'site'), 'ai')
   assert.equal(id('/', 'app'), 'quante')
   assert.equal(id('/index.md', 'app'), 'quante')
   assert.equal(id('/web-eshop.md', 'site'), 'web-eshop')
@@ -100,7 +102,8 @@ test('every page has Markdown, page ids follow the host', () => {
   assert.equal(id('/dashboard', 'app'), null)
   assert.equal(id('/agents', 'site'), 'agents')
   assert.equal(P.agentPageFor('https://quantecode.com/quante/qdit')?.id, 'module:qdit')
-  assert.equal(P.agentPageFor('https://assetradigital.agency/')?.id, 'ai')
+  assert.equal(P.agentPageFor('https://assetradigital.agency/')?.id, 'home')
+  assert.equal(P.agentPageFor('https://assetradigital.agency/custom')?.id, 'ai')
   assert.equal(P.agentPageFor('web-eshop')?.id, 'web-eshop')
   // unknown facts render as visible placeholders, not guesses
   assert.match(P.agentPage('web-eshop').markdown, /zatím nezveřejněno/)

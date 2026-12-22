@@ -16,6 +16,9 @@ export const APP_HOST_PATTERN = '(?:www\\.)?quantecode\\.com'
 /** Website paths: on the app host they redirect to SITE_ORIGIN. */
 export const SITE_PATHS = [
   '/',
+  '/pricing',
+  // custom AI work: the homepage until 2026-12-22, in four languages
+  '/custom',
   '/web-eshop',
   '/kapsa',
   '/el-sklad',
@@ -34,11 +37,14 @@ export const SITE_PATHS = [
   '/og/:path*',
 ] as const
 
+/** The website's homepage and pricing (app/(home), owner 2026-12-22): English for everybody, one address, no variants. */
+export const ENGLISH_SITE_PATHS = ['/', '/pricing'] as const
+
 /**
  * The website pages shown in the visitor's language (app/(site)/(web)/l/[lang], owner 2026-12-16):
- * every SITE_PATHS page except the design reference and the share cards.
+ * every SITE_PATHS page except the English homepage + pricing, the design reference and the share cards.
  */
-export const WEB_LANG_PATHS = SITE_PATHS.filter((p) => p !== '/design' && !p.startsWith('/og'))
+export const WEB_LANG_PATHS = SITE_PATHS.filter((p) => p !== '/design' && !p.startsWith('/og') && !(ENGLISH_SITE_PATHS as readonly string[]).includes(p))
 
 /**
  * Quante's product pages (app/(site)/(quante), Czech, no Clerk) live on the app host: quantecode.com/
@@ -107,9 +113,11 @@ export function isQuantePath(pathname: string): boolean {
  * and Plnolet are Czech, the app (its own English pages) English. Pages that follow the choice
  * (followsLang: the Quante pages) take it from `?lang=` / the cookie (lib/site-lang.ts) — proxy.ts
  * sends their Content-Language, LANG_SCRIPT their <html lang>; for them this answers the default.
+ * The website's homepage and pricing are English (ENGLISH_SITE_PATHS).
  */
 export function pageLang(pathname: string): 'cs' | 'en' {
-  return pathname === '/' || isSitePath(pathname) || isQuantePath(pathname) || matches(PLNOLET_PATHS, pathname) ? 'cs' : 'en'
+  if (matches(ENGLISH_SITE_PATHS, pathname)) return 'en'
+  return isSitePath(pathname) || isQuantePath(pathname) || matches(PLNOLET_PATHS, pathname) ? 'cs' : 'en'
 }
 
 /**
@@ -118,7 +126,7 @@ export function pageLang(pathname: string): 'cs' | 'en' {
  * website pages (WEB_LANG_PATHS) on its own host.
  */
 export function followsLang(pathname: string, host: 'site' | 'app' | 'shared'): boolean {
-  if (pathname === '/') return true
+  if (pathname === '/') return host === 'app' // the website's own homepage is English for everybody (app/(home))
   return isQuantePath(pathname) || (host !== 'app' && matches(WEB_LANG_PATHS, pathname))
 }
 

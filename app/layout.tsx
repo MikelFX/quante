@@ -37,7 +37,7 @@ export default function RootLayout({
   // only the Quante app layouts load it (components/auth/QuanteClerk.tsx).
   return (
     <html
-      lang="en"
+      lang="cs"
       data-theme="dark"
       data-motion="on"
       suppressHydrationWarning
@@ -45,7 +45,7 @@ export default function RootLayout({
     >
       <head>
         <ThemeScript />
-        {/* lang of this page (cs website + Quante pages, en app and /en): lib/lang-script.ts */}
+        {/* lang of this page: lib/lang-script.ts. The HTML says cs (the public pages default to Czech, 2026-12-21: readers without JS saw „en“ on the Czech homepage); the script corrects it before paint. */}
         <script dangerouslySetInnerHTML={{ __html: LANG_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: BRAND_SCRIPT }} />
       </head>

@@ -58,8 +58,8 @@ export interface NeedPick {
   potreba: string
   zprava: string
   /** „Chci podobné“ on a product page: the lead is stored with source 'produkt'; a personal page
-   *  /pro/<firma> or the „Nový web místo zastaralého“ card: 'pro'. */
-  via?: 'produkt' | 'pro'
+   *  /pro/<firma> or the „Nový web místo zastaralého“ card: 'pro'; the free website check: 'audit'. */
+  via?: 'produkt' | 'pro' | 'audit'
 }
 
 export function pickNeed(p: NeedPick) {

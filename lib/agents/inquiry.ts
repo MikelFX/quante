@@ -28,7 +28,7 @@ export async function submitInquiry(b: InquiryInput, ip: string, userAgent: stri
     supabaseAdmin.from('leads').select('id', { count: 'exact', head: true }).eq('ip_hash', ipHash).gte('created_at', new Date(now - 24 * 3600_000).toISOString()),
     supabaseAdmin.from('leads').select('id', { count: 'exact', head: true }).eq('source', 'agent').gte('created_at', new Date(now - 3600_000).toISOString()),
   ])
-  if (byIp.error || all.error) return { ok: false, status: 503, error: 'Inquiries are not available right now. Use the form at https://assetradigital.agency/#kontakt.' }
+  if (byIp.error || all.error) return { ok: false, status: 503, error: 'Inquiries are not available right now. Use the form at https://assetradigital.agency/custom#kontakt.' }
   if ((byIp.count ?? 0) >= AGENT_INQUIRY_LIMITS.perIpDay || (all.count ?? 0) >= AGENT_INQUIRY_LIMITS.allPerHour) {
     return { ok: false, status: 429, error: 'Too many inquiries right now. Try again later.' }
   }
@@ -37,7 +37,7 @@ export async function submitInquiry(b: InquiryInput, ip: string, userAgent: stri
     source: 'agent', name: c.lead.jmeno, contact: c.lead.kontakt, need: c.lead.potreba, message: c.lead.zprava,
     ip_hash: ipHash, user_agent: userAgent.slice(0, 300),
   }).select('id').single()
-  if (error) return { ok: false, status: 503, error: 'Inquiries are not available right now. Use the form at https://assetradigital.agency/#kontakt.' }
+  if (error) return { ok: false, status: 503, error: 'Inquiries are not available right now. Use the form at https://assetradigital.agency/custom#kontakt.' }
   const id = data.id as string
 
   const to = process.env.LEAD_NOTIFY_EMAIL?.trim() ?? ''

@@ -20,7 +20,7 @@ export function LeadForm({ needs }: { needs: readonly { value: string; label: st
   const [shownAt] = useState(() => Date.now())
   const [state, setState] = useState<State>('')
   const [error, setError] = useState('')
-  const [via, setVia] = useState<'' | 'qgent' | 'napad' | 'produkt' | 'pro'>('')
+  const [via, setVia] = useState<'' | 'qgent' | 'napad' | 'produkt' | 'pro' | 'audit'>('')
 
   // Qgent hands over name / contact / need after the visitor confirmed it in the panel —
   // either right now (event) or before this page was open (sessionStorage).

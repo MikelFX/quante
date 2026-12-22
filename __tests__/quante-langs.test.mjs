@@ -133,7 +133,10 @@ test('the proxy renders the chosen language under the same address and remembers
   assert.equal(D.followsLang('/quante/qads', 'app'), true)
   assert.equal(D.followsLang('/', 'app'), true)
   // the AssetraDigital website follows the choice too (its own host), the app's tools not yet
-  assert.equal(D.followsLang('/', 'site'), true)
+  assert.equal(D.followsLang('/custom', 'site'), true)
+  // … except its homepage and pricing, English for everybody (owner 2026-12-22)
+  assert.equal(D.followsLang('/', 'site'), false)
+  assert.equal(D.followsLang('/pricing', 'site'), false)
   assert.equal(D.followsLang('/web-eshop', 'site'), true)
   assert.equal(D.followsLang('/produkty/qads', 'shared'), true)
   assert.equal(D.followsLang('/web-eshop', 'app'), false)
@@ -159,7 +162,8 @@ test('the switcher: four plain links in the bar and the phone menu, works withou
 })
 
 test('page language: website and Quante pages by the choice, the app English', () => {
-  for (const p of ['/', '/web-eshop', '/obchodni-podminky', '/quante', '/quante/qads']) assert.equal(D.pageLang(p), 'cs', p)
+  for (const p of ['/', '/pricing']) assert.equal(D.pageLang(p), 'en', p) // app/(home), English for everybody
+  for (const p of ['/custom', '/web-eshop', '/obchodni-podminky', '/quante', '/quante/qads']) assert.equal(D.pageLang(p), 'cs', p)
   for (const p of ['/qads', '/qbox', '/dashboard', '/terms']) assert.equal(D.pageLang(p), 'en', p)
   // the pre-paint script: ?lang=, then the cookie, else Czech on the Quante pages; the path elsewhere
   const run = (pathname, { search = '', cookie = '', hostname = 'quantecode.com' } = {}) => {
@@ -172,7 +176,9 @@ test('page language: website and Quante pages by the choice, the app English', (
   assert.equal(run('/quante/qads', { cookie: 'a=1; q_lang=ru' }), 'ru')
   assert.equal(run('/quante/qads', { search: '?lang=en', cookie: 'q_lang=ru' }), 'en')
   assert.equal(run('/quante/qads', { search: '?lang=pl', cookie: 'q_lang=xx' }), 'cs')
-  assert.equal(run('/', { hostname: 'assetradigital.agency', search: '?lang=de' }), 'de')
+  assert.equal(run('/', { hostname: 'assetradigital.agency', search: '?lang=de' }), 'en')
+  assert.equal(run('/pricing', { hostname: 'assetradigital.agency', cookie: 'q_lang=cs' }), 'en')
+  assert.equal(run('/custom', { hostname: 'assetradigital.agency', search: '?lang=de' }), 'de')
   assert.equal(run('/web-eshop', { hostname: 'assetradigital.agency', cookie: 'q_lang=ru' }), 'ru')
   assert.equal(run('/kapsa', { hostname: 'assetradigital.agency' }), 'cs')
   for (const p of ['/dashboard', '/design']) assert.equal(run(p, { hostname: 'assetradigital.agency' }), D.pageLang(p), p)

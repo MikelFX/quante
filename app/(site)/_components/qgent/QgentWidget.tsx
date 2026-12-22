@@ -146,7 +146,7 @@ export function QgentWidget() {
     update(id, () => ({ offer: accept ? 'filled' : 'declined' }))
     if (!accept) return
     offerPrefill({ jmeno: a.jmeno, kontakt: a.kontakt, potreba: a.potreba })
-    goTo('/', 'kontakt')
+    goTo('/custom', 'kontakt')
     // Out of the way so the filled form is visible; the form takes the focus.
     setOpen(false)
   }
@@ -304,7 +304,7 @@ export function QgentWidget() {
                     <span className="qg-dots" aria-hidden="true"><i /><i /><i /></span>
                   ) : null}
                   {it.error && (
-                    <Link className="qg-link" href="/#kontakt" onClick={() => narrow() && close()}>{t('Formulář poptávky')}</Link>
+                    <Link className="qg-link" href="/custom#kontakt" onClick={() => narrow() && close()}>{t('Formulář poptávky')}</Link>
                   )}
                   {it.actions.map((a, i) =>
                     a.type === 'prefillLead' ? (
