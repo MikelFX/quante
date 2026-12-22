@@ -27,7 +27,10 @@ export interface MediaGenerationInput {
   // 'edit' = the Qads Editor's AI photo edit (prompt = the instruction, reference = the stored photo),
   // 'videoEdit' = its AI change inside a video (a 480p draft; sourceVideoUrl = the stored video,
   // referenceImageUrl = the product photo or ''), 'finalizeDraft' = that draft in 1080p (draftRequestId).
-  mode?: 'ad' | 'character' | 'tiktoker' | 'edit' | 'videoEdit' | 'finalizeDraft'
+  // 'creator' = Content Creator (lib/creator): Seedance 2.5 reference-to-video with the user's own
+  // video / photos as references (referenceVideoUrls + referenceImageUrls), a 480p draft unless
+  // `draft` is false; aspect = creatorAspect.
+  mode?: 'ad' | 'character' | 'tiktoker' | 'edit' | 'videoEdit' | 'finalizeDraft' | 'creator'
   prompt: string
   // Qads' own small ad-format vocabulary (matches qads_creatives.format) — each
   // provider's mapper.ts translates this into that provider's own aspect-ratio enum.
@@ -51,6 +54,11 @@ export interface MediaGenerationInput {
   sourceVideoUrl?: string
   // 'finalizeDraft': the provider request id of the finished draft.
   draftRequestId?: string
+  // 'creator' only.
+  referenceVideoUrls?: string[]
+  referenceImageUrls?: string[]
+  draft?: boolean
+  creatorAspect?: '9:16' | '3:4'
   webhookUrl?: string
 }
 

@@ -24,6 +24,7 @@ import { getHiggsfieldCredentialsFromEnv, createHiggsfieldProvider } from '@/lib
 import { applyProviderResult, failItemAndRefund, maybeCompleteGeneration } from '@/lib/qads/items'
 import { refundGeneratorCredits, sumGenerationRefunds } from '@/lib/qads/credits'
 import { HIGGSFIELD_MODELS, QADS_EDIT_MODEL } from '@/lib/qads/pricing'
+import { advanceStaleJobs, sweepCreatorUploads } from '@/lib/creator/run'
 
 export const maxDuration = 300
 
@@ -132,7 +133,11 @@ export async function GET(request: Request) {
     if (won) summary.failed++
   }
 
-  return NextResponse.json({ ok: true, summary })
+  // Content Creator: nudge jobs whose webhook never came, fail + refund the stuck ones, and delete
+  // uploads older than their retention (lib/creator/run.ts).
+  const creator = await advanceStaleJobs(10).catch(() => null)
+  const creatorUploads = await sweepCreatorUploads().catch(() => null)
+  return NextResponse.json({ ok: true, summary, creator, creatorUploads })
 }
 
 async function reconcileOrphan(generationId: string, userId: string, totalReserved: number): Promise<void> {

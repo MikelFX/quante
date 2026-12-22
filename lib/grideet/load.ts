@@ -103,7 +103,7 @@ export async function loadGrideet(userId: string, filters: GrideetFilters & { pa
   // ── 1. Light rows of every source, in parallel ──────────────────────────────────────────
   const qadsGens = async (): Promise<Rows<QadsGenerationRow>> => {
     const cols = 'id, project_id, product_name, status, created_at, completed_at'
-    const q = (c: string) => db.from('qads_generations').select(c).eq('user_id', userId).order('created_at', { ascending: false }).limit(CAPS.qadsGenerations)
+    const q = (c: string) => db.from('qads_generations').select(c).eq('user_id', userId).or('style.is.null,style.neq.creator').order('created_at', { ascending: false }).limit(CAPS.qadsGenerations)
     const first = await q(cols + ', share_community')
     if (first.error && isMissingColumn(first.error, 'share_community')) return read('qads_generations', CAPS.qadsGenerations, q(cols), skipped)
     return read('qads_generations', CAPS.qadsGenerations, Promise.resolve(first), skipped)
