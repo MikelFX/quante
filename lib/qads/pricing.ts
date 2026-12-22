@@ -83,17 +83,22 @@ export const HIGGSFIELD_MODELS = {
 // ─── Qads Editor (lib/qads/edit) ──────────────────────────────────────
 // Items made by the editor carry one of these in qads_items.higgsfield_model.
 export const QADS_EDIT_MODEL = 'qads/edit' // our own steps (ffmpeg + libass), finished at once
+/** A finished piece from the Content Creator (lib/creator/ads.ts) or an ad with a Brand kit laid on it:
+ *  its words, logo and graphics are already part of the picture. */
+export const QADS_CREATOR_MODEL = 'creator/post'
+/** qads_generations.style of a Creator piece used as an ad. */
+export const CREATOR_AD_STYLE = 'creator-ad'
 export const isEditModel = (slug: string | null | undefined) =>
-  slug === QADS_EDIT_MODEL || slug === HIGGSFIELD_MODELS.imageEdit.slug || isAiVideoEditModel(slug)
+  slug === QADS_EDIT_MODEL || slug === QADS_CREATOR_MODEL || slug === HIGGSFIELD_MODELS.imageEdit.slug || isAiVideoEditModel(slug)
 /** An AI change inside a video: the 480p draft or its 1080p final. Clean, silent videos — they can
  *  get a voice-over and be changed again (an own edit with burned-in text cannot). */
 export const isAiVideoEditModel = (slug: string | null | undefined) =>
   slug === HIGGSFIELD_MODELS.videoEdit.slug || slug === HIGGSFIELD_MODELS.videoEditFinal.slug
 /** May an AI change go inside this video? Only a clean ad video: an original (preview or final) or
- *  an earlier AI change — never an own edit (our text is burned in) and never a talking Character
- *  clip (its speech would be lost: the video model re-renders silently). */
+ *  an earlier AI change — never an own edit or a Creator piece (our text is burned in) and never a
+ *  talking Character clip (its speech would be lost: the video model re-renders silently). */
 export function aiVideoEditable(item: { kind: string; model: string | null | undefined }, style: string | null | undefined): boolean {
-  return item.kind === 'video' && style !== 'tiktoker' && style !== 'character' && item.model !== QADS_EDIT_MODEL
+  return item.kind === 'video' && style !== 'tiktoker' && style !== 'character' && item.model !== QADS_EDIT_MODEL && item.model !== QADS_CREATOR_MODEL
 }
 export const QADS_EDIT_CREDITS = {
   // Our own steps: one short Claude call to plan + a few seconds of ffmpeg — 1 credit, never free.

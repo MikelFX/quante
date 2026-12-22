@@ -3,8 +3,10 @@
 // Content Creator — "My Brand kits": the owner's designs as live cards (open in the editor, use for a
 // post, duplicate, share by link, offer in the library, delete) and our own ones to start from.
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { MIN_VISITS, type CreatorResults, type KitResult } from '@/lib/creator/ad'
 import { creatorCopy } from '../copy'
-import { designCopy, errorText, presetWords } from '../copy-design'
+import { adsCopy, numbersLine } from '../copy-ads'
+import { designCopy, errorText, fill, presetWords } from '../copy-design'
 import { KitPreview } from '../KitPreview'
 import { SAMPLE_SECONDS, sampleTexts } from '../sample-words'
 import { backdropFor, canvasOf } from '../samples'
@@ -31,6 +33,18 @@ export function DesignCard({ design, lang, children, meta }: { design: Pick<Save
   )
 }
 
+/** What the ads made with a Brand kit brought. Under MIN_VISITS it says so instead of a verdict. */
+export function KitLine({ result, lang }: { result: KitResult; lang: Lang }) {
+  const a = adsCopy(lang)
+  const x = result.numbers
+  return (
+    <p className="cr-meta cr-adline">
+      {result.verdict === 'best' && <b className="cr-tag free">{a.best}</b>}
+      {fill(a.kitAds, { n: result.ads })}{x.visits || x.orders ? `, ${numbersLine(x, lang)}` : ''}{x.visits < MIN_VISITS ? ` (${a.kitFew})` : ''}
+    </p>
+  )
+}
+
 export function DesignsClient({ lang, shared, head }: { lang: Lang; shared: string | null; head: React.ReactNode }) {
   const t = creatorCopy(lang)
   const d = designCopy(lang)
@@ -38,6 +52,7 @@ export function DesignsClient({ lang, shared, head }: { lang: Lang; shared: stri
   const [offer, setOffer] = useState<SavedDesign | null>(null)
   const [sharedDesign, setSharedDesign] = useState<SavedDesign | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
+  const [results, setResults] = useState<KitResult[]>([])
   const [copied, setCopied] = useState<string | null>(null)
 
   const load = useCallback(async () => {
@@ -48,6 +63,7 @@ export function DesignsClient({ lang, shared, head }: { lang: Lang; shared: stri
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- load once on mount
     load()
+    api<CreatorResults>('/api/creator/results').then((r) => { if (r.ok) setResults(r.data.kits) })
     if (shared) api<{ design: SavedDesign }>(`/api/creator/designs/shared/${encodeURIComponent(shared)}`).then((r) => r.ok && setSharedDesign({ ...r.data.design, id: 'shared' }))
   }, [load, shared])
 
@@ -69,6 +85,8 @@ export function DesignsClient({ lang, shared, head }: { lang: Lang; shared: stri
     navigator.clipboard.writeText(`${location.origin}/creator?share=${x.shareToken}`)
     setCopied(x.id); setTimeout(() => setCopied(null), 1500)
   }
+
+  const resultOf = (id: string) => { const r = results.find((k) => k.key === id); return r && <KitLine result={r} lang={lang} /> }
 
   if (offer) return <ListingPanel lang={lang} design={offer} onClose={() => setOffer(null)} />
 
@@ -94,7 +112,7 @@ export function DesignsClient({ lang, shared, head }: { lang: Lang; shared: stri
           <a href="/creator?new=1"><b aria-hidden>+</b>{t.dNew}<small>{list?.own.length === 0 ? t.dEmpty : t.dNewNote}</small></a>
         </li>
         {list?.own.map((x) => (
-          <DesignCard key={x.id} design={x} lang={lang} meta={<p className="cr-meta">{t.tones[x.tone]} · {t.cats[x.category]} · {x.uses} {t.dUses}</p>}>
+          <DesignCard key={x.id} design={x} lang={lang} meta={<><p className="cr-meta">{t.tones[x.tone]} · {t.cats[x.category]} · {x.uses} {t.dUses}</p>{resultOf(x.id)}</>}>
             <div className="cr-actions">
               <a className="cm-pill sm" href={`/creator?design=${x.id}`}>{t.dEdit}</a>
               <a className="cm-pill plain sm" href={`/creator?make=1&design=${x.id}`}>{t.dUse}</a>
@@ -116,7 +134,7 @@ export function DesignsClient({ lang, shared, head }: { lang: Lang; shared: stri
       <div className="cr-lib-h"><h2>{d.fromAssetra}</h2><a className="cr-link" href="/creator/library">{d.lTitle}</a></div>
       <ul className="cr-cards">
         {list?.presets.map((x) => (
-          <DesignCard key={x.id} design={{ ...x, name: presetWords(d, x)[0] }} lang={lang} meta={<p className="cr-meta">{presetWords(d, x)[1]}</p>}>
+          <DesignCard key={x.id} design={{ ...x, name: presetWords(d, x)[0] }} lang={lang} meta={<><p className="cr-meta">{presetWords(d, x)[1]}</p>{resultOf(x.id)}</>}>
             <div className="cr-actions">
               <button type="button" className="cm-pill plain sm" onClick={() => act(x, 'duplicate', 'edit')}>{d.makeOwn}</button>
               <a className="cr-link" href={`/creator?make=1&design=${x.id}`}>{t.dUse}</a>

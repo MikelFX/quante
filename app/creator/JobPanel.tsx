@@ -2,13 +2,17 @@
 
 // Content Creator — one piece: its progress, then the result with the words on the screen (editable
 // for free: our design sets them), caption, prompt, a new version, the 1080p final and the versions.
-// Finished files are not stored; the panel says until when they can be downloaded.
+// Finished files are not stored; the panel says until when they can be downloaded. A piece used as an
+// ad keeps the copies Ads has (AdBlock), so those are shown once its own files are gone.
 import { useCallback, useEffect, useState } from 'react'
 import { TEXT_MAX } from '@/lib/creator/kit'
 import { CREATOR_FORMATS, type FormatId, type OutputKind } from '@/lib/creator/model'
+import type { PieceAdView } from '@/lib/creator/ad'
 import type { OverlayText } from '@/lib/creator/kit-text'
 import { appHref } from '@/lib/domains'
+import { AdBlock } from './AdBlock'
 import { creatorCopy, creditsOf } from './copy'
+import { adsCopy } from './copy-ads'
 import { designCopy, errorText, fill } from './copy-design'
 import { api } from './designs/useAssets'
 import { serverText } from './errors'
@@ -60,7 +64,9 @@ function Texts({ job, lang, onDone }: { job: JobView; lang: Lang; onDone: (j: Jo
 
 export function JobPanel({ id, lang, onOpen, onNew, aside }: { id: string; lang: Lang; onOpen: (id: string) => void; onNew: () => void; aside?: React.ReactNode }) {
   const t = creatorCopy(lang)
+  const a = adsCopy(lang)
   const [job, setJob] = useState<JobView | null>(null)
+  const [ad, setAd] = useState<PieceAdView | null>(null)
   const [versions, setVersions] = useState<VersionRow[]>([])
   const [missing, setMissing] = useState(false)
   const [wish, setWish] = useState('')
@@ -95,6 +101,9 @@ export function JobPanel({ id, lang, onOpen, onNew, aside }: { id: string; lang:
 
   const done = job?.status === 'completed'
   useEffect(() => {
+    if (done) api<PieceAdView>(`/api/creator/jobs/${id}/ad`).then((r) => { if (r.ok) setAd(r.data) })
+  }, [id, done])
+  useEffect(() => {
     if (!job || !done) return
     const base = { format: job.format, kind: job.kind, seconds: job.seconds, slides: job.slides, hasVideo: job.hasVideoInput }
     Promise.all((['iterate', 'rerender', 'final'] as const).map((step) => api<{ credits: number }>('/api/creator/quote', 'POST', { ...base, step })))
@@ -116,8 +125,8 @@ export function JobPanel({ id, lang, onOpen, onNew, aside }: { id: string; lang:
 
   function saveAsDesign() {
     if (!job) return
-    const a = job.analysis ?? {}
-    const style = [a.palette, a.typography, a.pace].filter(Boolean).join('. ')
+    const look = job.analysis ?? {}
+    const style = [look.palette, look.typography, look.pace].filter(Boolean).join('. ')
     sessionStorage.setItem('creator:design:draft', JSON.stringify({ name: job.designName ? `${job.designName} 2` : t.formats[job.format][0], ...(style.length >= 10 ? { style } : {}), captionStyle: job.caption ? job.caption.slice(0, 200) : '' }))
     window.location.assign('/creator?new=1')
   }
@@ -131,7 +140,10 @@ export function JobPanel({ id, lang, onOpen, onNew, aside }: { id: string; lang:
   const fmt = CREATOR_FORMATS[job.format]
   const price = (n?: number) => (n != null ? ` · ${creditsOf(n, lang)}` : '')
   const failed = serverText(lang, job.error)
+  // `shown`: the piece's own files are still here. Otherwise the copies kept for its ad are.
   const shown = done && job.media.length > 0
+  const media = shown ? job.media : done ? ad?.ad?.media ?? [] : []
+  const cover = shown ? job.cover : ad?.ad?.cover ?? null
   return (
     <section className="cr-job">
       <header className="cr-job-h">
@@ -139,18 +151,18 @@ export function JobPanel({ id, lang, onOpen, onNew, aside }: { id: string; lang:
         <h1>{t.formats[job.format][0]} <small>{t.version} {job.version}{job.quality === 'draft' ? ' · 480p' : job.quality === 'final' ? ' · 1080p' : ''}</small></h1>
         {job.designName && <span className="cr-tag">{job.designName}</span>}
       </header>
-      <div className="cr-job-g" data-shown={shown || undefined} data-open={open || undefined}>
-        {shown && (
+      <div className="cr-job-g" data-shown={media.length > 0 || undefined} data-open={open || undefined}>
+        {media.length > 0 && (
           <div className="cr-job-m" style={{ '--ar': `${fmt.width} / ${fmt.height}` } as React.CSSProperties}>
             <div className="cr-media">
-              {job.kind === 'video' ? <video key={job.media[0]} src={job.media[0]} poster={job.cover ?? undefined} controls playsInline />
-                : <div className="cr-slides">{job.media.map((m, i) => <img key={m} src={m} alt={`${t.photo} ${i + 1}`} />)}</div>}
+              {job.kind === 'video' ? <video key={media[0]} src={media[0]} poster={cover ?? undefined} controls playsInline />
+                : <div className="cr-slides">{media.map((m, i) => <img key={m} src={m} alt={`${t.photo} ${i + 1}`} />)}</div>}
             </div>
             <div className="cr-actions">
-              {job.media.map((m, i) => <a key={m} className="cm-pill sm" href={m} download>{t.download}{job.media.length > 1 ? ` ${i + 1}` : ''}</a>)}
-              {job.cover && job.kind === 'video' && <a className="cm-pill plain sm" href={job.cover} download>{t.downloadCover}</a>}
+              {media.map((m, i) => <a key={m} className="cm-pill sm" href={m} download>{t.download}{media.length > 1 ? ` ${i + 1}` : ''}</a>)}
+              {cover && job.kind === 'video' && <a className="cm-pill plain sm" href={cover} download>{t.downloadCover}</a>}
             </div>
-            {job.keepUntil && <p className="cr-keep">{fill(t.keepNote, { when: when(job.keepUntil, lang) })}</p>}
+            {shown ? job.keepUntil && <p className="cr-keep">{fill(t.keepNote, { when: when(job.keepUntil, lang) })}</p> : <p className="cr-keep">{a.keptAsAd}</p>}
             <p className="cr-ai">{t.aiNote}{job.retried ? ` ${t.retryNote}` : ''}</p>
           </div>
         )}
@@ -163,8 +175,10 @@ export function JobPanel({ id, lang, onOpen, onNew, aside }: { id: string; lang:
               </div>
             )}
             {job.status === 'failed' && <p className="cr-error" role="alert">{t.failed}. {failed ?? ''}{failed && /vrátili|returned/.test(failed) ? '' : ` ${t.refunded}`}</p>}
-            {done && job.gone && <p className="cr-keep">{t.gone}</p>}
+            {done && job.gone && !media.length && <p className="cr-keep">{t.gone}</p>}
           </div>
+
+          {done && <AdBlock jobId={job.id} lang={lang} view={ad} files={shown} draft={job.quality === 'draft'} onView={setAd} />}
 
           {job.caption && (
             <div className="cr-block">
@@ -213,6 +227,13 @@ export function JobPanel({ id, lang, onOpen, onNew, aside }: { id: string; lang:
                 </>
               )}
             </details>
+          )}
+
+          {done && job.prompt && (
+            <div className="cr-block">
+              <a className="cm-pill plain sm" href={`/creator?make=1&like=${job.id}`}>{a.another}</a>
+              <p className="cr-hint cr-under">{a.anotherNote}</p>
+            </div>
           )}
 
           {versions.length > 1 && (

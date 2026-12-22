@@ -2,7 +2,8 @@
 // jobs, the hourly cap, and the JSON a job is shown as.
 import 'server-only'
 import { supabaseAdmin } from '@/lib/supabase/admin'
-import { hasVideo, loadJob, type InputFile, type JobRow } from './job'
+import { designForJob, type JobDesign } from './designs'
+import { designOf, hasVideo, loadJob, type InputFile, type JobRow } from './job'
 import { outputsKept, signOutputs } from './keep'
 import { FINAL_DAYS, INPUT_LIMITS, isOwnCreatorInput, keepUntil } from './model'
 import { CREATOR_JOBS_PER_HOUR } from './pricing'
@@ -41,6 +42,10 @@ export const canFinal = (job: Pick<JobRow, 'kind' | 'output' | 'created_at'>) =>
 export async function inputsKept(job: Pick<JobRow, 'inputs' | 'user_id'>): Promise<boolean> {
   return !!(await ownUploads(job.user_id, job.inputs.map((i) => i.path)))
 }
+
+/** The look of a finished piece for another one like it. A new piece is a new use: a design from the
+ *  library is taken as it is there now, with what its author asks for each use. */
+export const designLike = async (job: JobRow): Promise<JobDesign | null> => (job.listing_id ? designForJob(job.user_id, { id: `lib:${job.listing_id}` }) : designOf(job))
 
 /** What the browser sees of a job — no storage paths, no internal ids beyond the job's own. */
 export async function jobView(job: JobRow) {

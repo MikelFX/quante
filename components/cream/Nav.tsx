@@ -4,10 +4,12 @@ import { Logo, Pill } from './bits'
 import { LangSwitch } from './LangSwitch'
 import { NAV } from './words'
 
-type Page = 'studio' | 'ads' | 'audit' | 'pricing'
-const BAR = ['studio', 'ads', 'audit', 'pricing'] as const
+type Page = 'studio' | 'ads' | 'creator' | 'audit' | 'pricing'
+const BAR = ['studio', 'ads', 'creator', 'audit', 'pricing'] as const
 /** The phone menu has room for the pages that are not in the bar. */
-const MENU = ['studio', 'ads', 'audit', 'edit', 'sandbox', 'pricing', 'agencies'] as const
+const MENU = ['studio', 'ads', 'creator', 'audit', 'edit', 'sandbox', 'pricing', 'agencies'] as const
+/** Content Creator has no page of its own on the website: the tool itself, on the app's host, opens with one. */
+const to = (p: (typeof BAR | typeof MENU)[number], lang: SiteLang) => (p === 'creator' ? appHref(`/creator?lang=${lang}`) : siteHref(`/${p}`))
 
 /** The one bar of everything public (owner 2026-12-22): the website, the tools, sign-in and the legal
  *  pages. `lang` is given by the pages that speak the visitor's language; they also get the switch. */
@@ -20,7 +22,7 @@ export function Nav({ here, lang }: { here?: Page | `/${Page}`; lang?: SiteLang 
       <div className="cm-nav-in">
         <a href={siteHref('/')} aria-label={w.home}><Logo /></a>
         <nav aria-label={w.label}>
-          {BAR.map((p) => <a key={p} href={siteHref(`/${p}`)} aria-current={at === p ? 'page' : undefined}>{w[p]}</a>)}
+          {BAR.map((p) => <a key={p} href={to(p, l)} aria-current={at === p ? 'page' : undefined}>{w[p]}</a>)}
         </nav>
         <div className="cm-nav-end">
           {lang && <LangSwitch lang={lang} />}
@@ -30,7 +32,7 @@ export function Nav({ here, lang }: { here?: Page | `/${Page}`; lang?: SiteLang 
         <details className="cm-menu">
           <summary aria-label="Menu"><i /><i /></summary>
           <div>
-            {MENU.map((p) => <a key={p} href={siteHref(`/${p}`)}>{w[p]}</a>)}
+            {MENU.map((p) => <a key={p} href={to(p, l)}>{w[p]}</a>)}
             <a href={appHref('/login')}>{w.login}</a>
             {lang && <LangSwitch lang={lang} row />}
           </div>

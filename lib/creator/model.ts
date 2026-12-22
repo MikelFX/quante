@@ -124,6 +124,9 @@ export function sniffMedia(head: Uint8Array): { kind: InputKind; mime: string; e
 
 export const CREATOR_INPUT_BUCKET = 'creator-inputs'
 
+/** The design choice „the same look as the piece this one is made like“ (POST /api/creator/jobs). */
+export const SAME_LOOK = 'same'
+
 /** A storage path of the caller's own Creator upload (bucket creator-inputs): `<userId>/creator/<uuid>.<ext>`. */
 export function isOwnCreatorInput(userId: string, path: unknown): path is string {
   if (typeof path !== 'string' || !userId) return false

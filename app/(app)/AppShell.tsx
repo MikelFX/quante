@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { UserButton } from '@clerk/nextjs'
-import { LayoutGrid, Plus, CreditCard, Settings, Store, Megaphone, ScanSearch, ClipboardCheck, Boxes } from 'lucide-react'
+import { LayoutGrid, Plus, CreditCard, Settings, Store, Megaphone, ScanSearch, ClipboardCheck, Boxes, Palette } from 'lucide-react'
 import { CreditPill } from '@/components/shell/CreditPill'
 import { Brand } from '@/components/shell/Brand'
 import { MotionToggle } from '@ad/ui'
@@ -24,6 +24,7 @@ const NAV: Array<{ href: string; icon: React.ElementType; label: string; short?:
 // The tools with a page of their own in the app. "All tools" is the public overview.
 const PRODUCTS = [
   { href: '/qads',  icon: Megaphone,  label: 'Ads' },
+  { href: '/creator', icon: Palette, label: 'Creator' },
   { href: '/qgent', icon: ClipboardCheck, label: 'Audit', badge: '20 agents' },
   { href: '/qscan', icon: ScanSearch, label: 'Import a store' },
 ]

@@ -116,3 +116,12 @@ export function tallyOrders(rows: AttributedOrderRow[]): OrderTally {
     revenue: [...sums].map(([currency, cents]) => ({ currency, cents })).sort((a, b) => b.cents - a.cents),
   }
 }
+
+/** Money for people: 1 290 Kč / €12.50 style, by the browser's locale. */
+export function formatMoney(cents: number, currency: string, locale?: string): string {
+  try {
+    return new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100)
+  } catch {
+    return `${Math.round(cents / 100)} ${currency}`
+  }
+}

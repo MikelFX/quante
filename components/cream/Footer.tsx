@@ -11,7 +11,7 @@ const cols = (lang: SiteLang) => {
   const w = FOOT[lang]
   const l = `?lang=${lang}`
   return [
-    { h: w.tools, links: TOOLS.map((t) => ({ label: t.name, href: siteHref(t.page) })) },
+    { h: w.tools, links: [...TOOLS.map((t) => ({ label: t.name as string, href: siteHref(t.page) })), { label: 'Content Creator', href: appHref('/creator' + l) }] },
     { h: w.done, links: [{ label: NAV[lang].pricing, href: siteHref('/pricing') }, { label: w.custom, href: siteHref('/custom' + l) }, { label: w.web, href: siteHref('/web-eshop' + l) }, { label: w.products, href: siteHref('/produkty' + l) }] },
     { h: w.more, links: [{ label: NAV[lang].agencies, href: siteHref('/agencies') }, { label: w.founders, href: appHref('/founders' + l) }, { label: w.agents, href: siteHref('/agents' + l) }, { label: w.news, href: appHref('/changelog') }, { label: NAV[lang].login, href: appHref('/login') }] },
     { h: w.legal, links: [{ label: w.termsWork, href: siteHref('/obchodni-podminky' + l) }, { label: w.termsTools, href: appHref('/terms') }, { label: w.privacy, href: siteHref('/ochrana-osobnich-udaju' + l) }, { label: w.cookies, href: appHref('/cookies') }, { label: w.refunds, href: appHref('/refund') }] },

@@ -1,5 +1,5 @@
 // In-memory stand-in for lib/supabase/admin.ts in unit tests: just enough of the PostgREST query
-// builder (select / insert / update / delete, eq / neq / lt / gte / is / not-is-null / in, order, limit,
+// builder (select / insert / update / delete, eq / neq / lt / gte / is / not-is-null / in / like, order, limit,
 // maybeSingle, count+head) for code that only reads and writes rows. Each statement runs
 // atomically when awaited, like a single SQL statement. Tables: __db.tables[name] = rows[].
 // __db.missing: tables that "don't exist yet" (a migration that hasn't run); __db.missingColumns:
@@ -8,7 +8,7 @@ export const __db = { tables: {}, signed: [], objects: {}, missing: new Set(), m
 
 function matches(row, filters) {
   return filters.every(([op, col, val]) => {
-    const v = row[col]
+    const v = col?.includes('->') ? column(row, col)?.[1] : row[col]
     switch (op) {
       case 'eq': return v === val
       case 'neq': return v !== val
@@ -17,6 +17,7 @@ function matches(row, filters) {
       case 'is': return val === null ? v === null || v === undefined : v === val
       case 'notnull': return v !== null && v !== undefined
       case 'in': return val.includes(v)
+      case 'like': return typeof v === 'string' && (val.endsWith('%') ? v.startsWith(val.slice(0, -1)) : v === val)
       case 'or': return val.some((f) => matches(row, [f]))
       default: throw new Error('fake supabase: unsupported filter ' + op)
     }
@@ -67,6 +68,7 @@ class Query {
   is(c, v) { this.filters.push(['is', c, v]); return this }
   not(c, op, v) { if (op !== 'is' || v !== null) throw new Error('fake supabase: only not(col, "is", null)'); this.filters.push(['notnull', c]); return this }
   in(c, v) { this.filters.push(['in', c, v]); return this }
+  like(c, v) { this.filters.push(['like', c, v]); return this } // „start%“ only
   // or('a.is.null,a.neq.x') — the simple PostgREST form: comma-separated col.op.value, ops is/eq/neq.
   or(expr) {
     const parts = expr.split(',').map((p) => { const [c, op, ...rest] = p.split('.'); const raw = rest.join('.'); return [op, c, raw === 'null' ? null : raw] })
@@ -113,7 +115,7 @@ class Query {
 }
 
 // Storage: signed URLs are recorded in __db.signed so tests can see what was signed. Objects live
-// in __db.objects[`${bucket}/${path}`] = Buffer (download / upload / createSignedUrl).
+// in __db.objects[`${bucket}/${path}`] = Buffer (download / upload / copy / remove / createSignedUrl).
 const storage = {
   from: (bucket) => ({
     download: async (path) => {
@@ -121,6 +123,14 @@ const storage = {
       return buf ? { data: new Blob([buf]), error: null } : { data: null, error: { message: 'Object not found' } }
     },
     upload: async (path, buf) => { (__db.objects ??= {})[`${bucket}/${path}`] = buf; return { data: { path }, error: null } },
+    copy: async (from, to) => {
+      const at = (__db.objects ??= {})
+      if (!at[`${bucket}/${from}`]) return { data: null, error: { message: 'Object not found' } }
+      if (at[`${bucket}/${to}`]) return { data: null, error: { message: 'The resource already exists' } }
+      at[`${bucket}/${to}`] = at[`${bucket}/${from}`]
+      return { data: { path: to }, error: null }
+    },
+    remove: async (paths) => { for (const p of paths) delete (__db.objects ??= {})[`${bucket}/${p}`]; return { data: [], error: null } },
     createSignedUrl: async (path, ttl) => {
       ;(__db.signed ??= []).push({ bucket, paths: [path], ttl, download: false })
       return { data: { signedUrl: `https://signed.test/${bucket}/${path}?ttl=${ttl}` }, error: null }

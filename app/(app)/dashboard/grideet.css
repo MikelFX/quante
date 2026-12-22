@@ -112,7 +112,7 @@
 .ad-app .gd-empty-title { margin: 0; font: 480 clamp(30px, 3.4vw, 44px)/1.05 var(--q-disp); letter-spacing: -.03em; color: var(--q-fg); }
 .ad-app .gd-empty-text { margin: 0; max-width: 46ch; font-size: 17px; line-height: 1.5; color: var(--q-fg2); }
 .ad-app .gd-empty-text a { color: var(--q-fg); font-weight: 600; text-underline-offset: 4px; text-decoration: underline; }
-.ad-app .gd-starts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 16px; width: 100%; max-width: 900px; margin-top: 14px; text-align: left; }
+.ad-app .gd-starts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; width: 100%; max-width: 900px; margin-top: 14px; text-align: left; }
 .ad-app .gd-start { display: flex; flex-direction: column; gap: 7px; padding: 20px; border: 2px solid var(--q-edge); border-radius: 20px; background: var(--q-s1); color: var(--q-fg); text-decoration: none; transition: transform .16s, box-shadow .16s; }
 .ad-app .gd-start:hover { transform: translate(-2px, -3px); box-shadow: var(--q-lift); }
 .ad-app .gd-start-mod { align-self: flex-start; padding: 4px 11px; border-radius: 99px; font: 600 13px/1.2 var(--q-sans); background: var(--q-pink); }

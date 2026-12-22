@@ -53,6 +53,8 @@ export async function createJob(p: {
   design: JobDesign | null
   language: string
   parent?: JobRow | null
+  /** „Another one like this“: a new piece of its own that starts from this one's look (askFable). */
+  like?: Pick<JobRow, 'id'> | null
   promptOverride?: string | null
 }): Promise<CreateJobResult> {
   const quote = creatorQuote(p.step, p.settings, p.inputs.some((i) => i.kind === 'video'))
@@ -97,7 +99,7 @@ export async function createJob(p: {
     id: jobId,
     user_id: p.userId,
     root_id: parent ? parent.root_id ?? parent.id : jobId,
-    parent_id: parent?.id ?? null,
+    parent_id: parent?.id ?? p.like?.id ?? null,
     version_no: versionNo,
     step: p.step,
     design_id: p.design?.id ?? null,
@@ -285,10 +287,12 @@ async function askFable(job: JobRow, effort: 'max' | 'high'): Promise<FableResul
   if (!content || content.blocks.length < 2) return { kind: 'error', message: 'Could not read your upload. Your credits were returned.' }
 
   const designBlock = job.design_snapshot ? designPromptBlock(job.design_snapshot) : null
+  const before = job.step === 'create' && job.parent_id ? await loadJob(job.parent_id) : null
+  const like = before?.user_id === job.user_id && before.prompt_parts ? { parts: before.prompt_parts, caption: before.caption ?? '' } : null
   const inputKind = job.inputs.map((i) => i.kind).join(' + ')
   const text = job.step === 'iterate' && job.prompt_parts
     ? iterateUserText({ parts: job.prompt_parts, caption: job.caption ?? '', instruction: job.instruction, settings, designBlock, language: job.language })
-    : createUserText({ intent: job.intent, settings, designBlock, frameTimes: content.times, inputKind, language: job.language, character: !!sceneCharacter(job) })
+    : createUserText({ intent: job.intent, settings, designBlock, frameTimes: content.times, inputKind, language: job.language, character: !!sceneCharacter(job), like })
 
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), FABLE_DEADLINE_MS)
