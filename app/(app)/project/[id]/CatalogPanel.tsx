@@ -10,7 +10,7 @@
 // sidebar becomes a row of category chips and a "Filters" toggle.
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Check, ChevronLeft, ChevronRight, Package, Search, SlidersHorizontal, Truck, X } from 'lucide-react'
+import { Package, Search, X } from 'lucide-react'
 import type { StoreProduct } from '@/types/store-code'
 
 interface Card {
@@ -27,37 +27,24 @@ interface Link { productId: string; supplierProductId: string; supplier: string;
 interface SupOrder { id: string; orderId: string; supplier: string; status: string; trackingCode: string | null; trackingUrl: string | null; error: string | null; createdAt: string }
 
 const PAGE = 24
-const mono = 'var(--q-mono)'
-const hair = '1px solid rgb(var(--q-ink-rgb) / .08)'
-const btn = (primary: boolean, disabled = false): React.CSSProperties => ({
-  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5, fontSize: 12, fontWeight: 600, padding: '7px 12px', borderRadius: 8, whiteSpace: 'nowrap',
-  border: primary ? '1px solid rgb(var(--q-acc-rgb) / .45)' : '1px solid rgb(var(--q-ink-rgb) / .12)',
-  background: primary ? 'rgb(var(--q-acc-rgb) / .14)' : 'transparent', color: primary ? 'var(--q-acc-text)' : 'var(--q-fg3)',
-  cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.5 : 1,
-})
-const inputStyle: React.CSSProperties = { fontSize: 15, padding: '8px 10px', borderRadius: 14, border: '2px solid var(--q-edge)', background: 'var(--q-s2)', color: 'var(--q-fg)', minWidth: 0 }
-const label: React.CSSProperties = { fontSize: 13, color: 'var(--q-fg3)', margin: '0 0 6px' }
-const STATUS: Record<string, string> = { creating: 'sending…', sent: 'sent to supplier', failed: 'not sent (retrying)', shipped: 'shipped', cannot: 'supplier cannot ship' }
-const SORTS: Array<[string, string]> = [['relevance', 'Best stocked'], ['price-asc', 'Price: low to high'], ['price-desc', 'Price: high to low'], ['name', 'Name A–Z']]
+const STATUS: Record<string, string> = { creating: 'Sending', sent: 'With the supplier', failed: 'Not sent, we try again', shipped: 'Shipped', cannot: 'They cannot ship it' }
+const SORTS: Array<[string, string]> = [['relevance', 'Most in stock'], ['price-asc', 'Cheapest first'], ['price-desc', 'Most expensive first'], ['name', 'Name']]
 
 const money = (n: number, c: string) => `${n.toLocaleString('cs-CZ', { maximumFractionDigits: 2 })} ${c === 'CZK' ? 'Kč' : c}`
-const lastPart = (category: string) => category.split(/[|>]/).map((s) => s.trim()).filter(Boolean).pop() ?? ''
 
-function FacetList({ items, value, onPick, all }: { items: Facet[]; value: string; onPick: (v: string) => void; all: string }) {
-  const row = (active: boolean): React.CSSProperties => ({
-    display: 'flex', justifyContent: 'space-between', gap: 8, width: '100%', textAlign: 'left', fontSize: 12.5, padding: '5px 8px', borderRadius: 6, border: 'none', cursor: 'pointer',
-    background: active ? 'rgb(var(--q-acc-rgb) / .12)' : 'transparent', color: active ? 'var(--q-acc-text)' : 'var(--q-fg2)', fontWeight: active ? 600 : 400,
-  })
+const parts = (category: string) => category.split(/[|>]/).map((s) => s.trim()).filter(Boolean)
+
+function FacetList({ title, items, value, onPick, all }: { title: string; items: Facet[]; value: string; onPick: (v: string) => void; all: string }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-      <button style={row(value === '')} onClick={() => onPick('')}>{all}</button>
+    <section className="ct-facet">
+      <p>{title}</p>
+      <button data-on={value === '' || undefined} onClick={() => onPick('')}>{all}</button>
       {items.map((f) => (
-        <button key={f.name} style={row(value === f.name)} onClick={() => onPick(value === f.name ? '' : f.name)}>
-          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.name}</span>
-          <span style={{ fontSize: 13, color: 'var(--q-fg3)' }}>{f.count}</span>
+        <button key={f.name} data-on={value === f.name || undefined} onClick={() => onPick(value === f.name ? '' : f.name)}>
+          <span>{f.name}</span><small>{f.count}</small>
         </button>
       ))}
-    </div>
+    </section>
   )
 }
 
@@ -179,266 +166,207 @@ export function CatalogPanel({ projectId, currency, onClose, onAdded }: {
 
   const pickedPrice = Number(price.replace(',', '.'))
   const profit = detail && Number.isFinite(pickedPrice) && pickedPrice > 0 ? Math.round((pickedPrice - detail.wholesale) * 100) / 100 : null
-  const profitShare = profit !== null && pickedPrice > 0 ? Math.round((profit / pickedPrice) * 100) : null
   const demoShown = !!result?.suppliers.some((s) => s.demo)
   const activeFilters = [category, brand, supplier, minPrice, maxPrice].filter(Boolean).length
   const clearFilters = () => { setCategory(''); setBrand(''); setSupplier(''); setMinPrice(''); setMaxPrice('') }
 
+  const unit = currency === 'CZK' ? 'Kč' : currency
+
   const sidebar = (
-    <aside style={{ display: 'flex', flexDirection: 'column', gap: 20, padding: narrow ? '12px 16px' : '16px 14px 16px 16px', overflowY: 'auto', borderRight: narrow ? 'none' : hair, borderBottom: narrow ? hair : 'none' }}>
-      {!narrow && (
-        <section>
-          <p style={label}>Category</p>
-          <FacetList items={facets?.categories ?? []} value={category} onPick={setCategory} all="All products" />
-        </section>
-      )}
-      {(facets?.brands.length ?? 0) > 0 && (
-        <section>
-          <p style={label}>Brand</p>
-          <FacetList items={facets!.brands} value={brand} onPick={setBrand} all="All brands" />
-        </section>
-      )}
+    <aside className="ct-side">
+      {!narrow && <FacetList title="Category" items={facets?.categories ?? []} value={category} onPick={setCategory} all="All products" />}
+      {(facets?.brands.length ?? 0) > 0 && <FacetList title="Brand" items={facets!.brands} value={brand} onPick={setBrand} all="All brands" />}
       {(result?.suppliers.length ?? 0) > 1 && (
-        <section>
-          <p style={label}>Supplier</p>
-          <FacetList items={result!.suppliers.map((s) => ({ name: s.name, count: s.products }))} value={result!.suppliers.find((s) => s.id === supplier)?.name ?? ''}
-            onPick={(name) => setSupplier(result!.suppliers.find((s) => s.name === name)?.id ?? '')} all="All suppliers" />
-        </section>
+        <FacetList
+          title="Supplier"
+          items={result!.suppliers.map((s) => ({ name: s.name, count: s.products }))}
+          value={result!.suppliers.find((s) => s.id === supplier)?.name ?? ''}
+          onPick={(name) => setSupplier(result!.suppliers.find((s) => s.name === name)?.id ?? '')}
+          all="All suppliers"
+        />
       )}
-      <section>
-        <p style={label}>You pay ({currency === 'CZK' ? 'Kč' : currency})</p>
-        <form onSubmit={(e) => { e.preventDefault(); search(0) }} style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-          <input className="q-in" style={{ width: '100%' }} value={minPrice} onChange={(e) => setMinPrice(e.target.value)} placeholder="from" inputMode="decimal" aria-label="Minimum wholesale price" />
-          <span style={{ color: 'var(--q-fg3)' }}>–</span>
-          <input className="q-in" style={{ width: '100%' }} value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} placeholder="to" inputMode="decimal" aria-label="Maximum wholesale price" />
-          <button type="submit" className="q-btn q-btn-gl q-btn-s">OK</button>
+      <section className="ct-facet">
+        <p>What you pay ({unit})</p>
+        <form onSubmit={(e) => { e.preventDefault(); search(0) }} className="ct-range">
+          <input className="q-in" value={minPrice} onChange={(e) => setMinPrice(e.target.value)} placeholder="from" inputMode="decimal" aria-label="Lowest price you pay" />
+          <input className="q-in" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} placeholder="to" inputMode="decimal" aria-label="Highest price you pay" />
+          <button type="submit" className="q-btn q-btn-gl q-btn-s">Set</button>
         </form>
       </section>
-      <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14.5, color: 'var(--q-fg2)', cursor: 'pointer' }}>
-        <input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} /> In stock only
-      </label>
-      {activeFilters > 0 && <button className="q-btn q-btn-gl q-btn-s" style={{ alignSelf: 'flex-start' }} onClick={clearFilters}>Clear filters</button>}
+      <label className="st-check"><input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} />Only what is in stock</label>
+      {activeFilters > 0 && <button className="q-link" style={{ justifySelf: 'start' }} onClick={clearFilters}>Show everything</button>}
     </aside>
   )
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Product catalog" style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgb(var(--q-ink-rgb) / .38)', display: 'flex', alignItems: 'stretch', justifyContent: 'center', padding: narrow ? 0 : 20 }} onClick={onClose}>
-      <div onClick={(e) => e.stopPropagation()} style={{ position: 'relative', width: 'min(1240px, 100%)', display: 'flex', flexDirection: 'column', background: 'var(--q-bg)', border: narrow ? 'none' : '2px solid var(--q-edge)', borderRadius: narrow ? 0 : 18, overflow: 'hidden' }}>
-
-        {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 18px', borderBottom: hair, flexWrap: 'wrap' }}>
-          <div style={{ flex: '1 1 260px', minWidth: 0 }}>
-            <p style={{ fontSize: 17, fontWeight: 650, margin: 0 }}>Product catalog</p>
-            <p style={{ fontSize: 14.5, color: 'var(--q-fg3)', margin: '2px 0 0' }}>Sell products from our suppliers. They ship every paid order straight to your customer, you keep the difference.</p>
+    <div role="dialog" aria-modal="true" aria-label="Product catalog" className="ct-over" onClick={onClose}>
+      <div className="ct-box" onClick={(e) => e.stopPropagation()}>
+        <header className="ct-head">
+          <div>
+            <h2 className="q-h2">Sell without a warehouse</h2>
+            <p>Our suppliers send every paid order straight to your customer. You keep the difference.</p>
           </div>
-          <div style={{ display: 'flex', gap: 4, padding: 3, borderRadius: 18, background: 'var(--q-s2)' }}>
+          <div className="q-seg" role="radiogroup" aria-label="Catalog">
             {(['find', 'mine'] as const).map((t) => (
-              <button key={t} onClick={() => { setTab(t); if (t === 'mine') loadMine() }} className="st-pick" data-on={tab === t || undefined}>
-                {t === 'find' ? 'Browse' : `In your store${mine?.links.length ? ` · ${mine.links.length}` : ''}`}
+              <button key={t} role="radio" aria-checked={tab === t} onClick={() => { setTab(t); if (t === 'mine') loadMine() }}>
+                {t === 'find' ? 'Pick products' : `In your store${mine?.links.length ? ` (${mine.links.length})` : ''}`}
               </button>
             ))}
           </div>
-          <button aria-label="Close" onClick={onClose} className="st-ic"><X size={18} /></button>
-        </div>
-        {demoShown && (
-          <p style={{ margin: 0, padding: '7px 18px', fontSize: 13.5, color: 'var(--q-warn-text)', background: 'var(--q-s2)', borderBottom: hair }}>
-            Demo supplier is on: made-up products marked “Demo”, visible to admins only. Their orders are e-mailed to the admin who added it.
-          </p>
-        )}
+          <button aria-label="Close" onClick={onClose} className="st-ic"><X /></button>
+        </header>
+        {demoShown && <p className="ct-demo">Products marked Demo are made up. Only admins see them, and their orders go to the admin&apos;s e-mail.</p>}
 
         {tab === 'find' ? (
-          <div style={{ flex: 1, minHeight: 0, display: narrow ? 'flex' : 'grid', flexDirection: 'column', gridTemplateColumns: '230px 1fr' }}>
+          <div className="ct-find">
             {(!narrow || filtersOpen) && sidebar}
-            <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, minWidth: 0, flex: 1 }}>
-              {/* Search + sort */}
-              <form onSubmit={(e) => { e.preventDefault(); search(0) }} style={{ display: 'flex', gap: 8, padding: '12px 16px', flexWrap: 'wrap', alignItems: 'center' }}>
-                <div style={{ position: 'relative', flex: '1 1 240px', display: 'flex' }}>
-                  <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--q-fg3)' }} />
-                  <input className="q-in" style={{ flex: 1 }} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products, brands, EAN…" aria-label="Search the catalog" />
-                </div>
-                <select className="q-in" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort">
+            <div className="ct-main">
+              <form onSubmit={(e) => { e.preventDefault(); search(0) }} className="ct-search">
+                <label><Search aria-hidden="true" /><input className="q-in" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Product, brand or EAN" aria-label="Search the catalog" /></label>
+                <button type="submit" className="q-btn q-btn-s" disabled={loading}>Search</button>
+                <select className="q-in" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Order">
                   {SORTS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
                 </select>
-                {narrow && <button type="button" className="q-btn q-btn-gl q-btn-s" data-on={filtersOpen || undefined} onClick={() => setFiltersOpen((o) => !o)}><SlidersHorizontal size={12} /> Filters{activeFilters ? ` · ${activeFilters}` : ''}</button>}
-                <button type="submit" className="q-btn q-btn-s" disabled={loading}>Search</button>
+                {narrow && <button type="button" className="st-pick" data-on={filtersOpen || undefined} onClick={() => setFiltersOpen((o) => !o)}>Filters{activeFilters ? ` (${activeFilters})` : ''}</button>}
               </form>
               {narrow && (facets?.categories.length ?? 0) > 0 && (
-                <div style={{ display: 'flex', gap: 6, overflowX: 'auto', padding: '0 16px 10px' }}>
+                <div className="ct-cats">
                   {[{ name: '', count: 0 }, ...facets!.categories].map((c) => (
-                    <button key={c.name || 'all'} onClick={() => setCategory(c.name)} className="q-btn q-btn-gl q-btn-s" data-on={category === c.name || undefined}>{c.name || 'All'}</button>
+                    <button key={c.name || 'all'} onClick={() => setCategory(c.name)} className="st-pick" data-on={category === c.name || undefined}>{c.name || 'All'}</button>
                   ))}
                 </div>
               )}
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '0 16px 8px', fontSize: 13.5, color: 'var(--q-fg3)' }}>
-                <span>{result?.setUp ? `${result.total.toLocaleString('cs-CZ')} products${category ? ` in ${category}` : ''}${brand ? ` · ${brand}` : ''}` : ''}</span>
-                <span>Prices in {currency}. Cash on delivery is not sent to suppliers.</span>
-              </div>
-              {error && !detail && <p style={{ fontSize: 14.5, color: 'var(--q-danger-text)', margin: '0 16px 8px' }}>{error}</p>}
 
-              {/* Grid */}
-              <div style={{ flex: 1, overflowY: 'auto', padding: '4px 16px 16px' }}>
-                {result && !result.setUp && <p style={{ fontSize: 15, color: 'var(--q-fg3)' }}>The catalog is not available yet.</p>}
+              <div className="ct-scroll">
+                {error && !detail && <p className="q-note" data-c="err">{error}</p>}
+                {result?.setUp && result.items.length > 0 && <p className="ct-count">{result.total.toLocaleString('en-US')} products{category ? ` in ${category}` : ''}{brand ? ` from ${brand}` : ''}. Orders paid on delivery you send yourself.</p>}
+                {result && !result.setUp && <p className="q-note">The catalog is not open yet.</p>}
                 {result?.setUp && result.items.length === 0 && !loading && (
-                  <div style={{ textAlign: 'center', padding: '56px 16px', color: 'var(--q-fg3)' }}>
-                    <Package size={28} style={{ color: 'var(--q-fg3)' }} />
-                    <p style={{ fontSize: 16, fontWeight: 600, margin: '10px 0 4px', color: 'var(--q-fg2)' }}>{result.suppliers.length === 0 ? 'Suppliers are joining the catalog' : 'No products match'}</p>
-                    <p style={{ fontSize: 14.5, margin: 0 }}>{result.suppliers.length === 0 ? 'Products appear here as soon as the first supplier is connected.' : 'Try another search or clear the filters.'}</p>
+                  <div className="q-empty">
+                    <h3 className="q-h2">{result.suppliers.length === 0 ? 'The first suppliers are coming.' : 'Nothing like that here.'}</h3>
+                    <p className="q-sub">{result.suppliers.length === 0 ? 'Their products show here as soon as they join.' : 'Try another word or fewer filters.'}</p>
                   </div>
                 )}
-                <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fill, minmax(${narrow ? 150 : 200}px, 1fr))`, gap: 14, opacity: loading ? 0.6 : 1 }}>
-                  {result?.items.map((c) => {
-                    const owned = inStore.has(c.id)
-                    const profitAbs = Math.round((c.suggested - c.wholesale) * 100) / 100
-                    return (
-                      <button key={c.id} onClick={() => open(c)} style={{ textAlign: 'left', padding: 0, cursor: 'pointer', color: 'inherit', font: 'inherit', background: 'var(--q-s2)', border: hair, borderRadius: 18, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-                        <div style={{ position: 'relative' }}>
-                          {c.image ? (
-                            // Supplier's photo, shown here only; the store gets our own copy when the product is added.
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={c.image} alt="" referrerPolicy="no-referrer" loading="lazy" style={{ display: 'block', width: '100%', aspectRatio: '1', objectFit: 'cover', background: 'var(--q-s2)' }} />
-                          ) : (
-                            <div style={{ aspectRatio: '1', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--q-s2)' }}><Package size={22} style={{ color: 'var(--q-fg3)' }} /></div>
-                          )}
-                          <span style={{ position: 'absolute', top: 8, left: 8, fontSize: 13.5, fontWeight: 700, padding: '3px 7px', borderRadius: 999, background: 'var(--q-acc)', color: 'var(--q-acc-ink)' }}>{c.margin} %</span>
-                          {c.supplier.demo && <span style={{ position: 'absolute', top: 8, right: 8, fontSize: 13, fontWeight: 600, padding: '3px 7px', borderRadius: 999, background: 'rgb(var(--q-ink-rgb) / .38)', color: 'var(--q-fg)' }}>Demo</span>}
-                          {owned && <span style={{ position: 'absolute', bottom: 8, left: 8, display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 13, fontWeight: 600, padding: '3px 8px', borderRadius: 999, background: 'rgb(var(--q-ink-rgb) / .38)', color: 'var(--q-ok-text)' }}><Check size={11} /> In your store</span>}
-                          {!c.available && <span style={{ position: 'absolute', bottom: 8, right: 8, fontSize: 13, padding: '3px 8px', borderRadius: 999, background: 'rgb(var(--q-ink-rgb) / .38)', color: 'var(--q-warn-text)' }}>Out of stock</span>}
-                        </div>
-                        <div style={{ padding: '10px 12px 12px', display: 'flex', flexDirection: 'column', gap: 4, flex: 1 }}>
-                          <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: 0 }}>{c.brand || lastPart(c.category)}</p>
-                          <p style={{ fontSize: 15, fontWeight: 550, margin: 0, lineHeight: 1.3, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{c.name}</p>
-                          <div style={{ marginTop: 'auto', paddingTop: 8, display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 6 }}>
-                            <span style={{ fontSize: 16.5, fontWeight: 700 }}>{money(c.suggested, c.currency)}</span>
-                            <span style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--q-ok-text)' }}>+{money(profitAbs, c.currency)}</span>
-                          </div>
-                          <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: 0 }}>You pay {money(c.wholesale, c.currency)}{c.dispatchDays !== null ? ` · ships in ${c.dispatchDays} d` : ''}</p>
-                        </div>
-                      </button>
-                    )
-                  })}
+                <div className="ct-grid" data-busy={loading || undefined}>
+                  {result?.items.map((c) => (
+                    <button key={c.id} onClick={() => open(c)} className="ct-card">
+                      <span className="ct-pic">
+                        {c.image ? (
+                          // Supplier's photo, shown here only; the store gets our own copy when the product is added.
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={c.image} alt="" referrerPolicy="no-referrer" loading="lazy" />
+                        ) : <Package />}
+                        {inStore.has(c.id) ? <span className="q-tag" data-c="green">In your store</span> : !c.available ? <span className="q-tag" data-c="peach">Sold out</span> : c.supplier.demo ? <span className="q-tag">Demo</span> : null}
+                      </span>
+                      <span className="ct-words">
+                        <small>{c.brand || parts(c.category).pop()}</small>
+                        <b>{c.name}</b>
+                        <span><strong>{money(c.suggested, c.currency)}</strong><em>you earn {money(Math.round((c.suggested - c.wholesale) * 100) / 100, c.currency)}</em></span>
+                      </span>
+                    </button>
+                  ))}
                 </div>
                 {result?.setUp && result.total > PAGE && (
-                  <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 10, padding: '18px 0 4px' }}>
-                    <button className="q-btn q-btn-gl q-btn-s" disabled={page === 0 || loading} onClick={() => search(page - 1)}><ChevronLeft size={13} /> Previous</button>
-                    <span style={{ fontSize: 13.5, color: 'var(--q-fg3)' }}>{page + 1} / {Math.ceil(result.total / PAGE)}</span>
-                    <button className="q-btn q-btn-gl q-btn-s" disabled={loading || (page + 1) * PAGE >= result.total} onClick={() => search(page + 1)}>Next <ChevronRight size={13} /></button>
+                  <div className="ct-pages">
+                    <button className="q-btn q-btn-gl q-btn-s" disabled={page === 0 || loading} onClick={() => search(page - 1)}>Back</button>
+                    <span>{page + 1} of {Math.ceil(result.total / PAGE)}</span>
+                    <button className="q-btn q-btn-gl q-btn-s" disabled={loading || (page + 1) * PAGE >= result.total} onClick={() => search(page + 1)}>Next</button>
                   </div>
                 )}
               </div>
             </div>
           </div>
         ) : (
-          <div style={{ flex: 1, overflowY: 'auto', padding: 18, display: 'flex', flexDirection: 'column', gap: 22 }}>
-            {!mine && <p style={{ fontSize: 14.5, color: 'var(--q-fg3)' }}>Loading…</p>}
-            {mine && (
+          <div className="ct-mine">
+            {!mine ? <div className="st-ghosts" aria-label="Loading"><i /><i /></div> : (
               <>
-                <section>
-                  <p style={{ fontSize: 15, fontWeight: 600, margin: '0 0 8px' }}>Catalog products in this store</p>
-                  {mine.links.length === 0 && <p style={{ fontSize: 14.5, color: 'var(--q-fg3)' }}>None yet. Pick products in Browse.</p>}
-                  {mine.links.map((l) => (
-                    <div key={l.productId} style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', padding: '8px 0', borderBottom: '1.5px solid var(--q-line)', fontSize: 14.5 }}>
-                      <span style={{ color: 'var(--q-fg3)' }}>{l.productId}</span>
-                      <span style={{ flex: 1, color: 'var(--q-fg3)' }}>{l.supplier} · you pay {money(l.wholesaleNow, currency)}{!l.available ? ' · out of stock at the supplier' : l.stock !== null ? ` · ${l.stock} in stock` : ''}</span>
-                      {l.priceAlert && (
-                        <span style={{ color: 'var(--q-warn-text)' }}>
-                          Wholesale price changed from {money(l.wholesale, currency)}. Check your price.{' '}
-                          <button className="q-btn q-btn-gl q-btn-s" onClick={() => ackPrice(l.productId)}>OK</button>
-                        </span>
-                      )}
-                    </div>
-                  ))}
-                </section>
-                <section>
-                  <p style={{ fontSize: 15, fontWeight: 600, margin: '0 0 8px' }}>Orders sent to suppliers</p>
-                  {mine.orders.length === 0 && <p style={{ fontSize: 14.5, color: 'var(--q-fg3)' }}>None yet. Paid orders with catalog products are sent automatically.</p>}
-                  {mine.orders.map((o) => (
-                    <div key={o.id} style={{ display: 'flex', gap: 10, flexWrap: 'wrap', padding: '8px 0', borderBottom: '1.5px solid var(--q-line)', fontSize: 14.5 }}>
-                      <span style={{ color: 'var(--q-fg3)' }}>{new Date(o.createdAt).toLocaleDateString('en-GB')}</span>
-                      <span style={{ flex: 1 }}>{o.supplier}</span>
-                      <span style={{ color: o.status === 'failed' || o.status === 'cannot' || o.status === 'creating' ? 'var(--q-warn-text)' : 'var(--q-fg3)' }}>
-                        {STATUS[o.status] ?? o.status}{o.trackingCode ? ` · ${o.trackingCode}` : ''}{o.error && o.status === 'cannot' ? ` · ${o.error}` : ''}
-                      </span>
-                    </div>
-                  ))}
-                  {mine.orders.some((o) => o.status === 'creating') && (
-                    <p style={{ fontSize: 13.5, color: 'var(--q-fg3)' }}>“sending…” for more than a few minutes: we could not confirm the e-mail went out. Check with the supplier before sending the order again.</p>
+                <section className="st-card">
+                  <h3 className="q-h3">Products from suppliers</h3>
+                  {mine.links.length === 0 ? <p className="st-dim">None yet. Pick some first.</p> : (
+                    <ul className="ct-rows">
+                      {mine.links.map((l) => (
+                        <li key={l.productId}>
+                          <b>{l.productId}</b>
+                          <p>{l.supplier}, you pay {money(l.wholesaleNow, currency)}{!l.available ? ', sold out there' : l.stock !== null ? `, ${l.stock} in stock` : ''}</p>
+                          {l.priceAlert && (
+                            <div className="q-note q-row" data-c="warn">
+                              <span>You used to pay {money(l.wholesale, currency)}. Check your price.</span>
+                              <button className="q-btn q-btn-gl q-btn-s" onClick={() => ackPrice(l.productId)}>I have seen it</button>
+                            </div>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
                   )}
+                </section>
+                <section className="st-card">
+                  <h3 className="q-h3">Orders they ship for you</h3>
+                  {mine.orders.length === 0 ? <p className="st-dim">None yet. A paid order goes to them by itself.</p> : (
+                    <ul className="ct-rows">
+                      {mine.orders.map((o) => (
+                        <li key={o.id}>
+                          <b>{o.supplier}</b>
+                          <span className="q-tag" data-c={o.status === 'shipped' ? 'green' : o.status === 'sent' ? 'blue' : 'yellow'}>{STATUS[o.status] ?? o.status}</span>
+                          <p>{new Date(o.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}{o.trackingCode ? `, parcel ${o.trackingCode}` : ''}{o.error && o.status === 'cannot' ? `. ${o.error}` : ''}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {mine.orders.some((o) => o.status === 'creating') && <p className="st-dim">Sending for more than a few minutes? We could not confirm the e-mail left. Ask the supplier before you send the order again.</p>}
                 </section>
               </>
             )}
           </div>
         )}
 
-        {/* Product detail */}
         {detail && (
-          <div style={{ position: 'absolute', inset: 0, background: 'rgb(var(--q-ink-rgb) / .38)', display: 'flex', justifyContent: 'flex-end' }} onClick={() => setDetail(null)}>
-            <div onClick={(e) => e.stopPropagation()} role="dialog" aria-label={detail.name} style={{ width: narrow ? '100%' : 'min(440px, 100%)', height: '100%', background: 'var(--q-bg)', borderLeft: hair, display: 'flex', flexDirection: 'column' }}>
-              <div style={{ display: 'flex', alignItems: 'center', padding: '10px 12px', borderBottom: hair }}>
-                <p style={{ flex: 1, margin: 0, fontSize: 13.5, color: 'var(--q-fg3)' }}>{detail.category.split(/[|>]/).map((s) => s.trim()).filter(Boolean).join(' › ')}</p>
-                <button aria-label="Close product" onClick={() => setDetail(null)} className="st-ic"><X size={16} /></button>
-              </div>
-              <div style={{ flex: 1, overflowY: 'auto', padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
-                {detail.images[photo] ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={detail.images[photo]} alt="" referrerPolicy="no-referrer" style={{ width: '100%', aspectRatio: '1', objectFit: 'cover', borderRadius: 18, background: 'var(--q-s2)' }} />
-                ) : (
-                  <div style={{ aspectRatio: '1', borderRadius: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--q-s2)' }}><Package size={30} style={{ color: 'var(--q-fg3)' }} /></div>
-                )}
+          <div className="ct-shade" onClick={() => setDetail(null)}>
+            <div onClick={(e) => e.stopPropagation()} role="dialog" aria-label={detail.name} className="ct-detail">
+              <button aria-label="Close product" onClick={() => setDetail(null)} className="st-ic ct-x"><X /></button>
+              <div className="ct-body">
+                <div className="ct-photo">
+                  {detail.images[photo]
+                    // eslint-disable-next-line @next/next/no-img-element
+                    ? <img src={detail.images[photo]} alt="" referrerPolicy="no-referrer" />
+                    : <Package />}
+                </div>
                 {detail.images.length > 1 && (
-                  <div style={{ display: 'flex', gap: 6 }}>
+                  <div className="ct-thumbs">
                     {detail.images.slice(0, 5).map((src, i) => (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img key={src} src={src} alt="" referrerPolicy="no-referrer" onClick={() => setPhoto(i)} style={{ width: 54, height: 54, objectFit: 'cover', borderRadius: 14, cursor: 'pointer', outline: i === photo ? '2px solid var(--q-acc)' : 'none' }} />
+                      <button key={src} onClick={() => setPhoto(i)} aria-label={`Photo ${i + 1}`} data-on={i === photo || undefined}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={src} alt="" referrerPolicy="no-referrer" />
+                      </button>
                     ))}
                   </div>
                 )}
                 <div>
-                  <p style={{ ...label, margin: 0 }}>{detail.brand}{detail.supplier.demo ? ' · Demo' : ''}</p>
-                  <p style={{ fontSize: 18, fontWeight: 650, margin: '4px 0 0', lineHeight: 1.25 }}>{detail.name}</p>
+                  <p className="ct-count">{[detail.brand, ...parts(detail.category).slice(-1), detail.supplier.demo ? 'Demo' : ''].filter(Boolean).join(', ')}</p>
+                  <h3 className="q-h2">{detail.name}</h3>
                 </div>
-                {detail.description && <p style={{ fontSize: 15, color: 'var(--q-fg2)', margin: 0, lineHeight: 1.55 }}>{detail.description}</p>}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                  {[
-                    ['You pay', money(detail.wholesale, detail.currency)],
-                    ['Suggested price', money(detail.suggested, detail.currency)],
-                    ['Stock', !detail.available ? 'Out of stock' : detail.stock !== null ? `${detail.stock} pcs` : 'In stock'],
-                    ['Ships', detail.dispatchDays !== null ? `in ${detail.dispatchDays} ${detail.dispatchDays === 1 ? 'day' : 'days'}` : '—'],
-                  ].map(([k, v]) => (
-                    <div key={k} style={{ padding: '9px 11px', borderRadius: 18, border: hair }}>
-                      <p style={{ fontSize: 13, color: 'var(--q-fg3)', margin: 0 }}>{k}</p>
-                      <p style={{ fontSize: 16, fontWeight: 600, margin: '2px 0 0' }}>{v}</p>
-                    </div>
-                  ))}
-                </div>
-                <p style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14.5, color: 'var(--q-fg3)', margin: 0 }}>
-                  <Truck size={13} /> {detail.supplier.name} ships to your customer{detail.supplier.shipsTo.length ? ` (${detail.supplier.shipsTo.join(', ')})` : ''} in neutral packaging.
-                </p>
+                {detail.description && <p className="st-dim">{detail.description}</p>}
+                <ul className="ct-facts">
+                  <li><span>You pay</span><b>{money(detail.wholesale, detail.currency)}</b></li>
+                  <li><span>We suggest</span><b>{money(detail.suggested, detail.currency)}</b></li>
+                  <li><span>In stock</span><b>{!detail.available ? 'Sold out' : detail.stock !== null ? detail.stock : 'Yes'}</b></li>
+                  {detail.dispatchDays !== null && <li><span>Leaves in</span><b>{detail.dispatchDays} {detail.dispatchDays === 1 ? 'day' : 'days'}</b></li>}
+                </ul>
+                <p className="st-dim">{detail.supplier.name} sends it to your customer in a plain box{detail.supplier.shipsTo.length ? ` (${detail.supplier.shipsTo.join(', ')})` : ''}.</p>
               </div>
-              <div style={{ borderTop: hair, padding: 16, display: 'flex', flexDirection: 'column', gap: 10, background: 'var(--q-yellow)' }}>
-                {inStore.has(detail.id) ? (
-                  <p style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 15, color: 'var(--q-ok-text)', margin: 0 }}>
-                    <Check size={15} /> In your store. It goes live with your next Publish.
-                  </p>
-                ) : (
+              <footer className="ct-buy">
+                {inStore.has(detail.id) ? <p><b>It is in your store.</b> Shoppers see it after your next Publish.</p> : (
                   <>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                      <label style={{ fontSize: 14.5, color: 'var(--q-fg3)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                        Your price
-                        <input className="q-in" style={{ width: 110 }} value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal" aria-label="Your selling price" />
-                        {detail.currency === 'CZK' ? 'Kč' : detail.currency}
-                      </label>
-                      <span style={{ fontSize: 15, fontWeight: 600, color: profit !== null && profit > 0 ? 'var(--q-ok-text)' : 'var(--q-danger-text)' }}>
-                        {profit === null ? '' : profit > 0 ? `You earn ${money(profit, detail.currency)} (${profitShare} %)` : 'Below what you pay'}
-                      </span>
+                    <div>
+                      <label className="q-field">Your price ({unit})<input className="q-in" value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal" /></label>
+                      <p data-bad={(profit !== null && profit <= 0) || undefined}>
+                        {profit === null ? '' : profit > 0 ? <>You earn<b>{money(profit, detail.currency)}</b></> : <>You would<b>lose money</b></>}
+                      </p>
                     </div>
-                    {error && <p style={{ fontSize: 14.5, color: 'var(--q-danger-text)', margin: 0 }}>{error}</p>}
-                    <button className="q-btn q-btn-s" disabled={adding || !detail.available} onClick={add}>
-                      {adding ? 'Adding…' : 'Add to my store'}
-                    </button>
-                    <p style={{ fontSize: 13.5, color: 'var(--q-fg3)', margin: 0 }}>Photos are copied into your store. The product goes live with your next Publish.</p>
+                    {error && <p className="q-note" data-c="err">{error}</p>}
+                    <button className="q-btn" disabled={adding || !detail.available} onClick={add}>{adding ? 'Adding it…' : 'Add to my store'}</button>
                   </>
                 )}
-              </div>
+              </footer>
             </div>
           </div>
         )}

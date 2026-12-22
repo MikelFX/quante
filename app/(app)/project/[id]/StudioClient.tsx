@@ -4827,7 +4827,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
     { id: 'domain', label: 'Domain and hosting' },
     { id: 'market', label: 'Market and languages' },
     { id: 'emails', label: 'E-mails' },
-    { id: 'tracking', label: 'Ads and tracking' },
+    { id: 'tracking', label: 'Ads & tracking' },
     { id: 'payout', label: 'Payouts' },
   ]
 

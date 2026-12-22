@@ -37,17 +37,10 @@ interface Props {
   updating?: boolean
 }
 
-const note: React.CSSProperties = { fontSize: 13.5, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.55 }
-const chip = (tone: 'ok' | 'off' | 'warn' | 'info'): React.CSSProperties => ({
-  fontSize: 9, fontWeight: 600, padding: '2px 6px', borderRadius: 4, whiteSpace: 'nowrap', letterSpacing: '.02em',
-  background: tone === 'ok' ? 'rgb(var(--q-ok-rgb) / .12)' : tone === 'warn' ? 'rgb(var(--q-warn-rgb) / .14)' : tone === 'info' ? 'rgb(var(--q-acc-rgb) / .1)' : 'rgb(var(--q-ink-rgb) / .06)',
-  color: tone === 'ok' ? 'var(--q-ok-text)' : tone === 'warn' ? 'var(--q-warn-text)' : tone === 'info' ? 'var(--q-acc-text)' : 'var(--q-fg3)',
-})
-
 function when(iso: string | null): string {
   if (!iso) return ''
   const d = new Date(iso)
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 }
 
 export function LanguagesPanel({ projectId, onUpdateStore, updating }: Props) {
@@ -101,8 +94,8 @@ export function LanguagesPanel({ projectId, onUpdateStore, updating }: Props) {
     return () => window.clearTimeout(t)
   }, [running, watchUntil, data, load])
 
-  if (loadError) return <p style={{ ...note, color: 'var(--q-danger-text)' }}>{loadError}</p>
-  if (!data) return <p style={{ ...note, padding: '1.5rem 0', textAlign: 'center' }}>Loading languages…</p>
+  if (loadError) return <p className="q-note" data-c="err">{loadError}</p>
+  if (!data) return <div className="st-ghosts" aria-label="Loading"><i /><i /></div>
 
   const main = data.main
   const savedSet = new Set(data.offered)
@@ -130,8 +123,8 @@ export function LanguagesPanel({ projectId, onUpdateStore, updating }: Props) {
       }
       const others = picked.filter((l) => l !== main)
       setMsg(others.length
-        ? `Saved. Shoppers can switch to ${others.map((l) => ENGLISH_NAMES[l]).join(', ')} in the store's top bar within about 5 minutes. New texts are being translated now.`
-        : 'Saved. The store shows only its main language — the switcher is hidden.')
+        ? `Saved. In about 5 minutes shoppers can switch to ${others.map((l) => ENGLISH_NAMES[l]).join(', ')}. We are translating your texts now.`
+        : 'Saved. The store speaks its main language only, so there is no switcher.')
       setWatchUntil(Date.now() + 3 * 60_000)
       await load(false)
     } catch {
@@ -153,7 +146,7 @@ export function LanguagesPanel({ projectId, onUpdateStore, updating }: Props) {
         setMsg(d?.error ?? 'Could not start. Try again in a moment.')
         return
       }
-      setMsg(d?.running ? 'A translation is already running.' : 'Translating your texts — this takes a minute or two.')
+      setMsg(d?.running ? 'A translation is already running.' : 'We are translating your texts. It takes a minute or two.')
       setWatchUntil(Date.now() + 3 * 60_000)
       window.setTimeout(() => void load(true), 2500)
     } catch {
@@ -164,133 +157,77 @@ export function LanguagesPanel({ projectId, onUpdateStore, updating }: Props) {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14, borderTop: '1.5px solid var(--q-line)', paddingTop: 16 }}>
-      <div>
-        <p style={{ fontSize: 15, fontWeight: 600, margin: '0 0 4px', color: 'var(--q-fg)' }}>Languages for shoppers</p>
-        <p style={note}>
-          Shoppers pick the language in your store&apos;s top bar. Your store is written in {ENGLISH_NAMES[main]}; the cart,
-          checkout, cookie banner and legal pages come in every language as written by people, and your own texts and products
-          are translated once by AI and kept. Free.
+    <>
+      <section className="st-card">
+        <h2 className="q-h2">More languages for your shoppers</h2>
+        <p className="st-dim">
+          They pick one in your store&apos;s top bar. Your store is written in {ENGLISH_NAMES[main]}. The cart, the cookie
+          question and the legal pages are ready in all of them, your own texts are translated once and kept. It is free.
         </p>
-      </div>
 
-      <Notice data={data} onUpdateStore={onUpdateStore} updating={updating} />
+        <Notice data={data} onUpdateStore={onUpdateStore} updating={updating} />
 
-      <SwitcherPicture main={main} offered={ordered.filter((l) => picked.includes(l))} />
+        <div className="st-langs">
+          <ul className="st-ways">
+            {ordered.map((l) => {
+              const on = picked.includes(l)
+              const isMain = l === main
+              const count = data.translated[l] ?? 0
+              return (
+                <li key={l} data-on={on || undefined}>
+                  <label className="st-check">
+                    <input type="checkbox" checked={on} disabled={isMain || !data.ready} onChange={() => toggle(l)} />
+                    {STORE_LANG_NAMES[l]}
+                  </label>
+                  {isMain
+                    ? <span className="q-tag">Main language</span>
+                    : !savedSet.has(l)
+                      ? on ? <span className="q-tag" data-c="yellow">Not saved</span> : null
+                      : corpus === 0
+                        ? <span className="q-tag">Not translated yet</span>
+                        : count >= corpus
+                          ? <span className="q-tag" data-c="green">All {corpus} texts done</span>
+                          : <span className="q-tag" data-c={running ? 'blue' : 'yellow'}>{Math.min(count, corpus)} of {corpus} texts</span>}
+                </li>
+              )
+            })}
+          </ul>
+          <SwitcherPicture main={main} offered={ordered.filter((l) => picked.includes(l))} />
+        </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        {ordered.map((l) => {
-          const on = picked.includes(l)
-          const isMain = l === main
-          const count = data.translated[l] ?? 0
-          const status = isMain
-            ? <span className="q-tag" data-c="blue">Main language</span>
-            : !savedSet.has(l)
-              ? <span className="q-tag">{on ? 'Not saved' : 'Off'}</span>
-              : corpus === 0
-                ? <span className="q-tag">Waiting for the first translation</span>
-                : count >= corpus
-                  ? <span className="q-tag" data-c="green">All {corpus} texts translated</span>
-                  : <span className="q-tag" data-c={running ? 'blue' : 'yellow'}>{running ? 'Translating… ' : ''}{Math.min(count, corpus)} of {corpus} texts</span>
-          return (
-            <label
-              key={l}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 10,
-                padding: '8px 10px',
-                borderRadius: 14,
-                cursor: isMain ? 'default' : 'pointer',
-                border: '2px solid var(--q-edge)',
-                background: on ? 'var(--q-yellow)' : 'transparent',
-              }}
-            >
-              <input type="checkbox" checked={on} disabled={isMain || !data.ready} onChange={() => toggle(l)} style={{ accentColor: 'var(--q-acc)' }} />
-              <span style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--q-fg)', minWidth: 22 }}>{l.toUpperCase()}</span>
-              <span style={{ fontSize: 14.5, color: 'var(--q-fg)', flex: 1 }}>
-                {STORE_LANG_NAMES[l]} <span style={{ color: 'var(--q-fg3)' }}>· {ENGLISH_NAMES[l]}</span>
-              </span>
-              {status}
-            </label>
-          )
-        })}
-      </div>
+        <div className="st-end">
+          <button onClick={() => void save()} disabled={saving || !dirty || !data.ready} className="q-btn">{saving ? 'Saving…' : 'Save'}</button>
+          <button onClick={() => void translateNow()} disabled={starting || running || !data.ready || data.offered.length < 2} className="q-btn q-btn-gl">
+            {running ? 'Translating…' : starting ? 'One moment…' : 'Translate new texts now'}
+          </button>
+        </div>
+        {msg && <p role="status" className="q-note" data-c={/^(Failed|Could not)/.test(msg) ? 'err' : 'ok'}>{msg}</p>}
+        <JobLine job={data.job} />
+      </section>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-        <button
-          onClick={() => void save()}
-          disabled={saving || !dirty || !data.ready}
-          className="q-btn q-btn-s"
-        >
-          {saving ? 'Saving…' : 'Save languages'}
-        </button>
-        <button
-          onClick={() => void translateNow()}
-          disabled={starting || running || !data.ready || data.offered.length < 2}
-          className="q-btn q-btn-gl q-btn-s"
-        >
-          {running ? 'Translating…' : starting ? 'Starting…' : 'Translate new texts now'}
-        </button>
-        {msg && <p role="status" style={{ ...note, color: /^(Failed|Could not)/.test(msg) ? 'var(--q-danger-text)' : 'var(--q-fg2)', flex: '1 1 220px' }}>{msg}</p>}
-      </div>
-
-      <JobLine job={data.job} />
-
-      <ul style={{ ...note, paddingLeft: 16, listStyle: 'disc', display: 'flex', flexDirection: 'column', gap: 3 }}>
-        <li>New texts and products are translated by themselves within minutes after you publish; the button does it right away.</li>
-        <li>The order button says the order means paying in every language (as Czech and EU law ask), and the contract can be concluded in each language you offer.</li>
-        <li>Legal pages are written from your business info in each language — under Czech law when your business is in the Czech Republic.</li>
-        <li>Search engines index the main language: the other languages are put in by the shopper&apos;s browser.</li>
-      </ul>
-    </div>
+      <section className="st-card" data-c="lilac">
+        <h2 className="q-h3">Good to know</h2>
+        <ul className="st-points">
+          <li>New products are translated by themselves a few minutes after you publish.</li>
+          <li>The order button says that ordering means paying, in every language. Czech and EU law ask for it.</li>
+          <li>Legal pages follow Czech law when your business is in Czechia.</li>
+          <li>Google sees your store in its main language.</li>
+        </ul>
+      </section>
+    </>
   )
 }
 
 function Notice({ data, onUpdateStore, updating }: { data: Data; onUpdateStore?: () => void; updating?: boolean }) {
-  const box = (tone: 'warn' | 'info'): React.CSSProperties => ({
-    display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: '8px 10px', borderRadius: 8,
-    background: tone === 'warn' ? 'rgb(var(--q-warn-rgb) / .08)' : 'rgb(var(--q-acc-rgb) / .05)',
-    border: `1px solid ${tone === 'warn' ? 'rgb(var(--q-warn-rgb) / .25)' : 'rgb(var(--q-acc-rgb) / .16)'}`,
-  })
-  if (!data.ready) {
-    return (
-      <div className="q-note" data-c="warn">
-        <p style={{ ...note, color: 'var(--q-warn-text)', flex: 1 }}>Languages are not set up on the server yet (a database update is pending). Until then the store shows its main language only.</p>
-      </div>
-    )
-  }
+  if (!data.ready) return <p className="q-note" data-c="warn">Languages are not ready on our side yet. Until then your store speaks its main language.</p>
   const store = data.store
-  if (!store || !store.live) {
-    return (
-      <div className="q-note">
-        <p style={{ ...note, flex: 1 }}>Your store is not published yet. Pick the languages now — the switcher shows on the published store.</p>
-      </div>
-    )
-  }
-  if (store.building) {
-    return (
-      <div className="q-note">
-        <p style={{ ...note, flex: 1 }}>Your store is being updated. The language switcher is on once the build is live.</p>
-      </div>
-    )
-  }
+  if (!store || !store.live) return <p className="q-note">Your store is not live yet. Pick the languages now, the switcher shows once it is.</p>
+  if (store.building) return <p className="q-note">We are updating your store. The switcher is there when it finishes.</p>
   if (store.outdated) {
     return (
-      <div className="q-note" data-c="warn">
-        <p style={{ ...note, color: 'var(--q-fg2)', flex: '1 1 260px' }}>
-          Your live store runs an older version without the language switcher. The free store update brings it — your content
-          stays the same. Otherwise it updates by itself overnight.
-        </p>
-        {onUpdateStore && store.canUpdate && (
-          <button
-            onClick={onUpdateStore}
-            disabled={updating}
-            className="q-btn q-btn-s"
-          >
-            {updating ? 'Updating…' : 'Update now'}
-          </button>
-        )}
+      <div className="q-note q-row" data-c="warn">
+        <span>Your store needs a free update for the switcher. Your content stays as it is, and it happens by itself overnight.</span>
+        {onUpdateStore && store.canUpdate && <button onClick={onUpdateStore} disabled={updating} className="q-btn q-btn-gl q-btn-s">{updating ? 'Updating…' : 'Update now'}</button>}
       </div>
     )
   }
@@ -299,53 +236,31 @@ function Notice({ data, onUpdateStore, updating }: { data: Data; onUpdateStore?:
 
 function JobLine({ job }: { job: JobState | null }) {
   if (!job) return null
+  const texts = `${job.missing} text${job.missing === 1 ? '' : 's'}`
   let text = ''
-  let tone: 'ok' | 'warn' | 'info' = 'info'
-  if (job.status === 'running') text = 'Translating your texts now…'
+  let warn = false
+  if (job.status === 'running') text = 'We are translating your texts…'
   else if (job.error === 'monthly_cap') {
-    tone = 'warn'
-    text = `The monthly translation limit is reached (${job.monthlyCap.toLocaleString()} texts). ${job.missing} text${job.missing === 1 ? '' : 's'} will be translated next month; until then they show in the main language.`
+    warn = true
+    text = `This month's limit of ${job.monthlyCap.toLocaleString('en-US')} texts is used up. ${texts} wait for next month and show in the main language until then.`
   } else if (job.status === 'failed') {
-    tone = 'warn'
-    text = 'The last translation did not finish. It is tried again by itself within minutes.'
-  } else if (job.status === 'idle' && job.missing > 0) text = `${job.missing} text${job.missing === 1 ? '' : 's'} still to translate — it goes on by itself.`
-  else if (job.finishedAt) {
-    tone = 'ok'
-    text = `Up to date · last translated ${when(job.finishedAt)}.`
-  }
+    warn = true
+    text = 'The last translation did not finish. We try again in a few minutes.'
+  } else if (job.status === 'idle' && job.missing > 0) text = `${texts} left. It goes on by itself.`
+  else if (job.finishedAt) text = `Everything is translated, last time ${when(job.finishedAt)}.`
   if (!text) return null
-  return <p style={{ ...note, color: tone === 'warn' ? 'var(--q-warn-text)' : tone === 'ok' ? 'var(--q-ok-text)' : 'var(--q-fg2)' }}>{text}</p>
+  return warn ? <p className="q-note" data-c="warn">{text}</p> : <p className="st-dim">{text}</p>
 }
 
 /** What shoppers see: the store's top bar with the language menu open. */
 function SwitcherPicture({ main, offered }: { main: StoreLang; offered: StoreLang[] }) {
   const list = offered.length ? offered : [main]
   return (
-    <div aria-hidden="true" style={{ borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-s2)', padding: 10 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 10px', borderRadius: 14, background: 'var(--q-bg)', border: '1.5px solid var(--q-edge)' }}>
-        <span style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--q-fg)' }}>Your store</span>
-        <span style={{ flex: 1, display: 'flex', gap: 10, justifyContent: 'center' }}>
-          {[48, 36, 42].map((w, i) => <span key={i} style={{ width: w, height: 6, borderRadius: 3, background: 'var(--q-s3)' }} />)}
-        </span>
-        <span style={{ position: 'relative', fontSize: 13, fontWeight: 700, color: 'var(--q-fg)', padding: '3px 7px', borderRadius: 99, border: '1.5px solid var(--q-edge)' }}>
-          {list.length > 1 ? `${main.toUpperCase()} ▾` : main.toUpperCase()}
-        </span>
-        <span style={{ width: 14, height: 14, borderRadius: 99, border: '1.5px solid var(--q-edge)' }} />
-      </div>
-      {list.length > 1 ? (
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 6 }}>
-          <div style={{ minWidth: 150, borderRadius: 14, background: 'var(--q-bg)', border: '1.5px solid var(--q-edge)', padding: 4, boxShadow: 'var(--q-lift)' }}>
-            {list.map((l) => (
-              <div key={l} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '4px 8px', borderRadius: 99, fontSize: 13.5, fontWeight: l === main ? 700 : 500, color: 'var(--q-fg)', background: l === main ? 'var(--q-s2)' : 'transparent' }}>
-                <span>{STORE_LANG_NAMES[l]}</span>
-                <span style={{ fontSize: 13, color: 'var(--q-fg3)' }}>{l === main ? '✓' : l.toUpperCase()}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <p style={{ ...note, marginTop: 6, textAlign: 'right' }}>With one language the switcher stays hidden.</p>
-      )}
+    <div aria-hidden="true" className="st-langpic">
+      <div><b>Your store</b><i /><i /><i /><em>{main.toUpperCase()}</em></div>
+      {list.length > 1
+        ? <ul>{list.map((l) => <li key={l} data-on={l === main || undefined}>{STORE_LANG_NAMES[l]}</li>)}</ul>
+        : <p>One language, no switcher.</p>}
     </div>
   )
 }

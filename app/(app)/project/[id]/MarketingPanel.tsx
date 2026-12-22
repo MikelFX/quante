@@ -39,14 +39,6 @@ const NAMES: Record<MarketingKey, string> = {
   meta: 'Meta pixel', tiktok: 'TikTok pixel', ga4: 'Google Analytics', googleAds: 'Google Ads', googleAdsLabel: 'conversion label', sklik: 'Sklik',
 }
 
-const field: React.CSSProperties = { width: '100%', padding: '0.45rem 0.6rem', background: 'var(--q-s2)', border: '1.5px solid var(--q-edge)', borderRadius: 14, color: 'var(--q-fg)', fontSize: 14.5, boxSizing: 'border-box' }
-const chip = (tone: 'ok' | 'off' | 'warn' | 'info'): React.CSSProperties => ({
-  fontSize: 9, fontWeight: 600, padding: '2px 6px', borderRadius: 4, whiteSpace: 'nowrap', letterSpacing: '.02em',
-  background: tone === 'ok' ? 'rgb(var(--q-ok-rgb) / .12)' : tone === 'warn' ? 'rgb(var(--q-warn-rgb) / .14)' : tone === 'info' ? 'rgb(var(--q-acc-rgb) / .1)' : 'rgb(var(--q-ink-rgb) / .06)',
-  color: tone === 'ok' ? 'var(--q-ok-text)' : tone === 'warn' ? 'var(--q-warn-text)' : tone === 'info' ? 'var(--q-acc-text)' : 'var(--q-fg3)',
-})
-const note: React.CSSProperties = { fontSize: 13.5, color: 'var(--q-fg3)', margin: 0, lineHeight: 1.55 }
-
 export function MarketingPanel({ projectId, onUpdateStore, updating }: Props) {
   const [loaded, setLoaded] = useState(false)
   const [loadError, setLoadError] = useState('')
@@ -128,7 +120,7 @@ export function MarketingPanel({ projectId, onUpdateStore, updating }: Props) {
       const d = await res.json().catch(() => null) as { settings?: unknown; errors?: Partial<Record<MarketingKey, string>>; error?: string } | null
       if (res.status === 400 && d?.errors) {
         setErrors(d.errors)
-        setMsg('Nothing was saved — check the highlighted field.')
+        setMsg('Nothing was saved. Check the marked field.')
         return
       }
       if (!res.ok || !d?.settings) {
@@ -140,8 +132,8 @@ export function MarketingPanel({ projectId, onUpdateStore, updating }: Props) {
       setForm(s)
       const on = NETWORK_GUIDE.filter((g) => s[g.key]).map((g) => g.name)
       setMsg(on.length
-        ? `Saved. ${on.join(', ')} ${on.length === 1 ? 'runs' : 'run'} for visitors who allow ${on.length === 1 ? 'it' : 'them'} — live within about 5 minutes.`
-        : 'Saved. No ad network is switched on.')
+        ? `Saved. ${on.join(', ')} ${on.length === 1 ? 'starts' : 'start'} in about 5 minutes, for visitors who say yes.`
+        : 'Saved. Nothing is switched on.')
     } catch {
       setMsg('Failed to save. Check your connection and try again.')
     } finally {
@@ -149,143 +141,70 @@ export function MarketingPanel({ projectId, onUpdateStore, updating }: Props) {
     }
   }
 
-  if (!loaded) {
-    return <p style={{ ...note, padding: '2rem 0', textAlign: 'center' }}>Loading…</p>
-  }
-  if (loadError) {
-    return <p style={{ ...note, color: 'var(--q-danger-text)' }}>{loadError}</p>
-  }
-
-  const anyOn = NETWORK_GUIDE.some((g) => saved[g.key])
+  if (!loaded) return <div className="st-ghosts" aria-label="Loading"><i /><i /><i /></div>
+  if (loadError) return <p className="q-note" data-c="err">{loadError}</p>
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div>
-        <p style={{ fontSize: 15, fontWeight: 600, margin: '0 0 4px', color: 'var(--q-fg)' }}>Ads & tracking</p>
-        <p style={note}>
-          Measure your ads in Meta, TikTok, Google and Sklik. Paste a pixel ID (or the network&apos;s whole code) and save —
-          the store loads a network only for visitors who allow it in its cookie banner, and tells it about product views,
-          carts, checkouts and purchases. Your privacy and cookie policies name every network you switch on.
-        </p>
-      </div>
+    <>
+      <p className="q-sub">See which ads bring orders. Paste the number a network gives you, or its whole code. We take the number out of it.</p>
 
       <StoreNotice ready={ready} store={store} onUpdateStore={onUpdateStore} updating={updating} />
 
-      <BannerPicture />
-
-      {NETWORK_GUIDE.map((g) => (
-        <NetworkCard
-          key={g.key}
-          g={g}
-          form={form}
-          saved={saved}
-          errors={errors}
-          open={guide === g.key}
-          onToggle={() => setGuide((cur) => (cur === g.key ? null : g.key))}
-          onChange={set}
-          onPaste={paste}
-        />
-      ))}
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-        <button
-          onClick={() => void save()}
-          disabled={saving || !dirty || !ready}
-          className="q-btn q-btn-s"
-        >
-          {saving ? 'Saving…' : 'Save'}
-        </button>
-        {dirty && !saving && (
-          <button
-            onClick={() => { setForm(saved); setErrors({}); setMsg('') }}
-            className="q-btn q-btn-gl q-btn-s"
-          >
-            Undo changes
-          </button>
-        )}
-        {msg && (
-          <p role="status" style={{ ...note, color: /^(Failed|Nothing)/.test(msg) ? 'var(--q-danger-text)' : 'var(--q-fg2)', flex: '1 1 220px' }}>{msg}</p>
-        )}
+      <div className="st-pair">
+        {NETWORK_GUIDE.map((g) => (
+          <NetworkCard
+            key={g.key}
+            g={g}
+            form={form}
+            saved={saved}
+            errors={errors}
+            open={guide === g.key}
+            onToggle={() => setGuide((cur) => (cur === g.key ? null : g.key))}
+            onChange={set}
+            onPaste={paste}
+          />
+        ))}
+        <BannerPicture />
       </div>
 
-      <div style={{ borderTop: '1.5px solid var(--q-line)', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <p style={{ fontSize: 13.5, fontWeight: 600, margin: 0, color: 'var(--q-fg)' }}>What the store tells each network</p>
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5, minWidth: 460 }}>
-            <thead>
-              <tr>
-                {['When', 'Meta', 'TikTok', 'Google', 'Sklik'].map((h) => (
-                  <th key={h} style={{ textAlign: 'left', fontWeight: 600, color: 'var(--q-fg3)', padding: '4px 6px', borderBottom: '1.5px solid var(--q-line)' }}>{h}</th>
-                ))}
-              </tr>
-            </thead>
+      <div className="st-end">
+        <button onClick={() => void save()} disabled={saving || !dirty || !ready} className="q-btn">{saving ? 'Saving…' : 'Save'}</button>
+        {dirty && !saving && <button onClick={() => { setForm(saved); setErrors({}); setMsg('') }} className="q-btn q-btn-gl">Put it back</button>}
+        {msg && <p role="status" className="q-note" data-c={/^(Failed|Nothing)/.test(msg) ? 'err' : 'ok'}>{msg}</p>}
+      </div>
+
+      <section className="st-card">
+        <h2 className="q-h3">What your store tells them</h2>
+        <div className="st-wide">
+          <table className="q-table">
+            <thead><tr>{['When', 'Meta', 'TikTok', 'Google', 'Sklik'].map((h) => <th key={h}>{h}</th>)}</tr></thead>
             <tbody>
               {EVENT_TABLE.map((r) => (
-                <tr key={r.when}>
-                  <td style={{ padding: '4px 6px', color: 'var(--q-fg)', borderBottom: '1.5px solid var(--q-line)' }}>{r.when}</td>
-                  {[r.meta, r.tiktok, r.google, r.sklik].map((v, i) => (
-                    <td key={i} style={{ padding: '4px 6px', fontSize: 13, color: 'var(--q-fg2)', borderBottom: '1.5px solid var(--q-line)' }}>{v}</td>
-                  ))}
-                </tr>
+                <tr key={r.when}><td><b>{r.when}</b></td>{[r.meta, r.tiktok, r.google, r.sklik].map((v, i) => <td key={i}>{v}</td>)}</tr>
               ))}
             </tbody>
           </table>
         </div>
-        <ul style={{ ...note, paddingLeft: 16, listStyle: 'disc', display: 'flex', flexDirection: 'column', gap: 3 }}>
-          <li>A purchase is sent once per order, from the order as saved at checkout (never from the address bar): paid orders, and cash on delivery or bank transfer once placed. Test payments are never sent.</li>
-          <li>Purchase value = the products incl. VAT, without shipping; Google Analytics also gets the shipping. Sklik gets CZK without VAT (when your business info says you are a VAT payer).</li>
-          <li>Product IDs are the same as in your product feeds (Dashboard → Product feeds), so catalog ads match the products people viewed.</li>
-          <li>Nothing runs before the visitor answers the cookie banner. Google Analytics needs “Analytics”, everything else “Marketing”. Visitors can change their answer any time on the Cookie Policy page.</li>
+        <ul className="st-points">
+          <li>Nothing starts before the visitor says yes, and they can change their mind on the cookie page.</li>
+          <li>Each order is reported once, with the value of the goods. Test payments never.</li>
+          <li>Sklik gets crowns without VAT if you pay VAT.</li>
+          <li>Products carry the same numbers as in your product feeds, so catalog ads show the right ones.</li>
         </ul>
-        {!anyOn && <p style={note}>No network is switched on yet — the store sets no tracking cookies.</p>}
-      </div>
-    </div>
+      </section>
+    </>
   )
 }
 
 function StoreNotice({ ready, store, onUpdateStore, updating }: { ready: boolean; store: StoreState | null; onUpdateStore?: () => void; updating?: boolean }) {
-  const box = (tone: 'warn' | 'info'): React.CSSProperties => ({
-    display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: '8px 10px', borderRadius: 8,
-    background: tone === 'warn' ? 'rgb(var(--q-warn-rgb) / .08)' : 'rgb(var(--q-acc-rgb) / .05)',
-    border: `1px solid ${tone === 'warn' ? 'rgb(var(--q-warn-rgb) / .25)' : 'rgb(var(--q-acc-rgb) / .16)'}`,
-  })
-  if (!ready) {
-    return (
-      <div className="q-note" data-c="warn">
-        <p style={{ ...note, color: 'var(--q-warn-text)', flex: 1 }}>Ads & tracking is not set up on the server yet (a database update is pending). You can look around; saving will work once it is done.</p>
-      </div>
-    )
-  }
-  if (!store || !store.live) {
-    return (
-      <div className="q-note">
-        <p style={{ ...note, flex: 1 }}>Your store is not published yet. Save the IDs now — the pixels start on the published store.</p>
-      </div>
-    )
-  }
-  if (store.building) {
-    return (
-      <div className="q-note">
-        <p style={{ ...note, flex: 1 }}>Your store is being updated. Pixels and the new cookie banner are on once the build is live.</p>
-      </div>
-    )
-  }
+  if (!ready) return <p className="q-note" data-c="warn">This is not ready on our side yet, so saving will not work for now.</p>
+  if (!store || !store.live) return <p className="q-note">Your store is not live yet. Save the numbers now, they start with it.</p>
+  if (store.building) return <p className="q-note">We are updating your store. The measuring starts when it finishes.</p>
   if (store.outdated) {
     return (
-      <div className="q-note" data-c="warn">
-        <p style={{ ...note, color: 'var(--q-fg2)', flex: '1 1 260px' }}>
-          Your live store runs an older version without pixels and the new cookie banner. The free store update brings them —
-          your content stays the same. Otherwise it updates by itself overnight.
-        </p>
-        {onUpdateStore && store.canUpdate && (
-          <button
-            onClick={onUpdateStore}
-            disabled={updating}
-            className="q-btn q-btn-s"
-          >
-            {updating ? 'Updating…' : 'Update now'}
-          </button>
-        )}
+      <div className="q-note q-row" data-c="warn">
+        <span>Your store needs a free update before it can measure ads. Your content stays as it is, and it happens by itself overnight.</span>
+        {onUpdateStore && store.canUpdate && <button onClick={onUpdateStore} disabled={updating} className="q-btn q-btn-gl q-btn-s">{updating ? 'Updating…' : 'Update now'}</button>}
       </div>
     )
   }
@@ -294,28 +213,12 @@ function StoreNotice({ ready, store, onUpdateStore, updating }: { ready: boolean
 
 // What a visitor sees first: the store's cookie banner with three equally easy answers.
 function BannerPicture() {
-  const btn = (kind: 'quiet' | 'plain' | 'accent'): React.CSSProperties => ({
-    fontSize: 9, fontWeight: 600, padding: '4px 8px', borderRadius: 5, whiteSpace: 'nowrap',
-    border: kind === 'quiet' ? '1px solid rgb(var(--q-ink-rgb) / .18)' : '1px solid transparent',
-    background: kind === 'accent' ? 'var(--q-acc)' : kind === 'plain' ? 'var(--q-fg)' : 'transparent',
-    color: kind === 'accent' ? 'var(--q-acc-ink)' : kind === 'plain' ? 'var(--q-bg)' : 'var(--q-fg2)',
-  })
   return (
-    <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', padding: 10, borderRadius: 18, border: '2px solid var(--q-edge)', background: 'var(--q-s2)' }}>
-      <div aria-hidden style={{ flex: '0 0 200px', borderRadius: 14, padding: 8, background: 'var(--q-s2)', border: '2px solid var(--q-edge)', boxShadow: 'var(--q-lift)' }}>
-        <div style={{ height: 4, width: '88%', borderRadius: 2, background: 'var(--q-s3)', marginBottom: 4 }} />
-        <div style={{ height: 4, width: '64%', borderRadius: 2, background: 'var(--q-s3)', marginBottom: 8 }} />
-        <div style={{ display: 'flex', gap: 4, justifyContent: 'flex-end' }}>
-          <span className="q-btn q-btn-gl q-btn-s">Settings</span>
-          <span className="q-btn q-btn-gl q-btn-s">Only necessary</span>
-          <span className="q-btn q-btn-s">Accept all</span>
-        </div>
-      </div>
-      <p style={{ ...note, flex: '1 1 200px' }}>
-        <strong style={{ color: 'var(--q-fg)' }}>What visitors see.</strong>{' '}Every store has this banner (in the store&apos;s language).
-        “Only necessary” is as easy as “Accept all”, Settings lets them pick Analytics or Marketing, and nothing is pre-ticked.
-      </p>
-    </div>
+    <section className="st-card" data-c="lilac">
+      <h2 className="q-h3">First we ask your visitors</h2>
+      <div aria-hidden className="st-cookie"><p>We would like to use cookies.</p><span>Accept all</span><span>Only necessary</span><span>Settings</span></div>
+      <p className="st-dim">Your store has this question already, in its own language. Saying no is as easy as saying yes, and your privacy page names everyone you switch on.</p>
+    </section>
   )
 }
 
@@ -332,73 +235,47 @@ function NetworkCard({ g, form, saved, errors, open, onToggle, onChange, onPaste
   const on = !!saved[g.key]
   const changed = form[g.key].trim() !== saved[g.key] || (g.key === 'googleAds' && form.googleAdsLabel.trim() !== saved.googleAdsLabel)
   const err = errors[g.key] || (g.key === 'googleAds' ? errors.googleAdsLabel : undefined)
-  const inputId = `mk-${g.key}`
   return (
-    <div style={{ borderRadius: 18, border: '2px solid var(--q-edge)', padding: 12, display: 'flex', flexDirection: 'column', gap: 8, background: on ? 'var(--q-green)' : 'transparent' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <span style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--q-fg)', flex: '1 1 auto' }}>{g.name}</span>
-        <span className="q-tag" data-c={g.consent === 'analytics' ? 'blue' : 'lilac'} title="Which answer in the cookie banner it needs">
-          {g.consent === 'analytics' ? 'Needs: analytics consent' : 'Needs: marketing consent'}
-        </span>
-        <span className="q-tag" data-c={changed ? 'yellow' : on ? 'green' : undefined}>{changed ? 'Not saved' : on ? 'On' : 'Off'}</span>
+    <section className="st-card" data-c={on ? 'green' : undefined}>
+      <div className="q-row">
+        <h2 className="q-h3">{g.name}</h2>
+        {(changed || on) && <span className="q-tag" data-c={changed ? 'yellow' : undefined}>{changed ? 'Not saved' : 'On'}</span>}
       </div>
-      <p style={note}>{g.gets}</p>
-      <label htmlFor={inputId} style={{ fontSize: 13, fontWeight: 500, color: 'var(--q-fg3)' }}>{g.field}</label>
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+      <p className="st-dim">{g.gets}</p>
+      <label className="q-field">{g.field}
         <input
-          id={inputId}
-          className="q-in" style={{ flex: '2 1 180px' }}
+          className="q-in"
           value={form[g.key]}
           onChange={(e) => onChange(g.key, e.target.value)}
           onPaste={(e) => onPaste(g.key, e)}
-          placeholder={g.key === 'googleAds' ? 'AW-123456789' : g.example || g.field}
+          placeholder={g.key === 'googleAds' ? 'AW-123456789' : g.example}
           spellCheck={false}
           autoComplete="off"
           aria-invalid={!!errors[g.key]}
         />
-        {g.key === 'googleAds' && (
+      </label>
+      {g.key === 'googleAds' && (
+        <label className="q-field">Conversion label
           <input
-            aria-label="Purchase conversion label"
-            className="q-in" style={{ flex: '1 1 140px' }}
+            className="q-in"
             value={form.googleAdsLabel}
             onChange={(e) => onChange('googleAdsLabel', e.target.value)}
             onPaste={(e) => onPaste('googleAdsLabel', e)}
-            placeholder="conversion label"
+            placeholder="Without it Google does not count purchases"
             spellCheck={false}
             autoComplete="off"
             aria-invalid={!!errors.googleAdsLabel}
           />
-        )}
-      </div>
-      {err && <p style={{ ...note, color: 'var(--q-danger-text)' }}>{err}</p>}
-      {g.key === 'googleAds' && !err && (
-        <p style={note}>Without the label Google Ads still gets visits for remarketing, but no purchase conversions.</p>
+        </label>
       )}
-      <button
-        onClick={onToggle}
-        aria-expanded={open}
-        className="st-link" style={{ alignSelf: 'flex-start' }}
-      >
-        {open ? 'Hide where to find it' : 'Where do I find it?'}
-      </button>
+      {err && <p className="q-note" data-c="err">{err}</p>}
+      <button onClick={onToggle} aria-expanded={open} className="q-link" style={{ justifySelf: 'start' }}>{open ? 'Hide the steps' : 'Where do I find it?'}</button>
       {open && (
-        <div style={{ padding: '8px 10px', borderRadius: 14, background: 'var(--q-s2)', display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <ol style={{ ...note, paddingLeft: 18, margin: 0, listStyle: 'decimal', display: 'flex', flexDirection: 'column', gap: 2 }}>
-            {g.steps.map((s) => <li key={s}>{s}</li>)}
-          </ol>
-          <p style={note}>
-            You can also paste the network&apos;s whole code here — the ID is taken out of it.
-            {g.example && (
-              <>
-                {' '}Example: <code style={{ fontFamily: 'var(--q-code)', color: 'var(--q-fg2)' }}>{g.example}</code>
-              </>
-            )}
-          </p>
-          <a href={g.link.href} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13.5, color: 'var(--q-fg)', alignSelf: 'flex-start' }}>
-            Open {g.link.label} ↗
-          </a>
-        </div>
+        <ol className="st-points">
+          {g.steps.map((s) => <li key={s}>{s}</li>)}
+          <li><a href={g.link.href} target="_blank" rel="noopener noreferrer" className="q-link">Open {g.link.label}</a></li>
+        </ol>
       )}
-    </div>
+    </section>
   )
 }
