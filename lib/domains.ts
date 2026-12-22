@@ -125,6 +125,7 @@ export const APP_PATHS = [
   '/login/:path*',
   '/signup/:path*',
   '/qads/:path*',
+  '/creator/:path*',
   '/qscan/:path*',
   '/qgent/:path*',
   '/qbox/:path*',

@@ -22,6 +22,8 @@ export async function GET() {
     .from('qads_generations')
     .select(cols)
     .eq('user_id', userId)
+    // Content Creator pieces run on the same engine but live on /creator, not in the Qads history.
+    .or('style.is.null,style.neq.creator')
     .order('created_at', { ascending: false })
     .limit(100)
   let { data: rows, error } = await list(COLS + ', share_community')
