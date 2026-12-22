@@ -117,7 +117,7 @@ export async function POST(request: Request) {
   await maybeCompleteGeneration(item.generation_id as string)
   // A voice-over asked for at Generate runs as soon as its video is in (or fails + refunds).
   after(() => kickVoiceovers(item.generation_id as string))
-  // Content Creator: a render of one of its jobs landed → crop, check and deliver it (lib/creator/run.ts).
+  // Content Creator: a render of one of its jobs landed → check it, put the design on it and deliver it (lib/creator/run.ts).
   after(() => advanceJobForGeneration(item.generation_id as string))
 
   return NextResponse.json({ ok: true })

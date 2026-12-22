@@ -1,4 +1,5 @@
 import { auth } from '@clerk/nextjs/server'
+import { LangMemo } from '@/app/(site)/_components/quante/LangMemo'
 import { creatorCopy } from './copy'
 import { creatorLang } from './lang'
 import { CreatorNav } from './CreatorNav'
@@ -13,12 +14,9 @@ export default async function CreatorPage({ searchParams }: { searchParams: Prom
   const { userId } = await auth()
   return (
     <div lang={lang}>
+      <LangMemo lang={lang} />
       <CreatorNav t={t} here="studio" lang={lang} />
       <main className="cr-main">
-        <header className="cr-head">
-          <h1>{t.title}</h1>
-          <p>{t.lead}</p>
-        </header>
         <CreatorStudio lang={lang} signedIn={!!userId} initialJob={sp.job ?? null} initialDesign={sp.design ?? null} initialShare={sp.share ?? null} />
       </main>
     </div>

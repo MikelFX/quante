@@ -2,97 +2,39 @@
 //
 //   queued → analyzing (Fable 5.2 reads the upload, writes the prompt + caption)
 //          → generating (Seedance 2.5 draft / photos, through the shared Qads Higgsfield path)
-//          → checking (crop, cover, OCR text check; one automatic fixed re-render)
+//          → checking (no stray writing? one automatic fixed re-render; then deliver.ts sets the
+//            design's words, logo and graphics on it)
 //          → completed | failed
 //
 // Every step is claimed with a conditional update, so the job route's after(), the Higgsfield webhook
-// and the sweep can all call advanceJob() without doing a step twice. Credits are reserved when the
+// and the cron can all call advanceJob() without doing a step twice. Credits are reserved when the
 // job is created (ledger ref = its qads_generations id) and the remainder is refunded whenever the
 // job fails — the user pays only for a delivered result. What the job really cost us is logged in
 // creator_jobs.cost.
 import 'server-only'
 import { randomUUID } from 'crypto'
-import { join } from 'path'
-import { readFile, writeFile } from 'fs/promises'
+import { readFile } from 'fs/promises'
 import type Anthropic from '@anthropic-ai/sdk'
 import { supabaseAdmin } from '@/lib/supabase/admin'
-import { anthropic, MODELS, messageText } from '@/lib/claude'
+import { anthropic, messageText } from '@/lib/claude'
 import { getHiggsfieldCredentialsFromEnv, createHiggsfieldProvider } from '@/lib/qads/media/providers/higgsfield'
 import { buildQadsWebhookUrl } from '@/lib/qads/webhook-token'
-import { applyProviderResult, ACTIVE_ITEM_STATUSES, type QadsItemRef } from '@/lib/qads/items'
+import { applyProviderResult, ACTIVE_ITEM_STATUSES } from '@/lib/qads/items'
 import { reserveGeneratorCredits, refundGeneratorCredits } from '@/lib/qads/credits'
-import { markAiOutput } from '@/lib/qads/provenance/mark'
 import { HIGGSFIELD_MODELS } from '@/lib/qads/pricing'
 import type { MediaGenerationInput } from '@/lib/qads/media/types'
-import { CREATOR_FORMATS, CREATOR_INPUT_BUCKET, designPromptBlock, type Design, type JobSettings } from './model'
-import {
-  CREATOR_SYSTEM, CREATOR_SCHEMA, assemblePrompt, textsInPrompt, createUserText, fixNote, iterateUserText, normalizeAnswer, sampleTimes,
-  type PromptParts,
-} from './prompt'
-import { checkShape, checkText, textIssues, OCR_SCHEMA, OCR_SYSTEM, type CheckIssue, type ObservedFrame } from './check'
-import { FABLE, CHECK_USD, actualUsd, creatorQuote, renderUsd } from './pricing'
-import { cover, download, frames, probe, shape, withTemp } from './media'
+import { KIT_BUCKET } from './assets'
+import { finish } from './deliver'
+import type { JobDesign } from './designs'
+import { STALE_MS, claim, failJob, formatOf, itemsOf, kitOf, loadJob, patch, settingsOf, type InputFile, type ItemRow, type JobRow } from './job'
+import { kitPromptNote } from './kit'
+import { CREATOR_FORMATS, CREATOR_INPUT_BUCKET, designPromptBlock, type JobSettings } from './model'
+import { CREATOR_SYSTEM, CREATOR_SCHEMA, assemblePrompt, createUserText, iterateUserText, normalizeAnswer, sampleTimes, type PromptParts } from './prompt'
+import { FABLE, creatorQuote } from './pricing'
+import { cover, download, frames, probe, run, withTemp } from './media'
 
-const OUTPUT_BUCKET = 'qads-outputs'
-// A claimed step older than this died with its function (job routes run ≤ 300 s).
-const STALE_MS = 290_000
 // Abort the Fable stream well before the route's 300 s so the job can be retried / refunded.
 const FABLE_DEADLINE_MS = 235_000
-const OCR_TIMEOUT_MS = 60_000
-const MAX_RETRIES = 1
-
-export interface InputFile { path: string; kind: 'video' | 'image' | 'file'; mime: string; bytes: number; duration: number; width: number; height: number }
-
-export interface JobRow {
-  id: string; user_id: string; root_id: string | null; parent_id: string | null; version_no: number
-  step: 'create' | 'iterate' | 'rerender' | 'final'
-  design_id: string | null; design_snapshot: Design | null
-  format: JobSettings['format']; kind: JobSettings['kind']; seconds: number; slides: number
-  intent: string; instruction: string; language: string; inputs: InputFile[]; consent: boolean
-  analysis: unknown; prompt_parts: PromptParts | null; prompt: string | null; caption: string | null; hashtags: string[]
-  cover_time: number | null; status: string; claimed_at: string | null; attempt: number; retries: number; error: string | null
-  generation_id: string | null; output: Record<string, unknown> | null; check: Record<string, unknown> | null
-  credits: number; cost: Record<string, number>; created_at: string; completed_at: string | null
-}
-
-export const settingsOf = (j: Pick<JobRow, 'format' | 'kind' | 'seconds' | 'slides'>): JobSettings => ({ format: j.format, kind: j.kind, seconds: j.seconds, slides: j.slides })
-const hasVideo = (j: Pick<JobRow, 'inputs'>) => j.inputs.some((i) => i.kind === 'video')
-
-export async function loadJob(id: string): Promise<JobRow | null> {
-  const { data } = await supabaseAdmin.from('creator_jobs').select('*').eq('id', id).maybeSingle()
-  return (data as JobRow | null) ?? null
-}
-
-async function claim(id: string, from: string[], to: string): Promise<JobRow | null> {
-  const cutoff = new Date(Date.now() - STALE_MS).toISOString()
-  const { data } = await supabaseAdmin
-    .from('creator_jobs')
-    .update({ status: to, claimed_at: new Date().toISOString() })
-    .eq('id', id)
-    .in('status', from)
-    .or(`claimed_at.is.null,claimed_at.lt.${cutoff}`)
-    .select('*')
-    .maybeSingle()
-  return (data as JobRow | null) ?? null
-}
-
-async function patch(id: string, values: Record<string, unknown>): Promise<void> {
-  await supabaseAdmin.from('creator_jobs').update(values).eq('id', id)
-}
-
-/** Fails the job (once) and refunds whatever of its reservation is left. */
-export async function failJob(job: Pick<JobRow, 'id' | 'user_id' | 'generation_id'>, message: string, reason = 'creator_failed'): Promise<void> {
-  const { data: won } = await supabaseAdmin
-    .from('creator_jobs')
-    .update({ status: 'failed', error: message.slice(0, 500), claimed_at: null, completed_at: new Date().toISOString() })
-    .eq('id', job.id)
-    .not('status', 'in', '(completed,failed)')
-    .select('id')
-    .maybeSingle()
-  if (!won || !job.generation_id) return
-  await refundGeneratorCredits({ userId: job.user_id, generationId: job.generation_id, reason })
-  await supabaseAdmin.from('qads_generations').update({ status: 'failed', completed_at: new Date().toISOString() }).eq('id', job.generation_id)
-}
 
 // ─── Creating a job ──────────────────────────────────────────────────────────────────────────────
 
@@ -108,12 +50,16 @@ export async function createJob(p: {
   instruction?: string
   inputs: InputFile[]
   consent: boolean
-  design: { id: string | null; snapshot: Design } | null
+  design: JobDesign | null
   language: string
   parent?: JobRow | null
   promptOverride?: string | null
 }): Promise<CreateJobResult> {
   const quote = creatorQuote(p.step, p.settings, p.inputs.some((i) => i.kind === 'video'))
+  // A design paid per use is paid once per piece; new versions of the piece are not a new use.
+  const listing = p.design?.listing
+  const fee = p.step === 'create' ? listing?.fee ?? 0 : 0
+  const credits = quote.credits + fee
   const generationId = randomUUID()
   const jobId = randomUUID()
   const { error: genErr } = await supabaseAdmin.from('qads_generations').insert({
@@ -128,15 +74,15 @@ export async function createJob(p: {
     variants_per_format: Math.max(1, Math.min(4, p.settings.slides)),
     video_duration_s: p.settings.kind === 'video' ? p.settings.seconds : null,
     language: p.language,
-    total_credits_reserved: quote.credits,
+    total_credits_reserved: credits,
     status: 'queued',
   })
   if (genErr) return { ok: false, status: 500, error: 'Could not start.', code: 'db_error' }
 
-  const reserve = await reserveGeneratorCredits({ userId: p.userId, amount: quote.credits, generationId })
+  const reserve = await reserveGeneratorCredits({ userId: p.userId, amount: credits, generationId })
   if (!reserve.ok) {
     await supabaseAdmin.from('qads_generations').delete().eq('id', generationId)
-    if (reserve.error === 'insufficient_credits') return { ok: false, status: 402, error: 'insufficient_credits', code: 'insufficient_credits', balance: reserve.balance, needed: quote.credits }
+    if (reserve.error === 'insufficient_credits') return { ok: false, status: 402, error: 'insufficient_credits', code: 'insufficient_credits', balance: reserve.balance, needed: credits }
     if (reserve.error === 'billing_hold') return { ok: false, status: 402, error: 'Your account is on hold.', code: 'billing_hold' }
     return { ok: false, status: 500, error: 'Could not reserve credits.', code: 'db_error' }
   }
@@ -173,15 +119,16 @@ export async function createJob(p: {
     cover_time: parent?.cover_time ?? null,
     status: 'queued',
     generation_id: generationId,
-    credits: quote.credits,
+    credits,
     cost: {},
+    ...(listing ? { listing_id: listing.id, design_fee: fee } : {}),
   })
   if (error) {
     await refundGeneratorCredits({ userId: p.userId, generationId, reason: 'creator_failed' })
     await supabaseAdmin.from('qads_generations').update({ status: 'failed' }).eq('id', generationId)
     return { ok: false, status: 500, error: 'Could not start.', code: 'db_error' }
   }
-  return { ok: true, jobId, credits: quote.credits }
+  return { ok: true, jobId, credits }
 }
 
 // ─── Advancing a job ─────────────────────────────────────────────────────────────────────────────
@@ -212,7 +159,8 @@ export async function advanceJob(id: string): Promise<void> {
     const c = await claim(id, ['generating', 'checking'], 'checking')
     if (!c) return
     try {
-      await finish(c)
+      const note = await finish(c)
+      if (note && c.prompt && c.prompt_parts) await submitRender({ ...c, retries: c.retries + 1 }, c.prompt, c.prompt_parts, `\n${note}`)
     } catch (err) {
       console.error('[creator] finish failed:', err instanceof Error ? err.message : err)
       await failJob(c, 'Something went wrong while checking the result. Your credits were returned.')
@@ -227,7 +175,7 @@ export async function advanceJobForGeneration(generationId: string): Promise<voi
   await advanceJob(data.id as string)
 }
 
-/** Jobs nobody is watching (tab closed): picked up by the Qads sweep cron. */
+/** Jobs nobody is watching (tab closed): picked up by the Creator cron. */
 export async function advanceStaleJobs(limit = 5): Promise<number> {
   const cutoff = new Date(Date.now() - STALE_MS).toISOString()
   const { data, error } = await supabaseAdmin
@@ -244,6 +192,14 @@ export async function advanceStaleJobs(limit = 5): Promise<number> {
 }
 
 // ─── Step 1: Fable → prompt, then submit ─────────────────────────────────────────────────────────
+
+/** What the design's own layer asks of the picture. */
+const noteOf = (job: JobRow) => { const { kit, assets } = kitOf(job); return kitPromptNote(kit, assets, { characterRef: !!sceneCharacter(job) }) }
+/** The design's character when it plays in the scene itself (as a sticker it is laid over later). */
+function sceneCharacter(job: JobRow): string | null {
+  const { kit, assets } = kitOf(job)
+  return kit.character.mode === 'scene' && kit.character.asset ? assets[kit.character.asset]?.path ?? null : null
+}
 
 async function prepareAndSubmit(job: JobRow): Promise<void> {
   const settings = settingsOf(job)
@@ -263,7 +219,7 @@ async function prepareAndSubmit(job: JobRow): Promise<void> {
     const a = res.answer
     if (a.refused) return failJob(job, a.refusalReason || 'This request cannot be made here. Your credits were returned.', 'creator_refused')
     parts = a.prompt
-    prompt = assemblePrompt(parts, settings)
+    prompt = assemblePrompt(parts, settings, noteOf(job))
     const cost = { ...job.cost, fable_in: (job.cost.fable_in ?? 0) + res.usage.in, fable_out: (job.cost.fable_out ?? 0) + res.usage.out }
     await patch(job.id, {
       analysis: job.step === 'create' ? a.analysis : job.analysis ?? a.analysis,
@@ -331,7 +287,7 @@ async function askFable(job: JobRow, effort: 'max' | 'high'): Promise<FableResul
   const inputKind = job.inputs.map((i) => i.kind).join(' + ')
   const text = job.step === 'iterate' && job.prompt_parts
     ? iterateUserText({ parts: job.prompt_parts, caption: job.caption ?? '', instruction: job.instruction, settings, designBlock, language: job.language })
-    : createUserText({ intent: job.intent, settings, designBlock, frameTimes: content.times, inputKind, language: job.language })
+    : createUserText({ intent: job.intent, settings, designBlock, frameTimes: content.times, inputKind, language: job.language, character: !!sceneCharacter(job) })
 
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), FABLE_DEADLINE_MS)
@@ -359,7 +315,7 @@ async function askFable(job: JobRow, effort: 'max' | 'high'): Promise<FableResul
     } catch {
       return { kind: 'error', message: 'The plan came back unreadable. Your credits were returned — please try again.' }
     }
-    return { kind: 'ok', answer: normalizeAnswer(parsed, settings), usage }
+    return { kind: 'ok', answer: normalizeAnswer(parsed, settings, kitOf(job).kit.end.kind !== 'none'), usage }
   } catch (err) {
     if (ctrl.signal.aborted) return { kind: 'timeout' }
     console.error('[creator] Fable call failed:', err instanceof Error ? err.message : err)
@@ -379,22 +335,40 @@ async function signInputs(job: JobRow): Promise<{ videos: string[]; images: stri
   return out
 }
 
+/** Stores a picture made for the render model next to the uploads, where the cron clears it away. */
+async function putReference(job: JobRow, data: Buffer): Promise<string | null> {
+  const path = `${job.user_id}/creator/${randomUUID()}.jpg`
+  const { error } = await supabaseAdmin.storage.from(CREATOR_INPUT_BUCKET).upload(path, data, { contentType: 'image/jpeg' })
+  if (error) return null
+  await supabaseAdmin.from('creator_uploads').insert({ path, user_id: job.user_id, kind: 'image', mime: 'image/jpeg', bytes: data.length })
+  const { data: signed } = await supabaseAdmin.storage.from(CREATOR_INPUT_BUCKET).createSignedUrl(path, 6 * 3600)
+  return signed?.signedUrl ?? null
+}
+
 /** A frame of the first video as a reference picture (photos made from a clip). */
 async function frameAsReference(job: JobRow): Promise<string | null> {
   const v = job.inputs.find((i) => i.kind === 'video')
   if (!v) return null
-  const path = await withTemp(async (dir, bin) => {
+  const data = await withTemp(async (dir, bin) => {
     const local = await download(CREATOR_INPUT_BUCKET, v.path, dir, 'ref.' + v.path.split('.').pop())
-    if (!local) return null
-    const c = await cover(bin, dir, local, Math.min(v.duration * 0.4, job.cover_time ?? v.duration * 0.4))
-    if (!c) return null
-    const p = `${job.user_id}/creator/${randomUUID()}.jpg`
-    const { error } = await supabaseAdmin.storage.from(CREATOR_INPUT_BUCKET).upload(p, await readFile(c), { contentType: 'image/jpeg' })
-    return error ? null : p
+    const c = local && (await cover(bin, dir, local, Math.min(v.duration * 0.4, job.cover_time ?? v.duration * 0.4)))
+    return c ? readFile(c) : null
   })
+  return data ? putReference(job, data) : null
+}
+
+/** The design's character on plain white, as the last reference picture. */
+async function characterReference(job: JobRow): Promise<string | null> {
+  const path = sceneCharacter(job)
   if (!path) return null
-  const { data } = await supabaseAdmin.storage.from(CREATOR_INPUT_BUCKET).createSignedUrl(path, 6 * 3600)
-  return data?.signedUrl ?? null
+  const data = await withTemp(async (dir, bin) => {
+    const local = await download(KIT_BUCKET, path, dir, 'character.png')
+    if (!local) return null
+    const out = `${dir}/character.jpg`
+    const r = await run(bin, ['-hide_banner', '-loglevel', 'error', '-y', '-i', local, '-filter_complex', '[0:v]format=rgba,pad=iw*1.2:ih*1.2:(ow-iw)/2:(oh-ih)/2:color=white@0[c];color=white:s=16x16[w];[w][c]scale2ref[bg][fg];[bg][fg]overlay=format=auto,format=yuvj444p', '-frames:v', '1', '-q:v', '2', out], 30_000)
+    return r.failed ? null : readFile(out)
+  })
+  return data ? putReference(job, data) : null
 }
 
 async function draftRequestOf(job: JobRow): Promise<string | null> {
@@ -410,7 +384,8 @@ async function submitRender(job: JobRow, prompt: string, parts: PromptParts, ext
   if (!creds) return failJob(job, 'Generation is not set up yet. Your credits were returned.')
   const provider = createHiggsfieldProvider(creds)
   const settings = settingsOf(job)
-  const fmt = CREATOR_FORMATS[settings.format]
+  const fmt = formatOf(job)
+  const character = job.step === 'final' ? null : await characterReference(job)
 
   type Plan = { input: Omit<MediaGenerationInput, 'webhookUrl'>; model: string; idx: number }
   const plans: Plan[] = []
@@ -424,20 +399,21 @@ async function submitRender(job: JobRow, prompt: string, parts: PromptParts, ext
       if (!refs.videos.length && !refs.images.length) return failJob(job, 'Could not read your upload. Your credits were returned.')
       plans.push({ idx: 0, model: 'bytedance/seedance-2.5/reference-to-video', input: {
         kind: 'video', mode: 'creator', prompt: prompt + extra, format: fmt.itemFormat, referenceImageUrl: '',
-        referenceVideoUrls: refs.videos, referenceImageUrls: refs.images, draft: true, creatorAspect: fmt.renderAspect, durationSeconds: settings.seconds,
+        referenceVideoUrls: refs.videos, referenceImageUrls: character ? [...refs.images, character] : refs.images, draft: true, creatorAspect: fmt.renderAspect, durationSeconds: settings.seconds,
       } })
     }
   } else {
     const refs = await signInputs(job)
     const ref = refs.images[0] ?? (await frameAsReference(job))
+    const second = character ?? refs.images[1]
     if (!ref) return failJob(job, 'Could not read your upload. Your credits were returned.')
     for (let i = 0; i < settings.slides; i++) {
       plans.push({ idx: i, model: HIGGSFIELD_MODELS.image.slug, input: {
         kind: 'image', mode: 'ad',
         prompt: (settings.slides > 1
-          ? (job.step === 'rerender' ? `${prompt}\nSlide ${i + 1} of ${settings.slides}.` : assemblePrompt(parts, settings, i))
+          ? (job.step === 'rerender' ? `${prompt}\nSlide ${i + 1} of ${settings.slides}.` : assemblePrompt(parts, settings, noteOf(job), i))
           : prompt) + extra,
-        format: fmt.itemFormat, referenceImageUrl: ref, ...(refs.images[1] ? { modelImageUrl: refs.images[1] } : {}),
+        format: fmt.itemFormat, referenceImageUrl: ref, ...(second ? { modelImageUrl: second } : {}),
       } })
     }
   }
@@ -468,18 +444,6 @@ async function submitRender(job: JobRow, prompt: string, parts: PromptParts, ext
 
 // ─── Step 2: provider status ─────────────────────────────────────────────────────────────────────
 
-interface ItemRow extends QadsItemRef { status: string; variant_idx: number; kind: string; created_at: string; higgsfield_status_url: string | null; storage_bucket: string | null; storage_path: string | null; error_message: string | null }
-
-async function itemsOf(generationId: string | null): Promise<ItemRow[]> {
-  if (!generationId) return []
-  const { data } = await supabaseAdmin
-    .from('qads_items')
-    .select('id, generation_id, user_id, credits_charged, status, variant_idx, kind, created_at, higgsfield_status_url, storage_bucket, storage_path, error_message')
-    .eq('generation_id', generationId)
-    .order('created_at', { ascending: true })
-  return (data ?? []) as ItemRow[]
-}
-
 const lastPoll = new Map<string, number>()
 /** Asks Higgsfield directly about renders that have been running a while (the webhook is the fast path). */
 async function pollItems(items: ItemRow[]): Promise<void> {
@@ -497,179 +461,4 @@ async function pollItems(items: ItemRow[]): Promise<void> {
       console.warn('[creator] status poll failed:', err instanceof Error ? err.message : err)
     }
   }
-}
-
-// ─── Step 3: check and deliver ───────────────────────────────────────────────────────────────────
-
-/** Reads the written text in frames with a vision model. null = the check could not run. */
-async function readText(images: string[], times: number[]): Promise<{ observed: ObservedFrame[]; usd: number } | null> {
-  if (!images.length) return { observed: [], usd: 0 }
-  try {
-    const msg = await anthropic.messages.create(
-      {
-        model: MODELS.intake,
-        max_tokens: 4000,
-        system: OCR_SYSTEM,
-        messages: [{ role: 'user', content: [
-          ...images.flatMap((data, i) => [
-            { type: 'text' as const, text: `Image ${i}:` },
-            { type: 'image' as const, source: { type: 'base64' as const, media_type: 'image/jpeg' as const, data } },
-          ]),
-          { type: 'text' as const, text: `List the text of each of the ${images.length} images by index.` },
-        ] }],
-        output_config: { format: { type: 'json_schema', schema: OCR_SCHEMA as unknown as Record<string, unknown> } },
-      },
-      { signal: AbortSignal.timeout(OCR_TIMEOUT_MS), maxRetries: 1 },
-    )
-    const parsed = JSON.parse(messageText(msg)) as { frames?: { index: number; lines: string[] }[] }
-    const observed = images.map((_, i) => ({
-      time: times[i] ?? i,
-      lines: (parsed.frames?.find((f) => f.index === i)?.lines ?? []).filter((l) => typeof l === 'string').slice(0, 30),
-    }))
-    const usd = ((msg.usage?.input_tokens ?? 0) * 3 + (msg.usage?.output_tokens ?? 0) * 15) / 1_000_000
-    return { observed, usd }
-  } catch (err) {
-    console.warn('[creator] OCR failed:', err instanceof Error ? err.message : err)
-    return null
-  }
-}
-
-async function finish(job: JobRow): Promise<void> {
-  const items = await itemsOf(job.generation_id)
-  const settings = settingsOf(job)
-  const fmt = CREATOR_FORMATS[settings.format]
-  // Only the latest round of renders counts (an earlier round may be a failed text check).
-  const round = items.slice(-Math.max(1, settings.kind === 'video' ? 1 : settings.slides))
-  const done = round.filter((i) => i.status === 'completed' && i.storage_bucket && i.storage_path).sort((a, b) => a.variant_idx - b.variant_idx)
-  if (done.length < round.length) {
-    const nsfw = round.some((i) => i.status === 'nsfw')
-    return failJob(job, nsfw ? 'The video model refused this content. Your credits were returned.' : 'The render failed. Your credits were returned.', nsfw ? 'creator_nsfw' : 'creator_failed')
-  }
-
-  const video = settings.kind === 'video'
-  const isFinal = job.step === 'final'
-  const result = await withTemp(async (dir, bin) => {
-    const outs: { file: string; mime: string }[] = []
-    const ocrImages: string[] = []
-    const ocrTimes: number[] = []
-    const shapeIssues: CheckIssue[] = []
-    let coverFile: string | null = null
-    for (const it of done) {
-      const ext = (it.storage_path as string).split('.').pop() ?? (video ? 'mp4' : 'jpg')
-      const local = await download(it.storage_bucket as string, it.storage_path as string, dir, `r${it.variant_idx}.${ext}`)
-      if (!local) return { error: 'Could not read the render.' }
-      const p = await probe(bin, local)
-      if (!p) return { error: 'Could not read the render.' }
-      const shaped = await shape(bin, dir, local, p, fmt, video, isFinal || !video ? fmt.width : undefined)
-      if (!shaped) return { error: 'Could not crop the render.' }
-      const named = join(dir, `out${it.variant_idx}.${video ? 'mp4' : 'jpg'}`)
-      await writeFile(named, await readFile(shaped))
-      const sp = await probe(bin, named)
-      if (!sp) return { error: 'Could not read the render.' }
-      shapeIssues.push(...checkShape(sp, { width: fmt.width, height: fmt.height, seconds: video ? settings.seconds : 0 }))
-      outs.push({ file: named, mime: video ? 'video/mp4' : 'image/jpeg' })
-      if (video) {
-        const t = sampleTimes(sp.duration, 6)
-        const shots = await frames(bin, dir, named, t, 1024, `o${it.variant_idx}-`)
-        ocrImages.push(...shots)
-        ocrTimes.push(...t.slice(0, shots.length))
-        const c = await cover(bin, dir, named, Math.min(Math.max(0, job.cover_time ?? sp.duration * 0.3), Math.max(0, sp.duration - 0.2)))
-        if (c) coverFile = c
-      } else {
-        ocrImages.push(...(await frames(bin, dir, named, null, 1024, `o${it.variant_idx}-`)))
-        ocrTimes.push(it.variant_idx)
-      }
-    }
-    return { outs, ocrImages, ocrTimes, coverFile, shapeIssues }
-  })
-  if (!result) return failJob(job, 'The result could not be processed. Your credits were returned.')
-  if ('error' in result) return failJob(job, `${result.error} Your credits were returned.`)
-
-  // Text check (the final re-renders a draft that already passed: shape only).
-  let issues: CheckIssue[] = [...result.shapeIssues]
-  let checkUsd = 0
-  if (!isFinal) {
-    const expected = textsInPrompt(job.prompt ?? '')
-    const read = await readText(result.ocrImages, result.ocrTimes)
-    const runs = Number((job.check as { ocrRuns?: number } | null)?.ocrRuns ?? 0) + 1
-    if (!read) {
-      if (runs >= 3) return failJob(job, 'The text check could not run. Your credits were returned.')
-      await patch(job.id, { status: 'checking', claimed_at: null, check: { ...(job.check ?? {}), ocrRuns: runs } })
-      return
-    }
-    checkUsd = read.usd || CHECK_USD
-    issues = [...issues, ...checkText(expected, read.observed, `${job.intent} ${job.instruction}`)]
-  }
-  const cost: Record<string, number> = { ...job.cost, check_usd: Number(((job.cost.check_usd ?? 0) + checkUsd).toFixed(4)) }
-
-  const blocking = textIssues(issues)
-  if (blocking.length) {
-    if (job.retries < MAX_RETRIES && job.prompt && job.prompt_parts) {
-      // One fixed re-render, on us.
-      const note = `\n${fixNote(blocking.map((i) => i.detail))}`
-      await patch(job.id, { retries: job.retries + 1, check: { issues, retried: true }, cost, claimed_at: null })
-      return submitRender({ ...job, retries: job.retries + 1, cost }, job.prompt, job.prompt_parts, note)
-    }
-    await patch(job.id, { check: { issues }, cost })
-    return failJob(job, `The text in the result was not right (${blocking.slice(0, 2).map((i) => i.detail).join('; ')}). Your credits were returned — try again or change the text.`, 'creator_check_failed')
-  }
-
-  // Deliver: AI-marked copies under qads-outputs/<user>/creator/<job>/.
-  const base = `${job.user_id}/creator/${job.id}`
-  const slides: string[] = []
-  for (let i = 0; i < result.outs.length; i++) {
-    const o = result.outs[i]
-    const name = video ? 'video.mp4' : `slide-${i + 1}.jpg`
-    const marked = await markAiOutput(await readFile(o.file), o.mime, 'generated')
-    const { error } = await supabaseAdmin.storage.from(OUTPUT_BUCKET).upload(`${base}/${name}`, marked, { contentType: o.mime, upsert: true })
-    if (error) return failJob(job, 'Could not save the result. Your credits were returned.')
-    slides.push(`${base}/${name}`)
-  }
-  let coverPath: string | null = null
-  if (result.coverFile) {
-    const marked = await markAiOutput(await readFile(result.coverFile), 'image/jpeg', 'generated')
-    const { error } = await supabaseAdmin.storage.from(OUTPUT_BUCKET).upload(`${base}/cover.jpg`, marked, { contentType: 'image/jpeg', upsert: true })
-    if (!error) coverPath = `${base}/cover.jpg`
-  }
-  const rounds = 1 + job.retries
-  const rUsd = renderUsd(settings, hasVideo(job), isFinal ? 'final' : 'draft') * rounds
-  const finalCost = { ...cost, render_usd: Number(rUsd.toFixed(4)), usd: actualUsd({ fableIn: cost.fable_in, fableOut: cost.fable_out, renderUsd: rUsd, checkUsd: cost.check_usd }) }
-  const { data: won } = await supabaseAdmin.from('creator_jobs').update({
-    status: 'completed',
-    claimed_at: null,
-    completed_at: new Date().toISOString(),
-    output: { bucket: OUTPUT_BUCKET, path: slides[0], slides, cover_path: coverPath, mime: video ? 'video/mp4' : 'image/jpeg', quality: isFinal ? 'final' : video ? 'draft' : 'final' },
-    check: { issues, passed: true },
-    cost: finalCost,
-  }).eq('id', job.id).eq('status', 'checking').select('id').maybeSingle()
-  if (!won) return
-  await supabaseAdmin.from('qads_generations').update({ status: 'completed', completed_at: new Date().toISOString() }).eq('id', job.generation_id)
-  if (job.design_id && job.step === 'create') {
-    const { data: d } = await supabaseAdmin.from('creator_designs').select('uses').eq('id', job.design_id).maybeSingle()
-    if (d) await supabaseAdmin.from('creator_designs').update({ uses: ((d.uses as number) ?? 0) + 1 }).eq('id', job.design_id)
-  }
-}
-
-/** Signed URLs (1 h) for a job's delivered files. */
-export async function signOutputs(job: Pick<JobRow, 'output'>): Promise<{ media: string[]; cover: string | null } | null> {
-  const o = job.output as { bucket?: string; slides?: string[]; cover_path?: string | null } | null
-  if (!o?.bucket || !o.slides?.length) return null
-  const sign = async (p: string) => (await supabaseAdmin.storage.from(o.bucket as string).createSignedUrl(p, 3600)).data?.signedUrl ?? null
-  const media = (await Promise.all(o.slides.map(sign))).filter((u): u is string => !!u)
-  return { media, cover: o.cover_path ? await sign(o.cover_path) : null }
-}
-
-/** Uploads are kept only as long as they are useful for new versions: older than this they are deleted
- *  from storage and their row removed (a job that still points at one can no longer be re-run). */
-export const UPLOAD_RETENTION_DAYS = 30
-
-export async function sweepCreatorUploads(limit = 200): Promise<number> {
-  const cutoff = new Date(Date.now() - UPLOAD_RETENTION_DAYS * 86_400_000).toISOString()
-  const { data, error } = await supabaseAdmin.from('creator_uploads').select('path').lt('created_at', cutoff).limit(limit)
-  if (error || !data?.length) return 0
-  const paths = data.map((r) => r.path as string)
-  const { error: rmErr } = await supabaseAdmin.storage.from(CREATOR_INPUT_BUCKET).remove(paths)
-  if (rmErr) return 0
-  await supabaseAdmin.from('creator_uploads').delete().in('path', paths)
-  return paths.length
 }

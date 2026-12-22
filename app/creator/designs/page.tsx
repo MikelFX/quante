@@ -1,7 +1,9 @@
 import { auth } from '@clerk/nextjs/server'
 import { appHref } from '@/lib/domains'
+import { LangMemo } from '@/app/(site)/_components/quante/LangMemo'
 import { creatorCopy } from '../copy'
 import { creatorLang } from '../lang'
+import { CreatorHead } from '../CreatorHead'
 import { CreatorNav } from '../CreatorNav'
 import { DesignsClient } from './DesignsClient'
 
@@ -13,19 +15,20 @@ export default async function DesignsPage({ searchParams }: { searchParams: Prom
   const lang = await creatorLang(sp.lang)
   const t = creatorCopy(lang)
   const { userId } = await auth()
+  const head = <CreatorHead title={t.dTitle} lead={t.dLead} />
   return (
     <div lang={lang}>
+      <LangMemo lang={lang} />
       <CreatorNav t={t} here="designs" lang={lang} />
       <main className="cr-main">
-        <header className="cr-head">
-          <h1>{t.dTitle}</h1>
-          <p>{t.dLead}</p>
-        </header>
-        {userId ? <DesignsClient lang={lang} startNew={sp.new === '1'} shared={sp.shared ?? null} /> : (
-          <section className="cr-card cr-signin">
-            <p>{t.signInNote}</p>
-            <a className="cm-pill" href={appHref(`/login?redirect_url=${encodeURIComponent('/creator/designs')}`)}>{t.signIn}</a>
-          </section>
+        {userId ? <DesignsClient lang={lang} startNew={sp.new === '1'} shared={sp.shared ?? null} head={head} /> : (
+          <>
+            {head}
+            <section className="cr-card cr-signin">
+              <p>{t.signInNote}</p>
+              <a className="cm-pill" href={appHref(`/login?redirect_url=${encodeURIComponent('/creator/designs')}`)}>{t.signIn}</a>
+            </section>
+          </>
         )}
       </main>
     </div>

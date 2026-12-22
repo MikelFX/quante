@@ -1,4 +1,5 @@
-// GET  /api/creator/jobs — the caller's pieces (newest version of each), for the history.
+// GET  /api/creator/jobs — the caller's pieces that are being made or can still be downloaded
+//      (newest version of each). Finished files are not stored, so older pieces are not listed.
 // POST /api/creator/jobs — start a new piece: upload(s) + intent + format (+ design). The price is
 // reserved now and returned in full if anything fails; Fable, the render and the check run after
 // the response (advanceJob), and the browser polls GET /api/creator/jobs/[id].
@@ -6,36 +7,36 @@ import { after, NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { rateLimit } from '@/lib/rate-limit'
-import { CAPTION_LANGS, cleanIntent, normalizeSettings, type CaptionLang } from '@/lib/creator/model'
+import { CAPTION_LANGS, FINAL_DAYS, KEEP_HOURS, cleanIntent, keepUntil, normalizeSettings, type CaptionLang } from '@/lib/creator/model'
 import { designForJob } from '@/lib/creator/designs'
-import { advanceJob, createJob, signOutputs, type JobRow } from '@/lib/creator/run'
-import { overHourlyCap, ownUploads } from '@/lib/creator/api'
+import type { JobRow } from '@/lib/creator/job'
+import { outputsKept, signOutputs } from '@/lib/creator/keep'
+import { advanceJob, createJob } from '@/lib/creator/run'
+import { OPEN_STATUSES, canFinal, overHourlyCap, ownUploads } from '@/lib/creator/api'
 
 export const maxDuration = 300
 
 export async function GET() {
   const { userId } = await auth()
   if (!userId) return NextResponse.json({ error: 'Sign in first.' }, { status: 401 })
-  const { data, error } = await supabaseAdmin
-    .from('creator_jobs')
-    .select('id, root_id, version_no, status, format, kind, intent, design_snapshot, output, created_at')
-    .eq('user_id', userId)
-    .order('created_at', { ascending: false })
-    .limit(200)
+  const { data, error } = await supabaseAdmin.from('creator_jobs').select('*').eq('user_id', userId).gte('created_at', new Date(Date.now() - (FINAL_DAYS + 1) * 86_400_000).toISOString()).order('created_at', { ascending: false }).limit(200)
   if (error) return NextResponse.json({ items: [], ready: false })
-  const latest = new Map<string, Record<string, unknown>>()
+  const latest = new Map<string, JobRow>()
   const versions = new Map<string, number>()
-  for (const r of data ?? []) {
-    const root = (r.root_id as string) ?? (r.id as string)
+  for (const r of (data ?? []) as JobRow[]) {
+    const root = r.root_id ?? r.id
     versions.set(root, (versions.get(root) ?? 0) + 1)
     if (!latest.has(root)) latest.set(root, r)
   }
-  const items = await Promise.all([...latest.entries()].slice(0, 40).map(async ([root, r]) => {
-    const files = r.status === 'completed' ? await signOutputs(r as unknown as JobRow) : null
+  const now = Date.now()
+  const shown = [...latest.entries()].filter(([, r]) => OPEN_STATUSES.includes(r.status) || outputsKept(r)
+    || (r.status === 'failed' && now - Date.parse(r.created_at) < KEEP_HOURS * 3_600_000) || (r.status === 'completed' && canFinal(r)))
+  const items = await Promise.all(shown.slice(0, 40).map(async ([root, r]) => {
+    const files = r.status === 'completed' ? await signOutputs(r) : null
     return {
       id: r.id, rootId: root, versions: versions.get(root) ?? 1, status: r.status, format: r.format, kind: r.kind,
-      intent: (r.intent as string).slice(0, 140), designName: (r.design_snapshot as { name?: string } | null)?.name ?? null,
-      thumb: files?.cover ?? (r.kind === 'image' ? files?.media[0] ?? null : null), createdAt: r.created_at,
+      intent: r.intent.slice(0, 140), designName: r.design_snapshot?.name ?? null, thumb: files?.cover ?? (r.kind === 'image' ? files?.media[0] ?? null : null),
+      keepUntil: files && r.completed_at ? new Date(keepUntil(r.completed_at)).toISOString() : null, createdAt: r.created_at,
     }
   }))
   return NextResponse.json({ items, ready: true })

@@ -42,7 +42,9 @@ export function AnnouncementBanner() {
 
   // /qads carries the Quante pages' own offer strip (PromoBar) while the offer runs: there the bar
   // is not drawn and takes no room (its sticky nav reads --banner-h), also after a client navigation.
-  const ownStrip = promo && pathname === '/qads'
+  // The Content Creator (/creator) wears the cream AssetraDigital look, without the app's dark bar.
+  const creator = pathname === '/creator' || !!pathname?.startsWith('/creator/')
+  const ownStrip = promo && pathname === '/qads' || creator
   useEffect(() => {
     if (visible) document.documentElement.style.setProperty('--banner-h', ownStrip ? '0px' : `${BANNER_H_PX}px`)
   }, [visible, ownStrip])

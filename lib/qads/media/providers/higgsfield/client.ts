@@ -165,6 +165,21 @@ export async function submitSeedanceReferenceToVideo(
   return higgsfieldFetch<HiggsfieldSubmitResponse>(url, creds, { method: 'POST', body })
 }
 
+// Meta Muse Image 2.0 — graphics for a Content Creator design (lib/creator/graphics.ts). Text to
+// image, or the /edit endpoint when a reference picture sets the style. $0.01 per picture
+// (docs.higgsfield.ai/docs/models/muse-image-2, checked 2026-12-22). Polled, no webhook.
+export interface MuseImageRequest {
+  prompt: string
+  resolution?: '1k' | '2k'
+  aspect_ratio?: string
+  image_urls?: string[] // edit only, 1-10
+}
+
+export async function submitMuseImage(creds: HiggsfieldCredentials, body: MuseImageRequest): Promise<HiggsfieldSubmitResponse> {
+  const endpoint = body.image_urls?.length ? 'edit' : 'text-to-image'
+  return higgsfieldFetch<HiggsfieldSubmitResponse>(`${BASE_URL}/meta/muse-image-2.0/${endpoint}`, creds, { method: 'POST', body })
+}
+
 export interface HiggsfieldUploadTarget {
   public_url: string
   upload_url: string
