@@ -67,7 +67,7 @@ test('every section the assistant can scroll to exists on its page', () => {
   const pages = {
     '/custom': read('app/(site)/_components/ai/sections.tsx') + (/<ToolsSection \/>/.test(read('app/(site)/(web)/l/[lang]/custom/page.tsx')) ? 'id="nastroje"' : '') + (/<Contact[ />]/.test(read('app/(site)/(web)/l/[lang]/custom/page.tsx')) ? webShop.slice(webShop.indexOf('export function Contact')) : ''),
     '/web-eshop': webShop,
-    '/pricing': read('app/(home)/pricing/page.tsx') + ['Pricing', 'Credits'].map((f) => read(`app/(home)/_components/${f}.tsx`)).join(''),
+    '/pricing': read('app/(home)/l/[lang]/pricing/page.tsx') + ['Pricing', 'Credits'].map((f) => read(`app/(home)/_components/${f}.tsx`)).join(''),
   }
   for (const [key, s] of Object.entries(QGENT_SECTIONS)) {
     const src = pages[s.page] ?? ''

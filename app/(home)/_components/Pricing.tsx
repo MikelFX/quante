@@ -1,5 +1,6 @@
 import Image from 'next/image'
-import { AGENCY, COST, LINKS, NEXT } from '@/content/home'
+import { AGENCY as AGENCY_EN, COST, MONTHLY, NEXT as NEXT_EN, PLANS, SITE_ONCE_FROM } from '@/content/home'
+import { links, t, tx } from '@/content/home-i18n'
 import { Pill, Tick } from '@/components/cream/bits'
 import { BuildPlans } from './BuildPlans'
 import { CreditRows, creditsFine } from './Credits'
@@ -11,6 +12,9 @@ const LINE = { fill: 'none', stroke: 'currentColor', strokeWidth: 2.3, strokeLin
 
 /** The top of /pricing: the two paths, one next to the other (owner's mockup, 2026-12-22). */
 export function Pricing() {
+  const LINKS = links()
+  const AGENCY = tx(AGENCY_EN)
+  const NEXT = tx(NEXT_EN)
   return (
     <section className="cm-price" id="pricing">
       <svg className="cm-rib wide" viewBox="0 0 2000 700" aria-hidden="true">
@@ -29,48 +33,48 @@ export function Pricing() {
       <div className="cm-in">
         <BagLead id="r3" />
         <div className="cm-head">
-          <Badge>Pricing, no surprises</Badge>
-          <h1>Simple pricing<i>.</i> <em>Pick <span>your path<svg viewBox="0 0 480 34" preserveAspectRatio="none" aria-hidden="true"><path d="M3 31C130 8 310 0 477 16 330 11 150 17 5 34z" /></svg></span><i>.</i></em></h1>
-          <p>We build it for you, or give you the tools to build it yourself. <small>Pay once or month by month. In the end it’s all yours.</small></p>
+          <Badge>{t('Pricing, no surprises')}</Badge>
+          <h1>{t('Simple pricing')}<i>.</i> <em>{t('Pick')} <span>{t('your path')}<svg viewBox="0 0 480 34" preserveAspectRatio="none" aria-hidden="true"><path d="M3 31C130 8 310 0 477 16 330 11 150 17 5 34z" /></svg></span><i>.</i></em></h1>
+          <p>{t('We build it for you, or give you the tools to build it yourself.')} <small>{t('Pay once or month by month. In the end it’s all yours.')}</small></p>
         </div>
         <div className="cm-paths">
           <div className="cm-path done" id="done-for-you">
-            <b className="tag">Done for you</b>
-            <h2>We build it <em>for you.</em></h2>
-            <p>Tell us what you need. Our AI builds it, we polish it, you launch it. Pay once, or month by month with nothing upfront.</p>
-            <BuildPlans />
-            <p className="cm-fine">Need something other than a website or a store? <a className="cm-link" href={LINKS.custom}>Custom AI work</a></p>
+            <b className="tag">{t('Done for you')}</b>
+            <h2>{t('We build it')} <em>{t('for you.')}</em></h2>
+            <p>{t('Tell us what you need. Our AI builds it, we polish it, you launch it. Pay once, or month by month with nothing upfront.')}</p>
+            <BuildPlans plans={tx(PLANS)} monthly={tx(MONTHLY)} contact={LINKS.contact} siteFrom={SITE_ONCE_FROM} />
+            <p className="cm-fine">{t('Need something other than a website or a store?')} <a className="cm-link" href={LINKS.custom}>{t('Custom AI work')}</a></p>
             <ul className="cm-next">{NEXT.map((n) => <li key={n.h}><b>{n.h}</b>{n.t}</li>)}</ul>
           </div>
           <div className="cm-path self" id="tools">
-            <Badge>Self-serve</Badge>
-            <h2>Or use the <em>tools.</em></h2>
-            <p>Build it yourself in minutes. Pay only for what you use, with credits.</p>
+            <Badge>{t('Self-serve')}</Badge>
+            <h2>{t('Or use the')} <em>{t('tools.')}</em></h2>
+            <p>{t('Build it yourself in minutes. Pay only for what you use, with credits.')}</p>
             <div className="cm-credit">
-              <h3>Credits, pay as you go</h3>
+              <h3>{t('Credits, pay as you go')}</h3>
               <CreditRows />
               <Packs />
             </div>
             <div className="cm-free">
               <Image src="/home/coin.webp" alt="" width={640} height={704} sizes="130px" />
-              <p><b>{COST.free} free credits <em>to get started</em></b></p>
-              <Pill href={LINKS.start} small>Start for free</Pill>
+              <p><b>{t(`${COST.free} free credits`)} <em>{t('to get started')}</em></b></p>
+              <Pill href={LINKS.start} small>{t('Start for free')}</Pill>
             </div>
             <div className="cm-agency" id="agency">
               <div>
-                <b className="tag ink">For agencies</b>
-                <h3>Agency</h3>
-                <p>For studios that build stores for clients.</p>
+                <b className="tag ink">{t('For agencies')}</b>
+                <h3>{t('Agency')}</h3>
+                <p>{t('For studios that build stores for clients.')}</p>
               </div>
               <div className="r">
-                <p className="n"><b>{AGENCY.price}</b> USD<small>/ month</small></p>
-                <Pill href={LINKS.agency} kind="plain" small>Go Agency</Pill>
+                <p className="n"><b>{AGENCY.price}</b> USD<small>{t('/ month')}</small></p>
+                <Pill href={LINKS.agency} kind="plain" small>{t('Go Agency')}</Pill>
               </div>
               <ul>{AGENCY.items.map((x) => <li key={x}><Tick />{x}</li>)}</ul>
             </div>
           </div>
         </div>
-        <p className="cm-fine foot">Own everything you build. Prices in CZK and USD as shown. {creditsFine()} {AGENCY.fine}</p>
+        <p className="cm-fine foot">{t('Own everything you build. Prices in CZK and USD as shown.')} {creditsFine()} {AGENCY.fine}</p>
       </div>
     </section>
   )

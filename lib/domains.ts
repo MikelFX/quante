@@ -44,10 +44,11 @@ export const SITE_PATHS = [
 ] as const
 
 /** The English-only pages of app/(home). */
-// The cream pages were English for everybody (2026-12-22). Since 2026-12-23 (owner, on a card: „Česky, ostatní přepínačem“) the homepage and the tool pages speak
-// the visitor's language like the rest of the website (Czech first, ?lang= / q_lang). /pricing waits for the
-// merged price list and stays English until then.
-export const ENGLISH_SITE_PATHS = ['/pricing'] as const
+// The cream pages were English for everybody (2026-12-22). Since 2026-12-23 (owner, on a card: „Česky, ostatní přepínačem“) they speak
+// the visitor's language like the rest of the website (Czech first, ?lang= / q_lang): the homepage and
+// the tool pages first, /pricing once the price lists were merged. None is left; a page that must stay
+// English goes here.
+export const ENGLISH_SITE_PATHS: readonly string[] = []
 
 /**
  * The website pages shown in the visitor's language (app/(site)/(web)/l/[lang], owner 2026-12-16):
@@ -56,7 +57,7 @@ export const ENGLISH_SITE_PATHS = ['/pricing'] as const
 export const WEB_LANG_PATHS = SITE_PATHS.filter((p) => !(ENGLISH_SITE_PATHS as readonly string[]).includes(p))
 
 /** Of those, the cream pages of app/(home)/l/[lang] (content/home-i18n); the rest live in app/(site)/(web)/l/[lang]. */
-export const HOME_LANG_PATHS = ['/', '/studio', '/ads', '/audit', '/edit', '/sandbox', '/agencies'] as const
+export const HOME_LANG_PATHS = ['/', '/pricing', '/studio', '/ads', '/audit', '/edit', '/sandbox', '/agencies'] as const
 
 /**
  * Quante's product pages, on the app host until 2026-12-22 (app/(site)/(quante)). Since then the
@@ -167,7 +168,7 @@ export function isQuantePath(pathname: string): boolean {
  * and Plnolet are Czech, the app (its own English pages) English. Pages that follow the choice
  * (followsLang: the website's WEB_LANG_PATHS) take it from `?lang=` / the cookie (lib/site-lang.ts) — proxy.ts
  * sends their Content-Language, LANG_SCRIPT their <html lang>; for them this answers the default.
- * The website's /pricing is English (ENGLISH_SITE_PATHS).
+ * A website page listed in ENGLISH_SITE_PATHS is English (none today).
  */
 export function pageLang(pathname: string): 'cs' | 'en' {
   if (matches(ENGLISH_SITE_PATHS, pathname)) return 'en'

@@ -51,7 +51,7 @@ export function homeTr(d: HomeDict, lang: SiteLang, en: string): string {
 }
 
 /** Keys whose values are addresses, ids or form values, never words: never translated. */
-const KEEP = new Set(['id', 'href', 'page', 'url', 'need', 'img', 'src', 'clip', 'd', 'og', 'ink', 'bar', 'state'])
+const KEEP = new Set(['id', 'href', 'page', 'url', 'need', 'img', 'src', 'clip', 'd', 'og', 'ink', 'bar', 'state', 'talk', 'terms'])
 
 /** A deep copy of `value` with every string in `lang` (content objects of content/home.ts, tools.ts). */
 export function homeTx<T>(d: HomeDict, lang: SiteLang, value: T): T {

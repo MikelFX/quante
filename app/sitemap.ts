@@ -18,7 +18,7 @@ type Entry = { path: string; priority: number; changeFrequency: 'yearly' | 'mont
 
 const SITE: Entry[] = [
   { path: '/',          priority: 1.0, changeFrequency: 'monthly' },
-  { path: '/pricing',   priority: 0.9, changeFrequency: 'monthly', english: true },
+  { path: '/pricing',   priority: 0.9, changeFrequency: 'monthly' },
   { path: '/studio',    priority: 0.9, changeFrequency: 'monthly' },
   { path: '/ads',       priority: 0.9, changeFrequency: 'monthly' },
   { path: '/audit',     priority: 0.9, changeFrequency: 'monthly' },
@@ -65,7 +65,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // The website's pages of app/(site) follow the visitor's language (owner 2026-12-16: one address,
   // ?lang= for each language so Google finds all four): every language is its own entry with the
   // hreflang set. The app's own tools (/qads, /qgent, …) are not translated yet, and the pages of
-  // app/(home) /pricing is English only (lib/domains.ts ENGLISH_SITE_PATHS).
+  // pages in lib/domains.ts ENGLISH_SITE_PATHS (none today) are English only.
   const ownLang = new Set(APP.map((e) => e.path))
   return entries.flatMap(([origin, { path, priority, changeFrequency, english }]) => {
     const follows = !english && !ownLang.has(path)
