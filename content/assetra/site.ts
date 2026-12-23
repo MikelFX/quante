@@ -119,6 +119,18 @@ export const contract = {
   ],
 }
 
+/**
+ * The store packages built for you, paid once (owner's pricing mockup 2026-12-22; owner 2026-12-23
+ * on a card: „Balíčky Starter, Growth, Scale“ — these are THE one-time e-shop prices everywhere, the
+ * older „e-shop od 49 900“ is gone). The one source for /pricing (content/home.ts PLANS) and the
+ * one-time view of /web-eshop. `products` = how many products the package builds (null = no limit).
+ */
+export const buildPackages = [
+  { id: 'starter', name: 'Starter', price: '14 990', products: 20 as number | null, hot: false, items: ['Hotový web obchodu', 'Design nejdřív pro mobil', 'Až 20 produktů', 'Základní nastavení SEO', 'Spuštění do 7 dní'] },
+  { id: 'growth', name: 'Growth', price: '49 990', products: 100 as number | null, hot: true, items: ['Vše ze Starteru', 'Až 100 produktů', 'Nastavení reklam', 'Doladění textů', 'Analytika a pixely', '30 dní podpory'] },
+  { id: 'scale', name: 'Scale', price: '89 990', products: null as number | null, hot: false, items: ['Vše z Growthu', 'Bez omezení počtu produktů', 'Funkce na míru', 'Návrh značky a UX', 'Přednostní dodání', '90 dní podpory'] },
+] as const
+
 export const pricing = {
   label: 'Ceník',
   title: 'Ceník',
@@ -132,7 +144,8 @@ export const pricing = {
   },
   oneOff: {
     web: '14 900',
-    eshop: '49 900',
+    /** a one-time e-shop starts at the smallest package */
+    eshop: buildPackages[0].price as string,
     management: null as string | null, // „Správa od [cena] měsíčně“
     hourly: null as string | null, // „Práce navíc [sazba] za hodinu“
   },

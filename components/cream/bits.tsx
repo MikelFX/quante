@@ -36,3 +36,6 @@ export const Star = ({ className }: { className?: string }) => (
     <path d="M44 3 52 37 84 34 58 55 70 91 42 68 15 93 25 58 2 41 34 38Z" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" />
   </svg>
 )
+
+/** A tick that breaks out of its circle. */
+export const Tick = () => <svg className="cm-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 9.5A9 9 0 1 1 16 4M8 11.5l3.8 3.8L21 6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg>

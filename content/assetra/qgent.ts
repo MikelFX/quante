@@ -4,7 +4,7 @@
 // the assistant must say they are clarified at the consultation, never guess.
 
 import { aiAudience, aiBranka, aiHero, aiIdeas, aiPackages, aiServices, aiSteps } from './ai'
-import { company, contact, contract, legalPages, pricing, services, steps, subscriptionTotal } from './site'
+import { buildPackages, company, contact, contract, legalPages, pricing, services, steps, subscriptionTotal } from './site'
 import { assetraTools } from './tools'
 import { kapsa } from './kapsa'
 import { elSklad } from './el-sklad'
@@ -135,7 +135,7 @@ export function buildQgentKnowledge() {
     },
     agency: {
       page: '/web-eshop',
-      what: 'Weby a e-shopy na míru bez vstupní investice. Klient platí měsíční paušál, ve kterém je hosting, správa a drobné úpravy. Klientské weby běží na Vercelu, každý e-shop má vlastní administraci.',
+      what: 'Weby a e-shopy na míru bez vstupní investice. Klient platí měsíční paušál, ve kterém je hosting, správa a drobné úpravy, nebo zaplatí za stavbu jednorázově. Klientské weby běží na Vercelu, každý e-shop má vlastní administraci.',
       services: services.items.map((s) => ({
         name: s.title,
         what: s.lead,
@@ -156,6 +156,7 @@ export function buildQgentKnowledge() {
         oneOff: {
           webFromCzk: pricing.oneOff.web,
           eshopFromCzk: pricing.oneOff.eshop,
+          eshopPackages: buildPackages.map((p) => ({ name: p.name, priceCzk: p.price, products: p.products ?? 'bez omezení' })),
           managementPerMonthFromCzk: pricing.oneOff.management,
           hourlyRateCzk: pricing.oneOff.hourly,
           note: 'Při jednorázové platbě se správa a hosting platí zvlášť měsíčně a práce navíc podle hodinové sazby. V ceně „od“ je jen návrh a stavba.',
@@ -168,7 +169,7 @@ export function buildQgentKnowledge() {
     storePackages: {
       what: 'Obchod na klíč: postavíme ho za jednorázovou cenu. Balíčky jsou na stránce /pricing.',
       packages: PLANS.map((p) => ({ name: p.name, priceCzk: p.price, includes: p.items })),
-      note: 'Rozsah a termín se domluví před začátkem práce. Kdo chce platit měsíčně bez vstupní investice, najde předplatné na stránce Web & Eshop.',
+      note: 'Rozsah a termín se domluví před začátkem práce. Kdo chce platit měsíčně bez vstupní investice, najde měsíční paušál v témže ceníku na /pricing i na stránce Web & Eshop.',
     },
     tools: {
       what: `${assetraTools.title} ${assetraTools.sub}`,

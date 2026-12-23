@@ -348,7 +348,7 @@
   },
   "agency": {
     "page": "/web-eshop",
-    "what": "Weby a e-shopy na míru bez vstupní investice. Klient platí měsíční paušál, ve kterém je hosting, správa a drobné úpravy. Klientské weby běží na Vercelu, každý e-shop má vlastní administraci.",
+    "what": "Weby a e-shopy na míru bez vstupní investice. Klient platí měsíční paušál, ve kterém je hosting, správa a drobné úpravy, nebo zaplatí za stavbu jednorázově. Klientské weby běží na Vercelu, každý e-shop má vlastní administraci.",
     "services": [
       {
         "name": "Firemní web",
@@ -437,7 +437,24 @@
       },
       "oneOff": {
         "webFromCzk": "14 900",
-        "eshopFromCzk": "49 900",
+        "eshopFromCzk": "14 990",
+        "eshopPackages": [
+          {
+            "name": "Starter",
+            "priceCzk": "14 990",
+            "products": 20
+          },
+          {
+            "name": "Growth",
+            "priceCzk": "49 990",
+            "products": 100
+          },
+          {
+            "name": "Scale",
+            "priceCzk": "89 990",
+            "products": "bez omezení"
+          }
+        ],
         "managementPerMonthFromCzk": null,
         "hourlyRateCzk": null,
         "note": "Při jednorázové platbě se správa a hosting platí zvlášť měsíčně a práce navíc podle hodinové sazby. V ceně „od“ je jen návrh a stavba."
@@ -507,7 +524,7 @@
         ]
       }
     ],
-    "note": "Rozsah a termín se domluví před začátkem práce. Kdo chce platit měsíčně bez vstupní investice, najde předplatné na stránce Web & Eshop."
+    "note": "Rozsah a termín se domluví před začátkem práce. Kdo chce platit měsíčně bez vstupní investice, najde měsíční paušál v témže ceníku na /pricing i na stránce Web & Eshop."
   },
   "tools": {
     "what": "Radši si to uděláte sami? Stejná AI, se kterou pracujeme my, je i pro vás. Jeden účet, jedny kredity, nic neinstalujete.",

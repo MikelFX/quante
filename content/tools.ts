@@ -10,7 +10,7 @@ import { QADS_EDIT_CREDITS, QADS_GENERATOR_CREDIT_COSTS as AD, TIKTOKER_CREDIT_C
 import { QADS_VOICE_CREDITS } from '@/lib/qads/voice/model'
 import { QBOX_EARN, QBOX_PAID, QBOX_PRICING } from '@/lib/qbox/limits'
 import { videoCredits } from '@/lib/quante-calc'
-import { cr } from './home'
+import { SUBSCRIPTIONS, cr } from './home'
 
 export type ToolPath = '/studio' | '/ads' | '/audit' | '/edit' | '/sandbox' | '/agencies'
 
@@ -183,7 +183,7 @@ export const SHOP_KINDS = ['Ceramics', 'Coffee', 'Cosmetics', 'Fashion', 'Toys',
 
 const perSecond = (x: number) => `${x} credits a second`
 export interface PriceGroup { tool: string; path: ToolPath | null; rows: readonly (readonly [what: string, price: string, note?: string])[] }
-/** Every credit price, one tool after another (/pricing). */
+/** Every credit price, one tool after another, then every subscription (/pricing). */
 export const PRICE_LIST: readonly PriceGroup[] = [
   {
     tool: 'Studio', path: '/studio', rows: [
@@ -232,11 +232,8 @@ export const PRICE_LIST: readonly PriceGroup[] = [
       ['A command or a file', `${QBOX_PRICING.opVcpuMinutes} vCPU-minute`],
     ],
   },
-  {
-    tool: 'Hosting', path: null, rows: [
-      ['A store on our servers', `${HOSTING_MONTHLY_USD} USD a month`, `or ${HOSTING_ANNUAL_USD} USD a year; the first month is free once per account`],
-    ],
-  },
+  // every subscription there is, hosting included (content/home.ts SUBSCRIPTIONS)
+  { tool: 'Subscriptions', path: null, rows: SUBSCRIPTIONS.map((x) => [x.name, x.price, x.note] as const) },
 ]
 
 /** The looks an ad can have (lib/qads/styles.ts), each with an ad made in it; `minimal` is a joke. */
