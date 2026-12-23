@@ -8,6 +8,9 @@ export const metadata = buildMetadata({
   description:
     'Give them the address of your store. Twenty agents look around it, tell you what stops people from buying and you say yes or no to each thing.',
   path: '/qgent',
+  // The tool itself. Search shows its page on the website, assetradigital.agency/audit (two pages
+  // with one title on two domains split the ranking, SEO audit 2026-12-22).
+  robots: 'noindex-follow',
 })
 
 type Search = Promise<Record<string, string | string[] | undefined>>

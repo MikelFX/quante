@@ -60,8 +60,9 @@ interface BuildMetadataInput {
   ogImage?: string
   /** Optional keywords override (rarely useful for SEO — leave blank by default). */
   keywords?: string[]
-  /** Robots override — pass { noindex: true } for pages that shouldn't rank. */
-  robots?: 'index' | 'noindex'
+  /** Robots override: 'noindex' for pages that shouldn't rank; 'noindex-follow' for an app page whose
+   *  public twin on the website ranks instead (the links on it still count). */
+  robots?: 'index' | 'noindex' | 'noindex-follow'
 }
 
 export function buildMetadata(input: BuildMetadataInput): Metadata {
@@ -88,7 +89,9 @@ export function buildMetadata(input: BuildMetadataInput): Metadata {
     alternates: { canonical },
     robots: robots === 'noindex'
       ? { index: false, follow: false }
-      : { index: true, follow: true, googleBot: { index: true, follow: true } },
+      : robots === 'noindex-follow'
+        ? { index: false, follow: true }
+        : { index: true, follow: true, googleBot: { index: true, follow: true } },
     openGraph: {
       title: fullTitle,
       description,

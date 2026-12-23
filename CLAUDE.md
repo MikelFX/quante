@@ -925,6 +925,15 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 - Specificity traps met here: `h3` inside `.ad.hr` is serif (use `.q-h3`); hrana-style class names are gone but `assetra.css` still owns `.dev`, `.qm`, `.sec`; `.st-page .st-card` sets padding after the piece's own rule. A module `const` must never sit inside `StudioClient` below its first use: the admin's Orders crashed on it and neither tsc nor eslint saw it — open every Studio tab in a browser after a change there.
 - Tests: `home-cream`, `tool-pages`, `paper-app`, `site-langs`, `domain-split`, `agents`, `brand-icons`.
 
+## 13zzh. SEO after the cream website (2026-12-22)
+
+- Audit + plan (owner: „Nový SEO … podle nového designu“): Claude Doc https://claude.ai/artifact/4zSHJ9ofH9zxvdYNPhWHu7. Tested in `__tests__/seo-basics.test.mjs`.
+- **One page per search intent.** The app tools that have a public page on the website (`/qgent` → `/audit`, `/qads` → `/ads`, `/qbox` → `/sandbox`) are `robots: 'noindex-follow'` (`buildMetadata`, `lib/seo.ts`) and not in quantecode.com's sitemap; two pages with one title on two domains split the ranking. `/qscan` (Import) and `/creator` have no twin and stay indexed. A new tool page on the website → noindex its app twin the same way.
+- `<html lang>` is `en` before scripts (the homepage is English); `LANG_SCRIPT` corrects the cs/de/ru pages before paint, proxy.ts sends `Content-Language`.
+- Fonts: only the `latin` subset of Newsreader + Hanken is preloaded (`packages/ui/fonts.ts`); latin-ext arrives by unicode-range. Preloading both put ~500 KB of fonts before the headline on a phone. The hero phone body has `fetchPriority="high"`.
+- Share cards: every main page has its own cream card `public/home/og-<page>.jpg` (`siteOgCard()` for website pages, `ogImage` in `buildMetadata`); generator `og-nastroje.mjs` / `og-dalsi.mjs` in project files `assetra-kremovy-web/zdroje/` (needs `next start` on :3111). WebSite JSON-LD name = `AssetraDigital` (Google's site name).
+- Titles: what people search for first, the brand line second, ≤ 60 characters, no em dash.
+
 ## 14. Security & guardrails
 
 - All Claude calls server-side; API key never reaches the client.

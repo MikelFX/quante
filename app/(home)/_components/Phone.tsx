@@ -23,7 +23,7 @@ function Shell({ body, spec, alt, sizes, priority, style, children }: { body: st
     <span className="cm-ph" data-ink={spec.ink} role={alt ? 'img' : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : true}
       style={{ ...vars({ '--cx': x, '--cy': y, '--cw': w, '--ch': h, '--rx': `${-rx}deg`, '--ry': `${ry}deg`, '--rz': `${-rz}deg`, '--top': spec.top }), ...style }}>
       <span className="cm-ph-frame" aria-hidden="true">
-        <Image className="body" src={`/home/run/${body}-body.webp`} alt="" width={Math.round(w * 1.25)} height={Math.round(h * 1.25)} sizes={sizes} priority={priority} />
+        <Image className="body" src={`/home/run/${body}-body.webp`} alt="" width={Math.round(w * 1.25)} height={Math.round(h * 1.25)} sizes={sizes} priority={priority} fetchPriority={priority ? 'high' : undefined} />
         <span className="cm-ph-screen">
           {children}
           <Status />
