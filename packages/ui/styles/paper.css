@@ -134,7 +134,7 @@
 .ad.hr .btn:active { transform: translate(4px, 5px); box-shadow: 0 0 0 var(--pp-edge); }
 .ad.hr .btn:disabled { opacity: .55; transform: none; }
 .ad.hr .btn.pri { background: var(--go); color: var(--goInk); }
-.ad.hr .btn .t { overflow: visible; }
+.ad.hr .btn .t { height: auto; overflow: visible; line-height: 1.2; }
 .ad.hr .btn .t span + span { display: none; }
 .ad.hr .btn:hover .t span { transform: none; }
 .ad.hr .btn .ar { width: auto; height: auto; margin-right: -4px; border-radius: 0; background: none; color: inherit; font-size: 1.05em; transition: transform .2s; }
@@ -538,6 +538,7 @@
 /* /web-eshop pricing: the whole minimum term + how the subscription ends (owner 2026-12-16) */
 .ad.hr .ptot { margin: -10px 0 0; font: 500 15px/1.4 var(--sans); color: var(--fg2); font-variant-numeric: tabular-nums; }
 /* one-time view of /web-eshop: the three store packages side by side, and the „no lock-in“ line that belongs only to it */
+.ad.hr .plh { flex-wrap: wrap; gap: 8px 12px; }
 .ad.hr .plans.three { grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
 .ad.hr .pok { margin: 0; font: 500 17px/1.45 var(--sans); color: var(--fg); }
 .ad.hr .pok + .plans.three { margin-top: 22px; }

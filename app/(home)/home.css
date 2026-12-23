@@ -239,6 +239,7 @@
 .cm .n { margin-top: 20px; font: 500 21px/1 var(--serif); white-space: nowrap; }
 .cm .n b { font-size: clamp(40px, 3vw, 54px); font-weight: 480; letter-spacing: -.045em; }
 .cm .n small { display: block; margin-top: 10px; color: var(--ink2); font: 400 16px/1 var(--sans); }
+@media (min-width: 681px) { .cm-plans:not(.two) .n { font-size: clamp(16px, 1.35vw, 21px); } .cm-plans:not(.two) .n b { font-size: clamp(32px, 2.7vw, 48px); } }
 .cm-plans ul { display: grid; gap: 11px; margin: 20px 0 26px; padding: 20px 0 0; border-top: 1.5px solid #0d0c0b1c; list-style: none; }
 .cm-plans ul li, .cm-agency li { display: flex; gap: 9px; font-size: 16px; line-height: 1.35; }
 .cm-plans .cm-pill { align-self: stretch; margin-top: auto; padding: 0 12px; gap: 9px; font-size: 16.5px; border-radius: 99px; }
