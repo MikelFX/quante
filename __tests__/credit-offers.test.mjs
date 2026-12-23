@@ -82,7 +82,7 @@ test('yearly Agency is ten months, savings are rounded down', () => {
 })
 
 test('no invented "was" prices: nothing is struck through, the offer only adds credits', () => {
-  for (const f of ['app/(home)/_components/Packs.tsx', 'app/(home)/_components/PriceList.tsx', 'app/(home)/pricing/page.tsx']) {
+  for (const f of ['app/(home)/_components/Packs.tsx', 'app/(home)/_components/PriceList.tsx', 'app/(home)/l/[lang]/pricing/page.tsx']) {
     assert.doesNotMatch(read(f), /<s>|<del>|line-through/, f)
   }
   // outside the offer's dates the static page says nothing about it

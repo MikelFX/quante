@@ -28,13 +28,14 @@ const D = await import('../lib/domains.ts')
 const { ROWS_CLIENT } = await import('../content/home-i18n/client-rows.ts')
 const { ROWS_HOME } = await import('../content/home-i18n/home.ts')
 const { ROWS_TOOLS } = await import('../content/home-i18n/tools.ts')
+const { ROWS_PRICING } = await import('../content/home-i18n/pricing.ts')
 const H = await import('../content/home.ts')
 const T = await import('../content/tools.ts')
 
-const ALL = [...ROWS_CLIENT, ...ROWS_HOME, ...ROWS_TOOLS]
+const ALL = [...ROWS_CLIENT, ...ROWS_HOME, ...ROWS_TOOLS, ...ROWS_PRICING]
 const keys = (rows) => new Set(rows.map((r) => I.shape(r[0])))
 
-// Every string handed to t() / tr() in the cream pages (the price pages wait for the merged price list).
+// Every string handed to t() / tr() in the cream pages, /pricing included.
 function calls() {
   const files = []
   const walk = (d) => {
@@ -48,7 +49,6 @@ function calls() {
   files.push(fileURLToPath(new URL('components/cream/Talk.tsx', ROOT)))
   const out = { server: new Set(), client: new Set() }
   for (const f of files) {
-    if (f.includes('/pricing/') || /Pricing\.tsx|Packs\.tsx|PriceList\.tsx|Receipt\.tsx/.test(f)) continue
     const src = readFileSync(f, 'utf8')
     const client = src.startsWith("'use client'")
     const sf = ts.createSourceFile(f, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
@@ -88,17 +88,17 @@ test('every text of the cream pages has a row in Czech, German and Russian', () 
 })
 
 test('every content text is translated, except addresses, ids and channel codes', () => {
-  const KEEP = new Set(['id', 'href', 'page', 'url', 'need', 'img', 'src', 'clip', 'd', 'og', 'ink', 'bar', 'state'])
+  const KEEP = new Set(['id', 'href', 'page', 'url', 'need', 'img', 'src', 'clip', 'd', 'og', 'ink', 'bar', 'state', 'talk', 'terms'])
   const out = new Set()
   const walk = (v, k) => {
     if (typeof v === 'string') { if (!KEEP.has(k) && /[A-Za-z]{2}/.test(v)) out.add(I.norm(v)) }
     else if (Array.isArray(v)) v.forEach((x) => walk(x, k))
     else if (v && typeof v === 'object') for (const [kk, x] of Object.entries(v)) walk(x, kk)
   }
-  for (const k of ['TOOLS', 'SAMPLES', 'REPORT', 'FAQ']) walk(H[k], null)
-  for (const k of ['BRIEFS', 'IN_THE_STORE', 'COMPARE', 'PAGE_META', 'QUESTIONS', 'AGENCY_FEATURES', 'LOOKS', 'PLAN_STEPS', 'MONTH', 'FINDINGS', 'VERSIONS']) walk(T[k], null)
+  for (const k of ['TOOLS', 'SAMPLES', 'REPORT', 'FAQ', 'PLANS', 'MONTHLY', 'NEXT', 'AGENCY', 'SUBSCRIPTIONS', 'PRO_NOTE']) walk(H[k], null)
+  for (const k of ['BRIEFS', 'IN_THE_STORE', 'COMPARE', 'PAGE_META', 'QUESTIONS', 'AGENCY_FEATURES', 'LOOKS', 'PLAN_STEPS', 'MONTH', 'FINDINGS', 'VERSIONS', 'PRICE_LIST']) walk(T[k], null)
   const all = keys(ALL)
-  const miss = [...out].filter((s) => !/^(ig|tt|fb)$/.test(s) && !all.has(I.shape(s)))
+  const miss = [...out].filter((s) => !/^(ig|tt|fb)$/.test(s) && !/^\d+ credits?$/.test(s) && !all.has(I.shape(s)))
   // store and product names stay as they are (Mamut, Axiom, Kōen …) — a name is a row only if it is a word
   const names = new Set(H.SAMPLES.map((x) => x.name))
   assert.deepEqual(miss.filter((s) => !names.has(s) && (s.includes(' ') || /^[a-z]/.test(s))), [], 'content texts without a row')
@@ -138,7 +138,7 @@ test('the cream pages are pre-rendered per language at one public address, Czech
     assert.match(src, /generateMetadata = homeMetadata\(/, file)
     assert.ok(!existsSync(new URL(`app/(home)${p === '/' ? '' : p}/page.tsx`, ROOT)), `old ${p} is gone`)
   }
-  assert.deepEqual([...D.ENGLISH_SITE_PATHS], ['/pricing'], '/pricing waits for the merged price list')
+  assert.deepEqual([...D.ENGLISH_SITE_PATHS], [], 'every cream page follows the picked language, /pricing included')
   const meta = read('app/(home)/metadata.ts')
   assert.match(meta, /langUrl\(path, lang\)/)
   assert.match(meta, /langAlternates\(path\)/)

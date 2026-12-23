@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { useHomeT } from '@/content/home-i18n/client'
 import { CREDIT_PACKS, CREDIT_PROMO, isCreditPromoActive, packStandardCredits, promoBonusCredits } from '@/lib/credit-packs'
 
 /** Whether the holiday offer runs right now. False on the server: the page is static, and nothing about
@@ -18,17 +19,18 @@ export function usePromo(): boolean {
 /** The credit packs with what the holiday offer adds to each of them while it runs. */
 export function Packs() {
   const promo = usePromo()
+  const { t, cr } = useHomeT()
   return (
     <>
       <dl>
         {CREDIT_PACKS.map((p) => (
           <div key={p.id}>
-            <dt>{packStandardCredits(p)} credits{promo && <i>+{promoBonusCredits(p)}</i>}</dt>
+            <dt>{cr(packStandardCredits(p))}{promo && <i>+{promoBonusCredits(p)}</i>}</dt>
             <dd>{(p.priceCents / 100).toFixed(2)} USD</dd>
           </div>
         ))}
       </dl>
-      {promo && <p className="cm-promo">Until 31 December: +{CREDIT_PROMO.percent} % of the pack’s base credits, same price.</p>}
+      {promo && <p className="cm-promo">{t(`Until 31 December: +${CREDIT_PROMO.percent} % of the pack’s base credits, same price.`)}</p>}
     </>
   )
 }

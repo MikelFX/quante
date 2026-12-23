@@ -104,7 +104,7 @@ test('presets: a freelancer stays on credits, an agency month is cheaper with Ag
 
 test('the calculator is on /agencies (not on the credit pricing), with no typed prices', () => {
   assert.match(read('app/(home)/l/[lang]/agencies/page.tsx'), /<MonthCalc \/>/)
-  assert.doesNotMatch(read('app/(home)/pricing/page.tsx'), /MonthCalc/)
+  assert.doesNotMatch(read('app/(home)/l/[lang]/pricing/page.tsx'), /MonthCalc/)
   for (const f of ['app/(home)/_components/tools/MonthCalc.tsx', 'lib/agency-calc.ts']) {
     assert.doesNotMatch(read(f), /\b699\b|69[.,]99|9[.,]99|\b24[.,]99/, f)
   }
