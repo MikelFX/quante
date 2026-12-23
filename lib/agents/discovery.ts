@@ -102,9 +102,9 @@ export function llmsTxt(kind: Kind, rt: AgentRuntime = RUNTIME_OFF): string {
   const company = `## AssetraDigital (${SITE_ORIGIN})
 
 - [Homepage](${by('home').md}): what we build for you, and the tools you can use yourself.
-- [Pricing](${by('pricing').md}): one-time packages in CZK, every credit price and the Agency plan in USD.
+- [Pricing](${by('pricing').md}): websites and stores we build, paid once or monthly in CZK, every credit price and every subscription.
 - [AI řešení a software na míru](${by('ai').md}): AI integrace, systémy kolem AI jádra, CRM, asistenti, automatizace. Cena po konzultaci.
-- [Web & Eshop na míru](${by('web-eshop').md}): weby a e-shopy bez vstupní investice, měsíční paušál (ceník v CZK).
+- [Web & Eshop na míru](${by('web-eshop').md}): weby a e-shopy bez vstupní investice za měsíční paušál, nebo za jednorázovou cenu (ceník v CZK).
 - [Kapsa](${by('kapsa').md}): AI kouč osobních financí pro lidi v Česku (denní limit do výplaty, rozpočty, plán splácení dluhů). Samostatná aplikace, ve vývoji.
 - [El. Sklad](${by('el-sklad').md}): skladový systém se čtečkou čárových kódů (objednávky a vychystání skenem v mobilu, slepý příjem palet, škody, inventura, 3D přehled palet). Nastavujeme pro konkrétní sklad, cena po konzultaci.
 - [DocThink](${by('docthink').md}): AI kontrola smluv (verdikt podepsat / upravit / odmítnout, rizikové podmínky, co chybí, doporučení). Samostatná aplikace na docthink.app, vyzkoušení zdarma, další rozbory za kredity.`

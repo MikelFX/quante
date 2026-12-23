@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { PRO_NOTE } from '@/content/home'
 import { PRICE_LIST } from '@/content/tools'
 import { Arrow } from '@/components/cream/bits'
 import { Section } from './Section'
@@ -24,6 +25,7 @@ export function PriceList() {
               {g.path ? <a href={g.path}>{g.tool}<Arrow /></a> : g.tool}
             </h3>
             <ul>{g.rows.map(([what, price, note]) => <li key={what}><p><span>{what}</span><i /><b>{price}</b></p>{note && <small>{note}</small>}</li>)}</ul>
+            {g.tool === 'Subscriptions' && PRO_NOTE && <p className="cm-fine">{PRO_NOTE}</p>}
           </section>
         ))}
       </div>

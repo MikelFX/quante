@@ -1,13 +1,13 @@
 import Image from 'next/image'
-import { AGENCY, COST, LINKS, NEXT, PLANS } from '@/content/home'
-import { Pill } from '@/components/cream/bits'
+import { AGENCY, COST, LINKS, NEXT } from '@/content/home'
+import { Pill, Tick } from '@/components/cream/bits'
+import { BuildPlans } from './BuildPlans'
 import { CreditRows, creditsFine } from './Credits'
 import { BagLead, Ribbon, RibbonInk } from '@/components/cream/Ribbon'
 import { Packs } from './Packs'
 import { Badge } from './Section'
 
 const LINE = { fill: 'none', stroke: 'currentColor', strokeWidth: 2.3, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
-const Tick = () => <svg className="cm-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 9.5A9 9 0 1 1 16 4M8 11.5l3.8 3.8L21 6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg>
 
 /** The top of /pricing: the two paths, one next to the other (owner's mockup, 2026-12-22). */
 export function Pricing() {
@@ -31,27 +31,15 @@ export function Pricing() {
         <div className="cm-head">
           <Badge>Pricing, no surprises</Badge>
           <h1>Simple pricing<i>.</i> <em>Pick <span>your path<svg viewBox="0 0 480 34" preserveAspectRatio="none" aria-hidden="true"><path d="M3 31C130 8 310 0 477 16 330 11 150 17 5 34z" /></svg></span><i>.</i></em></h1>
-          <p>We build it for you, or give you the tools to build it yourself. <small>One-time or monthly, you own everything.</small></p>
+          <p>We build it for you, or give you the tools to build it yourself. <small>Pay once or month by month. In the end it’s all yours.</small></p>
         </div>
         <div className="cm-paths">
           <div className="cm-path done" id="done-for-you">
             <b className="tag">Done for you</b>
             <h2>We build it <em>for you.</em></h2>
-            <p>Tell us what you need. Our AI builds it, we polish it, you launch it. <span className="nb">One-time</span> payment, owned by you.</p>
-            <p className="ok"><Tick />No subscription. No lock-in.</p>
-            <ul className="cm-plans">
-              {PLANS.map((p) => (
-                <li key={p.id} className={p.hot ? 'hot' : undefined}>
-                  {p.hot && <b className="tag">Most popular</b>}
-                  <h3>{p.name}</h3>
-                  <span>{p.who}</span>
-                  <p className="n"><b>{p.price}</b> CZK<small>/ one-time</small></p>
-                  <ul>{p.items.map((x, i) => <li key={x}><Tick />{p.id !== 'starter' && i === 0 ? <b>{x}</b> : x}</li>)}</ul>
-                  <Pill href={LINKS.contact} kind={p.hot ? 'go' : 'plain'} small data-talk="store" data-message={`I’m interested in the ${p.name} package (${p.price} CZK). `}>Get {p.name}</Pill>
-                </li>
-              ))}
-            </ul>
-            <p className="cm-fine">Delivered as your property. Need something other than a store? <a className="cm-link" href={LINKS.custom}>Custom AI work</a></p>
+            <p>Tell us what you need. Our AI builds it, we polish it, you launch it. Pay once, or month by month with nothing upfront.</p>
+            <BuildPlans />
+            <p className="cm-fine">Need something other than a website or a store? <a className="cm-link" href={LINKS.custom}>Custom AI work</a></p>
             <ul className="cm-next">{NEXT.map((n) => <li key={n.h}><b>{n.h}</b>{n.t}</li>)}</ul>
           </div>
           <div className="cm-path self" id="tools">

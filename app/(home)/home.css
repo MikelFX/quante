@@ -234,7 +234,15 @@
 .cm-path .cm-free { gap: 18px; margin: 20px 0 18px; } .cm-path .cm-free img { width: 96px; margin: 0; } .cm-path .cm-free p { flex: 1; } .cm-path .cm-free b { font-size: 27px; margin: 0; } .cm-path .cm-free em { display: block; }
 .cm-agency { display: grid; grid-template-columns: 1fr auto; gap: 14px 20px; padding: 20px 22px 22px; border-radius: 22px; background: #0d0c0b0f; }
 .cm-path.done { display: flex; flex-direction: column; align-items: flex-start; }
-.cm-plans { align-self: stretch; }
+.cm-ways { display: inline-flex; gap: 4px; margin-top: 24px; padding: 4px; border: 2px solid var(--ink); border-radius: 99px; background: #fffdf8; }
+.cm-ways button { min-height: 44px; padding: 0 22px; border: 0; border-radius: 99px; background: none; color: var(--ink); font: 600 17px/1 var(--sans); cursor: pointer; }
+.cm-ways button:hover { background: #0d0c0b0f; } .cm-ways button[aria-selected="true"] { background: #fbdc7b; }
+.cm-way { align-self: stretch; } .cm-way[hidden] { display: none; } .cm-way .ok { margin-top: 16px; } .cm-way .cm-fine { margin-bottom: 12px; }
+.cm-plans.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cm .cm-plans.two .n small { line-height: 1.35; white-space: normal; }
+.cm-ends { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 22px; margin: 30px 0 18px; }
+.cm-ends dt { font-weight: 600; font-size: 16.5px; } .cm-ends dd { margin: 4px 0 0; color: var(--ink2); font-size: 15.5px; line-height: 1.42; }
+.cm-menus .cm-fine { margin-top: 12px; }
 .cm-next { align-self: stretch; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: auto 0 0; padding: 26px 0 4px; list-style: none; border-top: 1.5px solid #0d0c0b1c; }
 .cm-next b { display: block; margin-bottom: 5px; font: 500 24px/1.1 var(--serif); letter-spacing: -.02em; } .cm-next li { font-size: 16px; line-height: 1.4; }
 .cm-path.done > .cm-fine { margin-bottom: 24px; }
@@ -405,7 +413,7 @@
   .cm-free { gap: 16px; } .cm-free img { width: 100px; }
   .cm-faq .cm-in { gap: 30px; } .cm-faq .cm-bag { width: 128px; right: 10px; top: -20px; } .cm-faq h2 { width: 4em; } .cm-qs p { padding-right: 10px; }
   .cm-price { padding: 40px 0 100px; } .cm-price .cm-head { text-align: left; } .cm-price h1 { font-size: 14.6vw; margin-top: 18px; } .cm-price .cm-head > p { margin-top: 24px; } .cm-price .cm-badge { font-size: 13px; }
-  .cm-paths { gap: 18px; margin-top: 34px; } .cm-path { padding: 24px 18px 22px; border-radius: 26px; } .cm-plans { grid-template-columns: minmax(0, 1fr); gap: 22px; } .cm-plans > li, .cm-plans > li.hot { margin: 0; padding: 26px 22px 24px; } .cm-plans .cm-pill { --h: 52px; font-size: 16.5px; } .cm-plans .cm-pill .cm-arr { display: block; }
+  .cm-paths { gap: 18px; margin-top: 34px; } .cm-path { padding: 24px 18px 22px; border-radius: 26px; } .cm-plans, .cm-plans.two, .cm-ends { grid-template-columns: minmax(0, 1fr); gap: 22px; } .cm-ends { gap: 14px; } .cm-ways { display: flex; align-self: stretch; } .cm-ways button { flex: 1; padding: 0 10px; } .cm-plans > li, .cm-plans > li.hot { margin: 0; padding: 26px 22px 24px; } .cm-plans .cm-pill { --h: 52px; font-size: 16.5px; } .cm-plans .cm-pill .cm-arr { display: block; }
   .cm-next { grid-template-columns: 1fr; gap: 16px; }
   .cm-sec.cm-cost .cm-in { grid-template: 'what' 'till' 'go' / minmax(0, 1fr); gap: 34px; } .cm-goals { gap: 9px; } .cm-goals button { min-height: 52px; padding: 4px 16px 4px 8px; gap: 8px; font-size: 15.5px; } .cm-goals img { width: 40px; }
   .cm-bill { padding: 22px 22px 30px; font-size: 16px; } .cm-till { padding-bottom: 70px; } .cm-till .bag { width: 128px; bottom: -14px; }

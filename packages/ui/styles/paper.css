@@ -537,6 +537,11 @@
 
 /* /web-eshop pricing: the whole minimum term + how the subscription ends (owner 2026-12-16) */
 .ad.hr .ptot { margin: -10px 0 0; font: 500 15px/1.4 var(--sans); color: var(--fg2); font-variant-numeric: tabular-nums; }
+/* one-time view of /web-eshop: the three store packages side by side, and the „no lock-in“ line that belongs only to it */
+.ad.hr .plans.three { grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
+.ad.hr .pok { margin: 0; font: 500 17px/1.45 var(--sans); color: var(--fg); }
+.ad.hr .pok + .plans.three { margin-top: 22px; }
+.ad.hr .plans.three + .plist { margin-top: 26px; }
 .ad.hr .pterms { margin-top: clamp(24px, 3vw, 36px); padding: clamp(22px, 3vw, 36px); }
 .ad.hr .pterms h3 { margin: 0 0 18px; font: 700 clamp(18px, 1.6vw, 22px)/1.25 var(--sans); color: var(--fg); }
 .ad.hr .pterms dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: clamp(16px, 2vw, 28px); margin: 0; }

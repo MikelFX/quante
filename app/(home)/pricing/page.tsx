@@ -6,12 +6,13 @@ import { PriceList } from '../_components/PriceList'
 import { Pricing } from '../_components/Pricing'
 import { Receipt } from '../_components/Receipt'
 import { Talk } from '@/components/cream/Talk'
+import { COST, MONTHLY, PLANS } from '@/content/home'
 import { homeMetadata } from '../metadata'
 
 export const metadata: Metadata = homeMetadata({
   path: '/pricing',
-  title: 'Pricing: store packages and tool credits',
-  description: 'Have your store built for a one-time price, or build it yourself with credits. Packages from 14 990 CZK, 12 free credits to start with the tools.',
+  title: 'Pricing: websites, stores and tool credits',
+  description: `Have your store built once from ${PLANS[0].price} CZK or monthly from ${MONTHLY.plans[1].price} CZK with nothing upfront, or build it yourself with credits. ${COST.free} are free.`,
 })
 
 export default function PricingPage() {
