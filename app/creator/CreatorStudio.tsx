@@ -5,7 +5,12 @@
 // own upload; an open piece takes the whole page (JobPanel). Uploads go straight to storage through a
 // signed URL (no Vercel body limit), then the server checks the bytes (/api/creator/upload/confirm).
 // `initialLike` = „another one like this“: the form opens the way that earlier piece was made.
+// Signed out the whole form is there, too; creating asks for an account, and what was put together
+// waits in the browser meanwhile (lib/client/piece-draft.ts).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useAccount } from '@/components/cream/account-store'
+import { forgetPiece, keepFiles, keepPiece, keptFiles, keptPiece } from '@/lib/client/piece-draft'
+import { loginHere } from '@/lib/client/session'
 import type { CreatorResults } from '@/lib/creator/ad'
 import { appHref } from '@/lib/domains'
 import { CREATOR_FORMATS, FORMAT_IDS, INPUT_LIMITS, SAME_LOOK, type FormatId, type OutputKind } from '@/lib/creator/model'
@@ -22,7 +27,7 @@ import { BACKDROPS } from './samples'
 import { Stage } from './Stage'
 
 type Lang = 'cs' | 'en'
-type FileState = { key: string; name: string; type: string; kind: 'video' | 'image' | 'file'; status: 'uploading' | 'checking' | 'ready' | 'error'; path?: string; preview?: string; error?: string; duration?: number }
+type FileState = { key: string; name: string; type: string; kind: 'video' | 'image' | 'file'; /** „waiting“: picked by somebody signed out, uploaded once they sign in. */ status: 'waiting' | 'uploading' | 'checking' | 'ready' | 'error'; file?: File; path?: string; preview?: string; error?: string; duration?: number }
 interface HistoryRow { id: string; rootId: string; versions: number; status: string; format: FormatId; kind: OutputKind; intent: string; designName: string | null; ad: boolean; thumb: string | null; keepUntil: string | null }
 /** GET /api/creator/jobs/[id]/like */
 interface Like {
@@ -31,6 +36,8 @@ interface Like {
   files: { path: string; kind: 'video' | 'image' | 'file'; mime: string; duration: number | null; url: string | null }[]
 }
 
+const MB = 1024 * 1024
+const newKey = () => `${Date.now()}-${Math.random()}`
 const kindOf = (type: string): FileState['kind'] | null =>
   (INPUT_LIMITS.video.mimes as readonly string[]).includes(type) ? 'video' : (INPUT_LIMITS.image.mimes as readonly string[]).includes(type) ? 'image' : (INPUT_LIMITS.file.mimes as readonly string[]).includes(type) ? 'file' : null
 
@@ -51,11 +58,15 @@ export function CreatorStudio({ lang, signedIn, initialJob, initialDesign, initi
   const [quote, setQuote] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<{ text: string; buy?: boolean } | null>(null)
-  const [jobId, setJobId] = useState<string | null>(signedIn ? initialJob : null)
+  const [jobId, setJobId] = useState<string | null>(initialJob)
+  /** Signed out: from the start, or found out when the server refused. */
+  const [out, setOut] = useState(!signedIn)
+  const me = useAccount()
   const [history, setHistory] = useState<HistoryRow[]>([])
   const [results, setResults] = useState<CreatorResults | null>(null)
   const [drag, setDrag] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const restored = useRef(false)
 
   const fmt = CREATOR_FORMATS[format]
   const hasVideo = files.some((f) => f.kind === 'video')
@@ -77,13 +88,12 @@ export function CreatorStudio({ lang, signedIn, initialJob, initialDesign, initi
   }
 
   useEffect(() => {
-    if (!signedIn) return
     const id = setTimeout(async () => {
       const r = await api<{ credits: number }>('/api/creator/quote', 'POST', { step: 'create', format, kind, seconds, slides, hasVideo })
       setQuote(r.ok ? r.data.credits : null)
     }, 200)
     return () => clearTimeout(id)
-  }, [signedIn, format, kind, seconds, slides, hasVideo])
+  }, [format, kind, seconds, slides, hasVideo])
 
   const loadHistory = useCallback(async () => {
     const r = await api<{ items: HistoryRow[] }>('/api/creator/jobs')
@@ -146,30 +156,76 @@ export function CreatorStudio({ lang, signedIn, initialJob, initialDesign, initi
     loadHistory()
   }
 
-  async function addFiles(list: FileList | File[]) {
-    setError(null)
-    const room = INPUT_LIMITS.perJob - files.length
-    await Promise.all(Array.from(list).slice(0, Math.max(0, room)).map(async (file) => {
+  const patch = (key: string, p: Partial<FileState>) => setFiles((fs) => fs.map((f) => (f.key === key ? { ...f, ...p } : f)))
+  /** One picked file on its way to our storage. */
+  async function send(key: string, file: File) {
+    patch(key, { status: 'uploading' })
+    const refused = (r: { code: string; error?: string }) => { if (r.code === 'sign_in') setOut(true); patch(key, r.code === 'sign_in' ? { status: 'waiting' } : { status: 'error', error: serverText(lang, r.error) ?? t.error }) }
+    const start = await api<{ path: string; uploadUrl: string }>('/api/creator/upload', 'POST', { type: file.type, size: file.size })
+    if (!start.ok) { refused(start); return }
+    const put = await fetch(start.data.uploadUrl, { method: 'PUT', headers: { 'content-type': file.type, 'x-upsert': 'false' }, body: file }).catch(() => null)
+    if (!put?.ok) { patch(key, { status: 'error', error: t.error }); return }
+    patch(key, { status: 'checking' })
+    const done = await api<{ path: string; duration?: number }>('/api/creator/upload/confirm', 'POST', { path: start.data.path })
+    if (done.ok) patch(key, { status: 'ready', path: done.data.path, duration: done.data.duration }); else refused(done)
+  }
+
+  /** `path`: a file from the kept brief that is in our storage already. */
+  function take(list: { file: File; path?: string; duration?: number }[]) {
+    const added = list.map(({ file, path, duration }): FileState => {
       const k = kindOf(file.type)
-      const key = `${Date.now()}-${Math.random()}`
-      if (!k) { setFiles((fs) => [...fs, { key, name: file.name, type: file.type, kind: 'file', status: 'error', error: t.dropHint }]); return }
-      const preview = k === 'file' ? undefined : URL.createObjectURL(file)
-      setFiles((fs) => [...fs, { key, name: file.name, type: file.type, kind: k, status: 'uploading', preview }])
-      const patch = (p: Partial<FileState>) => setFiles((fs) => fs.map((f) => (f.key === key ? { ...f, ...p } : f)))
-      const start = await api<{ path: string; uploadUrl: string }>('/api/creator/upload', 'POST', { type: file.type, size: file.size })
-      if (!start.ok) { patch({ status: 'error', error: serverText(lang, start.error) ?? t.error }); return }
-      const put = await fetch(start.data.uploadUrl, { method: 'PUT', headers: { 'content-type': file.type, 'x-upsert': 'false' }, body: file }).catch(() => null)
-      if (!put?.ok) { patch({ status: 'error', error: t.error }); return }
-      patch({ status: 'checking' })
-      const done = await api<{ path: string; duration?: number }>('/api/creator/upload/confirm', 'POST', { path: start.data.path })
-      patch(done.ok ? { status: 'ready', path: done.data.path, duration: done.data.duration } : { status: 'error', error: serverText(lang, done.error) ?? t.error })
-    }))
+      const row = { key: newKey(), name: file.name, type: file.type, file }
+      if (!k) return { ...row, kind: 'file', status: 'error', error: t.dropHint }
+      const max = INPUT_LIMITS[k].maxBytes / MB
+      if (file.size > INPUT_LIMITS[k].maxBytes) return { ...row, kind: k, status: 'error', error: fill(t.tooBig, { n: max }) }
+      return { ...row, kind: k, preview: k === 'file' ? undefined : URL.createObjectURL(file), status: path ? 'ready' : 'waiting', path, duration }
+    })
+    setFiles((fs) => [...fs, ...added].slice(0, INPUT_LIMITS.perJob))
+    if (!out) for (const f of added) if (f.status === 'waiting') void send(f.key, f.file!)
+  }
+  function addFiles(list: FileList | File[]) {
+    setError(null)
+    take(Array.from(list).slice(0, Math.max(0, INPUT_LIMITS.perJob - files.length)).map((file) => ({ file })))
   }
 
   function removeFile(key: string) {
     const f = files.find((x) => x.key === key)
     if (f?.preview?.startsWith('blob:')) URL.revokeObjectURL(f.preview)
     setFiles((fs) => fs.filter((x) => x.key !== key))
+  }
+
+  // ── The brief waits in the browser until it is ordered ──
+  const mine = files.filter((f) => f.file && f.status !== 'error')
+  const keepWords = () => { if (intent.trim() || mine.length) keepPiece({ intent, format, kind, seconds, slides, language: captionLang, design, files: mine.length }); else forgetPiece() }
+  const keepAll = () => { keepWords(); return keepFiles(mine.map((f) => ({ file: f.file!, path: f.path, duration: f.duration }))) }
+  useEffect(() => {
+    if (initialLike || restored.current) return
+    restored.current = true
+    const d = keptPiece()
+    if (!d) return
+    /* eslint-disable react-hooks/set-state-in-effect -- the browser's storage is read once, after the page is there */
+    setIntent(d.intent); setFormat(d.format); setKind(d.kind); setSeconds(d.seconds); setSlides(d.slides); setCaptionLang(d.language)
+    if (d.design && !initialDesign && !initialShare) setDesign(d.design)
+    /* eslint-enable react-hooks/set-state-in-effect */
+    if (d.files) void keptFiles().then((list) => { take(list); if (list.length < d.files) setError({ text: t.addAgain }) })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the page opens
+  }, [])
+  const picks = mine.map((f) => f.key + (f.path ?? '')).join()
+  useEffect(() => {
+    if (!restored.current || jobId) return
+    const x = setTimeout(keepWords, 300)
+    return () => clearTimeout(x)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- what is written down is what is listed
+  }, [intent, format, kind, seconds, slides, captionLang, design, picks, jobId])
+  useEffect(() => {
+    if (restored.current && picks && !jobId) void keepAll()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- files are written again only when they change
+  }, [picks, jobId])
+
+  async function signIn() {
+    setBusy(true)
+    await keepAll()
+    window.location.assign(loginHere())
   }
 
   async function create() {
@@ -181,18 +237,21 @@ export function CreatorStudio({ lang, signedIn, initialJob, initialDesign, initi
     })
     setBusy(false)
     if (!r.ok) {
+      if (r.code === 'sign_in') { setOut(true); setError({ text: t.signedOut }); return }
       setError(r.code === 'insufficient_credits' ? { text: t.insufficient, buy: true } : { text: r.code === 'not_ready' ? t.notReady : serverText(lang, r.error) ?? t.error })
       return
     }
+    forgetPiece()
     open(r.data.jobId)
   }
 
+  const need = quote == null ? null : quote + fee
   const brought = (rootId: string) => {
     const x = results?.pieces.find((p) => p.rootId === rootId)?.numbers
     return x && (x.visits || x.orders) ? `${a.tag}: ${numbersLine(x, lang)}` : a.tag
   }
 
-  if (jobId) return <JobPanel key={jobId} id={jobId} lang={lang} onOpen={open} onNew={() => open(null)} aside={<Stage lang={lang} kit={picked?.kit} assets={picked?.assets} name={picked?.name} bg={bg} />} />
+  if (jobId) return <JobPanel key={jobId} id={jobId} lang={lang} signedIn={!out} onOpen={open} onNew={() => open(null)} aside={<Stage lang={lang} kit={picked?.kit} assets={picked?.assets} name={picked?.name} bg={bg} />} />
 
   return (
     <>
@@ -202,110 +261,107 @@ export function CreatorStudio({ lang, signedIn, initialJob, initialDesign, initi
             <h1>{t.title}</h1>
             <p>{t.lead}</p>
           </header>
-          {!signedIn ? (
-            <section className="cr-card cr-signin">
-              <p>{t.signInNote}</p>
-              <a className="cm-pill" href={appHref(`/login?redirect_url=${encodeURIComponent('/creator?make=1')}`)}>{t.signIn}</a>
-              <a className="cr-link" href="/creator/library">{t.moreDesigns}</a>
-            </section>
-          ) : (
-            <section className="cr-card cr-compose" aria-label={t.intent}>
-              {like && (
-                <div className="cr-like">
-                  <p><b>{a.likeTitle}</b> {a.likeNote}{like.files.length ? '' : ` ${a.likeNoFiles}`}</p>
-                  <button type="button" className="cr-link" onClick={forgetLike}>{a.likeStop}</button>
-                </div>
-              )}
-              <div
-                className={`cr-drop${drag ? ' on' : ''}`}
-                onDragOver={(e) => { e.preventDefault(); setDrag(true) }}
-                onDragLeave={() => setDrag(false)}
-                onDrop={(e) => { e.preventDefault(); setDrag(false); addFiles(e.dataTransfer.files) }}
-              >
-                <p className="cr-drop-t">{t.drop}</p>
-                <button type="button" className="cm-pill plain sm" onClick={() => inputRef.current?.click()} disabled={files.length >= INPUT_LIMITS.perJob}>{t.dropOr}</button>
-                <input ref={inputRef} type="file" hidden multiple aria-label={t.drop} accept={[...INPUT_LIMITS.video.mimes, ...INPUT_LIMITS.image.mimes, ...INPUT_LIMITS.file.mimes].join(',')} onChange={(e) => { if (e.target.files) addFiles(e.target.files); e.target.value = '' }} />
-                <p className="cr-hint">{t.dropHint}</p>
+          <section className="cr-card cr-compose" aria-label={t.intent}>
+            {like && (
+              <div className="cr-like">
+                <p><b>{a.likeTitle}</b> {a.likeNote}{like.files.length ? '' : ` ${a.likeNoFiles}`}</p>
+                <button type="button" className="cr-link" onClick={forgetLike}>{a.likeStop}</button>
               </div>
-              {files.length > 0 && (
-                <ul className="cr-files">
-                  {files.map((f) => (
-                    <li key={f.key} data-status={f.status}>
-                      {f.kind === 'video' && f.preview ? <video src={f.preview} muted playsInline preload="metadata" /> : f.kind === 'image' && f.preview ? <img src={f.preview} alt="" /> : <span className="cr-pdf">PDF</span>}
-                      <span className="cr-fname">{f.name}</span>
-                      <span className="cr-fstat" role="status">{f.status === 'uploading' ? t.uploading : f.status === 'checking' ? t.checking : f.status === 'error' ? f.error : '✓'}</span>
-                      <button type="button" onClick={() => removeFile(f.key)} aria-label={`${t.remove}: ${f.name}`}>×</button>
-                    </li>
-                  ))}
-                </ul>
+            )}
+            <div
+              className={`cr-drop${drag ? ' on' : ''}`}
+              onDragOver={(e) => { e.preventDefault(); setDrag(true) }}
+              onDragLeave={() => setDrag(false)}
+              onDrop={(e) => { e.preventDefault(); setDrag(false); addFiles(e.dataTransfer.files) }}
+            >
+              <p className="cr-drop-t">{t.drop}</p>
+              <button type="button" className="cm-pill plain sm" onClick={() => inputRef.current?.click()} disabled={files.length >= INPUT_LIMITS.perJob}>{t.dropOr}</button>
+              <input ref={inputRef} type="file" hidden multiple aria-label={t.drop} accept={[...INPUT_LIMITS.video.mimes, ...INPUT_LIMITS.image.mimes, ...INPUT_LIMITS.file.mimes].join(',')} onChange={(e) => { if (e.target.files) addFiles(e.target.files); e.target.value = '' }} />
+              <p className="cr-hint">{t.dropHint}</p>
+            </div>
+            {files.length > 0 && (
+              <ul className="cr-files">
+                {files.map((f) => (
+                  <li key={f.key} data-status={f.status}>
+                    {f.kind === 'video' && f.preview ? <video src={f.preview} muted playsInline preload="metadata" /> : f.kind === 'image' && f.preview ? <img src={f.preview} alt="" /> : <span className="cr-pdf">PDF</span>}
+                    <span className="cr-fname">{f.name}</span>
+                    <span className="cr-fstat" role="status">{f.status === 'waiting' ? t.waits : f.status === 'uploading' ? t.uploading : f.status === 'checking' ? t.checking : f.status === 'error' ? f.error : '✓'}</span>
+                    <button type="button" onClick={() => removeFile(f.key)} aria-label={`${t.remove}: ${f.name}`}>×</button>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <label className="cr-label" htmlFor="cr-intent">{t.intent}</label>
+            <textarea id="cr-intent" className="cr-field" rows={3} maxLength={1500} value={intent} onChange={(e) => setIntent(e.target.value)} placeholder={t.intentPh} />
+
+            <DesignStrip lang={lang} list={designs} value={design} onChange={setDesign} />
+
+            <fieldset className="cr-set">
+              <legend className="cr-label">{t.format}</legend>
+              <div className="cr-formats">
+                {FORMAT_IDS.map((id) => {
+                  const f = CREATOR_FORMATS[id]
+                  return (
+                    <label key={id} className="cr-fmt" data-on={format === id || undefined}>
+                      <input type="radio" name="cr-format" value={id} checked={format === id} onChange={() => pickFormat(id)} />
+                      <i style={{ aspectRatio: `${f.width} / ${f.height}` }} aria-hidden />
+                      <b>{t.formats[id][0]}</b>
+                      <small>{t.formats[id][1]}</small>
+                    </label>
+                  )
+                })}
+              </div>
+            </fieldset>
+
+            <div className="cr-row">
+              {fmt.kinds.length > 1 && (
+                <fieldset className="cr-set">
+                  <legend className="cr-label">{t.kind}</legend>
+                  <div className="cr-seg">
+                    {fmt.kinds.map((k) => <label key={k} data-on={kind === k || undefined}><input type="radio" name="cr-kind" checked={kind === k} onChange={() => setKind(k)} />{k === 'video' ? t.video : t.photo}</label>)}
+                  </div>
+                </fieldset>
               )}
-
-              <label className="cr-label" htmlFor="cr-intent">{t.intent}</label>
-              <textarea id="cr-intent" className="cr-field" rows={3} maxLength={1500} value={intent} onChange={(e) => setIntent(e.target.value)} placeholder={t.intentPh} />
-
-              <DesignStrip lang={lang} list={designs} value={design} onChange={setDesign} />
-
-              <fieldset className="cr-set">
-                <legend className="cr-label">{t.format}</legend>
-                <div className="cr-formats">
-                  {FORMAT_IDS.map((id) => {
-                    const f = CREATOR_FORMATS[id]
-                    return (
-                      <label key={id} className="cr-fmt" data-on={format === id || undefined}>
-                        <input type="radio" name="cr-format" value={id} checked={format === id} onChange={() => pickFormat(id)} />
-                        <i style={{ aspectRatio: `${f.width} / ${f.height}` }} aria-hidden />
-                        <b>{t.formats[id][0]}</b>
-                        <small>{t.formats[id][1]}</small>
-                      </label>
-                    )
-                  })}
-                </div>
-              </fieldset>
-
-              <div className="cr-row">
-                {fmt.kinds.length > 1 && (
-                  <fieldset className="cr-set">
-                    <legend className="cr-label">{t.kind}</legend>
-                    <div className="cr-seg">
-                      {fmt.kinds.map((k) => <label key={k} data-on={kind === k || undefined}><input type="radio" name="cr-kind" checked={kind === k} onChange={() => setKind(k)} />{k === 'video' ? t.video : t.photo}</label>)}
-                    </div>
-                  </fieldset>
-                )}
-                {kind === 'video' && fmt.seconds.max > 0 && (
-                  <div className="cr-set">
-                    <label className="cr-label" htmlFor="cr-sec">{t.length}: {seconds} {t.seconds}</label>
-                    <input id="cr-sec" type="range" min={fmt.seconds.min} max={fmt.seconds.max} value={seconds} onChange={(e) => setSeconds(Number(e.target.value))} />
-                  </div>
-                )}
-                {format === 'carousel' && (
-                  <div className="cr-set">
-                    <label className="cr-label" htmlFor="cr-slides">{t.slides}: {slides}</label>
-                    <input id="cr-slides" type="range" min={fmt.slides.min} max={fmt.slides.max} value={slides} onChange={(e) => setSlides(Number(e.target.value))} />
-                  </div>
-                )}
+              {kind === 'video' && fmt.seconds.max > 0 && (
                 <div className="cr-set">
-                  <label className="cr-label" htmlFor="cr-lang">{t.language}</label>
-                  <select id="cr-lang" className="cr-field" value={captionLang} onChange={(e) => setCaptionLang(e.target.value as typeof captionLang)}>
-                    {(['cs', 'en', 'sk', 'de'] as const).map((l) => <option key={l} value={l}>{t.langs[l]}</option>)}
-                  </select>
+                  <label className="cr-label" htmlFor="cr-sec">{t.length}: {seconds} {t.seconds}</label>
+                  <input id="cr-sec" type="range" min={fmt.seconds.min} max={fmt.seconds.max} value={seconds} onChange={(e) => setSeconds(Number(e.target.value))} />
                 </div>
+              )}
+              {format === 'carousel' && (
+                <div className="cr-set">
+                  <label className="cr-label" htmlFor="cr-slides">{t.slides}: {slides}</label>
+                  <input id="cr-slides" type="range" min={fmt.slides.min} max={fmt.slides.max} value={slides} onChange={(e) => setSlides(Number(e.target.value))} />
+                </div>
+              )}
+              <div className="cr-set">
+                <label className="cr-label" htmlFor="cr-lang">{t.language}</label>
+                <select id="cr-lang" className="cr-field" value={captionLang} onChange={(e) => setCaptionLang(e.target.value as typeof captionLang)}>
+                  {(['cs', 'en', 'sk', 'de'] as const).map((l) => <option key={l} value={l}>{t.langs[l]}</option>)}
+                </select>
               </div>
+            </div>
 
+            {!out && (
               <label className="cr-consent">
                 <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
                 <span>{t.consent}</span>
               </label>
+            )}
 
-              <div className="cr-go">
-                <p className="cr-price" aria-live="polite">
-                  {quote != null && <><span>{t.price}</span> <b>{quote + fee}</b> {creditWord(quote + fee, lang)}</>}
-                  <small>{quote != null && fee > 0 ? `${fill(t.designFee, { c: creditsOf(fee, lang) })} ` : ''}{t.priceNote}</small>
-                </p>
-                <button type="button" className="cm-pill" onClick={create} disabled={busy || !ready || !consent || intent.trim().length < 3}>{t.create}</button>
-              </div>
-              {error && <p className="cr-error" role="alert">{error.text} {error.buy && <a href={appHref('/billing')}>{t.buyCredits}</a>}</p>}
-            </section>
-          )}
+            <div className="cr-go">
+              <p className="cr-price" aria-live="polite">
+                {need != null && <><span>{t.price}</span> <b>{need}</b> {creditWord(need, lang)}</>}
+                <small>{need != null && fee > 0 ? `${fill(t.designFee, { c: creditsOf(fee, lang) })} ` : ''}{me && !out && (need ?? 0) <= me.balance ? `${fill(t.have, { c: creditsOf(me.balance, lang) })} ` : ''}{t.priceNote}</small>
+              </p>
+              {out ? <button type="button" className="cm-pill" onClick={signIn} disabled={busy}>{t.signInCreate}</button>
+                : <button type="button" className="cm-pill" onClick={create} disabled={busy || !ready || !consent || intent.trim().length < 3}>{t.create}</button>}
+            </div>
+            {out && <p className="cr-keep">{t.signInHere}</p>}
+            {!out && !error && me && need != null && need > me.balance && <p className="cr-keep">{fill(t.short, { n: creditsOf(need, lang), c: creditsOf(me.balance, lang) })} <a href={appHref('/billing')}>{t.buyCredits}</a></p>}
+            {error && <p className="cr-error" role="alert">{error.text} {error.buy && <a href={appHref('/billing')}>{t.buyCredits}</a>}</p>}
+          </section>
         </div>
         <div className="cr-side"><Stage lang={lang} kit={picked?.kit} assets={picked?.assets} name={picked?.name} format={format} video={kind === 'video'} bg={bg} /></div>
       </div>

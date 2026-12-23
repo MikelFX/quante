@@ -78,6 +78,8 @@
 .qo .qo-going { display: grid; justify-items: center; gap: 26px; padding-top: 9vh; }
 .ad.hr .hq.qo .qo-going .qo-h1 { font-size: clamp(30px, 5vw, 46px); }
 
+.qo .qo-who { display: flex; align-items: center; gap: 14px; }
+
 @media (max-width: 620px) {
   /* the coin gets its own row under the logo and Close */
   .qo .qo-top { flex-wrap: wrap; row-gap: 10px; }
@@ -87,6 +89,9 @@
   .qo .qo-art img { width: 72px !important; }
   .qo .qo-tx, .qo .qo-cards[data-two] .qo-tx { padding: 15px 16px; }
   .qo .qo-tx b, .qo .qo-cards[data-two] .qo-tx b { font-size: 23px; }
+  .qo .qo-who { gap: 10px; margin-left: auto; }
+  .qo .qo-who .cm-acct { position: relative; }
+  .qo .qo-who .cm-acct > div { right: 0; top: 54px; }
   .qo .qo-kinds { grid-template-columns: minmax(0, 1fr); }
   .qo .qo-kinds button { min-height: 62px; }
   .qo .qo-go .q-btn[type="submit"] { flex: 1 1 auto; }
