@@ -20,6 +20,8 @@ const KEYS = {
 type Kind = keyof typeof KEYS
 const BANNER_H_PX = 40
 
+const isStartPath = (p: string | null | undefined) => p === '/start' || !!p?.startsWith('/start/')
+
 const PROMO_WORDS = {
   cs: { credits: 'kreditů navíc', long: 'Vánoční akce na každý balíček kreditů, cena stejná.', buy: 'Koupit' },
   en: { credits: 'extra credits', long: 'Holiday offer on every credit pack, same price.', buy: 'Buy credits' },
@@ -58,9 +60,11 @@ export function AnnouncementBanner() {
   const visible = kind !== null
 
   // The website pages have their own offer notes; Plnolet is its own service and a supplier's order
-  // page is not for our customers; Creator is an editor that needs the whole screen. There the bar is
-  // not drawn and takes no room, also after a client navigation.
-  const here = !isSiteRoute(pathname) && !pathname?.startsWith('/plnolet') && !pathname?.startsWith('/supplier-order') && !pathname?.startsWith('/creator')
+  // page is not for our customers; Creator is an editor that needs the whole screen; /start is where a
+  // new visitor decides whether to go on, so it shows the free credits instead of selling (owner
+  // 2026-12-23, app/start/StartClient.tsx). There the bar is not drawn and takes no room, also after
+  // a client navigation.
+  const here = !isSiteRoute(pathname) && !pathname?.startsWith('/plnolet') && !pathname?.startsWith('/supplier-order') && !pathname?.startsWith('/creator') && !isStartPath(pathname)
   useEffect(() => {
     document.documentElement.style.setProperty('--banner-h', visible && here ? `${BANNER_H_PX}px` : '0px')
   }, [visible, here])

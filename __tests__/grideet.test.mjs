@@ -232,6 +232,28 @@ test('filters and paging run on the server', async () => {
   assert.deepEqual(s.groups.map((g) => g.id), [null])
 })
 
+test('every card can be closed: the only card and a filtered list only start open (owner 2026-12-22)', () => {
+  assert.equal(M.brandOpen(undefined, { itemFilter: false, only: false }), false, 'several stores: closed')
+  assert.equal(M.brandOpen(undefined, { itemFilter: false, only: true }), true, 'the only card starts open')
+  assert.equal(M.brandOpen(undefined, { itemFilter: true, only: false }), true, 'a filter shows what it found')
+  for (const itemFilter of [false, true]) for (const only of [false, true]) {
+    assert.equal(M.brandOpen(false, { itemFilter, only }), false, '"Hide items" always hides')
+    assert.equal(M.brandOpen(true, { itemFilter, only }), true, '"Show items" always shows')
+  }
+  // A card closed on the whole list still shows what a later search found.
+  assert.notEqual(M.viewKey({}), M.viewKey({ q: 'mug' }))
+  assert.notEqual(M.viewKey({ module: 'qscan' }), M.viewKey({ kind: 'scan' }))
+  assert.equal(M.viewKey({}), M.viewKey({ q: '', module: 'all', kind: 'all', status: 'all' }))
+
+  const client = src('app/(app)/dashboard/GrideetClient.tsx')
+  assert.match(client, /brandOpen\(/)
+  assert.match(client, /aria-expanded=\{open\} aria-controls=\{itemsId\}\s+onClick=\{\(e\) => \{ pressedAt\.current = [^;]+; onToggle\(\) \}\}/)
+  assert.match(client, /<div id=\{itemsId\} className="gd-fold" data-open=\{open\} inert=\{!open\}>/, 'aria-controls always points at an element, closed items take no focus')
+  const css = src('app/(app)/dashboard/grideet.css')
+  assert.match(css, /\.gd-fold \{[^}]*grid-template-rows: 0fr;[^}]*visibility: hidden/)
+  assert.match(css, /\.gd-fold\[data-open="true"\] \{ grid-template-rows: 1fr; visibility: visible; \}/)
+})
+
 test('Grideet is the dashboard and keeps everything the old one had', () => {
   assert.match(src('lib/auth/after-sign-in.ts'), /FALLBACK = '\/dashboard'/)
   const page = src('app/(app)/dashboard/page.tsx')

@@ -1,211 +1,125 @@
-// Store Health Score — computeStoreHealth() pure scoring logic.
-// Usage: node --test __tests__/store-health.test.mjs
-// Or via: npm run test:store-health
-//
-// Inlines a plain-JS copy of lib/store-health.ts (must stay in sync) — same convention as
-// __tests__/fulfillment-byrd.test.mjs / __tests__/export-whitelabel.test.mjs, since these
-// tests run via plain `node --test` without a TypeScript loader.
-//
-// 2026-08-21: rewritten alongside lib/store-health.ts's switch from the legacy
-// ShopManifest (manifest_versions — never populated for code-gen mode stores) to
-// project_secrets-backed BusinessInfo/PaymentsInfo/ShippingInfo + code_versions file
-// presence for legal pages. See types/business.ts and MerchantPanel.tsx.
-
+// "Ready to sell?" on Admin's home (lib/store-health.ts): when a step is done, what it says
+// while it is not, and that its button opens the very place where it gets done.
+// Usage: node --test __tests__/store-health.test.mjs  (npm run test:store-health)
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 
-// ─── lib/store-health.ts (inlined copy) ─────────────────────────────────────────
+const { computeStoreHealth, missingBusinessInfo } = await import('../lib/store-health.ts')
+const src = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 
-function isValidTaxId(merchant) {
-  if (!merchant.taxId?.trim()) return false
-  if (merchant.country === 'CZ') return /^\d{8}$/.test(merchant.taxId.trim())
-  return true
+const EMPTY = { merchant: null, payments: null, shipping: null, products: null, hasStore: false, deployment: null, emailTestSentAt: null }
+const merchant = {
+  name: 'Nova Coffee Ltd.', taxId: '12345678', vatId: 'CZ12345678', vatRegistered: true, country: 'CZ', street: 'Main St 1',
+  city: 'Prague', postalCode: '11000', email: 'info@novacoffee.example', phone: '', bankAccount: '', responsiblePerson: '',
 }
+const payments = { providers: [], cod: { enabled: false, fee: 0 }, bankTransfer: { enabled: true, qr: true } }
+const shipping = { methods: [{ id: 'zasilkovna', label: 'Packeta', price: 79 }], pickupEnabled: false, freeShippingFrom: 0 }
+const products = [{ id: '1', name: 'Espresso', price: 89, images: ['x.jpg'], available: true, slug: 'espresso' }]
+const FULL = { merchant, payments, shipping, products, hasStore: true, deployment: { status: 'ready', domain: 'foo.stores.test', customDomain: null, customDomainVerified: false }, emailTestSentAt: '2026-12-22T10:00:00Z' }
 
-function computeStoreHealth(input) {
-  const { merchant, payments, shipping, legalPagesPresent, products, hasCookieConsent, deployment, emailTestSentAt } = input
+const step = (input, id) => computeStoreHealth({ ...EMPTY, ...input }).items.find((i) => i.id === id)
 
-  const merchantComplete = !!(
-    merchant &&
-    merchant.name?.trim() &&
-    isValidTaxId(merchant) &&
-    merchant.street?.trim() &&
-    merchant.city?.trim() &&
-    merchant.postalCode?.trim() &&
-    merchant.email?.trim()
-  )
+test('a new project has 0 of 7, a finished store 7 of 7', () => {
+  const none = computeStoreHealth(EMPTY)
+  assert.deepEqual([none.doneCount, none.totalCount, none.score, none.readyToSell], [0, 7, 0, false])
+  const all = computeStoreHealth(FULL)
+  assert.deepEqual([all.doneCount, all.totalCount, all.score, all.readyToSell, all.live.isLive], [7, 7, 100, true, true])
+})
 
-  const legalPagesDone = legalPagesPresent >= 4
-
-  const paymentActive = !!(
-    payments &&
-    ((payments.providers?.length ?? 0) > 0 ||
-      payments.cod?.enabled ||
-      payments.bankTransfer?.enabled)
-  )
-
-  const shippingMethods = shipping?.methods ?? []
-  const shippingDone = shippingMethods.length > 0 && shippingMethods.every((sm) => typeof sm.price === 'number' && sm.price >= 0)
-
-  const emailTested = !!emailTestSentAt
-
-  const productList = products ?? []
-  const sellableProduct = productList.find(
-    (p) => p.images?.length > 0 && typeof p.price === 'number' && p.price > 0 && p.available
-  )
-
-  const cookieBarDone = hasCookieConsent
-
-  const isLive = deployment?.status === 'ready'
-  const hasCustomDomain = !!deployment?.customDomain && deployment.customDomainVerified
-
-  const items = [
-    { id: 'merchant', done: merchantComplete },
-    { id: 'legal_pages', done: legalPagesDone, legalPagesPresent },
-    { id: 'payment', done: paymentActive },
-    { id: 'shipping', done: shippingDone },
-    { id: 'email_test', done: emailTested },
-    { id: 'product', done: !!sellableProduct },
-    { id: 'cookie_bar', done: cookieBarDone },
-  ]
-
-  const doneCount = items.filter((i) => i.done).length
-  const totalCount = items.length
-  const score = Math.round((doneCount / totalCount) * 100)
-
-  return {
-    score,
-    doneCount,
-    totalCount,
-    readyToSell: doneCount === totalCount,
-    items,
-    live: {
-      isLive,
-      url: deployment?.customDomain && deployment.customDomainVerified ? deployment.customDomain : deployment?.domain ?? null,
-      hasCustomDomain,
-    },
+test('every step can be ticked on its own, by the thing its text asks for', () => {
+  const steps = {
+    merchant: { merchant }, legal_pages: { merchant, hasStore: true }, payment: { payments }, shipping: { shipping },
+    email_test: { emailTestSentAt: '2026-12-22T10:00:00Z' }, product: { products }, cookie_bar: { hasStore: true },
   }
-}
-
-// ─── fixtures ────────────────────────────────────────────────────────────────────
-
-function emptyDeployment() {
-  return { status: null, domain: null, customDomain: null, customDomainVerified: false }
-}
-
-function fullMerchant() {
-  return {
-    name: 'Nova Coffee Ltd.',
-    taxId: '12345678',
-    vatId: 'CZ12345678',
-    vatRegistered: true,
-    country: 'CZ',
-    street: 'Main St 1',
-    city: 'Prague',
-    postalCode: '11000',
-    email: 'info@novacoffee.example',
-    phone: '+420123456789',
-    bankAccount: '123456789/0800',
-    responsiblePerson: '',
+  for (const [id, input] of Object.entries(steps)) {
+    assert.equal(step({}, id).done, false, `${id} starts open`)
+    assert.equal(step(input, id).done, true, `${id} gets done`)
   }
-}
+})
 
-function fullPayments() {
-  return { providers: [], cod: { enabled: false, fee: 0 }, bankTransfer: { enabled: true, qr: true } }
-}
+test('saving the business info ticks it and the counter grows', () => {
+  const before = computeStoreHealth({ ...EMPTY, hasStore: true })
+  const after = computeStoreHealth({ ...EMPTY, hasStore: true, merchant })
+  assert.equal(before.items.find((i) => i.id === 'merchant').done, false)
+  assert.equal(after.items.find((i) => i.id === 'merchant').done, true)
+  // The legal pages are written from it, so they are ready with it.
+  assert.equal(after.items.find((i) => i.id === 'legal_pages').done, true)
+  assert.equal(after.doneCount, before.doneCount + 2)
+})
 
-function fullShipping() {
-  return { methods: [{ id: 'zasilkovna', label: 'Zásilkovna / Packeta', price: 79 }], pickupEnabled: false, freeShippingFrom: 0 }
-}
+test('a half-filled form says what is left', () => {
+  const half = { ...merchant, taxId: '123', email: '' }
+  assert.deepEqual(missingBusinessInfo(half), ['IČO', 'e-mail'])
+  assert.equal(step({ merchant: half }, 'merchant').detail, 'Still missing: IČO and e-mail.')
+  assert.equal(step({}, 'merchant').detail, 'Your name, tax number and address.')
+  assert.deepEqual(missingBusinessInfo({ ...merchant, country: 'US', taxId: 'EIN-98-7654321' }), [], 'any number outside Czechia')
+  assert.equal(missingBusinessInfo(null).length, 6)
+})
 
-function fullProducts() {
-  return [{ id: '1', name: 'Espresso', price: 89, images: ['x.jpg'], available: true, slug: 'espresso' }]
-}
+test('cards always work, so saving the choice is enough', () => {
+  const cardOnly = { providers: [], cod: { enabled: false, fee: 0 }, bankTransfer: { enabled: false, qr: true } }
+  assert.equal(step({ payments: cardOnly }, 'payment').done, true)
+  assert.equal(step({ payments: cardOnly }, 'payment').detail, 'Card.')
+  assert.equal(step({ payments: { ...payments, cod: { enabled: true, fee: 30 } } }, 'payment').detail, 'Card, bank transfer and cash on delivery.')
+})
 
-// ─── tests ───────────────────────────────────────────────────────────────────────
+test('no delivery, a negative price or a product without a photo is not ready', () => {
+  assert.equal(step({ shipping: { ...shipping, methods: [] } }, 'shipping').done, false)
+  assert.equal(step({ shipping: { ...shipping, methods: [{ id: 'ppl', label: 'PPL', price: -1 }] } }, 'shipping').done, false)
+  assert.equal(step({ products: [{ ...products[0], images: [] }] }, 'product').done, false)
+  assert.equal(step({ products: [{ ...products[0], available: false }] }, 'product').done, false)
+})
 
-test('empty project scores 0 and is not ready to sell', () => {
-  const result = computeStoreHealth({
-    merchant: null,
-    payments: null,
-    shipping: null,
-    legalPagesPresent: 0,
-    products: null,
-    hasCookieConsent: false,
-    deployment: null,
-    emailTestSentAt: null,
+test('a verified domain wins over the store address, an unverified one does not', () => {
+  const at = (v) => computeStoreHealth({ ...FULL, deployment: { status: 'ready', domain: 'foo.stores.test', customDomain: 'novacoffee.example', customDomainVerified: v } }).live
+  assert.equal(at(true).url, 'novacoffee.example')
+  assert.deepEqual([at(false).url, at(false).hasCustomDomain], ['foo.stores.test', false])
+})
+
+test('each button opens the place where the step gets done', () => {
+  const to = Object.fromEntries(computeStoreHealth({ ...EMPTY, hasStore: true }).items.map((i) => [i.id, i.actionTarget]))
+  assert.deepEqual(to, {
+    merchant: 'business', legal_pages: 'business', payment: 'payments', shipping: 'shipping', email_test: 'emails', product: 'products', cookie_bar: 'chat',
   })
-  assert.equal(result.score, 0)
-  assert.equal(result.readyToSell, false)
-  assert.equal(result.doneCount, 0)
-  assert.equal(result.totalCount, 7)
+  // Nothing written yet: the pages and the banner come with the store itself.
+  assert.equal(step({ merchant }, 'legal_pages').actionTarget, 'chat')
+
+  const studio = src('app/(app)/project/[id]/StudioClient.tsx')
+  const settings = studio.slice(studio.indexOf('const ADMIN_SETTINGS_TABS'))
+  for (const tab of ['business', 'payments', 'shipping', 'emails']) {
+    assert.match(settings, new RegExp(`id: '${tab}'`), `Settings has ${tab}`)
+    assert.match(settings, new RegExp(`settingsTab === '${tab}' &&`), `Settings shows ${tab}`)
+  }
+  const go = studio.slice(studio.indexOf('function handleHealthAction'), studio.indexOf('function handleHealthAction') + 420)
+  assert.match(go, /setSettingsTab\(target\)\s+setAdminTab\('settings'\)/)
+  assert.doesNotMatch(go, /publish/)
 })
 
-test('fully configured project scores 100 and is ready to sell', () => {
-  const result = computeStoreHealth({
-    merchant: fullMerchant(),
-    payments: fullPayments(),
-    shipping: fullShipping(),
-    legalPagesPresent: 4,
-    products: fullProducts(),
-    hasCookieConsent: true,
-    deployment: { ...emptyDeployment(), status: 'ready' },
-    emailTestSentAt: new Date().toISOString(),
-  })
-  assert.equal(result.score, 100)
-  assert.equal(result.readyToSell, true)
-  assert.equal(result.doneCount, 7)
-  assert.equal(result.live.isLive, true)
+test('the list is read again every time Admin opens on Home, and the orders however Admin opens', () => {
+  const studio = src('app/(app)/project/[id]/StudioClient.tsx')
+  assert.doesNotMatch(studio, /healthLoaded/)
+  assert.match(studio, /\/health`[\s\S]{0,260}\}, \[adminMode, adminTab, projectId\]\)/)
+  assert.match(studio, /void handleLoadStoreOrders\(\)[\s\S]{0,260}\}, \[adminMode\]\)/)
 })
 
-test('invalid IČO (not 8 digits, CZ) fails the merchant check', () => {
-  const merchant = { ...fullMerchant(), taxId: '123' }
-  const result = computeStoreHealth({ merchant, payments: null, shipping: null, legalPagesPresent: 0, products: null, hasCookieConsent: true, deployment: null, emailTestSentAt: null })
-  assert.equal(result.items.find((i) => i.id === 'merchant').done, false)
+test('copying always answers on the button', () => {
+  const studio = src('app/(app)/project/[id]/StudioClient.tsx')
+  assert.equal(studio.match(/clipboard\.writeText/g).length, 1, 'only copyText() copies')
+  assert.match(studio, /'Copied' : 'It did not copy'/)
 })
 
-test('non-CZ merchant only needs a non-empty tax id, not an 8-digit IČO', () => {
-  const merchant = { ...fullMerchant(), country: 'US', taxId: 'EIN-98-7654321' }
-  const result = computeStoreHealth({ merchant, payments: null, shipping: null, legalPagesPresent: 0, products: null, hasCookieConsent: true, deployment: null, emailTestSentAt: null })
-  assert.equal(result.items.find((i) => i.id === 'merchant').done, true)
+test('settings save only what their page shows and never cover saved data with an empty form', () => {
+  const panel = src('app/(app)/project/[id]/MerchantPanel.tsx')
+  assert.match(panel, /section === 'payments' \? \{ payments_json: payments \} : \{ shipping_json: shipping \}/)
+  assert.match(panel, /if \(loadFailed\) return/)
+  assert.match(panel, /onClick=\{saveMerchant\} disabled=\{isSaving\}/)
 })
 
-test('partial legal pages (3 of 4) do not count as done, but are tracked', () => {
-  const result = computeStoreHealth({ merchant: fullMerchant(), payments: fullPayments(), shipping: fullShipping(), legalPagesPresent: 3, products: fullProducts(), hasCookieConsent: true, deployment: null, emailTestSentAt: null })
-  const legal = result.items.find((i) => i.id === 'legal_pages')
-  assert.equal(legal.done, false)
-  assert.equal(legal.legalPagesPresent, 3)
-})
-
-test('shipping method with a negative price does not count as done', () => {
-  const shipping = { methods: [{ id: 'zasilkovna', label: 'Zásilkovna', price: -1 }], pickupEnabled: false, freeShippingFrom: 0 }
-  const result = computeStoreHealth({ merchant: fullMerchant(), payments: fullPayments(), shipping, legalPagesPresent: 4, products: fullProducts(), hasCookieConsent: true, deployment: null, emailTestSentAt: null })
-  assert.equal(result.items.find((i) => i.id === 'shipping').done, false)
-})
-
-test('product without a photo does not satisfy the product checklist item', () => {
-  const products = [{ id: '1', name: 'Espresso', price: 89, images: [], available: true, slug: 'espresso' }]
-  const result = computeStoreHealth({ merchant: fullMerchant(), payments: fullPayments(), shipping: fullShipping(), legalPagesPresent: 4, products, hasCookieConsent: true, deployment: null, emailTestSentAt: null })
-  assert.equal(result.items.find((i) => i.id === 'product').done, false)
-})
-
-test('a verified custom domain is surfaced in live.url over the raw deployment domain', () => {
-  const result = computeStoreHealth({
-    merchant: fullMerchant(), payments: fullPayments(), shipping: fullShipping(), legalPagesPresent: 4, products: fullProducts(),
-    hasCookieConsent: true,
-    deployment: { status: 'ready', domain: 'foo.quante.app', customDomain: 'novacoffee.example', customDomainVerified: true },
-    emailTestSentAt: null,
-  })
-  assert.equal(result.live.url, 'novacoffee.example')
-})
-
-test('an unverified custom domain falls back to the raw deployment domain', () => {
-  const result = computeStoreHealth({
-    merchant: fullMerchant(), payments: fullPayments(), shipping: fullShipping(), legalPagesPresent: 4, products: fullProducts(),
-    hasCookieConsent: true,
-    deployment: { status: 'ready', domain: 'foo.quante.app', customDomain: 'novacoffee.example', customDomainVerified: false },
-    emailTestSentAt: null,
-  })
-  assert.equal(result.live.url, 'foo.quante.app')
-  assert.equal(result.live.hasCustomDomain, false)
+test('the test e-mail works for the stores of today and only ever goes to the signed-in person', () => {
+  const route = src('app/api/quante/email-test/route.ts')
+  assert.match(route, /loadStoreEmailContext\(project\.id\)/)
+  assert.doesNotMatch(route, /manifest_versions/)
+  assert.match(route, /const to = await resolveVerifiedRecipient\(userId, store\.merchantEmail\)/)
+  assert.match(route, /sendEmail\(to, /)
 })

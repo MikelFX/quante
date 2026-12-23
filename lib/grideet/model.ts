@@ -418,6 +418,16 @@ export function applyFilters(groups: BrandGroup[], f: GrideetFilters): BrandGrou
   return out
 }
 
+/** Which list a card's open / closed choice belongs to: a card closed on the whole list still opens in a search. */
+export function viewKey(f: GrideetFilters): string {
+  return [f.q?.trim() ?? '', f.module || 'all', f.kind || 'all', f.status || 'all'].join('|')
+}
+
+/** Is a brand's list of items open? What the user chose always wins; the only card and a filtered list just start open. */
+export function brandOpen(chosen: boolean | undefined, start: { itemFilter: boolean; only: boolean }): boolean {
+  return chosen ?? (start.itemFilter || start.only)
+}
+
 export function paginate<T>(list: T[], page: number, size = PAGE_SIZE): { items: T[]; page: number; pages: number; total: number } {
   const pages = Math.max(1, Math.ceil(list.length / size))
   const p = Math.min(Math.max(1, Math.floor(page) || 1), pages)

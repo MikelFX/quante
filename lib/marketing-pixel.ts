@@ -62,7 +62,8 @@ export function pixelBootstrap(pixelId = OAI_PIXEL_ID, debug = OAI_PIXEL_DEBUG):
 
 /** The consent bar's words: the page's own language, or `lang` where the page speaks the visitor's
  *  choice (the tool pages, components/useToolLang.ts). `short` is the one-line question phones show
- *  (the full text is one tap away, on /cookies). */
+ *  (the full text is one tap away, on /cookies); `line` is the one sentence of the slim bar on wider
+ *  screens (owner 2026-12-23: the corner panel covered the third answer on /start). */
 type ConsentLang = 'cs' | 'en' | 'de' | 'ru'
 export function consentCopy(pathname: string, lang?: ConsentLang | null) {
   // the bar lives on the app's host only (pixelAllowed); its „/“ is a redirect, so Czech is just the default
@@ -72,6 +73,7 @@ export function consentCopy(pathname: string, lang?: ConsentLang | null) {
   return l === 'cs'
     ? {
         text: 'Nezbytné cookies potřebujeme k provozu. S vaším souhlasem použijeme i marketingové cookies (měření reklam v ChatGPT od OpenAI), abychom věděli, které reklamy fungují.',
+        line: 'Nezbytné cookies používáme vždy, marketingové (měření reklam v ChatGPT) jen s vaším souhlasem.',
         short: 'Cookies k měření reklam?',
         more: 'Více informací',
         accept: 'Povolit marketing',
@@ -82,6 +84,7 @@ export function consentCopy(pathname: string, lang?: ConsentLang | null) {
       }
     : {
         text: 'We need essential cookies to run the site. With your consent we also use marketing cookies (OpenAI’s ChatGPT ads measurement) to learn which ads work.',
+        line: 'We always use essential cookies; marketing ones (ChatGPT ads measurement) only with your consent.',
         short: 'Cookies to measure ads?',
         more: 'Learn more',
         accept: 'Allow marketing',
@@ -94,6 +97,7 @@ export function consentCopy(pathname: string, lang?: ConsentLang | null) {
 
 const CONSENT_DE = {
   text: 'Notwendige Cookies brauchen wir für den Betrieb. Mit Ihrer Einwilligung nutzen wir auch Marketing-Cookies (Messung von Anzeigen in ChatGPT von OpenAI), um zu sehen, welche Anzeigen funktionieren.',
+  line: 'Notwendige Cookies nutzen wir immer, Marketing-Cookies (Anzeigenmessung in ChatGPT) nur mit Ihrer Einwilligung.',
   short: 'Cookies zur Anzeigenmessung?',
   more: 'Mehr erfahren',
   accept: 'Marketing erlauben',
@@ -104,6 +108,7 @@ const CONSENT_DE = {
 }
 const CONSENT_RU = {
   text: 'Необходимые cookie нужны для работы сайта. С вашего согласия мы также используем маркетинговые cookie (измерение рекламы в ChatGPT от OpenAI), чтобы понимать, какая реклама работает.',
+  line: 'Необходимые cookie работают всегда, маркетинговые (измерение рекламы в ChatGPT) — только с вашего согласия.',
   short: 'Cookie для измерения рекламы?',
   more: 'Подробнее',
   accept: 'Разрешить маркетинг',

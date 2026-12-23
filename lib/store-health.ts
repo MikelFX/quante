@@ -1,24 +1,19 @@
-// Store Health Score — gamified "Ready to sell" checklist for the Studio.
-// Pure, side-effect-free scoring logic. Source of truth for the checklist items is
-// quante-cz-launch-spec.md §9 ("Admin checklist 'Připraveno k prodeji'"), adapted here
-// as an informational score rather than a hard publish-blocker — the spec frames unmet
-// items as blocking publication, but the actual feature request asked for a gamified
-// display in the Studio, not an enforcement gate. Revisit if that changes.
-//
-// Consumed by app/api/projects/[id]/health/route.ts. Kept dependency-free (no supabase
-// client, no Next.js imports) so it can be unit-tested in isolation — see
-// __tests__/store-health.test.mjs.
-//
-// 2026-08-21: merchant/payments/shipping/legal-pages inputs switched from the legacy
-// ShopManifest (manifest_versions — never populated for code-gen mode stores, so these
-// checks could never pass) to project_secrets (merchant_json/payments_json/
-// shipping_json) and code_versions file presence, matching how the data is actually
-// stored/read now. See MerchantPanel.tsx and app/api/quante/legal/route.ts.
+// "Ready to sell?" on the Studio's Admin home (CLAUDE.md §13zzg). Pure rules, no database and
+// no Next.js, tested in __tests__/store-health.test.mjs. A step is done only when shoppers
+// really get it, and its button opens the very place where it gets done:
+//   business, payments, shipping, e-mails  Admin, Settings (project_secrets, MerchantPanel.tsx)
+//   products                               Admin, Products
+//   a store that was not built yet         Build, Chat
+// The legal pages, the contact page and the cookie banner come with every built store
+// (lib/store-template) and are never among the files the AI wrote, so they are not looked for
+// there: the pages are written live from the business info, the banner is always on.
+// It informs, it never blocks going live.
 
 import type { BusinessInfo, PaymentsInfo, ShippingInfo } from '@/types/business'
 import type { StoreProduct } from '@/types/store-code'
 
-export type HealthActionTarget = 'legal' | 'settings' | 'products' | 'theme' | 'publish'
+/** Where a step's button leads: a part of Admin, Settings, the products, or the chat that builds. */
+export type HealthActionTarget = 'business' | 'payments' | 'shipping' | 'emails' | 'products' | 'chat'
 
 export interface HealthCheckItem {
   id: string
@@ -42,9 +37,9 @@ export interface StoreHealthInput {
   merchant: BusinessInfo | null
   payments: PaymentsInfo | null
   shipping: ShippingInfo | null
-  legalPagesPresent: number // 0-4, how many of the 4 required legal page files exist in code_versions
   products: StoreProduct[] | null
-  hasCookieConsent: boolean
+  /** The store was built at least once: it has its legal pages and its cookie banner. */
+  hasStore: boolean
   deployment: {
     status: string | null
     domain: string | null
@@ -54,55 +49,52 @@ export interface StoreHealthInput {
   emailTestSentAt: string | null
 }
 
-// Loose company-id check — non-empty is enough for non-CZ markets; CZ gets the real
-// 8-digit IČO check since ARES lookup is only offered there.
-function isValidTaxId(merchant: BusinessInfo): boolean {
-  if (!merchant.taxId?.trim()) return false
-  if (merchant.country === 'CZ') return /^\d{8}$/.test(merchant.taxId.trim())
-  return true
+// Czech company numbers have 8 digits (that is what the register lookup works with); anywhere
+// else any number will do. No country picked yet reads as Czech in the form, but not here.
+function taxIdOk(b: BusinessInfo): boolean {
+  const id = (b.taxId ?? '').replace(/\s/g, '')
+  return b.country === 'CZ' ? /^\d{8}$/.test(id) : id.length > 0
 }
 
+/** What the business info still lacks, in the words of the form. Empty = complete. */
+export function missingBusinessInfo(b: BusinessInfo | null): string[] {
+  const has = (v: string | undefined | null) => !!v?.trim()
+  return [
+    [!!b && taxIdOk(b), b?.country === 'CZ' ? 'IČO' : 'company number'],
+    [has(b?.name), 'business name'],
+    [has(b?.street), 'street'],
+    [has(b?.city), 'city'],
+    [has(b?.postalCode), 'postal code'],
+    [has(b?.email), 'e-mail'],
+  ].filter(([ok]) => !ok).map(([, name]) => name as string)
+}
+
+const sentence = (parts: string[]) => parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0] ?? ''
+
 export function computeStoreHealth(input: StoreHealthInput): StoreHealthResult {
-  const { merchant, payments, shipping, legalPagesPresent, products, hasCookieConsent, deployment, emailTestSentAt } = input
+  const { merchant, payments, shipping, products, hasStore, deployment, emailTestSentAt } = input
 
-  // 1. Merchant data
-  const merchantComplete = !!(
-    merchant &&
-    merchant.name?.trim() &&
-    isValidTaxId(merchant) &&
-    merchant.street?.trim() &&
-    merchant.city?.trim() &&
-    merchant.postalCode?.trim() &&
-    merchant.email?.trim()
-  )
+  const missing = missingBusinessInfo(merchant)
+  const merchantComplete = missing.length === 0
+  // An untouched form says what it is for, a half-filled one says what is left.
+  const merchantStarted = !merchantComplete && !!merchant && missing.length < 6
 
-  // 2. Legal pages (4 required, generated via /api/quante/legal — app/terms,
-  // app/privacy, app/cookies, app/contact page files in code_versions)
-  const legalPagesDone = legalPagesPresent >= 4
+  const legalDone = hasStore && merchantComplete
 
-  // 3. Payment method active
-  const paymentActive = !!(
-    payments &&
-    ((payments.providers?.length ?? 0) > 0 ||
-      payments.cod?.enabled ||
-      payments.bankTransfer?.enabled)
-  )
+  // Cards work in every store from the first day; saving the choice is what makes it theirs.
+  const ways = [
+    'Card',
+    ...(payments?.bankTransfer?.enabled ? ['bank transfer'] : []),
+    ...(payments?.cod?.enabled ? ['cash on delivery'] : []),
+    ...(payments?.providers ?? []).map((p) => (p === 'gopay' ? 'GoPay' : 'Comgate')),
+  ]
 
-  // 4. Shipping method with price
   const shippingMethods = shipping?.methods ?? []
   const shippingDone = shippingMethods.length > 0 && shippingMethods.every((sm) => typeof sm.price === 'number' && sm.price >= 0)
 
-  // 5. Transactional email tested
-  const emailTested = !!emailTestSentAt
-
-  // 6. At least one product with photo, price and availability
-  const productList = products ?? []
-  const sellableProduct = productList.find(
-    (p) => p.images?.length > 0 && typeof p.price === 'number' && p.price > 0 && p.available
+  const sellableProduct = (products ?? []).find(
+    (p) => p.images?.length > 0 && typeof p.price === 'number' && p.price > 0 && p.available !== false
   )
-
-  // 7. Cookie consent bar present in the deployed code
-  const cookieBarDone = hasCookieConsent
 
   // Bonus signal (not a separate scored item, surfaced via deployment item's detail):
   const isLive = deployment?.status === 'ready'
@@ -114,30 +106,27 @@ export function computeStoreHealth(input: StoreHealthInput): StoreHealthResult {
       label: 'Business info',
       done: merchantComplete,
       detail: merchantComplete
-        ? `${merchant!.name} · ${merchant!.taxId}`
-        : 'Your name, tax number and address.',
-      actionLabel: 'Fill in',
-      actionTarget: 'publish',
+        ? `${merchant!.name}, ${merchant!.taxId}`
+        : merchantStarted ? `Still missing: ${sentence(missing)}.` : 'Your name, tax number and address.',
+      actionLabel: merchantStarted ? 'Finish it' : 'Fill in',
+      actionTarget: 'business',
     },
     {
       id: 'legal_pages',
       label: 'Legal pages',
-      done: legalPagesDone,
-      detail: legalPagesDone
+      done: legalDone,
+      detail: legalDone
         ? 'Terms, privacy, cookies and contact are written.'
-        : `${legalPagesPresent} of 4 pages are written.`,
-      actionLabel: 'Write them',
-      actionTarget: 'legal',
+        : merchantComplete ? 'They come with your store. Build it first.' : 'They write themselves from your business info.',
+      ...(merchantComplete ? { actionLabel: 'Build it', actionTarget: 'chat' as const } : { actionLabel: 'Fill in', actionTarget: 'business' as const }),
     },
     {
       id: 'payment',
       label: 'Payments',
-      done: paymentActive,
-      detail: paymentActive
-        ? 'People can pay you.'
-        : 'Card, bank transfer or cash on delivery.',
+      done: !!payments,
+      detail: payments ? `${sentence(ways)}.` : 'Cards already work. Add bank transfer or cash on delivery.',
       actionLabel: 'Set up',
-      actionTarget: 'publish',
+      actionTarget: 'payments',
     },
     {
       id: 'shipping',
@@ -147,17 +136,17 @@ export function computeStoreHealth(input: StoreHealthInput): StoreHealthResult {
         ? `${shippingMethods.length} way${shippingMethods.length === 1 ? '' : 's'} to deliver.`
         : 'At least one way to deliver, with a price.',
       actionLabel: 'Set up',
-      actionTarget: 'publish',
+      actionTarget: 'shipping',
     },
     {
       id: 'email_test',
       label: 'Test e-mail',
-      done: emailTested,
-      detail: emailTested
-        ? `Sent on ${new Date(emailTestSentAt as string).toLocaleDateString('en-GB')}.`
+      done: !!emailTestSentAt,
+      detail: emailTestSentAt
+        ? `Sent on ${new Date(emailTestSentAt).toLocaleDateString('en-GB')}.`
         : 'Send yourself the e-mail your customers get.',
       actionLabel: 'Send it',
-      actionTarget: 'publish',
+      actionTarget: 'emails',
     },
     {
       id: 'product',
@@ -172,12 +161,10 @@ export function computeStoreHealth(input: StoreHealthInput): StoreHealthResult {
     {
       id: 'cookie_bar',
       label: 'Cookie banner',
-      done: cookieBarDone,
-      detail: cookieBarDone
-        ? 'Your store asks visitors about cookies.'
-        : 'Your store does not ask about cookies yet.',
-      actionLabel: 'Open Studio',
-      actionTarget: 'theme',
+      done: hasStore,
+      detail: hasStore ? 'Your store asks visitors about cookies.' : 'It comes with your store. Build it first.',
+      actionLabel: 'Build it',
+      actionTarget: 'chat',
     },
   ]
 

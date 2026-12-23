@@ -8,7 +8,7 @@ import { formatHostingBoth } from '@/lib/pricing'
 import type { ShopManifest, Section } from '@/types/manifest'
 import type { StoreProduct } from '@/types/store-code'
 import { validGtin } from '@/lib/feeds/gtin'
-import type { StoreHealthResult, HealthCheckItem } from '@/lib/store-health'
+import type { StoreHealthResult, HealthActionTarget } from '@/lib/store-health'
 import { MerchantPanel } from './MerchantPanel'
 import { CodeThemePanel } from './CodeThemePanel'
 import { QgentPanel, type QgentApplied } from './QgentPanel'
@@ -489,6 +489,8 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
   // Draft/publish (GET /api/projects/[id]/publish) + theme live preview
   const [publishState, setPublishState] = useState<PublishState | null>(null)
   const [isPublishing, setIsPublishing] = useState(false)
+  // What the last Publish did, on the Publish page (the chat says it too).
+  const [publishNote, setPublishNote] = useState<{ text: string; bad: boolean } | null>(null)
   // Visual editor v1 (sandboxed live preview with click-to-edit, VisualEditor.tsx)
   const [visualEdit, setVisualEdit] = useState(false)
   // Phone: the top bar's actions (Export, Logs, Publish, Go live …) live in a "More" menu.
@@ -690,9 +692,6 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
   const [insightsError, setInsightsError] = useState<string | null>(null)
   // Store Health Score (Dashboard admin tab)
   const [healthData, setHealthData] = useState<StoreHealthResult | null>(null)
-  const [healthLoaded, setHealthLoaded] = useState(false)
-  const [isGeneratingLegal, setIsGeneratingLegal] = useState(false)
-  const [healthActionError, setHealthActionError] = useState<string | null>(null)
 
   // Hosting trial helpers
   // The free hosting trial is once per user. POST /api/deploy answers 402
@@ -755,61 +754,58 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       .catch(() => {})
   }, [adminMode, adminTab, insightsLoaded, projectId])
 
-  // Load Store Health Score when the admin Dashboard tab opens — free, no credit cost
-  const loadHealth = useCallback(() => {
-    fetch(`/api/projects/${projectId}/health`)
+  // "Ready to sell?" is read again every time Admin's home opens: a step done in Settings
+  // or Products is ticked the moment the merchant comes back. Free, no credits.
+  useEffect(() => {
+    if (!adminMode || adminTab !== 'dashboard') return
+    const ctrl = new AbortController()
+    fetch(`/api/projects/${projectId}/health`, { signal: ctrl.signal })
       .then(r => (r.ok ? r.json() : null))
       .then(d => { if (d) setHealthData(d) })
       .catch(() => {})
-  }, [projectId])
+    return () => ctrl.abort()
+  }, [adminMode, adminTab, projectId])
 
+  // Every step opens the very place where it gets done, never just the Studio.
+  function handleHealthAction(target: HealthActionTarget) {
+    if (target === 'products') { setAdminTab('products'); return }
+    if (target === 'chat') { setAdminMode(false); setActiveTab('chat'); setDesktopTab('chat'); return }
+    setSettingsTab(target)
+    setAdminTab('settings')
+  }
+
+  // The orders behind Admin's numbers and its Orders page, however Admin was opened.
   useEffect(() => {
-    if (!adminMode || adminTab !== 'dashboard' || healthLoaded) return
-    setHealthLoaded(true)
-    loadHealth()
-  }, [adminMode, adminTab, healthLoaded, loadHealth])
+    if (!adminMode) return
+    const t = setTimeout(() => { void handleLoadStoreOrders() }, 0)
+    return () => clearTimeout(t)
+    // handleLoadStoreOrders is a plain function re-created every render; only opening Admin counts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [adminMode])
 
-  // "Fix it" action for the legal-pages checklist item — calls the deterministic
-  // generator directly (no AI credit cost), then refreshes the score.
-  async function handleGenerateLegalPages() {
-    setIsGeneratingLegal(true)
-    setHealthActionError(null)
-    try {
-      const res = await fetch('/api/quante/legal', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ projectId }),
-      })
-      if (res.ok) {
-        loadHealth()
-      } else {
-        const d = await res.json().catch(() => ({} as { error?: string }))
-        setHealthActionError(d.error ?? 'Failed to generate legal pages.')
-      }
-    } catch {
-      setHealthActionError('Failed to generate legal pages.')
-    } finally {
-      setIsGeneratingLegal(false)
-    }
-  }
+  // A page of Admin or Settings starts at its top, with its chip in view (the chips scroll on a phone).
+  const adminPageRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!adminMode) return
+    const page = adminPageRef.current?.querySelector('.st-page')
+    if (!page) return
+    page.scrollTop = 0
+    const chip = page.querySelector<HTMLElement>('nav.st-chips [aria-current]')
+    const row = chip?.parentElement
+    if (chip && row) row.scrollLeft = chip.offsetLeft - row.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2
+  }, [adminMode, adminTab, settingsTab])
 
-  function handleHealthAction(item: HealthCheckItem) {
-    if (item.id === 'legal_pages') { handleGenerateLegalPages(); return }
-    if (item.actionTarget === 'settings' || item.actionTarget === 'products') {
-      setAdminTab(item.actionTarget)
-    } else if (item.actionTarget === 'theme' || item.actionTarget === 'publish') {
-      // Was: setAdminMode(false) alone, which just exits Admin into whatever Builder
-      // tab happened to be active last — not necessarily the one the checklist item
-      // is actually about. Now also selects the matching Builder side panel directly
-      // (StudioTab/DesktopTab already have 'theme' and 'publish' variants for exactly
-      // this). Desktop and mobile layouts are driven by separate tab state
-      // (desktopTab vs. activeTab — see the `{desktopTab === 'publish' && ...}`
-      // render branches below), so both need setting.
-      setAdminMode(false)
-      setActiveTab(item.actionTarget)
-      setDesktopTab(item.actionTarget)
-    }
+  // "Copied" on the button that was pressed, so a tap never looks like nothing happened.
+  const [copied, setCopied] = useState<{ id: string; ok: boolean } | null>(null)
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  async function copyText(id: string, text: string) {
+    let ok = true
+    try { await navigator.clipboard.writeText(text) } catch { ok = false }
+    setCopied({ id, ok })
+    if (copyTimer.current) clearTimeout(copyTimer.current)
+    copyTimer.current = setTimeout(() => setCopied(null), 2200)
   }
+  const copyLabel = (id: string, label: string) => <span aria-live="polite">{copied?.id !== id ? label : copied.ok ? 'Copied' : 'It did not copy'}</span>
 
   useEffect(() => {
     const check = () => setIsDesktop(window.innerWidth >= 900)
@@ -873,7 +869,8 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
     const t = window.setInterval(() => {
       if (Date.now() - started > 10 * 60 * 1000) {
         setPendingPublish(false)
-        setMessages((prev) => [...prev, { role: 'assistant', content: 'The draft is taking unusually long — click **Publish** once the build is ready.', type: 'status' }])
+        setPublishNote({ text: 'The build is taking longer than usual. Publish again once it is ready.', bad: true })
+        setMessages((prev) => [...prev, { role: 'assistant', content: 'The build is taking longer than usual. Press **Publish** again once it is ready.', type: 'status' }])
         return
       }
       fetch(`/api/projects/${projectId}/publish`)
@@ -887,7 +884,8 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             void handlePublishRef.current?.()
           } else if (!d.staged) {
             setPendingPublish(false)
-            setMessages((prev) => [...prev, { role: 'assistant', content: 'The build of your latest changes failed, so nothing was published — check the Logs tab.', type: 'error' }])
+            setPublishNote({ text: 'The build of your latest changes failed, so nothing was published. The Build log says why.', bad: true })
+            setMessages((prev) => [...prev, { role: 'assistant', content: 'The build of your latest changes failed, so nothing was published. The Build log says why.', type: 'error' }])
           }
         })
         .catch(() => {})
@@ -1983,6 +1981,13 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
     }
   }
 
+  // Going live answers in the chat and on the Publish page. When it could not even start, that page
+  // opens by itself: the button may have been pressed in Admin or in the phone's menu.
+  function noteLive(text: string, bad = false, open = bad) {
+    setPublishNote({ text: text.replace(/\n```[\s\S]*$/, '').replace(/\*\*/g, ''), bad })
+    if (open) { setAdminMode(false); setActiveTab('publish'); setDesktopTab('publish') }
+  }
+
   async function pollDeployStatus(deploymentId: string) {
     try {
       const res = await fetch(`/api/deploy?id=${encodeURIComponent(deploymentId)}`)
@@ -2006,6 +2011,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
         fetchPublishState()
         const wasStoreUpdate = storeUpdateDeployRef.current === deploymentId
         if (wasStoreUpdate) storeUpdateDeployRef.current = null
+        else noteLive(`Your store is live at ${data.domain ?? data.url}.`)
         setMessages((prev) => [
           ...prev,
           wasStoreUpdate
@@ -2026,6 +2032,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             { role: 'assistant', content: `The store update failed. Your current store is still live and unchanged — nothing was charged.${detail}`, type: 'error' },
           ])
         } else {
+          noteLive('The build did not finish, so nothing changed for shoppers. The Build log says why.', true, false)
           setMessages((prev) => [
             ...prev,
             { role: 'assistant', content: `Deployment failed. Your credits were not charged.${detail}`, type: 'error' },
@@ -2041,6 +2048,11 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
   async function handlePublish() {
     if (isPublishing || isDeploying) return
     setIsPublishing(true)
+    setPublishNote(null)
+    const say = (content: string, type: 'status' | 'done' | 'error') => {
+      setMessages((prev) => [...prev, { role: 'assistant', content, type }])
+      noteLive(content, type === 'error')
+    }
     try {
       const res = await fetch(`/api/projects/${projectId}/publish`, { method: 'POST' })
       const data = await res.json().catch(() => ({} as Record<string, unknown>)) as {
@@ -2048,30 +2060,30 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       }
       if (res.status === 409 && data.code === 'draft_building') {
         setPendingPublish(true)
-        setMessages((prev) => [...prev, { role: 'assistant', content: 'Your latest changes are still building — they go live automatically as soon as the build is ready (~1 min).', type: 'status' }])
+        say('Your latest changes are still being built. They go live by themselves in about a minute.', 'status')
         return
       }
       if (!res.ok) {
-        setMessages((prev) => [...prev, { role: 'assistant', content: data.error ?? `Publish failed (${res.status}).`, type: 'error' }])
+        say(data.error ?? 'It did not publish. Try again.', 'error')
         return
       }
       if (data.mode === 'promoted') {
         const url = data.url ?? storeUrl
         setDeployStatus('ready')
         if (url) { setDeployUrl(url); setPreviewUrl(url); setPreviewReady(true) }
-        setMessages((prev) => [...prev, { role: 'assistant', content: `Published v${data.versionNo} — it's live at **${(url ?? '').replace('https://', '')}**.`, type: 'done' }])
+        say(`Published. Shoppers now see version ${data.versionNo} at **${(url ?? '').replace('https://', '')}**.`, 'done')
         fetchPublishState()
         return
       }
       if (data.mode === 'up_to_date') {
-        setMessages((prev) => [...prev, { role: 'assistant', content: 'Your live store already has the latest version.', type: 'done' }])
+        say('Your live store already has the latest version.', 'done')
         fetchPublishState()
         return
       }
       // 'rebuild' — a full production build of the latest version.
       await handleDeploy()
     } catch {
-      setMessages((prev) => [...prev, { role: 'assistant', content: 'Publish request failed. Try again.', type: 'error' }])
+      say('It did not publish. Check your connection and try again.', 'error')
     } finally {
       setIsPublishing(false)
     }
@@ -2106,6 +2118,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
   async function handleDeploy() {
     if (!hasGeneratedOnce || isDeploying) return
     setShowPushToLive(false)
+    setPublishNote(null)
     setIsDeploying(true)
     setDeployStatus('building')
     setMessages((prev) => [
@@ -2134,7 +2147,8 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
         }
         const msg = data.code === 'SUBSCRIPTION_REQUIRED'
           ? `${data.error ?? 'Trial ended — subscribe to keep hosting.'} (${formatHostingBoth()}). Click **Subscribe** below.`
-          : serverErrorText(data, `Deployment failed (${res.status}).`)
+          : serverErrorText(data, 'Your store did not go live. Try again.')
+        noteLive(msg, true)
         setMessages((prev) => {
           const updated = [...prev]
           updated[updated.length - 1] = { role: 'assistant', content: msg, type: 'error' }
@@ -2154,9 +2168,10 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
     } catch {
       setIsDeploying(false)
       setDeployStatus('error')
+      noteLive('Your store did not go live. Check your connection and try again.', true)
       setMessages((prev) => {
         const updated = [...prev]
-        updated[updated.length - 1] = { role: 'assistant', content: 'Deployment request failed. Try again.', type: 'error' }
+        updated[updated.length - 1] = { role: 'assistant', content: 'Your store did not go live. Check your connection and try again.', type: 'error' }
         return updated
       })
     }
@@ -3482,7 +3497,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       <div className="st-acts">
         <div className="q-seg" role="radiogroup" aria-label="What you work on">
           <button role="radio" aria-checked={!adminMode} onClick={() => setAdminMode(false)}>Build</button>
-          <button role="radio" aria-checked={adminMode} onClick={() => { setAdminMode(true); handleLoadStoreOrders() }}>Admin</button>
+          <button role="radio" aria-checked={adminMode} onClick={() => setAdminMode(true)}>Admin</button>
         </div>
 
         {isDesktop && (isAgency
@@ -3513,7 +3528,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
                       <button
                         className="st-item" data-c="go"
                         disabled={isPublishing || busyLive || pendingPublish}
-                        onClick={() => { close(); void handlePublish() }}
+                        onClick={() => { close(); setAdminMode(false); setActiveTab('publish'); void handlePublish() }}
                       >
                         <Rocket /> {publishLabel ?? 'Publish changes'}
                       </button>
@@ -4095,17 +4110,34 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
     </div>
   )
 
+  // „Published“ from before says nothing about changes made since.
+  const noteNow = publishNote && (publishNote.bad || !pendingChanges || pendingPublish) ? publishNote : null
+
   const PublishPanel = (
     <>
     <div className="st-cards">
+      {/* ── Changes that wait for Publish ── */}
+      {(pendingChanges || noteNow) && (
+        <section className="st-card" data-c="yellow">
+          <h3 className="q-h3">{noteNow?.bad ? 'It did not go live' : pendingChanges ? 'Your latest changes wait here' : isDeploying ? 'Going live…' : 'All your changes are live'}</h3>
+          {pendingChanges && publishState?.live?.versionNo && publishState.latest && (
+            <p className="st-dim">Shoppers still see version {publishState.live.versionNo}. Your latest is version {publishState.latest.versionNo}.</p>
+          )}
+          {noteNow && <p role="status" className="q-note" data-c={noteNow.bad ? 'err' : 'ok'}>{noteNow.text}</p>}
+          {pendingChanges && (
+            <button onClick={handlePublish} disabled={isPublishing || pendingPublish || busyLive} className="q-btn" style={{ justifySelf: 'start' }}>{publishLabel ?? 'Publish the changes'}</button>
+          )}
+        </section>
+      )}
+
       {/* ── Is it live? ── */}
       {(deployStatus === 'ready' || (liveDeployment?.domain && liveDeployment?.status === 'ready')) && liveUrl ? (
         <section className="st-card" data-c="green">
           <h3 className="q-h3">Your store is live</h3>
           <p className="st-addr">{liveDomain ?? liveUrl}</p>
           <div className="st-acts3">
-            <a href={liveUrl} target="_blank" rel="noopener noreferrer" className="q-btn q-btn-s">Open it</a>
-            <button onClick={() => navigator.clipboard.writeText(liveUrl ?? '')} className="q-btn q-btn-gl q-btn-s">Copy link</button>
+            <a href={liveUrl} target="_blank" rel="noopener noreferrer" className={pendingChanges ? 'q-btn q-btn-gl q-btn-s' : 'q-btn q-btn-s'}>Open it</a>
+            <button onClick={() => void copyText('publish', liveUrl ?? '')} className="q-btn q-btn-gl q-btn-s">{copyLabel('publish', 'Copy link')}</button>
             <button onClick={handleDeploy} disabled={isDeploying} title="Build the live store again. It is part of your hosting." className="q-btn q-btn-gl q-btn-s">
               {isDeploying ? 'Building…' : 'Rebuild'}
             </button>
@@ -4214,7 +4246,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           <div className="q-note" data-c="warn">
             <b>Add this record where you bought the domain:</b>
             <pre className="st-code">{domainConnectResult.instructions}</pre>
-            <button onClick={() => navigator.clipboard.writeText(domainConnectResult!.dnsValue)} className="st-link">Copy the value</button>
+            <button onClick={() => void copyText('dns', domainConnectResult!.dnsValue)} className="st-link">{copyLabel('dns', 'Copy the value')}</button>
           </div>
         )}
       </section>
@@ -4475,7 +4507,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
   const money = (amount: number, cur: string) => `${amount.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} ${cur}`
   const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
   const loadingRows = <div className="st-ghosts" aria-label="Loading">{[1, 2, 3].map(i => <i key={i} />)}</div>
-  const copyStoreLink = () => navigator.clipboard.writeText(liveUrl ?? '')
+  const copyStoreLink = (id: string) => void copyText(id, liveUrl ?? '')
 
   const AdminInsights = (
     <div className="st-page">
@@ -4532,7 +4564,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
         </div>
         {liveUrl ? (
           <div className="q-row">
-            <button onClick={copyStoreLink} className="q-btn q-btn-gl">Copy link</button>
+            <button onClick={() => copyStoreLink('home')} className="q-btn q-btn-gl">{copyLabel('home', 'Copy link')}</button>
             <a href={liveUrl} target="_blank" rel="noopener noreferrer" className="q-btn">Open the store</a>
           </div>
         ) : <button onClick={() => { setAdminMode(false); setDesktopTab('publish'); setActiveTab('publish') }} className="q-btn">Go live</button>}
@@ -4554,7 +4586,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             <section className="st-card" data-c="yellow">
               <h2 className="q-h3">No orders yet</h2>
               <p className="st-dim">Send the link to the first people. Orders show here by themselves.</p>
-              <button onClick={copyStoreLink} className="q-btn q-btn-gl q-btn-s" style={{ justifySelf: 'start' }}>Copy the store&apos;s link</button>
+              <button onClick={() => copyStoreLink('first')} className="q-btn q-btn-gl q-btn-s" style={{ justifySelf: 'start' }}>{copyLabel('first', 'Copy the store’s link')}</button>
             </section>
           )}
           <section className="st-card">
@@ -4583,16 +4615,13 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
           </div>
           {!healthData ? loadingRows : (
             <>
-              {healthActionError && <p className="q-note" data-c="err">{healthActionError}</p>}
               <ul className="st-todo" data-lines>
                 {healthData.items.map(item => (
                   <li key={item.id} data-ok={item.done || undefined}>
                     <i>{item.done ? <Check /> : null}</i>
                     <span><b>{item.label}</b>{item.detail}</span>
-                    {!item.done && item.actionLabel && (
-                      <button onClick={() => handleHealthAction(item)} disabled={item.id === 'legal_pages' && isGeneratingLegal} className="q-btn q-btn-gl q-btn-s">
-                        {item.id === 'legal_pages' && isGeneratingLegal ? 'Writing…' : item.actionLabel}
-                      </button>
+                    {!item.done && item.actionTarget && (
+                      <button onClick={() => handleHealthAction(item.actionTarget!)} aria-label={`${item.actionLabel}: ${item.label}`} className="q-btn q-btn-gl q-btn-s">{item.actionLabel}</button>
                     )}
                   </li>
                 ))}
@@ -4642,7 +4671,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
             <Bag size={110} color="pink" />
             <h2 className="q-h2">No orders yet.</h2>
             <p className="q-sub" style={{ maxWidth: '44ch' }}>Card, bank transfer or cash on delivery: every order shows here by itself.</p>
-            {liveUrl && <button onClick={copyStoreLink} className="q-btn q-btn-gl">Copy the store&apos;s link</button>}
+            {liveUrl && <button onClick={() => copyStoreLink('orders')} className="q-btn q-btn-gl">{copyLabel('orders', 'Copy the store’s link')}</button>}
           </div></section>
         ) : (
           <div className="st-orders">
@@ -4765,7 +4794,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
         <section className="st-card"><div className="q-empty">
           <Bag size={110} color="pink" />
           <h2 className="q-h2">No orders yet.</h2>
-          {liveUrl && <button onClick={copyStoreLink} className="q-btn q-btn-gl">Copy the store&apos;s link</button>}
+          {liveUrl && <button onClick={() => copyStoreLink('orders')} className="q-btn q-btn-gl">{copyLabel('orders', 'Copy the store’s link')}</button>}
         </div></section>
       ) : (
         <section className="st-card st-wide">
@@ -4855,7 +4884,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
       <header><div><h1 className="q-h1">Settings</h1></div></header>
       <nav className="st-chips" aria-label="Settings">
         {ADMIN_SETTINGS_TABS.map(({ id, label }) => (
-          <button key={id} onClick={(e) => { setSettingsTab(id); e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest' }) }} aria-current={settingsTab === id ? 'page' : undefined} className="st-pick" data-on={settingsTab === id || undefined}>{label}</button>
+          <button key={id} onClick={() => setSettingsTab(id)} aria-current={settingsTab === id ? 'page' : undefined} className="st-pick" data-on={settingsTab === id || undefined}>{label}</button>
         ))}
       </nav>
 
@@ -5040,7 +5069,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
   // ── Admin: the store's orders, products, customers and settings over the whole width ──
   if (adminMode) {
     const page = (
-      <div className="st-col">
+      <div className="st-col" ref={adminPageRef}>
         {adminTab === 'dashboard'  && AdminDashboard}
         {adminTab === 'orders'     && AdminOrders}
         {adminTab === 'products'   && (
@@ -5118,7 +5147,7 @@ export function StudioClient({ projectId, projectName, storeUrl, initialBalance,
   )
   // Sections and the old theme panel belong to the first, manifest-made stores only.
   const modes = STUDIO_MODES.filter(m => m.id === 'sections' ? !!currentManifest : m.id === 'theme' ? (!!currentManifest || hasGeneratedOnce) : m.id === 'qgent' ? hasGeneratedOnce : true)
-  const publishDot = deployStatus === 'ready' ? <span className="st-dot" /> : currentManifest && !checklistAllOk ? <span className="st-dot" data-c="err" /> : null
+  const publishDot = pendingChanges ? <span className="st-dot" data-c="new" /> : deployStatus === 'ready' ? <span className="st-dot" /> : currentManifest && !checklistAllOk ? <span className="st-dot" data-c="err" /> : null
 
   // ── Computer: the modes, the open panel, the store ──
   if (isDesktop) {
