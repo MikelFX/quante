@@ -3,12 +3,12 @@ import { COST, LINKS, REPORT, cr } from '@/content/home'
 import { Pill } from '@/components/cream/bits'
 import { RibbonSheet } from '@/components/cream/Ribbon'
 import { Section } from './Section'
-import { SiteCheck } from './SiteCheck'
 
 const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six']
 
 /** Blue sheet: the 20 agents and an example report. The verdict is counted from the rows, so the
- *  two can never disagree. Below it the free check of any website (`#audit`). */
+ *  two can never disagree. The free check of any website (`#audit`) starts in the hero since
+ *  2026-12-23 (HeroCheck) and answers right under it. */
 export function Audit() {
   const issues = AGENT_TILES.filter((a) => REPORT[a.id])
   const passed = AGENT_TILES.length - issues.length
@@ -35,7 +35,6 @@ export function Audit() {
           {AGENT_TILES.filter((a) => !REPORT[a.id]).map((a) => <li key={a.id} title={a.role.en}>{a.name}<u>Passed</u></li>)}
         </ul>
       </div>
-      <SiteCheck />
     </Section>
   )
 }
