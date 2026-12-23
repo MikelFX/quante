@@ -26,7 +26,8 @@
     "test:security4-misc": "node --test __tests__/security4-misc.test.mjs",
     "test:scaffold-rollout": "node --test __tests__/scaffold-rollout.test.mjs",
     "test": "node --test __tests__/*.test.mjs",
-    "qgent:knowledge": "node scripts/build-qgent-knowledge.mjs"
+    "qgent:knowledge": "node scripts/build-qgent-knowledge.mjs",
+    "changelog:sql": "node scripts/changelog-sql.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.100.1",

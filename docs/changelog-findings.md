@@ -23,7 +23,7 @@ Skript pokrývá jen věci, které dokážu ověřit z tvého lokálu. Zbývají
 
 ### 🔴 Jistý bug (nezávisle na produkci) — ISR cache bez revalidace
 
-`app/(marketing)/changelog/page.tsx:8` má `export const revalidate = 300`. Po nasazení se stránka vyrenderuje jednou, pak se drží 5 minut. Když v `/admin` publikuješ nový záznam:
+`app/(news)/changelog/page.tsx:8` má `export const revalidate = 300`. Po nasazení se stránka vyrenderuje jednou, pak se drží 5 minut. Když v `/admin` publikuješ nový záznam:
 
 - API zapíše řádek do DB ✅
 - `ChangelogAdmin` zavolá `router.refresh()` → obnoví se **admin route**, kde nový řádek uvidíš ✅
@@ -44,7 +44,7 @@ Pokud tam není, ani nekliknutí na Publish neuspěje — vrátí 403 z API a v 
 
 ### 🟡 Podezření #2 — SUPABASE_SERVICE_ROLE_KEY na Vercelu
 
-Stejná logika: v `.env.local` je, ale to Vercelu nepomůže. Když na Vercelu chybí, `supabaseAdmin` fallbackne na `'placeholder'` klíč, každý dotaz selže, ale v `app/(marketing)/changelog/page.tsx:66` se **error zahazuje**, `data` je `null` → tichý fallback na `content/changelog.json` → stránka vypadá funkčně a ukazuje statickou verzi bez tvých nových záznamů. Přesně jako to popisuješ.
+Stejná logika: v `.env.local` je, ale to Vercelu nepomůže. Když na Vercelu chybí, `supabaseAdmin` fallbackne na `'placeholder'` klíč, každý dotaz selže, ale v `app/(news)/changelog/page.tsx:66` se **error zahazuje**, `data` je `null` → tichý fallback na `content/changelog.json` → stránka vypadá funkčně a ukazuje statickou verzi bez tvých nových záznamů. Přesně jako to popisuješ.
 
 **Jak si to ověříš:** v Vercel dashboardu zkontroluj, že `SUPABASE_SERVICE_ROLE_KEY` je nastavená pro Production, a že to je **service_role** klíč, ne anon.
 

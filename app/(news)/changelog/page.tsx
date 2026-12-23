@@ -1,5 +1,10 @@
 // Entries live in the changelog_entries table (managed from /admin).
-// Falls back to content/changelog.json ONLY if the query succeeds but the table is empty.
+// Falls back to content/changelog (the English of the reviewed entries) ONLY if the query succeeds but
+// the table is empty. The words in Czech, German and Russian come from content/changelog, keyed by the
+// entry's slug; the page speaks the language the visitor picked (`?lang=` → q_lang cookie → Czech, like
+// every tool page, lib/quante-lang.ts pickSiteLang), and an entry without a translation shows in English
+// with lang="en". Every text also goes through withPublicNames (lib/brand-names.ts), so a row written
+// before the rename never shows a former product name.
 // If the query fails, we log loudly and (in dev) render a visible banner.
 //
 // V2 (2026-08-07): switched from `revalidate = 60` (ISR + on-demand revalidatePath
@@ -15,20 +20,41 @@
 // <ChangelogLiveRefresh> below, which polls in the background.
 
 import { supabaseAdmin } from '@/lib/supabase/admin'
-import fallbackEntries from '@/content/changelog.json'
+import { cookies } from 'next/headers'
+import { CHANGELOG, DATE_LOCALE, PAGE_WORDS, TAG_WORDS, entryWords } from '@/content/changelog'
 import { TAG_LOOK, isChangelogTag } from '@/lib/changelog'
+import { withPublicNames } from '@/lib/brand-names'
+import { LANG_COOKIE, pickSiteLang } from '@/lib/quante-lang'
+import { langAlternates, langUrl, type SiteLang } from '@/lib/site-lang'
 import { buildMetadata } from '@/lib/seo'
 import { Bag } from '@/components/cream/Bag'
+import { CreamFooter, CreamNav } from '@/components/cream/Frame'
 import { ChangelogLiveRefresh } from './ChangelogLiveRefresh'
 import './changelog.css'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata = buildMetadata({
-  title: 'What’s new',
-  description: 'What changed in the AssetraDigital tools, newest first: new things, fixes and what got better.',
-  path: '/changelog',
-})
+type Search = Promise<Record<string, string | string[] | undefined>>
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)
+
+async function pageLang(searchParams: Search): Promise<SiteLang> {
+  const [q, jar] = await Promise.all([searchParams, cookies()])
+  return pickSiteLang({ query: one(q.lang), cookie: jar.get(LANG_COOKIE)?.value })
+}
+
+export async function generateMetadata({ searchParams }: { searchParams: Search }) {
+  const lang = await pageLang(searchParams)
+  const words = PAGE_WORDS[lang]
+  const meta = buildMetadata({
+    title: `${words.title} ${words.titleEm}`,
+    description: words.description,
+    path: langUrl('/changelog', lang),
+  })
+  return { ...meta, alternates: { ...meta.alternates, languages: langAlternates('/changelog') } }
+}
+
+/** The English of the reviewed entries, for an empty table. */
+const fallbackEntries: Entry[] = CHANGELOG.map((e) => ({ date: e.date, slug: e.slug, tags: [...e.tags], title: e.words.en[0], description: e.words.en[1] }))
 
 interface Entry {
   id?: string
@@ -51,9 +77,10 @@ function groupByMonth(items: Entry[]) {
   return groups
 }
 
-function formatMonthKey(key: string) {
+function formatMonthKey(key: string, lang: SiteLang) {
   const [year, month] = key.split('-')
-  return new Date(Number(year), Number(month) - 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
+  const s = new Date(Number(year), Number(month) - 1).toLocaleDateString(DATE_LOCALE[lang], { month: 'long', year: 'numeric' })
+  return s.charAt(0).toLocaleUpperCase(DATE_LOCALE[lang]) + s.slice(1)
 }
 
 function formatDay(date: string) {
@@ -76,7 +103,9 @@ function Text({ children }: { children: string }) {
     : <p key={i}>{b.lines[0]}</p>)
 }
 
-export default async function ChangelogPage() {
+export default async function ChangelogPage({ searchParams }: { searchParams: Search }) {
+  const lang = await pageLang(searchParams)
+  const words = PAGE_WORDS[lang]
   // .eq('published', true) — V3: excludes drafts auto-created by the Vercel
   // deploy webhook (app/api/webhooks/vercel-deploy) until an admin approves
   // them in /admin. Requires supabase/migration-changelog-v3.sql to have run;
@@ -103,10 +132,10 @@ export default async function ChangelogPage() {
   if (error) {
     console.error('[changelog] query failed:', error)
     queryFailed = true
-    entries = fallbackEntries as Entry[]
+    entries = fallbackEntries
     source = 'fallback-error'
   } else if (!data || data.length === 0) {
-    entries = fallbackEntries as Entry[]
+    entries = fallbackEntries
     source = 'fallback-empty'
   } else {
     entries = data as Entry[]
@@ -117,6 +146,9 @@ export default async function ChangelogPage() {
   const showDbWarning = queryFailed && process.env.NODE_ENV !== 'production'
 
   return (
+    <>
+    <CreamNav lang={lang} />
+    <main>
     <div className="nw">
       {/* Invisible to visitors: says whether the page shows DB rows or the static fallback, so it can be
           checked in production without a banner or log access. */}
@@ -131,33 +163,44 @@ export default async function ChangelogPage() {
 
       <header>
         <Bag size={96} color="blue" />
-        <h1 className="q-h1">What’s <em>new</em></h1>
-        <p>Everything that changed in the tools, newest first.</p>
+        <h1 className="q-h1">{words.title} <em>{words.titleEm}</em></h1>
+        <p>{words.lead}</p>
       </header>
 
       {Object.entries(groups).map(([monthKey, items]) => (
         <section key={monthKey}>
-          <h2>{formatMonthKey(monthKey)}</h2>
+          <h2>{formatMonthKey(monthKey, lang)}</h2>
           <div>
-            {items.map((entry) => (
-              <article key={entry.id ?? entry.date + entry.title} id={entry.slug ?? undefined}>
-                <time dateTime={entry.date}>{formatDay(entry.date)}</time>
-                <div>
-                  <h3>{entry.title}</h3>
-                  <Text>{entry.description}</Text>
-                  {entry.tags.length > 0 && (
-                    <ul className="nw-tags" aria-label="Kind of change">
-                      {entry.tags.map((tag) => (
-                        <li key={tag} className="q-tag" data-c={isChangelogTag(tag) ? TAG_LOOK[tag].color : undefined}>{isChangelogTag(tag) ? TAG_LOOK[tag].word : tag}</li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </article>
-            ))}
+            {items.map((entry) => {
+              // The entry in the page's language; English (marked) when it has no translation yet.
+              const own = entryWords(entry.slug, lang)
+              const english = !own && lang !== 'en'
+              const title = withPublicNames(own?.[0] ?? entry.title)
+              const description = withPublicNames(own?.[1] ?? entry.description)
+              return (
+                <article key={entry.id ?? entry.date + entry.title} id={entry.slug ?? undefined} lang={english ? 'en' : undefined}>
+                  <time dateTime={entry.date}>{formatDay(entry.date)}</time>
+                  <div>
+                    <h3>{title}</h3>
+                    <Text>{description}</Text>
+                    {english && <p className="nw-en" lang={lang}>{words.inEnglish}</p>}
+                    {entry.tags.length > 0 && (
+                      <ul className="nw-tags" aria-label={words.tagsLabel} lang={lang}>
+                        {entry.tags.map((tag) => (
+                          <li key={tag} className="q-tag" data-c={isChangelogTag(tag) ? TAG_LOOK[tag].color : undefined}>{isChangelogTag(tag) ? TAG_WORDS[lang][tag] : tag}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </article>
+              )
+            })}
           </div>
         </section>
       ))}
     </div>
+    </main>
+    <CreamFooter lang={lang} brief />
+    </>
   )
 }
