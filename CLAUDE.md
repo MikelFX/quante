@@ -925,6 +925,7 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 - The new mark is `packages/ui/mark.ts` (arrow in a square); icons by `scripts/brand-icons.py`, share cards are files `public/home/og*.jpg` (never a route again).
 - Specificity traps met here: `h3` inside `.ad.hr` is serif (use `.q-h3`); hrana-style class names are gone but `assetra.css` still owns `.dev`, `.qm`, `.sec`; `.st-page .st-card` sets padding after the piece's own rule. A module `const` must never sit inside `StudioClient` below its first use: the admin's Orders crashed on it and neither tsc nor eslint saw it — open every Studio tab in a browser after a change there.
 - Tests: `home-cream`, `tool-pages`, `paper-app`, `site-langs`, `domain-split`, `agents`, `brand-icons`.
+- **What's new (2026-12-23):** `/changelog` lives in `app/(news)` and follows the picked language (`pickSiteLang`, `TOOL_PATHS`). The database decides which entries are published and holds their English; the cs/de/ru words of every reviewed entry live in `content/changelog/` keyed by slug (an entry without them shows in English, `lang="en"`). Public names come only from `lib/brand-names.ts`; `withPublicNames()` is the safety net for old rows (addresses untouched). `npm run changelog:sql` writes the upserts, one statement per line. Tested in `__tests__/changelog-i18n.test.mjs`.
 
 ## 13zzh. SEO after the cream website (2026-12-22)
 

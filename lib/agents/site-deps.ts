@@ -1,5 +1,6 @@
 // Server-side loaders shared by the site MCP server (/api/mcp) and the site A2A agent
 // (/api/agent/a2a): the published changelog and the free directory of agent-ready stores.
+import { withPublicNames } from '@/lib/brand-names'
 import { APP_ORIGIN } from '@/lib/domains'
 import { RegistryUnavailable, listDirectory } from '@/lib/agent-shops/registry'
 import type { ChangelogEntry } from './mcp'
@@ -15,7 +16,7 @@ export async function changelog(limit: number): Promise<ChangelogEntry[]> {
       .order('created_at', { ascending: false })
       .limit(limit)
     return (data ?? []).map((r: { date: string; title: string; description: string; slug: string | null }) => ({
-      date: r.date, title: r.title, description: r.description, url: r.slug ? `${APP_ORIGIN}/changelog#${r.slug}` : `${APP_ORIGIN}/changelog`,
+      date: r.date, title: withPublicNames(r.title), description: withPublicNames(r.description), url: r.slug ? `${APP_ORIGIN}/changelog#${r.slug}` : `${APP_ORIGIN}/changelog`,
     }))
   } catch {
     return []

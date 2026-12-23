@@ -1,6 +1,7 @@
 // GET /changelog/rss.xml — RSS 2.0 feed for the product changelog.
 // Pulls from changelog_entries; falls back to nothing on DB failure (better than a broken feed).
 
+import { withPublicNames } from '@/lib/brand-names'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 
 export const revalidate = 300
@@ -42,11 +43,11 @@ export async function GET() {
     const link = escapeXml(`${site}/changelog#${r.slug ?? r.id}`)
     const pubDate = new Date(`${r.date}T00:00:00Z`).toUTCString()
     return `    <item>
-      <title>${escapeXml(r.title)}</title>
+      <title>${escapeXml(withPublicNames(r.title))}</title>
       <link>${link}</link>
       <guid isPermaLink="false">${escapeXml(String(r.id))}</guid>
       <pubDate>${pubDate}</pubDate>
-      <description>${escapeXml(r.description)}</description>
+      <description>${escapeXml(withPublicNames(r.description))}</description>
     </item>`
   }).join('\n')
 
