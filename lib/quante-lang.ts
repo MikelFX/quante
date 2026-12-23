@@ -53,7 +53,7 @@ export function langCookieString(lang: QuanteLang, secure: boolean): string {
 export const LANG_EVENT = 'q:lang'
 
 /** App pages reached from the overview that speak the remembered language (and their chrome). */
-export const TOOL_PATHS = ['/start', '/qads', '/qscan', '/qgent', '/founders', '/creator'] as const
+export const TOOL_PATHS = ['/start', '/qads', '/qscan', '/qgent', '/founders', '/creator', '/changelog'] as const
 
 export function isToolPath(pathname: string): boolean {
   return TOOL_PATHS.some((t) => pathname === t || pathname.startsWith(t + '/'))

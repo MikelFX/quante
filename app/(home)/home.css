@@ -12,20 +12,34 @@
 .cm-obj { position: absolute; z-index: 2; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); filter: drop-shadow(0 calc(1.1 * var(--u)) calc(1.3 * var(--u)) #7a3c2a26); }
 .cm-obj > img { width: 100%; height: auto; }
 .cm-obj.phone { filter: none; } .cm-obj .body { filter: drop-shadow(0 3.4cqw 3.6cqw #7a3c2a40); }
-.cm-obj.phone { --x: 9.6; --y: 1; --w: 22; }
-.cm-obj.ads { --x: 75.4; --y: 12.6; --w: 15.6; }
-.cm-obj.coin { --x: 80.6; --y: 31.4; --w: 12; }
-.cm-obj.audit { --x: 82.4; --y: 46; --w: 13; }
-.cm-bag { position: absolute; z-index: 2; left: calc(-.3 * var(--u)); top: calc(6.35 * var(--u)); width: calc(16.4 * var(--u)); height: auto; }
-.cm-say { position: absolute; z-index: 4; left: calc(25.4 * var(--u)); top: calc(23.6 * var(--u)); }
-.cm-say h1 { font-size: calc(7.3 * var(--u)); line-height: 1.04; letter-spacing: -.046em; white-space: nowrap; }
+.cm-obj.phone { --x: 8.8; --y: 1; --w: 20; }
+.cm-obj.ads { --x: 75.4; --y: 6.4; --w: 15.6; }
+.cm-obj.coin { --x: 84.4; --y: 23.6; --w: 11; }
+.cm-obj.audit { --x: 83.4; --y: 39; --w: 12.4; }
+.cm-bag { position: absolute; z-index: 2; left: calc(-1.2 * var(--u)); top: calc(7.4 * var(--u)); width: calc(16.4 * var(--u)); height: auto; }
+.cm-say { position: absolute; z-index: 4; left: calc(25.4 * var(--u)); top: calc(18 * var(--u)); }
+.cm-say h1 { font-size: calc(7 * var(--u)); line-height: 1.04; letter-spacing: -.046em; white-space: nowrap; }
 .cm-say h1 em { letter-spacing: -.046em; }
 .cm-say h1 > * { display: block; }
 .cm-say h1 em { margin-left: calc(1.5 * var(--u)); }
-.cm-say p { display: flex; align-items: center; gap: calc(1.2 * var(--u)); margin: calc(2.9 * var(--u)) 0 0 calc(1.6 * var(--u)); font-size: max(17px, calc(1.55 * var(--u))); letter-spacing: -.012em; }
+.cm-say p { display: flex; align-items: center; gap: calc(1.2 * var(--u)); margin: calc(2.5 * var(--u)) 0 0 calc(1.6 * var(--u)); font-size: max(17px, calc(1.55 * var(--u))); letter-spacing: -.012em; }
 .cm-say p svg { width: 1.05em; flex: none; }
 .cm-say p svg path { stroke-width: 5; }
-.cm-act { display: flex; gap: 26px; margin: calc(2.9 * var(--u)) 0 0 calc(9.4 * var(--u)); }
+.cm-act { display: flex; gap: 26px; margin: calc(2.5 * var(--u)) 0 0 calc(9.4 * var(--u)); }
+/* the free website check as the second first step (owner 2026-12-23): one field under the buttons */
+.cm-hcheck { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; margin: calc(2.4 * var(--u)) 0 0 calc(9.4 * var(--u)); font-size: 17px; }
+.cm-hcheck label { font-weight: 500; }
+.cm-hcheck label b { font-weight: 650; }
+.cm-hcheck .f { display: flex; align-items: stretch; height: 50px; border: 2px solid var(--ink); border-radius: 17px; background: #fffdf8; box-shadow: 3px 4px 0 #1d1b1a; overflow: hidden; }
+.cm-hcheck input { width: 13em; min-width: 0; padding: 0 16px; border: 0; background: none; color: inherit; font: 500 17px var(--sans); }
+.cm-hcheck input:focus { outline: none; }
+.cm-hcheck .f:focus-within { outline: 3px solid var(--pink); outline-offset: 2px; }
+.cm-hcheck button { display: inline-flex; align-items: center; gap: 10px; padding: 0 16px; border: 0; border-left: 2px solid var(--ink); background: #fde58a; color: var(--ink); font: 600 16px var(--sans); cursor: pointer; }
+.cm-hcheck button:disabled { background: none; cursor: default; }
+.cm-hcheck button svg { width: 18px; }
+.cm-checked { padding: 0 clamp(20px, 4vw, 48px); }
+.cm-checked:has(> [hidden]) { display: none; }
+.cm-checked > .cm-check { max-width: 1240px; margin: 0 auto clamp(40px, 5vw, 72px); }
 
 .cm-sec :is(.cm-rib, .cm-doodle) { z-index: 0; height: 100%; overflow: hidden; }
 .cm-sec h2 { font-size: clamp(46px, 6.3vw, 104px); }
@@ -153,6 +167,9 @@
 .cm-check > .cm-fine { grid-column: 1 / 3; }
 .cm-found { grid-column: 1 / 3; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px clamp(36px, 6vw, 96px); }
 .cm-found:empty { display: none; }
+.cm .cm-found .n { margin-top: 0; font: inherit; white-space: normal; } /* not the price figure `.cm .n` */
+.cm-check.bare > div:first-child { grid-column: 1 / -1; }
+.cm-check.bare > div:first-child p { max-width: 46em; }
 .cm-found .n span { display: block; }
 .cm-found .n b { display: block; font: 480 76px/1 var(--serif); letter-spacing: -.04em; }
 .cm-found .n small { font-size: 26px; letter-spacing: 0; }
@@ -161,7 +178,11 @@
 .cm-found li::before { content: ""; position: absolute; left: 4px; top: 13px; width: 13px; height: 7px; border: solid #1d6b37; border-width: 0 0 3px 3px; transform: rotate(-47deg); }
 .cm-found li:not(.ok)::before { left: 6px; top: 13px; width: 10px; height: 10px; border: 0; border-radius: 50%; background: #c93a08; transform: none; }
 .cm-found li:not(.ok, .bad)::before { background: #0d0c0b66; }
-.cm-found .next { grid-column: 1 / 3; font-weight: 500; }
+.cm-found .next { grid-column: 1 / 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; padding-top: 18px; border-top: 2px dashed #0d0c0b40; font-weight: 500; }
+.cm-found .next p { max-width: 38em; }
+.cm-found .next .go { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+.cm-check .next .cm-pill { --h: 50px; }
+.cm-check button.cm-link { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
 
 /* credits */
 .cm-card { padding: 18px 34px 28px; border: 2.5px solid var(--ink); border-radius: 28px; background: #fffdf8; box-shadow: 9px 10px 0 var(--ink); }
@@ -363,11 +384,12 @@
   .cm-plans .cm-pill { padding: 0 8px; font-size: 15.5px; } .cm-plans .cm-pill .cm-arr { display: none; }
   .cm-say p { max-width: calc(48 * var(--u)); font-size: max(15.5px, calc(1.55 * var(--u))); line-height: 1.35; }
   .cm-act { margin-left: calc(1.6 * var(--u)); gap: 16px; } .cm-act .cm-pill { --h: 54px; padding: 0 22px; font-size: 17px; gap: 12px; }
+  .cm-hcheck { margin-left: calc(1.6 * var(--u)); font-size: 16px; }
   .cm-paths { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 680px) {
   /* phones: a sheet 78 units wide and 160 tall; the words are set in the same units, so nothing drifts */
-  .cm-sheet { --u: calc(100cqw / 78); width: 100%; height: calc(161 * var(--u)); }
+  .cm-sheet { --u: calc(100cqw / 78); width: 100%; height: calc(181 * var(--u)); }
   .cm-say { left: 0; right: 0; top: calc(6 * var(--u)); padding: 0 calc(4 * var(--u)); }
   .cm-say h1 { font-size: calc(10.9 * var(--u)); line-height: .93; letter-spacing: -.035em; white-space: normal; width: calc(56 * var(--u)); }
   .cm-say h1 em { margin-left: 0; }
@@ -376,6 +398,10 @@
   .cm-say p svg path { stroke-width: 5; }
   .cm-act { margin: calc(4.6 * var(--u)) 0 0; gap: calc(2.6 * var(--u)); }
   .cm-act .cm-pill { --h: max(48px, calc(11.2 * var(--u))); flex: 1; padding: 0; font-size: calc(3.4 * var(--u)); gap: calc(1.8 * var(--u)); }
+  /* phones keep their first screen as it was: the check sits under the objects, at the foot of the sheet */
+  .cm-hcheck { position: absolute; left: calc(4 * var(--u)); right: calc(4 * var(--u)); top: calc(152 * var(--u)); align-items: stretch; margin: 0; font-size: calc(3.6 * var(--u)); }
+  .cm-hcheck .f { height: max(48px, calc(11.2 * var(--u))); }
+  .cm-hcheck input { flex: 1; width: auto; font-size: 16px; }
   .cm :is(.cm-rib, .cm-doodle).wide { display: none; }
   .cm :is(.cm-rib, .cm-doodle).slim { display: block; }
   .cm-obj.phone { --x: 9; --y: 88; --w: 41; }

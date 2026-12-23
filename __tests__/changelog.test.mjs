@@ -4,7 +4,7 @@
 // The tested logic is inlined from source (same pattern as export-whitelabel.test.mjs)
 // and MUST be kept in sync with:
 //   - app/api/admin/changelog/route.ts  (validate)
-//   - app/(marketing)/changelog/page.tsx (groupByMonth, fallback branch)
+//   - app/(news)/changelog/page.tsx (groupByMonth, fallback branch)
 //   - lib/changelog.ts (CHANGELOG_TAGS, slugify)
 
 import { test } from 'node:test'
