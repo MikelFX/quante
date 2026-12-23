@@ -12,6 +12,9 @@ interface StartCopy {
   detail: Record<GoalId, string>
   cta: Record<GoalId, string>
   account: (credits: number) => string
+  /** The coin over the first question, signed-out visitors only: what a new account gets. */
+  freeCoin: (credits: number) => string
+  freeCoinWhen: string
   next: Record<GoalId | 'plan', string>
   skip: string
   close: string
@@ -67,6 +70,8 @@ export const START_COPY: Record<SiteLang, StartCopy> = {
     titles: ['Who are you?', 'What do you need first?'],
     detail: { ads: 'What should the ad sell?', scan: 'Where is your store now?', new: 'What will you sell?', edit: 'Which store do you want to change?', review: 'Which store should we check?' },
     cta: { ads: 'Go to Ads', scan: 'Read my store', new: 'Start building', edit: 'Open the editor', review: 'Open the review' },
+    freeCoin: (n) => `${n} credits free`,
+    freeCoinWhen: 'when you sign up',
     account: (n) => `First you make a free account. You get ${n} credits once you confirm your e-mail. `,
     next: {
       plan: 'We read the products in your store and suggest ads and days to post them.',
@@ -128,6 +133,8 @@ export const START_COPY: Record<SiteLang, StartCopy> = {
     titles: ['Kdo jste?', 'Co potřebujete jako první?'],
     detail: { ads: 'Co má reklama prodávat?', scan: 'Kde je váš e‑shop teď?', new: 'Co budete prodávat?', edit: 'Který obchod chcete upravit?', review: 'Který obchod máme zkontrolovat?' },
     cta: { ads: 'Přejít na reklamy', scan: 'Načíst můj obchod', new: 'Začít stavět', edit: 'Otevřít editor', review: 'Otevřít kontrolu' },
+    freeCoin: (n) => `${n} kreditů zdarma`,
+    freeCoinWhen: 'po registraci',
     account: (n) => `Nejdřív si založíte účet zdarma. Po potvrzení e‑mailu dostanete ${n} kreditů. `,
     next: {
       plan: 'Přečteme produkty ve vašem obchodě a navrhneme reklamy i dny, kdy je zveřejnit.',
@@ -189,6 +196,8 @@ export const START_COPY: Record<SiteLang, StartCopy> = {
     titles: ['Wer sind Sie?', 'Was brauchen Sie zuerst?'],
     detail: { ads: 'Was soll die Werbung verkaufen?', scan: 'Wo ist Ihr Shop jetzt?', new: 'Was werden Sie verkaufen?', edit: 'Welchen Shop möchten Sie ändern?', review: 'Welchen Shop sollen wir prüfen?' },
     cta: { ads: 'Zur Werbung', scan: 'Meinen Shop einlesen', new: 'Mit dem Bauen beginnen', edit: 'Editor öffnen', review: 'Prüfung öffnen' },
+    freeCoin: (n) => `${n} Credits gratis`,
+    freeCoinWhen: 'bei der Anmeldung',
     account: (n) => `Zuerst legen Sie ein kostenloses Konto an. Nach der Bestätigung Ihrer E‑Mail bekommen Sie ${n} Credits. `,
     next: {
       plan: 'Wir lesen die Produkte in Ihrem Shop und schlagen Anzeigen und passende Tage vor.',
@@ -250,6 +259,8 @@ export const START_COPY: Record<SiteLang, StartCopy> = {
     titles: ['Кто вы?', 'Что вам нужно сначала?'],
     detail: { ads: 'Что должна продавать реклама?', scan: 'Где сейчас ваш магазин?', new: 'Что вы будете продавать?', edit: 'Какой магазин хотите изменить?', review: 'Какой магазин проверить?' },
     cta: { ads: 'Перейти к рекламе', scan: 'Прочитать мой магазин', new: 'Начать строить', edit: 'Открыть редактор', review: 'Открыть проверку' },
+    freeCoin: (n) => `${ruCredits(n)} бесплатно`,
+    freeCoinWhen: 'при регистрации',
     account: (n) => `Сначала бесплатный аккаунт. После подтверждения почты вы получите ${ruCredits(n)}. `,
     next: {
       plan: 'Мы прочитаем товары в вашем магазине и предложим рекламу и дни для публикации.',

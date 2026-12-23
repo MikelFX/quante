@@ -184,6 +184,15 @@ export function StartClient({ signedIn, stores, initialPersona, initialGoal, ini
 
       <header className="qo-top">
         <Link href={signedIn ? '/dashboard' : siteHref('/')} className="qo-brand" aria-label="AssetraDigital"><Brand /></Link>
+        {/* Signed out: the promise comes before any price (owner 2026-12-23) — the homepage's coin and
+            what a new account really gets (app/api/credits/welcome-grant.ts: once, after the e-mail is confirmed). */}
+        {!signedIn && (
+          <p className="qo-coin">
+            {/* eslint-disable-next-line @next/next/no-img-element -- a small still, same file as the homepage */}
+            <img src="/home/coin.webp" alt="" width={40} height={44} />
+            <span><b>{c.freeCoin(CREDIT_COSTS.welcome_grant)}</b> {c.freeCoinWhen}</span>
+          </p>
+        )}
         <button type="button" className="q-btn q-btn-gl q-btn-s" onClick={() => void skip()} disabled={going}>{signedIn ? c.skip : c.close}</button>
       </header>
 

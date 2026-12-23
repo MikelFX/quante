@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import Script from 'next/script'
 import { usePublicPathname } from '@/components/usePublicPathname'
 import { useToolLang } from '@/components/useToolLang'
@@ -21,10 +21,11 @@ import {
  * previews and localhost it renders nothing; on quantecode.com it asks once, and the pixel loads only
  * after „Allow marketing“. Withdrawing consent tells the SDK at once and it is not loaded again.
  *
- * A small panel in the bottom-right corner (owner 2026-12-09: the bar across the bottom covered the
- * hero's sign-up button and the free-credits chips, exactly for new visitors); on phones a slim
- * strip with a one-line question. Styles: `.q-cc` in app/globals.css. Both choices are the same
- * size and weight (no dark pattern).
+ * A slim bar along the bottom edge: one line of words and the two answers (owner 2026-12-23: the
+ * corner panel of 2026-12-09 lay over the third answer on /start at 1280 × 800). While it is open it
+ * publishes its height as `--cc-h` on <html>, so a page can keep its last line clear of it. On phones
+ * the one-row strip with the short question. Styles: `.q-cc` in app/globals.css. Both choices are
+ * the same size and weight (no dark pattern).
  */
 
 const CHANGED = CONSENT_CHANGED_EVENT
@@ -68,7 +69,22 @@ export function MarketingConsent() {
     return () => window.removeEventListener(CONSENT_OPEN_EVENT, reopen)
   }, [])
 
-  if (!pixelAllowed(host, pathname)) return null
+  const allowed = pixelAllowed(host, pathname)
+  const shown = allowed && (reopened || !stored)
+  const barRef = useRef<HTMLDivElement>(null)
+  // The bar's height (0 when closed) for pages that keep their last line clear of it.
+  useEffect(() => {
+    const root = document.documentElement
+    const el = barRef.current
+    if (!shown || !el) { root.style.setProperty('--cc-h', '0px'); return }
+    const set = () => root.style.setProperty('--cc-h', `${Math.ceil(el.getBoundingClientRect().height) + 12}px`)
+    set()
+    const ro = new ResizeObserver(set)
+    ro.observe(el)
+    return () => { ro.disconnect(); root.style.setProperty('--cc-h', '0px') }
+  }, [shown])
+
+  if (!allowed) return null
 
   function choose(value: boolean) {
     try { localStorage.setItem(CONSENT_KEY, consentValue(value)) } catch {}
@@ -78,7 +94,7 @@ export function MarketingConsent() {
     window.dispatchEvent(new Event(CHANGED))
   }
 
-  const open = reopened || !stored
+  const open = shown
   const t = consentCopy(pathname, toolLang ?? htmlLang)
   return (
     <>
@@ -86,9 +102,9 @@ export function MarketingConsent() {
         <Script id="oai-pixel" strategy="afterInteractive" dangerouslySetInnerHTML={{ __html: pixelBootstrap() }} />
       )}
       {open && (
-        <div role="dialog" aria-label={t.label} className="q-cc">
+        <div role="dialog" aria-label={t.label} className="q-cc" ref={barRef}>
           <p className="q-cc-text">
-            <span className="q-cc-long">{t.text}</span>
+            <span className="q-cc-long">{t.line}</span>
             {/* phones: one row (owner 2026-12-11) — the question is the link to the whole text */}
             <a className="q-cc-short" href="/cookies">{t.short}</a>{' '}
             <a className="q-cc-long" href="/cookies">{t.more}</a>
