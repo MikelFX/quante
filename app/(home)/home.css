@@ -18,7 +18,12 @@
 .cm-obj.audit { --x: 83.4; --y: 39; --w: 12.4; }
 .cm-bag { position: absolute; z-index: 2; left: calc(-1.2 * var(--u)); top: calc(7.4 * var(--u)); width: calc(16.4 * var(--u)); height: auto; }
 .cm-say { position: absolute; z-index: 4; left: calc(25.4 * var(--u)); top: calc(18 * var(--u)); }
-.cm-say h1 { font-size: calc(7 * var(--u)); line-height: 1.04; letter-spacing: -.046em; white-space: nowrap; }
+.cm-say h1 { --hs: 1; font-size: calc(7 * var(--u) * var(--hs)); line-height: 1.04; letter-spacing: -.046em; white-space: nowrap; }
+/* the same two lines are longer in Czech, German and Russian: smaller so they keep clear of the coin */
+.cm-say h1:lang(cs) { --hs: .83; }
+.cm-say h1:lang(de) { --hs: .87; }
+.cm-say h1:lang(ru) { --hs: .68; }
+@media (min-width: 1081px) { .cm-say p:is(:lang(cs), :lang(de), :lang(ru)) { max-width: calc(56 * var(--u)); } }
 .cm-say h1 em { letter-spacing: -.046em; }
 .cm-say h1 > * { display: block; }
 .cm-say h1 em { margin-left: calc(1.5 * var(--u)); }
@@ -379,6 +384,7 @@
   .cm-sheet { --u: calc(100cqw / 78); width: 100%; height: calc(181 * var(--u)); }
   .cm-say { left: 0; right: 0; top: calc(6 * var(--u)); padding: 0 calc(4 * var(--u)); }
   .cm-say h1 { font-size: calc(10.9 * var(--u)); line-height: .93; letter-spacing: -.035em; white-space: normal; width: calc(56 * var(--u)); }
+  .cm-say h1:lang(cs), .cm-say h1:lang(de), .cm-say h1:lang(ru) { font-size: calc(10.9 * var(--u) * .9); width: calc(60 * var(--u)); }
   .cm-say h1 em { margin-left: 0; }
   .cm-say p { max-width: none; margin: calc(4 * var(--u)) 0 0; align-items: flex-start; font-size: calc(3.55 * var(--u)); line-height: 1.4; gap: calc(2 * var(--u)); }
   .cm-say p svg { margin-top: .16em; }

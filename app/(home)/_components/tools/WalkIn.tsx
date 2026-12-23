@@ -1,3 +1,4 @@
+import { t } from '@/content/home-i18n'
 import { AGENT_TILES, agentColor } from '@/lib/qgent/swarm/tiles'
 
 const Row = () => (
@@ -19,7 +20,7 @@ export function WalkIn() {
       <svg className="shop" viewBox="0 0 560 560" stroke="#0d0c0b" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round">
         <path d="M44 214h472v344H44z" fill="#fffaf1" />
         <path d="M64 96h432v70H64z" fill="#e0317f" />
-        <text x="280" y="147" textAnchor="middle" stroke="none" fill="#fffaf1" fontSize="48" fontFamily="var(--cm-serif), Georgia, serif" fontStyle="italic" fontWeight="500">Your store</text>
+        <text x="280" y="147" textAnchor="middle" stroke="none" fill="#fffaf1" fontSize="48" fontFamily="var(--cm-serif), Georgia, serif" fontStyle="italic" fontWeight="500">{t('Your store')}</text>
         {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <path key={i} d={`M${24 + i * 64} 166h64v66a32 32 0 0 1-64 0z`} fill={i % 2 ? '#fffaf1' : '#ff7436'} />)}
         <path d="M252 308h226v138H252z" fill="#b3d3f6" />
         <path d="M252 408h226" />

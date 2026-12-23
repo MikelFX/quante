@@ -51,8 +51,8 @@ test('decorative strips are not rendered on the public pages', () => {
 
 test('sample stores carry alt texts, the layers of a drawn phone stay silent', () => {
   const st = read('app/(home)/_components/Stores.tsx')
-  assert.match(st, /alt=\{`Sample store \$\{s\.name\} running on a phone`\}/)
-  assert.match(st, /alt="A hand-thrown mug from the sample store"/)
+  assert.match(st, /t\('Sample store \{name\} running on a phone'\)/)
+  assert.match(st, /t\('A hand-thrown mug from the sample store'\)/)
   assert.doesNotMatch(read('app/(home)/_components/Phone.tsx'), /<Image(?![^>]*\balt=)/, 'every picture says what it is, or that it is decoration')
 })
 
@@ -62,6 +62,6 @@ test('og:locale follows the picked language, with the other three as alternates'
   assert.equal(SITE_LANGS[0], 'cs', 'Czech is the default')
   const seo = read('app/(site)/_components/seo.ts')
   assert.match(seo, /locale: OG_LOCALE\[lang\], alternateLocale: SITE_LANGS\.filter\(\(l\) => l !== lang\)/)
-  // the pages that are English for everybody say so too
-  assert.match(read('app/(home)/metadata.ts'), /locale: 'en_US'/)
+  // the cream pages too: their own language, the other three as alternates
+  assert.match(read('app/(home)/metadata.ts'), /locale: OG_LOCALE\[lang\]/)
 })

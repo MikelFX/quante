@@ -37,7 +37,7 @@ test('every tool page has its title, its share picture, its questions and says t
     assert.ok(existsSync(og) && statSync(og).size < 400_000, m.og)
     assert.ok(m.ogAlt)
     assert.ok(T.QUESTIONS[p].length >= 4, p)
-    assert.ok(existsSync(new URL(`app/(home)${p}/page.tsx`, ROOT)))
+    assert.ok(existsSync(new URL(`app/(home)/l/[lang]${p}/page.tsx`, ROOT)))
   }
 })
 
@@ -101,8 +101,8 @@ test('the batch street: numbers from the config, never more stores building than
 
 test('Audit: twenty agents on the page are the twenty that work', () => {
   assert.equal(AGENT_TILES.length, 20)
-  assert.match(read('app/(home)/audit/page.tsx'), /<Badges list=\{BADGES\}/)
-  assert.match(read('app/(home)/audit/page.tsx'), /AGENT_TILES/)
+  assert.match(read('app/(home)/l/[lang]/audit/page.tsx'), /<Badges list=\{badges\(lang\)\}/)
+  assert.match(read('app/(home)/l/[lang]/audit/page.tsx'), /AGENT_TILES/)
 })
 
 test('the strip over the app: the holiday offer, then founders in January; no discount, no countdown', () => {

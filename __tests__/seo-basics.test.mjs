@@ -41,7 +41,7 @@ test('one site name for Google: AssetraDigital', () => {
 })
 
 test('the homepage title says what people search for, without a dash', () => {
-  const p = read('app/(home)/page.tsx')
+  const p = read('app/(home)/l/[lang]/page.tsx')
   const full = /full: '([^']+)'/.exec(p)[1]
   assert.ok(full.length <= 60, full)
   assert.match(full, /store builder/)

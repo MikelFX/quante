@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import { TOOLS } from '@/content/home'
+import { t, tx } from '@/content/home-i18n'
 import { Arrow } from '@/components/cream/bits'
 import { BagLead, RibbonSheet } from '@/components/cream/Ribbon'
 import { Badge, Section } from './Section'
@@ -22,19 +23,19 @@ export function Tools() {
       </>}>
       <BagLead id="t2" />
       <div className="cm-head">
-        <Badge>Everything in one place</Badge>
-        <h2 className="xl">The <em>tools<svg className="cm-under" viewBox="0 0 480 46" preserveAspectRatio="none" aria-hidden="true"><path d="M3 38C120 10 300 2 476 20 330 14 150 20 6 44z" /><path d="M385 32c22-6 40-7 62-9-20 5-38 9-60 12z" /></svg></em></h2>
-        <p>Five tools. One workspace. Build, promote, check and refine — without juggling apps.</p>
+        <Badge>{t('Everything in one place')}</Badge>
+        <h2 className="xl">{t('The')} <em>{t('tools')}<svg className="cm-under" viewBox="0 0 480 46" preserveAspectRatio="none" aria-hidden="true"><path d="M3 38C120 10 300 2 476 20 330 14 150 20 6 44z" /><path d="M385 32c22-6 40-7 62-9-20 5-38 9-60 12z" /></svg></em></h2>
+        <p>{t('Five tools. One workspace. Build, promote, check and refine — without juggling apps.')}</p>
       </div>
       <ul className="cm-cards">
-        {TOOLS.map((t) => (
-          <li key={t.id} className={t.id}>
-            <a href={t.page}>
-              <Image src={`/home/i-${t.id}.webp`} alt="" width={460} height={H[t.id]} sizes="(max-width: 680px) 42vw, 240px" />
-              <h3>{t.name}</h3>
-              <b>— {t.line}</b>
-              <p>{t.text}</p>
-              <span>{t.cta} <Arrow /></span>
+        {tx(TOOLS).map((o) => (
+          <li key={o.id} className={o.id}>
+            <a href={o.page}>
+              <Image src={`/home/i-${o.id}.webp`} alt="" width={460} height={H[o.id]} sizes="(max-width: 680px) 42vw, 240px" />
+              <h3>{o.name}</h3>
+              <b>— {o.line}</b>
+              <p>{o.text}</p>
+              <span>{o.cta} <Arrow /></span>
             </a>
           </li>
         ))}

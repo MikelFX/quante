@@ -7,7 +7,7 @@ import { PhoneStill } from './Phone'
 export interface Sample { id: string; tab: string; name: string; sells: string; look: string; url: string; ink: readonly string[]; /** the store's header color, behind the phone's status bar */ bar: string; dark?: boolean }
 
 /** The sample stores as tabs: what it sells, how it looks, the store on a computer and a phone. */
-export function SellerTabs({ samples }: { samples: readonly Sample[] }) {
+export function SellerTabs({ samples, words }: { samples: readonly Sample[]; words: { label: string; open: string; alt: string } }) {
   const [on, setOn] = useState(0)
   const list = useRef<HTMLDivElement>(null)
   const go = (e: KeyboardEvent) => {
@@ -20,7 +20,7 @@ export function SellerTabs({ samples }: { samples: readonly Sample[] }) {
   }
   return (
     <div className="cm-sell">
-      <div className="cm-tabs" role="tablist" aria-label="What the store sells" ref={list} onKeyDown={go}>
+      <div className="cm-tabs" role="tablist" aria-label={words.label} ref={list} onKeyDown={go}>
         {samples.map((s, i) => (
           <button key={s.id} type="button" role="tab" id={`tab-${s.id}`} aria-selected={i === on} aria-controls={`pane-${s.id}`} tabIndex={i === on ? 0 : -1} onClick={() => setOn(i)}>{s.tab}</button>
         ))}
@@ -32,12 +32,12 @@ export function SellerTabs({ samples }: { samples: readonly Sample[] }) {
             <b>{s.sells}</b>
             <p>{s.look}</p>
             <i aria-hidden="true">{s.ink.map((c) => <span key={c} style={{ background: c }} />)}</i>
-            <a className="cm-link" href={s.url} target="_blank" rel="noopener">Open the store</a>
+            <a className="cm-link" href={s.url} target="_blank" rel="noopener">{words.open}</a>
           </div>
           <div className="cm-shop">
             <div className="cm-browser">
               <span aria-hidden="true"><i /><i /><i /></span>
-              <Image src={`/home/stores/${s.id}.webp`} alt={`Sample store ${s.name} on a computer`} width={1100} height={718} sizes="(max-width: 900px) 92vw, 720px" />
+              <Image src={`/home/stores/${s.id}.webp`} alt={words.alt.replace('{name}', s.name)} width={1100} height={718} sizes="(max-width: 900px) 92vw, 720px" />
             </div>
             <span className="cm-mini"><PhoneStill store={s.id} top={s.bar} ink={s.dark ? 'light' : 'dark'} sizes="190px" /></span>
           </div>

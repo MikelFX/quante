@@ -131,8 +131,9 @@ test('page language: the website by the choice, its English pages and the app En
     new Function('location', 'document', LANG_SCRIPT)({ pathname, search, hostname }, { documentElement: el, cookie })
     return el.lang
   }
-  assert.equal(run('/', { search: '?lang=de' }), 'en')
-  assert.equal(run('/studio', { cookie: 'q_lang=cs' }), 'en')
+  assert.equal(run('/', { search: '?lang=de' }), 'de')
+  assert.equal(run('/'), 'cs', 'the homepage is Czech by default (owner 2026-12-23)')
+  assert.equal(run('/studio', { cookie: 'q_lang=ru' }), 'ru')
   assert.equal(run('/pricing', { cookie: 'q_lang=cs' }), 'en')
   assert.equal(run('/custom', { search: '?lang=de' }), 'de')
   assert.equal(run('/web-eshop', { cookie: 'a=1; q_lang=ru' }), 'ru')

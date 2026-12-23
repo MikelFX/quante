@@ -63,7 +63,7 @@ test('the names strip and the tool cards lead to our own pages', () => {
   const paths = new Set([...products.map((p) => p.path), ...assetraTools.items.map((t) => t.href)])
   for (const n of aiProductNames.items) assert.ok(paths.has(n.href), `strip: ${n.name} → ${n.href}`)
   for (const p of products) assert.ok(aiProductNames.items.some((n) => n.href === p.path), `${p.slug} is in the strip`)
-  for (const t of assetraTools.items) assert.ok(SITE_PATHS.includes(t.href) && existsSync(new URL(`app/(home)${t.href}/page.tsx`, ROOT)), t.href)
+  for (const t of assetraTools.items) assert.ok(SITE_PATHS.includes(t.href) && existsSync(new URL(`app/(home)/l/[lang]${t.href}/page.tsx`, ROOT)), t.href)
   assert.match(read('app/(site)/_components/products/sections.tsx'), /<ToolCards/)
 })
 

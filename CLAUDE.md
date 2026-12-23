@@ -926,6 +926,12 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 - Tests: `home-cream`, `tool-pages`, `paper-app`, `site-langs`, `domain-split`, `agents`, `brand-icons`.
 - **What's new (2026-12-23):** `/changelog` lives in `app/(news)` and follows the picked language (`pickSiteLang`, `TOOL_PATHS`). The database decides which entries are published and holds their English; the cs/de/ru words of every reviewed entry live in `content/changelog/` keyed by slug (an entry without them shows in English, `lang="en"`). Public names come only from `lib/brand-names.ts`; `withPublicNames()` is the safety net for old rows (addresses untouched). `npm run changelog:sql` writes the upserts, one statement per line. Tested in `__tests__/changelog-i18n.test.mjs`.
 
+## 13zzi. The cream homepage and tools in four languages (2026-12-23)
+
+- Owner on a card: „Česky, ostatní přepínačem“. `/`, `/studio`, `/ads`, `/audit`, `/edit`, `/sandbox`, `/agencies` (`HOME_LANG_PATHS` in lib/domains.ts) are Czech by default and EN / DE / RU via `?lang=` + the `q_lang` cookie, with hreflang + canonical (`homeMetadata`, `app/(home)/metadata.ts`). They live in `app/(home)/l/[lang]/…` (pre-rendered per language, proxy rewrites like §13zw). `/pricing` stays English (`ENGLISH_SITE_PATHS`) until the merged price list lands, then it follows.
+- Words stay written in English in the components and `content/home.ts` / `content/tools.ts`; Czech, German and Russian are rows `[en, cs, de, ru]` keyed by the English (`content/home-i18n/`: `home.ts`, `tools.ts`, and `client-rows.ts`, the only rows the browser gets). Numbers are `{n}` in a row and come from the code that charges them; named markers (`{name}`, `{site}` …) are replaced in code. Server components: `t` / `tx` / `cr` / `links()` from `@/content/home-i18n`; client components: `useHomeT()`. Plural of „credit“ = `creditWord()`; other plurals are whole sentences per case. **A new English text needs its row** — `__tests__/home-langs.test.mjs` lists every one without it.
+- The hero headline is longer outside English: `--hs` per `:lang()` in home.css keeps it clear of the coin at 1024–1920 px; check a new translation of those two lines at 1024 and 1280 px.
+
 ## 13zzh. SEO after the cream website (2026-12-22)
 
 - Audit + plan (owner: „Nový SEO … podle nového designu“): Claude Doc https://claude.ai/artifact/4zSHJ9ofH9zxvdYNPhWHu7. Tested in `__tests__/seo-basics.test.mjs`.
