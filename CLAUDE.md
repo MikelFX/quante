@@ -943,6 +943,14 @@ Dark, high-contrast, editorial-technical. Quality bar: **Linear, Vercel, v0**.
 - Share cards: every main page has its own cream card `public/home/og-<page>.jpg` (`siteOgCard()` for website pages, `ogImage` in `buildMetadata`); generator `og-nastroje.mjs` / `og-dalsi.mjs` in project files `assetra-kremovy-web/zdroje/` (needs `next start` on :3111). WebSite JSON-LD name = `AssetraDigital` (Google's site name).
 - Titles: what people search for first, the brand line second, ≤ 60 characters, no em dash.
 
+## 13zzi. One price list for what we build, every subscription named (2026-12-23)
+
+- Owner: /pricing (one-time packages, „No subscription“) and /web-eshop (990 / 2 490 Kč a month) contradicted each other. Decided on a card: **a store paid once = Starter 14 990 / Growth 49 990 / Scale 89 990 Kč everywhere** (the old „e-shop od 49 900“ is gone), a company website without a shop from 14 900 Kč, and monthly Web 990 / E-shop 2 490 (24 months) is the second way — never paired with the packages 1:1.
+- One source: `buildPackages` + `pricing` in `content/assetra/site.ts`. `content/home.ts` (`PLANS`, `MONTHLY`, `SITE_ONCE_FROM`) and /web-eshop only read it; the AI knowledge, the catalog and the agent pages too. Both pages have the switch One-time / Monthly (`BuildPlans.tsx`, `home/Pricing.tsx`). „No subscription. No lock-in.“ stands ONLY next to the one-time prices; the monthly side always shows the 24 months, the total and how it ends (the terms' „Paušál“ article).
+- **All subscriptions in one list:** `SUBSCRIPTIONS` in `content/home.ts` (hosting, Agency, monthly website, monthly store) feeds the price list, the FAQ and the agent pages. A new subscription is added there. Never write that we have none or only one. Pro (149 USD) is not for sale (`PRO_PLAN.forSale`), so it is only named as being prepared (`PRO_NOTE`, gone by itself once it sells).
+- The till shows what a number is made of (`goalParts` in `lib/quante-calc.ts`): a 5-second 1080p video = 5 s × 6 + 3 for preparation.
+- Button labels may wrap (`.ad.hr .btn .t` has no fixed height; `.cm-plans .cm-pill` stretches): Russian ones do on a phone. Tested in `__tests__/one-pricing.test.mjs`.
+
 ## 14. Security & guardrails
 
 - All Claude calls server-side; API key never reaches the client.

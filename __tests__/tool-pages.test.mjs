@@ -21,8 +21,9 @@ const read = (p) => readFileSync(new URL(p, ROOT), 'utf8')
 const T = await import('../content/tools.ts')
 const config = await import('../lib/config.ts')
 const packs = await import('../lib/credit-packs.ts')
-const { computeGeneratorCost } = await import('../lib/qads/pricing.ts')
-const { CALC_GOALS, DEFAULT_GOALS, cheapestPack, goalCalc, photoCredits } = await import('../lib/quante-calc.ts')
+const qadsPricing = await import('../lib/qads/pricing.ts')
+const { computeGeneratorCost } = qadsPricing
+const { CALC_GOALS, DEFAULT_GOALS, cheapestPack, goalCalc, goalParts, photoCredits } = await import('../lib/quante-calc.ts')
 const { schedule, stateAt, stillFrame } = await import('../lib/agency-batch.ts')
 const { stripKind, stripSeats, FOUNDERS_STRIP } = await import('../lib/quante-strip.ts')
 const { AGENT_TILES } = await import('../lib/qgent/swarm/tiles.ts')
@@ -57,6 +58,17 @@ test('the receipt: goals from the charging code, the free credits off, the cheap
   // a first store costs nothing: the welcome credits cover it
   assert.equal(goalCalc(['store']).pack, null)
   assert.deepEqual(goalCalc([]).lines, [])
+  // every goal with a breakdown adds up to its line, so „5 s × 6 + preparation 3“ = 33 on the bill
+  for (const g of CALC_GOALS) {
+    const parts = goalParts(g.id)
+    if (parts.length) assert.equal(parts.reduce((s, x) => s + x.credits, 0), g.credits(), g.id)
+    for (const x of parts) if (x.kind === 'unit') assert.equal(x.credits, Math.ceil(x.count * x.each - 1e-9), g.id)
+  }
+  const fin = goalParts('final')
+  assert.deepEqual(fin.map((x) => x.kind), ['unit', 'prep'])
+  assert.equal(fin[0].each, qadsPricing.QADS_GENERATOR_CREDIT_COSTS.videoPerSecond)
+  assert.equal(fin[1].credits, qadsPricing.QADS_GENERATOR_CREDIT_COSTS.strategyPerGeneration)
+  assert.deepEqual(goalParts('store'), [])
   // the holiday bonus is a share of the base credits
   const p0 = packs.CREDIT_PACKS[0]
   assert.equal(cheapestPack(1, [p0], 20).credits, packs.packStandardCredits(p0) + Math.round(p0.credits * 0.2))

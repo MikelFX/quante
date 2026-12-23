@@ -52,7 +52,7 @@ test('every row has all four languages and keeps its {slots}', () => {
 })
 
 /** Names and addresses: the same in every language. */
-const SAME = new Set(['El. Sklad', 'Michal Svoboda', 'Švermova 441/12, 273 43 Buštěhrad', 'Zásilkovna', 'Video 9:16', 'Branka', 'Quante', 'Qgent', 'Qads', 'Qails', 'Kapsa', 'Comgate', 'Fakturoid', 'Software', 'Build', 'Character', 'Hosting'])
+const SAME = new Set(['El. Sklad', 'Michal Svoboda', 'Švermova 441/12, 273 43 Buštěhrad', 'Zásilkovna', 'Video 9:16', 'Branka', 'Quante', 'Qgent', 'Qads', 'Qails', 'Kapsa', 'Comgate', 'Fakturoid', 'Software', 'Build', 'Character', 'Hosting', 'Starter', 'Growth', 'Scale'])
 /** A single capitalised word (a nav label, a card title) is words too, even without diacritics. */
 const isWords = (s) => I.looksLikeText(s) || /^[A-ZÁ-Ž][a-zá-ž]{2,}$/.test(I.norm(s))
 

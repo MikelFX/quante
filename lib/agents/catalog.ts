@@ -10,7 +10,7 @@ import { buildQgentKnowledge } from '@/content/assetra/qgent'
 import { kapsa } from '@/content/assetra/kapsa'
 import { elSklad } from '@/content/assetra/el-sklad'
 import { docThink } from '@/content/assetra/docthink'
-import { company, contact, pricing as webPricing, subscriptionTotal } from '@/content/assetra/site'
+import { buildPackages, company, contact, pricing as webPricing, subscriptionTotal } from '@/content/assetra/site'
 import { AGENCY_FEATURES, PAGE_META, PRICE_LIST } from '@/content/tools'
 import { TOOLS } from '@/content/home'
 import { AGENCY_BATCH_SIZE, AGENCY_FAIR_USE, AGENCY_ANNUAL_USD, AGENCY_MONTHLY_USD, CREDIT_COSTS, HOSTING_ANNUAL_USD, QSCAN_DAILY_SCANS } from '@/lib/config'
@@ -169,6 +169,7 @@ export function agentCatalog(rt: AgentRuntime = RUNTIME_OFF) {
           oneOff: {
             webFrom: czk(webPricing.oneOff.web),
             eshopFrom: czk(webPricing.oneOff.eshop),
+            eshopPackages: buildPackages.map((p) => ({ name: p.name, price: czk(p.price), maxProducts: p.products })),
             managementPerMonthFrom: czk(webPricing.oneOff.management),
             hourlyRate: czk(webPricing.oneOff.hourly),
           },
