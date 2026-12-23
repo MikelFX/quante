@@ -77,7 +77,7 @@ export const PLANS: readonly Plan[] = [
   { id: 'scale', name: 'Scale', who: 'For brands that scale', price: '89 990', need: 'E-shop', items: ['Everything in Growth', 'Unlimited products', 'Custom features', 'Brand and UX design', 'Priority delivery', '90 days of support'] },
 ]
 
-/** What happens after „Start with …“ is pressed. */
+/** What happens after „Get …“ is pressed. */
 export const NEXT = [
   { h: 'You write', t: 'A few lines about what you sell. You hear back within 24 hours.' },
   { h: 'We agree', t: 'On the scope and the date, before any work starts.' },

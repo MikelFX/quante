@@ -47,7 +47,7 @@ export function Pricing() {
                   <span>{p.who}</span>
                   <p className="n"><b>{p.price}</b> CZK<small>/ one-time</small></p>
                   <ul>{p.items.map((x, i) => <li key={x}><Tick />{p.id !== 'starter' && i === 0 ? <b>{x}</b> : x}</li>)}</ul>
-                  <Pill href={LINKS.contact} kind={p.hot ? 'go' : 'plain'} small data-talk="store" data-message={`I’m interested in the ${p.name} package (${p.price} CZK). `}>Start with {p.name}</Pill>
+                  <Pill href={LINKS.contact} kind={p.hot ? 'go' : 'plain'} small data-talk="store" data-message={`I’m interested in the ${p.name} package (${p.price} CZK). `}>Get {p.name}</Pill>
                 </li>
               ))}
             </ul>

@@ -220,7 +220,9 @@
 .cm .n small { display: block; margin-top: 10px; color: var(--ink2); font: 400 16px/1 var(--sans); }
 .cm-plans ul { display: grid; gap: 11px; margin: 20px 0 26px; padding: 20px 0 0; border-top: 1.5px solid #0d0c0b1c; list-style: none; }
 .cm-plans ul li, .cm-agency li { display: flex; gap: 9px; font-size: 16px; line-height: 1.35; }
-.cm-plans .cm-pill { margin-top: auto; padding: 0 12px; gap: 9px; font-size: 16.5px; border-radius: 99px; }
+.cm-plans .cm-pill { align-self: stretch; margin-top: auto; padding: 0 12px; gap: 9px; font-size: 16.5px; border-radius: 99px; }
+/* never cut: a label that still doesn't fit wraps inside the pill instead of running under its edge */
+.cm-plans .cm-pill { height: auto; min-height: var(--h); white-space: normal; text-align: center; } .cm-plans .cm-pill > span { min-width: 0; }
 .cm-credit { margin-top: 20px; padding: 18px 22px 16px; border-radius: 22px; background: #fffdfb; box-shadow: 0 14px 26px -18px #6a3a6a66; }
 .cm-credit h3 { font: 600 16px/1.2 var(--sans); letter-spacing: 0; }
 .cm-credit .cm-rows li { grid-template-columns: 56px 1fr auto; gap: 15px; padding: 8px 0; }
@@ -257,6 +259,9 @@
 .cm-bill ul { margin: 0; padding: 10px 0; list-style: none; }
 .cm-bill :is(li, p:not(.shop, .note, .none)) { display: flex; justify-content: space-between; gap: 18px; padding: 6px 0; }
 .cm-bill :is(li, p) b { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cm-bill li.has-parts { flex-wrap: wrap; row-gap: 0; }
+.cm-bill .parts { flex: 1 0 100%; padding: 2px 0 2px 14px; border-left: 2px dotted #0d0c0b40; color: var(--ink2); font-size: 15px; }
+.cm-bill .parts li { padding: 2px 0; } .cm-bill .parts b { font-weight: 500; }
 .cm-bill .sum { align-items: baseline; padding-top: 14px !important; border-top: 2px dashed #0d0c0b59; font-weight: 600; } .cm-bill .sum b { font: 500 38px/1 var(--serif); letter-spacing: -.03em; }
 .cm-bill .pay { align-items: baseline; margin-top: 6px; padding-top: 12px !important; border-top: 2px solid var(--ink); } .cm-bill .pay b { font: 500 34px/1 var(--serif); letter-spacing: -.03em; }
 .cm-bill .note { color: var(--ink2); font-size: 15px; } .cm-bill .none { padding: 34px 0 20px; color: var(--ink2); text-align: center; }
