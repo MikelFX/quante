@@ -177,6 +177,7 @@ test('every website page is pre-rendered in each language under one public addre
   assert.match(layout, /<WebLangProvider lang=\{lang\}>/)
   assert.match(layout, /setWebLang\(lang\)/)
   for (const p of D.WEB_LANG_PATHS) {
+    if (D.HOME_LANG_PATHS.includes(p)) continue // the cream pages: __tests__/home-langs.test.mjs
     // '/x/:path*' = a [slug] page or named subpages (/el-sklad/pripadova-studie)
     const sub = { '/el-sklad/:path*': '/el-sklad/pripadova-studie' }[p]
     const dir = p === '/' ? '' : sub ?? p.replace('/:path*', '/[slug]')

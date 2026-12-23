@@ -8,7 +8,7 @@ import { SITE_LANGS } from './site-lang'
 // /start, /qads, /qscan, /qgent, lib/quante-lang.ts TOOL_PATHS) take it from `?lang=` or the
 // q_lang cookie (lib/site-lang.ts chooseLang, the rule proxy.ts renders by); every other page from its
 // path (pageLang). Without JS the server's lang stays; proxy.ts / next.config.ts also send
-// Content-Language. The pages of app/(home) are English for everybody (ENGLISH_SITE_PATHS);
+// Content-Language. /pricing is English for everybody (ENGLISH_SITE_PATHS);
 // they are marked as picked, so a link from them opens our other domain in English (lib/lang-carry.ts).
 const list = (l: readonly string[]) => JSON.stringify(l)
 

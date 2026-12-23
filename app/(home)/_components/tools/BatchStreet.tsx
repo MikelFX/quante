@@ -1,4 +1,5 @@
 'use client'
+import { useHomeT } from '@/content/home-i18n/client'
 import { useMemo } from 'react'
 import { N, SHOP_KINDS } from '@/content/tools'
 import { schedule, stateAt, stillFrame } from '@/lib/agency-batch'
@@ -25,6 +26,7 @@ function Shop({ i }: { i: number }) {
 /** Twenty briefs become a street of twenty shops, five building at a time (lib/agency-batch.ts keeps
  *  the same rule as the real queue). The clock is sped up and the page says so. */
 export function BatchStreet() {
+  const { t: tr } = useHomeT()
   const { ref, t } = useClock<HTMLDivElement>(END + 4200, stillFrame(PLAN))
   const states = useMemo(() => PLAN.map((p) => stateAt(p, t)), [t])
   const done = states.filter((s) => s === 'done').length
@@ -34,11 +36,11 @@ export function BatchStreet() {
         {SHOP_KINDS.slice(0, N.batch).map((k, i) => (
           <li key={k} className={states[i]}>
             <span><Shop i={i} /></span>
-            <b>{k}</b>
+            <b>{tr(k)}</b>
           </li>
         ))}
       </ol>
-      <p aria-hidden="true"><b>{done}</b> of {N.batch} open</p>
+      <p aria-hidden="true"><b>{done}</b> {tr(`of ${N.batch} open`)}</p>
     </div>
   )
 }

@@ -1,4 +1,5 @@
 'use client'
+import { useHomeT } from '@/content/home-i18n/client'
 import { useEffect, useRef, useState } from 'react'
 import { CAPTION_LOOK } from '@/lib/qads/captions/model'
 import { captionAt, captionPreview, endCardFrame } from '@/lib/qads/captions/preview'
@@ -13,6 +14,7 @@ const WORDS = P.chunks.flatMap((c) => c.words)
 const STILL = 1.4
 
 export function CaptionClip() {
+  const { t: tr } = useHomeT()
   const ref = useRef<HTMLVideoElement>(null)
   const [t, setT] = useState(STILL)
   useEffect(() => {
@@ -36,7 +38,7 @@ export function CaptionClip() {
   return (
     <div className="cm-cap">
       <figure>
-        <video ref={ref} src="/samples/hlina-mlha.mp4" poster="/samples/hlina-mlha.webp" width={432} height={768} muted loop playsInline preload="none" aria-label="A stoneware mug on a wooden table, with captions" />
+        <video ref={ref} src="/samples/hlina-mlha.mp4" poster="/samples/hlina-mlha.webp" width={432} height={768} muted loop playsInline preload="none" aria-label={tr('A stoneware mug on a wooden table, with captions')} />
         <div className="over" aria-hidden="true">
           {chunk >= 0 && !end && (
             <p style={{ bottom: `${cap.bottom * 100}%`, insetInline: q(cap.side), fontSize: q(cap.font), lineHeight: cap.line, color: CAPTION_LOOK.text, WebkitTextStroke: `${q(cap.outline * 2)} ${CAPTION_LOOK.outline}` }}>

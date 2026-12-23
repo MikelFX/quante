@@ -24,7 +24,7 @@ const parts = [dir, dir + 'tools/', cream].flatMap((d) => readdirSync(new URL(d,
 const TOOL_PAGES = ['studio', 'ads', 'audit', 'edit', 'sandbox', 'agencies']
 /** Source without comments: what can reach the page. */
 const bare = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"])\/\/.*$/gm, '$1')
-const pages = ['app/(home)/page.tsx', 'app/(home)/pricing/page.tsx', ...TOOL_PAGES.map((t) => `app/(home)/${t}/page.tsx`), 'app/(home)/layout.tsx', 'content/home.ts', 'content/home-links.ts', 'content/tools.ts', ...parts]
+const pages = ['app/(home)/l/[lang]/page.tsx', 'app/(home)/pricing/page.tsx', ...TOOL_PAGES.map((t) => `app/(home)/l/[lang]/${t}/page.tsx`), 'app/(home)/layout.tsx', 'content/home.ts', 'content/home-links.ts', 'content/tools.ts', ...parts]
 const SHEETS = ['app/(home)/home.css', 'app/(home)/tools.css', 'packages/ui/styles/cream.css']
 /** A selector list split at its top-level commas, never inside :is(…). */
 const split = (sel) => { const out = []; let d = 0, cur = ''; for (const ch of sel) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && d === 0) { out.push(cur); cur = '' } else cur += ch } return [...out, cur].map((x) => x.trim()).filter(Boolean) }
@@ -146,7 +146,7 @@ test('old menu addresses lead somewhere, the former homepage has its own', () =>
   assert.equal(D.OLD_ADDRESSES['/agenti'], '/agents')
   assert.equal(D.OLD_ADDRESSES['/contact'], '/custom#kontakt')
   assert.equal(D.OLD_ADDRESSES['/agencies'], undefined, 'a page of its own')
-  for (const t of TOOL_PAGES) assert.ok(existsSync(new URL(`app/(home)/${t}/page.tsx`, ROOT)), t)
+  for (const t of TOOL_PAGES) assert.ok(existsSync(new URL(`app/(home)/l/[lang]/${t}/page.tsx`, ROOT)), t)
   assert.ok(existsSync(new URL('app/(site)/(web)/l/[lang]/custom/page.tsx', ROOT)))
   assert.ok(!existsSync(new URL('app/(site)/(web)/l/[lang]/page.tsx', ROOT)))
 })

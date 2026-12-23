@@ -70,7 +70,7 @@ export function Pricing() {
             </div>
           </div>
         </div>
-        <p className="cm-fine foot">Own everything you build. Prices in CZK and USD as shown. {creditsFine} {AGENCY.fine}</p>
+        <p className="cm-fine foot">Own everything you build. Prices in CZK and USD as shown. {creditsFine()} {AGENCY.fine}</p>
       </div>
     </section>
   )
