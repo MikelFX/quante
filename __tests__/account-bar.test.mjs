@@ -37,6 +37,8 @@ test('one place: the shared bar shows the account, the editor and /start use the
   const css = read('components/cream/account.css').replace(/\/\*[\s\S]*?\*\//g, '')
   assert.match(css, /html\[data-account\] \.cm-acct \{ display: block/)
   assert.match(css, /html\[data-account\] \.cm :is\(\.cm-login, \.cm-nav-in > \.cm-pill\) \{ display: none/)
+  assert.match(css, /html\[data-account\] \.cm-foot li:has\(> a\[href\$="\/login"\]\) \{ display: none/, 'nor does the footer offer „Log in“ to someone signed in')
+  assert.match(read('components/cream/Footer.tsx'), /appHref\('\/login'\)/, 'the rule above matches the footer link')
   for (const rule of css.split('}')) {
     const sel = rule.split('{').at(-2)?.trim() ?? ''
     if (sel && !sel.startsWith('@')) for (const s of sel.split(/,(?![^(]*\))/)) assert.match(s.trim(), /^(html\[data-account\] )?\.cm(-|\b)/, s)

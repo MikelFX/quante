@@ -4,6 +4,8 @@
 .cm-acct { display: none; position: relative; flex: none; }
 html[data-account] .cm-acct { display: block; }
 html[data-account] .cm :is(.cm-login, .cm-nav-in > .cm-pill) { display: none; }
+/* the footer's „Log in“ would say the opposite of the bar */
+html[data-account] .cm-foot li:has(> a[href$="/login"]) { display: none; }
 .cm-acct summary { display: flex; align-items: center; gap: 10px; box-sizing: border-box; height: var(--ah, 50px); padding: 0 14px 0 6px; border: 2px solid var(--ink); border-radius: 99px; background: #fffdf8; box-shadow: 3px 4px 0 #1d1b1a; font: 600 17px/1 var(--sans); list-style: none; cursor: pointer; }
 .cm-acct summary::-webkit-details-marker { display: none; }
 .cm-acct summary:hover, .cm-acct[open] summary { background: #fbdc7b; }
