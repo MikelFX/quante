@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { LINKS } from '@/content/home'
+import { links, t } from '@/content/home-i18n'
 import { Pill, Star } from '@/components/cream/bits'
 import { Ribbon, RibbonInk } from '@/components/cream/Ribbon'
 import { Phone } from './Phone'
@@ -12,6 +12,7 @@ const LINE = { fill: 'none', stroke: 'currentColor', strokeWidth: 2.3, strokeLin
 const Plus = ({ x, y, s = 9 }: { x: number; y: number; s?: number }) => <path d={`M${x - s} ${y}h${s * 2}M${x} ${y - s * 1.2}v${s * 2.4}`} />
 
 export function Hero() {
+  const LINKS = links()
   return (
     <section className="cm-hero" id="top">
       <PhoneLife />
@@ -28,13 +29,13 @@ export function Hero() {
         </svg>
 
         <div className="cm-obj phone" style={{ '--d': '-2.2' } as React.CSSProperties}>
-          <Phone id="hero" alt="A sample toy store running on a phone" priority sizes="(max-width: 860px) 54vw, 25vw" />
+          <Phone id="hero" alt={t('A sample toy store running on a phone')} priority sizes="(max-width: 860px) 54vw, 25vw" />
         </div>
         <div className="cm-obj ads" style={{ '--d': '1.6' } as React.CSSProperties}>
           <Image src="/home/card-ads.webp" alt="" width={760} height={580} sizes="(max-width: 860px) 45vw, 20vw" priority />
         </div>
         <div className="cm-obj coin" style={{ '--d': '3.2' } as React.CSSProperties}>
-          <Image src="/home/coin.webp" alt="12 free credits" width={640} height={704} sizes="(max-width: 860px) 36vw, 16vw" priority />
+          <Image src="/home/coin.webp" alt={t('12 free credits')} width={640} height={704} sizes="(max-width: 860px) 36vw, 16vw" priority />
         </div>
         <div className="cm-obj audit" style={{ '--d': '2.4' } as React.CSSProperties}>
           <Image src="/home/card-audit.webp" alt="" width={760} height={710} sizes="(max-width: 860px) 42vw, 18vw" priority />
@@ -61,12 +62,12 @@ export function Hero() {
 
         <div className="cm-say">
           <h1>
-            <span>We build it for you.</span> <em>Or give you the tools.</em>
+            <span>{t('We build it for you.')}</span> <em>{t('Or give you the tools.')}</em>
           </h1>
-          <p><Star />Websites, stores, ads and audits — one account, one credits balance.</p>
+          <p><Star />{t('Websites, stores, ads and audits — one account, one credits balance.')}</p>
           <div className="cm-act">
-            <Pill href={LINKS.contact} data-talk="store">Build my store</Pill>
-            <Pill href="#tools" kind="plain">Try the tools</Pill>
+            <Pill href={LINKS.contact} data-talk="store">{t('Build my store')}</Pill>
+            <Pill href="#tools" kind="plain">{t('Try the tools')}</Pill>
           </div>
           <HeroCheck />
         </div>

@@ -5,6 +5,7 @@ import { displayAddress, type AuditCheck } from '@/lib/assetra/web-audit'
 import { clsText, rating, seconds, type MobileReport, type Rating } from '@/lib/mobile-speed'
 import { LINKS } from '@/content/home-links'
 import { Arrow } from '@/components/cream/bits'
+import { useHomeT } from '@/content/home-i18n/client'
 
 // The free check of any website (owner 2026-12-21, moved here with the new homepage): the page facts
 // come back in a second or two, Google's phone score in 10–40 s, both from POST /api/web-audit.
@@ -41,6 +42,7 @@ async function ask(url: string, part: 'page' | 'speed', signal: AbortSignal) {
 
 /** The address field in the hero: hands the address to the `SiteCheck` under the hero. */
 export function HeroCheck() {
+  const { t } = useHomeT()
   const [addr, setAddr] = useState('')
   useEffect(() => {
     const fill = (e: Event) => setAddr((e as CustomEvent<string>).detail)
@@ -53,16 +55,17 @@ export function HeroCheck() {
   }
   return (
     <form className="cm-hcheck" action="/#audit" method="get" onSubmit={submit} noValidate>
-      <label htmlFor="cm-hweb">Have a website already? <b>Check it free.</b></label>
+      <label htmlFor="cm-hweb">{t('Have a website already?')} <b>{t('Check it free.')}</b></label>
       <span className="f">
-        <input id="cm-hweb" name="web" type="text" inputMode="url" autoComplete="url" spellCheck={false} placeholder="yourcompany.com" value={addr} onChange={(e) => setAddr(e.target.value)} maxLength={300} />
-        <button type="submit" disabled={!addr.trim()}><span>Check it</span><Arrow /></button>
+        <input id="cm-hweb" name="web" type="text" inputMode="url" autoComplete="url" spellCheck={false} placeholder={t('yourcompany.com')} value={addr} onChange={(e) => setAddr(e.target.value)} maxLength={300} />
+        <button type="submit" disabled={!addr.trim()}><span>{t('Check it')}</span><Arrow /></button>
       </span>
     </form>
   )
 }
 
 export function SiteCheck({ field = true }: { field?: boolean } = {}) {
+  const { t, lang, href } = useHomeT()
   const [addr, setAddr] = useState('')
   const [ran, setRan] = useState('')
   const [page, setPage] = useState<Page>(null)
@@ -117,7 +120,7 @@ export function SiteCheck({ field = true }: { field?: boolean } = {}) {
     e.preventDefault()
     run(addr)
   }
-  const stop = page && 'error' in page ? SORRY[page.error] : undefined
+  const stop = page && 'error' in page && SORRY[page.error] ? t(SORRY[page.error]) : undefined
   const checks = page && 'checks' in page ? page.checks : null
   const lab = speed?.report?.lab
   const poor = (checks?.some((c) => !c.ok) ?? false) || (lab ? lab.score < 90 : false)
@@ -131,13 +134,13 @@ export function SiteCheck({ field = true }: { field?: boolean } = {}) {
   return (
     <div className={`cm-check${field ? '' : ' bare'}`} id="audit" ref={box} hidden={!field && !ran}>
       <div>
-        <h3>{field ? <>Check any website, <em>free.</em></> : <>Your website, <em>checked.</em></>}</h3>
-        <p>{field ? 'See how fast it loads on a phone and what Google finds on it.' : <>{ran || 'Your site'}: how fast it loads on a phone and what Google finds on it. <button type="button" className="cm-link" onClick={again}>Check another site</button></>}</p>
+        <h3>{field ? <>{t('Check any website,')} <em>{t('free.')}</em></> : <>{t('Your website,')} <em>{t('checked.')}</em></>}</h3>
+        <p>{field ? t('See how fast it loads on a phone and what Google finds on it.') : <>{ran || t('Your site')}: {t('how fast it loads on a phone and what Google finds on it.')} <button type="button" className="cm-link" onClick={again}>{t('Check another site')}</button></>}</p>
       </div>
       {field && <form onSubmit={submit} noValidate>
-        <label htmlFor="cm-web" className="cm-vh">Website address</label>
-        <input id="cm-web" type="text" inputMode="url" autoComplete="url" spellCheck={false} placeholder="yourshop.com" value={addr} onChange={(e) => setAddr(e.target.value)} maxLength={300} />
-        <button className="cm-pill plain sm" type="submit" disabled={busy || !addr.trim()}><span>{busy ? 'Checking' : 'Check it'}</span><Arrow /></button>
+        <label htmlFor="cm-web" className="cm-vh">{t('Website address')}</label>
+        <input id="cm-web" type="text" inputMode="url" autoComplete="url" spellCheck={false} placeholder={t('yourshop.com')} value={addr} onChange={(e) => setAddr(e.target.value)} maxLength={300} />
+        <button className="cm-pill plain sm" type="submit" disabled={busy || !addr.trim()}><span>{t(busy ? 'Checking' : 'Check it')}</span><Arrow /></button>
       </form>}
       <div className="cm-found" aria-live="polite">
         {stop && <p>{stop}</p>}
@@ -145,30 +148,30 @@ export function SiteCheck({ field = true }: { field?: boolean } = {}) {
           <>
             <div className="n">
               {lab ? (
-                <><b>{lab.score}<small>/100</small></b><span>{PACE[rating('score', lab.score)]} on a phone</span><span>Main content in {seconds(lab.lcp, 'en')}, layout shift {clsText(lab.cls, 'en')}</span></>
-              ) : speed ? <span>Google couldn’t measure the speed this time. Please try again later.</span>
-                : <><b className="wait" aria-hidden="true">··<small>/100</small></b><span>Google is measuring the speed. It takes 10 to 40 seconds.</span></>}
+                <><b>{lab.score}<small>/100</small></b><span>{t(`${PACE[rating('score', lab.score)]} on a phone`)}</span><span>{t('Main content in {s}, layout shift {c}').replace('{s}', seconds(lab.lcp, lang === 'cs' ? 'cs' : 'en')).replace('{c}', clsText(lab.cls, lang === 'cs' ? 'cs' : 'en'))}</span></>
+              ) : speed ? <span>{t('Google couldn’t measure the speed this time. Please try again later.')}</span>
+                : <><b className="wait" aria-hidden="true">··<small>/100</small></b><span>{t('Google is measuring the speed. It takes 10 to 40 seconds.')}</span></>}
             </div>
             <ul>
-              {!page && <li>Reading {ran}</li>}
-              {page && 'error' in page && <li className="bad">The home page didn’t load for us.</li>}
-              {checks?.map((c) => <li key={c.id} className={c.ok ? 'ok' : 'bad'}>{SAYS[c.id][c.ok ? 0 : 1].replace('{year}', String(c.year))}</li>)}
+              {!page && <li>{t('Reading')} {ran}</li>}
+              {page && 'error' in page && <li className="bad">{t('The home page didn’t load for us.')}</li>}
+              {checks?.map((c) => <li key={c.id} className={c.ok ? 'ok' : 'bad'}>{t(SAYS[c.id][c.ok ? 0 : 1]).replace('{year}', String(c.year))}</li>)}
             </ul>
             {(checks || lab) && (
               <div className="next">
                 <p>
-                  {poor ? 'A new site would fix this. We design it first, and you see it next to your old one before you pay anything.' : 'This one is in good shape. If it still feels dated, we can show you a new design next to it.'}
+                  {t(poor ? 'A new site would fix this. We design it first, and you see it next to your old one before you pay anything.' : 'This one is in good shape. If it still feels dated, we can show you a new design next to it.')}
                 </p>
                 <span className="go">
-                  <a className={`cm-pill sm${poor ? '' : ' plain'}`} href={LINKS.contact} data-talk="site" data-via="audit" data-message={`My website ${ran} ${lab ? `scored ${lab.score}/100 on a phone in your check` : 'went through your check'}. I’d like a new one. `}><span>Get a new website</span><Arrow /></a>
-                  <a className="cm-link" href={LINKS.renewal}>See an old site redone</a>
+                  <a className={`cm-pill sm${poor ? '' : ' plain'}`} href={LINKS.contact} data-talk="site" data-via="audit" data-message={(lab ? t('My website {site} scored {score}/100 on a phone in your check. I’d like a new one.') : t('My website {site} went through your check. I’d like a new one.')).replace('{site}', ran).replace('{score}', String(lab?.score ?? '')) + ' '}><span>{t('Get a new website')}</span><Arrow /></a>
+                  <a className="cm-link" href={href(LINKS.renewal)}>{t('See an old site redone')}</a>
                 </span>
               </div>
             )}
           </>
         )}
       </div>
-      <p className="cm-fine">Speed is measured by Google PageSpeed Insights (Lighthouse, phone profile). We don’t store the results.</p>
+      <p className="cm-fine">{t('Speed is measured by Google PageSpeed Insights (Lighthouse, phone profile). We don’t store the results.')}</p>
     </div>
   )
 }

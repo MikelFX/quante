@@ -1,3 +1,4 @@
+import { t } from '@/content/home-i18n'
 import Image from 'next/image'
 import { Clip } from '../Clip'
 
@@ -17,8 +18,8 @@ const Strip = ({ echo }: { echo?: boolean }) => (
     {FRAMES.map((f) => (
       <li key={f.img} style={{ aspectRatio: String(f.ratio) }}>
         {'clip' in f && !echo
-          ? <Clip src={f.clip} poster={f.img} label={f.alt} width={f.w} height={f.h} />
-          : <Image src={f.img} alt={echo ? '' : f.alt} width={f.w} height={f.h} sizes="280px" />}
+          ? <Clip src={f.clip} poster={f.img} label={t(f.alt)} width={f.w} height={f.h} />
+          : <Image src={f.img} alt={echo ? '' : t(f.alt)} width={f.w} height={f.h} sizes="280px" />}
         <u data-echo={f.tag} aria-hidden="true" />
       </li>
     ))}

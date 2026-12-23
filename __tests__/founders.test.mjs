@@ -108,13 +108,13 @@ test('the words exist in all four languages and follow the config numbers', () =
 })
 
 test('the Studio page shows the block from the database: no table = no made-up counter', () => {
-  const page = read('app/(home)/studio/page.tsx')
+  const page = read('app/(home)/l/[lang]/studio/page.tsx')
   assert.ok(page.includes('await loadFounderOverview()'))
   assert.ok(page.includes('founders.setUp && (!founders.full || founders.stores.length > 0)'))
   const block = page.slice(page.indexOf('id="founders"'), page.indexOf('</aside>', page.indexOf('id="founders"')))
   assert.ok(block.includes('founders.left') && block.includes('founders.seats') && block.includes('founders.perkMonths'))
   assert.ok(!/\b\d+\b/.test(block.replace(/h\d|, i\) =>|=== 1|> 0/g, '')), 'no typed seat numbers')
-  assert.ok(block.includes("appHref('/founders?lang=en')"))
+  assert.ok(block.includes('appHref(`/founders?lang=${lang}`)'))
   // still true, so still said: there are no reviews to show
   assert.ok(block.includes('There are no customer reviews here yet'))
 })

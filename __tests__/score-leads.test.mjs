@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 const src = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 
 test('a free measurement of the visitor’s store: on the Audit page and in the tool itself', () => {
-  const page = src('app/(home)/audit/page.tsx')
+  const page = src('app/(home)/l/[lang]/audit/page.tsx')
   assert.match(page, /<SiteCheck \/>/)
   assert.match(page, /LINKS\.phoneSpeed/, 'the page leads to the free measurement in the app too')
   assert.match(src('content/home.ts'), /phoneSpeed: appHref\('\/qgent\?mode=speed&lang=en'\)/)
