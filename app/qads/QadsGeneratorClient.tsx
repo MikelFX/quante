@@ -23,6 +23,7 @@ import Link from 'next/link'
 import { useUser } from '@clerk/nextjs'
 import { ArrowRight, AtSign, ChevronDown, Image as ImageIcon, ImagePlus, Plus, SlidersHorizontal, Video, X } from 'lucide-react'
 import '@ad/ui/styles/assetra.css'
+import { useCreditsStep } from '@/components/cream/account-store'
 import { CreamFooter, CreamNav } from '@/components/cream/Frame'
 import type { QuanteLang } from '@/lib/quante-lang'
 import type { SiteLang } from '@/lib/site-lang'
@@ -154,6 +155,7 @@ export function QadsGeneratorClient({ locale = 'en', navLang = locale }: { local
   // generation itself had already reached a terminal status.
   const [pollNonce, setPollNonce] = useState(0)
   const [history, setHistory] = useState<GenerationSummary[]>([])
+  useCreditsStep(`${submitting} ${activeGenerationId} ${detail?.generation.status} ${pollNonce}`)
   const [projects, setProjects] = useState<StoreProject[]>([])
   const [balance, setBalance] = useState<number | null>(null)
   // Agency plan: Qads included (no credits), behind a daily fair-use cap.

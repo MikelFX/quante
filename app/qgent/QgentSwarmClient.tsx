@@ -14,6 +14,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import Link from 'next/link'
 import { useUser } from '@clerk/nextjs'
 import { Bag } from '@/components/cream/Bag'
+import { useCreditsStep } from '@/components/cream/account-store'
 import { CreamFooter, CreamNav } from '@/components/cream/Frame'
 import type { QuanteLang } from '@/lib/quante-lang'
 import type { SiteLang } from '@/lib/site-lang'
@@ -62,6 +63,7 @@ export function QgentSwarmClient({ locale = 'en', navLang = locale }: { locale?:
   const [url, setUrl] = useState('')
   const [rights, setRights] = useState(false)
   const [phase, setPhase] = useState<Phase>('idle')
+  useCreditsStep(phase)
   const [error, setError] = useState<string | null>(null)
   const [needsCredits, setNeedsCredits] = useState(false)
   const [agency, setAgency] = useState(false)

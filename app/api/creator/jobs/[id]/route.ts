@@ -6,6 +6,7 @@ import { auth } from '@clerk/nextjs/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { advanceJob } from '@/lib/creator/run'
 import { jobView, ownJob, OPEN_STATUSES } from '@/lib/creator/api'
+import { refundedOf } from '@/lib/creator/job'
 
 export const maxDuration = 300
 
@@ -22,7 +23,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     .order('version_no', { ascending: true })
   if (OPEN_STATUSES.includes(job.status)) after(() => advanceJob(job.id))
   return NextResponse.json({
-    job: await jobView(job),
+    job: { ...(await jobView(job)), refunded: await refundedOf(job) },
     versions: (vs ?? []).map((v) => ({ id: v.id, version: v.version_no, step: v.step, status: v.status, instruction: v.instruction, createdAt: v.created_at })),
   })
 }

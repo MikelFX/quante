@@ -12,6 +12,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { useUser } from '@clerk/nextjs'
 import { Bag } from '@/components/cream/Bag'
+import { useCreditsStep } from '@/components/cream/account-store'
 import { CreamFooter, CreamNav } from '@/components/cream/Frame'
 import type { QuanteLang } from '@/lib/quante-lang'
 import type { SiteLang } from '@/lib/site-lang'
@@ -82,6 +83,7 @@ export function QscanClient({ locale = 'en', navLang = locale }: { locale?: Quan
   const [balance, setBalance] = useState<number | null>(null)
   const [agency, setAgency] = useState(false)
   const [busy, setBusy] = useState<null | 'month' | 'year' | 'code'>(null)
+  useCreditsStep(`${stage} ${busy}`)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const resultRef = useRef<HTMLElement | null>(null)
 

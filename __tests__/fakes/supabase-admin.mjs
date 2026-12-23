@@ -1,5 +1,5 @@
 // In-memory stand-in for lib/supabase/admin.ts in unit tests: just enough of the PostgREST query
-// builder (select / insert / update / delete, eq / neq / lt / gte / is / not-is-null / in / like, order, limit,
+// builder (select / insert / update / delete, eq / neq / lt / gt / gte / is / not-is-null / (not) in / like, order, limit,
 // maybeSingle, count+head) for code that only reads and writes rows. Each statement runs
 // atomically when awaited, like a single SQL statement. Tables: __db.tables[name] = rows[].
 // __db.missing: tables that "don't exist yet" (a migration that hasn't run); __db.missingColumns:
@@ -13,10 +13,12 @@ function matches(row, filters) {
       case 'eq': return v === val
       case 'neq': return v !== val
       case 'lt': return v < val
+      case 'gt': return v > val
       case 'gte': return v >= val
       case 'is': return val === null ? v === null || v === undefined : v === val
       case 'notnull': return v !== null && v !== undefined
       case 'in': return val.includes(v)
+      case 'notin': return !val.includes(v)
       case 'like': return typeof v === 'string' && (val.endsWith('%') ? v.startsWith(val.slice(0, -1)) : v === val)
       case 'or': return val.some((f) => matches(row, [f]))
       default: throw new Error('fake supabase: unsupported filter ' + op)
@@ -64,12 +66,14 @@ class Query {
   eq(c, v) { this.filters.push(['eq', c, v]); return this }
   neq(c, v) { this.filters.push(['neq', c, v]); return this }
   lt(c, v) { this.filters.push(['lt', c, v]); return this }
+  gt(c, v) { this.filters.push(['gt', c, v]); return this }
   gte(c, v) { this.filters.push(['gte', c, v]); return this }
   is(c, v) { this.filters.push(['is', c, v]); return this }
-  not(c, op, v) { if (op !== 'is' || v !== null) throw new Error('fake supabase: only not(col, "is", null)'); this.filters.push(['notnull', c]); return this }
+  // not('col', 'is', null) or not('col', 'in', '(a,b)')
+  not(c, op, v) { if (op === 'in') { this.filters.push(['notin', c, v.slice(1, -1).split(',')]); return this } if (op !== 'is' || v !== null) throw new Error('fake supabase: only not(col, "is", null) and not(col, "in", …)'); this.filters.push(['notnull', c]); return this }
   in(c, v) { this.filters.push(['in', c, v]); return this }
   like(c, v) { this.filters.push(['like', c, v]); return this } // „start%“ only
-  // or('a.is.null,a.neq.x') — the simple PostgREST form: comma-separated col.op.value, ops is/eq/neq.
+  // or('a.is.null,a.neq.x') — the simple PostgREST form: comma-separated col.op.value, ops is/eq/neq/lt.
   or(expr) {
     const parts = expr.split(',').map((p) => { const [c, op, ...rest] = p.split('.'); const raw = rest.join('.'); return [op, c, raw === 'null' ? null : raw] })
     this.filters.push(['or', null, parts]); return this

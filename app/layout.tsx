@@ -5,6 +5,7 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { AnnouncementBanner } from '@/components/AnnouncementBanner'
 import { MotionScript } from '@ad/ui/MotionScript'
 import { fontVars } from '@ad/ui/fonts'
+import { ACCOUNT_SCRIPT } from '@/lib/account-hint'
 import { LANG_SCRIPT } from '@/lib/lang-script'
 import { MarketingConsent } from '@/components/consent/MarketingConsent'
 import { LangCarry } from '@/components/LangCarry'
@@ -43,6 +44,8 @@ export default function RootLayout({
         <MotionScript />
         {/* lang of this page: lib/lang-script.ts. The HTML says en: since 2026-12-22 the homepage, pricing and the tool pages are English for everybody (app/(home)); the script corrects it to cs/de/ru before paint on the pages that follow the visitor's language, and proxy.ts sends Content-Language. */}
         <script dangerouslySetInnerHTML={{ __html: LANG_SCRIPT }} />
+        {/* signed in or not, before the first paint: the bar never swaps „Start for free“ for the account */}
+        <script dangerouslySetInnerHTML={{ __html: ACCOUNT_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <AnnouncementBanner />

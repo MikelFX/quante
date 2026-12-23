@@ -19,13 +19,14 @@ import { supabaseAdmin } from '@/lib/supabase/admin'
 import { anthropic, messageText } from '@/lib/claude'
 import { getHiggsfieldCredentialsFromEnv, createHiggsfieldProvider } from '@/lib/qads/media/providers/higgsfield'
 import { buildQadsWebhookUrl } from '@/lib/qads/webhook-token'
-import { applyProviderResult, ACTIVE_ITEM_STATUSES } from '@/lib/qads/items'
+import { applyProviderResult, failItemAndRefund, ACTIVE_ITEM_STATUSES } from '@/lib/qads/items'
 import { reserveGeneratorCredits, refundGeneratorCredits } from '@/lib/qads/credits'
 import { HIGGSFIELD_MODELS } from '@/lib/qads/pricing'
 import type { MediaGenerationInput } from '@/lib/qads/media/types'
 import { KIT_BUCKET } from './asset-store'
 import { finish } from './deliver'
 import type { JobDesign } from './designs'
+import { GIVE_UP_MS, UNAVAILABLE, UNSENT_MS, renderFailure } from './failure'
 import { STALE_MS, claim, failJob, formatOf, itemsOf, kitOf, loadJob, patch, planOf, settingsOf, type InputFile, type ItemRow, type JobRow } from './job'
 import { kitCharacter, kitPromptNote } from './kit'
 import { CREATOR_FORMATS, CREATOR_INPUT_BUCKET, designPromptBlock, type JobSettings } from './model'
@@ -135,10 +136,14 @@ export async function createJob(p: {
 
 // ─── Advancing a job ─────────────────────────────────────────────────────────────────────────────
 
+/** Open for far too long, and no function is working on it right now. */
+const overdue = (j: JobRow) => !['completed', 'failed'].includes(j.status) && Date.now() - Date.parse(j.created_at) > GIVE_UP_MS && !(j.claimed_at && Date.now() - Date.parse(j.claimed_at) < STALE_MS)
+
 /** Moves a job forward as far as it can go right now. Safe to call from anywhere, any number of times. */
 export async function advanceJob(id: string): Promise<void> {
   const job = await loadJob(id)
   if (!job) return
+  if (overdue(job)) return callOff(job, UNAVAILABLE)
   if (job.status === 'queued' || job.status === 'analyzing') {
     const c = await claim(id, ['queued', 'analyzing'], 'analyzing')
     if (!c) return
@@ -442,9 +447,24 @@ async function submitRender(job: JobRow, prompt: string, parts: PromptParts, ext
     } catch (err) {
       const message = err instanceof Error ? err.message : 'submit failed'
       console.error('[creator] render submit failed:', message)
-      await supabaseAdmin.from('qads_items').update({ status: 'failed', error_message: message.slice(0, 500), completed_at: new Date().toISOString() }).eq('id', rows[i].id)
+      // One missing picture or clip fails the whole piece, so nothing more is sent and the credits go
+      // back at once. The provider's own words are kept with the render.
+      await supabaseAdmin.from('qads_items').update({ error_message: message.slice(0, 500) }).eq('id', rows[i].id)
+      return callOff(job, renderFailure(message))
     }
   }
+}
+
+/** Fails a piece whose renders may still be with the provider: those not started yet are cancelled
+ *  there and none is waited for. */
+async function callOff(job: JobRow, message: string): Promise<void> {
+  await failJob(job, message)
+  if (!job.generation_id) return
+  const { data } = await supabaseAdmin.from('qads_items').update({ status: 'failed', completed_at: new Date().toISOString() })
+    .eq('generation_id', job.generation_id).in('status', [...ACTIVE_ITEM_STATUSES]).select('higgsfield_cancel_url')
+  const creds = getHiggsfieldCredentialsFromEnv()
+  const urls = ((data ?? []) as { higgsfield_cancel_url: string | null }[]).flatMap((i) => i.higgsfield_cancel_url ?? [])
+  if (creds) await Promise.all(urls.map((u) => createHiggsfieldProvider(creds).cancel(u)))
 }
 
 // ─── Step 2: provider status ─────────────────────────────────────────────────────────────────────
@@ -452,6 +472,9 @@ async function submitRender(job: JobRow, prompt: string, parts: PromptParts, ext
 const lastPoll = new Map<string, number>()
 /** Asks Higgsfield directly about renders that have been running a while (the webhook is the fast path). */
 async function pollItems(items: ItemRow[]): Promise<void> {
+  for (const it of items) {
+    if (it.status === 'queued' && !it.higgsfield_status_url && Date.now() - Date.parse(it.created_at) > UNSENT_MS) await failItemAndRefund(it, { errorMessage: 'The render was never sent.', refundReason: 'creator_failed' })
+  }
   const creds = getHiggsfieldCredentialsFromEnv()
   if (!creds) return
   const provider = createHiggsfieldProvider(creds)

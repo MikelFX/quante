@@ -5,6 +5,9 @@ import type { QuanteLang } from '@/lib/quante-lang'
 const CS: Record<string, string> = {
   'Something went wrong while preparing. Your credits were returned.': 'Příprava se nepovedla. Kredity jsme vrátili.',
   'Something went wrong while checking the result. Your credits were returned.': 'Kontrola výsledku se nepovedla. Kredity jsme vrátili.',
+  'Preparing failed. Your credits were returned — please try again in a moment.': 'Příprava se nepovedla. Kredity jsme vrátili, zkuste to prosím za chvíli znovu.',
+  'The plan came back incomplete. Your credits were returned — please try again.': 'Příprava se nedokončila. Kredity jsme vrátili, zkuste to prosím znovu.',
+  'The plan came back unreadable. Your credits were returned — please try again.': 'Příprava se nedokončila. Kredity jsme vrátili, zkuste to prosím znovu.',
   'Preparing took too long. Your credits were returned — try a shorter clip.': 'Příprava trvala moc dlouho. Kredity jsme vrátili, zkuste kratší video.',
   'This request cannot be made here. Your credits were returned.': 'Tohle tu vytvořit nejde. Kredity jsme vrátili.',
   'No prompt to render. Your credits were returned.': 'Chybí prompt k vykreslení. Kredity jsme vrátili.',
@@ -14,6 +17,7 @@ const CS: Record<string, string> = {
   'Could not start the render. Your credits were returned.': 'Vykreslení se nepovedlo spustit. Kredity jsme vrátili.',
   'The video model refused this content. Your credits were returned.': 'Tenhle obsah model odmítl. Kredity jsme vrátili.',
   'The render failed. Your credits were returned.': 'Vykreslení se nepovedlo. Kredity jsme vrátili.',
+  'Creating is not available right now. Your credits were returned. Please try again later.': 'Tvorba teď není dostupná. Kredity jsme vrátili, zkuste to prosím později.',
   'The check of the result could not run. Your credits were returned.': 'Kontrola výsledku neproběhla. Kredity jsme vrátili.',
   'The result could not be put together. Your credits were returned.': 'Výsledek se nepovedlo složit. Kredity jsme vrátili.',
   'Upload a video (MP4, MOV, WebM), a photo (JPEG, PNG, WebP) or a PDF.': 'Nahrajte video (MP4, MOV, WebM), fotku (JPEG, PNG, WebP) nebo PDF.',
