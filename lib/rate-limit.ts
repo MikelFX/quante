@@ -6,13 +6,14 @@ interface Entry { count: number; resetAt: number }
 
 const store = new Map<string, Entry>()
 
-// Periodically clean up expired entries to prevent memory leak
-setInterval(() => {
+// Periodically clean up expired entries to prevent memory leak (never keeps a process alive by itself)
+const sweep = setInterval(() => {
   const now = Date.now()
   for (const [key, entry] of store) {
     if (entry.resetAt < now) store.delete(key)
   }
 }, 60_000)
+sweep.unref?.()
 
 export function rateLimit(
   key: string,

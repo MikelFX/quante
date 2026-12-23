@@ -2,9 +2,14 @@
    with a picture on coloured paper, then one short input. Root `.ad.hr` › `.hq.qo`; the title, buttons
    and tokens are packages/ui/styles/paper-app.css. Everything stays under .qo. */
 .qo { min-height: calc(100dvh - var(--banner-h, 0px)); display: flex; flex-direction: column; }
+/* .qo-main keeps its last line clear of the cookie bar while it is open (--cc-h, components/consent/MarketingConsent.tsx) */
 .qo .qo-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px clamp(16px, 3vw, 34px); }
 .qo .qo-brand { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
-.qo .qo-main { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: clamp(14px, 5vh, 56px) 18px 72px; }
+/* the free credits, signed out only: the homepage's coin on a yellow pill, in the middle of the bar */
+.qo .qo-coin { display: inline-flex; align-items: center; gap: 9px; margin: 0 auto; padding: 4px 16px 4px 6px; border: 2px solid var(--q-edge); border-radius: 99px; background: var(--q-yellow); box-shadow: 2px 3px 0 var(--q-edge); font: 400 15px/1.2 var(--q-sans); color: var(--q-fg); }
+.qo .qo-coin img { width: 34px; height: auto; flex: none; }
+.qo .qo-coin b { font-weight: 700; }
+.qo .qo-main { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: clamp(14px, 5vh, 56px) 18px 72px; padding-bottom: max(72px, var(--cc-h, 0px)); }
 .qo .qo-step { animation: qo-in .38s var(--q-ease) backwards; }
 @keyframes qo-in { from { transform: translateY(12px); } }
 
@@ -74,6 +79,9 @@
 .ad.hr .hq.qo .qo-going .qo-h1 { font-size: clamp(30px, 5vw, 46px); }
 
 @media (max-width: 620px) {
+  /* the coin gets its own row under the logo and Close */
+  .qo .qo-top { flex-wrap: wrap; row-gap: 10px; }
+  .qo .qo-coin { order: 3; flex: none; max-width: 100%; font-size: 14px; }
   .qo .qo-card, .qo .qo-cards[data-two] .qo-card { grid-template-columns: 96px minmax(0, 1fr); border-radius: 22px; font-size: 15px; }
   .qo .qo-cards[data-two] { grid-template-columns: minmax(0, 1fr); }
   .qo .qo-art img { width: 72px !important; }
