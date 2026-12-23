@@ -71,6 +71,7 @@ test('the page follows the picked language and shows names through the safety ne
   assert.match(page, /withPublicNames/)
   assert.match(page, /langAlternates\('\/changelog'\)/)
   assert.match(read('app/(news)/changelog/rss.xml/route.ts'), /withPublicNames/)
+  assert.match(read('lib/agents/site-deps.ts'), /withPublicNames\(r\.title\)/)
 })
 
 test('SQL: one statement per line, every entry once', () => {
