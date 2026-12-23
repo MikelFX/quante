@@ -4,6 +4,7 @@ import { Pill, Star } from '@/components/cream/bits'
 import { Ribbon, RibbonInk } from '@/components/cream/Ribbon'
 import { Phone } from './Phone'
 import { PhoneLife } from './PhoneLife'
+import { HeroCheck } from './SiteCheck'
 
 // The hero is drawn on a 2000-wide sheet (home.css: --u = one hundredth of it), so every object, word
 // and ribbon keeps its place whatever the screen. Phones get their own sheet, 780 wide, under the words.
@@ -44,13 +45,13 @@ export function Hero() {
         <svg className="cm-doodle wide" viewBox="0 0 2000 1240" aria-hidden="true" {...LINE}>
           <Plus x={41} y={412} /><Plus x={212} y={596} /><Plus x={343} y={792} s={11} />
           <path d="M213 690l1 3M218 698l1 1" />
-          <path d="M650 336c46-6 78 22 66 52-8 20-30 20-28 4 3-24 44-36 66-10 22 14 34 34 40 60" strokeDasharray="13 10" />
-          <path d="M780 432l15 19 5-24" />
-          <path d="M1352 424 1367 385 1392 446 1416 401 1408 445 1437 450 1410 471" />
+          <g transform="translate(-10 -104)"><path d="M650 336c46-6 78 22 66 52-8 20-30 20-28 4 3-24 44-36 66-10 22 14 34 34 40 60" strokeDasharray="13 10" />
+          <path d="M780 432l15 19 5-24" /></g>
+          <path transform="translate(0 -112)" d="M1352 424 1367 385 1392 446 1416 401 1408 445 1437 450 1410 471" />
           <path d="M1468 1075c30 2 66-20 66-44 0-16-20-14-18 2 3 20 46 14 68-14" />
           <path d="M577 1048c2 8 4 10 12 11-8 2-10 5-11 13-2-8-5-10-13-11 8-2 10-5 12-13z" />
-          <g transform="translate(1868 726) rotate(3 40 48)"><path d="M44 3 52 37 84 34 58 55 70 91 42 68 15 93 25 58 2 41 34 38Z" /></g>
-          <g transform="translate(531 928) scale(.56) rotate(-9)"><path strokeWidth="4" d="M40 6 52 30 78 24 64 46 84 66 56 66 48 94 36 70 8 80 22 54 2 38 30 34Z" /></g>
+          <g transform="translate(1906 712) scale(.86) rotate(3 40 48)"><path d="M44 3 52 37 84 34 58 55 70 91 42 68 15 93 25 58 2 41 34 38Z" /></g>
+          <g transform="translate(468 930) scale(.56) rotate(-9)"><path strokeWidth="4" d="M40 6 52 30 78 24 64 46 84 66 56 66 48 94 36 70 8 80 22 54 2 38 30 34Z" /></g>
         </svg>
         <svg className="cm-doodle slim" viewBox="0 0 780 1610" aria-hidden="true" {...LINE} strokeWidth={3}>
           <Plus x={520} y={64} /><Plus x={52} y={1420} s={11} /><Plus x={744} y={1290} /><Plus x={74} y={880} />
@@ -67,6 +68,7 @@ export function Hero() {
             <Pill href={LINKS.contact} data-talk="store">Build my store</Pill>
             <Pill href="#tools" kind="plain">Try the tools</Pill>
           </div>
+          <HeroCheck />
         </div>
       </div>
     </section>

@@ -71,7 +71,7 @@
 │   │   ├── layout.tsx              — Marketing layout: sticky nav (top: var(--banner-h)), <main>, <SiteFooter>
 │   │   ├── domains/page.tsx        — Custom domains page ('use client'): search form, mock TLD results, how-it-works steps, FAQ, CTA
 │   │   ├── changelog/
-│   │   │   ├── page.tsx            — Changelog: reads changelog_entries table (fallback content/changelog.json), grouped by month, color-coded tags. V2 (2026-08-07): `dynamic = 'force-dynamic'` (was `revalidate = 60`) — always fresh, no cache to invalidate. Filters `.eq('published', true)` (V3 — requires migration-changelog-v3.sql). Hidden `data-changelog-source` marker (`db`/`fallback-error`/`fallback-empty`) makes DB-vs-fallback observable in prod without log access.
+│   │   │   ├── page.tsx            — Changelog: reads changelog_entries table (fallback content/changelog/ (index.ts)), grouped by month, color-coded tags. V2 (2026-08-07): `dynamic = 'force-dynamic'` (was `revalidate = 60`) — always fresh, no cache to invalidate. Filters `.eq('published', true)` (V3 — requires migration-changelog-v3.sql). Hidden `data-changelog-source` marker (`db`/`fallback-error`/`fallback-empty`) makes DB-vs-fallback observable in prod without log access.
 │   │   │   └── ChangelogLiveRefresh.tsx — 'use client', NEW (V2): no-op render, polls `router.refresh()` every 45s (only while tab visible) + on visibilitychange, so already-open tabs pick up new entries without a manual reload
 │   │   ├── terms/page.tsx          — Terms of Service (SaaS ToS draft, 14 sections, governing law: Czech Republic/EU)
 │   │   ├── privacy/page.tsx        — GDPR Privacy Policy (sub-processors table: Stripe, Vercel, Anthropic, Namecheap, Clerk, Supabase; ÚOOÚ supervisory authority)
@@ -809,7 +809,7 @@ published boolean NOT NULL DEFAULT true  -- migration-changelog-v3.sql, NOT YET 
                                      -- drafts insert with published=false; admin approves via "Publish" in
                                      -- ChangelogAdmin.tsx. Existing/hand-written rows default true.
 ```
-Read via `supabaseAdmin` from `app/(marketing)/changelog/page.tsx` (public) and `app/(app)/admin/page.tsx` (admin list, feeds `ChangelogAdmin.tsx`). Written via `/api/admin/changelog` (manual CRUD) and, once wired up, `/api/webhooks/vercel-deploy` (auto-drafts on production deploy). See §14 for V1/V2/V3 status and §3 "Changelog" for the routes.
+Read via `supabaseAdmin` from `app/(news)/changelog/page.tsx` (public) and `app/(app)/admin/page.tsx` (admin list, feeds `ChangelogAdmin.tsx`). Written via `/api/admin/changelog` (manual CRUD) and, once wired up, `/api/webhooks/vercel-deploy` (auto-drafts on production deploy). See §14 for V1/V2/V3 status and §3 "Changelog" for the routes.
 
 **Fulfillment tables (migration-fulfillment-v2.sql, NOT YET RUN against prod)** — added 2026-08-07 alongside the byrd hardening work. Builds on `migration-byrd.sql` (F5), which already added `project_secrets.byrd_api_key/byrd_api_secret` and `store_orders.fulfillment_provider/fulfillment_ref/fulfillment_status` — those are unchanged and remain the fast denormalized read for the Studio order list.
 ```
@@ -1768,7 +1768,7 @@ All defined in `.env.local.example`:
 - **Structured footer** (`SiteFooter`): 4-column (Product / Company / Legal / Impressum), copyright, social row (hidden if empty). Identity from `lib/site-config.ts`.
 - **Marketing pages** (`(marketing)/` route group with shared nav + SiteFooter layout):
   - `/domains` — custom domain search, mock TLD results, how-it-works, SSL callout, FAQ, CTA
-  - `/changelog` — grouped by month, color-coded tags; reads `changelog_entries` table (fallback `content/changelog.json`), always-fresh render (`dynamic = 'force-dynamic'`, V2) + background poll for open tabs (`ChangelogLiveRefresh`, V2); entries managed from `/admin`. See "Changelog V1/V2/V3" below for full status.
+  - `/changelog` — grouped by month, color-coded tags; reads `changelog_entries` table (fallback `content/changelog/ (index.ts)`), always-fresh render (`dynamic = 'force-dynamic'`, V2) + background poll for open tabs (`ChangelogLiveRefresh`, V2); entries managed from `/admin`. See "Changelog V1/V2/V3" below for full status.
   - `/terms` — SaaS Terms of Service (14 sections; DRAFT — needs legal review)
   - `/privacy` — GDPR Privacy Policy with sub-processors table (DRAFT)
   - `/cookies` — Cookie Policy listing Clerk session + banner localStorage key (DRAFT)
@@ -1789,8 +1789,8 @@ All defined in `.env.local.example`:
 The `/changelog` page originally shipped with a caching bug (`revalidate = 300` + admin writes not calling `revalidatePath`) — fixed 2026-08-04 in commit `3d616ff` (**V1**, live). Investigating that fix surfaced the real remaining gap: only 6 hand-written launch entries exist (last dated 2026-07-05) despite 15+ substantive feature commits since. V2 and V3 below address staleness of the *render* and staleness of the *content*, respectively.
 
 - **V2 — real-time render. Code-complete AND deployable as-is (no migration, no external config needed).**
-  - `app/(marketing)/changelog/page.tsx`: `revalidate = 60` → `dynamic = 'force-dynamic'` (every request hits Supabase directly; the query is a single indexed select on a tiny table, cost is negligible at current traffic).
-  - `app/(marketing)/changelog/ChangelogLiveRefresh.tsx` (new): client component, polls `router.refresh()` every 45s while the tab is visible + on `visibilitychange`, so a tab left open picks up new entries without a manual reload. Chosen over Supabase Realtime specifically to avoid touching RLS/realtime-publication config (out of scope per the "DO NOT TOUCH schema" constraint for this pass).
+  - `app/(news)/changelog/page.tsx`: `revalidate = 60` → `dynamic = 'force-dynamic'` (every request hits Supabase directly; the query is a single indexed select on a tiny table, cost is negligible at current traffic).
+  - `app/(news)/changelog/ChangelogLiveRefresh.tsx` (new): client component, polls `router.refresh()` every 45s while the tab is visible + on `visibilitychange`, so a tab left open picks up new entries without a manual reload. Chosen over Supabase Realtime specifically to avoid touching RLS/realtime-publication config (out of scope per the "DO NOT TOUCH schema" constraint for this pass).
   - Hidden `data-changelog-source` marker (`db` / `fallback-error` / `fallback-empty`) added to the page so "is this actually reading the DB or silently on the JSON fallback" is checkable via view-source/curl in production, without Vercel log access — resolves what was previously a guessing game.
 - **V3 — auto-drafted entries on every production deploy. Code-complete but NOT active.** Missing three manual steps before it does anything (see below).
   - New: `app/api/webhooks/vercel-deploy/route.ts`, `lib/vercel-webhook.ts`, `supabase/migration-changelog-v3.sql`, `SYSTEM_PROMPT_CHANGELOG_DRAFT` in `lib/claude.ts`, `__tests__/changelog-webhook.test.mjs`.
@@ -1839,8 +1839,8 @@ The `/changelog` page originally shipped with a caching bug (`revalidate = 300` 
 | Announcement banner | `components/AnnouncementBanner.tsx` |
 | Structured site footer | `components/SiteFooter.tsx` |
 | Marketing layout (nav + SiteFooter) | `app/(marketing)/layout.tsx` |
-| Changelog data | `changelog_entries` table (migration-changelog.sql, +v2, +v3); fallback `content/changelog.json` |
-| Changelog live refresh (V2) | `app/(marketing)/changelog/ChangelogLiveRefresh.tsx` |
+| Changelog data | `changelog_entries` table (migration-changelog.sql, +v2, +v3); fallback `content/changelog/ (index.ts)` |
+| Changelog live refresh (V2) | `app/(news)/changelog/ChangelogLiveRefresh.tsx` |
 | Changelog auto-log webhook (V3, not yet active) | `app/api/webhooks/vercel-deploy/route.ts`, `lib/vercel-webhook.ts` |
 | Full changelog V1/V2/V3 history + activation steps | `docs/update-log.md` |
 | Fulfillment provider interface + registry | `lib/fulfillment/types.ts`, `lib/fulfillment/registry.ts` |

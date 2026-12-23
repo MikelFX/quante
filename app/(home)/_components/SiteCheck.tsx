@@ -9,6 +9,10 @@ import { Arrow } from '@/components/cream/bits'
 // The free check of any website (owner 2026-12-21, moved here with the new homepage): the page facts
 // come back in a second or two, Google's phone score in 10–40 s, both from POST /api/web-audit.
 // `/?web=<address>#audit` fills the field and runs it by itself: the link a written offer carries.
+// On the homepage the field sits in the hero (`<HeroCheck />`, owner 2026-12-23: the strongest first
+// step for a business with an old site) and the answer opens in its own sheet right under it
+// (`<SiteCheck field={false} />`); both talk through one window event. Without JavaScript the hero
+// form is a plain GET to `/?web=…#audit`, which runs the same check once the page is back.
 type Page = { url: string; checks: AuditCheck[] } | { error: string } | null
 type Speed = { report: MobileReport | null } | null
 
@@ -25,6 +29,8 @@ const SORRY: Record<string, string> = {
   busy: 'A lot of checks are running right now. Please try again in a few minutes.',
   blocked: 'We couldn’t run the check from this browser. Please try another one.',
 }
+const RUN = 'cm:site-check'
+const FILL = 'cm:site-check-fill'
 const full = (a: string) => (/^https?:\/\//i.test(a) ? a : 'https://' + a)
 
 async function ask(url: string, part: 'page' | 'speed', signal: AbortSignal) {
@@ -33,7 +39,30 @@ async function ask(url: string, part: 'page' | 'speed', signal: AbortSignal) {
   return res.ok ? body : { error: (body as { error?: string }).error ?? 'failed' }
 }
 
-export function SiteCheck() {
+/** The address field in the hero: hands the address to the `SiteCheck` under the hero. */
+export function HeroCheck() {
+  const [addr, setAddr] = useState('')
+  useEffect(() => {
+    const fill = (e: Event) => setAddr((e as CustomEvent<string>).detail)
+    window.addEventListener(FILL, fill)
+    return () => window.removeEventListener(FILL, fill)
+  }, [])
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    if (addr.trim()) window.dispatchEvent(new CustomEvent(RUN, { detail: addr }))
+  }
+  return (
+    <form className="cm-hcheck" action="/#audit" method="get" onSubmit={submit} noValidate>
+      <label htmlFor="cm-hweb">Have a website already? <b>Check it free.</b></label>
+      <span className="f">
+        <input id="cm-hweb" name="web" type="text" inputMode="url" autoComplete="url" spellCheck={false} placeholder="yourcompany.com" value={addr} onChange={(e) => setAddr(e.target.value)} maxLength={300} />
+        <button type="submit" disabled={!addr.trim()}><span>Check it</span><Arrow /></button>
+      </span>
+    </form>
+  )
+}
+
+export function SiteCheck({ field = true }: { field?: boolean } = {}) {
   const [addr, setAddr] = useState('')
   const [ran, setRan] = useState('')
   const [page, setPage] = useState<Page>(null)
@@ -63,11 +92,26 @@ export function SiteCheck() {
     })
   }, [])
 
+  const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const w = new URLSearchParams(window.location.search).get('web')
-    const start = w && w.length <= 300 ? setTimeout(() => { setAddr(w); run(w) }, 0) : undefined
-    return () => { clearTimeout(start); ctrl.current?.abort() }
-  }, [run])
+    const start = w && w.length <= 300 ? setTimeout(() => {
+      setAddr(w)
+      window.dispatchEvent(new CustomEvent(FILL, { detail: w }))
+      run(w)
+      // the sheet is hidden while the page loads, so the browser's own jump to #audit finds nothing
+      if (!field) setTimeout(() => box.current?.scrollIntoView({ block: 'start' }), 80)
+    }, 0) : undefined
+    const fromHero = (e: Event) => {
+      const a = (e as CustomEvent<string>).detail
+      setAddr(a)
+      run(a)
+      // the sheet is shown by this run's render, so it can be scrolled to only after it
+      setTimeout(() => box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80)
+    }
+    window.addEventListener(RUN, fromHero)
+    return () => { clearTimeout(start); ctrl.current?.abort(); window.removeEventListener(RUN, fromHero) }
+  }, [run, field])
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -78,17 +122,23 @@ export function SiteCheck() {
   const lab = speed?.report?.lab
   const poor = (checks?.some((c) => !c.ok) ?? false) || (lab ? lab.score < 90 : false)
 
+  const again = () => {
+    const f = document.getElementById('cm-hweb') as HTMLInputElement | null
+    f?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    f?.focus({ preventScroll: true })
+  }
+
   return (
-    <div className="cm-check" id="audit">
+    <div className={`cm-check${field ? '' : ' bare'}`} id="audit" ref={box} hidden={!field && !ran}>
       <div>
-        <h3>Check any website, <em>free.</em></h3>
-        <p>See how fast it loads on a phone and what Google finds on it.</p>
+        <h3>{field ? <>Check any website, <em>free.</em></> : <>Your website, <em>checked.</em></>}</h3>
+        <p>{field ? 'See how fast it loads on a phone and what Google finds on it.' : <>{ran || 'Your site'}: how fast it loads on a phone and what Google finds on it. <button type="button" className="cm-link" onClick={again}>Check another site</button></>}</p>
       </div>
-      <form onSubmit={submit} noValidate>
+      {field && <form onSubmit={submit} noValidate>
         <label htmlFor="cm-web" className="cm-vh">Website address</label>
         <input id="cm-web" type="text" inputMode="url" autoComplete="url" spellCheck={false} placeholder="yourshop.com" value={addr} onChange={(e) => setAddr(e.target.value)} maxLength={300} />
         <button className="cm-pill plain sm" type="submit" disabled={busy || !addr.trim()}><span>{busy ? 'Checking' : 'Check it'}</span><Arrow /></button>
-      </form>
+      </form>}
       <div className="cm-found" aria-live="polite">
         {stop && <p>{stop}</p>}
         {ran && !stop && (
@@ -105,10 +155,15 @@ export function SiteCheck() {
               {checks?.map((c) => <li key={c.id} className={c.ok ? 'ok' : 'bad'}>{SAYS[c.id][c.ok ? 0 : 1].replace('{year}', String(c.year))}</li>)}
             </ul>
             {(checks || lab) && (
-              <p className="next">
-                {poor ? 'A new site would fix this. You see the design before you pay anything.' : 'This one is in good shape.'}{' '}
-                <a className="cm-link" href={LINKS.contact} data-talk="site" data-via="audit" data-message={`My website ${ran} ${lab ? `scored ${lab.score}/100 on a phone in your check` : 'went through your check'}. I’d like a new one. `}>Ask about a new site</a>
-              </p>
+              <div className="next">
+                <p>
+                  {poor ? 'A new site would fix this. We design it first, and you see it next to your old one before you pay anything.' : 'This one is in good shape. If it still feels dated, we can show you a new design next to it.'}
+                </p>
+                <span className="go">
+                  <a className={`cm-pill sm${poor ? '' : ' plain'}`} href={LINKS.contact} data-talk="site" data-via="audit" data-message={`My website ${ran} ${lab ? `scored ${lab.score}/100 on a phone in your check` : 'went through your check'}. I’d like a new one. `}><span>Get a new website</span><Arrow /></a>
+                  <a className="cm-link" href={LINKS.renewal}>See an old site redone</a>
+                </span>
+              </div>
             )}
           </>
         )}

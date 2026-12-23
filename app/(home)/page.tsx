@@ -7,6 +7,7 @@ import { Hero } from './_components/Hero'
 import { Nav } from '@/components/cream/Nav'
 import { AnyBrand, Sellers, Storefront } from './_components/Stores'
 import { Talk } from '@/components/cream/Talk'
+import { SiteCheck } from './_components/SiteCheck'
 import { Tools } from './_components/Tools'
 import { homeMetadata } from './metadata'
 
@@ -23,6 +24,8 @@ export default function HomePage() {
       <Nav />
       <main>
         <Hero />
+        {/* the answer to the hero's „Check it free“, shown once a check runs (`/?web=…#audit`) */}
+        <div className="cm-checked"><SiteCheck field={false} /></div>
         <Tools />
         <Sellers />
         <Storefront />
