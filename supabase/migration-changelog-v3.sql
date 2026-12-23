@@ -3,7 +3,7 @@
 -- Run in the Supabase SQL editor.
 --
 -- ⚠️ ORDERING: run this BEFORE deploying app/api/webhooks/vercel-deploy and
--- BEFORE the app/(marketing)/changelog/page.tsx build that filters on
+-- BEFORE the app/(news)/changelog/page.tsx build that filters on
 -- `published`. If that code ships before this migration runs, every request
 -- to /changelog will error on the unknown "published" column and fall back
 -- to the static content/changelog.json (fails safe, not silently broken —

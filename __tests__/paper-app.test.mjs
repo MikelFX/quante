@@ -84,6 +84,7 @@ test('no old names in what people read', () => {
   const ALLOWED = [
     ['app/(marketing)/terms/page.tsx', /were called Quante|nástroje jmenovaly Quante/],
     ['lib/fulfillment/', /^Quante \(info@/],
+    ['lib/brand-names.ts', /^(QuanteCode|Quante|Qads|Qscan|Qgent|Qdit|Qbox|Q-LIVE)$/], // the map of former names → today's
     ['lib/qbox/services/gateway.ts', /^X-Qbox-Charged$/],
     ['lib/editor/bridge.ts', /What the merchant sees/], // a comment inside the script string
     ['lib/hosting/vercel.ts', /is shared by Quante projects/], // a log line for the operator

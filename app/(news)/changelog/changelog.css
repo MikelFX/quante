@@ -22,3 +22,4 @@
   .nw article { grid-template-columns: 34px minmax(0, 1fr); gap: 0 12px; padding: 18px 18px 20px 12px; }
   .nw time { font-size: 28px; padding-top: 2px; }
 }
+.nw article .nw-en { margin: 4px 0 0; font: 400 13px/1.5 var(--q-sans); color: var(--q-fg3); }
