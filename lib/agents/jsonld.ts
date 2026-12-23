@@ -29,7 +29,7 @@ function organization() {
   }
 }
 
-const website = () => ({ '@type': 'WebSite', '@id': `${SITE_ORIGIN}/#website`, url: `${SITE_ORIGIN}/`, name: 'Assetra Digital', alternateName: ['AssetraDigital', 'assetradigital.agency'], inLanguage: ['en', 'cs', 'de', 'ru'], publisher: { '@id': ORG_ID } })
+const website = () => ({ '@type': 'WebSite', '@id': `${SITE_ORIGIN}/#website`, url: `${SITE_ORIGIN}/`, name: 'AssetraDigital', alternateName: ['Assetra Digital', 'assetradigital.agency'], inLanguage: ['en', 'cs', 'de', 'ru'], publisher: { '@id': ORG_ID } })
 
 /** The pages about custom work: organization, website, its AI and web services. */
 export function siteJsonLd() {

@@ -70,6 +70,6 @@ test('the web offer sits right under the product names, prices from site.ts only
   assert.doesNotMatch(s.slice(s.indexOf('function HeroWebPrice'), s.indexOf('/** „Nový web místo zastaralého“ + the free')), /\d{3}/, 'no typed price')
 })
 
-test('the HTML says cs before any script runs', () => {
-  assert.match(read('app/layout.tsx'), /<html\s+lang="cs"/)
+test('the HTML says en before any script runs (the homepage is English since 2026-12-22)', () => {
+  assert.match(read('app/layout.tsx'), /<html\s+lang="en"/)
 })

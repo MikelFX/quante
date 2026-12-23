@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { hero } from '@/content/assetra/site'
 import { t } from '@/content/assetra/i18n'
 import { pageLang } from '@/lib/web-lang'
-import { siteShare } from '../../../../_components/seo'
+import { siteOgCard, siteShare } from '../../../../_components/seo'
 import { ToolsSection } from '../../../../_components/tools/ToolCards'
 import { Contact, Contract, Hero, Paths, PricingSection, Process, Services } from '../../../../_components/home/sections'
 
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   return {
     title: t('Web & Eshop — bez vstupní investice', lang),
     description: lead,
-    ...siteShare({ path: '/web-eshop', title: t('Web nebo e-shop bez vstupní investice', lang), description: lead, lang }),
+    ...siteShare({ image: siteOgCard('web-eshop', 'A website or store, nothing upfront.'), path: '/web-eshop', title: t('Web nebo e-shop bez vstupní investice', lang), description: lead, lang }),
   }
 }
 

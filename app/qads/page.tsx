@@ -8,6 +8,9 @@ export const metadata = buildMetadata({
   description:
     'Add a product photo, get finished ad videos and photos with voice and captions. Seedance 2.5, Wan 3.0, Higgsfield, Qwen Image 3 and Claude in one place.',
   path: '/qads',
+  // The tool itself. Search shows its page on the website, assetradigital.agency/ads (two pages
+  // with one title on two domains split the ranking, SEO audit 2026-12-22).
+  robots: 'noindex-follow',
 })
 
 type Search = Promise<Record<string, string | string[] | undefined>>

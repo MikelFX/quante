@@ -2,12 +2,14 @@ import { cookies, headers } from 'next/headers'
 import { LANG_COOKIE, pickSiteLang, toQuanteLang } from '@/lib/quante-lang'
 import { QscanClient } from './QscanClient'
 import { buildMetadata } from '@/lib/seo'
+import { SITE_ORIGIN } from '@/lib/domains'
 
 export const metadata = buildMetadata({
   title: 'Import a store: bring yours over',
   description:
     'Paste the address of your store. We take its products, photos, videos and words and build you a new one that looks far better.',
   path: '/qscan',
+  ogImage: `${SITE_ORIGIN}/home/og-import.jpg`,
 })
 
 type Search = Promise<Record<string, string | string[] | undefined>>

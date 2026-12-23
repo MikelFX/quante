@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { aiHero } from '@/content/assetra/ai'
 import { t } from '@/content/assetra/i18n'
 import { pageLang } from '@/lib/web-lang'
-import { siteShare } from '../../../../_components/seo'
+import { siteOgCard, siteShare } from '../../../../_components/seo'
 import { AiAudience, AiBuilt, AiHero, AiIdeas, AiPackages, AiProcess, AiServices, AiWebOffer, AiWebShop } from '../../../../_components/ai/sections'
 import { ToolsSection } from '../../../../_components/tools/ToolCards'
 import { Contact } from '../../../../_components/home/sections'
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   return {
     title: { absolute: `${t('AI řešení a software na míru', lang)} · AssetraDigital` },
     description: lead,
-    ...siteShare({ path: '/custom', type: 'website', title: t('AI řešení a software na míru', lang), description: lead, lang }),
+    ...siteShare({ image: siteOgCard('custom', 'We build it for you. Anything with AI.'), path: '/custom', type: 'website', title: t('AI řešení a software na míru', lang), description: lead, lang }),
   }
 }
 
