@@ -9,6 +9,7 @@ import { markAiOutput } from '@/lib/qads/provenance/mark'
 import { checkShape, strayText, OCR_SCHEMA, OCR_SYSTEM, type CheckIssue, type ObservedFrame } from './check'
 import { composite } from './composite'
 import { OUTPUT_BUCKET, STALE_MS, failJob, formatOf, hasVideo, itemsOf, kitOf, lastRound, loadJob, patch, planOf, settingsOf, type ItemRow, type JobOutput, type JobRow } from './job'
+import { renderFailure } from './failure'
 import { outputsKept } from './keep'
 import { shownTexts } from './kit-layout'
 import { planTexts, type OverlayText } from './kit-text'
@@ -150,7 +151,7 @@ export async function finish(job: JobRow): Promise<string | null> {
   const renders = round.filter((i) => i.status === 'completed' && i.storage_bucket && i.storage_path)
   if (!renders.length || renders.length < round.length) {
     const nsfw = round.some((i) => i.status === 'nsfw')
-    await failJob(job, nsfw ? 'The video model refused this content. Your credits were returned.' : 'The render failed. Your credits were returned.', nsfw ? 'creator_nsfw' : 'creator_failed')
+    await failJob(job, nsfw ? 'The video model refused this content. Your credits were returned.' : renderFailure(round.find((i) => i.status !== 'completed')?.error_message), nsfw ? 'creator_nsfw' : 'creator_failed')
     return null
   }
 

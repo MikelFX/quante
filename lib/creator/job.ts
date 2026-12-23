@@ -2,7 +2,7 @@
 // loading, claiming, failing with a refund, its renders and its design kit.
 import 'server-only'
 import { supabaseAdmin } from '@/lib/supabase/admin'
-import { refundGeneratorCredits } from '@/lib/qads/credits'
+import { refundGeneratorCredits, sumGenerationRefunds } from '@/lib/qads/credits'
 import type { QadsItemRef } from '@/lib/qads/items'
 import { DEFAULT_KIT, kitEnd, kitRoles, type DesignKit } from './kit'
 import type { TextPlan } from './kit-text'
@@ -79,8 +79,20 @@ export async function failJob(job: Pick<JobRow, 'id' | 'user_id' | 'generation_i
     .select('id')
     .maybeSingle()
   if (!won || !job.generation_id) return
-  await refundGeneratorCredits({ userId: job.user_id, generationId: job.generation_id, reason })
+  // The ledger never returns more than was charged, so asking again after a failed write is safe.
+  for (let i = 0; i < 3; i++) {
+    if (i) await new Promise((r) => setTimeout(r, 500 * i))
+    if (await refundGeneratorCredits({ userId: job.user_id, generationId: job.generation_id, reason })) break
+  }
   await supabaseAdmin.from('qads_generations').update({ status: 'failed', completed_at: new Date().toISOString() }).eq('id', job.generation_id)
+}
+
+/** The credits a failed piece got back, read from the ledger. What could not be written when it failed
+ *  is written now, so the page never says „returned“ without it being so. */
+export async function refundedOf(job: Pick<JobRow, 'user_id' | 'generation_id' | 'status' | 'credits'>): Promise<number> {
+  if (job.status !== 'failed' || !job.generation_id) return 0
+  const back = await sumGenerationRefunds(job.user_id, job.generation_id)
+  return back >= job.credits ? back : back + (await refundGeneratorCredits({ userId: job.user_id, generationId: job.generation_id, reason: 'creator_failed' }))
 }
 
 export interface ItemRow extends QadsItemRef { status: string; variant_idx: number; kind: string; created_at: string; higgsfield_status_url: string | null; storage_bucket: string | null; storage_path: string | null; error_message: string | null }

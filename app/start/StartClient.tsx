@@ -5,6 +5,7 @@
 // with that input already filled. Signed out, the answers wait in localStorage while they sign up
 // (/signup → /start?resume=1) and the wizard finishes by itself on the way back.
 
+import { Account } from '@/components/cream/Account'
 import { Bag } from '@/components/cream/Bag'
 import { LangMemo } from '@/components/cream/LangMemo'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
@@ -193,7 +194,10 @@ export function StartClient({ signedIn, stores, initialPersona, initialGoal, ini
             <span><b>{c.freeCoin(CREDIT_COSTS.welcome_grant)}</b> {c.freeCoinWhen}</span>
           </p>
         )}
-        <button type="button" className="q-btn q-btn-gl q-btn-s" onClick={() => void skip()} disabled={going}>{signedIn ? c.skip : c.close}</button>
+        <div className="qo-who">
+          <button type="button" className="q-btn q-btn-gl q-btn-s" onClick={() => void skip()} disabled={going}>{signedIn ? c.skip : c.close}</button>
+          {signedIn && <div className="cm cm-part"><Account lang={locale} /></div>}
+        </div>
       </header>
 
       <main className="qo-main">

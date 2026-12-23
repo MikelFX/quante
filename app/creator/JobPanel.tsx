@@ -9,6 +9,7 @@ import { TEXT_MAX } from '@/lib/creator/kit'
 import { CREATOR_FORMATS, type FormatId, type OutputKind } from '@/lib/creator/model'
 import type { PieceAdView } from '@/lib/creator/ad'
 import type { OverlayText } from '@/lib/creator/kit-text'
+import { creditsChanged, loginHere } from '@/lib/client/session'
 import { appHref } from '@/lib/domains'
 import { AdBlock } from './AdBlock'
 import { creatorCopy, creditsOf } from './copy'
@@ -22,12 +23,13 @@ interface JobView {
   id: string; rootId: string; version: number; step: string; status: string; format: FormatId; kind: OutputKind; seconds: number; slides: number
   intent: string; instruction: string | null; designName: string | null; designId: string | null
   analysis: { summary?: string; palette?: string; typography?: string; pace?: string } | null
-  prompt: string | null; texts: OverlayText[]; caption: string | null; hashtags: string[]; credits: number; error: string | null; retried: boolean
+  prompt: string | null; texts: OverlayText[]; caption: string | null; hashtags: string[]; credits: number; /** Given back, from the ledger; only for a piece that failed. */ refunded?: number; error: string | null; retried: boolean
   media: string[]; cover: string | null; quality: string | null; mime: string | null; hasVideoInput: boolean; keepUntil: string | null; gone: boolean; finalUntil: string | null; createdAt: string
 }
 interface VersionRow { id: string; version: number; step: string; status: string; instruction: string | null }
 
 export const OPEN = ['queued', 'analyzing', 'generating', 'checking']
+const owes = (j: JobView) => j.status === 'failed' && (j.refunded ?? 0) < j.credits
 export const when = (iso: string, lang: Lang) => new Date(iso).toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-GB', { weekday: 'long', hour: 'numeric', minute: '2-digit' })
 
 function Texts({ job, lang, onDone }: { job: JobView; lang: Lang; onDone: (j: JobView) => void }) {
@@ -62,13 +64,14 @@ function Texts({ job, lang, onDone }: { job: JobView; lang: Lang; onDone: (j: Jo
   )
 }
 
-export function JobPanel({ id, lang, onOpen, onNew, aside }: { id: string; lang: Lang; onOpen: (id: string) => void; onNew: () => void; aside?: React.ReactNode }) {
+export function JobPanel({ id, lang, signedIn, onOpen, onNew, aside }: { id: string; lang: Lang; signedIn: boolean; onOpen: (id: string) => void; onNew: () => void; aside?: React.ReactNode }) {
   const t = creatorCopy(lang)
   const a = adsCopy(lang)
   const [job, setJob] = useState<JobView | null>(null)
   const [ad, setAd] = useState<PieceAdView | null>(null)
   const [versions, setVersions] = useState<VersionRow[]>([])
   const [missing, setMissing] = useState(false)
+  const [out, setOut] = useState(!signedIn)
   const [wish, setWish] = useState('')
   const [prompt, setPrompt] = useState<string | null>(null)
   const [prices, setPrices] = useState<{ iterate?: number; rerender?: number; final?: number }>({})
@@ -76,30 +79,37 @@ export function JobPanel({ id, lang, onOpen, onNew, aside }: { id: string; lang:
   const [busy, setBusy] = useState(false)
   const [copied, setCopied] = useState(false)
 
-  /** 'gone' = there is no such piece; null = no answer this time (the poll asks again). */
-  const load = useCallback(async (): Promise<JobView | 'gone' | null> => {
+  /** 'gone' = there is no such piece; 'out' = signed out; null = no answer this time (the poll asks again). */
+  const load = useCallback(async (): Promise<JobView | 'gone' | 'out' | null> => {
     const r = await api<{ job: JobView; versions?: VersionRow[] }>(`/api/creator/jobs/${id}`)
     if (!r.ok) {
+      if (r.code === 'sign_in') { setOut(true); return 'out' }
       if (r.code !== 'not_found') return null
       setMissing(true)
       return 'gone'
     }
+    setOut(false)
     setJob(r.data.job); setVersions(r.data.versions ?? [])
     return r.data.job
-  }, [id, setJob, setVersions, setMissing])
+  }, [id, setJob, setVersions, setMissing, setOut])
 
   useEffect(() => {
     let stop = false
     let timer: ReturnType<typeof setTimeout>
     const tick = async () => {
       const j = await load()
-      if (!stop && j !== 'gone' && (!j || OPEN.includes(j.status))) timer = setTimeout(tick, 4000)
+      if (stop || j === 'gone') return
+      // Signed out, or a refund not written yet: asked again, only slower.
+      if (j === 'out' || (j && owes(j))) timer = setTimeout(tick, 15_000)
+      else if (!j || OPEN.includes(j.status)) timer = setTimeout(tick, 4000)
     }
     tick()
     return () => { stop = true; clearTimeout(timer) }
   }, [load])
 
   const done = job?.status === 'completed'
+  const refunded = job?.refunded ?? 0
+  useEffect(() => { if (refunded) creditsChanged() }, [refunded])
   useEffect(() => {
     if (done) api<PieceAdView>(`/api/creator/jobs/${id}/ad`).then((r) => { if (r.ok) setAd(r.data) })
   }, [id, done])
@@ -116,6 +126,7 @@ export function JobPanel({ id, lang, onOpen, onNew, aside }: { id: string; lang:
     const r = await api<{ jobId: string }>(url, 'POST', body)
     setBusy(false)
     if (!r.ok) {
+      if (r.code === 'sign_in') { setOut(true); return }
       setMsg(r.code === 'insufficient_credits' ? { text: t.insufficient, buy: true } : { text: r.code === 'inputs_gone' ? t.inputsGone : serverText(lang, r.error) ?? t.error })
       return
     }
@@ -132,8 +143,15 @@ export function JobPanel({ id, lang, onOpen, onNew, aside }: { id: string; lang:
   }
 
   const back = <button type="button" className="cr-link" onClick={onNew}>← {t.newPiece}</button>
+  const signIn = out && (
+    <div className="cr-card cr-signin" role="alert">
+      <h2>{t.outTitle}</h2>
+      <p>{t.outNote}</p>
+      <button type="button" className="cm-pill" onClick={() => window.location.assign(loginHere())}>{t.outGo}</button>
+    </div>
+  )
   if (missing) return <section className="cr-card">{back}<p className="cr-error">{t.error}</p></section>
-  if (!job) return <section className="cr-card cr-wait" aria-busy="true" />
+  if (!job) return signIn || <section className="cr-card cr-wait" aria-busy="true" />
 
   const open = OPEN.includes(job.status)
   const stage = job.status === 'checking' ? 3 : job.status === 'generating' ? 2 : job.step === 'rerender' || job.step === 'final' ? 2 : job.prompt ? 1 : 0
@@ -151,6 +169,7 @@ export function JobPanel({ id, lang, onOpen, onNew, aside }: { id: string; lang:
         <h1>{t.formats[job.format][0]} <small>{t.version} {job.version}{job.quality === 'draft' ? ' · 480p' : job.quality === 'final' ? ' · 1080p' : ''}</small></h1>
         {job.designName && <span className="cr-tag">{job.designName}</span>}
       </header>
+      {signIn}
       <div className="cr-job-g" data-shown={media.length > 0 || undefined} data-open={open || undefined}>
         {media.length > 0 && (
           <div className="cr-job-m" style={{ '--ar': `${fmt.width} / ${fmt.height}` } as React.CSSProperties}>
@@ -174,7 +193,8 @@ export function JobPanel({ id, lang, onOpen, onNew, aside }: { id: string; lang:
                 <p className="cr-muted">{t.working}</p>
               </div>
             )}
-            {job.status === 'failed' && <p className="cr-error" role="alert">{t.failed}. {failed ?? ''}{failed && /vrátili|returned/.test(failed) ? '' : ` ${t.refunded}`}</p>}
+            {job.status === 'failed' && <p className="cr-error" role="alert">{t.failed}. {failed}</p>}
+            {job.credits > 0 && <p className="cr-paid">{fill(open ? t.paidOpen : job.status !== 'failed' ? t.paid : owes(job) ? t.paidSoon : t.paidBack, { c: creditsOf(job.credits, lang), b: creditsOf(refunded, lang) })}</p>}
             {done && job.gone && !media.length && <p className="cr-keep">{t.gone}</p>}
           </div>
 

@@ -196,8 +196,9 @@ test('copy: Czech and English say the same things, with the same markers; prices
 
 test('errors: every sentence a failed piece can carry has its Czech', async () => {
   const { serverText } = await import('../app/creator/errors.ts')
-  const said = ['run.ts', 'deliver.ts'].flatMap((f) => [...read(`lib/creator/${f}`).matchAll(/failJob\([^\n]*/g)].flatMap((m) => [...m[0].matchAll(/['`]([A-Z][^'`]{12,})['`]/g)].map((x) => x[1])))
-  assert.ok(said.length >= 12)
+  // failJob('…') itself, the answers that end in one (message: '…') and the render model's failures.
+  const said = ['run.ts', 'deliver.ts', 'failure.ts'].flatMap((f) => [...read(`lib/creator/${f}`).matchAll(/failJob\([^\n]*|message: '[^\n]*|export const [A-Z_]+ = '[^\n]*/g)].flatMap((m) => [...m[0].matchAll(/['`]([A-Z][^'`]{12,})['`]/g)].map((x) => x[1])))
+  assert.ok(said.length >= 15)
   for (const s of said) assert.notEqual(serverText('cs', s), s, `no Czech for: ${s}`)
   assert.equal(serverText('en', 'The render failed. Your credits were returned.'), 'The render failed. Your credits were returned.')
 })

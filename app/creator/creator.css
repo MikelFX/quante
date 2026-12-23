@@ -78,6 +78,8 @@
 .cm.cr .cr-price { display: grid; grid-template-columns: auto auto 1fr; align-items: baseline; gap: 0 8px; }
 .cm.cr .cr-price b { font: 480 40px/1 var(--serif); letter-spacing: -.03em; }
 .cm.cr .cr-price small { grid-column: 1 / -1; margin-top: 6px; font-size: 13px; color: var(--ink2); max-width: 40ch; }
+.cm.cr .cr-keep a { color: inherit; font-weight: 600; text-decoration: underline; white-space: nowrap; }
+.cm.cr .cr-paid { margin-top: 10px; font-size: 15px; font-weight: 600; }
 .cm.cr .cr-error { margin-top: 14px; color: var(--bad); font-weight: 500; }
 .cm.cr .cr-error a { text-decoration: underline; }
 

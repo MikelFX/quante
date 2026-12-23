@@ -5,6 +5,7 @@
 // kit: colours, fonts, logo and the design made of them. It works without an account, too; uploads, AI,
 // saving and files ask for one, and the work waits in the browser meanwhile.
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent, type PointerEvent, type RefObject } from 'react'
+import { Account } from '@/components/cream/Account'
 import { Logo } from '@/components/cream/bits'
 import { appHref, siteHref } from '@/lib/domains'
 import { withAnswer, type Answer } from '@/lib/creator/answer'
@@ -388,6 +389,8 @@ export function Editor({ lang, signedIn, first, known, restored, startTab }: { l
         <div className="ce-outs">{outs}</div>
         <button type="button" className="cm-pill sm ce-ready" popoverTarget="ce-out">{e.done}</button>
         <div id="ce-out" className="ce-pmenu ce-pout" popover="auto">{outs}</div>
+        <Account lang={lang} credits />
+        <a className="cm-login ce-login" href={loginUrl} onClick={keep}><Icon id="person" /><span>{e.signIn}</span></a>
       </header>
 
       <nav className="ce-rail" aria-label={e.editor}>

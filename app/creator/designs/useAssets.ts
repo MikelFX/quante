@@ -8,16 +8,22 @@ import type { AssetSlot, GraphicSlot, KitAsset } from '@/lib/creator/kit'
 import type { Look } from '@/lib/creator/kit-edit'
 import { uploadKind } from '@/lib/creator/kit-files'
 import type { TypePlan } from '@/lib/creator/type-build'
+import { creditsChanged, signedFetch } from '@/lib/client/session'
 import type { PreviewAssets } from '../KitPreview'
 
 export interface Item extends KitAsset { status: 'waiting' | 'generating' | 'processing' | 'ready' | 'failed'; batch: string | null; error: string | null; url: string | null; /** One's own element. */ look: Look | null; /** What an own typeface was drawn from. */ typed: TypePlan | null }
 export const isOpen = (i: Item) => i.status !== 'ready' && i.status !== 'failed'
 export type Res<T> = { ok: true; data: T } | { ok: false; code: string; error?: string }
 
+/** What may be paid in credits: the bar reads the balance again after each of these. */
+const PAID = /^\/api\/creator\/(?:jobs|ask|shop|library|assets\/generate)\b/
+
 export async function api<T>(url: string, method = 'GET', body?: unknown): Promise<Res<T>> {
   try {
-    const res = await fetch(url, { method, cache: 'no-store', headers: body ? { 'content-type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined })
+    const res = await signedFetch(url, { method, cache: 'no-store', headers: body ? { 'content-type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined })
     const data = await res.json().catch(() => ({}))
+    // Signed out in the meantime: the bar finds out, too.
+    if (res.status === 401 || (method !== 'GET' && PAID.test(url))) creditsChanged()
     return res.ok ? { ok: true, data: data as T } : { ok: false, code: data.code ?? (data.fields ? 'fields' : res.status === 401 ? 'sign_in' : res.status === 404 ? 'not_found' : res.status === 429 ? 'rate_limited' : res.status === 503 ? 'not_ready' : 'other'), error: data.error }
   } catch {
     return { ok: false, code: 'other' }
@@ -91,7 +97,8 @@ export function useAssets(known: PreviewAssets, on = true) {
     const tick = async () => {
       const l = await load(batch)
       if (stop) return
-      if (l && !l.some((i) => i.batch === batch && isOpen(i))) { setBatch(null); return }
+      // What could not be drawn was returned.
+      if (l && !l.some((i) => i.batch === batch && isOpen(i))) { setBatch(null); creditsChanged(); return }
       timer = setTimeout(tick, 4000)
     }
     timer = setTimeout(tick, 2500)
