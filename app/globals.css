@@ -148,29 +148,31 @@ html { scroll-padding-top: var(--banner-h, 0px); }
 .ann-x { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; background: none; color: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
 @media (max-width: 720px) { .ann { padding: 0 44px 0 14px; font-size: 14px; } .ann-long { display: none; } }
 
-/* Cookie consent (components/consent/MarketingConsent.tsx): a small card in the bottom-right corner,
-   never across the page (owner 2026-12-09). On phones a slim strip with a one-line question. Both
-   answers the same size and weight, no accent on either. */
+/* Cookie consent (components/consent/MarketingConsent.tsx): one slim line along the bottom edge
+   (owner 2026-12-23; the corner card of 2026-12-09 covered the third answer on /start). On phones a
+   strip with a one-line question. Both answers the same size and weight, no accent on either. */
 .q-cc {
-  position: fixed; right: 18px; bottom: 18px; z-index: 10000; width: min(350px, calc(100vw - 32px));
-  display: flex; flex-direction: column; gap: 14px; padding: 18px;
-  background: var(--q-s1); border: 2px solid var(--q-edge); border-radius: 20px; box-shadow: 5px 6px 0 var(--q-edge);
-  color: var(--q-fg); font: 400 14.5px/1.45 var(--q-sans);
+  position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 10000; max-width: 1180px; margin: 0 auto;
+  display: flex; align-items: center; gap: 10px 18px; padding: 7px 7px 7px 20px;
+  background: var(--q-s1); border: 2px solid var(--q-edge); border-radius: 99px; box-shadow: 3px 4px 0 var(--q-edge);
+  color: var(--q-fg); font: 400 14px/1.35 var(--q-sans);
 }
-.q-cc-text { margin: 0; color: var(--q-fg2); }
+.q-cc-text { flex: 1 1 auto; min-width: 0; margin: 0; color: var(--q-fg2); }
 .q-cc-text a { color: var(--q-fg); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .q-cc-short { display: none; }
-.q-cc-btns { display: flex; gap: 8px; }
+.q-cc-btns { flex: none; display: flex; gap: 8px; }
 .q-cc-btn {
-  flex: 1 1 0; min-height: 44px; padding: 0 12px; border-radius: 99px; border: 2px solid var(--q-edge);
+  flex: none; min-height: 44px; padding: 0 18px; border-radius: 99px; border: 2px solid var(--q-edge);
   background: transparent; color: var(--q-fg); font: 600 14.5px/1.2 var(--q-sans); cursor: pointer; white-space: nowrap;
 }
 .q-cc-btn:hover { background: rgb(var(--q-ink-rgb) / .06); }
 .q-cc-btn:focus-visible { outline: 3px solid var(--q-acc); outline-offset: 2px; }
 @media (max-width: 640px) {
   /* one row: the question (a link to the whole text) and the two answers */
-  .q-cc { left: 10px; right: 10px; bottom: 10px; width: auto; flex-direction: row; align-items: center; gap: 8px; padding: 7px 7px 7px 14px; border-radius: 18px; box-shadow: 3px 4px 0 var(--q-edge); font-size: 14px; line-height: 1.25; }
-  .q-cc-text { flex: 1 1 auto; min-width: 0; }
+  .q-cc { left: 10px; right: 10px; bottom: 10px; flex-wrap: wrap; gap: 8px; padding: 7px 7px 7px 14px; border-radius: 18px; line-height: 1.25; }
+  /* where the answers are long (de, ru) the question takes its own line above them */
+  .q-cc-text { flex-basis: 9em; }
+  .q-cc-btns { margin-left: auto; }
   .q-cc-long { display: none; }
   .q-cc-short { display: inline; }
   .q-cc-text a.q-cc-short { white-space: normal; }
