@@ -23,7 +23,7 @@ test('a free measurement of the visitor’s store: on the Audit page and in the 
 
 test('credit offer copy: no “forever free”, the +% is of the base credits', () => {
   const packs = src('app/(home)/_components/Packs.tsx')
-  assert.match(packs, /\+\{CREDIT_PROMO\.percent\} % of the pack’s base credits, same price/)
+  assert.match(packs, /\+\$\{CREDIT_PROMO\.percent\} % of the pack’s base credits, same price/)
   assert.match(packs, /promoBonusCredits\(p\)/, 'what is credited, counted by the code that credits it')
   assert.match(packs, /isCreditPromoActive\(\)/, 'gone the moment the offer ends')
   assert.doesNotMatch(packs, /forever|for free|gratis/i, 'the offer comes with a paid pack')

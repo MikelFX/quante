@@ -119,7 +119,7 @@ test('a link written as a former Quante address leads to its new page', async ()
 test('a file under a page address is not a page in a language', () => {
   assert.equal(followsLang('/custom', 'site'), true)
   assert.equal(followsLang('/custom', 'app'), false)
-  assert.equal(followsLang('/pricing', 'site'), false)
+  assert.equal(followsLang('/pricing', 'site'), true)
   assert.equal(followsLang('/produkty/branka.mp4', 'site'), false)
   assert.equal(followsLang('/el-sklad/pripadova-studie', 'shared'), true)
 })

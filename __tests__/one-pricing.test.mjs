@@ -36,19 +36,19 @@ test('both pages read the same packages and monthly plans', () => {
   assert.deepEqual(H.MONTHLY.plans.map((p) => p.price), S.pricing.subscription.plans.map((p) => p.monthly))
   assert.deepEqual(H.MONTHLY.plans.map((p) => p.total), S.pricing.subscription.plans.map((p) => S.subscriptionTotal(p.monthly)))
   assert.match(read('app/(site)/_components/home/Pricing.tsx'), /buildPackages\.map/)
-  for (const f of ['app/(home)/_components/BuildPlans.tsx', 'app/(home)/_components/Pricing.tsx', 'app/(home)/pricing/page.tsx', 'app/(site)/_components/home/Pricing.tsx', 'content/home.ts']) {
+  for (const f of ['app/(home)/_components/BuildPlans.tsx', 'app/(home)/_components/Pricing.tsx', 'app/(home)/l/[lang]/pricing/page.tsx', 'app/(site)/_components/home/Pricing.tsx', 'content/home.ts']) {
     assert.doesNotMatch(read(f), /\b\d\d 9[09]0\b|\b2 490\b/, `${f}: a price is typed`)
   }
 })
 
 test('„No subscription“ is said only about the one-time way', () => {
   const src = read('app/(home)/_components/BuildPlans.tsx')
-  const at = src.search(/<p className="ok"><Tick \/>No subscription/)
+  const at = src.search(/<p className="ok"><Tick \/>(\{t\(')?No subscription/)
   assert.ok(at > src.indexOf('id="pay-once"') && at < src.indexOf('id="pay-monthly"'))
   assert.doesNotMatch(read('app/(home)/_components/Pricing.tsx'), /subscription|lock-in/i)
   const web = read('app/(site)/_components/home/Pricing.tsx')
   assert.ok(web.indexOf('Bez předplatného') > web.indexOf('subscriptionTotal(p.monthly'))
-  assert.match(src, /MONTHLY\.terms/)
+  assert.match(src, /(MONTHLY|monthly)\.terms/)
 })
 
 test('every subscription is listed wherever subscriptions are listed', () => {

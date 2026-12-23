@@ -5,9 +5,10 @@ import { homeLang } from '@/lib/home-lang'
 import { LINKS } from '@/content/home'
 import { ROWS_HOME } from './home'
 import { ROWS_TOOLS } from './tools'
+import { ROWS_PRICING } from './pricing'
 import { ROWS_CLIENT } from './client-rows'
 
-export const HOME_DICT = homeDict(ROWS_HOME, ROWS_TOOLS, ROWS_CLIENT)
+export const HOME_DICT = homeDict(ROWS_HOME, ROWS_TOOLS, ROWS_PRICING, ROWS_CLIENT)
 
 export const t = (en: string) => homeTr(HOME_DICT, homeLang(), en)
 export const tx = <T,>(v: T): T => homeTx(HOME_DICT, homeLang(), v)
