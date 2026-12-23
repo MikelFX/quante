@@ -3,7 +3,7 @@ import Image from 'next/image'
 import { useState } from 'react'
 import { COST, LINKS } from '@/content/home'
 import { CREDIT_PROMO } from '@/lib/credit-packs'
-import { CALC_GOALS, DEFAULT_GOALS, goalCalc, type CalcGoalId } from '@/lib/quante-calc'
+import { CALC_GOALS, DEFAULT_GOALS, goalCalc, type CalcGoalId, type GoalPart } from '@/lib/quante-calc'
 import { Pill } from '@/components/cream/bits'
 import { usePromo } from './Packs'
 import { Section } from './Section'
@@ -18,6 +18,9 @@ const GOAL: Record<CalcGoalId, { name: string; img: string }> = {
   final: { name: 'A 5-second video, 1080p', img: 'i-ads' },
 }
 const credits = (n: number) => `${n} ${n === 1 ? 'credit' : 'credits'}`
+const UNIT = { seconds: (n: number) => `${n} s`, photo: (n: number) => `${n} ${n === 1 ? 'photo' : 'photos'}`, edit: (n: number) => `${n} ${n === 1 ? 'edit' : 'edits'}` }
+/** One row of a goal's sum, „5 s × 6“ or „Preparation of the set“: the same numbers the price list prints. */
+const partName = (x: GoalPart) => (x.kind === 'prep' ? 'Preparation of the set' : `${UNIT[x.unit](x.count)} × ${credits(x.each)}`)
 
 /** Pick what you want to do, read the bill: lib/quante-calc.ts sums it from the code that charges. */
 export function Receipt() {
@@ -46,7 +49,16 @@ export function Receipt() {
           <p className="shop">assetradigital</p>
           {r.lines.length ? (
             <>
-              <ul>{r.lines.map((l) => <li key={l.id}><span>{GOAL[l.id].name}</span><b>{l.credits}</b></li>)}</ul>
+              <ul>
+                {r.lines.map((l) => (
+                  <li key={l.id} className={l.parts.length ? 'has-parts' : undefined}>
+                    <span>{GOAL[l.id].name}</span><b>{l.credits}</b>
+                    {l.parts.length > 0 && (
+                      <ul className="parts">{l.parts.map((x, i) => <li key={i}><span>{partName(x)}</span><b>{x.credits}</b></li>)}</ul>
+                    )}
+                  </li>
+                ))}
+              </ul>
               <p className="sum"><span>Together</span><b>{credits(r.total)}</b></p>
               <p><span>Free to start with</span><b>−{r.free}</b></p>
               <p className="pay">

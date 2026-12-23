@@ -9,6 +9,7 @@
 import { operator, isFilled } from '@/lib/site-config'
 import { buildMetadata } from '@/lib/seo'
 import { CREDIT_COSTS } from '@/lib/config'
+import { siteHref } from '@/lib/domains'
 import { LegalPage, Part } from '@/components/legal/Doc'
 
 export const metadata = buildMetadata({
@@ -38,8 +39,10 @@ export default function RefundPage() {
         <p>Domain renewals follow the same policy: once a renewal is processed, the charge is non-refundable.</p>
       </Part>
 
-      <Part title="3. Hosting subscription">
-        <p>For the hosting subscription, the first {REFUND_WINDOW_DAYS} days after initial purchase are eligible for a full refund if you have not made significant use of the hosting service (i.e., you have not published a live store). After this window, the current billing period is non-refundable but you can cancel to prevent future renewals at any time.</p>
+      <Part title="3. Subscriptions">
+        <p><strong>Hosting.</strong> For the hosting subscription, the first {REFUND_WINDOW_DAYS} days after initial purchase are eligible for a full refund if you have not made significant use of the hosting service (i.e., you have not published a live store). After this window, the current billing period is non-refundable but you can cancel to prevent future renewals at any time.</p>
+        <p><strong>Agency.</strong> You can cancel the Agency plan at any time in Billing. It runs to the end of the period you have paid for.</p>
+        <p><strong>A website or store we build for you, paid monthly.</strong> This is a separate contract. How it ends is set in the <a href={siteHref('/obchodni-podminky?lang=en#pausal')}>terms for custom work</a>.</p>
       </Part>
 
       <Part title="4. EU consumer right of withdrawal">

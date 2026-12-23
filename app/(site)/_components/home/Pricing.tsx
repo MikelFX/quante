@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { Button, SectionLabel, SectionTitle, Segmented, SlotNumber } from '@ad/ui'
-import { subscriptionTotal, type pricing as PricingData } from '@/content/assetra/site'
+import { buildPackages, subscriptionTotal, type pricing as PricingData } from '@/content/assetra/site'
 import { useWebT } from '@/content/assetra/i18n/client'
 
 /** Ceník: subscription (0 Kč upfront) vs one-off; prices spin in like a slot machine. */
@@ -23,7 +23,7 @@ export function Pricing({ pricing, ctaHref = '#kontakt' }: { pricing: typeof Pri
           label={t('Způsob platby')}
           value={mode}
           onChange={setMode}
-          options={[{ value: 'sub', label: t('Předplatné') }, { value: 'one', label: t('Jednorázově') }]}
+          options={[{ value: 'sub', label: t('Měsíčně') }, { value: 'one', label: t('Jednorázově') }]}
         />
       </div>
       {mode === 'sub' ? (
@@ -47,16 +47,27 @@ export function Pricing({ pricing, ctaHref = '#kontakt' }: { pricing: typeof Pri
             <dl>
               <div><dt>{tf('Po {n} měsících', { n: sub.minMonths })}</dt><dd>{t('Předplatné běží dál měsíc po měsíci. Vy i my ho pak můžeme kdykoli vypovědět s výpovědní dobou 1 měsíc.')}</dd></div>
               <div><dt>{t('Dřívější ukončení')}</dt><dd>{tf('Končíte dřív než po {n} měsících? Doplatíte zbývající měsíce, nejvýš ale rozdíl mezi jednorázovou cenou díla ve smlouvě a tím, co jste už zaplatili. Neplatí to, když smlouvu porušíme my.', { n: sub.minMonths })}</dd></div>
-              <div><dt>{t('Odkup kódu')}</dt><dd>{tf('Kód tím odkoupíte: jednorázová cena začíná u webu na {web} Kč a u e-shopu na {eshop} Kč, zaplacené měsíce se odečtou. Po uhrazení všech plateb vám do 30 dní předáme zdrojový kód, data a přístupy.', { web: oneOff.web, eshop: oneOff.eshop })}</dd></div>
+              <div><dt>{t('Odkup kódu')}</dt><dd>{t('Kód tím odkoupíte: od jednorázové ceny ve smlouvě se odečtou zaplacené měsíce. Po uhrazení všech plateb vám do 30 dní předáme zdrojový kód, data a přístupy.')}</dd></div>
             </dl>
             <p className="pterms-src">{t('Přesné znění:')} <a href="/obchodni-podminky#pausal">{t('Obchodní podmínky, článek Paušál')}</a></p>
           </div>
         </div>
       ) : (
         <div className="pp">
+          {/* the same packages and prices as /pricing (content/assetra/site.ts buildPackages); only here is there no lock-in */}
+          <p className="pok">{t('Bez předplatného a bez závazku. Zaplatíte jednou, hosting a správa se platí zvlášť.')}</p>
+          <div className="plans three">
+            {buildPackages.map((p) => (
+              <article className={p.hot ? 'plan glass beam spot' : 'plan glass spot'} key={p.id}>
+                <div className="plh"><h3>{p.name}</h3><span className={p.hot ? 'hot' : undefined}>{t('e-shop')}</span></div>
+                <div className="price"><b><SlotNumber value={p.price} /></b><span>{t('Kč jednorázově')}</span></div>
+                <ul className="inc">{p.items.map((x) => <li key={x}>{t(x)}</li>)}</ul>
+                <Button href={ctaHref} variant={p.hot ? 'pri' : 'gl'} arrow={p.hot}>{t('Domluvit konzultaci')}</Button>
+              </article>
+            ))}
+          </div>
           <ul className="plist">
-            <li><span className="n">{t('Web')}</span><i /><b>{t('od')} <SlotNumber value={oneOff.web} /> {t('Kč')}</b></li>
-            <li><span className="n">{t('E-shop')}</span><i /><b>{t('od')} <SlotNumber value={oneOff.eshop} /> {t('Kč')}</b></li>
+            <li><span className="n">{t('Firemní web bez obchodu')}</span><i /><b>{t('od')} <SlotNumber value={oneOff.web} /> {t('Kč')}</b></li>
             {oneOff.management && <li><span className="n">{t('Správa')}</span><i /><b>{tf('od {price} měsíčně', { price: oneOff.management })}</b></li>}
             {oneOff.hourly && <li><span className="n">{t('Práce navíc')}</span><i /><b>{tf('{price} za hodinu', { price: oneOff.hourly })}</b></li>}
           </ul>

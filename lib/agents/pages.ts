@@ -5,7 +5,7 @@
 
 import { buildQgentKnowledge } from '@/content/assetra/qgent'
 import { APP_ORIGIN, SITE_ORIGIN, hostKind } from '@/lib/domains'
-import { AGENCY, COST, FAQ, PACKS, PLANS, TOOLS, cr } from '@/content/home'
+import { AGENCY, COST, FAQ, MONTHLY, PACKS, PLANS, PRO_NOTE, SITE_ONCE_FROM, SUBSCRIPTIONS, TOOLS, cr } from '@/content/home'
 import { AGENCY_FEATURES, IN_THE_STORE, LOOKS, N, PAGE_META, PLAN_STEPS, PRICE_LIST, QUESTIONS, thousands, type ToolPath } from '@/content/tools'
 import { AGENT_TILES } from '@/lib/qgent/swarm/tiles'
 import { AGENT_PRODUCT_SLUGS, AGENT_TOOL_IDS, agentPageId } from './page-ids'
@@ -42,6 +42,10 @@ function footer(rt: AgentRuntime) {
 
 /** The homepage and pricing (app/(home)), English like the pages; same data (content/home). */
 const plansMd = () => PLANS.map((p) => `### ${p.name}: ${p.price} CZK, one-time\n\n${p.who}.\n\n${list([...p.items])}`).join('\n\n')
+const monthlyMd = () => `${MONTHLY.plans.map((p) => `### ${p.name}: ${p.price} CZK a month\n\n${p.who}. Nothing upfront, at least ${MONTHLY.months} months (${p.total} CZK over that time).\n\n${list([...p.items])}`).join('\n\n')}\n\n${list(MONTHLY.rules.map((r) => `${r.h}: ${r.t}`))}`
+/** Both ways to pay for the same work, on the homepage and the pricing page. */
+const buildMd = () => `## Done for you, paid once\n\n${plansMd()}\n\nA company website without a shop starts at ${SITE_ONCE_FROM} CZK, one-time. Hosting and care after the launch are paid separately.\n\n## Done for you, paid monthly\n\n${monthlyMd()}`
+const subscriptionsMd = () => `${list(SUBSCRIPTIONS.map((x) => `${x.name}: ${x.price} (${x.note})`))}${PRO_NOTE && `\n\n${PRO_NOTE}`}`
 const creditsMd = () => list([
   `Store (a whole store from a brief): ${cr(COST.store)}`,
   `Ad (one photo ad): ${cr(COST.adPhoto)}, plus ${cr(COST.adPrep)} for preparing a set`,
@@ -55,16 +59,14 @@ const creditsMd = () => list([
 function homePage(): AgentPage {
   const md = `# AssetraDigital: we build it for you, or give you the tools
 
-> Websites, stores, ads and audits, built by AI and owned by you. Order a finished store for a one-time price, or build it yourself with credits.
+> Websites, stores, ads and audits, built by AI and owned by you. Order a finished website or store, paid once or monthly, or build it yourself with credits.
 
 ## The tools
 
 ${TOOLS.map((t) => `- [${t.name}](${SITE_ORIGIN}${t.page}.md) (${t.line}): ${t.text}`).join('\n')}
 - [For agencies](${SITE_ORIGIN}/agencies.md): ${PAGE_META['/agencies'].description}
 
-## Done for you
-
-${plansMd()}
+${buildMd()}
 
 ## Credits
 
@@ -87,19 +89,21 @@ ${FAQ.map((f) => `### ${f.q}\n\n${f.a}`).join('\n\n')}
 function pricingPage(): AgentPage {
   const md = `# AssetraDigital pricing
 
-> Have a store built for a one-time price in CZK, or build it yourself with credits bought in USD.
+> Have a website or store built, paid once or monthly in CZK, or build it yourself with credits bought in USD.
 
-## Done for you
-
-${plansMd()}
+${buildMd()}
 
 ## The tools, with credits
 
 ${creditsMd()}
 
+## Every subscription
+
+${subscriptionsMd()}
+
 ## Every credit price
 
-${PRICE_LIST.map((g) => `### ${g.tool}\n\n${priceRows(g)}`).join('\n\n')}
+${PRICE_LIST.filter((g) => g.tool !== 'Subscriptions').map((g) => `### ${g.tool}\n\n${priceRows(g)}`).join('\n\n')}
 
 To order, use the \`request_quote\` tool at ${SITE_ORIGIN}/api/mcp or the form at ${SITE_ORIGIN}/custom?lang=en#kontakt.
 `
@@ -178,7 +182,7 @@ ${p.subscription.plans.map((pl) => `- **${pl.name}**: ${pl.perMonthCzk} Kč měs
 
 ${p.subscription.afterMinimum} ${p.subscription.earlyEnd} ${p.subscription.codeBuyout}
 
-**Jednorázově**: web od ${p.oneOff.webFromCzk} Kč, e-shop od ${p.oneOff.eshopFromCzk} Kč. Správa měsíčně od ${nul(p.oneOff.managementPerMonthFromCzk, 'cena')}, hodinová sazba ${nul(p.oneOff.hourlyRateCzk, 'sazba')}. ${p.oneOff.note}
+**Jednorázově**: web od ${p.oneOff.webFromCzk} Kč, e-shop v balíčcích ${p.oneOff.eshopPackages.map((x) => `${x.name} ${x.priceCzk} Kč (produktů: ${x.products})`).join(', ')}. Správa měsíčně od ${nul(p.oneOff.managementPerMonthFromCzk, 'cena')}, hodinová sazba ${nul(p.oneOff.hourlyRateCzk, 'sazba')}. ${p.oneOff.note}
 
 DPH: ${nul(p.vat, 's DPH / bez DPH')}. ${p.note}
 
